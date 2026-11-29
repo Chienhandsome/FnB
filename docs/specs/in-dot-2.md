@@ -15,10 +15,16 @@ Phần in và cấu hình in của bản mới giống app gốc: chọn và s�
 - Quyền: chỉ Admin hoặc người có chức năng "Cấu hình toàn hệ thống" và biết mật khẩu. Mọi lần cập nhật mẫu ghi vào lưu vết hoạt động nếu bật.
 - **Việc kiểm trước khi code:** giấy phép và DLL FastReport có Designer nhúng được không; mở thử một mẫu thật (mẫu do FastReport phiên bản cũ tạo) trong Designer của bản mới; mẫu sửa xong in đúng ở hộp "CHỌN MẪU IN". Phần này **thay** Q8 của `in-xuat-excel` ("chưa làm Thiết kế mẫu in"): sau khi làm, bật lại lựa chọn "Thiết kế mẫu in" ở hộp chọn mẫu.
 
-## 3. Phần B: tab Số phiếu — CHƯA ĐỦ THÔNG TIN
-Gốc: tab **Số phiếu** liệt kê 11 chứng từ với định dạng số và nút "…" (ví dụ Phiếu thu `PT(yy)/(*****)`, Phiếu chi `PC(yy)/(*****)`, Phiếu thu công nợ `PTCN(yy)/(*****)`, Phiếu nhập kho `PN(yy)/(*****)`, xuất kho `PX`, chuyển kho `PCK`, kiểm kê `PKK`, Đặt hàng `DH`, Báo giá `BG`, Hóa đơn nhà hàng `(yy)(******)`, Bảng lương trống). Bản mới đang hard-code tiền tố (nhiều tiền tố là suy đoán).
-- **Chưa biết:** nơi gốc lưu định dạng (không phải `SCONFIG`; `STABLEDESC.FORMAT` đều rỗng trên DB mẫu; có `STABLEDESC.GENNO` và bảng `TSOHOADON`); hộp "…" cho sửa gì; cú pháp `(yy)`, `(*****)`.
-- **Cần làm trước:** Chiến mở hộp "…" của một chứng từ (ví dụ Phiếu thu) ở app gốc, tôi chụp; tìm nơi lưu trong DB bản chép sau khi Chiến đổi một định dạng thử.
+## 3. Phần B: tab Số phiếu — ĐÃ BIẾT CÚ PHÁP, CHƯA BIẾT NƠI LƯU
+Gốc: tab **Số phiếu** liệt kê 11 chứng từ, mỗi dòng có ô định dạng (chỉ đọc) và nút "…" mở hộp **"Cấu hình cách sinh <chứng từ>"** (đã xem hộp Báo giá 29/11): ô **Mẫu** (sửa được, ví dụ `BG(yy)/(*****)`), dòng thông tin "Có 99999 chuỗi từ BG(yy)/00001 đến BG(yy)/99999" (tự tính theo mẫu), bảng hướng dẫn, nút **Ghi dữ liệu** và **Thoát**. Định dạng hiện tại: Báo giá `BG(yy)/(*****)`, Hóa đơn nhà hàng `(yy)(******)`, Phiếu nhập kho `PN(yy)/(*****)`, xuất kho `PX(yy)/(*****)`, chuyển kho `PCK(yy)/(*****)`, kiểm kê `PKK(yy)/(*****)`, Đặt hàng `DH(yy)/(*****)`, Phiếu thu `PT(yy)/(*****)`, Phiếu chi `PC(yy)/(*****)`, Phiếu thu công nợ `PTCN(yy)/(*****)`, Bảng lương: trống.
+- **Cú pháp mẫu (đọc từ hộp gốc):**
+  - `(*)` lặp N dấu sao = phần số tự tăng, N chữ số (tối đa 9). Ví dụ `HD(**)` gồm 99 số HD01 đến HD99; `HD(***)` gồm 999 số HD001 đến HD999.
+  - `(MM)` tháng hiện tại; `(yy)` năm hiện tại 2 số cuối; `(yyyy)` năm 4 số; `(dd)` ngày hiện tại.
+  - Mẫu có năm thì phần số chạy lại từ 01 đầu năm mới; có tháng thì chạy lại đầu tháng; có ngày thì chạy lại đầu ngày.
+  - Dòng thông tin = số lượng chuỗi tối đa theo số dấu sao (N sao cho 10^N − 1 chuỗi).
+- **Làm:** tab Số phiếu trong Cấu hình toàn hệ thống với 11 dòng, hộp "Cấu hình cách sinh <chứng từ>" như trên; bộ sinh số của từng chứng từ đọc định dạng này thay cho tiền tố hard-code (mặc định khi chưa cấu hình = các định dạng liệt kê ở trên). Bảng lương mặc định trống: giữ cách đặt tên hiện tại.
+- **Chưa biết (cần làm trước khi code):** nơi gốc **lưu** định dạng và bộ đếm (không phải `SCONFIG`; `STABLEDESC.FORMAT` rỗng trên DB mẫu; có `STABLEDESC.GENNO` và bảng `TSOHOADON`); kiểm khi mẫu không có dấu `(*)`, có nhiều nhóm `(*)`, hoặc đổi mẫu giữa chừng (số đã dùng trùng thì sao); hộp có chặn mẫu sai không. Cách tìm: Chiến đổi thử một định dạng ở **bản chép** app gốc, bấm Ghi dữ liệu, tôi so DB bản chép trước và sau (chỉ trên bản chép, không đụng DB gốc).
+- **Hộp "…" Phiếu thu, Phiếu chi, Phiếu nhập kho, ... có cùng cú pháp** (đã xem Báo giá; các hộp khác chưa mở, đề xuất giống).
 
 ## 4. Phần C: In danh sách (P3b) — CHƯA ĐỦ THÔNG TIN
 - 3 mẫu lưới "Mẫu 80", "Mẫu A4 nằm ngang", "Mẫu A4 thẳng đứng" chính là mẫu mở được bằng Sửa mẫu ở phần A: **chỉ có tiêu đề (`[CompanyName]`, `[CompanyAddress]`, `[CompanyPhone]`, `[CompanyEmail]`, `[TIÊU ĐỀ BÁO CÁO]`, `[Tham số báo cáo]`) và chân chữ ký ("Trưởng phòng", "Người lập"), không có băng dữ liệu**; app gốc thêm bảng theo cột đã tích lúc chạy.
@@ -48,6 +54,6 @@ Chưa xem app gốc in gì khi bấm Ctrl+P trong hộp sửa mặt hàng, bàn,
 |---|---|---|
 | A1 | Giấy phép FastReport có Designer nhúng không? (điều kiện của quyết định 19/11) | Kiểm DLL đã chép trước khi code; hỏi sếp nếu cần mua |
 | A2 | Mật khẩu ban đầu của tab Mẫu hóa đơn | Chiến đặt khi triển khai; lưu băm; đổi được |
-| B1 | Mở hộp "…" của một chứng từ ở tab Số phiếu | Chiến mở, tôi chụp |
+| B1 | Cho tôi đổi thử một định dạng Số phiếu trên **bản chép** app gốc để tìm nơi lưu | Bấm Ghi dữ liệu một lần trên bản chép, so DB trước và sau |
 | C1 | Mở "In danh sách" ở Danh mục mặt hàng | Chiến mở, tôi chụp |
 | D1 | Xem nhập Excel (Thêm nhanh, Cập nhật nhanh) và Ctrl+P | Làm sau, cùng cách |
