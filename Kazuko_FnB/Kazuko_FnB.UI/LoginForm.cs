@@ -83,7 +83,8 @@ namespace Kazuko_FnB.UI
             BuildControls();
             LoadBackground();
 
-            _user.Text = settings.UserName ?? "";
+            // Lần đầu (chưa lưu tên nào) điền sẵn tài khoản mặc định của dữ liệu mẫu.
+            _user.Text = string.IsNullOrWhiteSpace(settings.UserName) ? "admin" : settings.UserName;
             _remember.Checked = settings.RememberLogin;
             _auto.Checked = settings.RememberLogin && settings.AutoLogin;
             if (settings.RememberLogin)
