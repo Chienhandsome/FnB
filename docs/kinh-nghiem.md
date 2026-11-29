@@ -119,3 +119,5 @@ Rút từ các phiên 23–25/11/2026. Mỗi mục là một lỗi hoặc vướ
 - **Hộp thoại 150% DPI ở 1366×768:** dặn làm gọn từ đầu (hai tab, ô tổng một hàng, gộp hàng); sửa sau tốn một vòng.
 - **Mẫu cần bám:** nêu đúng tên file mẫu vừa xong (EmployeeEditDialog, `PhieuThuDialog` chế độ tạm ứng/chi lương, Voucher cây nhóm) cùng danh sách bẫy thì agy xong ngay vòng 1 (Chi lương, Tồn nhiều kho, Kiểm soát order).
 - **Docs commit giữa lúc worktree đang mở:** nếu chỉ đổi `docs/`, `Publish-AgyFeature` đưa worktree lên base mới và bắt chạy lại `Test-AgyBuild` một lần rồi Publish.
+
+- **Menu thả xuống và hộp con của app gốc không hiện trong ảnh chụp** (29/11): vẫn mở thật. Chụp riêng từng cửa sổ của tiến trình bằng `PrintWindow` (liệt kê bằng `EnumWindows`, lớp `WindowsForms10.Window.20808…` là menu thả xuống), lưu PNG rồi đọc: biết chắc mục nào đang sáng trước khi Enter. Mục "Cấu hình toàn hệ thống" nằm cuối menu Quản trị. Nút "…" của tab Số phiếu: click chỉ lấy focus, nhấn Space mới mở hộp. Số phiếu: định dạng ở cột `NOTEMPLATE` (`STABLEDESC`/`SFORM`), không có bộ đếm, số kế = MAX các số khớp mẫu + 1 (`DbUtils.GenSoHoaDon` trong `No1Lib.Sys.DLL`, giải mã bằng `ilspycmd`).
