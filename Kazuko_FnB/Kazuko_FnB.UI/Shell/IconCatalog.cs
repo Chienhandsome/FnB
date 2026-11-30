@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI
 
             // Quản trị
             P("thư viện ảnh", "gallery"), P("thiết kế giao diện", "touchscreen_smartphone"),
-            P("xóa dữ liệu", "delete_database"), P("công cụ nhà phát triển", "command_line"),
+            P("xóa dữ liệu", "delete_database"),
             P("lịch sử tương tác", "timeline"), P("người dùng", "manager"), P("cấu hình toàn", "settings"),
             P("máy in", "print"), P("nhập dữ liệu", "import"),
 

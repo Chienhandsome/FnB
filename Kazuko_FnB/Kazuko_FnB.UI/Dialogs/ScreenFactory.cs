@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Domain;
-using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Data;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -26,6 +25,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },
                 { "preview.phieuchi", session => new PhieuThuDialog(session, VoucherKind.Expense) },
                 { "sys.password", session => new ChangePasswordDialog(session) },
+                { "sys.db.backup", session => new BackupDatabaseDialog(session) },
+                { "sys.db.restore", session => new RestoreDatabaseDialog(session) },
                 // Chỉ để chụp thử bằng --render-screen (không có mục menu):
                 { "preview.booking", session => new BookingPreviewForm(session) },
                 { "preview.quote", session => new QuotePreviewForm(session) },
@@ -433,14 +434,8 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (node == null || session == null || node.Operation != 1 || node.Loai != 0 || string.IsNullOrEmpty(node.StableDescId))
                 return false;
-            try
-            {
-                return new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId) == "TTHUCHI";
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            try { return new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId) == "TTHUCHI"; }
+            catch (Exception) { return false; }
         }
 
         /// <summary>Mục "Tạo phiếu chi": thao tác 1 trên bảng TTHUCHI với LOAI = 1.</summary>
@@ -448,19 +443,14 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (node == null || session == null || node.Operation != 1 || node.Loai != 1 || string.IsNullOrEmpty(node.StableDescId))
                 return false;
-            try
-            {
-                return new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId) == "TTHUCHI";
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            try { return new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId) == "TTHUCHI"; }
+            catch (Exception) { return false; }
         }
 
         /// <summary>Mở hộp thoại (modal) nếu mục này đã có màn thật; trả về true nếu đã xử lý.</summary>
         public static bool TryOpen(IWin32Window owner, MenuNode node, UserSession session)
         {
+            if (node != null && string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
             if (IsNewIncomeVoucher(node, session))
             {
                 try

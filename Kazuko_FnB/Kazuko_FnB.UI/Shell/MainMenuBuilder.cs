@@ -222,7 +222,6 @@ namespace Kazuko_FnB.UI
             if (design != null)
                 ordered.Add(design);
             AddIfAllowed(ordered, perms, Item("admin.wipe", "Xóa dữ liệu", "Xóa dữ liệu", MenuAction.OpenTab));
-            AddIfAllowed(ordered, perms, Item("admin.devtools", "Công cụ nhà phát triển", "Công cụ nhà phát triển", MenuAction.OpenTab));
             AddIfAllowed(ordered, perms, Item("admin.audit", "Lịch sử tương tác hệ thống", "Lịch sử tương tác hệ thống", MenuAction.OpenTab));
             AddIfAllowed(ordered, perms, Item("admin.users", "Người dùng và phân quyền", "Quản lý người dùng", MenuAction.OpenTab));
             AddIfAllowed(ordered, perms, Item("admin.config", "Cấu hình toàn hệ thống", "Cấu hình toàn hệ thống", MenuAction.OpenTab));

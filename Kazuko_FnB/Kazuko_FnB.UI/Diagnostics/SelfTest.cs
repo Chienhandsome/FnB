@@ -604,6 +604,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             PrepaidCardTests(db);
             Chot2811BTests(db);
             SoPhieuTests(db);
+            HeThongMenuTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

@@ -676,6 +676,9 @@
     <Compile Include="Diagnostics\SelfTest.Chot2811B.Payroll.cs" />
     <Compile Include="Diagnostics\SelfTest.SoPhieu.cs" />
     <Compile Include="Diagnostics\SelfTest.SoPhieu.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.HeThong.cs" />
+    <Compile Include="Diagnostics\SelfTest.HeThong.Restore.cs" />
+    <Compile Include="Diagnostics\SelfTest.HeThong.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
@@ -722,6 +725,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ChangePasswordDialog.cs" />
+    <Compile Include="Dialogs\NewDatabaseAction.cs" />
+    <Compile Include="Dialogs\BackupDatabaseDialog.cs" />
+    <Compile Include="Dialogs\RestoreDatabaseDialog.cs" />
     <Compile Include="Dialogs\ConfigDialog.cs" />
     <Compile Include="Dialogs\NumberTemplateDialog.cs" />
     <Compile Include="Dialogs\CustomerEditDialog.cs" />

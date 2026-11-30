@@ -142,6 +142,7 @@
     <Compile Include="OrderControlRepository.cs" />
     <Compile Include="PrepaidCardRepository.cs" />
     <Compile Include="PrepaidCardGroupRepository.cs" />
+    <Compile Include="DatabaseBackupRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -44,6 +44,30 @@ namespace Kazuko_FnB.UI
         /// <summary>Chỉ dùng cho lệnh --render-main: bỏ hộp thoại xác nhận khi đóng.</summary>
         internal bool SkipConfirm { get; set; }
 
+        /// <summary>Hook cho selftest kiểm hộp xác nhận đăng xuất/thoát mà không mở MessageBox thật.</summary>
+        internal Func<ConfirmPromptSpec, DialogResult> ConfirmPromptForTest { get; set; }
+
+        internal sealed class ConfirmPromptSpec
+        {
+            public string Message;
+            public string Caption;
+            public MessageBoxButtons Buttons;
+            public MessageBoxIcon Icon;
+            public MessageBoxDefaultButton DefaultButton;
+        }
+
+        internal static ConfirmPromptSpec BuildLogoutConfirmSpec()
+        {
+            return new ConfirmPromptSpec { Message = "Bạn có muốn thoát khỏi hệ thống không?", Caption = "Xác nhận", Buttons = MessageBoxButtons.YesNo, Icon = MessageBoxIcon.Question, DefaultButton = MessageBoxDefaultButton.Button1 };
+        }
+
+        internal static ConfirmPromptSpec BuildExitConfirmSpec()
+        {
+            return new ConfirmPromptSpec { Message = "Bạn có muốn thoát khỏi hệ thống không?", Caption = "Thoát", Buttons = MessageBoxButtons.YesNo, Icon = MessageBoxIcon.Question, DefaultButton = MessageBoxDefaultButton.Button2 };
+        }
+
+        internal void TriggerLogoutForTest() { DoLogout(); }
+
         public MainForm(UserSession session)
         {
             _session = session;
@@ -270,7 +294,7 @@ namespace Kazuko_FnB.UI
 
         private void DoLogout()
         {
-            if (!Confirm("Bạn có muốn đăng xuất khỏi hệ thống không?", "Đăng xuất"))
+            if (!Confirm(BuildLogoutConfirmSpec()))
                 return;
             LogoutRequested = true;
             _closingConfirmed = true;
@@ -279,18 +303,19 @@ namespace Kazuko_FnB.UI
 
         private void DoExit()
         {
-            if (!Confirm("Bạn có muốn thoát khỏi hệ thống không?", "Thoát"))
+            if (!Confirm(BuildExitConfirmSpec()))
                 return;
             _closingConfirmed = true;
             Close();
         }
 
-        private bool Confirm(string message, string caption)
+        private bool Confirm(ConfirmPromptSpec spec)
         {
             if (SkipConfirm)
                 return true;
-            return MessageBox.Show(this, message, caption, MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            if (ConfirmPromptForTest != null)
+                return ConfirmPromptForTest(spec) == DialogResult.Yes;
+            return MessageBox.Show(this, spec.Message, spec.Caption, spec.Buttons, spec.Icon, spec.DefaultButton) == DialogResult.Yes;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -298,7 +323,7 @@ namespace Kazuko_FnB.UI
             // Đóng bằng nút ✕ hoặc Alt+F4 cũng hỏi xác nhận, giống app gốc.
             if (!_closingConfirmed && e.CloseReason == CloseReason.UserClosing)
             {
-                if (!Confirm("Bạn có muốn thoát khỏi hệ thống không?", "Thoát"))
+                if (!Confirm(BuildExitConfirmSpec()))
                 {
                     e.Cancel = true;
                     return;
