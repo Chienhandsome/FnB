@@ -18,10 +18,12 @@ Thứ tự theo menu Hoạt động thật của POS TAP. 1 spec = 1 commit. T�
 - [x] Báo giá bán hàng: `bao-gia-ban-hang.md` (duyệt 25/11, issue #16); code `cca8711` (Antigravity), issue #18. **Chưa làm:** in, xuất Excel. Menu đang ẩn như app gốc
 - [x] Số phiếu — `so-phieu.md` (Chiến duyệt 29/11); code `205f642` (Antigravity), issue #68. **Chưa làm:** Hóa đơn nhà hàng và Bảng lương (nút "…" khóa)
 - [x] Menu Hệ thống — `menu-he-thong.md` (Chiến duyệt 29-30/11); code `2257521` (Antigravity), issue #69. **Chưa làm:** sao lưu tự động
+- [x] Đơn giản hóa Tính lại giá vốn / Xuất lại định lượng — `don-gian-gia-von-dinh-luong.md` (Chiến duyệt 30/11); code `786ea81` (Antigravity), issue #70. **Chưa làm:** đo hiệu năng DB lớn, đối chiếu số với app gốc
 
 ## Chờ Chiến bấm thử (gộp theo đợt, trước khi dùng ở quán)
 - [ ] Số phiếu — xem issue #68 (đổi mẫu từng chứng từ rồi tạo phiếu; thu công nợ PTCN; phiếu ngày khác năm; chưa kiểm 125% DPI)
 - [ ] Menu Hệ thống — xem issue #69 (Tạo mới/Sao lưu/Phục hồi CSDL trên bản sao, đích mới và đích đã có; Đăng xuất Enter = Yes; chưa kiểm 125% DPI)
+- [ ] Giá vốn / Xuất lại định lượng — xem issue #70 (mật khẩu chính mình, hộp Có/Không, dòng tồn âm; thử tài khoản không phải admin có quyền Sửa; chưa kiểm 125% DPI)
 - [ ] Lưu vết hoạt động — xem issue #6 (điểm cần chốt: lọc tài khoản theo tên đăng nhập; cột rộng phải cuộn ngang)
 - [ ] Danh mục hóa đơn hủy — xem issue #7 (chưa kiểm 125% DPI)
 - [ ] Thống kê mặt hàng bán — xem issue #9 (đối chiếu số với app gốc; chưa kiểm 125% DPI)
