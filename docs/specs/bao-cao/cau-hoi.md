@@ -43,12 +43,20 @@ Chiến duyệt 30/11: theo đề xuất của Claude ở mọi câu (Q1 chốt 
 **Q10. Thứ tự giao**
 - Đề xuất B0 → B1 (công nợ, quỹ) → B2 (lãi gộp) → B3 → B4 → B5 → B6 → B7. Nếu muốn "lẹ" cho quán dùng ngay: B0 + B1 + B3 + B4 trước (tiền, doanh thu, kho), 73 báo cáo tự sinh làm sau vì cần thử app gốc nhiều.
 
+## Trả lời nốt (Chiến, qua phiên điều phối, 30/11; chưa kiểm lại trong chat)
+
+- Q3: giữ y hệt gốc. Q4: giữ y hệt + chú thích. Q5: giữ y hệt, chờ thử (CHỜ-7). Q6: giữ y hệt gốc.
+- Q8: chữ hoa đầu, thứ tự theo `SORTORDER`, nhóm "Báo cáo kho hàng" sau "Báo cáo đặt hàng" (xác nhận khi chụp menu app gốc, CHỜ-2). **Lệch khi chụp (30/11):** menu gốc viết **toàn bộ chữ hoa** (ví dụ "BÁO CÁO BÁN HÀNG", "TỔNG HỢP BÁN HÀNG THEO NGÀY"), không phải chữ hoa đầu. Thứ tự nhóm đúng như đề xuất. Chờ Chiến chốt: giữ toàn chữ hoa (y hệt) hay đổi chữ hoa đầu.
+- Q9: dùng đúng bảng `SREPORTROLE` để ẩn mục.
+- Q10: "thử app gốc luôn đi rồi làm từ B0 → B7". Làm CHỜ-1…CHỜ-9 bằng app gốc trước, rồi giao agy B0 → B7 theo thứ tự.
+- Điều kiện trước khi mở app gốc: báo Chiến trong chat trước, xin quyền điều khiển, dùng bản chép ngoài repo, kiểm mã băm `DATA.fdb` trước và sau, và chỉ mở khi `so-phieu-agy` báo đã xong build/selftest GUI.
+
 ## Việc CHỜ (cần mở app gốc hoặc dữ liệu thật; chưa làm vì đang có phiên khác chạy selftest, và theo `kinh-nghiem.md` phải báo Chiến trước khi mở app gốc)
 
 | Mã | Việc | Để làm gì |
 |---|---|---|
 | CHỜ-1 | Với mỗi họ báo cáo tự sinh (bán hàng theo ngày, mặt hàng bán, danh sách hóa đơn theo khu vực, nhập, xuất khác, chuyển kho, kiểm kê, đặt hàng, thu chi, danh mục), chạy một báo cáo trên bản chép DB có seed: có bill chưa thanh toán, bill hủy, bill `LOAI 5/6` (nếu thấy), phiếu xóa mềm | Biết điều kiện nền (`LOAI`, `DATHANHTOAN`, `STATUS`) và cách gom nhóm/cộng của 73 báo cáo tự sinh |
-| CHỜ-2 | Chụp menu Báo cáo của app gốc (cả 8 nhóm, nhóm con, chữ hoa/thường, thứ tự) | Q8, thứ tự 4 nhóm cùng `SORTORDER` rỗng |
+| CHỜ-2 | **ĐÃ LÀM 30/11** trên bản chép (`posbc`, mã băm gốc không đổi): menu gốc có 8 nhóm đúng thứ tự Quỹ, Danh mục, Bán hàng, Đặt hàng, Kho hàng, Công nợ, Quản trị, Biểu đồ; "Báo cáo bán hàng" có 6 mục trực tiếp và 5 nhóm con (Theo nhân viên phục vụ, Khu vực, Thu ngân, Khách hàng, Bán hàng khác), khớp cây `SREPORT`; "Báo cáo kho hàng" có 4 mục SQL trực tiếp, 6 nhóm con (Xuất bán hàng, Kiểm kê, Xuất khác, Nhập hàng, Chuyển kho, Theo HSD) và 3 mục TS; chữ hoa toàn bộ trong menu. Q8 đã đúng. Chưa kiểm: Đặt hàng, Công nợ, Quản trị, Biểu đồ (mở tương tự, chưa chụp). | Q8, thứ tự 4 nhóm cùng `SORTORDER` rỗng |
 | CHỜ-3 | "Tổng hợp hoa hồng theo NVKD" có dữ liệu | Công thức tiền hoa hồng (cột `HOAHONG` chỉ hiển thị, không có cột tiền) |
 | CHỜ-4 | Công nợ khách hàng/NCC theo kỳ, kỳ có phát sinh trong kỳ | `@TODATE` có làm mất phát sinh trong kỳ không |
 | CHỜ-5 | Lãi gộp tổng hợp, chọn nhóm hàng có nhóm con và nhóm cháu | Lọc nhóm cháu |
