@@ -49,6 +49,8 @@ namespace Kazuko_FnB.Domain
         public int Loai { get; set; }
         /// <summary>SMENU.VISIBLECONFIGID: ID cấu hình trong SCONFIG quyết định hiện (INTVALUE = 30) hay ẩn menu; rỗng = không lọc.</summary>
         public string VisibleConfigId { get; set; }
+        /// <summary>SREPORT.ID của mục báo cáo lá trong cây menu Báo cáo; rỗng nếu không phải mục báo cáo từ SREPORT.</summary>
+        public string ReportId { get; set; }
 
         public bool IsLeaf
         {

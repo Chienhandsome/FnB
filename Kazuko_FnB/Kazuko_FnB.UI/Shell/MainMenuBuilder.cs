@@ -9,9 +9,8 @@ using Kazuko_FnB.Services;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Ghép menu chính: "Hệ thống" (cố định trong mã, như app gốc) + các nhóm từ SMENU + "Trợ giúp".
-    /// Lọc theo quyền người dùng. Dựng luôn thanh công cụ (SMENU.TOOLBAR = 30) và các thẻ "Truy cập nhanh".
-    /// Menu "Báo cáo" của app gốc chưa làm (thuộc G4).
+    /// Ghép menu chính: "Hệ thống" (cố định trong mã, như app gốc) + các nhóm từ SMENU + "Báo cáo" (từ SREPORT) + "Trợ giúp".
+    /// Lọc theo quyền người dùng (SGROUPROLE / SREPORTROLE). Dựng luôn thanh công cụ (SMENU.TOOLBAR = 30) và các thẻ "Truy cập nhanh".
     /// </summary>
     public static class MainMenuBuilder
     {
@@ -64,7 +63,9 @@ namespace Kazuko_FnB.UI
                 if (HasRealItem(pruned.Children))
                     model.Roots.Add(pruned);
             }
-            model.Roots.Add(BuildReportMenu());
+            MenuNode reportMenu = ReportMenuTreeBuilder.Build(session, perms);
+            if (reportMenu != null && HasRealItem(reportMenu.Children))
+                model.Roots.Add(reportMenu);
             model.Roots.Add(BuildHelpMenu());
 
             // Thanh công cụ và thẻ Truy cập nhanh chỉ lấy từ nhóm DB.
@@ -270,7 +271,8 @@ namespace Kazuko_FnB.UI
                 FormId = n.FormId,
                 Operation = n.Operation,
                 Loai = n.Loai,
-                VisibleConfigId = n.VisibleConfigId
+                VisibleConfigId = n.VisibleConfigId,
+                ReportId = n.ReportId
             };
         }
 
@@ -340,58 +342,6 @@ namespace Kazuko_FnB.UI
                     m.Children.Add(n);
             }
             TrimSeparators(m.Children);
-            return m;
-        }
-
-        // Menu "Báo cáo" cố định trong mã (theo menu mẫu của app gốc). Báo cáo chưa làm: mở tab tạm.
-        // Báo cáo kho hàng và các nhóm con của "Báo cáo bán hàng" (theo nhân viên, khu vực, thu ngân, khách hàng,
-        // khác) chưa có nội dung mẫu nên chưa liệt kê.
-        private static readonly string[][] ReportGroups =
-        {
-            new[] { "Báo cáo quỹ",
-                "Danh sách phiếu thu theo ngày", "Danh sách phiếu thu theo lý do thu chi",
-                "Danh sách phiếu chi theo ngày", "Danh sách phiếu chi theo lý do thu chi",
-                "Tổng hợp thu chi theo ngày", "Tổng hợp thu chi theo lý do", "Báo cáo tồn quỹ" },
-            new[] { "Báo cáo danh mục",
-                "Danh sách khách hàng theo nhóm", "Danh sách khách hàng theo nhân viên",
-                "Danh sách nhà cung cấp theo nhóm", "Danh sách đợt khuyến mại",
-                "Danh sách mặt hàng theo nhóm", "Danh sách mặt hàng theo hãng sản xuất",
-                "Khách hàng đến ngày sinh nhật", "Báo cáo cấu hình bàn khu vực",
-                "Công thức định lượng", "Báo cáo chi tiết phân quyền hệ thống" },
-            new[] { "Báo cáo bán hàng",
-                "Tổng hợp bán hàng theo ngày", "Tổng hợp mặt hàng bán theo ngày",
-                "Báo cáo chi tiết bán hàng theo ngày", "Tổng hợp doanh thu theo loại đồ",
-                "Tổng hợp doanh thu chưa thanh toán", "Báo cáo bán hàng theo ngày" },
-            new[] { "Báo cáo đặt hàng",
-                "Danh sách đặt hàng theo ngày", "Danh sách đặt hàng theo khách hàng",
-                "Tổng hợp đặt hàng theo ngày", "Tổng hợp đặt hàng theo khách hàng",
-                "Tổng hợp mặt hàng đặt theo khách hàng", "Tổng hợp mặt hàng đặt theo ngày" },
-            new[] { "Báo cáo công nợ",
-                "Đối chiếu công nợ nhà cung cấp", "Báo cáo công nợ nhà cung cấp",
-                "Đối chiếu công nợ khách hàng", "Tổng hợp công nợ khách hàng",
-                "Tổng hợp công nợ nhà cung cấp", "Báo cáo công nợ khách hàng" },
-            new[] { "Báo cáo quản trị",
-                "Tổng hợp lãi gộp theo mặt hàng (giá vốn)", "Tổng hợp lãi gộp theo mặt hàng (giá nhập)",
-                "Chi tiết lãi theo hóa đơn (giá nhập)", "Chi tiết lãi theo hóa đơn (giá vốn)",
-                "Báo cáo kết quả kinh doanh", "Chi tiết hoạt động trong ngày",
-                "Báo cáo 20 mặt hàng bán chạy nhất", "Phân tích tình hình bán hàng",
-                "Báo cáo bán hàng theo giờ", "Danh sách món xóa, giảm, trả lại" },
-            new[] { "Báo cáo biểu đồ",
-                "Biểu đồ doanh số theo nhóm", "Biểu đồ doanh thu ngày trong tháng",
-                "Biểu đồ doanh thu tháng trong năm", "Biểu đồ theo nhân viên kinh doanh" }
-        };
-
-        private static MenuNode BuildReportMenu()
-        {
-            var m = new MenuNode { Id = "rpt", Title = "Báo cáo", RawName = "BÁO CÁO" };
-            for (int g = 0; g < ReportGroups.Length; g++)
-            {
-                string[] def = ReportGroups[g];
-                MenuNode group = Item("rpt." + g, def[0], null, MenuAction.OpenTab);
-                for (int i = 1; i < def.Length; i++)
-                    group.Children.Add(Item("rpt." + g + "." + i, def[i], null, MenuAction.OpenTab));
-                m.Children.Add(group);
-            }
             return m;
         }
 

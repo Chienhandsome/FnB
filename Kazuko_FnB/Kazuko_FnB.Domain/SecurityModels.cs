@@ -14,6 +14,7 @@ namespace Kazuko_FnB.Domain
 
         private readonly Dictionary<string, int> _byId = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _byName = new Dictionary<string, int>();
+        private readonly HashSet<string> _allowedReportIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public FunctionPermissions(bool isAdmin)
         {
@@ -22,12 +23,35 @@ namespace Kazuko_FnB.Domain
 
         public bool IsAdmin { get; private set; }
 
+        /// <summary>Cho biết quyền xem báo cáo (SREPORTROLE) đã được nạp vào đối tượng quyền này hay chưa.</summary>
+        public bool ReportPermissionsLoaded { get; private set; }
+
         public void Add(string functionId, string functionName, int mode)
         {
             if (!string.IsNullOrEmpty(functionId))
                 _byId[functionId] = mode;
             if (!string.IsNullOrEmpty(functionName))
                 _byName[functionName] = mode;
+        }
+
+        public void AddReport(string reportId)
+        {
+            ReportPermissionsLoaded = true;
+            if (!string.IsNullOrEmpty(reportId))
+                _allowedReportIds.Add(reportId.Trim());
+        }
+
+        public void MarkReportPermissionsLoaded()
+        {
+            ReportPermissionsLoaded = true;
+        }
+
+        /// <summary>Admin xem được tất cả báo cáo; người dùng thường chỉ xem báo cáo có dòng SREPORTROLE MODE = 30.</summary>
+        public bool AllowsReport(string reportId)
+        {
+            if (IsAdmin)
+                return true;
+            return !string.IsNullOrEmpty(reportId) && _allowedReportIds.Contains(reportId.Trim());
         }
 
         /// <summary>Mục không gắn chức năng thì luôn cho phép.</summary>

@@ -89,19 +89,41 @@ namespace Kazuko_FnB.Data
             if (isAdmin)
                 return perms;
             using (var conn = KazukoConnection.Open(_databasePath))
-            using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText =
-                    "SELECT F.ID, F.NAME, MAX(COALESCE(R.MODE, 0)) " +
-                    "FROM SUSER U " +
-                    "INNER JOIN SGROUPROLE R ON U.SGROUPUSERID = R.SGROUPUSERID " +
-                    "INNER JOIN SFUNCTION F ON F.ID = R.SFUNCTIONID " +
-                    "WHERE U.ID = @UserId GROUP BY F.ID, F.NAME";
-                cmd.Parameters.Add("@UserId", FbDbType.VarChar).Value = userId;
-                using (var r = cmd.ExecuteReader())
+                using (var cmd = conn.CreateCommand())
                 {
-                    while (r.Read())
-                        perms.Add(AsString(r[0]), AsString(r[1]), r[2] is DBNull ? 0 : Convert.ToInt32(r[2]));
+                    cmd.CommandText =
+                        "SELECT F.ID, F.NAME, MAX(COALESCE(R.MODE, 0)) " +
+                        "FROM SUSER U " +
+                        "INNER JOIN SGROUPROLE R ON U.SGROUPUSERID = R.SGROUPUSERID " +
+                        "INNER JOIN SFUNCTION F ON F.ID = R.SFUNCTIONID " +
+                        "WHERE U.ID = @UserId GROUP BY F.ID, F.NAME";
+                    cmd.Parameters.Add("@UserId", FbDbType.VarChar).Value = userId;
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                            perms.Add(AsString(r[0]), AsString(r[1]), r[2] is DBNull ? 0 : Convert.ToInt32(r[2]));
+                    }
+                }
+                perms.MarkReportPermissionsLoaded();
+                using (var rcmd = conn.CreateCommand())
+                {
+                    rcmd.CommandText =
+                        "SELECT DISTINCT R.SREPORTID " +
+                        "FROM SUSER U " +
+                        "INNER JOIN SREPORTROLE R ON U.SGROUPUSERID = R.SGROUPUSERID " +
+                        "WHERE U.ID = @UserId AND COALESCE(R.MODE, 0) = @AllowedMode";
+                    rcmd.Parameters.Add("@UserId", FbDbType.VarChar).Value = userId;
+                    rcmd.Parameters.Add("@AllowedMode", FbDbType.Integer).Value = ReportMenuConstants.ReportRoleAllowedMode;
+                    using (var r = rcmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            string rid = AsString(r[0]);
+                            if (!string.IsNullOrEmpty(rid))
+                                perms.AddReport(rid);
+                        }
+                    }
                 }
             }
             return perms;

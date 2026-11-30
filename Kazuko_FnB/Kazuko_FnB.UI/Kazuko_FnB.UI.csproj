@@ -406,6 +406,9 @@
     <Compile Include="BusinessResultView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ReportNotImplementedView.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OrderControlView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -675,6 +678,9 @@
     <Compile Include="Diagnostics\SelfTest.HeThong.cs" />
     <Compile Include="Diagnostics\SelfTest.HeThong.Restore.cs" />
     <Compile Include="Diagnostics\SelfTest.HeThong.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportMenuB0.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportMenuB0.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportMenuB0.Helpers.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
@@ -896,6 +902,7 @@
     <Compile Include="Shell\GlyphMap.cs" />
     <Compile Include="Shell\IconCatalog.cs" />
     <Compile Include="Shell\MainMenuBuilder.cs" />
+    <Compile Include="Shell\ReportMenuTreeBuilder.cs" />
     <Compile Include="ThemeApplier.cs" />
     <Compile Include="Theme\BuiltInThemes.cs" />
     <Compile Include="Theme\ContrastChecker.cs" />
