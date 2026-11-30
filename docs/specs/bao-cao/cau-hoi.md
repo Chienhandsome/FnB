@@ -74,6 +74,9 @@ Seed: khách KHTEST01 và NCC có nợ; HD001 (100.000 đã thanh toán, giảm 
 - **CHỜ-2 (menu):** xem phần trên.
 - **Chưa làm** (cần dữ liệu chưa seed hoặc nhiều thời gian): CHỜ-3 (hoa hồng: chưa có `DMATHANG.HOAHONG`), CHỜ-5 (nhóm cháu lãi gộp: chưa có cây nhóm nhiều tầng), CHỜ-6 (tồn quỹ với phiếu `LOAI=2` có NCC: chưa seed phiếu trả NCC), CHỜ-7 (đơn vị chẵn: DB chưa có mặt hàng đơn vị chẵn), CHỜ-8 (sinh nhật: chưa seed `NGAYSINH`), CHỜ-9 (`LOAI 5/6`: không thấy trong bản chép, cần DB thật).
 - Bản chép đã đóng. Mã băm `DATA.fdb` gốc vẫn `20143819…d53`.
+- **CHỜ-1 đã điều tra (30/11, theo Chiến):** lỗi do **seed thiếu cột**, không phải app. Cấu hình cột của "Bán hàng theo ngày" (`SREPORTTEMPLATE.CONFIG`) lấy "Tiền hàng" từ `TDONHANG.TIENHANG` nhưng dữ liệu app dùng `TIENHANGCHUAGIAM` (theo tài liệu: tiền hàng = Σ TIENHANGCHUAGIAM), và "Giảm giá tổng" từ `TIENGIAMGIATONG`. Seed cũ chỉ ghi `TIENHANG`, `TIENGIAMGIA`, nên hai cột báo cáo bằng 0. Đã seed lại (`TIENHANGCHUAGIAM`, `GIAMGIAMATHANG`, `TIENGIAMGIATONG`). Chưa mở app để xác nhận số sau seed lại; **không có** bằng chứng app cố ý hiện 0.
+- Seed bổ sung (30/11): nhân viên bán `NV TEST` (hoa hồng 5% mặt hàng), mặt hàng đơn vị chẵn `kg` quy đổi 12, nhóm cha–con–cháu, khách sinh nhật 25/11, phiếu trả NCC `TRA01` 50.000 (LOAI 2, tháng 11).
+- **LOAI 5/6 (CHỜ-9): chờ DB thật.** Không seed và không có trong bản chép; không chặn các đợt khác.
 
 ## Chưa kiểm trong lần viết spec này
 
