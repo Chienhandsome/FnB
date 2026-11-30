@@ -65,6 +65,16 @@ Chiến duyệt 30/11: theo đề xuất của Claude ở mọi câu (Q1 chốt 
 | CHỜ-8 | "Khách hàng đến ngày sinh nhật": khoảng lọc | Cách lọc ngày sinh (cấu hình chỉ có nhóm khách) |
 | CHỜ-9 | `LOAI = 5, 6` là phiếu gì (KQKD, biểu đồ ngày trong tháng, XNT chi tiết dùng) | `SELECT DISTINCT LOAI` trên DB thật của Chiến (DB mẫu 0 dòng) |
 
+## Kết quả thử app gốc trên bản chép (30/11, `posbc`, seed bằng SQL)
+
+Seed: khách KHTEST01 và NCC có nợ; HD001 (100.000 đã thanh toán, giảm 10.000, tiền mặt 60.000 + CK 40.000); HD002 (80.000 nợ khách, chưa trả); HD003 (50.000 **chưa thanh toán**, vãng lai); PN001 (nhập NCC 300.000, trả 100.000); PT001 thu nợ khách 20.000; PC001 chi NCC 30.000. Mặt hàng `tttâ` giá vốn 60.000.
+
+- **CHỜ-1 (một báo cáo, Báo cáo bán hàng theo ngày, 01/11–30/11):** chỉ liệt kê HD001 và HD002 (đã thanh toán), **HD003 không có** → báo cáo lọc `DATHANHTOAN = 30`. Tổng cộng 180.000, tiền mặt 60.000 khớp. **Lạ:** cột "Tiền hàng" và "Giảm giá" hiện **0** cho cả HD001 (seed có `TIENHANG` 110.000, giảm 10.000). Chưa biết do cột báo cáo đọc trường khác (ví dụ `TIENHANGCHUAGIAM`, không seed) hay do app; cần seed đủ trường rồi thử lại trước khi chốt. Các báo cáo TS khác (7 nhóm còn lại) chưa thử.
+- **CHỜ-4 (Báo cáo công nợ khách hàng, 01/11–30/11):** Nợ đầu 0, Mua 180.000 (HD001 + HD002), Thanh toán 120.000 (100.000 bill + 20.000 phiếu thu), Nợ cuối 60.000. Khớp tính tay (80.000 − 20.000). **Kết luận:** lỗi `@TODATE` **không làm mất** phát sinh trong kỳ trên bản này (ít nhất với một kỳ có phát sinh). Bỏ cảnh báo của Q-CHỜ-4 về việc mất số; vẫn giữ tên tham số y hệt.
+- **CHỜ-2 (menu):** xem phần trên.
+- **Chưa làm** (cần dữ liệu chưa seed hoặc nhiều thời gian): CHỜ-3 (hoa hồng: chưa có `DMATHANG.HOAHONG`), CHỜ-5 (nhóm cháu lãi gộp: chưa có cây nhóm nhiều tầng), CHỜ-6 (tồn quỹ với phiếu `LOAI=2` có NCC: chưa seed phiếu trả NCC), CHỜ-7 (đơn vị chẵn: DB chưa có mặt hàng đơn vị chẵn), CHỜ-8 (sinh nhật: chưa seed `NGAYSINH`), CHỜ-9 (`LOAI 5/6`: không thấy trong bản chép, cần DB thật).
+- Bản chép đã đóng. Mã băm `DATA.fdb` gốc vẫn `20143819…d53`.
+
 ## Chưa kiểm trong lần viết spec này
 
 - Chưa mở app gốc, chưa build, chưa chạy selftest (ràng buộc của phiên).
