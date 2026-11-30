@@ -7,11 +7,11 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Data
 {
     /// <summary>
-    /// Repository chỉ đọc cho khung báo cáo SQL dùng chung và 7 báo cáo công nợ &amp; tồn quỹ (đợt B1).
+    /// Repository chỉ đọc cho khung báo cáo SQL dùng chung (đợt B1 công nợ &amp; tồn quỹ; đợt B2 quản trị ở SqlReportRepository.B2.cs).
     /// Mọi câu SQL tham số hóa; mọi cột tiền trả về trong DataTable "Table0" đều có kiểu decimal (không double).
     /// Không ghi vào bất kỳ bảng nào.
     /// </summary>
-    public sealed class SqlReportRepository
+    public sealed partial class SqlReportRepository
     {
         private readonly string _databasePath;
 
@@ -74,6 +74,8 @@ namespace Kazuko_FnB.Data
             string key = (tableName ?? "").Trim().ToUpperInvariant();
             if (key == "DNGANHANG")
                 key = "DTAIKHOANNGANHANG";
+            if (key == "DNHOMHANGHOA")
+                key = "DNHOMMATHANG";
 
             return DbHelper.Read(_databasePath, conn =>
             {
@@ -83,6 +85,8 @@ namespace Kazuko_FnB.Data
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DNHOMKHACHHANG WHERE STATUS = @S ORDER BY SORTORDER, NAME", true);
                     case "DNHOMNHACUNGCAP":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DNHOMNHACUNGCAP WHERE STATUS = @S ORDER BY SORTORDER, NAME", true);
+                    case "DNHOMMATHANG":
+                        return ReadLookupTable(conn, "SELECT ID, NAME FROM DNHOMMATHANG WHERE STATUS = @S ORDER BY SORTORDER, NAME", true);
                     case "DKHACHHANG":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DKHACHHANG WHERE STATUS = @S ORDER BY NAME", true);
                     case "DNHACUNGCAP":

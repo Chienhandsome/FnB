@@ -40,6 +40,7 @@ namespace Kazuko_FnB.UI
         private readonly Label _noteLabel = new Label { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Panel _contentHost = new Panel { Dock = DockStyle.Fill };
         private readonly DataGridView _grid = new DataGridView();
+        private readonly Label _deniedLabel = new Label { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Visible = false };
 
         private readonly FlatButton _btnLoad = new FlatButton { Text = "Tải dữ liệu (F5)", Tag = "primary" };
         private readonly FlatButton _btnPreview = new FlatButton { Text = "Xem trước" };
@@ -58,6 +59,7 @@ namespace Kazuko_FnB.UI
         private SqlReportResult _loadedResult;
         private string _lastDataErrorMessage;
         private bool _showingGrid;
+        private bool _accessDenied;
 
         internal bool SuppressErrorPopup { get; set; }
         internal string LastWarningMessageForTest { get; private set; }
@@ -82,6 +84,7 @@ namespace Kazuko_FnB.UI
             _noteFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize, FontStyle.Italic);
 
             SqlReportRegistry.TryResolve(_reportId, out _definition);
+            _accessDenied = _definition != null && !SqlReportService.CanAccessReport(_definition, _session);
             LoadMetadataSafe();
 
             ConfigureGrid();
@@ -90,9 +93,11 @@ namespace Kazuko_FnB.UI
 
             _contentHost.Controls.Add(_reportController.PreviewControl);
             _contentHost.Controls.Add(_grid);
+            _contentHost.Controls.Add(_deniedLabel);
             _grid.Visible = false;
-            _reportController.PreviewControl.Visible = true;
-            _reportController.PreviewControl.BringToFront();
+            _reportController.PreviewControl.Visible = !_accessDenied;
+            if (!_accessDenied)
+                _reportController.PreviewControl.BringToFront();
 
             Controls.Add(_contentHost);
             Controls.Add(_noteBar);
@@ -168,6 +173,8 @@ namespace Kazuko_FnB.UI
             _noteLabel.Text = note;
             _noteBar.Controls.Add(_noteLabel);
             _noteBar.Visible = note.Length > 0;
+            _noteBar.SizeChanged += delegate { UpdateNoteBarHeight(); };
+            UpdateNoteBarHeight();
         }
 
         private void AddFilterField(SqlReportParamDefinition param, float s)
@@ -297,6 +304,11 @@ namespace Kazuko_FnB.UI
 
         private void InitializeData()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(false);
+                return;
+            }
             try
             {
                 DateTime dbToday = _service.GetServerDate();
@@ -340,6 +352,11 @@ namespace Kazuko_FnB.UI
 
         public void ReloadAll()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(true);
+                return;
+            }
             if (_reportController.IsBusy)
                 return;
 
@@ -439,7 +456,13 @@ namespace Kazuko_FnB.UI
                 {
                     try
                     {
-                        SqlReportResult next = _service.Execute(request);
+                        SqlReportResult next = _service.Execute(request, _session);
+                        if (next.AccessDenied)
+                        {
+                            next.Dispose();
+                            ApplyAccessDeniedState(true);
+                            return null;
+                        }
                         ReplaceLoadedResult(next);
                         PopulateGrid(next);
                         LoadCountForTest++;
@@ -465,14 +488,6 @@ namespace Kazuko_FnB.UI
                     }
                 },
                 SuppressErrorPopup);
-        }
-
-        private void ReplaceLoadedResult(SqlReportResult next)
-        {
-            SqlReportResult old = _loadedResult;
-            _loadedResult = next;
-            if (old != null && !ReferenceEquals(old, next))
-                old.Dispose();
         }
     }
 }

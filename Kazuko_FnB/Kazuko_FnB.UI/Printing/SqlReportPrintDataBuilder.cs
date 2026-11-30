@@ -24,10 +24,6 @@ namespace Kazuko_FnB.UI.Printing
                 throw new ArgumentNullException("result");
 
             var ds = new DataSet("Data");
-            DataTable copy = result.Table != null ? result.Table.Copy() : new DataTable("Table0");
-            copy.TableName = "Table0";
-            ds.Tables.Add(copy);
-
             SqlReportDefinition def = SqlReportRegistry.GetByCode(result.Code);
             string defaultFileName = def != null && !string.IsNullOrWhiteSpace(def.DefaultFileName)
                 ? def.DefaultFileName
@@ -36,6 +32,36 @@ namespace Kazuko_FnB.UI.Printing
                 ? result.ReportTitle
                 : (def != null ? def.DefaultTitle : PrintConstants.DefaultPreviewTitle);
 
+            if (result.AccessDenied)
+            {
+                ds.Tables.Add(new DataTable("Table0"));
+                return new PrintJobData
+                {
+                    DataSet = ds,
+                    DefaultFileName = defaultFileName,
+                    PreviewTitle = title,
+                    RaiseStartReportWithData = false
+                };
+            }
+
+            DataTable copy = result.Table != null ? result.Table.Copy() : new DataTable("Table0");
+            copy.TableName = "Table0";
+            ds.Tables.Add(copy);
+
+            if (result.ExtraTables != null)
+            {
+                for (int i = 0; i < result.ExtraTables.Count; i++)
+                {
+                    DataTable extra = result.ExtraTables[i];
+                    if (extra == null)
+                        continue;
+                    DataTable extraCopy = extra.Copy();
+                    if (string.IsNullOrWhiteSpace(extraCopy.TableName))
+                        extraCopy.TableName = "Table" + (i + 1);
+                    ds.Tables.Add(extraCopy);
+                }
+            }
+
             var job = new PrintJobData
             {
                 DataSet = ds,
@@ -43,6 +69,12 @@ namespace Kazuko_FnB.UI.Printing
                 PreviewTitle = title,
                 RaiseStartReportWithData = false
             };
+
+            if (result.PositionalReportParams != null)
+            {
+                foreach (KeyValuePair<int, object> kv in result.PositionalReportParams)
+                    job.PositionalParameters[kv.Key] = kv.Value;
+            }
 
             if (paramDefs != null)
             {

@@ -194,6 +194,11 @@ namespace Kazuko_FnB.UI
 
         public void ShowPreviewMode()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(true);
+                return;
+            }
             _showingGrid = false;
             _grid.Visible = false;
             _reportController.PreviewControl.Visible = true;
@@ -204,6 +209,11 @@ namespace Kazuko_FnB.UI
 
         public void ShowGridMode()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(true);
+                return;
+            }
             _showingGrid = true;
             _reportController.PreviewControl.Visible = false;
             _grid.Visible = true;
@@ -213,6 +223,11 @@ namespace Kazuko_FnB.UI
 
         public bool PrintCurrentReport()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(true);
+                return false;
+            }
             if (_reportController.CurrentReport == null)
                 ReloadAll();
 
@@ -243,6 +258,11 @@ namespace Kazuko_FnB.UI
 
         public bool ExportExcel()
         {
+            if (_accessDenied)
+            {
+                ApplyAccessDeniedState(true);
+                return false;
+            }
             string defaultFile = _definition != null && !string.IsNullOrWhiteSpace(_definition.DefaultFileName)
                 ? _definition.DefaultFileName
                 : "BaoCao";
@@ -252,6 +272,48 @@ namespace Kazuko_FnB.UI
                 defaultFile,
                 GridExportOutputForTest,
                 msg => LastMessageForTest = msg);
+        }
+
+        private void ApplyAccessDeniedState(bool showPopup)
+        {
+            _accessDenied = true;
+            _grid.Rows.Clear();
+            _grid.Columns.Clear();
+            ReplaceLoadedResult(null);
+            _grid.Visible = false;
+            _reportController.PreviewControl.Visible = false;
+            _deniedLabel.Font = _bodyFont;
+            _deniedLabel.Text = SqlReportRegistry.NoViewCostPermissionMessage;
+            _deniedLabel.Visible = true;
+            _deniedLabel.BringToFront();
+            LastWarningMessageForTest = SqlReportRegistry.NoViewCostPermissionMessage;
+            LastMessageForTest = SqlReportRegistry.NoViewCostPermissionMessage;
+            if (showPopup && !SuppressErrorPopup)
+                Msg.Warning(this, SqlReportRegistry.NoViewCostPermissionMessage);
+        }
+
+        private void UpdateNoteBarHeight()
+        {
+            if (!_noteBar.Visible)
+                return;
+            float s = _scale;
+            int availW = Math.Max((int)(200 * s), (_noteBar.Width > 0 ? _noteBar.Width : 900) - _noteBar.Padding.Horizontal);
+            System.Drawing.Size measured = TextRenderer.MeasureText(
+                _noteLabel.Text ?? "",
+                _noteFont,
+                new System.Drawing.Size(availW, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+            int desired = Math.Max((int)(26 * s), measured.Height + _noteBar.Padding.Vertical + (int)(4 * s));
+            if (_noteBar.Height != desired)
+                _noteBar.Height = desired;
+        }
+
+        private void ReplaceLoadedResult(SqlReportResult next)
+        {
+            SqlReportResult old = _loadedResult;
+            _loadedResult = next;
+            if (old != null && !ReferenceEquals(old, next))
+                old.Dispose();
         }
 
         // ------------------------------------------------------------------ Hỗ trợ selftest
@@ -269,6 +331,9 @@ namespace Kazuko_FnB.UI
         internal FlatButton ExportExcelButtonForTest { get { return _btnExcel; } }
         internal string LastErrorMessageForTest { get { return _reportController.LastErrorMessage ?? _lastDataErrorMessage; } }
         internal bool NoteVisibleForTest { get { return _noteBar.Visible; } }
+        internal string NoteTextForTest { get { return _noteLabel.Text; } }
+        internal bool IsAccessDeniedForTest { get { return _accessDenied; } }
+        internal Label AccessDeniedLabelForTest { get { return _deniedLabel; } }
 
         internal EmbeddedReportTemplateLoader TemplateLoaderForTest
         {
@@ -366,6 +431,9 @@ namespace Kazuko_FnB.UI
             _noteBar.BackColor = t.Surface;
             _noteLabel.BackColor = t.Surface;
             _noteLabel.ForeColor = t.TextMuted;
+
+            _deniedLabel.BackColor = t.Background;
+            _deniedLabel.ForeColor = t.Danger;
 
             _contentHost.BackColor = t.Background;
             ThemeApplier.ApplyGrid(_grid, t);

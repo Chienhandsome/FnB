@@ -80,6 +80,14 @@ namespace Kazuko_FnB.Domain
             // TONQUY: DB POS TAP không có bảng DNGANHANG, lookup thật là DTAIKHOANNGANHANG.
             if (string.Equals(p.LookupTable, "DNGANHANG", StringComparison.OrdinalIgnoreCase))
                 p.LookupTable = "DTAIKHOANNGANHANG";
+            // B2 lãi gộp: tên tham số @DNHOMHANGHOAID / bảng DNHOMHANGHOA ánh xạ sang DNHOMMATHANG.
+            if (string.Equals(p.LookupTable, "DNHOMHANGHOA", StringComparison.OrdinalIgnoreCase)
+                || ((string.Equals(p.Name, "@DNHOMHANGHOAID", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(p.Name, "@DNHOMMATHANGID", StringComparison.OrdinalIgnoreCase))
+                    && string.IsNullOrWhiteSpace(p.LookupTable)))
+            {
+                p.LookupTable = "DNHOMMATHANG";
+            }
         }
 
         private static SqlReportParamControl ParseControlType(string raw, string lookupTable)

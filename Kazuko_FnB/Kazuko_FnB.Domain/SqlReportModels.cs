@@ -4,17 +4,24 @@ using System.Data;
 
 namespace Kazuko_FnB.Domain
 {
-    /// <summary>Mã nội bộ các báo cáo SQL triển khai theo đợt (B1: 7 báo cáo công nợ &amp; tồn quỹ).</summary>
+    /// <summary>Mã nội bộ các báo cáo SQL triển khai theo đợt (B1: công nợ &amp; tồn quỹ; B2: báo cáo quản trị).</summary>
     public enum SqlReportCode
     {
         None = 0,
-        CustomerDebtPeriod = 1,     // CN-KH-KY (3277f782)
-        SupplierDebtPeriod = 2,     // CN-NCC-KY (0fa7c207)
-        CustomerDebtReconcile = 3,  // DC-KH (46022918)
-        SupplierDebtReconcile = 4,  // DC-NCC (0d555613)
-        CustomerDebtSummary = 5,    // TH-KH (2fec6d44)
-        SupplierDebtSummary = 6,    // TH-NCC (14b4bc7d)
-        CashFundBalance = 7         // TONQUY (4c7c3a16)
+        CustomerDebtPeriod = 1,          // CN-KH-KY (3277f782)
+        SupplierDebtPeriod = 2,          // CN-NCC-KY (0fa7c207)
+        CustomerDebtReconcile = 3,       // DC-KH (46022918)
+        SupplierDebtReconcile = 4,       // DC-NCC (0d555613)
+        CustomerDebtSummary = 5,         // TH-KH (2fec6d44)
+        SupplierDebtSummary = 6,         // TH-NCC (14b4bc7d)
+        CashFundBalance = 7,             // TONQUY (4c7c3a16)
+        GrossProfitSummaryByCost = 8,    // LG-TH-VON (3063bf7d)
+        GrossProfitSummaryByBuyPrice = 9,// LG-TH-NHAP (24236ec6)
+        GrossProfitDetailByCost = 10,    // LG-CT-VON (ae8442a0)
+        GrossProfitDetailByBuyPrice = 11,// LG-CT-NHAP (af533035)
+        Top20BestSellingItems = 12,      // TOP20 (dea509ea)
+        SalesSituationAnalysis = 13,     // PHANTICH (43bddb35)
+        SalesByHour = 14                 // THEOGIO (36309424)
     }
 
     /// <summary>Kiểu điều khiển tham số lọc đọc từ SREPORT.PARAMS.</summary>
@@ -87,6 +94,8 @@ namespace Kazuko_FnB.Domain
         public string DefaultTitle { get; set; }
         public string DefaultFileName { get; set; }
         public string ScreenNote { get; set; }
+        public int Batch { get; set; }
+        public bool RequiresViewCostPermission { get; set; }
         public List<SqlReportParamDefinition> FallbackParams { get; private set; }
         public List<SqlReportColumnMeta> Columns { get; private set; }
     }
@@ -123,19 +132,25 @@ namespace Kazuko_FnB.Domain
         public Dictionary<string, string> ParamDisplayTexts { get; private set; }
     }
 
-    /// <summary>Kết quả thực thi một báo cáo SQL: DataTable tên "Table0" có đúng tên cột SQL gốc.</summary>
+    /// <summary>Kết quả thực thi một báo cáo SQL: DataTable tên "Table0" (và Table1.. nếu nhiều bảng) có đúng tên cột SQL gốc.</summary>
     public sealed class SqlReportResult : IDisposable
     {
         public SqlReportResult()
         {
             Columns = new List<SqlReportColumnMeta>();
+            ExtraTables = new List<DataTable>();
+            PositionalReportParams = new Dictionary<int, object>();
         }
 
         public string ReportId { get; set; }
         public SqlReportCode Code { get; set; }
         public string ReportTitle { get; set; }
         public DataTable Table { get; set; }
+        public List<DataTable> ExtraTables { get; private set; }
+        public Dictionary<int, object> PositionalReportParams { get; private set; }
         public List<SqlReportColumnMeta> Columns { get; set; }
+        public bool AccessDenied { get; set; }
+        public string ErrorMessage { get; set; }
 
         public void Dispose()
         {
@@ -143,6 +158,15 @@ namespace Kazuko_FnB.Domain
             {
                 Table.Dispose();
                 Table = null;
+            }
+            if (ExtraTables != null)
+            {
+                for (int i = 0; i < ExtraTables.Count; i++)
+                {
+                    if (ExtraTables[i] != null)
+                        ExtraTables[i].Dispose();
+                }
+                ExtraTables.Clear();
             }
         }
     }
@@ -164,7 +188,7 @@ namespace Kazuko_FnB.Domain
         public decimal OrderOpening { get; set; }
     }
 
-    /// <summary>Bảng đăng ký 7 báo cáo SQL đợt B1 (công nợ &amp; tồn quỹ) theo tiền tố SREPORT.ID.</summary>
+    /// <summary>Bảng đăng ký các báo cáo SQL (B1: công nợ &amp; tồn quỹ; B2: quản trị) theo tiền tố SREPORT.ID.</summary>
     public static class SqlReportRegistry
     {
         public const string CustomerDebtPeriodPrefix = "3277f782";
@@ -175,13 +199,33 @@ namespace Kazuko_FnB.Domain
         public const string SupplierDebtSummaryPrefix = "14b4bc7d";
         public const string CashFundBalancePrefix = "4c7c3a16";
 
+        public const string GrossProfitSummaryByCostPrefix = "3063bf7d";
+        public const string GrossProfitSummaryByBuyPricePrefix = "24236ec6";
+        public const string GrossProfitDetailByCostPrefix = "ae8442a0";
+        public const string GrossProfitDetailByBuyPricePrefix = "af533035";
+        public const string Top20BestSellingItemsPrefix = "dea509ea";
+        public const string SalesSituationAnalysisPrefix = "43bddb35";
+        public const string SalesByHourPrefix = "36309424";
+
         public const string AllLookupLabel = "Tất cả";
+        public const string NoViewCostPermissionMessage = "Bạn không có quyền xem giá nhập";
 
         private static readonly List<SqlReportDefinition> Definitions = BuildDefinitions();
 
         public static IList<SqlReportDefinition> AllDefinitions
         {
             get { return Definitions.AsReadOnly(); }
+        }
+
+        public static List<SqlReportDefinition> GetByBatch(int batch)
+        {
+            var result = new List<SqlReportDefinition>();
+            for (int i = 0; i < Definitions.Count; i++)
+            {
+                if (Definitions[i].Batch == batch)
+                    result.Add(Definitions[i]);
+            }
+            return result;
         }
 
         public static bool IsImplemented(string reportId)
@@ -325,10 +369,14 @@ namespace Kazuko_FnB.Domain
             tonQuy.Columns.Add(new SqlReportColumnMeta { ColumnName = "TON", HeaderText = "Tồn", IsDecimal = true });
             list.Add(tonQuy);
 
+            for (int i = 0; i < list.Count; i++)
+                list[i].Batch = 1;
+            SqlReportB2Definitions.AppendTo(list);
+
             return list;
         }
 
-        private static SqlReportParamDefinition MakeParam(string name, string label, SqlReportParamControl ctrl, string table, bool mustInput)
+        internal static SqlReportParamDefinition MakeParam(string name, string label, SqlReportParamControl ctrl, string table, bool mustInput)
         {
             return new SqlReportParamDefinition
             {

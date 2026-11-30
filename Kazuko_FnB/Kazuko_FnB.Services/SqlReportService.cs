@@ -8,7 +8,7 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Services
 {
     /// <summary>
-    /// Dịch vụ điều phối báo cáo SQL dùng chung và logic hậu xử lý AfterGetData (đợt B1).
+    /// Dịch vụ điều phối báo cáo SQL dùng chung và logic hậu xử lý AfterGetData (đợt B1 công nợ/quỹ, đợt B2 quản trị).
     /// Toàn bộ tính toán tiền dùng kiểu decimal; không chứa SQL trực tiếp (gọi SqlReportRepository).
     /// </summary>
     public sealed class SqlReportService
@@ -18,6 +18,29 @@ namespace Kazuko_FnB.Services
         public SqlReportService(string databasePath)
         {
             _repository = new SqlReportRepository(databasePath);
+        }
+
+        /// <summary>Kiểm tra quyền "Xem giá nhập" (SFUNCTION ID 1edce531-ffba-4b06-be16-3d7d6bbedb9e) trên đúng phiên.</summary>
+        public static bool CanViewCost(UserSession session)
+        {
+            if (session == null)
+                return false;
+            if (session.IsAdmin)
+                return true;
+            if (session.Permissions == null)
+                return false;
+            return session.Permissions.Can(ItemSalesConstants.ViewCostPermissionName, RoleModes.View)
+                || (session.Permissions.ModeById(ItemSalesConstants.ViewCostFunctionId) & RoleModes.View) == RoleModes.View;
+        }
+
+        /// <summary>Báo cáo lãi gộp chỉ cho phép khi quản trị hoặc có quyền "Xem giá nhập"; báo cáo khác luôn được chạy.</summary>
+        public static bool CanAccessReport(SqlReportDefinition def, UserSession session)
+        {
+            if (def == null)
+                return false;
+            if (!def.RequiresViewCostPermission)
+                return true;
+            return CanViewCost(session);
         }
 
         public DateTime GetServerDate()
@@ -73,8 +96,14 @@ namespace Kazuko_FnB.Services
             return true;
         }
 
-        /// <summary>Thực thi báo cáo SQL theo mã báo cáo và áp dụng logic AfterGetData (nếu có).</summary>
+        /// <summary>Thực thi báo cáo SQL theo phiên hiện tại (AppSession.Current).</summary>
         public SqlReportResult Execute(SqlReportRequest request)
+        {
+            return Execute(request, AppSession.Current);
+        }
+
+        /// <summary>Thực thi báo cáo SQL theo mã báo cáo, kiểm quyền "Xem giá nhập" (nếu cần) và áp dụng AfterGetData.</summary>
+        public SqlReportResult Execute(SqlReportRequest request, UserSession session)
         {
             if (request == null)
                 throw new ArgumentNullException("request");
@@ -85,12 +114,30 @@ namespace Kazuko_FnB.Services
             if (def == null)
                 throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
 
+            string resolvedTitle = string.IsNullOrWhiteSpace(request.ReportTitle) ? def.DefaultTitle : request.ReportTitle.Trim();
+            if (!CanAccessReport(def, session))
+            {
+                return new SqlReportResult
+                {
+                    ReportId = request.ReportId ?? "",
+                    Code = def.Code,
+                    ReportTitle = resolvedTitle,
+                    Table = new DataTable("Table0"),
+                    Columns = new List<SqlReportColumnMeta>(),
+                    AccessDenied = true,
+                    ErrorMessage = SqlReportRegistry.NoViewCostPermissionMessage
+                };
+            }
+
             DateTime today = _repository.GetServerDate();
             DateTime defaultFrom = new DateTime(today.Year, today.Month, 1);
             DateTime fromDate = ReadDate(request.ParamValues, "@FromDate", defaultFrom);
             DateTime toDate = ReadDate(request.ParamValues, "@ToDate", today);
 
             DataTable table;
+            var extraTables = new List<DataTable>();
+            var positionalParams = new Dictionary<int, object>();
+
             switch (def.Code)
             {
                 case SqlReportCode.CustomerDebtPeriod:
@@ -144,19 +191,75 @@ namespace Kazuko_FnB.Services
                         break;
                     }
 
+                case SqlReportCode.GrossProfitSummaryByCost:
+                    table = _repository.ExecuteGrossProfitSummaryByCost(
+                        fromDate, toDate, ReadProductGroupParam(request.ParamValues, "@DNHOMHANGHOAID", "@DNHOMMATHANGID"));
+                    break;
+
+                case SqlReportCode.GrossProfitSummaryByBuyPrice:
+                    table = _repository.ExecuteGrossProfitSummaryByBuyPrice(
+                        fromDate, toDate, ReadProductGroupParam(request.ParamValues, "@DNHOMHANGHOAID", "@DNHOMMATHANGID"));
+                    break;
+
+                case SqlReportCode.GrossProfitDetailByCost:
+                    table = _repository.ExecuteGrossProfitDetailByCost(fromDate, toDate);
+                    break;
+
+                case SqlReportCode.GrossProfitDetailByBuyPrice:
+                    table = _repository.ExecuteGrossProfitDetailByBuyPrice(fromDate, toDate);
+                    break;
+
+                case SqlReportCode.Top20BestSellingItems:
+                    table = _repository.ExecuteTop20BestSellingItems(
+                        fromDate, toDate, ReadProductGroupParam(request.ParamValues, "@DNHOMMATHANGID", "@DNHOMHANGHOAID"));
+                    break;
+
+                case SqlReportCode.SalesSituationAnalysis:
+                    {
+                        SalesAnalysisRawData raw = _repository.ExecuteSalesSituationAnalysis(fromDate, toDate);
+                        SalesAnalysisMetrics metrics = SqlReportPostProcessor.ApplySalesAnalysis(raw, fromDate, toDate);
+                        table = raw.Table0;
+                        if (raw.Table1 != null)
+                            extraTables.Add(raw.Table1);
+                        if (raw.Table2 != null)
+                            extraTables.Add(raw.Table2);
+                        positionalParams[0] = metrics.ClosingStock;
+                        positionalParams[1] = metrics.TotalSoldQty;
+                        positionalParams[2] = metrics.SellingDays;
+                        positionalParams[3] = metrics.AveragePerDay;
+                        break;
+                    }
+
+                case SqlReportCode.SalesByHour:
+                    table = _repository.ExecuteSalesByHour(fromDate, toDate);
+                    break;
+
                 default:
                     throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
             }
 
             table.TableName = "Table0";
-            return new SqlReportResult
+            var result = new SqlReportResult
             {
                 ReportId = request.ReportId ?? "",
                 Code = def.Code,
-                ReportTitle = string.IsNullOrWhiteSpace(request.ReportTitle) ? def.DefaultTitle : request.ReportTitle.Trim(),
+                ReportTitle = resolvedTitle,
                 Table = table,
                 Columns = new List<SqlReportColumnMeta>(def.Columns)
             };
+            for (int i = 0; i < extraTables.Count; i++)
+                result.ExtraTables.Add(extraTables[i]);
+            foreach (KeyValuePair<int, object> kv in positionalParams)
+                result.PositionalReportParams[kv.Key] = kv.Value;
+            return result;
+        }
+
+        private static string ReadProductGroupParam(IDictionary<string, object> values, string primaryName, string fallbackName)
+        {
+            string val = ReadString(values, primaryName);
+            if (val.Length == 0 && !string.IsNullOrEmpty(fallbackName))
+                val = ReadString(values, fallbackName);
+            return val;
         }
 
         private static DateTime ReadDate(IDictionary<string, object> values, string name, DateTime fallback)
@@ -242,6 +345,58 @@ namespace Kazuko_FnB.Services
             }
 
             table.Rows.InsertAt(openingRow, 0);
+        }
+
+        /// <summary>
+        /// AfterGetData của Phân tích tình hình bán hàng (PHANTICH, code.cs gốc):
+        /// tính tổng SL bán từ Table0, số ngày bán = (Đến − Từ).TotalDays + 1, bình quân/ngày = Round(tổng SL / số ngày, 2),
+        /// và thêm cột TILE = Round(100 × SOLUONG / tổng SL, 2) cho Table1 và Table2 bằng decimal.
+        /// </summary>
+        public static SalesAnalysisMetrics ApplySalesAnalysis(SalesAnalysisRawData raw, DateTime fromDate, DateTime toDate)
+        {
+            if (raw == null)
+                throw new ArgumentNullException("raw");
+
+            DataTable dt0 = raw.Table0 ?? new DataTable("Table0");
+            DataTable dt1 = raw.Table1 ?? new DataTable("Table1");
+            DataTable dt2 = raw.Table2 ?? new DataTable("Table2");
+
+            decimal tongSlBan = 0m;
+            if (dt0.Columns.Contains("SOLUONG"))
+            {
+                for (int i = 0; i < dt0.Rows.Count; i++)
+                    tongSlBan += ToDecimal(dt0.Rows[i]["SOLUONG"]);
+            }
+
+            TimeSpan ts = toDate.Date - fromDate.Date;
+            decimal thoiGianBan = (decimal)ts.TotalDays + 1m;
+            decimal binhQuan = thoiGianBan == 0m ? 0m : Math.Round(tongSlBan / thoiGianBan, 2);
+
+            ApplySharePercentColumn(dt1, tongSlBan);
+            ApplySharePercentColumn(dt2, tongSlBan);
+
+            return new SalesAnalysisMetrics
+            {
+                ClosingStock = raw.ClosingStock,
+                TotalSoldQty = tongSlBan,
+                SellingDays = thoiGianBan,
+                AveragePerDay = binhQuan
+            };
+        }
+
+        private static void ApplySharePercentColumn(DataTable dt, decimal tongSlBan)
+        {
+            if (dt == null)
+                return;
+            if (!dt.Columns.Contains("TILE"))
+                dt.Columns.Add("TILE", typeof(decimal));
+            if (!dt.Columns.Contains("SOLUONG"))
+                return;
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                decimal sl = ToDecimal(dt.Rows[i]["SOLUONG"]);
+                dt.Rows[i]["TILE"] = tongSlBan == 0m ? 0m : Math.Round(100m * sl / tongSlBan, 2);
+            }
         }
 
         public static decimal ToDecimal(object value)

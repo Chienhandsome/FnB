@@ -58,7 +58,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     ToolStripMenuItem reportRoot = FindTopMenuByTitle(form.MainMenuStrip, "Báo cáo");
                     var repo = new SqlReportRepository(db);
 
-                    foreach (SqlReportDefinition def in SqlReportRegistry.AllDefinitions)
+                    foreach (SqlReportDefinition def in SqlReportRegistry.GetByBatch(1))
                     {
                         ToolStripMenuItem item = FindMenuStripItemByReportPrefix(reportRoot, def.ReportIdPrefix);
                         if (item == null)
@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             try
             {
-                foreach (SqlReportDefinition def in SqlReportRegistry.AllDefinitions)
+                foreach (SqlReportDefinition def in SqlReportRegistry.GetByBatch(1))
                 {
                     string reportId = FindReportIdByPrefix(db, def.ReportIdPrefix);
                     if (string.IsNullOrEmpty(reportId))

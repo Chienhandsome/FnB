@@ -185,6 +185,8 @@ namespace Kazuko_FnB.Domain
     {
         public DataSet DataSet { get; set; }
         public Dictionary<string, object> Parameters { get; set; }
+        /// <summary>Tham số truyền theo chỉ số trong Report.Parameters (vd. rpt.Parameters[0..3] của PHANTICH).</summary>
+        public Dictionary<int, object> PositionalParameters { get; set; }
         public string DefaultFileName { get; set; }
         public string PreviewTitle { get; set; }
         /// <summary>
@@ -202,6 +204,7 @@ namespace Kazuko_FnB.Domain
         public PrintJobData()
         {
             Parameters = new Dictionary<string, object>(StringComparer.Ordinal);
+            PositionalParameters = new Dictionary<int, object>();
             PreviewTitle = PrintConstants.DefaultPreviewTitle;
         }
 

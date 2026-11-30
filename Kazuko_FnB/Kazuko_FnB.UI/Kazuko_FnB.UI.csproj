@@ -689,6 +689,10 @@
     <Compile Include="Diagnostics\SelfTest.ReportMenuB0.Helpers.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB1.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB1.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB2.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB2.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB2.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB2.Print.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />

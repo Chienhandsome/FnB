@@ -127,6 +127,29 @@ namespace Kazuko_FnB.UI.Printing
                     }
                 }
 
+                if (job != null && job.PositionalParameters != null && job.PositionalParameters.Count > 0)
+                {
+                    foreach (KeyValuePair<int, object> kv in job.PositionalParameters)
+                    {
+                        if (kv.Key >= 0 && kv.Key < report.Parameters.Count)
+                        {
+                            Parameter p = report.Parameters[kv.Key];
+                            if (p != null)
+                            {
+                                if (!string.IsNullOrEmpty(p.Name)
+                                    && report.Dictionary != null
+                                    && report.Dictionary.Totals != null)
+                                {
+                                    Total conflicting = report.Dictionary.Totals.FindByName(p.Name);
+                                    if (conflicting != null)
+                                        report.Dictionary.Totals.Remove(conflicting);
+                                }
+                                p.Value = kv.Value;
+                            }
+                        }
+                    }
+                }
+
                 ResolveReferencedAssemblies(report);
 
                 bool prepared = report.Prepare();
