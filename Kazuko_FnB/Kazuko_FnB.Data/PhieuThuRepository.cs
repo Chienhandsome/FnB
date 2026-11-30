@@ -87,24 +87,10 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>Số phiếu thu tiếp theo theo mẫu của SFORM "Phiếu thu".</summary>
-        public string GenerateNumber()
+        public string GenerateNumber(DateTime? forDate = null)
         {
-            return DbHelper.Read(_databasePath, conn =>
-            {
-                object tpl = DbHelper.Scalar(conn, null,
-                    "SELECT \"NOTEMPLATE\" FROM \"SFORM\" WHERE \"NAME\" = 'Phiếu thu' AND \"STATUS\" = 30");
-                string template = DbHelper.Str(tpl);
-                if (string.IsNullOrWhiteSpace(template))
-                    throw new InvalidDataException("SFORM \"Phiếu thu\" chưa có NOTEMPLATE.");
-                DateTime today = DateTime.Today;
-                string prefix = DocumentNumber.LiteralPrefix(template, today);
-                DataTable t = DbHelper.Table(conn, null,
-                    "SELECT \"NAME\" FROM \"TTHUCHI\" WHERE \"NAME\" STARTING WITH @p", "@p", prefix);
-                var names = new string[t.Rows.Count];
-                for (int i = 0; i < t.Rows.Count; i++)
-                    names[i] = DbHelper.Str(t.Rows[i]["NAME"]);
-                return DocumentNumber.Format(template, today, DocumentNumber.NextSequence(names, prefix));
-            });
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DbHelper.Read(_databasePath, conn => GenerateNumberInTx(conn, null, date));
         }
 
         /// <summary>
@@ -122,7 +108,7 @@ namespace Kazuko_FnB.Data
                 if (isNew)
                 {
                     if (string.IsNullOrWhiteSpace(deposit.Number))
-                        deposit.Number = GenerateNumberInTx(conn, tx);
+                        deposit.Number = GenerateNumberInTx(conn, tx, deposit.Date);
                     object dup = DbHelper.Scalar(conn, tx,
                         "SELECT FIRST 1 \"ID\" FROM \"TTHUCHI\" WHERE \"NAME\" = @n", "@n", deposit.Number);
                     if (dup != null)
@@ -169,9 +155,10 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>Số phiếu chi tiếp theo theo mẫu của SFORM "Phiếu chi" (mặc định "PC(yy)/(*****)").</summary>
-        public string GenerateExpenseNumber()
+        public string GenerateExpenseNumber(DateTime? forDate = null)
         {
-            return DbHelper.Read(_databasePath, conn => GenerateExpenseNumberInTx(conn, null));
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DbHelper.Read(_databasePath, conn => GenerateExpenseNumberInTx(conn, null, date));
         }
 
         /// <summary>
@@ -186,7 +173,7 @@ namespace Kazuko_FnB.Data
             {
                 DateTime now = DbHelper.Now();
                 if (string.IsNullOrWhiteSpace(number))
-                    number = GenerateExpenseNumberInTx(conn, tx);
+                    number = GenerateExpenseNumberInTx(conn, tx, input.Date);
 
                 object dup = DbHelper.Scalar(conn, tx,
                     "SELECT FIRST 1 \"ID\" FROM \"TTHUCHI\" WHERE \"NAME\" = @n", "@n", number);
@@ -227,40 +214,22 @@ namespace Kazuko_FnB.Data
             return savedId;
         }
 
-        private static string GenerateNumberInTx(FirebirdSql.Data.FirebirdClient.FbConnection conn, FirebirdSql.Data.FirebirdClient.FbTransaction tx)
+        private static string GenerateNumberInTx(
+            FirebirdSql.Data.FirebirdClient.FbConnection conn,
+            FirebirdSql.Data.FirebirdClient.FbTransaction tx,
+            DateTime date)
         {
-            // Sinh số trong transaction: đọc mẫu + số lớn nhất hiện có (chưa có phiếu nào khác chen vào
-            // vì app chạy đơn lẻ; trùng vẫn bị chặn ở bước kiểm tra của SaveDeposit).
-            object tpl = DbHelper.Scalar(conn, tx,
-                "SELECT \"NOTEMPLATE\" FROM \"SFORM\" WHERE \"NAME\" = 'Phiếu thu' AND \"STATUS\" = 30");
-            string template = DbHelper.Str(tpl);
-            if (string.IsNullOrWhiteSpace(template))
-                throw new InvalidDataException("SFORM \"Phiếu thu\" chưa có NOTEMPLATE.");
-            DateTime today = DateTime.Today;
-            string prefix = DocumentNumber.LiteralPrefix(template, today);
-            DataTable t = DbHelper.Table(conn, tx,
-                "SELECT \"NAME\" FROM \"TTHUCHI\" WHERE \"NAME\" STARTING WITH @p", "@p", prefix);
-            var names = new string[t.Rows.Count];
-            for (int i = 0; i < t.Rows.Count; i++)
-                names[i] = DbHelper.Str(t.Rows[i]["NAME"]);
-            return DocumentNumber.Format(template, today, DocumentNumber.NextSequence(names, prefix));
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.IncomeVoucher, "TTHUCHI", "NAME", "NGAY", date);
         }
 
-        private static string GenerateExpenseNumberInTx(FirebirdSql.Data.FirebirdClient.FbConnection conn, FirebirdSql.Data.FirebirdClient.FbTransaction tx)
+        private static string GenerateExpenseNumberInTx(
+            FirebirdSql.Data.FirebirdClient.FbConnection conn,
+            FirebirdSql.Data.FirebirdClient.FbTransaction tx,
+            DateTime date)
         {
-            object tpl = DbHelper.Scalar(conn, tx,
-                "SELECT FIRST 1 \"NOTEMPLATE\" FROM \"SFORM\" WHERE \"NAME\" = 'Phiếu chi' AND \"STATUS\" = 30");
-            string template = DbHelper.Str(tpl);
-            if (string.IsNullOrWhiteSpace(template))
-                template = "PC(yy)/(*****)";
-            DateTime today = DateTime.Today;
-            string prefix = DocumentNumber.LiteralPrefix(template, today);
-            DataTable t = DbHelper.Table(conn, tx,
-                "SELECT \"NAME\" FROM \"TTHUCHI\" WHERE \"NAME\" STARTING WITH @p", "@p", prefix);
-            var names = new string[t.Rows.Count];
-            for (int i = 0; i < t.Rows.Count; i++)
-                names[i] = DbHelper.Str(t.Rows[i]["NAME"]);
-            return DocumentNumber.Format(template, today, DocumentNumber.NextSequence(names, prefix));
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.ExpenseVoucher, "TTHUCHI", "NAME", "NGAY", date);
         }
     }
 }

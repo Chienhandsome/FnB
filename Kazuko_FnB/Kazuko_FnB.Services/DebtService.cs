@@ -88,9 +88,9 @@ namespace Kazuko_FnB.Services
             return _repo.GetSupplierDebt(supplierId);
         }
 
-        public string GenerateDebtReceiptNumber()
+        public string GenerateDebtReceiptNumber(DateTime? forDate = null)
         {
-            return _voucherRepo.GenerateNumber(VoucherKind.Income);
+            return _voucherRepo.GenerateDebtReceiptNumber(forDate);
         }
 
         public string FindDefaultDebtReceiptReasonId()

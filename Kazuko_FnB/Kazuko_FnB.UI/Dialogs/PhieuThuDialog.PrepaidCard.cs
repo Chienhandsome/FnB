@@ -128,8 +128,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildPrepaidCardTitle(_kind, true, _readOnly));
 
-                try { _number.Text = _prepaidCardVoucherService.GenerateNumber(_kind); }
-                catch (DataAccessException) { _number.Text = ""; }
+                DateTime defaultDate = DateTime.Today;
+                _date.Value = defaultDate;
+                ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;
 
                 PrepaidCardHolderInfo singleHolder = _prepaidCardPreset.SingleHolder;
@@ -174,8 +175,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     _store.SelectId(_session.CurrentStore.Id);
                 else if (_store.Items.Count > 0)
                     _store.SelectedIndex = 0;
-
-                _date.Value = DateTime.Today;
             }
             finally
             {
@@ -201,6 +200,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 SetTitle(BuildPrepaidCardTitle(row.Kind, false, _readOnly));
+                _lastAutoNumber = null;
                 _number.Text = row.Name ?? "";
                 _date.Value = row.Date;
                 int objIdx = row.ObjectType >= 0 && row.ObjectType < _objectType.Items.Count

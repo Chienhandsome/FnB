@@ -19,8 +19,6 @@ namespace Kazuko_FnB.Domain
         public const int DeletedStatus = PurchaseConstants.DeletedStatus;
         public const int PaidFlag = PurchaseConstants.PaidFlag;
 
-        public const string ExportNumberTemplate = "PX(yy)/(*****)";
-        public const string TransferNumberTemplate = "CK(yy)/(*****)";
         public const string ExportDefaultDescription = "Xuất khác";
         public const string TransferDefaultDescription = "Chuyển kho nội bộ";
 
@@ -51,11 +49,6 @@ namespace Kazuko_FnB.Domain
         public static string FunctionNameOf(StockDocumentKind kind)
         {
             return kind == StockDocumentKind.Transfer ? TransferFunctionName : ExportFunctionName;
-        }
-
-        public static string NumberTemplateOf(StockDocumentKind kind)
-        {
-            return kind == StockDocumentKind.Transfer ? TransferNumberTemplate : ExportNumberTemplate;
         }
 
         public static string DefaultDescriptionOf(StockDocumentKind kind)

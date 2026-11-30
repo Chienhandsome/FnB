@@ -12,7 +12,6 @@ namespace Kazuko_FnB.Domain
         public const int DeletedStatus = -30;
         public const int PaidFlag = 30;
 
-        public const string DefaultNumberTemplate = "PN(yy)/(*****)";
         public const string DefaultDescription = "Nhập mua hàng";
 
         public const string FunctionName = "Nhập kho";

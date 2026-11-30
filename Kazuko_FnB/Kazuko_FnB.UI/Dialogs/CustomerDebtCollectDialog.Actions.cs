@@ -19,10 +19,11 @@ namespace Kazuko_FnB.UI.Dialogs
             _syncing = true;
             try
             {
-                try { _txtNumber.Text = _service.GenerateDebtReceiptNumber(); }
+                DateTime defaultDate = DateTime.Today;
+                _dtDate.Value = defaultDate;
+                try { _txtNumber.Text = _service.GenerateDebtReceiptNumber(defaultDate); }
                 catch (DataAccessException) { _txtNumber.Text = ""; }
-
-                _dtDate.Value = DateTime.Today;
+                _lastAutoNumber = _txtNumber.Text;
 
                 IList<LookupItem> stores;
                 try

@@ -34,9 +34,9 @@ namespace Kazuko_FnB.Services
         public bool CanRemove { get { return SalaryAdvanceRules.Can(_session, RoleModes.Remove); } }
         public bool CanChangeDate { get { return SalaryAdvanceRules.CanChangeDate(_session); } }
 
-        public string GenerateNumber()
+        public string GenerateNumber(DateTime? forDate = null)
         {
-            return _voucherRepo.GenerateNumber(VoucherKind.Expense);
+            return _voucherRepo.GenerateNumber(VoucherKind.Expense, forDate);
         }
 
         public string LoadLatestReasonId()

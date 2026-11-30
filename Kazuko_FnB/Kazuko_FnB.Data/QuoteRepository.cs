@@ -237,21 +237,8 @@ namespace Kazuko_FnB.Data
 
         private static string GenerateNumberCore(FbConnection conn, FbTransaction tx, DateTime date)
         {
-            object tpl = DbHelper.Scalar(conn, tx,
-                "SELECT \"NOTEMPLATE\" FROM \"STABLEDESC\" WHERE \"NAME\" = @tbl",
-                "@tbl", QuoteConstants.TableName);
-            string template = DbHelper.Str(tpl);
-            if (string.IsNullOrWhiteSpace(template))
-                template = QuoteConstants.DefaultNumberTemplate;
-            string prefix = DocumentNumber.LiteralPrefix(template, date);
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT \"NAME\" FROM \"TBAOGIA\" WHERE \"NAME\" STARTING WITH @p",
-                "@p", prefix);
-            var names = new string[dt.Rows.Count];
-            for (int i = 0; i < dt.Rows.Count; i++)
-                names[i] = DbHelper.Str(dt.Rows[i]["NAME"]);
-            int seq = DocumentNumber.NextSequence(names, prefix);
-            return DocumentNumber.Format(template, date, seq);
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.Quote, "TBAOGIA", "NAME", "NGAY", date);
         }
 
         // ------------------------------------------------------------------ Lưu & Xóa (1 transaction)

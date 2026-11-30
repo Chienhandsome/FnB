@@ -174,7 +174,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 decimal cash0 = ReadStoreCashBalance(db, storeId);
                 decimal bank0 = ReadStoreBankNet(db, storeId, bankId);
 
-                string pcA = payoutSvc.GenerateNumber();
+                string pcA = payoutSvc.GenerateNumber(new DateTime(2004, 3, 31));
                 var vA = new VoucherRow
                 {
                     Name = pcA,
@@ -216,7 +216,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 // §6 #12: Chi một phần 600.000 (TM) cho B -> Còn lại 400.000 -> tạo thêm 500.000 (CK qua bankId) -> Đã chi 1.100.000, Còn lại -100.000 (IsOverpaid), nối 2 số phiếu;
                 // chặn CK thiếu TK, chặn ngày ngoài tháng, chặn lý do thu; sửa số tiền cập nhật quỹ; xóa trả quỹ.
-                string pcB1 = payoutSvc.GenerateNumber();
+                string pcB1 = payoutSvc.GenerateNumber(new DateTime(2004, 3, 25));
                 var vB1 = new VoucherRow
                 {
                     Name = pcB1, Date = new DateTime(2004, 3, 25), PayrollId = periodId, EmployeeId = empBId,
@@ -231,7 +231,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 decimal defSecondAmt = PayrollPayoutRules.DefaultPayoutAmount(rowB1.NetSalary, rowB1.RemainingAmount);
 
                 // Tạo thêm phiếu 2 chuyển khoản 500.000 -> vượt thực nhận (1.100.000 > 1.000.000, không có trần).
-                string pcB2 = payoutSvc.GenerateNumber();
+                string pcB2 = payoutSvc.GenerateNumber(new DateTime(2004, 3, 28));
                 var vB2 = new VoucherRow
                 {
                     Name = pcB2, Date = new DateTime(2004, 3, 28), PayrollId = periodId, EmployeeId = empBId,

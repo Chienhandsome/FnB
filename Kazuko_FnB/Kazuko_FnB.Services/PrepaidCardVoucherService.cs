@@ -34,9 +34,9 @@ namespace Kazuko_FnB.Services
         public bool CanRemove { get { return PrepaidCardRules.Can(_session, RoleModes.Remove); } }
         public bool CanChangeDate { get { return PrepaidCardRules.CanChangeVoucherDate(_session); } }
 
-        public string GenerateNumber(VoucherKind kind)
+        public string GenerateNumber(VoucherKind kind, DateTime? forDate = null)
         {
-            return _voucherRepo.GenerateNumber(kind);
+            return _voucherRepo.GenerateNumber(kind, forDate);
         }
 
         public string LoadLatestReasonId(VoucherKind kind)

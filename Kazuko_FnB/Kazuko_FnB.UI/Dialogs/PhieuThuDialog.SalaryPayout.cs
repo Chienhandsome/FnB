@@ -87,14 +87,12 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildSalaryPayoutTitle(true, _readOnly));
 
-                try
-                {
-                    _number.Text = _salaryPayoutService.GenerateNumber();
-                }
-                catch (DataAccessException)
-                {
-                    _number.Text = "";
-                }
+                DateTime defaultDate = PayrollPayoutRules.DefaultPayoutDate(
+                    _salaryPayoutPreset.Year,
+                    _salaryPayoutPreset.Month,
+                    DateTime.Today);
+                _date.Value = defaultDate;
+                ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;
 
                 if (PhieuThuRules.Employee < _objectType.Items.Count)
@@ -129,11 +127,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     _store.SelectId(_session.CurrentStore.Id);
                 else if (_store.Items.Count > 0)
                     _store.SelectedIndex = 0;
-
-                _date.Value = PayrollPayoutRules.DefaultPayoutDate(
-                    _salaryPayoutPreset.Year,
-                    _salaryPayoutPreset.Month,
-                    DateTime.Today);
             }
             finally
             {
@@ -165,6 +158,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 SetTitle(BuildSalaryPayoutTitle(false, _readOnly));
+                _lastAutoNumber = null;
                 _number.Text = row.Name ?? "";
                 _date.Value = row.Date;
                 if (PhieuThuRules.Employee < _objectType.Items.Count)
@@ -285,6 +279,52 @@ namespace Kazuko_FnB.UI.Dialogs
             AnySaved = true;
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        private void ApplyAutoNumber(DateTime voucherDate)
+        {
+            string generated = TryGenerateNumberForDate(voucherDate);
+            _number.Text = generated;
+            _lastAutoNumber = generated;
+        }
+
+        private string TryGenerateNumberForDate(DateTime voucherDate)
+        {
+            DateTime date = voucherDate.Date;
+            try
+            {
+                if (_isDepositMode)
+                    return _phieuThuRepo.GenerateNumber(date);
+                if (_isPrepaidCardMode)
+                    return _prepaidCardVoucherService.GenerateNumber(_kind, date);
+                if (_isSalaryPayoutMode)
+                    return _salaryPayoutService.GenerateNumber(date);
+                if (_isSalaryAdvanceMode)
+                    return _salaryAdvanceService.GenerateNumber(date);
+                return _voucherService.GenerateNumber(_kind, date);
+            }
+            catch (DataAccessException)
+            {
+                return "";
+            }
+        }
+
+        private void OnVoucherDateChanged(object sender, EventArgs e)
+        {
+            if (_loading || _readOnly || !_isNew)
+                return;
+            if (_isDepositMode && _depositPreset != null && !string.IsNullOrEmpty(_depositPreset.ExistingReceiptId))
+                return;
+            string current = (_number.Text ?? "").Trim();
+            if (current.Length == 0 || string.Equals(current, _lastAutoNumber, StringComparison.Ordinal))
+            {
+                string generated = TryGenerateNumberForDate(_date.Value.Date);
+                if (!string.IsNullOrEmpty(generated))
+                {
+                    _number.Text = generated;
+                    _lastAutoNumber = generated;
+                }
+            }
         }
     }
 }

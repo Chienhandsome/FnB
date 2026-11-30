@@ -20,7 +20,7 @@ namespace Kazuko_FnB.Domain
 
         public const string FunctionName = "Khách hàng thân thiết";
         public const string FunctionDateChange = "Thay đổi ngày";
-        public const string DefaultNumberTemplate = "TD(yy)/(*****)";
+        public const string DefaultNumberTemplate = DocumentNumberDefaults.LoyaltyPoints;
         public const string UnassignedGroupTag = "__UNASSIGNED__";
 
         public const string NoPermission = "Bạn không có quyền thực hiện chức năng này.";

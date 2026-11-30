@@ -17,15 +17,8 @@ namespace Kazuko_FnB.Data
 
         public static string GenerateNumberIn(FbConnection conn, FbTransaction tx, DateTime date)
         {
-            string template = StockTakeConstants.DefaultNumberTemplate;
-            string prefix = DocumentNumber.LiteralPrefix(template, date);
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT NAME FROM TDONHANG WHERE NAME STARTING WITH @P",
-                "@P", prefix);
-            var names = new string[dt.Rows.Count];
-            for (int i = 0; i < dt.Rows.Count; i++)
-                names[i] = DbHelper.Str(dt.Rows[i]["NAME"]);
-            return DocumentNumber.Format(template, date, DocumentNumber.NextSequence(names, prefix));
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.StockTake, "TDONHANG", "NAME", "NGAY", date);
         }
 
         public static void InsertHeaderIn(FbConnection conn, FbTransaction tx, StockTakeRow row)

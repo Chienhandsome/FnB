@@ -188,7 +188,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 decimal balSurplus = svc.GetStockBalance(prodSurplusId, whNoNegId);
                 decimal balExact = svc.GetStockBalance(prodExactId, whNoNegId);
                 bool hdr1Ok = r1.Ok
-                    && kkNum1.StartsWith("KK" + DateTime.Today.ToString("yy") + "/", StringComparison.Ordinal)
+                    && kkNum1.StartsWith(DocumentNumber.LiteralPrefix(DocumentNumberDefaults.StockTake, DateTime.Today), StringComparison.Ordinal)
                     && BookingCount(db, "SELECT COUNT(*) FROM TDONHANG WHERE ID = @I AND LOAI = 4 AND STATUS = 30 AND DATHANHTOAN = 30 AND COALESCE(TIENHANG, 0) = 0 AND COALESCE(TONGCONG, 0) = 0", "@I", r1.SavedId) == 1;
                 bool lShortOk = MatchDetailRow(dtLines1, prodShortId, 10m, 7m, 0m, 0m, 3m, 3m);
                 bool lSurplusOk = MatchDetailRow(dtLines1, prodSurplusId, 10m, 12m, 2m, 2m, 0m, 0m);

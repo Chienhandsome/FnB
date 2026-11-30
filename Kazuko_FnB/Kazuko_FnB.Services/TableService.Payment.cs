@@ -50,9 +50,9 @@ namespace Kazuko_FnB.Services
             return new FormRepository(_databasePath).LoadExpenseReasons();
         }
 
-        public string GenerateRefundVoucherNumber()
+        public string GenerateRefundVoucherNumber(DateTime? forDate = null)
         {
-            return new PhieuThuRepository(_databasePath).GenerateExpenseNumber();
+            return new PhieuThuRepository(_databasePath).GenerateExpenseNumber(forDate);
         }
 
         public VoucherInfo ValidateVoucherCode(string code, IList<string> excludeBillIds)

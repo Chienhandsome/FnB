@@ -38,6 +38,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private bool _loadFailed;
         private string _editingId;
         private string _linkedWarning;
+        private string _lastAutoNumber;
 
         private readonly ComboBox _objectType;
         private readonly TextBox _partyName;
@@ -441,6 +442,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (!_loading && !_readOnly && _transfer.Checked && _transfer.Focused && !SuppressPopup)
                     BeginInvoke((Action)delegate { _bank.DroppedDown = true; });
             };
+            _date.ValueChanged += OnVoucherDateChanged;
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 

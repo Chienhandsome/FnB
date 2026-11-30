@@ -33,6 +33,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnClose;
 
         private bool _saved;
+        private bool _loading;
+        private string _lastAutoNumber;
 
         public RefundVoucherResult SavedResult { get; private set; }
         public bool DismissedWithoutSave { get; private set; }
@@ -67,12 +69,40 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = _btnClose;
             AcceptButton = _btnSave;
 
-            string number;
-            try { number = _service.GenerateRefundVoucherNumber(); }
-            catch { number = ""; }
-
-            _txtNumber.Text = number;
-            _dtDate.Value = payment.PaymentDate == DateTime.MinValue ? DateTime.Today : payment.PaymentDate.Date;
+            DateTime refundDate = payment.PaymentDate == DateTime.MinValue ? DateTime.Today : payment.PaymentDate.Date;
+            _loading = true;
+            try
+            {
+                _dtDate.Value = refundDate;
+                string number;
+                try { number = _service.GenerateRefundVoucherNumber(refundDate); }
+                catch { number = ""; }
+                _txtNumber.Text = number;
+                _lastAutoNumber = number;
+            }
+            finally
+            {
+                _loading = false;
+            }
+            _dtDate.ValueChanged += delegate
+            {
+                if (_loading || _saved)
+                    return;
+                string current = (_txtNumber.Text ?? "").Trim();
+                if (current.Length == 0 || string.Equals(current, _lastAutoNumber, StringComparison.Ordinal))
+                {
+                    try
+                    {
+                        string next = _service.GenerateRefundVoucherNumber(_dtDate.Value.Date);
+                        if (!string.IsNullOrEmpty(next))
+                        {
+                            _txtNumber.Text = next;
+                            _lastAutoNumber = next;
+                        }
+                    }
+                    catch { }
+                }
+            };
             _txtCustomer.Text = payment.CustomerName ?? "";
             _txtCustomer.ReadOnly = !string.IsNullOrEmpty(payment.CustomerId);
             _numAmount.Value = Math.Max(0m, Math.Min(_numAmount.Maximum, payment.ExcessDeposit));

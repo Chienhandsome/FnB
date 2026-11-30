@@ -21,18 +21,8 @@ namespace Kazuko_FnB.Data
 
         public static string GenerateNumberIn(FbConnection conn, FbTransaction tx, DateTime date)
         {
-            string template = LoyaltyConstants.DefaultNumberTemplate;
-            string prefix = DocumentNumber.LiteralPrefix(template, date);
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT NAME FROM TTANGGIAMDIEM WHERE NAME STARTING WITH @P",
-                "@P", prefix);
-
-            var names = new string[dt.Rows.Count];
-            for (int i = 0; i < dt.Rows.Count; i++)
-                names[i] = DbHelper.Str(dt.Rows[i]["NAME"]);
-
-            int nextSeq = DocumentNumber.NextSequence(names, prefix);
-            return DocumentNumber.Format(template, date, nextSeq);
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.LoyaltyPoints, "TTANGGIAMDIEM", "NAME", "NGAY", date);
         }
 
         /// <summary>Kiểm tra số phiếu đã tồn tại chưa (không phân biệt hoa/thường/dấu, loại chính phiếu đang sửa).</summary>

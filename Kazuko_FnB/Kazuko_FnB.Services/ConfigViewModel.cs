@@ -11,13 +11,18 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public sealed class ConfigViewModel
     {
+        public const string NumberTemplatesGroupId = "__NUMBER_TEMPLATES__";
+        public const string NumberTemplatesGroupName = "Số phiếu";
+
         // Hai khóa thuộc giao diện cũ (Office Blue/Silver/Black, độ to chữ): bản mới dùng ThemeManager + DPI.
         private static readonly HashSet<string> NotShown = new HashSet<string>(StringComparer.Ordinal)
         {
             "GiaoDienChuongTrinh", "DoToChuHienThi"
         };
 
+        private readonly string _databasePath;
         private readonly ConfigRepository _repo;
+        private readonly DocumentNumberRepository _numberRepo;
         private readonly Dictionary<string, object> _original = new Dictionary<string, object>(StringComparer.Ordinal);
         private readonly Dictionary<string, object> _current = new Dictionary<string, object>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<ConfigItem>> _byGroup = new Dictionary<string, List<ConfigItem>>();
@@ -25,10 +30,13 @@ namespace Kazuko_FnB.Services
 
         public List<ConfigGroup> Groups { get; private set; }
         public List<ConfigItem> AllItems { get; private set; }
+        public List<NumberTemplateItem> NumberTemplates { get; private set; }
 
         public ConfigViewModel(string databasePath)
         {
+            _databasePath = databasePath;
             _repo = new ConfigRepository(databasePath);
+            _numberRepo = new DocumentNumberRepository(databasePath);
             Reload();
         }
 
@@ -60,6 +68,64 @@ namespace Kazuko_FnB.Services
             }
             // Bỏ nhóm không còn khóa nào để hiển thị.
             Groups.RemoveAll(g => _byGroup[g.Id].Count == 0);
+            // Thêm nhóm "Số phiếu" (11 dòng định dạng NOTEMPLATE theo spec B.2).
+            Groups.Add(new ConfigGroup { Id = NumberTemplatesGroupId, Name = NumberTemplatesGroupName, SortOrder = "ZZZ" });
+            _byGroup[NumberTemplatesGroupId] = new List<ConfigItem>();
+            NumberTemplates = _numberRepo.LoadTabItems();
+        }
+
+        public bool IsNumberTemplatesGroup(ConfigGroup group)
+        {
+            return group != null && string.Equals(group.Id, NumberTemplatesGroupId, StringComparison.Ordinal);
+        }
+
+        public void ReloadNumberTemplates()
+        {
+            NumberTemplates = _numberRepo.LoadTabItems();
+        }
+
+        public DocumentNumberValidation ValidateNumberTemplate(string template)
+        {
+            return DocumentNumber.Validate(template);
+        }
+
+        /// <summary>
+        /// Ghi mẫu số phiếu NOTEMPLATE cho một chứng từ trong một giao dịch, đồng thời ghi lưu vết hoạt động nếu đang bật.
+        /// </summary>
+        public int SaveNumberTemplate(DocumentNumberKind kind, string template, string userId, string userName = null)
+        {
+            DocumentNumberValidation v = DocumentNumber.Validate(template);
+            if (!v.IsValid)
+                throw new InvalidOperationException(v.ErrorMessage);
+
+            int affected = 0;
+            _numberRepo.RunInTransaction((conn, tx) =>
+            {
+                string oldTemplate = DocumentNumberRepository.LoadTemplateIn(conn, tx, kind);
+                affected = DocumentNumberRepository.SaveTemplateIn(conn, tx, kind, template, userId);
+
+                DocumentNumberEntry entry = DocumentNumberCatalog.Get(kind);
+                string note = "Đổi mẫu số " + entry.Label + ": " + oldTemplate + " -> " + template;
+                if (note.Length > 255)
+                    note = note.Substring(0, 255);
+                var logger = new ActivityLogger(_databasePath, userName, userId);
+                logger.WriteBatch(conn, tx, new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = "Cấu hình toàn hệ thống",
+                        Kind = ActivityKind.Khac,
+                        BillId = "",
+                        TableName = entry.Label,
+                        Note = note,
+                        Account = userName,
+                        UserId = userId
+                    }
+                });
+            });
+
+            ReloadNumberTemplates();
+            return affected;
         }
 
         private object ReadValue(ConfigItem it)

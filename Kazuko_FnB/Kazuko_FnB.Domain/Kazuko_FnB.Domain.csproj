@@ -52,6 +52,7 @@
     <Compile Include="CustomerModels.cs" />
     <Compile Include="DailyActivityModels.cs" />
     <Compile Include="DocumentNumber.cs" />
+    <Compile Include="DocumentNumberSpec.cs" />
     <Compile Include="FundModels.cs" />
     <Compile Include="ItemSalesModels.cs" />
     <Compile Include="MenuModels.cs" />

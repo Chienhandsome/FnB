@@ -674,6 +674,8 @@
     <Compile Include="Diagnostics\SelfTest.PrepaidCard.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Chot2811B.cs" />
     <Compile Include="Diagnostics\SelfTest.Chot2811B.Payroll.cs" />
+    <Compile Include="Diagnostics\SelfTest.SoPhieu.cs" />
+    <Compile Include="Diagnostics\SelfTest.SoPhieu.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
@@ -721,6 +723,7 @@
     </Compile>
     <Compile Include="Dialogs\ChangePasswordDialog.cs" />
     <Compile Include="Dialogs\ConfigDialog.cs" />
+    <Compile Include="Dialogs\NumberTemplateDialog.cs" />
     <Compile Include="Dialogs\CustomerEditDialog.cs" />
     <Compile Include="Dialogs\CustomerEditDialog.Layout.cs" />
     <Compile Include="Dialogs\CustomerGroupEditDialog.cs" />

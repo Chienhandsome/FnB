@@ -11,7 +11,6 @@ namespace Kazuko_FnB.Domain
         public const int DeletedStatus = PurchaseConstants.DeletedStatus;
         public const int PaidFlag = PurchaseConstants.PaidFlag;
 
-        public const string DefaultNumberTemplate = "KK(yy)/(*****)";
         public const string DefaultDescription = "Kiểm kê";
         public const string FunctionName = "Kiểm kê kho";
         public const int MaxTextLength = PurchaseConstants.MaxTextLength;

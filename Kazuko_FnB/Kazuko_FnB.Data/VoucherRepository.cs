@@ -131,37 +131,32 @@ namespace Kazuko_FnB.Data
             return dt.Rows.Count == 0 ? null : RowFrom(dt.Rows[0]);
         }
 
-        public string GenerateNumber(VoucherKind kind)
+        public string GenerateNumber(VoucherKind kind, DateTime? forDate = null)
         {
-            return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, kind));
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, kind, date));
         }
 
-        public static string GenerateNumberIn(FbConnection conn, FbTransaction tx, VoucherKind kind)
+        public static string GenerateNumberIn(FbConnection conn, FbTransaction tx, VoucherKind kind, DateTime? forDate = null)
         {
-            string formName = kind == VoucherKind.Income
-                ? VoucherConstants.IncomeFormName
-                : VoucherConstants.ExpenseFormName;
-            string fallback = kind == VoucherKind.Income
-                ? VoucherConstants.DefaultIncomeTemplate
-                : VoucherConstants.DefaultExpenseTemplate;
+            DocumentNumberKind docKind = kind == VoucherKind.Income
+                ? DocumentNumberKind.IncomeVoucher
+                : DocumentNumberKind.ExpenseVoucher;
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, docKind, "TTHUCHI", "NAME", "NGAY", date);
+        }
 
-            object tpl = DbHelper.Scalar(conn, tx,
-                "SELECT FIRST 1 NOTEMPLATE FROM SFORM WHERE NAME = @N AND STATUS = @S",
-                "@N", formName, "@S", ActiveStatus);
-            string template = DbHelper.Str(tpl);
-            if (string.IsNullOrWhiteSpace(template))
-                template = fallback;
+        public string GenerateDebtReceiptNumber(DateTime? forDate = null)
+        {
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DbHelper.Read(_databasePath, conn => GenerateDebtReceiptNumberIn(conn, null, date));
+        }
 
-            DateTime today = DateTime.Today;
-            string prefix = DocumentNumber.LiteralPrefix(template, today);
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT NAME FROM TTHUCHI WHERE NAME STARTING WITH @P",
-                "@P", prefix);
-            var names = new string[dt.Rows.Count];
-            for (int i = 0; i < dt.Rows.Count; i++)
-                names[i] = DbHelper.Str(dt.Rows[i]["NAME"]);
-
-            return DocumentNumber.Format(template, today, DocumentNumber.NextSequence(names, prefix));
+        public static string GenerateDebtReceiptNumberIn(FbConnection conn, FbTransaction tx, DateTime date)
+        {
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.DebtReceipt, "TTHUCHI", "NAME", "NGAY", date);
         }
 
         public static bool IsNumberTakenIn(FbConnection conn, FbTransaction tx, string number, string excludeId)

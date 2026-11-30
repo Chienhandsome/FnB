@@ -54,6 +54,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private List<DebtAllocationLine> _allocations = new List<DebtAllocationLine>();
         private bool _syncing;
         private bool _cellParseFailed;
+        private string _lastAutoNumber;
 
         public bool SavedOk { get; private set; }
         public string SavedVoucherId { get; private set; }
@@ -167,6 +168,25 @@ namespace Kazuko_FnB.UI.Dialogs
             // Hàng 1: Số phiếu * | Ngày
             _txtNumber.Font = _bodyFont;
             _dtDate.Inner.Font = _bodyFont;
+            _dtDate.ValueChanged += delegate
+            {
+                if (_syncing || _readOnly)
+                    return;
+                string current = (_txtNumber.Text ?? "").Trim();
+                if (current.Length == 0 || string.Equals(current, _lastAutoNumber, StringComparison.Ordinal))
+                {
+                    try
+                    {
+                        string next = _service.GenerateDebtReceiptNumber(_dtDate.Value.Date);
+                        if (!string.IsNullOrEmpty(next))
+                        {
+                            _txtNumber.Text = next;
+                            _lastAutoNumber = next;
+                        }
+                    }
+                    catch (DataAccessException) { }
+                }
+            };
             _frames.Add(_dtDate);
             AddPair(top, 1, 0, "Số phiếu *", _txtNumber, s);
             AddPair(top, 1, 2, "Ngày", _dtDate, s);

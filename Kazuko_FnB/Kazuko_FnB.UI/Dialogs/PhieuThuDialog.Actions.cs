@@ -24,16 +24,12 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildTitle(_kind, true, _readOnly));
 
+                DateTime defaultDate = DateTime.Today;
+                _date.Value = defaultDate;
+
                 if (!_isDepositMode)
                 {
-                    try
-                    {
-                        _number.Text = _voucherService.GenerateNumber(_kind);
-                    }
-                    catch (DataAccessException)
-                    {
-                        _number.Text = "";
-                    }
+                    ApplyAutoNumber(defaultDate);
                     _number.ReadOnly = _readOnly;
                 }
 
@@ -57,8 +53,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     _store.SelectId(_session.CurrentStore.Id);
                 else if (_store.Items.Count > 0)
                     _store.SelectedIndex = 0;
-
-                _date.Value = DateTime.Today;
             }
             finally
             {
@@ -97,6 +91,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 SetTitle(BuildTitle(_kind, false, _readOnly));
+                _lastAutoNumber = null;
                 _number.Text = row.Name ?? "";
                 _date.Value = row.Date;
                 int objIdx = row.ObjectType >= 0 && row.ObjectType < _objectType.Items.Count
@@ -139,6 +134,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 if (existing != null)
                 {
+                    _lastAutoNumber = null;
                     _number.Text = existing.Number ?? "";
                     _number.ReadOnly = true;
                     _objectType.SelectedIndex = string.IsNullOrEmpty(existing.CustomerId)
@@ -157,10 +153,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 else
                 {
-                    string number;
-                    try { number = _phieuThuRepo.GenerateNumber(); }
-                    catch (DataAccessException) { number = ""; }
-                    _number.Text = number;
+                    ApplyAutoNumber(_date.Value.Date);
                     _number.ReadOnly = true;
                     _objectType.SelectedIndex = string.IsNullOrEmpty(preset.CustomerId)
                         ? PhieuThuRules.OtherObject : PhieuThuRules.Customer;

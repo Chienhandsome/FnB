@@ -240,34 +240,16 @@ namespace Kazuko_FnB.Data
         // ------------------------------------------------------------------ Sinh số
 
         /// <summary>Số phiếu tiếp theo theo STABLEDESC.NOTEMPLATE ("DH(yy)/(*****)"), đọc tại thời điểm gọi.</summary>
-        public string GenerateNumber()
+        public string GenerateNumber(DateTime? forDate = null)
         {
-            return DbHelper.Read(_databasePath, conn => GenerateNumberCore(conn, null, null));
+            DateTime date = (forDate ?? DateTime.Today).Date;
+            return DbHelper.Read(_databasePath, conn => GenerateNumberCore(conn, null, date, null));
         }
 
-        private string GenerateNumberCore(FbConnection conn, FbTransaction tx, HashSet<string> reserved)
+        private static string GenerateNumberCore(FbConnection conn, FbTransaction tx, DateTime date, HashSet<string> reserved)
         {
-            object tpl = DbHelper.Scalar(conn, tx,
-                "SELECT \"NOTEMPLATE\" FROM \"STABLEDESC\" WHERE \"NAME\" = 'TDATHANG'");
-            string template = DbHelper.Str(tpl);
-            if (string.IsNullOrWhiteSpace(template))
-                throw new InvalidDataException("STABLEDESC của TDATHANG chưa có NOTEMPLATE.");
-            DateTime today = DateTime.Today;
-            string prefix = DocumentNumber.LiteralPrefix(template, today);
-            DataTable t = DbHelper.Table(conn, tx,
-                "SELECT \"NAME\" FROM \"TDATHANG\" WHERE \"NAME\" STARTING WITH @p", "@p", prefix);
-            var names = new string[t.Rows.Count];
-            for (int i = 0; i < t.Rows.Count; i++)
-                names[i] = DbHelper.Str(t.Rows[i]["NAME"]);
-            int seq = DocumentNumber.NextSequence(names, prefix);
-            string candidate;
-            do
-            {
-                candidate = DocumentNumber.Format(template, today, seq);
-                seq++;
-            }
-            while (reserved != null && reserved.Contains(candidate));
-            return candidate;
+            return DocumentNumberRepository.GenerateNextIn(
+                conn, tx, DocumentNumberKind.Booking, "TDATHANG", "NAME", "NGAY", date, reserved);
         }
 
         // ------------------------------------------------------------------ Lưu đoàn
@@ -360,7 +342,7 @@ namespace Kazuko_FnB.Data
                 foreach (string roomId in plan.CreateRoomIds)
                 {
                     string id = DbHelper.NewId();
-                    string number = GenerateNumberCore(conn, tx, reserved);
+                    string number = GenerateNumberCore(conn, tx, row.Ngay, reserved);
                     reserved.Add(number);
                     InsertRow(conn, tx, id, number, roomId, row, guid, userId, now);
                     groupIds.Add(id);

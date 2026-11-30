@@ -125,7 +125,6 @@ namespace Kazuko_FnB.Domain
         public const string FunctionDateChange = "Thay đổi ngày trong các phiếu";
         public const string TableName = "TTHUONGPHAT";
         public const string ReasonTableName = "DLYDOTHUONGPHAT";
-        public const string DefaultNumberTemplate = "TP(yy)/(*****)";
 
         public const int ActiveStatus = 30;
         public const int DeletedStatus = -30;

@@ -19,6 +19,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class ConfigDialog : ThemedDialog, IScreenPreview
     {
+        private readonly UserSession _session;
         private readonly ConfigViewModel _vm;
         private readonly ListBox _groups = new ListBox { BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false };
         private readonly FlowLayoutPanel _flow = new FlowLayoutPanel
@@ -31,6 +32,9 @@ namespace Kazuko_FnB.UI.Dialogs
         };
         private readonly TextBox _search = new TextBox { Dock = DockStyle.Top };
         private readonly FlatButton _save;
+        private readonly Dictionary<DocumentNumberKind, TextBox> _numBoxes = new Dictionary<DocumentNumberKind, TextBox>();
+        private readonly Dictionary<DocumentNumberKind, FlatButton> _numButtons = new Dictionary<DocumentNumberKind, FlatButton>();
+        private readonly List<string> _numLabels = new List<string>();
         private const int EM_SETCUEBANNER = 0x1501;
 
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -38,9 +42,16 @@ namespace Kazuko_FnB.UI.Dialogs
         private bool _building;
         private int _pageWidth;
 
+        internal ListBox GroupsListForTest { get { return _groups; } }
+        internal Func<NumberTemplateDialog, DialogResult> NumberDialogOpenerForTest { get; set; }
+        internal Dictionary<DocumentNumberKind, TextBox> NumberTemplateBoxesForTest { get { return _numBoxes; } }
+        internal Dictionary<DocumentNumberKind, FlatButton> NumberTemplateButtonsForTest { get { return _numButtons; } }
+        internal List<string> NumberTemplateLabelsForTest { get { return _numLabels; } }
+
         public ConfigDialog(UserSession session)
             : base("CẤU HÌNH TOÀN HỆ THỐNG", "Thông tin cấu hình toàn bộ hệ thống", 840, 680)
         {
+            _session = session;
             _vm = new ConfigViewModel(session.DatabasePath);
             float s = Dpi;
 
@@ -94,9 +105,101 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             SubtitleText = "Thông tin cấu hình toàn bộ hệ thống";
             if (_groups.SelectedIndex >= 0 && _groups.SelectedIndex < _vm.Groups.Count)
-                BuildPage(_vm.ItemsOf(_vm.Groups[_groups.SelectedIndex]));
+            {
+                ConfigGroup selected = _vm.Groups[_groups.SelectedIndex];
+                if (_vm.IsNumberTemplatesGroup(selected))
+                    BuildNumberTemplatesPage();
+                else
+                    BuildPage(_vm.ItemsOf(selected));
+            }
             else
                 BuildPage(new List<ConfigItem>());
+        }
+
+        private void BuildNumberTemplatesPage()
+        {
+            _building = true;
+            _flow.SuspendLayout();
+            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
+            {
+                _flow.Controls.Remove(c);
+                c.Dispose();
+            }
+            _numBoxes.Clear();
+            _numButtons.Clear();
+            _numLabels.Clear();
+
+            float s = Dpi;
+            int full = _pageWidth - (int)(8 * s);
+            int rowH = (int)(36 * s);
+            int labelW = (int)(full * 0.40);
+            int btnW = (int)(44 * s);
+            int gap = (int)(6 * s);
+            int inputW = Math.Max((int)(140 * s), full - labelW - btnW - gap - (int)(4 * s));
+
+            foreach (NumberTemplateItem item in _vm.NumberTemplates)
+            {
+                NumberTemplateItem current = item;
+                var row = new Panel { Width = full, Height = rowH, Margin = new Padding(0, 0, 4, (int)(2 * s)), Tag = "surface" };
+                row.Controls.Add(new Label
+                {
+                    Text = current.Label,
+                    AutoSize = false,
+                    UseMnemonic = false,
+                    Left = 0,
+                    Top = 0,
+                    Width = labelW - gap,
+                    Height = rowH,
+                    TextAlign = ContentAlignment.MiddleLeft
+                });
+                var tb = new TextBox
+                {
+                    ReadOnly = true,
+                    Text = current.Template ?? "",
+                    Left = labelW,
+                    Top = (int)(4 * s),
+                    Width = inputW
+                };
+                row.Controls.Add(tb);
+
+                var btn = new FlatButton
+                {
+                    Text = "…",
+                    Left = tb.Right + gap,
+                    Top = (int)(3 * s),
+                    Width = btnW,
+                    Height = (int)(28 * s),
+                    Radius = (int)(6 * s),
+                    Enabled = current.IsEditable
+                };
+                if (current.IsEditable)
+                {
+                    btn.Click += delegate
+                    {
+                        using (var dlg = new NumberTemplateDialog(_vm, current, _session))
+                        {
+                            DialogResult dr = NumberDialogOpenerForTest != null
+                                ? NumberDialogOpenerForTest(dlg)
+                                : dlg.ShowDialog(this);
+                            if (dr == DialogResult.OK)
+                            {
+                                _vm.ReloadNumberTemplates();
+                                ShowCurrent();
+                            }
+                        }
+                    };
+                }
+                row.Controls.Add(btn);
+
+                _numLabels.Add(current.Label);
+                _numBoxes[current.Kind] = tb;
+                _numButtons[current.Kind] = btn;
+                _flow.Controls.Add(row);
+            }
+
+            _flow.ResumeLayout(true);
+            ApplyDialogTheme();
+            _building = false;
         }
 
         private void BuildPage(List<ConfigItem> items)

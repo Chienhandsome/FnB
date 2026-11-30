@@ -180,20 +180,9 @@ namespace Kazuko_FnB.Data
 
         public static string GenerateNumberIn(FbConnection conn, FbTransaction tx, DateTime date)
         {
-            string template = RepairNoticeText.DefaultNumberTemplate;
-            string prefix = DocumentNumber.LiteralPrefix(template, date);
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT NAME FROM TSUACHUA WHERE NAME IS NOT NULL AND COALESCE(STATUS, 0) <> @Del",
-                "@Del", DeletedStatus);
-            var matched = new List<string>();
-            foreach (DataRow r in dt.Rows)
-            {
-                string raw = (DbHelper.Str(r["NAME"]) ?? "").Trim();
-                if (raw.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    matched.Add(prefix + raw.Substring(prefix.Length));
-            }
-            int next = DocumentNumber.NextSequence(matched.ToArray(), prefix);
-            return DocumentNumber.Format(template, date, next);
+            return DocumentNumberRepository.GenerateNextWithTemplateIn(
+                conn, tx, DocumentNumberDefaults.RepairNotice, "TSUACHUA", "NAME", "NGAY", date,
+                null, "COALESCE(STATUS, 0) <> @Del", "@Del", DeletedStatus);
         }
 
         /// <summary>Kiểm tra trùng số phiếu theo UNICODE_CI_AI (không phân biệt hoa/thường và dấu).</summary>

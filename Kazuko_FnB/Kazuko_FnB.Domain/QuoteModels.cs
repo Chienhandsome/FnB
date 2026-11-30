@@ -14,7 +14,6 @@ namespace Kazuko_FnB.Domain
         public const string DetailTableName = "TBAOGIACHITIET";
         public const string FunctionId = "7be6722c-aeed-486a-85ef-607b8b4c7407";
         public const string FunctionName = "Báo giá";
-        public const string DefaultNumberTemplate = "BG(yy)/(*****)";
         public const int ActiveStatus = 30;
         public const int FlagOn = 30;
         public const int FlagOff = 0;

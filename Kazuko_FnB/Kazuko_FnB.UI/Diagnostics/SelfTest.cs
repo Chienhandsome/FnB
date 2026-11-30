@@ -603,6 +603,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             WithMenuFlagsOn(db, "BatChucNangKiemSoatOrder", () => OrderControlTests(db));
             PrepaidCardTests(db);
             Chot2811BTests(db);
+            SoPhieuTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

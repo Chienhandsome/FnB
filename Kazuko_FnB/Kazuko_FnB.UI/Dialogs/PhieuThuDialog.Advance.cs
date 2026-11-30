@@ -96,14 +96,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildAdvanceTitle(true, _readOnly));
 
-                try
-                {
-                    _number.Text = _salaryAdvanceService.GenerateNumber();
-                }
-                catch (DataAccessException)
-                {
-                    _number.Text = "";
-                }
+                DateTime defaultDate = (_advanceMonthLimit != null
+                    && _advanceMonthLimit.Month >= 1 && _advanceMonthLimit.Month <= 12
+                    && _advanceMonthLimit.Year > 0)
+                    ? PayrollPayoutRules.DefaultPayoutDate(_advanceMonthLimit.Year, _advanceMonthLimit.Month, DateTime.Today)
+                    : DateTime.Today;
+                _date.Value = defaultDate;
+                ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;
 
                 if (PhieuThuRules.Employee < _objectType.Items.Count)
@@ -132,8 +131,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     _store.SelectId(_session.CurrentStore.Id);
                 else if (_store.Items.Count > 0)
                     _store.SelectedIndex = 0;
-
-                _date.Value = DateTime.Today;
             }
             finally
             {
@@ -165,6 +162,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 SetTitle(BuildAdvanceTitle(false, _readOnly));
+                _lastAutoNumber = null;
                 _number.Text = row.Name ?? "";
                 _date.Value = row.Date;
                 if (PhieuThuRules.Employee < _objectType.Items.Count)

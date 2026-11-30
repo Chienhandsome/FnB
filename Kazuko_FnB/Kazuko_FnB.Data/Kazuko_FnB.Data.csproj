@@ -61,6 +61,7 @@
     <Compile Include="CustomerRepository.cs" />
     <Compile Include="DbHelper.cs" />
     <Compile Include="DbSmokeTest.cs" />
+    <Compile Include="DocumentNumberRepository.cs" />
     <Compile Include="FormRepository.cs" />
     <Compile Include="GroupRepository.cs" />
     <Compile Include="ImageRepository.cs" />

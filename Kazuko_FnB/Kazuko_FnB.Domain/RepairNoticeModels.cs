@@ -117,7 +117,6 @@ namespace Kazuko_FnB.Domain
         public const string FunctionName = "Thông báo sửa chữa";
         public const string FunctionDateChange = "Thay đổi ngày trong các phiếu";
         public const string TableName = "TSUACHUA";
-        public const string DefaultNumberTemplate = "SC(yy)/(*****)";
 
         public const int ActiveStatus = 30;
         public const int DeletedStatus = -30;

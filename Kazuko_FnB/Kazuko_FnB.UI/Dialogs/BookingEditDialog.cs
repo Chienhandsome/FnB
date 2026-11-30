@@ -633,7 +633,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row = BookingRow.NewDefault();
             try
             {
-                _row.Name = _repo.GenerateNumber();
+                _row.Name = _repo.GenerateNumber(_row.Ngay);
             }
             catch (DataAccessException)
             {

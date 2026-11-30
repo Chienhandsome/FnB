@@ -20,8 +20,6 @@ namespace Kazuko_FnB.Domain
 
         public const string IncomeFormName = "Phiếu thu";
         public const string ExpenseFormName = "Phiếu chi";
-        public const string DefaultIncomeTemplate = "PT(yy)/(*****)";
-        public const string DefaultExpenseTemplate = "PC(yy)/(*****)";
 
         public const string FunctionDateChange = "Thay đổi ngày trong phiếu thu chi";
         public const string FunctionListVoucher = "Danh mục phiếu thu chi";
