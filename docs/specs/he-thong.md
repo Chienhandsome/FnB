@@ -33,7 +33,7 @@ Hạn chế nguồn: phần lớn màn hình này là **màn dựng sẵn trong 
 
 **KHÔNG làm (giai đoạn/spec khác)**
 - Đăng nhập, khung chính, menu (đã xong).
-- Đăng ký bản quyền; Xóa dữ liệu; Dữ liệu ban đầu; Công cụ nhà phát triển; Lịch sử tương tác hệ thống / Lưu vết hoạt động (`TLUUVET`) — hỏi Chiến ở Q13 có gộp vào không.
+- Đăng ký bản quyền; Xóa dữ liệu; Dữ liệu ban đầu; Công cụ nhà phát triển (**đã bỏ**, Chiến 29/11, `menu-he-thong.md`); Lịch sử tương tác hệ thống / Lưu vết hoạt động (`TLUUVET`) — hỏi Chiến ở Q13 có gộp vào không.
 - Báo cáo chi tiết phân quyền hệ thống (G4).
 - Chế độ máy chủ Firebird (tab "Cơ sở dữ liệu" ở màn đăng nhập đã ghi "chưa hỗ trợ").
 - Đổi cấu trúc DB, thêm cột.
@@ -189,7 +189,7 @@ File/vùng chạm dự kiến: `Kazuko_FnB/Data/` (repository mới), `Kazuko_Fn
 Chụp tự động từ app gốc chạy quyền thường, tài khoản Admin, DB gốc (không có dữ liệu); chỉ xem, không lưu/xóa gì. Các điều xác nhận thêm (cập nhật cho mục 4):
 
 - **Menu Hệ thống ▸ Cơ sở dữ liệu**: ba mục *Tạo mới / Sao lưu / Phục hồi cơ sở dữ liệu* (`menu-he-thong-csdl.png`).
-  - **Sao lưu CSDL**: hộp "Sao lưu cơ sở dữ liệu", dòng đỏ **"Chú ý: Bạn chỉ có thể sao lưu khi ứng dụng chạy trên máy chủ"**, ô "Sao lưu tới" + nút chọn thư mục, nút *Thực hiện* (mờ khi chưa chọn) / *Đóng* (`sao-luu-csdl.png`). → Q11: sao lưu chỉ có tác dụng ở chế độ máy chủ; ở chế độ embedded (như bản clone) chưa rõ có làm được không.
+  - **Sao lưu CSDL**: hộp "Sao lưu cơ sở dữ liệu", dòng đỏ **"Chú ý: Bạn chỉ có thể sao lưu khi ứng dụng chạy trên máy chủ"**, ô "Sao lưu tới" + nút "..." mở hộp Save As một **file** `*.gbk` (không phải thư mục; đã bấm thử 29/11, xem `menu-he-thong.md` §3a), nút *Thực hiện* (mờ khi chưa chọn) / *Đóng* (`sao-luu-csdl.png`). → Q11: sao lưu chỉ có tác dụng ở chế độ máy chủ; ở chế độ embedded (như bản clone) chưa rõ có làm được không.
   - **Tạo mới CSDL**: mở ngay hộp lưu file Windows (bộ lọc `Database file (*.fdb)`, tên thư mục mặc định Documents) — tức là chọn nơi lưu `.fdb` mới. Chưa thấy các bước sau (chưa chụp để khỏi tạo file).
 - **Cấu hình toàn hệ thống** là một hộp thoại modal (780×640): danh sách nhóm ở trái (16 nhóm: Thông tin chung, In HĐ và in chế biến, **Mẫu hóa đơn**, **Số phiếu**, Bán hàng, Giờ trên bill, Thanh toán, Tích điểm, Kho hàng, Mặt hàng, Thiết bị khác, Cảnh báo, Quản trị, Cảm ứng, Tùy chọn khác, Khách sạn), nội dung nhóm ở phải; nút **Tìm kiếm (Ctrl+F)**, **Ghi dữ liệu** (mờ cho tới khi có thay đổi), **Thoát**. Nhóm "Ẩn" không hiển thị. Nhóm dài (Quản trị…) có **cuộn dọc**. Các khóa `TAB = 30` là **ô phụ nằm ngay dưới ô cha** (ví dụ "Mật khẩu" dưới "Giảm đồ, xóa đồ nhập mật khẩu"; "Lưu vết trong (ngày)" dưới "Kích hoạt lưu vết hoạt động"), không phải tab riêng (`cau-hinh-*.png`). Ô số nằm cạnh ô tích (ví dụ "Mặc định thuế suất (%)" cạnh "Có thuế suất"). Giá trị ô tích khớp DB (30 = bật). "Giao diện chương trình" hiện Office 2010 – Blue và "Độ to chữ hiển thị" có chú thích *"Bạn cần thoát chương trình ra vào lại để áp dụng"* (Q8 vẫn giữ). Tab "Số phiếu", "Mẫu hóa đơn" là nhóm có thêm bố cục riêng (xem ảnh).
 - **Người dùng và phân quyền** là một hộp thoại "Quản lý người sử dụng" gồm: cây **nhóm** (Tất cả + 5 nhóm, nút Thêm nhóm/Sửa/Xóa), danh sách **tài khoản** của nhóm đang chọn (Thêm tài khoản/Sửa/Xóa), và vùng **phân quyền** bên phải; chưa chọn nhóm thì hiện *"MỜI BẠN CHỌN NHÓM NGƯỜI DÙNG BÊN PHÍA TRÁI ĐỂ PHÂN QUYỀN"*. Chân hộp có chú ý *"Tài khoản hệ thống Admin không được hiển thị trong danh sách"* (`nguoi-dung-phan-quyen.png`).
@@ -210,7 +210,7 @@ Chụp tự động từ app gốc chạy quyền thường, tài khoản Admin,
 - **Tạo mới CSDL (khi làm sau)**: dùng một file DB trống kèm app làm nguồn schema.
 - **Mật khẩu**: giữ **chữ thường** như app gốc; mật khẩu mới **trùng** mật khẩu cũ → **chặn**; **không** đặt độ dài tối thiểu (cho trống sau xác nhận).
 - **`GiaoDienChuongTrinh`, `DoToChuHienThi`**: không cần làm (không hiển thị, không map sang `ThemeManager`).
-- **Phạm vi**: Lịch sử tương tác, Xóa dữ liệu, Dữ liệu ban đầu, Công cụ nhà phát triển → spec riêng sau.
+- **Phạm vi**: Lịch sử tương tác, Xóa dữ liệu, Dữ liệu ban đầu → spec riêng sau; Công cụ nhà phát triển **đã bỏ** (Chiến 29/11, xem `menu-he-thong.md`).
 - **Xóa nhóm người dùng còn tài khoản**: hộp **"Cảnh báo"** *"Bạn không thể xóa nhóm người dùng 'Thu ngân' vì còn (1) dữ liệu khác liên kết tới 'Thu ngân'"* (nút Ok), **không xóa** (`xoa-nhom-con-tai-khoan.png`). Mẫu chung: *"Bạn không thể xóa <loại> '<tên>' vì còn (<n>) dữ liệu khác liên kết tới '<tên>'"* — áp dụng làm quy tắc xóa chung cho các danh mục (đếm bản ghi tham chiếu; không có FK nên do chương trình kiểm). Xóa tài khoản đã có thao tác: chưa chụp, mặc định áp mẫu này nếu có bản ghi tham chiếu.
 
 Còn thiếu ảnh (chưa chụp vì cần dữ liệu thử hoặc có thể tạo file): hộp Tạo mới/Phục hồi sau bước chọn file, lỗi bắt buộc/trùng của tài khoản, thêm/sửa/xóa nhóm người dùng, xóa tài khoản/nhóm đã có dữ liệu, các tab Cấu hình còn lại (Mẫu hóa đơn, Cảnh báo, Cảm ứng, Khách sạn…; đã chụp được và lưu cùng thư mục các tab chính), xóa ảnh đang dùng.
