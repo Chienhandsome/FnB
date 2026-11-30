@@ -42,6 +42,16 @@ namespace Kazuko_FnB.Services
             get { return AppSession.Can(_session, MaterialRegenConstants.FunctionName, RoleModes.Edit); }
         }
 
+        /// <summary>
+        /// Kiểm tra mật khẩu của chính tài khoản đang đăng nhập (so Ordinal với SUSER.PASSWORD, null coi như rỗng;
+        /// đúng cách LoginService và PasswordPolicy đang làm, không dùng đuôi 6666 và không đọc tài khoản khác).
+        /// </summary>
+        public bool CheckPassword(string input)
+        {
+            string current = new UserAdminRepository(_session.DatabasePath).GetPassword(_session.UserId) ?? "";
+            return string.Equals(current, input ?? "", StringComparison.Ordinal);
+        }
+
         public DateTime GetServerDate()
         {
             return _repo.GetServerDate();
@@ -118,9 +128,6 @@ namespace Kazuko_FnB.Services
             string dateErr = MaterialRegenRules.ValidateDateRange(request.FromDate, request.ToDate);
             if (dateErr != null)
                 return MaterialRegenResult.Fail(dateErr);
-
-            if (!MaterialRegenRules.IsConfirmWordValid(request.ConfirmText))
-                return MaterialRegenResult.Fail(MaterialRegenConstants.ConfirmWordInvalid);
 
             DateTime from = request.FromDate.Value.Date;
             DateTime to = request.ToDate.Value.Date;

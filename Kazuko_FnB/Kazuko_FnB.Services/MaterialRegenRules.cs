@@ -26,10 +26,14 @@ namespace Kazuko_FnB.Services
             return null;
         }
 
-        /// <summary>Kiểm tra chuỗi xác nhận: phải khớp đúng "XACNHAN" (không phân biệt hoa thường, bỏ khoảng trắng hai đầu).</summary>
-        public static bool IsConfirmWordValid(string text)
+        /// <summary>Câu hỏi xác nhận Có/Không (mặc định Không) nêu khoảng ngày trước khi xuất lại định lượng.</summary>
+        public static string BuildConfirmQuestion(DateTime fromDate, DateTime toDate)
         {
-            return string.Equals((text ?? "").Trim(), MaterialRegenConstants.ConfirmWord, StringComparison.OrdinalIgnoreCase);
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "Sẽ xóa và sinh lại dòng xuất vật tư của hóa đơn từ {0:dd/MM/yyyy} đến {1:dd/MM/yyyy}. Thao tác này thay đổi tồn kho và giá vốn, không hoàn tác được. Tiếp tục?",
+                fromDate.Date,
+                toDate.Date);
         }
 
         /// <summary>Cắt chuỗi cho vừa cột DB có giới hạn độ dài.</summary>
@@ -71,29 +75,19 @@ namespace Kazuko_FnB.Services
             return Clip(sb.ToString(), MaterialRegenConstants.MaxNoteLength);
         }
 
-        /// <summary>Chuỗi hiển thị vùng kết quả sau khi Xem trước.</summary>
-        public static string BuildPreviewText(MaterialRegenPreview preview, string storeLabel)
+        /// <summary>Định dạng đồng hồ chạy theo kiểu app gốc: "Thời gian: N phút M giây".</summary>
+        public static string FormatElapsed(TimeSpan elapsed)
         {
-            if (preview == null)
-                return "";
-            if (!preview.Ok)
-                return preview.ErrorMessage ?? "";
-
-            string scope = string.IsNullOrWhiteSpace(storeLabel) ? MaterialRegenConstants.AllStoresLabel : storeLabel.Trim();
+            if (elapsed < TimeSpan.Zero)
+                elapsed = TimeSpan.Zero;
             return string.Format(
-                "Kết quả xem trước ({0:dd/MM/yyyy} – {1:dd/MM/yyyy}, {2}):\r\n" +
-                "• Số hóa đơn đủ điều kiện: {3}\r\n" +
-                "• Số dòng xuất vật tư sẽ xóa: {4}\r\n" +
-                "• Số dòng xuất vật tư sẽ sinh lại: {5}",
-                preview.FromDate,
-                preview.ToDate,
-                scope,
-                preview.EligibleBillCount,
-                preview.ExistingExportLineCount,
-                preview.NewExportLineCount);
+                CultureInfo.InvariantCulture,
+                "Thời gian: {0} phút {1} giây",
+                (int)elapsed.TotalMinutes,
+                elapsed.Seconds);
         }
 
-        /// <summary>Chuỗi tóm tắt kết quả sau khi Thực hiện xong (gồm báo tồn âm và cảnh báo giá vốn nếu có).</summary>
+        /// <summary>Chuỗi thông báo khi Thực hiện xong: dòng gốc + dòng tồn âm (nếu có) + cảnh báo giá vốn (nếu có).</summary>
         public static string BuildResultMessage(MaterialRegenResult result)
         {
             if (result == null)
@@ -102,27 +96,13 @@ namespace Kazuko_FnB.Services
                 return result.Message ?? "";
 
             var sb = new StringBuilder();
-            sb.AppendFormat(
-                "Đã xuất lại định lượng ({0:dd/MM/yyyy} – {1:dd/MM/yyyy}): {2} hóa đơn, xóa {3} dòng, sinh lại {4} dòng.",
-                result.FromDate,
-                result.ToDate,
-                result.ProcessedBillCount,
-                result.DeletedLineCount,
-                result.InsertedLineCount);
+            sb.Append(MaterialRegenConstants.DoneMessage);
 
             if (result.NegativeStockProductCount > 0)
             {
-                sb.Append("\r\nCảnh báo tồn âm: có ")
+                sb.Append("\r\nCó ")
                   .Append(result.NegativeStockProductCount)
-                  .Append(" mặt hàng có tồn kho âm sau khi xuất lại");
-                if (result.NegativeStockSampleNames != null && result.NegativeStockSampleNames.Count > 0)
-                {
-                    sb.Append(" (").Append(string.Join(", ", result.NegativeStockSampleNames.ToArray()));
-                    if (result.NegativeStockProductCount > result.NegativeStockSampleNames.Count)
-                        sb.Append(", ...");
-                    sb.Append(")");
-                }
-                sb.Append(".");
+                  .Append(" mặt hàng tồn âm, hãy kiểm tra kho.");
             }
 
             if (!string.IsNullOrEmpty(result.CostWarning))

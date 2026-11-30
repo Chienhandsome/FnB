@@ -58,7 +58,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "preview.openingstock", session => new OpeningStockPreviewForm(session) },
                 { "preview.openingdebtcustomer", session => new OpeningDebtPreviewForm(session, DebtPartyKind.Customer) },
                 { "preview.openingdebtsupplier", session => new OpeningDebtPreviewForm(session, DebtPartyKind.Supplier) },
-                { "preview.materialregen", session => new MaterialRegenPreviewForm(session) },
                 { "preview.promotionedit", session => new PromotionEditDialog(session, null, false) },
                 { "preview.useredit", session => new UserEditDialog(session, null, null, null) },
                 { "preview.groupedit", session => new GroupEditDialog(session, null) }
@@ -129,12 +128,6 @@ namespace Kazuko_FnB.UI.Dialogs
             // Màn "Tồn kho" (KHO HÀNG > Tồn kho, chỉ đọc, docs/specs/ton-kho.md).
             if (IsInventoryMenu(node))
                 return new InventoryView(session);
-            // Màn "Tính lại giá vốn" (KHO HÀNG > Tính lại giá vốn, docs/specs/tinh-lai-gia-von.md).
-            if (IsCostRecalcMenu(node))
-                return new CostRecalcView(session);
-            // Màn "Xuất lại định lượng" (KHO HÀNG > Xuất lại định lượng, docs/specs/xuat-lai-dinh-luong.md).
-            if (IsMaterialRegenMenu(node))
-                return new MaterialRegenView(session);
             // Màn "Công nợ khách hàng" & "Công nợ nhà cung cấp" (CÔNG NỢ, docs/specs/cong-no.md).
             if (IsCustomerDebtMenu(node))
                 return new DebtListView(session, DebtPartyKind.Customer);
@@ -447,36 +440,31 @@ namespace Kazuko_FnB.UI.Dialogs
             catch (Exception) { return false; }
         }
 
+        internal static Func<IWin32Window, Form, DialogResult> ModalDialogOpenerForTest { get; set; }
+        private static DialogResult ShowModalDialog(IWin32Window owner, Form dlg)
+        {
+            return ModalDialogOpenerForTest != null ? ModalDialogOpenerForTest(owner, dlg) : dlg.ShowDialog(owner);
+        }
+
         /// <summary>Mở hộp thoại (modal) nếu mục này đã có màn thật; trả về true nếu đã xử lý.</summary>
         public static bool TryOpen(IWin32Window owner, MenuNode node, UserSession session)
         {
-            if (node != null && string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
+            if (node == null) return false;
+            if (string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
             if (IsNewIncomeVoucher(node, session))
             {
-                try
-                {
-                    using (var dlg = new PhieuThuDialog(session, VoucherKind.Income))
-                        dlg.ShowDialog(owner);
-                }
-                catch (Exception ex)
-                {
-                    Msg.Error(owner, "Không mở được phiếu thu: " + ex.Message);
-                }
+                try { using (var dlg = new PhieuThuDialog(session, VoucherKind.Income)) dlg.ShowDialog(owner); }
+                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu thu: " + ex.Message); }
                 return true;
             }
             if (IsNewExpenseVoucher(node, session))
             {
-                try
-                {
-                    using (var dlg = new PhieuThuDialog(session, VoucherKind.Expense))
-                        dlg.ShowDialog(owner);
-                }
-                catch (Exception ex)
-                {
-                    Msg.Error(owner, "Không mở được phiếu chi: " + ex.Message);
-                }
+                try { using (var dlg = new PhieuThuDialog(session, VoucherKind.Expense)) dlg.ShowDialog(owner); }
+                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu chi: " + ex.Message); }
                 return true;
             }
+            if (IsCostRecalcMenu(node)) { using (var dlg = new CostRecalcDialog(session)) ShowModalDialog(owner, dlg); return true; }
+            if (IsMaterialRegenMenu(node)) { using (var dlg = new MaterialRegenDialog(session)) ShowModalDialog(owner, dlg); return true; }
             using (Form form = Create(node.Id, session))
             {
                 if (form == null)

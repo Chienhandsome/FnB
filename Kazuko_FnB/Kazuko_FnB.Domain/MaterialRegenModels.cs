@@ -3,14 +3,15 @@ using System.Collections.Generic;
 
 namespace Kazuko_FnB.Domain
 {
-    /// <summary>Hằng số và thông báo của chức năng Xuất lại định lượng (docs/specs/xuat-lai-dinh-luong.md).</summary>
+    /// <summary>Hằng số và thông báo của chức năng Xuất lại định lượng (docs/specs/don-gian-gia-von-dinh-luong.md).</summary>
     public static class MaterialRegenConstants
     {
         /// <summary>Tên chức năng/menu và tên quyền (SFUNCTION).</summary>
         public const string FunctionName = "Xuất lại định lượng";
 
-        /// <summary>Từ xác nhận bắt buộc gõ trước khi chạy (không phân biệt hoa thường).</summary>
-        public const string ConfirmWord = "XACNHAN";
+        public const string DialogTitle = "XUẤT LẠI ĐỊNH LƯỢNG";
+        public const string DialogDescription =
+            "Chức năng xuất lại định lượng sử dụng khi bạn thiết lập định lượng sau và muốn xuất lại định lượng của các phiếu cũ theo cấu hình định lượng mới.";
 
         public const int ActiveStatus = 30;
         public const int SaleOrderLoai = 0;
@@ -20,29 +21,27 @@ namespace Kazuko_FnB.Domain
 
         public const string NoViewPermission = "Bạn không có quyền xem chức năng xuất lại định lượng.";
         public const string NoPermission = "Bạn không có quyền xuất lại định lượng.";
+        public const string ViewOnlyNote = "Bạn chỉ có quyền xem.";
         public const string DateRequired = "Vui lòng chọn đầy đủ Từ ngày và Đến ngày.";
         public const string DateRangeInvalid = "Từ ngày không được sau Đến ngày.";
-        public const string ConfirmWordInvalid = "Vui lòng gõ đúng từ XACNHAN để xác nhận.";
-        public const string ConfirmWarning =
-            "Thao tác này thay đổi số liệu tồn kho và giá vốn, không hoàn tác được. Nên sao lưu dữ liệu trước.";
+        public const string WrongPassword = "Mật khẩu không đúng, mời bạn nhập lại";
+        public const string DoneMessage = "Đã sinh lại phiếu xuất định lượng";
+        public const string ErrorPrefix = "Có lỗi xảy ra trong quá trình xuất lại định lượng";
         public const string CostRecalcFailedWarning =
             "Đã xuất lại định lượng nhưng chưa tính lại được giá vốn, hãy chạy Tính lại giá vốn.";
         public const string CloseWhileRunningWarning =
             "Đang xuất lại định lượng, vui lòng chờ hoàn tất trước khi đóng.";
-        public const string AllStoresLabel = "Tất cả cửa hàng";
     }
 
-    /// <summary>Tham số đầu vào cho Xem trước và Thực hiện Xuất lại định lượng.</summary>
+    /// <summary>Tham số đầu vào cho Thực hiện Xuất lại định lượng.</summary>
     public sealed class MaterialRegenRequest
     {
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         /// <summary>ID cửa hàng được chọn; rỗng/null = mọi cửa hàng trong phạm vi người dùng (admin = tất cả).</summary>
         public string StoreId { get; set; }
-        /// <summary>Tên cửa hàng hiển thị (dùng cho lưu vết/tóm tắt; cắt tối đa 255 ký tự khi ghi).</summary>
+        /// <summary>Tên cửa hàng hiển thị (dùng cho lưu vết; cắt tối đa 255 ký tự khi ghi).</summary>
         public string StoreName { get; set; }
-        /// <summary>Chuỗi xác nhận người dùng gõ (chỉ bắt buộc khi Thực hiện, phải khớp XACNHAN không phân biệt hoa thường).</summary>
-        public string ConfirmText { get; set; }
     }
 
     /// <summary>Kết quả Xem trước (chỉ đọc, không ghi gì vào CSDL).</summary>

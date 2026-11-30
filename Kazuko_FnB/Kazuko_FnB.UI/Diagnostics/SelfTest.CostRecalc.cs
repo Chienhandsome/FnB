@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 };
                 CostRecalcEnginePureTests();
                 CostRecalcDbTests(db);
+                CostRecalcDialogTests(db);
             }
             finally
             {

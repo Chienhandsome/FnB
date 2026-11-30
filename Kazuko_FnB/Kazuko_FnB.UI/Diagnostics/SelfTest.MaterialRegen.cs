@@ -47,21 +47,25 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && MaterialRegenRules.ValidateDateRange(new DateTime(2026, 1, 20), new DateTime(2026, 1, 10)) == MaterialRegenConstants.DateRangeInvalid
                 && MaterialRegenRules.ValidateDateRange(new DateTime(2026, 1, 10), new DateTime(2026, 1, 10)) == null;
 
-            bool confirmOk = MaterialRegenRules.IsConfirmWordValid("XACNHAN")
-                && MaterialRegenRules.IsConfirmWordValid("xacnhan")
-                && MaterialRegenRules.IsConfirmWordValid("  XacNhan ")
-                && !MaterialRegenRules.IsConfirmWordValid("")
-                && !MaterialRegenRules.IsConfirmWordValid("XAC")
-                && !MaterialRegenRules.IsConfirmWordValid("XACNHAN1");
+            string confirmQ = MaterialRegenRules.BuildConfirmQuestion(new DateTime(2026, 1, 1), new DateTime(2026, 1, 31));
+            bool confirmQOk = confirmQ == "Sẽ xóa và sinh lại dòng xuất vật tư của hóa đơn từ 01/01/2026 đến 31/01/2026. Thao tác này thay đổi tồn kho và giá vốn, không hoàn tác được. Tiếp tục?";
+
+            string msgNormal = MaterialRegenRules.BuildResultMessage(new MaterialRegenResult { Ok = true, NegativeStockProductCount = 0 });
+            string msgNeg = MaterialRegenRules.BuildResultMessage(new MaterialRegenResult { Ok = true, NegativeStockProductCount = 2 });
+            string msgCost = MaterialRegenRules.BuildResultMessage(new MaterialRegenResult { Ok = true, NegativeStockProductCount = 1, CostWarning = MaterialRegenConstants.CostRecalcFailedWarning });
+            bool msgOk = msgNormal == MaterialRegenConstants.DoneMessage
+                && msgNeg == MaterialRegenConstants.DoneMessage + "\r\nCó 2 mặt hàng tồn âm, hãy kiểm tra kho."
+                && msgCost == MaterialRegenConstants.DoneMessage + "\r\nCó 1 mặt hàng tồn âm, hãy kiểm tra kho.\r\n" + MaterialRegenConstants.CostRecalcFailedWarning
+                && MaterialRegenRules.FormatElapsed(new TimeSpan(0, 2, 5)) == "Thời gian: 2 phút 5 giây";
 
             string longStore = new string('C', 300);
             string note = MaterialRegenRules.BuildActivityNote(
                 new DateTime(2026, 1, 1), new DateTime(2026, 1, 31), longStore, 5, 10, 12, 2);
             bool clipOk = note.Length == 255 && MaterialRegenRules.Clip(longStore, 255).Length == 255;
 
-            Check("Xuất lại §4 (luật thuần): tháng mặc định, bắt buộc ngày, Từ<=Đến, từ XACNHAN không phân biệt hoa thường, cắt chuỗi 255",
-                defMonthOk && dateValOk && confirmOk && clipOk,
-                MrOneLine("def=" + defMonthOk + ", date=" + dateValOk + ", confirm=" + confirmOk + ", clip=" + clipOk));
+            Check("Xuất lại §4 (luật thuần): tháng mặc định, bắt buộc ngày, Từ<=Đến, câu hỏi xác nhận, thông báo kết quả, cắt chuỗi 255",
+                defMonthOk && dateValOk && confirmQOk && msgOk && clipOk,
+                MrOneLine("def=" + defMonthOk + ", date=" + dateValOk + ", q=" + confirmQOk + ", msg=" + msgOk + ", clip=" + clipOk));
         }
 
         private static void MaterialRegenDbTests(string db)
@@ -81,8 +85,12 @@ namespace Kazuko_FnB.UI.Diagnostics
             string prodX = DbHelper.NewId(), prodMid = DbHelper.NewId(), prodTop = DbHelper.NewId();
             string prodNegDrink = DbHelper.NewId();
             string userStore1 = DbHelper.NewId(), userStoreLink = DbHelper.NewId();
+            string userCashier = DbHelper.NewId(), userEmptyPwd = DbHelper.NewId();
             var createdOrders = new List<string>();
             var createdRecipes = new List<string>();
+            string adminPwd = DbHelper.Read(db, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 \"PASSWORD\" FROM SUSER WHERE ISADMIN = 1"))) ?? "";
+            string cashierPwd = string.Equals(adminPwd, "tn1", StringComparison.Ordinal) ? "tn2" : "tn1";
 
             try
             {
@@ -159,15 +167,23 @@ namespace Kazuko_FnB.UI.Diagnostics
                     addRecipe(prodNegDrink, prodB, 2m);
                     addRecipe(prodNegDrink, prodC, 3m);
 
-                    // User chỉ gắn store1.
+                    // User không phải admin chỉ gắn store1 (mật khẩu khác rỗng), thu ngân và user mật khẩu rỗng.
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO SUSER (ID, USERNAME, NAME, \"PASSWORD\", ISADMIN, STATUS, USERCREATEDID, TIMECREATED) " +
-                        "VALUES (@I, @U, @N, '1', 0, 30, 'selftest_xl', @T)",
+                        "VALUES (@I, @U, @N, 'abc', 0, 30, 'selftest_xl', @T)",
                         "@I", userStore1, "@U", "xl_u1_" + tag, "@N", "User XL1", "@T", now);
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO TNGUOIDUNGTHEOCUAHANG (ID, SUSERID, DCUAHANGID, STATUS, USERCREATEDID, TIMECREATED) " +
                         "VALUES (@I, @U, @S, 30, 'selftest_xl', @T)",
                         "@I", userStoreLink, "@U", userStore1, "@S", store1, "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO SUSER (ID, USERNAME, NAME, \"PASSWORD\", ISADMIN, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @N, @P, 0, 30, 'selftest_xl', @T)",
+                        "@I", userCashier, "@U", "xl_tn_" + tag, "@N", "Thu ngan XL", "@P", cashierPwd, "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO SUSER (ID, USERNAME, NAME, \"PASSWORD\", ISADMIN, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @N, '', 0, 30, 'selftest_xl', @T)",
+                        "@I", userEmptyPwd, "@U", "xl_emp_" + tag, "@N", "User Rong XL", "@T", now);
                 });
 
                 // Nhập kho 20 A @ 10.000 và 20 B @ 5.000 ở wh1 ngày 2004-01-05 (cô lập bằng năm 2004).
@@ -221,15 +237,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                     FromDate = new DateTime(2004, 1, 10),
                     ToDate = new DateTime(2004, 1, 20),
                     StoreId = store1,
-                    StoreName = "CH XL1 " + tag,
-                    ConfirmText = "xacnhan"
+                    StoreName = "CH XL1 " + tag
                 };
 
                 // §4 #4: Trống ngày hoặc Từ > Đến bị chặn và KHÔNG xóa dòng nào.
                 int expLinesBeforeBad = MrCountAllExportLines(db, new[] { b1, b2, bBefore, bAfter, bUnpaid, bCancelled, bNoTable, bOtherStore });
-                MaterialRegenResult rEmptyFrom = svc.Execute(new MaterialRegenRequest { FromDate = null, ToDate = new DateTime(2004, 1, 20), StoreId = store1, ConfirmText = "XACNHAN" });
-                MaterialRegenResult rEmptyTo = svc.Execute(new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 10), ToDate = null, StoreId = store1, ConfirmText = "XACNHAN" });
-                MaterialRegenResult rReversed = svc.Execute(new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 20), ToDate = new DateTime(2004, 1, 10), StoreId = store1, ConfirmText = "XACNHAN" });
+                MaterialRegenResult rEmptyFrom = svc.Execute(new MaterialRegenRequest { FromDate = null, ToDate = new DateTime(2004, 1, 20), StoreId = store1 });
+                MaterialRegenResult rEmptyTo = svc.Execute(new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 10), ToDate = null, StoreId = store1 });
+                MaterialRegenResult rReversed = svc.Execute(new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 20), ToDate = new DateTime(2004, 1, 10), StoreId = store1 });
                 int expLinesAfterBad = MrCountAllExportLines(db, new[] { b1, b2, bBefore, bAfter, bUnpaid, bCancelled, bNoTable, bOtherStore });
                 Check("Xuất lại §4 #4: trống Từ/Đến ngày hoặc Từ ngày sau Đến ngày bị chặn và không xóa dòng nào",
                     !rEmptyFrom.Ok && rEmptyFrom.Message == MaterialRegenConstants.DateRequired
@@ -238,20 +253,39 @@ namespace Kazuko_FnB.UI.Diagnostics
                     && expLinesBeforeBad == expLinesAfterBad && MrReadExportQty(db, b1, prodA) == 6m,
                     MrOneLine("before=" + expLinesBeforeBad + ", after=" + expLinesAfterBad + ", b1A=" + MrReadExportQty(db, b1, prodA)));
 
-                // §4 #5: Xem trước đếm đúng (2 HĐ b1 & b2, xóa 1 dòng của b1, sinh lại 1+2=3 dòng) và KHÔNG ghi gì; sai XACNHAN bị chặn.
+                // §6 #8: Kiểm mật khẩu ở MaterialRegenService (mật khẩu chính tài khoản, Ordinal, không đuôi 6666, thu ngân gõ mật khẩu admin bị từ chối).
                 int logBeforePrev = BookingCount(db, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG = @F", "@F", MaterialRegenConstants.FunctionName);
-                MaterialRegenPreview prev = svc.Preview(reqRangeS1);
-                MaterialRegenResult badConfirm = svc.Execute(new MaterialRegenRequest
+                var permsEdit = new FunctionPermissions(false);
+                permsEdit.Add("fn_xl", MaterialRegenConstants.FunctionName, RoleModes.View | RoleModes.Edit);
+                var svcUser1 = new MaterialRegenService(new UserSession
                 {
-                    FromDate = reqRangeS1.FromDate, ToDate = reqRangeS1.ToDate, StoreId = store1, ConfirmText = "SAI"
+                    UserId = userStore1, UserName = "xl_u1_" + tag, DisplayName = "User XL1",
+                    IsAdmin = false, DatabasePath = db, Permissions = permsEdit
                 });
-                int logAfterPrev = BookingCount(db, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG = @F", "@F", MaterialRegenConstants.FunctionName);
-                Check("Xuất lại §4 #5: Xem trước đếm đúng (2 HĐ, xóa 1, sinh 3) không ghi DB; xác nhận sai XACNHAN bị chặn",
-                    prev.Ok && prev.EligibleBillCount == 2 && prev.ExistingExportLineCount == 1 && prev.NewExportLineCount == 3
-                    && !badConfirm.Ok && badConfirm.Message == MaterialRegenConstants.ConfirmWordInvalid
-                    && MrReadExportQty(db, b1, prodA) == 6m && MrReadExportQty(db, b2, prodA) == 0m
-                    && logBeforePrev == logAfterPrev,
-                    MrOneLine("bills=" + prev.EligibleBillCount + ", del=" + prev.ExistingExportLineCount + ", ins=" + prev.NewExportLineCount + ", b1A=" + MrReadExportQty(db, b1, prodA)));
+                var svcCashier = new MaterialRegenService(new UserSession
+                {
+                    UserId = userCashier, UserName = "xl_tn_" + tag, DisplayName = "Thu ngan XL",
+                    IsAdmin = false, DatabasePath = db, Permissions = permsEdit
+                });
+                var svcEmpty = new MaterialRegenService(new UserSession
+                {
+                    UserId = userEmptyPwd, UserName = "xl_emp_" + tag, DisplayName = "User Rong XL",
+                    IsAdmin = false, DatabasePath = db, Permissions = permsEdit
+                });
+                bool pwdCheckOk = svcUser1.CheckPassword("abc")
+                    && !svcUser1.CheckPassword("abc6666")
+                    && !svcUser1.CheckPassword("ABC")
+                    && !svcUser1.CheckPassword("")
+                    && !svcUser1.CheckPassword(null)
+                    && svcCashier.CheckPassword(cashierPwd)
+                    && !svcCashier.CheckPassword(adminPwd)
+                    && !svcCashier.CheckPassword(adminPwd + "6666")
+                    && svcEmpty.CheckPassword("")
+                    && svcEmpty.CheckPassword(null)
+                    && !svcEmpty.CheckPassword("6666");
+                Check("Xuất lại dialog §6: kiểm mật khẩu ở MaterialRegenService (đúng mật khẩu chính tài khoản, phân biệt hoa thường, từ chối đuôi 6666 và mật khẩu admin)",
+                    pwdCheckOk,
+                    MrOneLine("ok=" + pwdCheckOk));
 
                 // §4 #6 (rollback): hook ném lỗi giữa chừng -> rollback sạch, dòng cũ b1 A=6 còn nguyên, b2 chưa có dòng, chưa có lưu vết.
                 bool rbThrew = false;
@@ -269,21 +303,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                     MrOneLine("threw=" + rbThrew + ", b1A=" + MrReadExportQty(db, b1, prodA) + ", b2A=" + MrReadExportQty(db, b2, prodA)));
 
                 // Dùng userStore1 (có quyền Sửa, chỉ thuộc store1, StoreId rỗng) để kiểm lọc cửa hàng non-admin & chạy thật.
-                var permsEdit = new FunctionPermissions(false);
-                permsEdit.Add("fn_xl", MaterialRegenConstants.FunctionName, RoleModes.View | RoleModes.Edit);
-                var svcUser1 = new MaterialRegenService(new UserSession
-                {
-                    UserId = userStore1, UserName = "xl_u1_" + tag, DisplayName = "User XL1",
-                    IsAdmin = false, DatabasePath = db, Permissions = permsEdit
-                });
                 string longStoreName255 = "CH_" + tag + "_" + new string('S', 255 - ("CH_" + tag + "_").Length);
                 MaterialRegenResult rRun1 = svcUser1.Execute(new MaterialRegenRequest
                 {
                     FromDate = new DateTime(2004, 1, 10),
                     ToDate = new DateTime(2004, 1, 20),
                     StoreId = "",
-                    StoreName = longStoreName255,
-                    ConfirmText = "xacnhan"
+                    StoreName = longStoreName255
                 });
 
                 // §4 #1: B1 xuất A = 9 tại wh1; tồn A tại wh1 = 20 - 9 (b1) - 8 (b2) = 3; giá vốn X = 30.000 (3 x 10.000); 0 mặt hàng tồn âm.
@@ -344,7 +370,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // §4 #6 (chạy hai lần cùng kết quả): chạy lần 2 trên cùng khoảng -> cùng số dòng & tồn kho.
                 MaterialRegenResult rRun2 = svcUser1.Execute(new MaterialRegenRequest
                 {
-                    FromDate = new DateTime(2004, 1, 10), ToDate = new DateTime(2004, 1, 20), StoreId = "", ConfirmText = "XACNHAN"
+                    FromDate = new DateTime(2004, 1, 10), ToDate = new DateTime(2004, 1, 20), StoreId = ""
                 });
                 decimal stockAAfter2 = DbHelper.Read(db, conn => ServiceOrderRepository.GetStockBalanceIn(conn, null, prodA, wh1, ""));
                 Check("Xuất lại §4 #6 (lặp 2 lần): chạy lần hai cho cùng kết quả (2 HĐ, xóa 3, sinh 3, tồn A=3 không đổi)",
@@ -363,7 +389,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 MaterialRegenResult rNeg = svc.Execute(new MaterialRegenRequest
                 {
-                    FromDate = new DateTime(2004, 2, 10), ToDate = new DateTime(2004, 2, 10), StoreId = store1, ConfirmText = "XACNHAN"
+                    FromDate = new DateTime(2004, 2, 10), ToDate = new DateTime(2004, 2, 10), StoreId = store1
                 });
                 decimal negA = DbHelper.Read(db, conn => ServiceOrderRepository.GetStockBalanceIn(conn, null, prodA, whNeg, ""));
                 decimal negB = DbHelper.Read(db, conn => ServiceOrderRepository.GetStockBalanceIn(conn, null, prodB, whNeg, ""));
@@ -375,7 +401,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // §4 #7 (lỗi tính giá vốn chỉ cảnh báo, kết quả xuất lại còn nguyên).
                 BookingExec(db, "UPDATE DDINHLUONG SET SOLUONG = 4 WHERE DMATHANGID = @P AND DVATTUID = @V", "@P", prodX, "@V", prodA);
                 MaterialRegenResult rCostWarn = svc.Execute(
-                    new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 10), ToDate = new DateTime(2004, 1, 10), StoreId = store1, ConfirmText = "XACNHAN" },
+                    new MaterialRegenRequest { FromDate = new DateTime(2004, 1, 10), ToDate = new DateTime(2004, 1, 10), StoreId = store1 },
                     null,
                     null,
                     s => CostRecalcService.RunAfterRegenerate(s, () => { throw new InvalidOperationException("gia lap loi gia von"); }));
@@ -384,7 +410,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     rCostWarn.Ok && rCostWarn.CostWarning == MaterialRegenConstants.CostRecalcFailedWarning && b1QtyAfterCostFail == 12m,
                     MrOneLine("ok=" + rCostWarn.Ok + ", warn=" + rCostWarn.CostWarning + ", b1A=" + b1QtyAfterCostFail));
 
-                // §4 #7 (quyền chỉ Xem): Xem trước được, Thực hiện bị chặn.
+                // §4 #7 (quyền chỉ Xem): Thực hiện bị chặn đúng thông báo.
                 var permsViewOnly = new FunctionPermissions(false);
                 permsViewOnly.Add("fn_xl", MaterialRegenConstants.FunctionName, RoleModes.View);
                 var svcViewOnly = new MaterialRegenService(new UserSession
@@ -392,12 +418,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     UserId = userStore1, UserName = "xl_ro", DisplayName = "Chỉ xem",
                     IsAdmin = false, DatabasePath = db, Permissions = permsViewOnly
                 });
-                MaterialRegenPreview prevRo = svcViewOnly.Preview(reqRangeS1);
                 MaterialRegenResult execRo = svcViewOnly.Execute(reqRangeS1);
-                Check("Xuất lại §4 #7 (quyền chỉ Xem): xem trước được nhưng Thực hiện bị chặn đúng thông báo",
-                    svcViewOnly.CanView && !svcViewOnly.CanRun && prevRo.Ok
+                Check("Xuất lại §4 #7 (quyền chỉ Xem): Thực hiện bị chặn đúng thông báo",
+                    svcViewOnly.CanView && !svcViewOnly.CanRun
                     && !execRo.Ok && execRo.Message == MaterialRegenConstants.NoPermission,
-                    MrOneLine("prevOk=" + prevRo.Ok + ", execOk=" + execRo.Ok + ", msg=" + execRo.Message));
+                    MrOneLine("execOk=" + execRo.Ok + ", msg=" + execRo.Message));
             }
             catch (Exception ex)
             {
@@ -435,6 +460,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     SafeDeleteById(db, "DDONVITINH", unitId);
                     SafeDeleteById(db, "TNGUOIDUNGTHEOCUAHANG", userStoreLink);
                     SafeDeleteById(db, "SUSER", userStore1);
+                    SafeDeleteById(db, "SUSER", userCashier);
+                    SafeDeleteById(db, "SUSER", userEmptyPwd);
                     SafeDeleteById(db, "DCUAHANG", store1);
                     SafeDeleteById(db, "DCUAHANG", store2);
                     RestoreOpeningConfigs(db, cfgRepo, cfgBackups);

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Diagnostics;
-using System.Threading;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -12,7 +10,11 @@ using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Diagnostics
 {
-    /// <summary>Selftest UI, hộp xác nhận XACNHAN, đổi theme sống, phân quyền, menu và hàm trợ giúp dữ liệu mẫu cho Xuất lại định lượng.</summary>
+    /// <summary>
+    /// Selftest giao diện hộp thoại modal Xuất lại định lượng (docs/specs/don-gian-gia-von-dinh-luong.md §6 #6–#12):
+    /// mở qua ScreenFactory.TryOpen, đúng control/bố cục 150% DPI, thứ tự kiểm ngày -> mật khẩu -> Có/Không (mặc định Không),
+    /// chạy nền BackgroundWorker, báo tồn âm/lỗi giá vốn/rollback, quyền chỉ Xem và hàm trợ giúp dữ liệu mẫu.
+    /// </summary>
     public static partial class SelfTest
     {
         private static void MaterialRegenUiAndMenuTests(string db)
@@ -21,18 +23,23 @@ namespace Kazuko_FnB.UI.Diagnostics
             var cfgBackups = BackupOpeningConfigs(db, new[] { "TuDongTinhGiaVon", "KichHoatLuuVetHoatDong" });
             var lineSnap = new Dictionary<string, decimal>();
             var prodSnap = new Dictionary<string, decimal>();
+            ThemeTokens savedTheme = ThemeManager.Current;
 
             string tag = DbHelper.NewId().Substring(0, 8);
             string storeId = DbHelper.NewId();
-            string whId = DbHelper.NewId();
-            string areaId = DbHelper.NewId();
-            string tableId = null;
+            string whId = DbHelper.NewId(), whNeg = DbHelper.NewId();
+            string areaId = DbHelper.NewId(), areaNeg = DbHelper.NewId();
+            string tableId = null, tableNeg = null;
             string unitId = DbHelper.NewId();
-            string prodA = DbHelper.NewId();
-            string prodX = DbHelper.NewId();
-            string recipeId = DbHelper.NewId();
+            string prodA = DbHelper.NewId(), prodX = DbHelper.NewId(), prodNeg = DbHelper.NewId();
+            string recipeX = DbHelper.NewId(), recipeNeg = DbHelper.NewId();
+            string userEditId = DbHelper.NewId(), userEditStoreLink = DbHelper.NewId();
+            string userCashierId = DbHelper.NewId(), userCashierStoreLink = DbHelper.NewId();
             var createdOrders = new List<string>();
-            ThemeTokens savedTheme = ThemeManager.Current;
+
+            string adminPwd = DbHelper.Read(db, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 \"PASSWORD\" FROM SUSER WHERE ISADMIN = 1"))) ?? "";
+            string cashierPwd = string.Equals(adminPwd, "tn1", StringComparison.Ordinal) ? "tn2" : "tn1";
 
             try
             {
@@ -41,17 +48,27 @@ namespace Kazuko_FnB.UI.Diagnostics
                 foreach (DataRow r in DbHelper.Read(db, conn => DbHelper.Table(conn, null, "SELECT ID, COALESCE(GIAVON, 0) AS GV FROM DMATHANG")).Rows)
                     prodSnap[DbHelper.Str(r["ID"])] = DbHelper.Dec(r["GV"]);
 
+                SetOpeningConfigInt(db, cfgRepo, cfgBackups, "TuDongTinhGiaVon", 0);
+                SetOpeningConfigInt(db, cfgRepo, cfgBackups, "KichHoatLuuVetHoatDong", 30);
+
                 DateTime now = DbHelper.Now();
                 DbHelper.InTransaction(db, (conn, tx) =>
                 {
                     DbHelper.Exec(conn, tx, "INSERT INTO DCUAHANG (ID, NAME, STATUS, USERCREATEDID) VALUES (@I, @N, 30, 'selftest_xl')", "@I", storeId, "@N", "CH XL UI " + tag);
                     DbHelper.Exec(conn, tx, "INSERT INTO DKHOHANG (ID, NAME, DCUAHANGID, CHOPHEPAMKHO, STATUS, USERCREATEDID, TIMECREATED) VALUES (@I, @N, @S, 30, 30, 'selftest_xl', @T)",
                         "@I", whId, "@N", "Kho XL UI " + tag, "@S", storeId, "@T", now);
+                    DbHelper.Exec(conn, tx, "INSERT INTO DKHOHANG (ID, NAME, DCUAHANGID, CHOPHEPAMKHO, STATUS, USERCREATEDID, TIMECREATED) VALUES (@I, @N, @S, 0, 30, 'selftest_xl', @T)",
+                        "@I", whNeg, "@N", "Kho XL UI Neg " + tag, "@S", storeId, "@T", now);
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO DKHUVUC (ID, NAME, DKHOHANGID, DGIAMATHANGID, CACHTINHGIO, TABHIENTHI, STATUS, PARENTID, PARENTDIR, SORTORDER, USERCREATEDID, TIMECREATED) " +
                         "VALUES (@I, @N, @W, '1', 1, 0, 30, '', '', 'ZZZU', 'selftest_xl', @T)",
                         "@I", areaId, "@N", "KV XL UI " + tag, "@W", whId, "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO DKHUVUC (ID, NAME, DKHOHANGID, DGIAMATHANGID, CACHTINHGIO, TABHIENTHI, STATUS, PARENTID, PARENTDIR, SORTORDER, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @N, @W, '1', 1, 0, 30, '', '', 'ZZZV', 'selftest_xl', @T)",
+                        "@I", areaNeg, "@N", "KV XL UI Neg " + tag, "@W", whNeg, "@T", now);
                     tableId = InsertTestTable(conn, tx, "XL-UI-" + tag, areaId, 0, now);
+                    tableNeg = InsertTestTable(conn, tx, "XL-UIN-" + tag, areaNeg, 0, now);
                     DbHelper.Exec(conn, tx, "INSERT INTO DDONVITINH (ID, NAME, STATUS, USERCREATEDID) VALUES (@I, @N, 30, 'selftest_xl')", "@I", unitId, "@N", "G " + tag);
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO DMATHANG (ID, CODE, NAME, DLOAIMATHANGID, DDONVITINHID, GIANHAP, GIABAN, GIAVON, STATUS, USERCREATEDID, TIMECREATED) " +
@@ -62,42 +79,100 @@ namespace Kazuko_FnB.UI.Diagnostics
                         "VALUES (@I, @C, @N, '1', @U, 0, 45000, 20000, 30, 'selftest_xl', @T)",
                         "@I", prodX, "@C", "XLUX-" + tag, "@N", "Món UI X " + tag, "@U", unitId, "@T", now);
                     DbHelper.Exec(conn, tx,
+                        "INSERT INTO DMATHANG (ID, CODE, NAME, DLOAIMATHANGID, DDONVITINHID, GIANHAP, GIABAN, GIAVON, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @C, @N, '1', @U, 0, 45000, 0, 30, 'selftest_xl', @T)",
+                        "@I", prodNeg, "@C", "XLUN-" + tag, "@N", "Món UI Âm " + tag, "@U", unitId, "@T", now);
+                    DbHelper.Exec(conn, tx,
                         "INSERT INTO DDINHLUONG (ID, STATUS, USERCREATEDID, TIMECREATED, DMATHANGID, SOLUONG, DVATTUID) VALUES (@I, 30, 'selftest_xl', @T, @P, 3, @V)",
-                        "@I", recipeId, "@T", now, "@P", prodX, "@V", prodA);
+                        "@I", recipeX, "@T", now, "@P", prodX, "@V", prodA);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO DDINHLUONG (ID, STATUS, USERCREATEDID, TIMECREATED, DMATHANGID, SOLUONG, DVATTUID) VALUES (@I, 30, 'selftest_xl', @T, @P, 9, @V)",
+                        "@I", recipeNeg, "@T", now, "@P", prodNeg, "@V", prodA);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO SUSER (ID, USERNAME, NAME, \"PASSWORD\", ISADMIN, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @N, 'abc', 0, 30, 'selftest_xl', @T)",
+                        "@I", userEditId, "@U", "xl_ui_edit_" + tag, "@N", "User Sua XL", "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO TNGUOIDUNGTHEOCUAHANG (ID, SUSERID, DCUAHANGID, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @S, 30, 'selftest_xl', @T)",
+                        "@I", userEditStoreLink, "@U", userEditId, "@S", storeId, "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO SUSER (ID, USERNAME, NAME, \"PASSWORD\", ISADMIN, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @N, @P, 0, 30, 'selftest_xl', @T)",
+                        "@I", userCashierId, "@U", "xl_ui_tn_" + tag, "@N", "Thu ngan XL UI", "@P", cashierPwd, "@T", now);
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO TNGUOIDUNGTHEOCUAHANG (ID, SUSERID, DCUAHANGID, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @U, @S, 30, 'selftest_xl', @T)",
+                        "@I", userCashierStoreLink, "@U", userCashierId, "@S", storeId, "@T", now);
                 });
+
+                // Nhập 50 A vào whId (tồn dương) và 5 A vào whNeg (để billNeg bán 9 A ra tồn -4).
+                MrInsertPurchase(db, createdOrders, "PN-XLUI-" + tag, new DateTime(2004, 3, 1), whId, storeId, prodA, unitId, 50m, 500000m);
+                MrInsertPurchase(db, createdOrders, "PN-XLUIN-" + tag, new DateTime(2004, 4, 1), whNeg, storeId, prodA, unitId, 5m, 50000m);
 
                 string billId = MrInsertBill(db, createdOrders, "HD-XLUI-" + tag, new DateTime(2004, 3, 15), 0, 30, 30, tableId, storeId);
                 MrInsertDetail(db, billId, prodX, "Món UI X " + tag, unitId, null, 2m, 0, 0m);
                 MrInsertDetail(db, billId, prodA, "NL UI A " + tag, unitId, whId, 4m, 30, 0m);
+
+                string billNeg = MrInsertBill(db, createdOrders, "HD-XLUIN-" + tag, new DateTime(2004, 4, 10), 0, 30, 30, tableNeg, storeId);
+                MrInsertDetail(db, billNeg, prodNeg, "Món UI Âm " + tag, unitId, null, 1m, 0, 0m);
 
                 var adminSess = new UserSession
                 {
                     UserId = "selftest_xl_ui", UserName = "selftest_xl_ui", DisplayName = "Admin XL UI",
                     IsAdmin = true, DatabasePath = db, Permissions = new FunctionPermissions(true)
                 };
+                var editPerms = new FunctionPermissions(false);
+                editPerms.Add("fn_xl", MaterialRegenConstants.FunctionName, RoleModes.View | RoleModes.Edit);
+                var editSess = new UserSession
+                {
+                    UserId = userEditId, UserName = "xl_ui_edit_" + tag, DisplayName = "User Sua XL",
+                    IsAdmin = false, DatabasePath = db, Permissions = editPerms,
+                    Stores = new List<StoreRecord> { new StoreRecord { Id = storeId, Name = "CH XL UI" } }
+                };
+                var cashierSess = new UserSession
+                {
+                    UserId = userCashierId, UserName = "xl_ui_tn_" + tag, DisplayName = "Thu ngan XL UI",
+                    IsAdmin = false, DatabasePath = db, Permissions = editPerms,
+                    Stores = new List<StoreRecord> { new StoreRecord { Id = storeId, Name = "CH XL UI" } }
+                };
 
-                TestMaterialRegenMainUi(db, adminSess, storeId, billId, prodA);
-                TestMaterialRegenConfirmDialogUi();
+                TestMaterialRegenMenuAndLayout(db, adminSess, savedTheme);
+                TestMaterialRegenDateAndPasswordFlow(db, editSess, cashierSess, adminPwd, billId, prodA);
+                TestMaterialRegenConfirmAndRunFlow(db, editSess, billId, billNeg, prodA, prodX);
                 TestMaterialRegenViewOnlyUi(db, storeId, tag);
-                TestMaterialRegenMenuAndPreview(db, adminSess);
+            }
+            catch (Exception ex)
+            {
+                Check("Xuất lại dialog §6: ngoại lệ không mong đợi", false, MrOneLine(ex.ToString()));
             }
             finally
             {
                 ThemeManager.Apply(savedTheme);
-                BookingExec(db, "DELETE FROM TLUUVET WHERE CHUCNANG = @F AND USERCREATEDID = 'selftest_xl_ui'",
-                    "@F", MaterialRegenConstants.FunctionName);
+                ScreenFactory.ModalDialogOpenerForTest = null;
+                BookingExec(db, "DELETE FROM TLUUVET WHERE CHUCNANG = @F AND USERCREATEDID IN ('selftest_xl_ui', @U1, @U2)",
+                    "@F", MaterialRegenConstants.FunctionName, "@U1", userEditId, "@U2", userCashierId);
                 foreach (string oid in createdOrders)
                 {
                     BookingExec(db, "DELETE FROM TDONHANGCHITIET WHERE TDONHANGID = @I", "@I", oid);
                     SafeDeleteById(db, "TDONHANG", oid);
                 }
-                SafeDeleteById(db, "DDINHLUONG", recipeId);
+                SafeDeleteById(db, "DDINHLUONG", recipeX);
+                SafeDeleteById(db, "DDINHLUONG", recipeNeg);
                 SafeDeleteById(db, "DMATHANG", prodX);
+                SafeDeleteById(db, "DMATHANG", prodNeg);
                 SafeDeleteById(db, "DMATHANG", prodA);
                 if (!string.IsNullOrEmpty(tableId)) SafeDeleteById(db, "DBAN", tableId);
+                if (!string.IsNullOrEmpty(tableNeg)) SafeDeleteById(db, "DBAN", tableNeg);
                 SafeDeleteById(db, "DKHUVUC", areaId);
+                SafeDeleteById(db, "DKHUVUC", areaNeg);
                 SafeDeleteById(db, "DKHOHANG", whId);
+                SafeDeleteById(db, "DKHOHANG", whNeg);
                 SafeDeleteById(db, "DDONVITINH", unitId);
+                SafeDeleteById(db, "TNGUOIDUNGTHEOCUAHANG", userEditStoreLink);
+                SafeDeleteById(db, "TNGUOIDUNGTHEOCUAHANG", userCashierStoreLink);
+                SafeDeleteById(db, "SUSER", userEditId);
+                SafeDeleteById(db, "SUSER", userCashierId);
                 SafeDeleteById(db, "DCUAHANG", storeId);
                 RestoreOpeningConfigs(db, cfgRepo, cfgBackups);
                 foreach (KeyValuePair<string, decimal> kv in lineSnap)
@@ -107,193 +182,253 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static void TestMaterialRegenMainUi(string db, UserSession adminSess, string storeId, string billId, string prodA)
+        private static void TestMaterialRegenMenuAndLayout(string db, UserSession adminSess, ThemeTokens savedTheme)
         {
-            ThemeTokens t0 = BuiltInThemes.Orange;
-            ThemeTokens t1 = BuiltInThemes.Ocean;
-            ThemeManager.Apply(t0);
+            MenuModel adminMenu = MainMenuBuilder.Build(adminSess);
+            MenuNode regenNode = FindMenuLeaf(adminMenu.Roots, n => ScreenFactory.IsMaterialRegenMenu(n));
+            Control tabView = regenNode != null ? ScreenFactory.CreateView(regenNode, adminSess) : null;
+            bool notTab = tabView == null;
+            if (tabView != null)
+                tabView.Dispose();
+            bool previewRemoved = !ScreenFactory.Has("preview.materialregen");
 
-            using (var host = MakeOffscreenHost())
+            MenuModel deniedMenu = MainMenuBuilder.Build(new UserSession
             {
-                var view = new MaterialRegenView(adminSess) { Dock = DockStyle.Fill, SuppressPopup = true };
-                host.Controls.Add(view);
-                host.Show();
-                Application.DoEvents();
-                try
+                UserId = "u_no_xl", UserName = "u_no_xl", DisplayName = "Không quyền XL",
+                IsAdmin = false, DatabasePath = db, Permissions = new FunctionPermissions(false)
+            });
+            bool deniedMenuOk = regenNode != null
+                && (string.IsNullOrEmpty(regenNode.FunctionId)
+                    || FindMenuLeaf(deniedMenu.Roots, n => ScreenFactory.IsMaterialRegenMenu(n)) == null);
+
+            bool openedModal = false, controlsOk = false, noExtras = false, layoutOk = false, themeOk = false;
+            try
+            {
+                ScreenFactory.ModalDialogOpenerForTest = (owner, form) =>
                 {
-                    DateTime defFrom, defTo;
-                    MaterialRegenRules.DefaultDateRange(new MaterialRegenRepository(db).GetServerDate(), out defFrom, out defTo);
-                    bool defaultMonthOk = view.FromDateBoxForTest.NullableValue == defFrom
-                        && view.ToDateBoxForTest.NullableValue == defTo;
-
-                    int titleTextW = TextRenderer.MeasureText(view.TitleLabelForTest.Text, view.TitleLabelForTest.Font).Width;
-                    bool titleNotClipped = view.TitleLabelForTest.Width >= titleTextW;
-
-                    for (int i = 0; i < view.StoreComboForTest.Items.Count; i++)
+                    var dlg = form as MaterialRegenDialog;
+                    if (dlg == null) return DialogResult.None;
+                    openedModal = true;
+                    dlg.SuppressPopup = true;
+                    ShowDialogOffscreen(dlg);
+                    try
                     {
-                        var st = view.StoreComboForTest.Items[i] as StoreRecord;
-                        if (st != null && st.Id == storeId)
-                        {
-                            view.StoreComboForTest.SelectedIndex = i;
-                            break;
-                        }
-                    }
+                        DateTime defFrom, defTo;
+                        MaterialRegenRules.DefaultDateRange(new MaterialRegenRepository(db).GetServerDate(), out defFrom, out defTo);
+                        controlsOk = dlg.Text == MaterialRegenConstants.DialogTitle
+                            && dlg.DescriptionLabelForTest.Text == MaterialRegenConstants.DialogDescription
+                            && dlg.FromDateBoxForTest.NullableValue == defFrom
+                            && dlg.ToDateBoxForTest.NullableValue == defTo
+                            && dlg.PasswordBoxForTest.UseSystemPasswordChar
+                            && dlg.PasswordBoxForTest.Tag == null
+                            && dlg.RunButtonForTest.Text == "Thực hiện" && dlg.RunButtonForTest.Enabled
+                            && dlg.CancelButtonForTest.Text == "Hủy bỏ" && dlg.CancelButtonForTest.Enabled;
 
-                    // Để trống ngày -> bấm Xem trước bị chặn, không xóa dòng nào.
-                    view.ApplyDateTextForTest("", "15/03/2004");
-                    view.PreviewButtonForTest.PerformClick();
-                    bool emptyDateUiOk = view.LastPreviewForTest != null && !view.LastPreviewForTest.Ok
-                        && view.LastPreviewForTest.ErrorMessage == MaterialRegenConstants.DateRequired
-                        && MrReadExportQty(db, billId, prodA) == 4m;
+                        bool hasCombo = false, hasPreviewBtn = false, hasResultCard = false;
+                        AuditMaterialRegenControls(dlg, ref hasCombo, ref hasPreviewBtn, ref hasResultCard);
+                        noExtras = !hasCombo && !hasPreviewBtn && !hasResultCard;
 
-                    // Từ ngày sau Đến ngày -> bị chặn.
-                    view.ApplyDateTextForTest("20/03/2004", "10/03/2004");
-                    view.PreviewButtonForTest.PerformClick();
-                    bool reversedDateUiOk = view.LastPreviewForTest != null && !view.LastPreviewForTest.Ok
-                        && view.LastPreviewForTest.ErrorMessage == MaterialRegenConstants.DateRangeInvalid;
+                        float scale = dlg.DeviceDpi / 96f;
+                        layoutOk = !dlg.AutoScroll && !dlg.VerticalScroll.Visible
+                            && (dlg.ClientSize.Width / scale) * 1.5f <= 1320f
+                            && (dlg.ClientSize.Height / scale) * 1.5f <= 740f;
 
-                    // Chọn khoảng hợp lệ -> bấm Xem trước qua nút thật: đếm đúng 1 HĐ, xóa 1, sinh 1; chưa ghi DB.
-                    view.ApplyDateTextForTest("01/03/2004", "31/03/2004");
-                    view.PreviewButtonForTest.PerformClick();
-                    bool previewUiOk = view.LastPreviewForTest != null && view.LastPreviewForTest.Ok
-                        && view.LastPreviewForTest.EligibleBillCount == 1
-                        && view.LastPreviewForTest.ExistingExportLineCount == 1
-                        && view.LastPreviewForTest.NewExportLineCount == 1
-                        && view.ResultLabelForTest.Text.IndexOf("1", StringComparison.Ordinal) >= 0
-                        && MrReadExportQty(db, billId, prodA) == 4m;
-
-                    // Gõ sai XACNHAN trong hộp xác nhận thật -> nút Đồng ý vẫn tắt, bấm Hủy -> không chạy.
-                    bool wrongWordDialogOk = false;
-                    view.ConfirmDialogOpenerForTest = dlg =>
-                    {
-                        ShowDialogOffscreen(dlg);
-                        try
-                        {
-                            dlg.SetConfirmTextForTest("SAI");
-                            wrongWordDialogOk = !dlg.IsConfirmEnabled;
-                            dlg.CancelButtonForTest.PerformClick();
-                            return dlg.DialogResult;
-                        }
-                        finally
-                        {
-                            if (!dlg.IsDisposed)
-                                dlg.Close();
-                        }
-                    };
-                    view.RunButtonForTest.PerformClick();
-                    bool blockedWrongConfirmOk = wrongWordDialogOk && !view.IsRunning && MrReadExportQty(db, billId, prodA) == 4m;
-
-                    // Gõ đúng "xacnhan" (không phân biệt hoa thường) -> bấm Đồng ý thật -> BackgroundWorker chạy xong, DB cập nhật A = 6!
-                    bool rightWordDialogOk = false;
-                    DialogResult confirmDr = DialogResult.None;
-                    string capturedConfirmWord = "";
-                    view.ConfirmDialogOpenerForTest = dlg =>
-                    {
-                        ShowDialogOffscreen(dlg);
-                        try
-                        {
-                            dlg.SetConfirmTextForTest("xacnhan");
-                            rightWordDialogOk = dlg.IsConfirmEnabled;
-                            dlg.ConfirmButtonForTest.PerformClick();
-                            confirmDr = dlg.DialogResult;
-                            capturedConfirmWord = dlg.EnteredText ?? "";
-                            return confirmDr;
-                        }
-                        finally
-                        {
-                            if (!dlg.IsDisposed)
-                                dlg.Close();
-                        }
-                    };
-                    view.RunButtonForTest.PerformClick();
-
-                    var sw = Stopwatch.StartNew();
-                    while ((view.IsRunning || (view.LastResultForTest == null && confirmDr == DialogResult.OK && string.IsNullOrEmpty(view.LastWarningMessageForTest)))
-                        && sw.ElapsedMilliseconds < 15000)
-                    {
+                        ThemeTokens t0 = BuiltInThemes.Orange;
+                        ThemeTokens t1 = BuiltInThemes.Ocean;
+                        ThemeManager.Apply(t0);
                         Application.DoEvents();
-                        Thread.Sleep(20);
+                        bool c0 = dlg.BackColor == t0.Background && dlg.RunButtonForTest.FillColor == t0.Primary;
+                        ThemeManager.Apply(t1);
+                        Application.DoEvents();
+                        bool c1 = dlg.BackColor == t1.Background && dlg.RunButtonForTest.FillColor == t1.Primary;
+                        themeOk = c0 && c1;
                     }
-                    Application.DoEvents();
+                    finally { if (!dlg.IsDisposed) dlg.Close(); }
+                    return DialogResult.Cancel;
+                };
 
-                    bool notRunningOk = !view.IsRunning;
-                    bool hasResultOk = view.LastResultForTest != null;
-                    bool resultOk = hasResultOk && view.LastResultForTest.Ok;
-                    int progressVal = view.ProgressForTest.Value;
-                    bool progressOk = progressVal == 100;
-                    decimal qtyAfterRun = MrReadExportQty(db, billId, prodA);
-                    bool qtyOk = qtyAfterRun == 6m;
-                    bool executedUiOk = rightWordDialogOk && notRunningOk && hasResultOk && resultOk && progressOk && qtyOk;
-                    string runMsg = hasResultOk
-                        ? (view.LastResultForTest.Message ?? "")
-                        : (view.LastWarningMessageForTest ?? "");
-
-                    // Đổi theme sống -> màu thật của panel, thẻ kết quả và nút nguy hiểm cập nhật theo ThemeTokens.
-                    ThemeManager.Apply(t1);
-                    Application.DoEvents();
-                    bool liveThemeOk = view.BackColor == t1.Background
-                        && view.ResultCardForTest.BackColor == t1.Surface
-                        && view.RunButtonForTest.FillColor == t1.Danger;
-
-                    Check("Xuất lại UI (§2, §4 #4-#6, §5): tháng mặc định, tiêu đề không cắt, chặn ngày trống/ngược, Xem trước, xác nhận XACNHAN & chạy nền BackgroundWorker ra A=6, đổi theme sống",
-                        defaultMonthOk && titleNotClipped && emptyDateUiOk && reversedDateUiOk
-                        && previewUiOk && blockedWrongConfirmOk && executedUiOk && liveThemeOk,
-                        MrOneLine("def=" + defaultMonthOk + ", title=" + titleNotClipped + ", emp=" + emptyDateUiOk
-                            + ", rev=" + reversedDateUiOk + ", prev=" + previewUiOk + ", blk=" + blockedWrongConfirmOk
-                            + ", dr=" + confirmDr + ", word=" + capturedConfirmWord
-                            + ", rightDlg=" + rightWordDialogOk + ", notRun=" + notRunningOk
-                            + ", hasRes=" + hasResultOk + ", resOk=" + resultOk
-                            + ", prog=" + progressVal + ", qty=" + qtyAfterRun
-                            + ", msg=" + runMsg + ", theme=" + liveThemeOk));
-                }
-                finally { host.Close(); }
+                bool tryOpenRes = regenNode != null && ScreenFactory.TryOpen(null, regenNode, adminSess);
+                Check("Xuất lại dialog §6: menu mở hộp modal qua TryOpen, đúng control/tiêu đề/mô tả, không có Cửa hàng/Xem trước/vùng kết quả, gọn 150% DPI, đổi theme sống",
+                    regenNode != null && notTab && previewRemoved && deniedMenuOk && tryOpenRes && openedModal && controlsOk && noExtras && layoutOk && themeOk,
+                    MrOneLine("node=" + (regenNode != null) + ", notTab=" + notTab + ", noPv=" + previewRemoved
+                        + ", denied=" + deniedMenuOk + ", open=" + openedModal + ", ctrl=" + controlsOk
+                        + ", noExtra=" + noExtras + ", lay=" + layoutOk + ", theme=" + themeOk));
+            }
+            finally
+            {
+                ScreenFactory.ModalDialogOpenerForTest = null;
+                ThemeManager.Apply(savedTheme);
             }
         }
 
-        private static void TestMaterialRegenConfirmDialogUi()
+        private static void TestMaterialRegenDateAndPasswordFlow(
+            string db, UserSession editSess, UserSession cashierSess, string adminPwd, string billId, string prodA)
         {
-            ThemeTokens t0 = BuiltInThemes.Orange;
-            ThemeTokens t1 = BuiltInThemes.Ocean;
-            ThemeManager.Apply(t0);
-
-            var samplePrev = new MaterialRegenPreview
-            {
-                Ok = true,
-                FromDate = new DateTime(2026, 11, 1),
-                ToDate = new DateTime(2026, 11, 30),
-                EligibleBillCount = 5,
-                ExistingExportLineCount = 12,
-                NewExportLineCount = 14
-            };
-            using (var dlg = new ConfirmMaterialRegenDialog(samplePrev, "Tất cả cửa hàng"))
+            // §6 #7: Trống Từ/Đến hoặc Từ > Đến bị chặn TRƯỚC bước kiểm mật khẩu, không xóa dòng nào.
+            using (var dlg = new MaterialRegenDialog(editSess) { SuppressPopup = true })
             {
                 ShowDialogOffscreen(dlg);
                 try
                 {
-                    bool defaultCancelOk = dlg.CancelButton == dlg.CancelButtonForTest
-                        && dlg.AcceptButton == dlg.CancelButtonForTest;
-                    bool initDisabled = !dlg.IsConfirmEnabled;
-                    bool textsOk = dlg.SummaryLabelForTest.Text.IndexOf("5", StringComparison.Ordinal) >= 0
-                        && dlg.SummaryLabelForTest.Text.IndexOf("12", StringComparison.Ordinal) >= 0
-                        && dlg.SummaryLabelForTest.Text.IndexOf("14", StringComparison.Ordinal) >= 0
-                        && dlg.WarningLabelForTest.Text == MaterialRegenConstants.ConfirmWarning
-                        && dlg.WarningLabelForTest.ForeColor == t0.Danger;
+                    dlg.PasswordBoxForTest.Text = "sai_mat_khau";
+                    dlg.ApplyDateTextForTest("", "31/03/2004");
+                    dlg.RunButtonForTest.PerformClick();
+                    bool emptyFromOk = dlg.LastPopupMessageForTest == MaterialRegenConstants.DateRequired
+                        && !dlg.PasswordCheckedForTest && dlg.LastConfirmSpecForTest == null;
 
-                    dlg.SetConfirmTextForTest("XAC");
-                    bool wrongStaysOff = !dlg.IsConfirmEnabled;
-                    dlg.SetConfirmTextForTest("XacNhan");
-                    bool rightTurnsOn = dlg.IsConfirmEnabled;
+                    dlg.ApplyDateTextForTest("01/03/2004", "");
+                    dlg.RunButtonForTest.PerformClick();
+                    bool emptyToOk = dlg.LastPopupMessageForTest == MaterialRegenConstants.DateRequired
+                        && !dlg.PasswordCheckedForTest;
 
-                    ThemeManager.Apply(t1);
-                    Application.DoEvents();
-                    bool dialogThemeOk = dlg.WarningLabelForTest.ForeColor == t1.Danger;
+                    dlg.ApplyDateTextForTest("20/03/2004", "10/03/2004");
+                    dlg.RunButtonForTest.PerformClick();
+                    bool reversedOk = dlg.LastPopupMessageForTest == MaterialRegenConstants.DateRangeInvalid
+                        && !dlg.PasswordCheckedForTest && MrReadExportQty(db, billId, prodA) == 4m;
 
-                    Check("Xuất lại UI hộp xác nhận (§2, §4 #5, §5): nút Hủy là mặc định, nêu đủ số liệu & cảnh báo, bắt gõ đúng XACNHAN, màu qua ThemeManager",
-                        defaultCancelOk && initDisabled && textsOk && wrongStaysOff && rightTurnsOn && dialogThemeOk,
-                        MrOneLine("defCancel=" + defaultCancelOk + ", init=" + initDisabled + ", txt=" + textsOk
-                            + ", wrong=" + wrongStaysOff + ", right=" + rightTurnsOn + ", theme=" + dialogThemeOk));
+                    Check("Xuất lại dialog §6: trống Từ/Đến hoặc Từ sau Đến bị chặn trước bước mật khẩu và không xóa dòng nào",
+                        emptyFromOk && emptyToOk && reversedOk,
+                        MrOneLine("empFrom=" + emptyFromOk + ", empTo=" + emptyToOk + ", rev=" + reversedOk));
                 }
-                finally { dlg.Close(); }
+                finally { if (!dlg.IsDisposed) dlg.Close(); }
+            }
+
+            // §6 #8: Thu ngân gõ mật khẩu admin bị từ chối; non-admin quyền Sửa gõ đuôi 6666 bị từ chối, xóa ô; gõ đúng mật khẩu mới qua.
+            bool cashierAdminRejected = false;
+            using (var dlg = new MaterialRegenDialog(cashierSess) { SuppressPopup = true })
+            {
+                ShowDialogOffscreen(dlg);
+                try
+                {
+                    dlg.ApplyDateTextForTest("01/03/2004", "31/03/2004");
+                    dlg.PasswordBoxForTest.Text = adminPwd;
+                    dlg.RunButtonForTest.PerformClick();
+                    cashierAdminRejected = dlg.PasswordCheckedForTest
+                        && dlg.LastPopupMessageForTest == MaterialRegenConstants.WrongPassword
+                        && dlg.PasswordBoxForTest.Text == ""
+                        && dlg.LastConfirmSpecForTest == null
+                        && MrReadExportQty(db, billId, prodA) == 4m;
+                }
+                finally { if (!dlg.IsDisposed) dlg.Close(); }
+            }
+
+            bool suffix6666Rejected = false, rightPwdPassed = false;
+            using (var dlg = new MaterialRegenDialog(editSess) { SuppressPopup = true })
+            {
+                ShowDialogOffscreen(dlg);
+                try
+                {
+                    dlg.ApplyDateTextForTest("01/03/2004", "31/03/2004");
+                    dlg.PasswordBoxForTest.Text = "abc6666";
+                    dlg.RunButtonForTest.PerformClick();
+                    suffix6666Rejected = dlg.PasswordCheckedForTest
+                        && dlg.LastPopupMessageForTest == MaterialRegenConstants.WrongPassword
+                        && dlg.PasswordBoxForTest.Text == ""
+                        && dlg.LastConfirmSpecForTest == null
+                        && MrReadExportQty(db, billId, prodA) == 4m;
+
+                    dlg.ConfirmPromptForTest = delegate { return false; };
+                    dlg.PasswordBoxForTest.Text = "abc";
+                    dlg.RunButtonForTest.PerformClick();
+                    rightPwdPassed = dlg.PasswordCheckedForTest
+                        && dlg.LastConfirmSpecForTest != null
+                        && !dlg.IsBusy;
+                }
+                finally { if (!dlg.IsDisposed) dlg.Close(); }
+            }
+
+            Check("Xuất lại dialog §6: mật khẩu sai (kể cả thu ngân gõ mật khẩu admin hoặc non-admin gõ đuôi 6666) bị từ chối và xóa ô, đúng mật khẩu chính tài khoản mới qua",
+                cashierAdminRejected && suffix6666Rejected && rightPwdPassed,
+                MrOneLine("cashierAdminRej=" + cashierAdminRejected + ", no6666=" + suffix6666Rejected + ", rightPass=" + rightPwdPassed));
+        }
+
+        private static void TestMaterialRegenConfirmAndRunFlow(
+            string db, UserSession editSess, string billId, string billNeg, string prodA, string prodX)
+        {
+            MaterialRegenDialog.ConfirmPromptSpec spec = MaterialRegenDialog.BuildConfirmSpec(new DateTime(2004, 3, 1), new DateTime(2004, 3, 31));
+            bool specDefaultNoOk = spec.Buttons == MessageBoxButtons.YesNo
+                && spec.DefaultButton == MessageBoxDefaultButton.Button2
+                && spec.Message == "Sẽ xóa và sinh lại dòng xuất vật tư của hóa đơn từ 01/03/2004 đến 31/03/2004. Thao tác này thay đổi tồn kho và giá vốn, không hoàn tác được. Tiếp tục?"
+                && IsMsgConfirmDefaultNo();
+
+            int logBefore = BookingCount(db, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG = @F AND USERCREATEDID = @U",
+                "@F", MaterialRegenConstants.FunctionName, "@U", editSess.UserId);
+
+            using (var dlg = new MaterialRegenDialog(editSess) { SuppressPopup = true })
+            {
+                ShowDialogOffscreen(dlg);
+                try
+                {
+                    dlg.ApplyDateTextForTest("01/03/2004", "31/03/2004");
+                    dlg.PasswordBoxForTest.Text = "abc";
+
+                    // §6 #9: Chọn Không -> không chạy, không đổi dòng nào.
+                    dlg.ConfirmPromptForTest = delegate { return false; };
+                    dlg.RunButtonForTest.PerformClick();
+                    bool noNotRunOk = !dlg.IsBusy && dlg.LastResultForTest == null && MrReadExportQty(db, billId, prodA) == 4m;
+
+                    // §6 #9-#10: Chọn Có -> chạy nền ra A=6, thông báo đúng chữ (không có dòng tồn âm), hộp không tự đóng, lưu vết đúng 1 dòng không chứa mật khẩu.
+                    dlg.ConfirmPromptForTest = delegate { return true; };
+                    dlg.RunButtonForTest.PerformClick();
+                    WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
+
+                    bool yesRunOk = dlg.LastResultForTest != null && dlg.LastResultForTest.Ok
+                        && MrReadExportQty(db, billId, prodA) == 6m
+                        && dlg.LastPopupMessageForTest == MaterialRegenConstants.DoneMessage
+                        && !dlg.IsDisposed && dlg.Visible;
+
+                    int logAfter = BookingCount(db, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG = @F AND USERCREATEDID = @U",
+                        "@F", MaterialRegenConstants.FunctionName, "@U", editSess.UserId);
+                    DataTable lastLog = DbHelper.Read(db, conn => DbHelper.Table(conn, null,
+                        "SELECT FIRST 1 BAN, NOTE FROM TLUUVET WHERE CHUCNANG = @F AND USERCREATEDID = @U ORDER BY TIMECREATED DESC",
+                        "@F", MaterialRegenConstants.FunctionName, "@U", editSess.UserId));
+                    string logNote = lastLog.Rows.Count > 0 ? (DbHelper.Str(lastLog.Rows[0]["NOTE"]) ?? "") : "";
+                    string logBan = lastLog.Rows.Count > 0 ? (DbHelper.Str(lastLog.Rows[0]["BAN"]) ?? "") : "";
+                    bool logNoPwdOk = logAfter == logBefore + 1
+                        && logNote.IndexOf("abc", StringComparison.Ordinal) < 0
+                        && logBan.IndexOf("abc", StringComparison.Ordinal) < 0;
+
+                    Check("Xuất lại dialog §6: hộp Có/Không mặc định Không (và Msg.Confirm mặc định Button2), chọn Không không chạy, chọn Có chạy nền ra A=6, hộp không đóng, lưu vết không lộ mật khẩu",
+                        specDefaultNoOk && noNotRunOk && yesRunOk && logNoPwdOk,
+                        MrOneLine("spec=" + specDefaultNoOk + ", no=" + noNotRunOk + ", yes=" + yesRunOk
+                            + ", log=" + logNoPwdOk + ", qty=" + MrReadExportQty(db, billId, prodA) + ", msg=" + dlg.LastPopupMessageForTest));
+
+                    // §6 #11a: Có tồn âm -> thông báo có dòng "Có 1 mặt hàng tồn âm, hãy kiểm tra kho.".
+                    dlg.ApplyDateTextForTest("10/04/2004", "10/04/2004");
+                    dlg.RunButtonForTest.PerformClick();
+                    WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
+                    bool negMsgOk = dlg.LastResultForTest != null && dlg.LastResultForTest.Ok
+                        && dlg.LastPopupMessageForTest == MaterialRegenConstants.DoneMessage + "\r\nCó 1 mặt hàng tồn âm, hãy kiểm tra kho."
+                        && MrReadExportQty(db, billNeg, prodA) == 9m;
+
+                    // §6 #11b: Lỗi tính lại giá vốn chỉ cảnh báo, kết quả xuất lại (A=8) còn nguyên.
+                    BookingExec(db, "UPDATE DDINHLUONG SET SOLUONG = 4 WHERE DMATHANGID = @P AND DVATTUID = @V", "@P", prodX, "@V", prodA);
+                    dlg.ApplyDateTextForTest("01/03/2004", "31/03/2004");
+                    dlg.CostRecalcRunnerForTest = delegate { return MaterialRegenConstants.CostRecalcFailedWarning; };
+                    dlg.RunButtonForTest.PerformClick();
+                    WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
+                    bool costWarnOk = dlg.LastResultForTest != null && dlg.LastResultForTest.Ok
+                        && dlg.LastPopupMessageForTest == MaterialRegenConstants.DoneMessage + "\r\n" + MaterialRegenConstants.CostRecalcFailedWarning
+                        && MrReadExportQty(db, billId, prodA) == 8m;
+
+                    // §6 #11c: Lỗi giữa chừng -> rollback, cảnh báo bắt đầu bằng chuỗi lỗi, KHÔNG báo xong, hộp không đóng.
+                    BookingExec(db, "UPDATE DDINHLUONG SET SOLUONG = 5 WHERE DMATHANGID = @P AND DVATTUID = @V", "@P", prodX, "@V", prodA);
+                    dlg.CostRecalcRunnerForTest = null;
+                    dlg.TestHookAfterBillForTest = delegate { throw new InvalidOperationException("gia lap loi xuat lai"); };
+                    dlg.RunButtonForTest.PerformClick();
+                    WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
+                    string errPop = dlg.LastPopupMessageForTest ?? "";
+                    bool errRollbackOk = dlg.LastPopupSucceededForTest == false
+                        && errPop.StartsWith(MaterialRegenConstants.ErrorPrefix, StringComparison.Ordinal)
+                        && errPop.IndexOf(MaterialRegenConstants.DoneMessage, StringComparison.Ordinal) < 0
+                        && MrReadExportQty(db, billId, prodA) == 8m
+                        && !dlg.IsDisposed && dlg.Visible && dlg.RunButtonForTest.Enabled;
+
+                    Check("Xuất lại dialog §6: báo đúng số mặt hàng tồn âm, cảnh báo giá vốn khi lỗi giá vốn, và rollback không báo xong khi lỗi giữa chừng",
+                        negMsgOk && costWarnOk && errRollbackOk,
+                        MrOneLine("neg=" + negMsgOk + ", costWarn=" + costWarnOk + ", errRb=" + errRollbackOk + ", errMsg=" + errPop));
+                }
+                finally { if (!dlg.IsDisposed) dlg.Close(); }
             }
         }
 
@@ -308,140 +443,23 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Stores = new List<StoreRecord> { new StoreRecord { Id = storeId, Name = "CH XL" } }
             };
 
-            using (var host = MakeOffscreenHost())
+            using (var dlg = new MaterialRegenDialog(viewSess) { SuppressPopup = true })
             {
-                var view = new MaterialRegenView(viewSess) { Dock = DockStyle.Fill, SuppressPopup = true };
-                host.Controls.Add(view);
-                host.Show();
-                Application.DoEvents();
+                ShowDialogOffscreen(dlg);
                 try
                 {
-                    bool uiPermOk = view.PreviewButtonForTest.Enabled
-                        && !view.RunButtonForTest.Enabled
-                        && !view.StartExecute();
-                    Check("Xuất lại UI §4 #7 (chỉ Xem): nút Xem trước mở, nút Thực hiện bị khóa và không chạy được",
-                        uiPermOk,
-                        MrOneLine("prevEn=" + view.PreviewButtonForTest.Enabled + ", runEn=" + view.RunButtonForTest.Enabled));
+                    bool locked = !dlg.RunButtonForTest.Enabled
+                        && dlg.ViewOnlyLabelForTest.Visible
+                        && dlg.ViewOnlyLabelForTest.Text == MaterialRegenConstants.ViewOnlyNote;
+                    dlg.RunButtonForTest.PerformClick();
+                    Application.DoEvents();
+                    bool blocked = locked && !dlg.IsBusy && dlg.LastResultForTest == null && !dlg.StartExecute();
+                    Check("Xuất lại dialog §6: chỉ Xem thì khóa nút Thực hiện và hiện dòng chỉ xem",
+                        blocked,
+                        MrOneLine("runEn=" + dlg.RunButtonForTest.Enabled + ", lbl=" + dlg.ViewOnlyLabelForTest.Text));
                 }
-                finally { host.Close(); }
+                finally { if (!dlg.IsDisposed) dlg.Close(); }
             }
-        }
-
-        private static void TestMaterialRegenMenuAndPreview(string db, UserSession adminSess)
-        {
-            MenuModel adminMenu = MainMenuBuilder.Build(adminSess);
-            MenuNode regenNode = FindMenuLeaf(adminMenu.Roots, n => ScreenFactory.IsMaterialRegenMenu(n));
-
-            bool opensRealView = false;
-            if (regenNode != null)
-            {
-                using (Control v = ScreenFactory.CreateView(regenNode, adminSess))
-                    opensRealView = v is MaterialRegenView;
-            }
-
-            MenuModel deniedMenu = MainMenuBuilder.Build(new UserSession
-            {
-                UserId = "u_no_xl", UserName = "u_no_xl", DisplayName = "Không quyền XL",
-                IsAdmin = false, DatabasePath = db, Permissions = new FunctionPermissions(false)
-            });
-            bool deniedMenuConsistent = regenNode != null
-                && (string.IsNullOrEmpty(regenNode.FunctionId)
-                    || FindMenuLeaf(deniedMenu.Roots, n => ScreenFactory.IsMaterialRegenMenu(n)) == null);
-
-            bool previewFormOk = false;
-            using (Form pv = ScreenFactory.Create("preview.materialregen", adminSess))
-            {
-                var f = pv as MaterialRegenPreviewForm;
-                if (f != null)
-                {
-                    ShowDialogOffscreen(f);
-                    try
-                    {
-                        f.Preview("");
-                        previewFormOk = f.ViewForTest != null && f.ViewForTest.LastPreviewForTest != null;
-                    }
-                    finally { f.Close(); }
-                }
-            }
-
-            Check("Xuất lại §4 #7 (menu): KHO HÀNG > Xuất lại định lượng mở MaterialRegenView thật, ẩn khi không có quyền & preview.materialregen hoạt động",
-                regenNode != null && opensRealView && deniedMenuConsistent && previewFormOk,
-                MrOneLine("node=" + (regenNode != null) + ", view=" + opensRealView + ", denied=" + deniedMenuConsistent + ", pv=" + previewFormOk));
-        }
-
-        // ------------------------------------------------------------------ Hàm trợ giúp dữ liệu mẫu
-
-        private static string MrOneLine(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return "";
-            return text.Replace("\r", " ").Replace("\n", " ");
-        }
-
-        private static string MrInsertPurchase(
-            string db, List<string> createdOrders, string name, DateTime date, string whId, string storeId,
-            string prodId, string unitId, decimal qty, decimal amount)
-        {
-            string oid = DbHelper.NewId();
-            createdOrders.Add(oid);
-            DateTime now = DbHelper.Now();
-            BookingExec(db,
-                "INSERT INTO TDONHANG (ID, NAME, LOAI, STATUS, DATHANHTOAN, NGAY, DKHONHAPID, DCUAHANGID, TIENHANG, TONGCONG, USERCREATEDID, TIMECREATED) " +
-                "VALUES (@I, @N, 1, 30, 30, @D, @W, @S, @A, @A, 'selftest_xl', @T)",
-                "@I", oid, "@N", name, "@D", date.Date, "@W", whId, "@S", storeId, "@A", amount, "@T", now);
-            BookingExec(db,
-                "INSERT INTO TDONHANGCHITIET (ID, TDONHANGID, DMATHANGID, TENHANG, DDONVITINHID, DKHOHANGID, SLNHAP, SLNHAPCHUAQUYDOI, SLXUAT, SLXUATCHUAQUYDOI, DONGIA, THANHTIEN, GIAVON, XUATVATTU, STATUS, USERCREATEDID, TIMECREATED) " +
-                "VALUES (@I, @O, @P, 'PN-XL', @U, @W, @Q, @Q, 0, 0, @DG, @A, 0, 0, 30, 'selftest_xl', @T)",
-                "@I", DbHelper.NewId(), "@O", oid, "@P", prodId, "@U", unitId, "@W", whId,
-                "@Q", qty, "@DG", qty > 0m ? amount / qty : 0m, "@A", amount, "@T", now);
-            return oid;
-        }
-
-        private static string MrInsertBill(
-            string db, List<string> createdOrders, string name, DateTime date, int loai, int status, int paid, string tableId, string storeId)
-        {
-            string oid = DbHelper.NewId();
-            createdOrders.Add(oid);
-            BookingExec(db,
-                "INSERT INTO TDONHANG (ID, NAME, LOAI, STATUS, DATHANHTOAN, NGAY, DBANID, DCUAHANGID, TONGCONG, USERCREATEDID, TIMECREATED) " +
-                "VALUES (@I, @N, @L, @ST, @P, @D, @B, @S, 0, 'selftest_xl', @T)",
-                "@I", oid, "@N", name, "@L", loai, "@ST", status, "@P", paid, "@D", date.Date,
-                "@B", string.IsNullOrEmpty(tableId) ? null : tableId, "@S", storeId, "@T", DbHelper.Now());
-            return oid;
-        }
-
-        private static string MrInsertDetail(
-            string db, string orderId, string prodId, string name, string unitId, string whId, decimal qtyOut, int xuatVatTu, decimal giaVon)
-        {
-            string lid = DbHelper.NewId();
-            BookingExec(db,
-                "INSERT INTO TDONHANGCHITIET (ID, TDONHANGID, DMATHANGID, TENHANG, DDONVITINHID, DKHOHANGID, SLNHAP, SLNHAPCHUAQUYDOI, SLXUAT, SLXUATCHUAQUYDOI, DONGIA, THANHTIEN, GIAVON, XUATVATTU, STATUS, USERCREATEDID, TIMECREATED) " +
-                "VALUES (@I, @O, @P, @N, @U, @W, 0, 0, @Q, @Q, 0, 0, @GV, @X, 30, 'selftest_xl', @T)",
-                "@I", lid, "@O", orderId, "@P", prodId, "@N", name, "@U", unitId,
-                "@W", string.IsNullOrEmpty(whId) ? null : whId, "@Q", qtyOut, "@GV", giaVon, "@X", xuatVatTu, "@T", DbHelper.Now());
-            return lid;
-        }
-
-        private static decimal MrReadExportQty(string db, string billId, string prodId)
-        {
-            return DbHelper.Read(db, conn => DbHelper.Dec(DbHelper.Scalar(conn, null,
-                "SELECT COALESCE(SUM(SLXUAT), 0) FROM TDONHANGCHITIET WHERE TDONHANGID = @B AND DMATHANGID = @P AND COALESCE(XUATVATTU, 0) = 30",
-                "@B", billId, "@P", prodId)));
-        }
-
-        private static string MrReadExportWarehouse(string db, string billId, string prodId)
-        {
-            return DbHelper.Read(db, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
-                "SELECT FIRST 1 DKHOHANGID FROM TDONHANGCHITIET WHERE TDONHANGID = @B AND DMATHANGID = @P AND COALESCE(XUATVATTU, 0) = 30",
-                "@B", billId, "@P", prodId)));
-        }
-
-        private static int MrCountAllExportLines(string db, IEnumerable<string> billIds)
-        {
-            int sum = 0;
-            foreach (string id in billIds)
-                sum += BookingCount(db, "SELECT COUNT(*) FROM TDONHANGCHITIET WHERE TDONHANGID = @B AND COALESCE(XUATVATTU, 0) = 30", "@B", id);
-            return sum;
         }
     }
 }
