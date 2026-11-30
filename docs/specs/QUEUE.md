@@ -16,8 +16,10 @@ Thứ tự theo menu Hoạt động thật của POS TAP. 1 spec = 1 commit. T�
 - [x] Chi tiết hoạt động ngày — `chi-tiet-hoat-dong-ngay.md` (duyệt 25/11, issue #11); code `ffc119b` (Antigravity), issue #13. **Chưa làm:** mẫu in (Q5)
 - [x] Tổng hợp kết quả kinh doanh — `tong-hop-ket-qua-kinh-doanh.md` (duyệt 25/11, issue #14); code `c6c6c42` (Antigravity), issue #15. **Chưa làm:** mẫu in (C10)
 - [x] Báo giá bán hàng: `bao-gia-ban-hang.md` (duyệt 25/11, issue #16); code `cca8711` (Antigravity), issue #18. **Chưa làm:** in, xuất Excel. Menu đang ẩn như app gốc
+- [x] Số phiếu — `so-phieu.md` (Chiến duyệt 29/11); code `205f642` (Antigravity), issue #68. **Chưa làm:** Hóa đơn nhà hàng và Bảng lương (nút "…" khóa)
 
 ## Chờ Chiến bấm thử (gộp theo đợt, trước khi dùng ở quán)
+- [ ] Số phiếu — xem issue #68 (đổi mẫu từng chứng từ rồi tạo phiếu; thu công nợ PTCN; phiếu ngày khác năm; chưa kiểm 125% DPI)
 - [ ] Lưu vết hoạt động — xem issue #6 (điểm cần chốt: lọc tài khoản theo tên đăng nhập; cột rộng phải cuộn ngang)
 - [ ] Danh mục hóa đơn hủy — xem issue #7 (chưa kiểm 125% DPI)
 - [ ] Thống kê mặt hàng bán — xem issue #9 (đối chiếu số với app gốc; chưa kiểm 125% DPI)
