@@ -81,8 +81,10 @@ Seed: khách KHTEST01 và NCC có nợ; HD001 (100.000 đã thanh toán, giảm 
   - **CHỜ-3 (hoa hồng):** "Tổng hợp hoa hồng theo NVKD" (NV TEST, 01/11–30/11): Số lượng 3 (SLXUAT, không quy đổi), Hoa hồng 5,00 (= `DMATHANG.HOAHONG`), Thành tiền 15, Tổng 15. **Hoa hồng là số tiền cố định × số lượng**, không phải % của thành tiền (5% của 190.000 sẽ là 9.500).
   - **CHỜ-5 (nhóm nhiều tầng):** lọc "Nhóm hàng" = nhóm **gốc** ("NHOM GOC TEST") ra trống, dù mặt hàng nằm ở nhóm cháu. Không lọc nhóm = mặt hàng hiện bình thường. Khớp phân tích mã (`query.sql` dòng 22, tự nối bảng). Chưa thử chọn nhóm con.
   - **CHỜ-7 (đơn vị chẵn, một phần):** mặt hàng có đơn vị chẵn `kg` (quy đổi 12) nhưng bán bằng `ly`: Lãi gộp (giá vốn) giữ giá vốn 60.000/ly, không nhân 12. Chưa thử bán bằng đơn vị chẵn `kg`.
-  - **CHỜ-6 (tồn quỹ, một phần):** kỳ 01/11–30/11: TRA01 (phiếu trả NCC, LOAI 2) ở cột Thu +50.000, đúng câu lệnh gốc. Chưa thử kỳ tháng 12 (ô ngày trên bản chép không nhận nhập tay).
-  - **CHỜ-8 (sinh nhật):** chưa thử (khách đã có ngày sinh 25/11 trong bản chép).
+  - **CHỜ-6 (tồn quỹ, một phần):** kỳ 01/11–30/11: TRA01 (phiếu trả NCC, LOAI 2) ở cột Thu +50.000, đúng câu lệnh gốc. **Kỳ tháng 12 chưa thử được:** ô ngày trên bản chép không nhận nhập tay qua bộ điều khiển máy. Cần thao tác khác (lịch chọn ngày) hoặc nhập tay trên máy.
+  - **CHỜ-7 (đơn vị chẵn):** mặt hàng có đơn vị chẵn `kg` (quy đổi 12 ly). Bán 1 kg (đơn giá 120.000): dòng hiện SL 1, thành tiền 120.000 (khớp hóa đơn), giá vốn 720.000/kg = 60.000 × 12 (**nhân** quy đổi, đúng như mã). Bán bằng đơn vị lẻ ly: giá vốn 60.000/ly, không quy đổi. Q5 (chia `QUYDOI` ở lãi gộp giá nhập) chưa thử riêng.
+  - **CHỜ-8 (sinh nhật):** báo cáo không có ô ngày; danh sách là khách có ngày sinh đúng **hôm nay** (ngày-tháng). Khách sinh 30/11 hiện, khách sinh 05/12 (hôm nay 30/11) không hiện. Không thấy khoảng ngày (ví dụ 7 ngày tới). Lọc theo nhóm khách.
+- Lỗi thử lần đầu của CHỜ-7 (SL 12, thành tiền 1.440.000) là do seed nhập SL theo ly, không phải lỗi app.
 - Bản chép đã đóng, không còn tiến trình. Mã băm `DATA.fdb` gốc vẫn `20143819…`.
 - **LOAI 5/6 (CHỜ-9): chờ DB thật.** Không seed và không có trong bản chép; không chặn các đợt khác.
 
