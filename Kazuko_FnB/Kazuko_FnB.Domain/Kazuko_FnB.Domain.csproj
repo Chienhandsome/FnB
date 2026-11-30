@@ -99,6 +99,8 @@
     <Compile Include="OrderControlModels.cs" />
     <Compile Include="PrepaidCardModels.cs" />
     <Compile Include="ReportMenuModels.cs" />
+    <Compile Include="SqlReportModels.cs" />
+    <Compile Include="SqlReportParamsParser.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -409,6 +409,12 @@
     <Compile Include="ReportNotImplementedView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ReportSqlView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ReportSqlView.Grid.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OrderControlView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -681,6 +687,8 @@
     <Compile Include="Diagnostics\SelfTest.ReportMenuB0.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportMenuB0.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportMenuB0.Helpers.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB1.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB1.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
@@ -705,6 +713,7 @@
     <Compile Include="Printing\RevenueReportPrintCoordinator.cs" />
     <Compile Include="Printing\DailyActivityReportDataBuilder.cs" />
     <Compile Include="Printing\BusinessResultReportDataBuilder.cs" />
+    <Compile Include="Printing\SqlReportPrintDataBuilder.cs" />
     <Compile Include="Printing\EmbeddedReportPreviewController.cs" />
     <Compile Include="Printing\SalesInvoicePrintDataBuilder.cs" />
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />

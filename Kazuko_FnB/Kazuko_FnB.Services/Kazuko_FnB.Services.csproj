@@ -166,6 +166,7 @@
     <Compile Include="PrepaidCardGroupService.cs" />
     <Compile Include="PrepaidCardVoucherService.cs" />
     <Compile Include="DatabaseMaintenanceService.cs" />
+    <Compile Include="SqlReportService.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

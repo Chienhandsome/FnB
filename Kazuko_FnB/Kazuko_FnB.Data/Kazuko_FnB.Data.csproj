@@ -143,6 +143,9 @@
     <Compile Include="PrepaidCardRepository.cs" />
     <Compile Include="PrepaidCardGroupRepository.cs" />
     <Compile Include="ReportMenuRepository.cs" />
+    <Compile Include="SqlReportB1Sql.cs" />
+    <Compile Include="SqlReportReaders.cs" />
+    <Compile Include="SqlReportRepository.cs" />
     <Compile Include="DatabaseBackupRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

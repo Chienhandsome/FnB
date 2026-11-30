@@ -90,7 +90,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                             var node = mi.Tag as MenuNode;
                             if (node != null && !string.IsNullOrEmpty(node.ReportId)
                                 && !ReportMenuConstants.IsBusinessResultReport(node.ReportId)
-                                && !ReportMenuConstants.IsDailyActivityReport(node.ReportId))
+                                && !ReportMenuConstants.IsDailyActivityReport(node.ReportId)
+                                && !SqlReportRegistry.IsImplemented(node.ReportId))
                             {
                                 target = mi;
                                 break;

@@ -606,6 +606,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             SoPhieuTests(db);
             HeThongMenuTests(db);
             ReportMenuB0Tests(db);
+            ReportSqlB1Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)
