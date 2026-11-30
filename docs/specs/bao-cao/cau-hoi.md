@@ -55,6 +55,9 @@ Chiến duyệt 30/11: theo đề xuất của Claude ở mọi câu (Q1 chốt 
 ## Chiến trả lời trực tiếp (30/11, từng câu)
 - **Nhóm nhiều tầng (CHỜ-5):** giữ y hệt app gốc (chọn nhóm cha ra trống, không sửa). Ghi chú trên màn cho người dùng biết.
 
+- **LOAI 5/6 (CHỜ-9):** Chiến sẽ chạy SELECT DISTINCT LOAI FROM TDONHANG trên DB thật và gửi kết quả. Chưa có; các đợt dùng LOAI 5/6 (KQKD, biểu đồ ngày trong tháng, XNT chi tiết) giữ như mã gốc đến khi có kết quả.
+- **Khung báo cáo chung (từ B1):** Xem trước và In nhúng trong tab như KQKD và Chi tiết hoạt động ngày (thanh công cụ FastReport), không mở cửa sổ riêng.
+
 ## Việc CHỜ (cần mở app gốc hoặc dữ liệu thật; chưa làm vì đang có phiên khác chạy selftest, và theo `kinh-nghiem.md` phải báo Chiến trước khi mở app gốc)
 
 | Mã | Việc | Để làm gì |
