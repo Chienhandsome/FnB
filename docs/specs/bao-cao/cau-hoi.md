@@ -46,7 +46,7 @@ Chiến duyệt 30/11: theo đề xuất của Claude ở mọi câu (Q1 chốt 
 ## Trả lời nốt (Chiến, qua phiên điều phối, 30/11; chưa kiểm lại trong chat)
 
 - Q3: giữ y hệt gốc. Q4: giữ y hệt + chú thích. Q5: giữ y hệt, chờ thử (CHỜ-7). Q6: giữ y hệt gốc.
-- Q8: chữ hoa đầu, thứ tự theo `SORTORDER`, nhóm "Báo cáo kho hàng" sau "Báo cáo đặt hàng" (xác nhận khi chụp menu app gốc, CHỜ-2). **Lệch khi chụp (30/11):** menu gốc viết **toàn bộ chữ hoa** (ví dụ "BÁO CÁO BÁN HÀNG", "TỔNG HỢP BÁN HÀNG THEO NGÀY"), không phải chữ hoa đầu. Thứ tự nhóm đúng như đề xuất. Chờ Chiến chốt: giữ toàn chữ hoa (y hệt) hay đổi chữ hoa đầu.
+- Q8: chữ hoa đầu, thứ tự theo `SORTORDER`, nhóm "Báo cáo kho hàng" sau "Báo cáo đặt hàng" (xác nhận khi chụp menu app gốc, CHỜ-2). **Lệch khi chụp (30/11):** menu gốc viết **toàn bộ chữ hoa** (ví dụ "BÁO CÁO BÁN HÀNG", "TỔNG HỢP BÁN HÀNG THEO NGÀY"), không phải chữ hoa đầu. Thứ tự nhóm đúng như đề xuất. **Chiến chốt 30/11: giữ toàn chữ hoa (y hệt app gốc).**
 - Q9: dùng đúng bảng `SREPORTROLE` để ẩn mục.
 - Q10: "thử app gốc luôn đi rồi làm từ B0 → B7". Làm CHỜ-1…CHỜ-9 bằng app gốc trước, rồi giao agy B0 → B7 theo thứ tự.
 - Điều kiện trước khi mở app gốc: báo Chiến trong chat trước, xin quyền điều khiển, dùng bản chép ngoài repo, kiểm mã băm `DATA.fdb` trước và sau, và chỉ mở khi `so-phieu-agy` báo đã xong build/selftest GUI.
