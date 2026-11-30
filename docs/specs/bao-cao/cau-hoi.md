@@ -51,6 +51,10 @@ Chiến duyệt 30/11: theo đề xuất của Claude ở mọi câu (Q1 chốt 
 - Q10: "thử app gốc luôn đi rồi làm từ B0 → B7". Làm CHỜ-1…CHỜ-9 bằng app gốc trước, rồi giao agy B0 → B7 theo thứ tự.
 - Điều kiện trước khi mở app gốc: báo Chiến trong chat trước, xin quyền điều khiển, dùng bản chép ngoài repo, kiểm mã băm `DATA.fdb` trước và sau, và chỉ mở khi `so-phieu-agy` báo đã xong build/selftest GUI.
 
+
+## Chiến trả lời trực tiếp (30/11, từng câu)
+- **Nhóm nhiều tầng (CHỜ-5):** giữ y hệt app gốc (chọn nhóm cha ra trống, không sửa). Ghi chú trên màn cho người dùng biết.
+
 ## Việc CHỜ (cần mở app gốc hoặc dữ liệu thật; chưa làm vì đang có phiên khác chạy selftest, và theo `kinh-nghiem.md` phải báo Chiến trước khi mở app gốc)
 
 | Mã | Việc | Để làm gì |
