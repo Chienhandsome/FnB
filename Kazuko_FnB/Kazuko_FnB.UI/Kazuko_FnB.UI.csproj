@@ -415,6 +415,9 @@
     <Compile Include="ReportSqlView.Grid.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ReportSqlView.Templates.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OrderControlView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -693,7 +696,12 @@
     <Compile Include="Diagnostics\SelfTest.ReportSqlB2.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB2.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB2.Print.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB3.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB3.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB3.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB3.Print.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
+    <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
     <Compile Include="Printing\IPrintOutputHandler.cs" />

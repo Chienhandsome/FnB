@@ -11,12 +11,14 @@ namespace Kazuko_FnB.Services
     /// Dịch vụ điều phối báo cáo SQL dùng chung và logic hậu xử lý AfterGetData (đợt B1 công nợ/quỹ, đợt B2 quản trị).
     /// Toàn bộ tính toán tiền dùng kiểu decimal; không chứa SQL trực tiếp (gọi SqlReportRepository).
     /// </summary>
-    public sealed class SqlReportService
+    public sealed partial class SqlReportService
     {
+        private readonly string _databasePath;
         private readonly SqlReportRepository _repository;
 
         public SqlReportService(string databasePath)
         {
+            _databasePath = databasePath;
             _repository = new SqlReportRepository(databasePath);
         }
 
@@ -235,7 +237,9 @@ namespace Kazuko_FnB.Services
                     break;
 
                 default:
-                    throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
+                    if (!TryExecuteB3(def.Code, request, fromDate, toDate, today, out table, extraTables))
+                        throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
+                    break;
             }
 
             table.TableName = "Table0";

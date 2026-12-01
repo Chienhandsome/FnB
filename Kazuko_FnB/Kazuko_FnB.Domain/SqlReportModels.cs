@@ -21,7 +21,16 @@ namespace Kazuko_FnB.Domain
         GrossProfitDetailByBuyPrice = 11,// LG-CT-NHAP (af533035)
         Top20BestSellingItems = 12,      // TOP20 (dea509ea)
         SalesSituationAnalysis = 13,     // PHANTICH (43bddb35)
-        SalesByHour = 14                 // THEOGIO (36309424)
+        SalesByHour = 14,                // THEOGIO (36309424)
+        SalesDetailByDay = 15,           // CT-NGAY (f5321aa7)
+        SalesDetailByInvoice = 16,       // CT-HD (dd8dbc0c)
+        RevenueByItemType = 17,          // LOAIDO (5a167ba4)
+        MonthlySalesValue = 18,          // THANG-GT (b36b6d81)
+        MonthlySalesQuantity = 19,       // THANG-SL (b1c4dfb1)
+        ChartSalesByGroup = 20,          // BD-NHOM (5870b82b)
+        ChartRevenueByDayInMonth = 21,   // BD-NGAY (7c69ef99)
+        ChartRevenueByMonthInYear = 22,  // BD-THANG (0dd3d9b7)
+        ChartSalesByEmployee = 23        // BD-NV (12ef0b05)
     }
 
     /// <summary>Kiểu điều khiển tham số lọc đọc từ SREPORT.PARAMS.</summary>
@@ -372,6 +381,7 @@ namespace Kazuko_FnB.Domain
             for (int i = 0; i < list.Count; i++)
                 list[i].Batch = 1;
             SqlReportB2Definitions.AppendTo(list);
+            SqlReportB3Definitions.AppendTo(list);
 
             return list;
         }

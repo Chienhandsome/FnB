@@ -95,6 +95,7 @@ namespace Kazuko_FnB.UI.Printing
                 Config.ReportSettings.ShowProgress = false;
                 report = new Report();
                 LoadTemplateIntoReport(report, template);
+                MonthlySalesTemplateFix.ApplyIfTarget(report, template);
 
                 if (!TryApplyColumnVisibility(report, template, job, templateName, out errorMessage))
                 {

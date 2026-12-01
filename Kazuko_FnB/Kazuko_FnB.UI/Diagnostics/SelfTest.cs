@@ -608,6 +608,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ReportMenuB0Tests(db);
             ReportSqlB1Tests(db);
             ReportSqlB2Tests(db);
+            ReportSqlB3Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

@@ -49,7 +49,8 @@ namespace Kazuko_FnB.UI.Printing
             string reportId,
             string reportDisplayName,
             Func<PrintJobData> loadAndBuildJob,
-            bool suppressErrorPopup)
+            bool suppressErrorPopup,
+            PrintTemplateRecord selectedTemplate = null)
         {
             if (_disposed || _isBusy)
                 return false;
@@ -81,6 +82,11 @@ namespace Kazuko_FnB.UI.Printing
                     EmbeddedReportTemplateLoader loader = TemplateLoaderForTest;
                     if (loader != null)
                         template = loader(reportId, reportDisplayName, out tplError);
+                    else if (selectedTemplate != null)
+                    {
+                        template = selectedTemplate;
+                        tplError = null;
+                    }
                     else
                         template = new PrintTemplateRepository(databasePath).LoadReportTemplate(reportId, reportDisplayName, out tplError);
                 }

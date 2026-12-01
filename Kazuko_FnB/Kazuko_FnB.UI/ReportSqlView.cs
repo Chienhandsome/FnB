@@ -149,6 +149,8 @@ namespace Kazuko_FnB.UI
                     AddFilterField(_metadata.Parameters[i], s);
             }
 
+            BuildTemplateSelector(s);
+
             ConfigureActionButton(_btnLoad, 128, s, delegate { ReloadAll(); });
             ConfigureActionButton(_btnPreview, 96, s, delegate { ShowPreviewMode(); });
             ConfigureActionButton(_btnGrid, 108, s, delegate { ShowGridMode(); });
@@ -211,6 +213,7 @@ namespace Kazuko_FnB.UI
                 case SqlReportParamControl.Date:
                     {
                         var dtBox = new DateBox(true);
+                        dtBox.AllowEmpty = !param.MustInput;
                         dtBox.Inner.Font = _bodyFont;
                         dtBox.Size = new Size((int)(134 * s), (int)(32 * s));
                         dtBox.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s));
@@ -248,6 +251,7 @@ namespace Kazuko_FnB.UI
                             Size = new Size((int)(110 * s), (int)(30 * s)),
                             Margin = new Padding((int)(2 * s), (int)(4 * s), (int)(10 * s), (int)(3 * s))
                         };
+                        ConfigureIntFilterControl(num, param);
                         entry.InputControl = num;
                         _topBar.Controls.Add(num);
                         break;
@@ -313,25 +317,8 @@ namespace Kazuko_FnB.UI
             {
                 DateTime dbToday = _service.GetServerDate();
                 DateTime firstOfMonth = new DateTime(dbToday.Year, dbToday.Month, 1);
-
-                for (int i = 0; i < _filterFields.Count; i++)
-                {
-                    FilterFieldEntry f = _filterFields[i];
-                    if (f.Definition.ControlType == SqlReportParamControl.Date)
-                    {
-                        var dtBox = f.InputControl as DateBox;
-                        if (dtBox != null)
-                        {
-                            bool isFrom = (f.Definition.Name ?? "").IndexOf("From", StringComparison.OrdinalIgnoreCase) >= 0
-                                || (f.Definition.Name ?? "").IndexOf("TuNgay", StringComparison.OrdinalIgnoreCase) >= 0;
-                            dtBox.NullableValue = isFrom ? firstOfMonth : dbToday;
-                        }
-                    }
-                    else if (f.Definition.ControlType == SqlReportParamControl.Lookup)
-                    {
-                        LoadLookupCombo(f, false);
-                    }
-                }
+                InitializeFilterFieldDefaults(dbToday, firstOfMonth);
+                LoadTemplateSelector();
             }
             catch (Exception ex)
             {
@@ -487,7 +474,8 @@ namespace Kazuko_FnB.UI
                         return null;
                     }
                 },
-                SuppressErrorPopup);
+                SuppressErrorPopup,
+                GetSelectedTemplate());
         }
     }
 }

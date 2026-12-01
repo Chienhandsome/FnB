@@ -235,6 +235,55 @@ namespace Kazuko_FnB.Data
             return record;
         }
 
+        /// <summary>
+        /// Đọc toàn bộ mẫu in có nội dung TEMPLATE khác rỗng của một báo cáo (SREPORTTEMPLATE.SREPORTID = reportId).
+        /// Bỏ qua mọi mẫu có TEMPLATE NULL hoặc rỗng (ví dụ "Mẫu 80mm" của CT-HD). Chỉ đọc, SQL tham số hóa.
+        /// </summary>
+        public List<PrintTemplateRecord> LoadReportTemplates(string reportId)
+        {
+            if (string.IsNullOrWhiteSpace(reportId))
+                return new List<PrintTemplateRecord>();
+
+            string key = reportId.Trim();
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                const string sql =
+                    "SELECT ID, NAME, SREPORTID, TEMPLATE " +
+                    "FROM SREPORTTEMPLATE " +
+                    "WHERE SREPORTID = @ReportId AND TEMPLATE IS NOT NULL " +
+                    "ORDER BY NAME";
+
+                DataTable dt = DbHelper.Table(conn, null, sql, "@ReportId", key);
+                var list = new List<PrintTemplateRecord>(dt.Rows.Count);
+                foreach (DataRow row in dt.Rows)
+                {
+                    byte[] rawBytes;
+                    string xmlText;
+                    ReadTemplateContent(row["TEMPLATE"], out rawBytes, out xmlText);
+                    if (string.IsNullOrWhiteSpace(xmlText))
+                        continue;
+
+                    string id = (DbHelper.Str(row["ID"]) ?? "").Trim();
+                    string tplName = (DbHelper.Str(row["NAME"]) ?? "").Trim();
+                    list.Add(new PrintTemplateRecord
+                    {
+                        Id = id,
+                        Name = tplName.Length > 0 ? tplName : id,
+                        FormId = (DbHelper.Str(row["SREPORTID"]) ?? "").Trim(),
+                        TemplateBytes = rawBytes,
+                        TemplateXml = xmlText
+                    });
+                }
+
+                List<string> configIds = PrintTemplateVisibilityParser.ExtractDistinctConfigIds(list);
+                Dictionary<string, bool> configFlags = LoadConfigVisibilityByIds(conn, configIds);
+                for (int i = 0; i < list.Count; i++)
+                    list[i].ConfigVisibilityById = new Dictionary<string, bool>(configFlags, StringComparer.OrdinalIgnoreCase);
+
+                return list;
+            });
+        }
+
         public static string FormatMissingReportError(string reportName)
         {
             return "Không tìm thấy báo cáo '" + SafeReportName(reportName) + "' trong bảng SREPORT.";
