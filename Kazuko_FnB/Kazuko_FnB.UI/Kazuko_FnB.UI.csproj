@@ -700,6 +700,10 @@
     <Compile Include="Diagnostics\SelfTest.ReportSqlB3.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB3.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB3.Print.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB4.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB4.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB4.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportSqlB4.Print.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />

@@ -80,13 +80,25 @@ namespace Kazuko_FnB.Domain
             // TONQUY: DB POS TAP không có bảng DNGANHANG, lookup thật là DTAIKHOANNGANHANG.
             if (string.Equals(p.LookupTable, "DNGANHANG", StringComparison.OrdinalIgnoreCase))
                 p.LookupTable = "DTAIKHOANNGANHANG";
-            // B2 lãi gộp: tên tham số @DNHOMHANGHOAID / bảng DNHOMHANGHOA ánh xạ sang DNHOMMATHANG.
+            // B2/B4: tên tham số @DNHOMHANGHOAID / @DNHOMMATHANGID / @DNHOMHANGID ánh xạ sang DNHOMMATHANG.
             if (string.Equals(p.LookupTable, "DNHOMHANGHOA", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(p.LookupTable, "DNHOMHANG", StringComparison.OrdinalIgnoreCase)
                 || ((string.Equals(p.Name, "@DNHOMHANGHOAID", StringComparison.OrdinalIgnoreCase)
-                     || string.Equals(p.Name, "@DNHOMMATHANGID", StringComparison.OrdinalIgnoreCase))
+                     || string.Equals(p.Name, "@DNHOMMATHANGID", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(p.Name, "@DNHOMHANGID", StringComparison.OrdinalIgnoreCase))
                     && string.IsNullOrWhiteSpace(p.LookupTable)))
             {
                 p.LookupTable = "DNHOMMATHANG";
+            }
+            if (string.Equals(p.Name, "@DKHOHANGID", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(p.LookupTable))
+            {
+                p.LookupTable = "DKHOHANG";
+            }
+            if (string.Equals(p.Name, "@DMATHANGID", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(p.LookupTable))
+            {
+                p.LookupTable = "DMATHANG";
             }
         }
 

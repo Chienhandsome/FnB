@@ -237,8 +237,11 @@ namespace Kazuko_FnB.Services
                     break;
 
                 default:
-                    if (!TryExecuteB3(def.Code, request, fromDate, toDate, today, out table, extraTables))
+                    if (!TryExecuteB3(def.Code, request, fromDate, toDate, today, out table, extraTables)
+                        && !TryExecuteB4(def.Code, request, fromDate, toDate, out table))
+                    {
                         throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
+                    }
                     break;
             }
 
@@ -251,6 +254,7 @@ namespace Kazuko_FnB.Services
                 Table = table,
                 Columns = new List<SqlReportColumnMeta>(def.Columns)
             };
+            ApplyB4CostVisibility(result, session);
             for (int i = 0; i < extraTables.Count; i++)
                 result.ExtraTables.Add(extraTables[i]);
             foreach (KeyValuePair<int, object> kv in positionalParams)

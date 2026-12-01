@@ -146,12 +146,15 @@
     <Compile Include="SqlReportB1Sql.cs" />
     <Compile Include="SqlReportB2Sql.cs" />
     <Compile Include="SqlReportB3Sql.cs" />
+    <Compile Include="SqlReportB4Sql.cs" />
     <Compile Include="SqlReportReaders.cs" />
     <Compile Include="SqlReportB2Readers.cs" />
     <Compile Include="SqlReportB3Readers.cs" />
+    <Compile Include="SqlReportB4Readers.cs" />
     <Compile Include="SqlReportRepository.cs" />
     <Compile Include="SqlReportRepository.B2.cs" />
     <Compile Include="SqlReportRepository.B3.cs" />
+    <Compile Include="SqlReportRepository.B4.cs" />
     <Compile Include="DatabaseBackupRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

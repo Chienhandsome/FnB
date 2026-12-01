@@ -30,7 +30,14 @@ namespace Kazuko_FnB.Domain
         ChartSalesByGroup = 20,          // BD-NHOM (5870b82b)
         ChartRevenueByDayInMonth = 21,   // BD-NGAY (7c69ef99)
         ChartRevenueByMonthInYear = 22,  // BD-THANG (0dd3d9b7)
-        ChartSalesByEmployee = 23        // BD-NV (12ef0b05)
+        ChartSalesByEmployee = 23,       // BD-NV (12ef0b05)
+        InventoryStock = 24,             // TONKHO (4b5b6d54)
+        StockInOutSummary = 25,          // XNT (cc7ff016)
+        StockInOutDetail = 26,           // XNT-CT (dc1361e9)
+        StockCard = 27,                  // THEKHO (e3689095)
+        ExpiryInventoryStock = 28,       // HSD-TON (04b53620)
+        ExpiredStock = 29,               // HSD-HET (bea7422c)
+        StockByExpiry = 30               // HSD-THEO (791e3b0d)
     }
 
     /// <summary>Kiểu điều khiển tham số lọc đọc từ SREPORT.PARAMS.</summary>
@@ -86,6 +93,7 @@ namespace Kazuko_FnB.Domain
         public bool IsDate { get; set; }
         public bool IsDateTime { get; set; }
         public bool IsHidden { get; set; }
+        public bool ExcludeFromGrid { get; set; }
     }
 
     /// <summary>Khai báo một báo cáo SQL đã triển khai trong hệ thống.</summary>
@@ -382,6 +390,7 @@ namespace Kazuko_FnB.Domain
                 list[i].Batch = 1;
             SqlReportB2Definitions.AppendTo(list);
             SqlReportB3Definitions.AppendTo(list);
+            SqlReportB4Definitions.AppendTo(list);
 
             return list;
         }

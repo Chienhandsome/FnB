@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI
                     for (int i = 0; i < result.Columns.Count; i++)
                     {
                         SqlReportColumnMeta m = result.Columns[i];
-                        if (m != null && table.Columns.Contains(m.ColumnName) && added.Add(m.ColumnName))
+                        if (m != null && table.Columns.Contains(m.ColumnName) && added.Add(m.ColumnName) && !m.ExcludeFromGrid)
                             orderedCols.Add(m);
                     }
                 }

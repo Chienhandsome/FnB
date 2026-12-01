@@ -387,7 +387,8 @@ namespace Kazuko_FnB.UI
             var prev = preserveSelection ? (combo.SelectedItem as SqlReportLookupItem) : null;
             string prevId = prev == null ? "" : (prev.Id ?? "");
 
-            List<SqlReportLookupItem> items = _service.LoadLookupItems(field.Definition.LookupTable);
+            SqlReportCode reportCode = _metadata != null ? _metadata.Code : SqlReportCode.None;
+            List<SqlReportLookupItem> items = _service.LoadLookupItems(field.Definition.LookupTable, reportCode);
             combo.Items.Clear();
             combo.Items.Add(new SqlReportLookupItem
             {
