@@ -418,6 +418,15 @@
     <Compile Include="ReportSqlView.Templates.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="AutoReportView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="AutoReportView.Filters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="AutoReportView.Grid.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OrderControlView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -704,6 +713,11 @@
     <Compile Include="Diagnostics\SelfTest.ReportSqlB4.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB4.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportSqlB4.Print.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB5.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Rules.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Print.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
@@ -730,6 +744,7 @@
     <Compile Include="Printing\DailyActivityReportDataBuilder.cs" />
     <Compile Include="Printing\BusinessResultReportDataBuilder.cs" />
     <Compile Include="Printing\SqlReportPrintDataBuilder.cs" />
+    <Compile Include="Printing\AutoReportPrintBuilder.cs" />
     <Compile Include="Printing\EmbeddedReportPreviewController.cs" />
     <Compile Include="Printing\SalesInvoicePrintDataBuilder.cs" />
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />

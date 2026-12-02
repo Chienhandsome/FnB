@@ -85,6 +85,8 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new DailyActivityView(session);
                 if (SqlReportRegistry.IsImplemented(node.ReportId))
                     return new ReportSqlView(session, node.ReportId, node.Title);
+                if (AutoReportRegistry.IsImplemented(node.ReportId))
+                    return new AutoReportView(session, node.ReportId, node.Title);
                 return new ReportNotImplementedView(node.Title);
             }
             // Màn lịch "Theo dõi đặt phòng": form tự viết, không gắn bảng chuẩn
