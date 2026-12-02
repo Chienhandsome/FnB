@@ -68,6 +68,27 @@ function Invoke-Git {
     return ,@($r)
 }
 
+function Find-ReusableBaseline {
+    # Mốc build + selftest cũ dùng lại được cho base mới khi commit cũ là tổ tiên của base và từ đó tới base
+    # chỉ đổi file trong docs/ (code, lib, DB mẫu y hệt nên build và selftest cho cùng kết quả). Trả về mốc mới nhất hoặc $null.
+    param([string]$Repo, [string]$CacheRoot, [string]$Base)
+    $best = $null
+    foreach ($d in @(Get-ChildItem $CacheRoot -Directory -ErrorAction SilentlyContinue)) {
+        if ($d.Name -notmatch '^[0-9a-f]{40}$' -or $d.Name -eq $Base) { continue }
+        $json = Join-Path $d.FullName 'baseline.json'
+        if (-not (Test-Path $json)) { continue }
+        $bl = Read-Json $json
+        if (-not $bl.PSObject.Properties['passNames']) { continue }
+        Invoke-Native -Exe 'git' -AllowFail -Arguments @('-C', $Repo, 'merge-base', '--is-ancestor', $d.Name, $Base) | Out-Null
+        if ($LASTEXITCODE -ne 0) { continue }
+        $changed = Invoke-Git $Repo 'diff' '--name-only' $d.Name $Base
+        if (@($changed | Where-Object { $_ -and -not $_.StartsWith('docs/') }).Count -gt 0) { continue }
+        $when = [int64](Invoke-Git $Repo 'show' '-s' '--format=%ct' $d.Name)[0]
+        if (-not $best -or $when -gt $best.When) { $best = [pscustomobject]@{ Sha = $d.Name; Json = $json; When = $when } }
+    }
+    return $best
+}
+
 function Get-GitGuard {
     # Hook và cấu hình git của thư mục chính: sửa ở đây có thể chạy lệnh hoặc giấu file. Trả về "tên|mã băm".
     param([string]$Repo)

@@ -40,11 +40,22 @@ Write-Json $P.BaseFile ([pscustomobject]@{ feature = $Feature; spec = (Get-RelPa
 $cacheDir = Join-Path $P.Cache $base
 $baseJson = Join-Path $cacheDir 'baseline.json'
 if (-not (Test-Path $baseJson) -or -not (Read-Json $baseJson).PSObject.Properties['passNames']) {
+  $reuse = Find-ReusableBaseline -Repo $repo -CacheRoot $P.Cache -Base $base
+  if ($reuse) {
+    # Chỉ docs/ đổi từ mốc cũ: dùng lại số liệu, khỏi build và selftest lại (khoảng 15 phút).
+    New-Item -ItemType Directory -Force $cacheDir | Out-Null
+    $o = Read-Json $reuse.Json
+    $o.base = $base
+    $o | Add-Member -NotePropertyName reusedFrom -NotePropertyValue $reuse.Sha -Force
+    Write-Json $baseJson $o
+    Write-Output "Dùng lại mốc của $($reuse.Sha.Substring(0, 7)) (từ đó chỉ docs/ đổi), bỏ qua build + selftest mốc."
+  } else {
     $b = Invoke-Build -Worktree $P.Worktree -OutDir (Join-Path $cacheDir 'build')
     if ($b.ExitCode -ne 0) { throw "Build của base $base lỗi; xem $($b.Log)" }
     $t = Invoke-SelfTest -ExePath $b.Exe -OutDir (Join-Path $cacheDir 'selftest')
     Write-Json $baseJson ([pscustomobject]@{ base = $base; warnings = $b.Warnings; total = $t.Total; pass = $t.Pass; fails = $t.Fails; passNames = $t.PassNames
         db = $script:SourceDb })
+  }
 }
 Copy-Item $baseJson (Join-Path $P.Tmp 'baseline.json') -Force
 
