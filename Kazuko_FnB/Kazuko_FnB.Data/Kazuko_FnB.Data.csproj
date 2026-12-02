@@ -147,17 +147,21 @@
     <Compile Include="SqlReportB2Sql.cs" />
     <Compile Include="SqlReportB3Sql.cs" />
     <Compile Include="SqlReportB4Sql.cs" />
+    <Compile Include="SqlReportB7Sql.cs" />
     <Compile Include="SqlReportReaders.cs" />
     <Compile Include="SqlReportB2Readers.cs" />
     <Compile Include="SqlReportB3Readers.cs" />
     <Compile Include="SqlReportB4Readers.cs" />
+    <Compile Include="SqlReportB7Readers.cs" />
     <Compile Include="SqlReportRepository.cs" />
     <Compile Include="SqlReportRepository.B2.cs" />
     <Compile Include="SqlReportRepository.B3.cs" />
     <Compile Include="SqlReportRepository.B4.cs" />
+    <Compile Include="SqlReportRepository.B7.cs" />
     <Compile Include="AutoReportSqlBuilder.cs" />
     <Compile Include="AutoReportSqlBuilder.LegacyConfig.cs" />
     <Compile Include="AutoReportSqlBuilder.Filters.cs" />
+    <Compile Include="AutoReportSqlBuilder.B7.cs" />
     <Compile Include="AutoReportRepository.cs" />
     <Compile Include="DatabaseBackupRepository.cs" />
   </ItemGroup>

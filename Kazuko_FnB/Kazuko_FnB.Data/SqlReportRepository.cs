@@ -97,6 +97,10 @@ namespace Kazuko_FnB.Data
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DKHOHANG WHERE STATUS = @S ORDER BY NAME", true);
                     case "DMATHANG":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DMATHANG WHERE STATUS = @S ORDER BY NAME", true);
+                    case "SGROUPUSER":
+                        return ReadLookupTable(conn, "SELECT ID, NAME FROM SGROUPUSER WHERE STATUS = @S ORDER BY SORTORDER, NAME", true);
+                    case "SUSER":
+                        return ReadLookupTable(conn, "SELECT ID, CASE WHEN COALESCE(TRIM(NAME), '') = '' THEN COALESCE(USERNAME, '') ELSE NAME END FROM SUSER WHERE STATUS = @S ORDER BY 2", true);
                     case "DLOAIQUY":
                         return LoadFundTypes(conn);
                     default:

@@ -37,7 +37,9 @@ namespace Kazuko_FnB.Domain
         StockCard = 27,                  // THEKHO (e3689095)
         ExpiryInventoryStock = 28,       // HSD-TON (04b53620)
         ExpiredStock = 29,               // HSD-HET (bea7422c)
-        StockByExpiry = 30               // HSD-THEO (791e3b0d)
+        StockByExpiry = 30,              // HSD-THEO (791e3b0d)
+        ProductFormula = 31,             // DINHLUONG (84e983b5)
+        SystemPermissionDetail = 32      // PHANQUYEN (8df4e25d)
     }
 
     /// <summary>Kiểu điều khiển tham số lọc đọc từ SREPORT.PARAMS.</summary>
@@ -391,6 +393,7 @@ namespace Kazuko_FnB.Domain
             SqlReportB2Definitions.AppendTo(list);
             SqlReportB3Definitions.AppendTo(list);
             SqlReportB4Definitions.AppendTo(list);
+            SqlReportB7Definitions.AppendTo(list);
 
             return list;
         }

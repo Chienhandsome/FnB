@@ -19,7 +19,7 @@ namespace Kazuko_FnB.Data
             for (int i = 0; i < definition.MasterFields.Count; i++)
             {
                 AutoReportMasterField f = definition.MasterFields[i];
-                if (string.IsNullOrEmpty(f.ColId) && !string.IsNullOrEmpty(f.TableId))
+                if (!IsCustomFieldRow(f) && string.IsNullOrEmpty(f.ColId) && string.IsNullOrWhiteSpace(f.Replace) && !string.IsNullOrEmpty(f.TableId))
                 {
                     string tbl = schema.GetTableName(f.TableId);
                     if (!string.IsNullOrEmpty(tbl))
@@ -186,8 +186,7 @@ namespace Kazuko_FnB.Data
                     state.JoinedAliasByParentColId[fkRow.ColId] = alias;
                 if (!state.FirstAliasByTableName.ContainsKey(refTable))
                     state.FirstAliasByTableName[refTable] = alias;
-                if (string.Equals(refTable, "TDONHANG", StringComparison.OrdinalIgnoreCase))
-                    state.TdonhangAliases.Add(alias);
+                TrackJoinedTableStatus30(state, refTable, alias, isInner);
 
                 return alias;
             }

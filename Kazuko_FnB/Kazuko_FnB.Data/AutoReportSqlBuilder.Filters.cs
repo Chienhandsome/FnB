@@ -173,9 +173,13 @@ namespace Kazuko_FnB.Data
             bool needsSpace;
             if (StartsWithSqlOperator(cond, out needsSpace))
             {
-                if (string.IsNullOrEmpty(f.RawExpr))
+                string lhs = ResolveConditionLhs(f);
+                if (string.IsNullOrEmpty(lhs))
                     return "";
-                return f.RawExpr + (needsSpace ? " " : "") + cond;
+                string expr = lhs + (needsSpace ? " " : "") + cond;
+                if (cond.IndexOf(" OR ", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return "(" + expr + ")";
+                return expr;
             }
 
             if (cond.IndexOf(" OR ", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -221,8 +225,10 @@ namespace Kazuko_FnB.Data
 
         private static bool IsDateColumnForD1(ResolvedField f, HashSet<string> templateDateFields)
         {
-            if (string.Equals(f.TableName, "TDONHANG", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(f.ColumnName, "NGAY", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(f.ColumnName, "NGAY", StringComparison.OrdinalIgnoreCase)
+                && (string.Equals(f.TableName, "TDONHANG", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(f.TableName, "TTHUCHI", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(f.TableName, "TDATHANG", StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }

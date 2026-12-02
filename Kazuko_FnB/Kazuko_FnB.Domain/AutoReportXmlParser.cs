@@ -30,7 +30,9 @@ namespace Kazuko_FnB.Domain
                 string colId = ReadChild(rowNode, "COLID").Trim();
                 string tableId = ReadChild(rowNode, "TABLEID").Trim();
                 string replace = ReadChild(rowNode, "REPLACE").Trim();
-                if (colId.Length == 0 && tableId.Length == 0 && replace.Length == 0)
+                string alias = ReadChild(rowNode, "ALIAS").Trim();
+                bool customField = ParseBool(ReadChild(rowNode, "CUSTOMFIELD"));
+                if (colId.Length == 0 && tableId.Length == 0 && replace.Length == 0 && alias.Length == 0)
                     continue;
 
                 result.Add(new AutoReportMasterField
@@ -44,6 +46,8 @@ namespace Kazuko_FnB.Domain
                     Replace = replace,
                     Caption = ReadChild(rowNode, "CAPTION").Trim(),
                     ParentId = ReadChild(rowNode, "PARENTID").Trim(),
+                    CustomField = customField,
+                    Alias = alias,
                     OrderIndex = order++
                 });
             }

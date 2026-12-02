@@ -131,7 +131,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         if (node != null && !string.IsNullOrEmpty(node.ReportId)
                             && !ReportMenuConstants.IsBusinessResultReport(node.ReportId)
                             && !ReportMenuConstants.IsDailyActivityReport(node.ReportId)
-                            && !SqlReportRegistry.IsImplemented(node.ReportId))
+                            && !SqlReportRegistry.IsImplemented(node.ReportId)
+                            && !AutoReportRegistry.IsImplemented(node.ReportId))
                         {
                             mi.PerformClick();
                             Application.DoEvents();

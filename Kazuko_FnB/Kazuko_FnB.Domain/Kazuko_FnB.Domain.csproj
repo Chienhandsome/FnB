@@ -103,9 +103,11 @@
     <Compile Include="SqlReportB2Definitions.cs" />
     <Compile Include="SqlReportB3Definitions.cs" />
     <Compile Include="SqlReportB4Definitions.cs" />
+    <Compile Include="SqlReportB7Definitions.cs" />
     <Compile Include="SqlReportParamsParser.cs" />
     <Compile Include="AutoReportModels.cs" />
     <Compile Include="AutoReportB6Definitions.cs" />
+    <Compile Include="AutoReportB7Definitions.cs" />
     <Compile Include="AutoReportXmlParser.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

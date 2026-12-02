@@ -115,7 +115,7 @@ namespace Kazuko_FnB.Data
                 def.FilterConfigs.AddRange(AutoReportXmlParser.ParseFilterConfig(filterXml));
 
                 DataTable dtTpl = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, SREPORTID, AUTOGENREPORT, CONFIG " +
+                    "SELECT ID, NAME, SREPORTID, AUTOGENREPORT, CONFIG, TEMPLATE " +
                     "FROM SREPORTTEMPLATE WHERE SREPORTID = @Id ORDER BY NAME",
                     "@Id", def.ReportId);
 
@@ -123,6 +123,7 @@ namespace Kazuko_FnB.Data
                 {
                     string tplId = (DbHelper.Str(tr["ID"]) ?? "").Trim();
                     string cfgXml = SqlReportParamsParser.DecodeBlobOrString(tr["CONFIG"]);
+                    bool hasFrx = !string.IsNullOrWhiteSpace(SqlReportParamsParser.DecodeBlobOrString(tr["TEMPLATE"]));
                     if (string.IsNullOrWhiteSpace(cfgXml)
                         && !string.Equals(tplId, def.LastTemplateId, StringComparison.OrdinalIgnoreCase))
                     {
@@ -136,6 +137,7 @@ namespace Kazuko_FnB.Data
                         Name = tplName.Length > 0 ? tplName : tplId,
                         ReportId = (DbHelper.Str(tr["SREPORTID"]) ?? "").Trim(),
                         AutoGenReport = DbHelper.Int(tr["AUTOGENREPORT"]),
+                        HasFrxTemplate = hasFrx,
                         ConfigXml = cfgXml
                     };
                     tpl.Columns.AddRange(AutoReportXmlParser.ParseTemplateConfig(cfgXml));
@@ -289,7 +291,8 @@ namespace Kazuko_FnB.Data
             if (!cols.Contains("ID") || !cols.Contains("NAME"))
                 return list;
 
-            bool hasStatus = cols.Contains("STATUS");
+            bool hasStatus = cols.Contains("STATUS")
+                && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
 
             var where = new List<string>();
@@ -335,7 +338,8 @@ namespace Kazuko_FnB.Data
             if (!cols.Contains(colName))
                 return list;
 
-            bool hasStatus = cols.Contains("STATUS");
+            bool hasStatus = cols.Contains("STATUS")
+                && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
 
             var where = new List<string>();

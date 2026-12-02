@@ -100,6 +100,27 @@ namespace Kazuko_FnB.Domain
             {
                 p.LookupTable = "DMATHANG";
             }
+            if (string.Equals(p.Name, "@SGROUPUSERID", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(p.LookupTable))
+                    p.LookupTable = "SGROUPUSER";
+                p.ControlType = SqlReportParamControl.Lookup;
+            }
+            if (string.Equals(p.Name, "@USERID", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(p.LookupTable))
+                    p.LookupTable = "SUSER";
+                p.ControlType = SqlReportParamControl.Lookup;
+            }
+            if (string.Equals(p.Name, "@HienThiCaBaoCao", StringComparison.OrdinalIgnoreCase))
+            {
+                p.ControlType = SqlReportParamControl.Checkbox;
+                if (string.IsNullOrWhiteSpace(p.Label)
+                    || string.Equals(p.Label, "HienThiCaBaoCao", StringComparison.OrdinalIgnoreCase))
+                {
+                    p.Label = "Hiển thị cả báo cáo";
+                }
+            }
         }
 
         private static SqlReportParamControl ParseControlType(string raw, string lookupTable)

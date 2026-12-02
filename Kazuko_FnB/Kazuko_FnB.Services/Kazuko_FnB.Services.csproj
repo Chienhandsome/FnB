@@ -169,6 +169,7 @@
     <Compile Include="SqlReportService.cs" />
     <Compile Include="SqlReportService.B3.cs" />
     <Compile Include="SqlReportService.B4.cs" />
+    <Compile Include="SqlReportService.B7.cs" />
     <Compile Include="AutoReportDatePresets.cs" />
     <Compile Include="AutoReportCostPolicy.cs" />
     <Compile Include="AutoReportGroupingEngine.cs" />

@@ -238,7 +238,8 @@ namespace Kazuko_FnB.Services
 
                 default:
                     if (!TryExecuteB3(def.Code, request, fromDate, toDate, today, out table, extraTables)
-                        && !TryExecuteB4(def.Code, request, fromDate, toDate, out table))
+                        && !TryExecuteB4(def.Code, request, fromDate, toDate, out table)
+                        && !TryExecuteB7(def.Code, request, out table))
                     {
                         throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
                     }
