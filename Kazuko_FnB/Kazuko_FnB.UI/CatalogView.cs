@@ -1103,7 +1103,7 @@ namespace Kazuko_FnB.UI
             _btnAdd.Click += delegate { if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (IsFundCatalogMode) AddFundCatalogItem(); else if (_warehouseMode) AddWarehouse(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) ShowEmployeeAddMenu(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddProduct(); };
             _btnEdit.Click += delegate { if (_roomMode) EditRoom(); else if (_customerMode) EditCustomer(); else if (IsFundCatalogMode) EditFundCatalogItem(); else if (_warehouseMode) EditWarehouse(); else if (_storeMode) EditStore(); else if (_supplierMode) EditSupplier(); else if (_giftVoucherMode) EditGiftVoucher(); else if (_promotionMode) EditPromotion(); else if (_employeeMode) EditEmployee(); else if (_shiftMode) EditShift(); else if (_rewardPenaltyMode) EditRewardPenalty(); else if (_repairNoticeMode) EditRepairNotice(); else if (_wifiPasswordMode) EditWifiPassword(); else if (_prepaidCardMode) EditPrepaidCard(); else EditProduct(); };
             _btnRemove.Click += delegate { if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (IsFundCatalogMode) DeleteFundCatalogItem(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) DeleteEmployee(); else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteProduct(); };
-            _btnExcelAdd.Click += delegate { Msg.Info(this, UnsupportedText); };
+            _btnExcelAdd.Click += delegate { if (_productMode) OpenProductQuickAddExcel(); else Msg.Info(this, UnsupportedText); };
             _btnExcelExport.Click += delegate { ExportGridToExcel(); };
             _btnExcelImport.Click += delegate { Msg.Info(this, UnsupportedText); };
             _btnPrint.Click += delegate { Msg.Info(this, UnsupportedText); };
@@ -2023,6 +2023,7 @@ namespace Kazuko_FnB.UI
                 return;
             bool hasRow = CurrentProductId() != null;
             _btnAdd.Enabled = _canAdd;
+            _btnExcelAdd.Enabled = _canAdd;
             _btnEdit.Enabled = _canEdit && hasRow;
             _btnRemove.Enabled = _canRemove && hasRow;
             string groupId = SelectedGroupId();
@@ -2229,7 +2230,7 @@ namespace Kazuko_FnB.UI
         {
             _gridMenu = new ThemedContextMenu();
             _gridMenu.AddItem("Thêm Mặt hàng", Keys.Insert, delegate { AddProduct(); });
-            _gridMenu.AddItem("Thêm nhanh (excel)", delegate { Msg.Info(this, UnsupportedText); });
+            _gridMenu.AddItem("Thêm nhanh (excel)", delegate { OpenProductQuickAddExcel(); });
             _gridMenu.AddItem("Cập nhật nhanh (excel)", delegate { Msg.Info(this, UnsupportedText); });
             _gridMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditProduct(); });
             _gridMenu.AddItem("Đặt giá trị", delegate { Msg.Info(this, UnsupportedText); });
@@ -2289,6 +2290,7 @@ namespace Kazuko_FnB.UI
                 switch (mi.Text)
                 {
                     case "Thêm Mặt hàng": mi.Enabled = _canAdd; break;
+                    case "Thêm nhanh (excel)": mi.Enabled = _canAdd; break;
                     case "Chỉnh sửa": mi.Enabled = _canEdit && hasRow; break;
                     case "Xóa": mi.Enabled = _canRemove && hasRow; break;
                     case "Đặt giá trị":

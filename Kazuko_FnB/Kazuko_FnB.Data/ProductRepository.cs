@@ -238,25 +238,13 @@ namespace Kazuko_FnB.Data
                     "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X", "@C", code, "@X", excludeId ?? "")) > 0);
         }
 
-        /// <summary>Tên đã tồn tại chưa (không phân biệt hoa/thường, cắt khoảng trắng, trùng toàn bảng — Q21)?</summary>
+        /// <summary>Tên đã tồn tại chưa (không phân biệt hoa/thường, giữ dấu tiếng Việt, cắt khoảng trắng — Q21)?</summary>
         public bool IsNameTaken(string name, string excludeId)
         {
             string norm = ProductText.NormalizeName(name);
             if (norm.Length == 0)
                 return false;
-            return DbHelper.Read(_databasePath, conn =>
-            {
-                DataTable dt = DbHelper.Table(conn, null, "SELECT ID, NAME FROM DMATHANG");
-                foreach (DataRow r in dt.Rows)
-                {
-                    if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
-                        continue;
-                    if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), norm,
-                        StringComparison.OrdinalIgnoreCase))
-                        return true;
-                }
-                return false;
-            });
+            return DbHelper.Read(_databasePath, conn => IsNameTakenIn(conn, null, norm, excludeId));
         }
 
         // ------------------------------------------------------------------ Lưu (một transaction)
@@ -273,41 +261,69 @@ namespace Kazuko_FnB.Data
                 result.ErrorMessage = "Không có dữ liệu mặt hàng.";
                 return result;
             }
+            bool isNew = string.IsNullOrEmpty(row.Id);
+            string oldName = row.Name;
+            try
+            {
+                DbHelper.InTransaction(_databasePath, (conn, tx) =>
+                {
+                    result = SaveProductIn(conn, tx, row, lines, actorId, options);
+                });
+            }
+            catch
+            {
+                if (isNew)
+                    ResetNew(row, oldName);
+                throw;
+            }
+            if (!result.Ok && isNew)
+                ResetNew(row, oldName);
+            return result;
+        }
+
+        /// <summary>
+        /// Lưu mặt hàng + định lượng trong transaction đã mở sẵn (dùng chung cho SaveProduct và Thêm nhanh từ Excel).
+        /// Không mở/commit transaction riêng.
+        /// </summary>
+        public ProductSaveResult SaveProductIn(FbConnection conn, FbTransaction tx, ProductRow row, List<RecipeLine> lines, string actorId, ProductSaveOptions options)
+        {
+            var result = new ProductSaveResult();
+            if (row == null)
+            {
+                result.ErrorMessage = "Không có dữ liệu mặt hàng.";
+                return result;
+            }
             if (options == null)
                 options = new ProductSaveOptions();
             if (lines == null)
                 lines = new List<RecipeLine>();
 
-            // Trạng thái bản ghi trước khi lưu: nếu lỗi/ném ngoại lệ thì trả lại y nguyên để lần lưu sau
-            // vẫn được coi là THÊM MỚI (không để lại Id "ma" làm repo tưởng là sửa).
             bool isNew = string.IsNullOrEmpty(row.Id);
             string oldName = row.Name;
             try
-            {
-            DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
                 // Kiểm trống/trùng TRƯỚC khi gán Id và trước khi ghi (không có dòng nào được ghi nếu lỗi).
                 string name = ProductText.NormalizeName(row.Name);
                 if (name.Length == 0)
                 {
                     result.ErrorMessage = ProductText.NameEmpty;
-                    return;
+                    return result;
                 }
                 if (options.CodeRequired && string.IsNullOrWhiteSpace(row.Code))
                 {
                     result.ErrorMessage = ProductText.CodeEmpty;
-                    return;
+                    return result;
                 }
                 string excludeId = isNew ? "" : row.Id;
                 if (!string.IsNullOrEmpty(row.Code) && IsCodeTakenIn(conn, tx, row.Code, excludeId))
                 {
                     result.ErrorMessage = ProductText.CodeDuplicate(row.Code);
-                    return;
+                    return result;
                 }
                 if (!options.AllowDuplicateName && IsNameTakenIn(conn, tx, name, excludeId))
                 {
                     result.ErrorMessage = ProductText.NameDuplicate(name);
-                    return;
+                    return result;
                 }
 
                 // Kiểm pass → mới gán Id/dấu vết.
@@ -328,9 +344,8 @@ namespace Kazuko_FnB.Data
                     row.ModifiedAt = DbHelper.Now();
                     if (UpdateProduct(conn, tx, row) == 0)
                     {
-                        // Dòng đã bị xóa (hoặc Id không tồn tại): không ghi tiếp định lượng, không báo thành công.
                         result.ErrorMessage = "Mặt hàng không còn tồn tại.";
-                        return;
+                        return result;
                     }
                 }
 
@@ -349,11 +364,6 @@ namespace Kazuko_FnB.Data
                         "@P", row.Id, "@Q", line.Quantity, "@M", line.MaterialId);
                 }
 
-                // Tự tính lại giá của CHÍNH mặt hàng vừa lưu khi nó là mặt hàng định lượng (3.4):
-                // GIANHAP = tổng THANHTIENNHAP, GIAVON = tổng THANHTIENVON (khi cấu hình tự cập nhật = 30).
-                // Dialog cũng tính tổng ở UI, nhưng repo phải bảo đảm bất biến này cho mọi đường gọi
-                // SaveProduct (kể cả gọi trực tiếp không qua dialog). Chỉ chạy khi có dòng định lượng
-                // thật (không có dòng thì SUM = NULL, giữ nguyên giá trên dòng mặt hàng).
                 string effectiveType = row.EffectiveTypeId;
                 if (hasRecipeLines && (effectiveType == "1" || effectiveType == "4" || effectiveType == "5"))
                 {
@@ -373,7 +383,6 @@ namespace Kazuko_FnB.Data
                             "@P", row.Id);
                 }
 
-                // Cập nhật giá các mặt hàng loại 1/4/5 chứa mặt hàng này (3.4) — cùng transaction.
                 if (options.AutoUpdateCostPrice)
                     DbHelper.Exec(conn, tx,
                         "UPDATE DMATHANG SET GIAVON = (" +
@@ -393,7 +402,7 @@ namespace Kazuko_FnB.Data
 
                 result.Ok = true;
                 result.SavedId = row.Id;
-            });
+                return result;
             }
             catch
             {
@@ -401,9 +410,6 @@ namespace Kazuko_FnB.Data
                     ResetNew(row, oldName);
                 throw;
             }
-            if (!result.Ok && isNew)
-                ResetNew(row, oldName);
-            return result;
         }
 
         /// <summary>Trả đối tượng về trạng thái "chưa lưu" sau khi thêm mới thất bại.</summary>
@@ -415,20 +421,23 @@ namespace Kazuko_FnB.Data
             row.Name = oldName;
         }
 
-        private static bool IsCodeTakenIn(FbConnection conn, FbTransaction tx, string code, string excludeId)
+        public static bool IsCodeTakenIn(FbConnection conn, FbTransaction tx, string code, string excludeId)
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
                 "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X", "@C", code, "@X", excludeId ?? "")) > 0;
         }
 
-        private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
+        public static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
+            string norm = ProductText.NormalizeName(name);
+            if (norm.Length == 0)
+                return false;
             DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DMATHANG");
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
                     continue;
-                if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), name,
+                if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), norm,
                     StringComparison.OrdinalIgnoreCase))
                     return true;
             }

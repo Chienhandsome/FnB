@@ -70,25 +70,13 @@ namespace Kazuko_FnB.Data
             });
         }
 
-        /// <summary>Tên nhóm đã tồn tại chưa (không phân biệt hoa/thường, cắt khoảng trắng, trùng toàn bảng)?</summary>
+        /// <summary>Tên nhóm đã tồn tại chưa (không phân biệt hoa/thường, giữ dấu tiếng Việt, cắt khoảng trắng, trùng toàn bảng)?</summary>
         public bool IsNameTaken(string name, string excludeId)
         {
             string norm = ProductText.NormalizeName(name);
             if (norm.Length == 0)
                 return false;
-            return DbHelper.Read(_databasePath, conn =>
-            {
-                DataTable dt = DbHelper.Table(conn, null, "SELECT ID, NAME FROM DNHOMMATHANG");
-                foreach (DataRow r in dt.Rows)
-                {
-                    if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
-                        continue;
-                    if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), norm,
-                        StringComparison.OrdinalIgnoreCase))
-                        return true;
-                }
-                return false;
-            });
+            return DbHelper.Read(_databasePath, conn => IsNameTakenIn(conn, null, norm, excludeId));
         }
 
         /// <summary>Số mặt hàng đang dùng thuộc nhóm (để chặn xóa nhóm còn hàng).</summary>
@@ -127,23 +115,50 @@ namespace Kazuko_FnB.Data
             }
             string savedId = null;
             string error = null;
-            bool idAssigned = false; // M5: Id GUID mới gán trong lần lưu này — phải trả về null nếu lưu lỗi.
+            bool wasNew = string.IsNullOrEmpty(row.Id);
             try
             {
-            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+                DbHelper.InTransaction(_databasePath, (conn, tx) =>
+                {
+                    savedId = SaveIn(conn, tx, row, actorId, out error);
+                });
+            }
+            catch
             {
-                bool isNew = string.IsNullOrEmpty(row.Id);
+                if (wasNew)
+                    row.Id = null;
+                throw;
+            }
+            if (error != null && wasNew)
+                row.Id = null;
+            errorMessage = error;
+            return error == null ? savedId : null;
+        }
+
+        /// <summary>Lưu nhóm trong transaction đã mở sẵn (dùng chung cho Save và Thêm nhanh mặt hàng từ Excel).</summary>
+        public static string SaveIn(FbConnection conn, FbTransaction tx, ProductGroupRow row, string actorId, out string errorMessage)
+        {
+            errorMessage = null;
+            if (row == null)
+            {
+                errorMessage = "Không có dữ liệu nhóm.";
+                return null;
+            }
+            bool isNew = string.IsNullOrEmpty(row.Id);
+            bool idAssigned = false;
+            try
+            {
                 string name = ProductText.NormalizeName(row.Name);
                 if (name.Length == 0)
                 {
-                    error = "Trường \"Tên nhóm\" không được trống!";
-                    return;
+                    errorMessage = "Trường \"Tên nhóm\" không được trống!";
+                    return null;
                 }
                 row.Name = name;
                 if (IsNameTakenIn(conn, tx, name, row.Id))
                 {
-                    error = string.Format("Giá trị \"{0}\" ở trường \"Tên nhóm\" đã tồn tại!", name);
-                    return;
+                    errorMessage = string.Format("Giá trị \"{0}\" ở trường \"Tên nhóm\" đã tồn tại!", name);
+                    return null;
                 }
 
                 if (isNew)
@@ -166,8 +181,6 @@ namespace Kazuko_FnB.Data
                     else
                     {
                         ProductGroupRow parent = LoadIn(conn, tx, parentId);
-                        // PARENTDIR chỉ để tương thích app gốc (clone không đọc): dạng chuỗi cha "id:" —
-                        // quan sát trong DEMO (SMENU): con của nút gốc có PARENTDIR = "<id cha>:".
                         row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                         row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                     }
@@ -190,12 +203,11 @@ namespace Kazuko_FnB.Data
                         GroupParams(row));
                     if (updated == 0)
                     {
-                        error = "Nhóm không còn tồn tại.";
-                        return;
+                        errorMessage = "Nhóm không còn tồn tại.";
+                        return null;
                     }
                 }
-                savedId = row.Id;
-            });
+                return row.Id;
             }
             catch
             {
@@ -203,10 +215,6 @@ namespace Kazuko_FnB.Data
                     row.Id = null;
                 throw;
             }
-            if (error != null && idAssigned)
-                row.Id = null;
-            errorMessage = error;
-            return error == null ? savedId : null;
         }
 
         /// <summary>
@@ -248,12 +256,15 @@ namespace Kazuko_FnB.Data
 
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
+            string norm = ProductText.NormalizeName(name);
+            if (norm.Length == 0)
+                return false;
             DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DNHOMMATHANG");
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
                     continue;
-                if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), name,
+                if (string.Equals(ProductText.NormalizeName(DbHelper.Str(r["NAME"])), norm,
                     StringComparison.OrdinalIgnoreCase))
                     return true;
             }

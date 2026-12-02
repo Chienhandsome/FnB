@@ -187,6 +187,9 @@
     <Compile Include="CatalogView.Excel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.ProductExcel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Barcode.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -571,6 +574,9 @@
     <Compile Include="Diagnostics\SelfTest.Booking.GridQty.cs" />
     <Compile Include="Diagnostics\SelfTest.BookingExcel.cs" />
     <Compile Include="Diagnostics\SelfTest.BookingExcel.Save.cs" />
+    <Compile Include="Diagnostics\SelfTest.ProductQuickAdd.cs" />
+    <Compile Include="Diagnostics\SelfTest.ProductQuickAdd.Save.cs" />
+    <Compile Include="Diagnostics\SelfTest.ProductQuickAdd.Perm.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberBox.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberBox.Dialogs.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberGrid.cs" />
@@ -917,6 +923,11 @@
     <Compile Include="Dialogs\QuickNoteDialog.Formatting.cs" />
     <Compile Include="Dialogs\PromptDialog.cs" />
     <Compile Include="Dialogs\ProductEditDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />
+    <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickAddDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs" />
+    <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs" />
     <Compile Include="Dialogs\RoomEditDialog.cs" />
     <Compile Include="Dialogs\AreaEditDialog.cs" />
     <Compile Include="Dialogs\QuickAddRoomDialog.cs" />

@@ -76,6 +76,9 @@
     <Compile Include="PasswordPolicy.cs" />
     <Compile Include="PhieuThuRules.cs" />
     <Compile Include="ProductRules.cs" />
+    <Compile Include="ProductQuickAddSchema.cs" />
+    <Compile Include="ProductQuickAddService.cs" />
+    <Compile Include="ProductQuickAddService.Parsers.cs" />
     <Compile Include="QuoteCalculator.cs" />
     <Compile Include="QuoteExcelImporter.cs" />
     <Compile Include="QuoteItemRules.cs" />

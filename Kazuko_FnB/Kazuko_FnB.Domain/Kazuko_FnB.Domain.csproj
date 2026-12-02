@@ -63,6 +63,7 @@
     <Compile Include="TemplateEditModels.cs" />
     <Compile Include="BarcodePrintModels.cs" />
     <Compile Include="ProductModels.cs" />
+    <Compile Include="ProductQuickAddModels.cs" />
     <Compile Include="QuoteModels.cs" />
     <Compile Include="RevenueReportModels.cs" />
     <Compile Include="DetailModels.cs" />
