@@ -59,6 +59,7 @@
     <Compile Include="MenuModels.cs" />
     <Compile Include="PhieuThuModels.cs" />
     <Compile Include="PrintModels.cs" />
+    <Compile Include="TemplateBrowseModels.cs" />
     <Compile Include="BarcodePrintModels.cs" />
     <Compile Include="ProductModels.cs" />
     <Compile Include="QuoteModels.cs" />

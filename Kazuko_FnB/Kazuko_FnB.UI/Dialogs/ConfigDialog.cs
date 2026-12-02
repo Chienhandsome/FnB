@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Ô tích nằm hai cột; ô số/chữ/combo/ảnh mỗi ô một hàng; ô phụ (Tab = 30) thụt vào sau ô cha.
     /// Ghi dữ liệu chỉ bật khi có thay đổi; Thoát khi chưa ghi thì hỏi.
     /// </summary>
-    internal sealed class ConfigDialog : ThemedDialog, IScreenPreview
+    internal sealed partial class ConfigDialog : ThemedDialog, IScreenPreview
     {
         private readonly UserSession _session;
         private readonly ConfigViewModel _vm;
@@ -107,7 +107,9 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_groups.SelectedIndex >= 0 && _groups.SelectedIndex < _vm.Groups.Count)
             {
                 ConfigGroup selected = _vm.Groups[_groups.SelectedIndex];
-                if (_vm.IsNumberTemplatesGroup(selected))
+                if (_vm.IsTemplateBrowserGroup(selected))
+                    BuildTemplatesPage();
+                else if (_vm.IsNumberTemplatesGroup(selected))
                     BuildNumberTemplatesPage();
                 else
                     BuildPage(_vm.ItemsOf(selected));

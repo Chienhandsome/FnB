@@ -75,6 +75,7 @@
     <Compile Include="BookingCalendarRepository.cs" />
     <Compile Include="PhieuThuRepository.cs" />
     <Compile Include="PrintTemplateRepository.cs" />
+    <Compile Include="TemplateBrowseRepository.cs" />
     <Compile Include="BarcodePrintRepository.cs" />
     <Compile Include="DocumentPrintRepository.cs" />
     <Compile Include="KazukoConnection.cs" />

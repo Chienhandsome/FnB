@@ -618,6 +618,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             LineNoteTests(db);
             StyleSt2Tests(db);
             StyleSt4Tests(db);
+            MauHoaDonTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

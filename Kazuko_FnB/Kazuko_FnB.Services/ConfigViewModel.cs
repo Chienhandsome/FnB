@@ -13,6 +13,8 @@ namespace Kazuko_FnB.Services
     {
         public const string NumberTemplatesGroupId = "__NUMBER_TEMPLATES__";
         public const string NumberTemplatesGroupName = "Số phiếu";
+        public const string TemplateBrowserGroupId = "__TEMPLATE_BROWSER__";
+        public const string TemplateBrowserGroupName = "Mẫu hóa đơn";
 
         // Hai khóa thuộc giao diện cũ (Office Blue/Silver/Black, độ to chữ): bản mới dùng ThemeManager + DPI.
         private static readonly HashSet<string> NotShown = new HashSet<string>(StringComparer.Ordinal)
@@ -71,7 +73,17 @@ namespace Kazuko_FnB.Services
             // Thêm nhóm "Số phiếu" (11 dòng định dạng NOTEMPLATE theo spec B.2).
             Groups.Add(new ConfigGroup { Id = NumberTemplatesGroupId, Name = NumberTemplatesGroupName, SortOrder = "ZZZ" });
             _byGroup[NumberTemplatesGroupId] = new List<ConfigItem>();
+            // Nhóm "Mẫu hóa đơn" (khóa mật khẩu nhà phát triển, docs/specs/mau-hoa-don.md): đặt ngay sau "In HĐ và in chế biến" như app gốc.
+            int afterIdx = Groups.FindIndex(g => string.Equals(g.Name, "In HĐ và in chế biến", StringComparison.OrdinalIgnoreCase));
+            Groups.Insert(afterIdx >= 0 ? afterIdx + 1 : Groups.Count - 1,
+                new ConfigGroup { Id = TemplateBrowserGroupId, Name = TemplateBrowserGroupName, SortOrder = "" });
+            _byGroup[TemplateBrowserGroupId] = new List<ConfigItem>();
             NumberTemplates = _numberRepo.LoadTabItems();
+        }
+
+        public bool IsTemplateBrowserGroup(ConfigGroup group)
+        {
+            return group != null && string.Equals(group.Id, TemplateBrowserGroupId, StringComparison.Ordinal);
         }
 
         public bool IsNumberTemplatesGroup(ConfigGroup group)

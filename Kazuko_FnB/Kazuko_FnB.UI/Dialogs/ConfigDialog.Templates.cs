@@ -1,0 +1,34 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Kazuko_FnB.UI.Dialogs
+{
+    internal sealed partial class ConfigDialog
+    {
+        private ConfigTemplatePage _templatePage;
+
+        internal ConfigTemplatePage TemplatePageForTest { get { return _templatePage; } }
+
+        /// <summary>Trang "Mẫu hóa đơn": khóa mật khẩu, rồi cây thư mục + danh sách mẫu (chỉ xem). Xem docs/specs/mau-hoa-don.md.</summary>
+        private void BuildTemplatesPage()
+        {
+            _building = true;
+            _flow.SuspendLayout();
+            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
+            {
+                _flow.Controls.Remove(c);
+                c.Dispose();
+            }
+            float s = Dpi;
+            int full = _pageWidth - (int)(8 * s);
+            int h = Math.Max((int)(300 * s), _flow.ClientSize.Height - (int)(8 * s));
+            _templatePage = new ConfigTemplatePage(_session, full, h) { Margin = new Padding(0) };
+            _flow.Controls.Add(_templatePage);
+            _flow.ResumeLayout(true);
+            ApplyDialogTheme();
+            _building = false;
+        }
+    }
+}
