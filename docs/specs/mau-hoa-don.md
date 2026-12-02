@@ -1,6 +1,6 @@
 # Spec: Tab "Mẫu hóa đơn" trong Cấu hình toàn hệ thống (đợt 1)
 
-- Trạng thái: **ĐÃ DUYỆT** (Chiến, 02/12/2026; tách từ `in-dot-2.md` phần A đợt 1). Đợt 2 (nút Sửa mẫu, trình thiết kế FastReport) **chưa duyệt**, xem §7.
+- Trạng thái: **ĐÃ DUYỆT** (Chiến, 02/12/2026; đợt 1 đã xong `aa5d5fc`; đợt 2 duyệt 02/12 với hai quyết định ở §8: mở trong tab của cửa sổ chính, khôi phục mẫu gốc từ `TEMPLATE.FDB`).
 - Loại: nhẹ (chỉ đọc dữ liệu, không ghi). Ảnh gốc: app gốc, tab Mẫu hóa đơn (Chiến chụp 02/12).
 
 ## 1. Mục tiêu
@@ -38,5 +38,34 @@ Các mẫu in nằm phẳng ở `STEMPLATE` (`PARENTID` đều rỗng). Thư m�
 5. Đóng rồi mở lại hộp Cấu hình trong cùng phiên: không phải nhập lại. Phiên mới (đăng xuất/đăng nhập lại, hoặc `AppSession.Current` đổi): khóa lại.
 6. Không có thao tác ghi DB nào (schema và dữ liệu `STEMPLATE` không đổi). Selftest toàn bộ không thêm ca lỗi; chụp ảnh nhóm ở hai theme, xem chữ cắt.
 
-## 7. Không làm ở đợt này
-Nút **Sửa mẫu** và trình thiết kế FastReport nhúng (đợt 2, cần thử DLL trước), thêm/xóa/đổi tên mẫu, đổi mật khẩu, ghi `STEMPLATE`, in thử mẫu từ tab này.
+## 7. Không làm ở đợt 1
+Nút **Sửa mẫu** và trình thiết kế (đợt 2, §8), thêm/xóa/đổi tên mẫu, đổi mật khẩu, ghi `STEMPLATE`, in thử mẫu từ tab này.
+
+## 8. Đợt 2: Sửa mẫu (trình thiết kế FastReport nhúng trong tab)
+
+### 8.1 Kết quả thử DLL (02/12, trước khi viết đợt này)
+- `Kazuko_FnB/lib/FastReport.DLL` giống hệt bản của app gốc (cùng mã băm SHA-256). Có lớp công khai `FastReport.Design.StandardDesigner.DesignerControl` (UserControl, constructor công khai; lớp cha `Designer` có `Report`, `CloseAll`, `AskSave`, lệnh `cmdOpen`, `cmdSave`…). Gán `designer.Report = report` thì nạp mẫu và hiển thị đúng (đã thử với "Mẫu in bill 80mm": logo, băng, các trường `[CompanyName]`, `[TIENHANG]`).
+- Chưa thử: xem trước (Preview) của trình thiết kế khi không có dữ liệu; ghi mẫu về DB; đóng/mở nhiều tab; DPI cao.
+
+### 8.2 Hành vi
+- Trong tab Mẫu hóa đơn đã mở khóa, thêm link/nút **Sửa mẫu** (góc phải trên cạnh danh sách mẫu), bật khi đang chọn một mẫu. Chưa mở khóa thì không thấy (đã kiểm ở đợt 1). Bấm: hộp Cấu hình đóng, cửa sổ chính mở **tab mới** tên = tên mẫu, bên trong là trình thiết kế. Mở lại cùng mẫu (cùng `STEMPLATE.ID`) thì chuyển tới tab đã mở, không mở thêm.
+- Tab có thanh công cụ riêng: **Cập nhật vào cơ sở dữ liệu**, **Khôi phục mẫu gốc**, **Xem trước** (dùng lệnh xem trước của trình thiết kế); phía dưới là trình thiết kế đầy đủ (File/Edit/View/Insert/Report/Data/Help, Data, Properties, Code/Page1).
+- **Cập nhật vào cơ sở dữ liệu** (và Ctrl+S trong trình thiết kế): lưu mẫu thành XML UTF-8 có BOM (như mẫu hiện có), kiểm nạp lại được rồi mới ghi `STEMPLATE.TEMPLATE`, `TIMEMODIFIED`, `USERMODIFIEDID` của đúng mẫu đó; không ghi cột nào khác. Ghi vào lưu vết hoạt động nếu đang bật. Mẫu hỏng (không nạp lại được) thì báo lỗi, không ghi.
+- Lưu thành file, mở file từ đĩa: tắt (mọi thay đổi đi vào DB qua nút Cập nhật).
+- **Đóng tab khi còn thay đổi chưa cập nhật**: hỏi Cập nhật / Bỏ thay đổi / Ở lại. Không có thay đổi thì đóng thẳng.
+- **Khôi phục mẫu gốc** (Chiến chốt 02/12): đọc bản gốc cùng `STEMPLATE.ID` trong `Data\TEMPLATE.FDB` (đi kèm bộ cài, cạnh DATA.FDB hoặc thư mục app, theo cách app tìm file mẫu CSDL khi Tạo mới). Hỏi xác nhận, nạp vào trình thiết kế và đánh dấu "chưa cập nhật" (chỉ ghi DB khi bấm Cập nhật). Không tìm thấy file hoặc ID thì báo "Không có bản gốc để khôi phục.", không đổi gì. Chỉ đọc `TEMPLATE.FDB`.
+- Quyền: giống §2 (đã mở khóa trong phiên và mở được hộp Cấu hình). Khi mở tab kiểm lại; phiên đã khóa thì không mở.
+- Sau khi sửa: mẫu dùng được ở hộp "CHỌN MẪU IN"; bật lại lựa chọn "Thiết kế mẫu in" ở hộp chọn mẫu nếu có (thay Q8 của `in-xuat-excel`).
+
+### 8.3 Tiêu chí selftest
+1. Nạp một mẫu thật vào trình thiết kế nhúng: `Report` có đúng số trang; không lỗi.
+2. Cập nhật ghi đúng `TEMPLATE` của đúng mẫu trên bản copy DB, đọc lại thấy nội dung mới (nạp được, khác bản cũ), `TIMEMODIFIED` đổi, các mẫu khác và cột khác không đổi.
+3. Mẫu hỏng (XML cắt cụt): báo lỗi, `TEMPLATE` giữ nguyên.
+4. Khôi phục lấy đúng bản của cùng ID từ một `TEMPLATE.FDB` thử; ID không có thì báo, không đổi.
+5. Đóng tab khi có thay đổi chưa cập nhật gọi hộp hỏi (trả lời qua hàm kiểm thử, không hộp thật); không thay đổi thì đóng thẳng.
+6. Mở lại cùng mẫu chuyển về tab cũ; phiên khóa lại thì không mở được.
+7. Mẫu đã sửa vẫn in được qua đường in thường (Prepare không lỗi).
+8. Selftest toàn bộ không thêm ca lỗi; ảnh tab ở hai theme (chữ không cắt, thanh công cụ đúng màu).
+
+### 8.4 Rủi ro đã biết
+Xem trước của trình thiết kế có thể không chạy với dữ liệu trống; nếu vậy ghi rõ trong brief và để nút Xem trước báo "chưa có dữ liệu thử" thay vì lỗi. Trình thiết kế của FastReport tự vẽ theo bộ màu riêng (không theo ThemeManager); chấp nhận ở đợt này.
