@@ -1,6 +1,6 @@
 # Spec: Tab "Mẫu hóa đơn" trong Cấu hình toàn hệ thống (đợt 1)
 
-- Trạng thái: **ĐÃ DUYỆT** (Chiến, 02/12/2026; đợt 1 đã xong `aa5d5fc`; đợt 2 duyệt 02/12 với hai quyết định ở §8: mở trong tab của cửa sổ chính, khôi phục mẫu gốc từ `TEMPLATE.FDB`).
+- Trạng thái: **ĐÃ DUYỆT** (Chiến, 02/12/2026; đợt 1 đã xong `aa5d5fc`; đợt 2 đã xong `33abcfc` (02/12) với hai quyết định ở §8: mở trong tab của cửa sổ chính, khôi phục mẫu gốc từ `TEMPLATE.FDB`).
 - Loại: nhẹ (chỉ đọc dữ liệu, không ghi). Ảnh gốc: app gốc, tab Mẫu hóa đơn (Chiến chụp 02/12).
 
 ## 1. Mục tiêu
