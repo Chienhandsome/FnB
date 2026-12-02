@@ -11,6 +11,10 @@ namespace Kazuko_FnB.UI.Dialogs
 
         internal ConfigTemplatePage TemplatePageForTest { get { return _templatePage; } }
 
+        /// <summary>Mẫu người dùng bấm Sửa mẫu: hộp đóng lại và cửa sổ chính mở tab trình thiết kế (null nếu không có).</summary>
+        internal string TemplateToEditId { get; private set; }
+        internal string TemplateToEditName { get; private set; }
+
         /// <summary>Trang "Mẫu hóa đơn": khóa mật khẩu, rồi cây thư mục + danh sách mẫu (chỉ xem). Xem docs/specs/mau-hoa-don.md.</summary>
         private void BuildTemplatesPage()
         {
@@ -25,6 +29,13 @@ namespace Kazuko_FnB.UI.Dialogs
             int full = _pageWidth - (int)(8 * s);
             int h = Math.Max((int)(300 * s), _flow.ClientSize.Height - (int)(8 * s));
             _templatePage = new ConfigTemplatePage(_session, full, h) { Margin = new Padding(0) };
+            _templatePage.EditRequested += delegate(string id, string name)
+            {
+                TemplateToEditId = id;
+                TemplateToEditName = name;
+                DialogResult = DialogResult.OK;
+                Close();
+            };
             _flow.Controls.Add(_templatePage);
             _flow.ResumeLayout(true);
             ApplyDialogTheme();

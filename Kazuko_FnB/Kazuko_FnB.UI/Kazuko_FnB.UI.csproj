@@ -734,6 +734,7 @@
     <Compile Include="Diagnostics\SelfTest.StyleSt2.cs" />
     <Compile Include="Diagnostics\SelfTest.StyleSt4.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDon.cs" />
+    <Compile Include="Diagnostics\SelfTest.MauHoaDonSua.cs" />
     <Compile Include="Diagnostics\SelfTest.PayrollPopup.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Rules.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Ui.cs" />
@@ -904,6 +905,7 @@
     <Compile Include="Dialogs\MaterialRegenDialog.cs" />
     <Compile Include="Dialogs\PickRoomDialog.cs" />
     <Compile Include="Dialogs\ConfigTemplatePage.cs" />
+    <Compile Include="Dialogs\TemplateEditorView.cs" />
     <Compile Include="Dialogs\ConfigDialog.Templates.cs" />
     <Compile Include="Dialogs\LineNoteDialog.cs" />
     <Compile Include="Dialogs\PromptDialog.cs" />
@@ -955,6 +957,7 @@
     <Compile Include="MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="MainForm.TemplateEditor.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="QuickAccessView.cs">

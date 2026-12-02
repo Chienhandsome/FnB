@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI
     /// Khung chính sau đăng nhập: appbar → menu → thanh công cụ → tab tài liệu → nội dung → thanh trạng thái.
     /// Mở chức năng = mở một tab; các chức năng chưa làm hiện nội dung tạm.
     /// </summary>
-    internal sealed class MainForm : BaseForm
+    internal sealed partial class MainForm : BaseForm
     {
         private const int WM_NCHITTEST = 0x84;
         private const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14,
@@ -395,6 +395,9 @@ namespace Kazuko_FnB.UI
                 var cv = v as CatalogView;
                 if (cv != null)
                     cv.ApplyTheme(t, pane);
+                var te = v as Dialogs.TemplateEditorView;
+                if (te != null)
+                    te.ApplyTheme(t);
             }
 
             _status.BarColor = t.Background;

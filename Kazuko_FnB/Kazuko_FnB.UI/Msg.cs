@@ -41,6 +41,17 @@ namespace Kazuko_FnB.UI
             MessageBox.Show(owner, text, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
+        /// <summary>Hỏi Có/Không/Hủy (mặc định Có). Selftest im lặng trả Hủy (ở lại).</summary>
+        public static DialogResult YesNoCancel(IWin32Window owner, string text)
+        {
+            CallsForTest++;
+            LastTextForTest = text;
+            if (SilentForTest)
+                return DialogResult.Cancel;
+            return MessageBox.Show(owner, text, "Xác nhận", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
+        }
+
         /// <summary>Hỏi Yes/No (mặc định No).</summary>
         public static bool Confirm(IWin32Window owner, string text)
         {

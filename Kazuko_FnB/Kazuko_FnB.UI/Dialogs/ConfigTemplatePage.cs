@@ -23,11 +23,17 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _unlock = new FlatButton { Text = "Mở khóa" };
         private readonly Label _error = new Label { AutoSize = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft, Tag = "muted" };
         private readonly Panel _browse = new Panel { Dock = DockStyle.Fill, Tag = "surface", Visible = false };
+        private readonly Panel _strip = new Panel { Dock = DockStyle.Top, Tag = "surface" };
+        private readonly FlatButton _edit = new FlatButton { Text = "Sửa mẫu", Enabled = false };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Left, HideSelection = false, ShowLines = true, FullRowSelect = false };
         private readonly ThemedListBox _list = new ThemedListBox { Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
         private List<TemplateFolderRow> _folders = new List<TemplateFolderRow>();
         private List<TemplateRow> _shown = new List<TemplateRow>();
 
+        /// <summary>Người dùng bấm Sửa mẫu: (ID mẫu, tên mẫu).</summary>
+        public event Action<string, string> EditRequested;
+
+        internal FlatButton EditButtonForTest { get { return _edit; } }
         internal bool IsLockedForTest { get { return !_browse.Visible; } }
         internal TextBox PasswordBoxForTest { get { return _password; } }
         internal FlatButton UnlockButtonForTest { get { return _unlock; } }
@@ -69,6 +75,14 @@ namespace Kazuko_FnB.UI.Dialogs
             _browse.Controls.Add(_list);
             _browse.Controls.Add(gap);
             _browse.Controls.Add(_tree);
+            _strip.Height = (int)(40 * s);
+            _edit.Size = new Size((int)(110 * s), (int)(32 * s));
+            _edit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _strip.Controls.Add(_edit);
+            _strip.Resize += delegate { _edit.Location = new Point(Math.Max(0, _strip.Width - _edit.Width - (int)(4 * s)), (int)(4 * s)); };
+            _edit.Click += delegate { RaiseEditRequested(); };
+            _list.SelectedIndexChanged += delegate { _edit.Enabled = _list.SelectedIndex >= 0 && _list.SelectedIndex < _shown.Count; };
+            _browse.Controls.Add(_strip);
 
             Controls.Add(_browse);
             Controls.Add(_lockPanel);
@@ -118,6 +132,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 _tree.Nodes.Add(new TreeNode(f.Name) { Tag = f.Key, ToolTipText = f.Name });
             if (_tree.Nodes.Count > 0)
                 _tree.SelectedNode = _tree.Nodes[0];
+        }
+
+        private void RaiseEditRequested()
+        {
+            int i = _list.SelectedIndex;
+            if (i < 0 || i >= _shown.Count || EditRequested == null)
+                return;
+            EditRequested(_shown[i].Id, _shown[i].Name);
         }
 
         private void ShowTemplatesOfSelectedFolder()

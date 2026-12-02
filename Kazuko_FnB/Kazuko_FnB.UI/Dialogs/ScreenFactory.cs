@@ -484,6 +484,11 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (form == null)
                     return false;
                 form.ShowDialog(owner);
+                // Hộp Cấu hình: bấm Sửa mẫu thì mở tab trình thiết kế ở cửa sổ chính (docs/specs/mau-hoa-don.md §8).
+                var cfg = form as ConfigDialog;
+                var main = owner as MainForm;
+                if (cfg != null && main != null && cfg.TemplateToEditId != null)
+                    main.OpenTemplateEditorTab(cfg.TemplateToEditId, cfg.TemplateToEditName);
                 return true;
             }
         }
