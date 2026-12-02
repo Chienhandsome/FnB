@@ -569,6 +569,8 @@
     <Compile Include="Diagnostics\SelfTest.Booking.TwoUnit.cs" />
     <Compile Include="Diagnostics\SelfTest.Booking.TwoUnit.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Booking.GridQty.cs" />
+    <Compile Include="Diagnostics\SelfTest.BookingExcel.cs" />
+    <Compile Include="Diagnostics\SelfTest.BookingExcel.Save.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberBox.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberBox.Dialogs.cs" />
     <Compile Include="Diagnostics\SelfTest.NumberGrid.cs" />
@@ -774,6 +776,7 @@
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
     <Compile Include="Dialogs\BookingEditDialog.cs" />
     <Compile Include="Dialogs\BookingEditDialog.Print.cs" />
+    <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs" />
     <Compile Include="Dialogs\NumericEditGridCell.cs" />
     <Compile Include="Dialogs\QuoteEditDialog.cs" />
     <Compile Include="Dialogs\QuoteEditDialog.Actions.cs" />

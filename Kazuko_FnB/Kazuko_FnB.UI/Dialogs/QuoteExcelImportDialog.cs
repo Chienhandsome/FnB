@@ -20,6 +20,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly IList<LookupItem> _activeUnits;
         private readonly bool _useProductCode;
         private readonly bool _useTwoUnits;
+        private readonly string _browseTitle;
+        private readonly FlatButton _btnImport;
 
         private readonly TextBox _txtFile = new TextBox { ReadOnly = true };
         private readonly FlatButton _btnBrowse = new FlatButton { Text = "Chọn tệp..." };
@@ -35,23 +37,41 @@ namespace Kazuko_FnB.UI.Dialogs
         public QuoteExcelImportResult Result { get; private set; }
         internal bool SuppressPopup { get; set; }
         internal string LastWarningMessageForTest { get; private set; }
+        internal FlatButton ImportButtonForTest { get { return _btnImport; } }
+        internal ComboBox ItemColumnComboForTest { get { return _cboItem; } }
+        internal ComboBox QuantityColumnComboForTest { get { return _cboQty; } }
+        internal ComboBox UnitColumnComboForTest { get { return _cboUnit; } }
+        internal ComboBox PriceColumnComboForTest { get { return _cboPrice; } }
+        internal ComboBox DiscountColumnComboForTest { get { return _cboDisc; } }
+        internal DataGridView PreviewGridForTest { get { return _previewGrid; } }
 
         public QuoteExcelImportDialog(
             IList<QuoteSaleItem> activeItems,
             IList<LookupItem> activeUnits,
             bool useProductCode,
             bool useTwoUnits)
+            : this(activeItems, activeUnits, useProductCode, useTwoUnits, "Chọn tệp Excel báo giá")
+        {
+        }
+
+        public QuoteExcelImportDialog(
+            IList<QuoteSaleItem> activeItems,
+            IList<LookupItem> activeUnits,
+            bool useProductCode,
+            bool useTwoUnits,
+            string browseTitle)
             : base("NHẬP CHI TIẾT TỪ EXCEL", "Chọn tệp Excel và gán cột tương ứng.", 720, 500)
         {
             _activeItems = activeItems ?? new List<QuoteSaleItem>();
             _activeUnits = activeUnits ?? new List<LookupItem>();
             _useProductCode = useProductCode;
             _useTwoUnits = useTwoUnits;
+            _browseTitle = string.IsNullOrWhiteSpace(browseTitle) ? "Chọn tệp Excel báo giá" : browseTitle;
 
             BuildUi();
 
             FlatButton cancel = AddButton("Hủy bỏ", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
-            AddButton("Nhập dữ liệu", "primary", delegate { RunImport(); });
+            _btnImport = AddButton("Nhập dữ liệu", "primary", delegate { RunImport(); });
             CancelButton = cancel;
         }
 
@@ -144,7 +164,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             using (var ofd = new OpenFileDialog
             {
-                Title = "Chọn tệp Excel báo giá",
+                Title = _browseTitle,
                 Filter = "Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Tất cả (*.*)|*.*"
             })
             {

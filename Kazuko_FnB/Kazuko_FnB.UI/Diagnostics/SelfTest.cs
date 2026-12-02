@@ -621,6 +621,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             MauHoaDonTests(db);
             MauHoaDonSuaTests(db);
             QuickNoteTests(db);
+            BookingExcelTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)
