@@ -133,7 +133,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             using (var host = MakeOffscreenHost())
             {
                 host.ClientSize = new Size(1366, 768);
-                var view = new PayrollView(adminSess, PayrollMode.Payroll) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var view = new PayrollView(adminSess, PayrollMode.Payroll, true) { Dock = DockStyle.Fill };
                 host.Controls.Add(view);
                 host.Show();
                 Application.DoEvents();
@@ -174,7 +174,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool attHidesPayOut = false;
             using (var hostAtt = MakeOffscreenHost())
             {
-                var attView = new PayrollView(adminSess, PayrollMode.Attendance) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var attView = new PayrollView(adminSess, PayrollMode.Attendance, true) { Dock = DockStyle.Fill };
                 hostAtt.Controls.Add(attView);
                 hostAtt.Show();
                 Application.DoEvents();
@@ -197,7 +197,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool roDisablesPayOut = false;
             using (var hostRo = MakeOffscreenHost())
             {
-                var roView = new PayrollView(roSess, PayrollMode.Payroll) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var roView = new PayrollView(roSess, PayrollMode.Payroll, true) { Dock = DockStyle.Fill };
                 hostRo.Controls.Add(roView);
                 hostRo.Show();
                 Application.DoEvents();

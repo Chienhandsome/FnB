@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AutoScaleMode = AutoScaleMode.None;
             Text = PayrollRules.FunctionNameOf(mode);
             ClientSize = new Size(1360, 760);
-            _view = new PayrollView(session, mode) { Dock = DockStyle.Fill, SuppressPopup = true };
+            _view = new PayrollView(session, mode, true) { Dock = DockStyle.Fill };
             Controls.Add(_view);
             _view.ApplyTheme(ThemeManager.Current);
             BackColor = ThemeManager.Current.Background;

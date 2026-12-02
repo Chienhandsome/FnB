@@ -29,6 +29,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Chot2811BSalaryAdvanceTests(db);
                 Chot2811BOpeningStockTests(db);
                 Chot2811BPayrollCreateTests(db);
+                PayrollPopupTests(db);
             }
             finally
             {

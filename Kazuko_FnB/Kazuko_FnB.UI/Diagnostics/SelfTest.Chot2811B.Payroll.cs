@@ -85,7 +85,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 using (var host = MakeOffscreenHost())
                 {
-                    var view = new PayrollView(adminSess, PayrollMode.Payroll) { Dock = DockStyle.Fill, SuppressPopup = true };
+                    var view = new PayrollView(adminSess, PayrollMode.Payroll, true) { Dock = DockStyle.Fill };
                     host.Controls.Add(view);
                     host.Show();
                     Application.DoEvents();

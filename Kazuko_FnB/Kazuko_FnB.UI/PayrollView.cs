@@ -125,8 +125,10 @@ namespace Kazuko_FnB.UI
         internal Panel WarningBannerForTest { get { return _warnBanner; } }
         internal bool IsDirtyForTest { get { return _isDirty; } }
 
-        public PayrollView(UserSession session, PayrollMode mode)
+        /// <param name="suppressPopup">Phải đặt trong constructor: lần tải đầu (ReloadPeriods) chạy ngay trong constructor và có thể báo cảnh báo trước khi object initializer kịp đặt SuppressPopup.</param>
+        public PayrollView(UserSession session, PayrollMode mode, bool suppressPopup = false)
         {
+            SuppressPopup = suppressPopup;
             _session = session ?? AppSession.Current;
             _mode = mode;
             _service = new PayrollService(_session, mode);

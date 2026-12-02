@@ -30,6 +30,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         public static int Run(string databasePath, string outFile)
         {
             Lines.Clear();
+            Msg.SilentForTest = true; // hộp thông báo không chặn selftest (không cần người hay bộ canh đóng hộp)
             _pass = 0;
             _fail = 0;
             try

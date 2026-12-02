@@ -216,7 +216,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             using (var host = MakeOffscreenHost())
             {
                 host.ClientSize = new Size(1366, 768);
-                var view = new PayrollView(adminSess, PayrollMode.Payroll) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var view = new PayrollView(adminSess, PayrollMode.Payroll, true) { Dock = DockStyle.Fill };
                 host.Controls.Add(view);
                 host.Show();
                 Application.DoEvents();
@@ -370,7 +370,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         {
             using (var host = MakeOffscreenHost())
             {
-                var view = new PayrollView(adminSess, PayrollMode.Attendance) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var view = new PayrollView(adminSess, PayrollMode.Attendance, true) { Dock = DockStyle.Fill };
                 host.Controls.Add(view);
                 host.Show();
                 Application.DoEvents();
@@ -435,7 +435,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             using (var host = MakeOffscreenHost())
             {
-                var view = new PayrollView(viewSess, PayrollMode.Payroll) { Dock = DockStyle.Fill, SuppressPopup = true };
+                var view = new PayrollView(viewSess, PayrollMode.Payroll, true) { Dock = DockStyle.Fill };
                 host.Controls.Add(view);
                 host.Show();
                 Application.DoEvents();
