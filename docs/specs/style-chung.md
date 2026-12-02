@@ -15,7 +15,7 @@
 | S4 | **Viền cam** (như ô nhập) cho lưới, cây, danh sách, tab; bỏ viền đen. | 02/12 |
 | S5 | **MessageBox đổi sang hộp tự vẽ theo theme** cho cả app. | 02/12 |
 | S6 | Màu lịch đặt phòng đưa vào token theme (Info/Success/Danger/Accent/TextMuted…), không giữ màu hằng. | Duyệt theo đề xuất 02/12 |
-| S7 | Mỗi đợt kiểm 2 bảng màu: "Cam Nắng" và một theme tối. | Duyệt theo đề xuất 02/12 |
+| S7 | Mỗi đợt kiểm 2 bảng màu: "Cam Nắng" và "Xanh Biển" (bộ màu có sẵn không có theme tối; sửa 02/12). | Duyệt theo đề xuất 02/12 |
 
 ## Hiện trạng (đếm 02/12 trên main)
 
@@ -42,7 +42,7 @@
 | Đợt | Việc | File chính |
 |---|---|---|
 | **ST1 Nút + viền** | `FlatButton` vẽ 3D (dải sáng tối dọc, viền đậm hơn nền, bóng dưới nhẹ, nhấn thì lún); `ApplyButton`: mọi tag khác `danger` → kiểu cam (Primary/OnPrimary); `danger` → Danger + chữ trắng **Bold**; tag `muted` cũ cũng thành cam. Rà mọi nút có chữ bắt đầu "Xóa" (Xóa, Xóa dòng, Xóa phiếu…) → gắn `danger`. Viền cam cho lưới/cây/danh sách/tab: `Draw.FieldBorder(t)` + `BorderStyle.None` + khung vẽ bằng host; `ThemedTabControl` bỏ `SystemColors.WindowFrame`. | FlatButton.cs, ThemeApplier.cs, Draw.cs, ThemedTabControl.cs, Controls/BorderedHost.cs (mới), các màn có nút Xóa |
-| **ST2 Ô nhập** | `TextBox` → kiểu bo góc viền cam (mở rộng `InputBox` hoặc `ThemedTextBox` mới, giữ API TextBox); `NumberBox` ẩn spinner (S3), khung bo góc; `ComboBox` → `ThemedComboBox` (mũi tên, viền, danh sách theo token) | Controls/*, ThemeApplier.cs |
+| **ST2 Ô nhập** | `TextBox` → kiểu bo góc viền cam (mở rộng `InputBox` hoặc `ThemedTextBox` mới, giữ API TextBox); `NumberBox` ẩn spinner (S3), khung bo góc; `ComboBox` → `ThemedComboBox` (mũi tên, viền, danh sách theo token); **sửa bố cục Quản lý bán hàng / Điều chỉnh hóa đơn**: nhãn bị cắt ("Ng", "Số", "Ghi", "Tiền", "Thuế"…), ô ngày cắt chữ ("02/12/202"), khung phải tràn mép (Chiến chỉ ra 02/12, ảnh màn Quản lý) | Controls/*, ThemeApplier.cs |
 | **ST3 Hộp thoại thông báo** | `ThemedMessageDialog` (tiêu đề theo loại Cảnh báo/Thông báo/Lỗi/Xác nhận, nút cam, mặc định nút "Không" ở Confirm như cũ); `Msg.*` dùng hộp mới; 34 chỗ `MessageBox.Show` thẳng đổi sang `Msg.*`. Selftest: hộp phải có cơ chế đóng/tự trả lời khi chạy selftest (không chặn như ca Payroll). | Msg.cs, Controls/ThemedMessageDialog.cs |
 | **ST4 Control còn lại** | `ThemedCheckBox`/`ThemedRadioButton`, `ThemedListBox`, `ThemedGroupBox`, `TimeBox` thay `DateTimePicker`, `TabControl` thô → `ThemedTabControl`; S6 màu lịch đặt phòng | Controls/*, BookingCalendarView.cs, LoginForm.cs |
 | **ST5..n Áp từng màn** | Thay kiểu thô bằng control mới theo lô ~8–10 file/lô; chỉ đổi kiểu + gán token, không đụng logic | các file ở bảng hiện trạng |
