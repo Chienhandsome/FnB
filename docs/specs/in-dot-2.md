@@ -1,6 +1,6 @@
 # Đợt In 2: mẫu in, số phiếu, In danh sách, nhập Excel, Ctrl+P
 
-- Trạng thái: **BẢN NHÁP, CHƯA DUYỆT** (Chiến chốt 28/11 là làm đợt này sau khi xem app gốc; 29/11 đã xem tab Mẫu hóa đơn, chưa xem In danh sách, nhập Excel, Ctrl+P). Không code khi chưa duyệt.
+- Trạng thái: **Phần A: ĐÃ DUYỆT đợt 1 (Chiến, 02/12/2026), đợt 2 chờ thử DLL; phần B đã duyệt (tách `so-phieu.md`); phần C, D, E CHƯA DUYỆT** (Chiến chốt 28/11 là làm đợt này sau khi xem app gốc; 29/11 đã xem tab Mẫu hóa đơn, chưa xem In danh sách, nhập Excel, Ctrl+P). Không code phần chưa duyệt.
 - Ngày: 2026-11-29. Mở rộng `in-xuat-excel/` (P0, P1a, P1b, P2, P3a, P4 đã làm; còn P3b, P5, P6 và các mục dưới).
 - Loại: **nặng** (số phiếu đụng đánh số chứng từ; mẫu in có số tiền; nhập Excel ghi giá).
 
@@ -9,9 +9,10 @@ Phần in và cấu hình in của bản mới giống app gốc: chọn và s�
 
 ## 2. Phần A: Mẫu hóa đơn (quản lý và sửa mẫu in)
 Đã bấm thử app gốc 29/11 (xem `_tmp/origin-shots/doi-chieu.md`, mục "Bổ sung 29/11"). Quyết định ngày 19/11 (`docs/huong-dan-kien-truc-va-ui-cho-claude.md`) đã chốt hướng **làm màn quản lý mẫu in và trình thiết kế nhúng**, với hai điều kiện: giấy phép FastReport (bản Open Source chưa chắc có Designer nhúng) và mật khẩu nhà phát triển **không hard-code**, đổi được trong cấu hình.
-- Trong **Cấu hình toàn hệ thống** thêm tab **Mẫu hóa đơn**, khóa bằng mật khẩu nhà phát triển. Chưa mở khóa thì chỉ có dòng "Phần này dành cho nhà phát triển, mời bạn nhập mật khẩu:", ô nhập, nút **Mở khóa**. Mật khẩu **không ghi chữ rõ trong mã, spec hay log**; lưu dạng băm trong cấu hình, Admin đổi được. Mật khẩu ban đầu do Chiến đặt lúc triển khai.
+- Trong **Cấu hình toàn hệ thống** thêm tab **Mẫu hóa đơn**, khóa bằng mật khẩu nhà phát triển. Chưa mở khóa thì chỉ có dòng "Phần này dành cho nhà phát triển, mời bạn nhập mật khẩu:", ô nhập, nút **Mở khóa**. **Chiến chốt 02/12 (thay quyết định cũ "lưu băm trong cấu hình, đổi được"):** mật khẩu **cố định trong code, không sửa được** (không có màn đổi, không lưu cấu hình). Mã so sánh bằng **giá trị băm** nằm trong code, không để chuỗi rõ trong mã/exe/log; spec không ghi mật khẩu. **Mỗi lần đăng xuất hoặc tắt app mở lại phải nhập lại** (trạng thái mở khóa chỉ giữ trong phiên đăng nhập, không lưu đĩa).
 - Sau khi mở khóa: **trái** cây thư mục mẫu (`STEMPLATE.PARENTID/PARENTDIR`, 19 thư mục theo loại chứng từ: Mẫu cơ bản, Chuyển bàn, Phiếu xuất kho, Thống kê, Phiếu nhập kho, Tồn quỹ, Hóa đơn bán hàng, Thống kê mặt hàng bán, Phiếu thu, Phiếu kiểm kê, Phiếu chi, In chế biến, Phiếu chuyển kho, Thống kê doanh thu, Tồn kho, Đặt hàng, Mặt hàng, Báo giá, Bảng lương); **phải** danh sách mẫu của thư mục đang chọn (`STEMPLATE`, `STATUS = 30`); link **Sửa mẫu** góc phải trên.
-- **Sửa mẫu** mở **tab mới** trong cửa sổ chính (tên tab = tên mẫu), là **trình thiết kế FastReport** (File/Edit/View/Insert/Report/Data/Help, Data, Properties, Report Title/Summary, tab Code/Page1) và thanh công cụ riêng có **Preview** và nút **"Cập nhật vào cơ sở dữ liệu"** ghi mẫu về `STEMPLATE.TEMPLATE` (không ra file). Thoát khi chưa cập nhật thì hỏi. Có nút khôi phục mẫu gốc (đã chốt 19/11).
+- **Chia đợt (Chiến chốt 02/12):** **Đợt 1** = tab Mẫu hóa đơn khóa mật khẩu + cây 19 thư mục + danh sách mẫu, **chỉ xem và chọn** (không thêm, xóa, đổi tên mẫu); nút/link Sửa mẫu chưa có (ẩn). **Đợt 2** = Sửa mẫu (trình thiết kế FastReport), chỉ làm sau khi thử DLL trong `Kazuko_FnB/lib` mở được một mẫu thật; đợt 2 cần duyệt lại khi có kết quả thử.
+- **Sửa mẫu (đợt 2)** mở **tab mới** trong cửa sổ chính (tên tab = tên mẫu), là **trình thiết kế FastReport** (File/Edit/View/Insert/Report/Data/Help, Data, Properties, Report Title/Summary, tab Code/Page1) và thanh công cụ riêng có **Preview** và nút **"Cập nhật vào cơ sở dữ liệu"** ghi mẫu về `STEMPLATE.TEMPLATE` (không ra file). Thoát khi chưa cập nhật thì hỏi. Có nút khôi phục mẫu gốc (đã chốt 19/11).
 - Quyền: chỉ Admin hoặc người có chức năng "Cấu hình toàn hệ thống" và biết mật khẩu. Mọi lần cập nhật mẫu ghi vào lưu vết hoạt động nếu bật.
 - **Việc kiểm trước khi code:** giấy phép và DLL FastReport có Designer nhúng được không; mở thử một mẫu thật (mẫu do FastReport phiên bản cũ tạo) trong Designer của bản mới; mẫu sửa xong in đúng ở hộp "CHỌN MẪU IN". Phần này **thay** Q8 của `in-xuat-excel` ("chưa làm Thiết kế mẫu in"): sau khi làm, bật lại lựa chọn "Thiết kế mẫu in" ở hộp chọn mẫu.
 
@@ -30,7 +31,7 @@ Ghi dữ liệu, có thể hỏng giá/kho. Chưa xem: Thêm nhanh, Cập nhật
 Chưa xem app gốc in gì khi bấm Ctrl+P trong hộp sửa mặt hàng, bàn, khu vực. Giữ "chưa hỗ trợ" tới khi xem.
 
 ## 7. Thứ tự đề xuất
-1. Chốt giấy phép FastReport Designer (điều kiện của phần A). Nếu được: duyệt phần A và làm ngay màn Mẫu hóa đơn + Sửa mẫu.
+1. Phần A đợt 1 đã duyệt 02/12: làm tab Mẫu hóa đơn (khóa, cây, danh sách). Đợt 2 (Sửa mẫu): thử DLL FastReport trước (DLL có sẵn 56 lớp `FastReport.Design.*` nhưng chưa thấy lớp cửa sổ thiết kế; chưa xác nhận nhúng được), rồi hỏi Chiến duyệt.
 2. **Phần B đã duyệt (29/11), tách sang `so-phieu.md`**; phần C, D, E còn chờ Chiến mở app gốc giúp ở mục 9.
 3. Khi duyệt: giao agy theo `workflow-agy.md`, mỗi phần một chức năng.
 
@@ -44,8 +45,8 @@ Chưa xem app gốc in gì khi bấm Ctrl+P trong hộp sửa mặt hàng, bàn,
 ## 9. Câu hỏi cho Chiến
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| A1 | Giấy phép FastReport có Designer nhúng không? (điều kiện của quyết định 19/11) | Kiểm DLL đã chép trước khi code; hỏi sếp nếu cần mua |
-| A2 | Mật khẩu ban đầu của tab Mẫu hóa đơn | Chiến đặt khi triển khai; lưu băm; đổi được |
+| A1 | Giấy phép FastReport có Designer nhúng không? (điều kiện của quyết định 19/11) | Chỉ ảnh hưởng đợt 2. Kiểm DLL trước khi làm đợt 2; hỏi sếp nếu cần mua |
+| A2 | (xong 02/12) Mật khẩu tab Mẫu hóa đơn | Cố định trong code (băm), không đổi được, nhập lại mỗi phiên |
 | B1 | (xong 29/11) Đổi thử định dạng Số phiếu trên bản chép app gốc | Đã làm, kết quả ở §3 |
 | C1 | Mở "In danh sách" ở Danh mục mặt hàng | Chiến mở, tôi chụp |
 | D1 | Xem nhập Excel (Thêm nhanh, Cập nhật nhanh) và Ctrl+P | Làm sau, cùng cách |
