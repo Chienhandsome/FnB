@@ -14,7 +14,8 @@ namespace Kazuko_FnB.UI.Controls
     {
         public ThemedCheckBox()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor |
+                     ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 
@@ -58,7 +59,8 @@ namespace Kazuko_FnB.UI.Controls
     {
         public ThemedRadioButton()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor |
+                     ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 
@@ -126,9 +128,23 @@ namespace Kazuko_FnB.UI.Controls
             return a == ContentAlignment.TopRight || a == ContentAlignment.MiddleRight || a == ContentAlignment.BottomRight;
         }
 
+        /// <summary>Màu nền đặc của control: BackColor của chính nó nếu đặc, không thì của cha gần nhất, không có thì nền theme.</summary>
+        public static Color OpaqueBack(Control c)
+        {
+            for (Control p = c; p != null; p = p.Parent)
+            {
+                if (p.BackColor.A == 255)
+                    return p.BackColor;
+            }
+            return ThemeManager.Current.Background;
+        }
+
         public static void Paint(ButtonBase b, Graphics g, bool radio, CheckState state, bool hot, bool showFocus)
         {
             ThemeTokens t = ThemeManager.Current;
+            // ButtonBase đặt cờ Opaque nên .NET không tự tô nền: phải tô ở đây, nếu không chữ cũ còn lại và chồng lên chữ mới.
+            using (var back = new SolidBrush(OpaqueBack(b)))
+                g.FillRectangle(back, b.ClientRectangle);
             float s = b.DeviceDpi / 96f;
             int glyph = (int)Math.Round(GlyphSize * s);
             int gap = (int)Math.Round(Gap * s);

@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 StyleSt4_GroupAndListPaint();
                 StyleSt4_NoRawControls();
                 StyleSt4_CalendarColors();
+                StyleSt4_TogglesClearBackground();
             }
             finally
             {
@@ -205,6 +206,53 @@ namespace Kazuko_FnB.UI.Diagnostics
                 detail = SingleLine(ex.GetType().Name + ": " + ex.Message);
             }
             Check("ST4-3: không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox thô (trừ đăng nhập, mẫu in)", ok, SingleLine(detail));
+        }
+
+        // ST4-5: ô chọn/nút tròn tự tô nền khi vẽ (ButtonBase đặt cờ Opaque nên .NET không tô hộ): vẽ lên nền "bẩn" rồi
+        // vẽ lại với chữ ngắn hơn; không được còn vết chữ cũ hay màu nền bẩn. Selftest vẽ bằng DrawToBitmap nên không bắt được lỗi này.
+        private static void StyleSt4_TogglesClearBackground()
+        {
+            bool ok = true;
+            string detail = "";
+            try
+            {
+                using (Form host = MakeOffscreenHost())
+                {
+                    var cb = new ThemedCheckBox { Text = "Chu dai dai dai dai dai dai dai dai", AutoSize = false, Bounds = new Rectangle(10, 10, 300, 34) };
+                    var rb = new ThemedRadioButton { Text = "Chu dai dai dai dai dai dai dai dai", AutoSize = false, Bounds = new Rectangle(10, 50, 300, 34) };
+                    host.Controls.AddRange(new Control[] { cb, rb });
+                    ThemeApplier.Apply(host, ThemeManager.Current);
+                    host.Show();
+                    Application.DoEvents();
+                    foreach (ButtonBase b in new ButtonBase[] { cb, rb })
+                    {
+                        using (var bmp = new Bitmap(b.Width, b.Height))
+                        using (Graphics g = Graphics.FromImage(bmp))
+                        {
+                            g.Clear(Color.Magenta); // nền "bẩn": phải bị tô đè hết
+                            b.Text = "A";
+                            ToggleDrawing.Paint(b, g, b is RadioButton, CheckState.Unchecked, false, false);
+                            Color want = ToggleDrawing.OpaqueBack(b);
+                            int dirty = 0;
+                            for (int x = 120; x < b.Width - 4; x += 7)
+                                for (int y = 2; y < b.Height - 2; y += 5)
+                                    if (bmp.GetPixel(x, y).ToArgb() != want.ToArgb())
+                                        dirty++;
+                            if (dirty > 0)
+                            {
+                                ok = false;
+                                detail += b.GetType().Name + ":" + dirty + " điểm còn bẩn ";
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ok = false;
+                detail = SingleLine(ex.GetType().Name + ": " + ex.Message);
+            }
+            Check("ST4-5: ô chọn và nút tròn tự tô nền khi vẽ (không để vết chữ cũ hay nền bẩn)", ok, SingleLine(detail));
         }
 
         // ST4-4 (S6): màu lịch đặt phòng lấy từ token và đổi khi đổi theme.
