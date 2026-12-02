@@ -615,6 +615,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ReportB7Tests(db);
             StyleSt1Tests(db);
             LineNoteTests(db);
+            StyleSt2Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

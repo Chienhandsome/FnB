@@ -23,7 +23,9 @@ namespace Kazuko_FnB.UI
             ApplyOne(root, t);
             // InputBox tự quản TextBox bên trong (không viền); không tô đè lên nó.
             // FieldFrame/DateBox cũng tự quản control con (khung bo góc + ô nhập không viền).
-            if (root is InputBox || root is FieldFrame)
+            // NumericUpDown/NumberBox: ô chữ con và nút mũi tên do control cha quản (màu nền đi theo cha);
+            // tô ô con như TextBox thường sẽ thêm viền thứ hai bên trong.
+            if (root is InputBox || root is FieldFrame || root is NumericUpDown)
                 return;
             foreach (Control c in root.Controls)
                 Apply(c, t);
@@ -111,7 +113,9 @@ namespace Kazuko_FnB.UI
             {
                 text.BackColor = text.ReadOnly ? Draw.Mix(surface, t.Background, 0.5f) : surface;
                 text.ForeColor = t.Text;
+                // Viền cam theo theme (style-chung ST2), giữ viền 1px nên không đổi bố cục.
                 text.BorderStyle = BorderStyle.FixedSingle;
+                ThemedBorder.AttachNonClient(text);
                 return;
             }
 
@@ -121,15 +125,17 @@ namespace Kazuko_FnB.UI
                 combo.BackColor = surface;
                 combo.ForeColor = t.Text;
                 combo.FlatStyle = FlatStyle.Flat;
+                ThemedBorder.AttachNonClient(combo); // vẽ đè khung phẳng của combo bằng viền theme
                 return;
             }
 
             var num = c as NumericUpDown;
             if (num != null)
             {
-                num.BackColor = surface;
+                num.BackColor = num.ReadOnly ? Draw.Mix(surface, t.Background, 0.5f) : surface;
                 num.ForeColor = t.Text;
                 num.BorderStyle = BorderStyle.FixedSingle;
+                ThemedBorder.AttachNonClient(num);
                 return;
             }
 

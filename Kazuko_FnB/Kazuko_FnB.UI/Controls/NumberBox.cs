@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
 
@@ -29,8 +30,71 @@ namespace Kazuko_FnB.UI.Controls
         public NumberBox()
         {
             ThousandsSeparator = true;
+            ZeroButtonsWidth();
             HookEditBox();
             UpdateEditText();
+        }
+
+        // Bề rộng UpDownBase chừa cho nút mũi tên khi xếp ô chữ con (trường riêng của .NET Framework 4.8).
+        private static readonly FieldInfo ButtonsWidthField =
+            typeof(UpDownBase).GetField("defaultButtonsWidth", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>
+        /// Bỏ spinner (spec style-chung S3): đặt bề rộng chừa cho nút mũi tên = 0 để UpDownBase tự cho ô chữ chiếm hết
+        /// bề ngang, và ẩn nút mũi tên. Phím mũi tên lên/xuống và con lăn chuột vẫn tăng/giảm như cũ.
+        /// Đổi DPI làm UpDownBase tính lại bề rộng này nên đặt lại trước mỗi lần xếp.
+        /// </summary>
+        private void ZeroButtonsWidth()
+        {
+            if (ButtonsWidthField != null)
+                ButtonsWidthField.SetValue(this, 0);
+        }
+
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            ZeroButtonsWidth();
+            base.OnLayout(e);
+            HideSpinner();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            ZeroButtonsWidth();
+            base.OnHandleCreated(e);
+            HideSpinner();
+        }
+
+        // Khi ô còn ẩn (cha chưa hiện), Visible = false của con không có tác dụng; ẩn lại lúc ô hiện ra.
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (Visible)
+                HideSpinner();
+        }
+
+        private void HideSpinner()
+        {
+            TextBox edit = GetEditBox();
+            foreach (Control c in Controls)
+            {
+                if (!ReferenceEquals(c, edit) && c.Visible)
+                    c.Visible = false;
+            }
+        }
+
+        /// <summary>Nút mũi tên đang hiện hay không (kiểm thử).</summary>
+        internal bool SpinnerVisibleForTest
+        {
+            get
+            {
+                TextBox edit = GetEditBox();
+                foreach (Control c in Controls)
+                {
+                    if (!ReferenceEquals(c, edit) && c.Visible)
+                        return true;
+                }
+                return false;
+            }
         }
 
         /// <summary>TextBox con bên trong NumericUpDown (dùng nội bộ và kiểm thử gửi WM_CHAR/gán Text).</summary>

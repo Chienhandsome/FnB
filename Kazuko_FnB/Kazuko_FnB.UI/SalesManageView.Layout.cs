@@ -15,11 +15,11 @@ namespace Kazuko_FnB.UI
             int btnH = Math.Max((int)(36 * s), 36);
 
             _dtFrom.Inner.Font = _bodyFont;
-            _dtFrom.Size = new Size((int)(124 * s), ctrlH);
+            _dtFrom.Size = new Size(DateBoxWidth(s), ctrlH);
             _dtFrom.Margin = new Padding((int)(2 * s), (int)(4 * s), (int)(8 * s), (int)(4 * s));
 
             _dtTo.Inner.Font = _bodyFont;
-            _dtTo.Size = new Size((int)(124 * s), ctrlH);
+            _dtTo.Size = new Size(DateBoxWidth(s), ctrlH);
             _dtTo.Margin = new Padding((int)(2 * s), (int)(4 * s), (int)(8 * s), (int)(4 * s));
 
             _txtFilter.Inner.Font = _bodyFont;
@@ -159,14 +159,15 @@ namespace Kazuko_FnB.UI
             _headerPanel.Height = (int)(94 * s);
             _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
+            // Cột nhãn và ô ngày đo theo chữ thật (font + DPI), không đặt cứng: tránh nhãn bị cắt ("Ng", "Số"…) và ngày cụt.
             var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 2 };
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Giờ vào", "Khách (F12)")));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Ngày")));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, DateBoxWidth(s) + 6 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Số phiếu", "Ghi chú")));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 66 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Số khách")));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
             tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 42 * s));
             tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 42 * s));
@@ -294,11 +295,12 @@ namespace Kazuko_FnB.UI
             _bottomPanel.Height = Math.Max((int)(136 * s), btnH * 2 + (int)(28 * s));
             _bottomPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Tiền hàng", "Phí DV (%)")));
             _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(
+                LabelColumnWidth(s, _bodyFont, "Giảm giá (%)", "Tiền phí"), LabelColumnWidth(s, _headingFont, "TỔNG CỘNG"))));
             _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Tiền", "Thuế (%)")));
             _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52f));
             for (int r = 0; r < 3; r++)
                 _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
@@ -365,6 +367,21 @@ namespace Kazuko_FnB.UI
                 Font = _bodyFont,
                 Margin = new Padding((int)(4 * s), (int)(4 * s), 0, (int)(2 * s))
             };
+        }
+
+        /// <summary>Bề rộng cột nhãn = chữ dài nhất (đo thật) + lề, để nhãn không bị cắt hay xuống dòng.</summary>
+        internal static float LabelColumnWidth(float s, Font font, params string[] texts)
+        {
+            int w = 0;
+            foreach (string t in texts)
+                w = Math.Max(w, TextRenderer.MeasureText(t, font).Width);
+            return w + 14 * s;
+        }
+
+        /// <summary>Bề rộng ô ngày đủ chứa "00/00/0000" và nút lịch.</summary>
+        private int DateBoxWidth(float s)
+        {
+            return Math.Max((int)(124 * s), TextRenderer.MeasureText("00/00/0000", _bodyFont).Width + (int)(48 * s));
         }
 
         private Label MakeLabel(string text)

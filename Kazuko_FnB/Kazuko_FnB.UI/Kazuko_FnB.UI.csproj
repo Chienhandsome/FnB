@@ -729,6 +729,7 @@
     <Compile Include="Diagnostics\SelfTest.ReportB7.cs" />
     <Compile Include="Diagnostics\SelfTest.LineNote.cs" />
     <Compile Include="Diagnostics\SelfTest.StyleSt1.cs" />
+    <Compile Include="Diagnostics\SelfTest.StyleSt2.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Rules.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
