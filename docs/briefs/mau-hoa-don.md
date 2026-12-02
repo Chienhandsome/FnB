@@ -1,0 +1,10 @@
+# Brief: Tab "Mẫu hóa đơn" trong Cấu hình hệ thống (đợt 1)
+
+- Spec: [`docs/specs/mau-hoa-don.md`](../specs/mau-hoa-don.md) (đã duyệt 02/12; đợt 2 xem [`in-dot-2.md`](../specs/in-dot-2.md) phần A).
+- **Đã push `aa5d5fc` lên main** (base 73af204). Claude viết trực tiếp (agy hết hạn mức), Chiến duyệt ảnh và cho push 02/12.
+- Làm: nhóm "Mẫu hóa đơn" ngay sau "In HĐ và in chế biến" (`ConfigViewModel` thêm nhóm giả `__TEMPLATE_BROWSER__`; `ConfigDialog` thành `partial`, `ConfigDialog.Templates.cs`); `Dialogs/ConfigTemplatePage.cs` (khóa, cây `TreeView` vẽ chọn bằng Primary, danh sách `ThemedListBox`); `Data/TemplateBrowseRepository.cs` (chỉ đọc, không đọc cột TEMPLATE); `Domain/TemplateBrowseModels.cs`; `Services/DeveloperGate.cs`.
+- Cây 19 thư mục không có bảng riêng: "Mẫu cơ bản" (mẫu không có `SFORMID`/`STABLEDESCID`), 14 form theo `SFORM.NAME` xếp theo `SFORM.ID`, 4 bảng theo `STABLEDESC.DESCRIPTION` (Đặt hàng, Mặt hàng, Báo giá, Bảng lương) xếp theo `STABLEDESC.ID`. Thứ tự đã đối chiếu khớp hình app gốc; danh sách mẫu xếp theo `NAME`.
+- Khóa: mật khẩu cố định (Chiến chốt 02/12), mã chỉ giữ băm SHA-256 + muối (`DeveloperGate`), so sánh hằng thời gian; mở khóa gắn với đối tượng `UserSession` (phiên mới hoặc tắt app thì khóa lại; đóng/mở lại hộp trong cùng phiên không hỏi lại). Mật khẩu rõ không có trong repo, spec, selftest.
+- Kiểm: build 0 lỗi, 0 cảnh báo mới; selftest 1699/0 → 1702/0 (MHD-1..3 ở `SelfTest.MauHoaDon.cs`: khóa/sai mật khẩu, 19 thư mục đúng thứ tự + Mẫu cơ bản 3 mẫu + ẩn STATUS<>30 + DB không đổi, vị trí nhóm + phiên). Đã thử mật khẩu thật bằng công cụ tạm (`Verify` đúng/sai) ngoài repo; selftest không chứa mật khẩu nên mở khóa thành công kiểm qua `UnlockForTest`. Ảnh khóa và mở ở Cam Nắng và Xanh Biển (Chiến duyệt).
+- Chưa kiểm: gõ mật khẩu bằng bàn phím thật; cuộn cây khi cửa sổ nhỏ; 125% DPI; nhóm "Số phiếu" vẫn ở cuối danh sách (app gốc đặt thứ 4), chưa chuyển.
+- Còn: **đợt 2** nút/link "Sửa mẫu" (trình thiết kế FastReport nhúng; cần thử DLL trong `lib` mở được mẫu thật, chưa thấy lớp cửa sổ thiết kế trong `FastReport.dll`), cần Chiến duyệt lại khi có kết quả thử.
