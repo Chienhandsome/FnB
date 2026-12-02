@@ -1,6 +1,6 @@
 # Spec: Style chung cho toàn bộ UI
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT** (viết 02/12/2026; thay bản nháp 29/11 ở worktree `heuristic-bouman`, đã cũ).
+- Trạng thái: **ĐÃ DUYỆT 02/12/2026** (Chiến: "Duyệt, giao ST1"; S6, S7 duyệt theo đề xuất). Thay bản nháp 29/11 ở worktree `heuristic-bouman`.
 - Base: `origin/main` @ `b254b5a` (sau B7; số đếm ở bảng hiện trạng vẫn đúng vì B7 không đụng control dùng chung).
 - Loại: nhẹ về nghiệp vụ (không đụng tiền/kho), nặng về số file. Không đổi logic, không đổi DB.
 - Nguồn: đọc `Controls/*`, `ThemeApplier.cs`, `Draw.cs`, `Msg.cs`, quét `Kazuko_FnB.UI/` (không tính `Diagnostics/`) ngày 02/12.
@@ -14,8 +14,8 @@
 | S3 | **Bỏ hẳn spinner** (mũi tên lên/xuống) ở ô số. | 02/12 |
 | S4 | **Viền cam** (như ô nhập) cho lưới, cây, danh sách, tab; bỏ viền đen. | 02/12 |
 | S5 | **MessageBox đổi sang hộp tự vẽ theo theme** cho cả app. | 02/12 |
-| S6 | Màu lịch đặt phòng đưa vào token theme (Info/Success/Danger/Accent/TextMuted…), không giữ màu hằng. | **Đề xuất** (Chiến chưa trả lời) |
-| S7 | Mỗi đợt kiểm 2 bảng màu: "Cam Nắng" và một theme tối. | **Đề xuất** (Chiến chưa trả lời) |
+| S6 | Màu lịch đặt phòng đưa vào token theme (Info/Success/Danger/Accent/TextMuted…), không giữ màu hằng. | Duyệt theo đề xuất 02/12 |
+| S7 | Mỗi đợt kiểm 2 bảng màu: "Cam Nắng" và một theme tối. | Duyệt theo đề xuất 02/12 |
 
 ## Hiện trạng (đếm 02/12 trên main)
 
