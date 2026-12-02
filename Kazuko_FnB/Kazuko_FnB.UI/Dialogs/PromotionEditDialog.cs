@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly ComboBox _cboType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
-        private readonly CheckBox _chkStopped = new CheckBox
+        private readonly CheckBox _chkStopped = new ThemedCheckBox
         {
             Text = "Ngừng áp dụng",
             AutoSize = true,

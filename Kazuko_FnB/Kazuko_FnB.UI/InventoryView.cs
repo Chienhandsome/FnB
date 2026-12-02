@@ -47,8 +47,8 @@ namespace Kazuko_FnB.UI
         private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly ComboBox _productType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
-        private readonly CheckBox _chkBelowMin = new CheckBox { Text = "Chỉ hiện hàng dưới mức tồn tối thiểu", AutoSize = true };
-        private readonly CheckBox _chkHideZero = new CheckBox { Text = "Ẩn hàng tồn 0", AutoSize = true };
+        private readonly CheckBox _chkBelowMin = new ThemedCheckBox { Text = "Chỉ hiện hàng dưới mức tồn tối thiểu", AutoSize = true };
+        private readonly CheckBox _chkHideZero = new ThemedCheckBox { Text = "Ẩn hàng tồn 0", AutoSize = true };
         private readonly Label _lblCutoff = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Tag = "muted" };
         private readonly Label _treeTitle = new Label { Text = "Nhóm mặt hàng", Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = true, ShowRootLines = true };

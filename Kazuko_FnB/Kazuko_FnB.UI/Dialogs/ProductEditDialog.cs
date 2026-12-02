@@ -67,12 +67,12 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly NumberBox _buy = new NumberBox();
         private readonly NumberBox _cost = new NumberBox();
         private readonly LookupCombo _group = new LookupCombo();
-        private readonly RadioButton _rBrew = new RadioButton { Text = "Mặt hàng pha chế" };
-        private readonly RadioButton _rDual = new RadioButton { Text = "Mặt hàng kiêm vật tư" };
-        private readonly RadioButton _rMaterial = new RadioButton { Text = "Vật tư nguyên liệu" };
-        private readonly RadioButton _rOpen = new RadioButton { Text = "Mặt hàng mở" };
+        private readonly RadioButton _rBrew = new ThemedRadioButton { Text = "Mặt hàng pha chế" };
+        private readonly RadioButton _rDual = new ThemedRadioButton { Text = "Mặt hàng kiêm vật tư" };
+        private readonly RadioButton _rMaterial = new ThemedRadioButton { Text = "Vật tư nguyên liệu" };
+        private readonly RadioButton _rOpen = new ThemedRadioButton { Text = "Mặt hàng mở" };
         private readonly Label _lblLegacyType = new Label { AutoSize = false, Visible = false };
-        private readonly CheckBox _chkPriceByTime = new CheckBox { Text = "Giá theo thời giá" };
+        private readonly CheckBox _chkPriceByTime = new ThemedCheckBox { Text = "Giá theo thời giá" };
         private readonly PictureBox _pic = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
         private readonly FlatButton _btnPasteImage = new FlatButton { Text = "▣" };
         private readonly FlatButton _btnPickImage = new FlatButton { Text = "…" };
@@ -108,8 +108,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private System.Data.DataView _recipeView;
 
         // ---- Tab 3: Khác ----
-        private readonly CheckBox _chkTempLocked = new CheckBox { Text = "Tạm khóa" };
-        private readonly CheckBox _chkByWeight = new CheckBox { Text = "Khối lượng theo cân" };
+        private readonly CheckBox _chkTempLocked = new ThemedCheckBox { Text = "Tạm khóa" };
+        private readonly CheckBox _chkByWeight = new ThemedCheckBox { Text = "Khối lượng theo cân" };
         private readonly NumberBox _numMinStock = new NumberBox();
         private readonly Label _lblMinStock = new Label { Text = "Tồn tối thiểu", AutoSize = false };
 
@@ -123,7 +123,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnSave;
         private readonly FlatButton _btnSaveNew;
         private readonly FlatButton _btnSaveClose;
-        private readonly TabControl _tabs = new TabControl();
+        private readonly TabControl _tabs = new ThemedTabControl();
         private readonly TabPage _tabInfo = new TabPage("Thông tin mặt hàng");
         private readonly TabPage _tabRecipe = new TabPage("Định lượng");
         private readonly TabPage _tabOther = new TabPage("Khác");

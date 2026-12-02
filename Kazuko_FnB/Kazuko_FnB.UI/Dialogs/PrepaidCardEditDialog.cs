@@ -43,7 +43,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly TextBox _code = new TextBox { MaxLength = PrepaidCardText.MaxTextLength };
         private readonly LookupCombo _group = new LookupCombo();
         private readonly DateBox _expiryDate = new DateBox(true);
-        private readonly CheckBox _chkLocked = new CheckBox { Text = "Khóa thẻ", AutoSize = true, UseMnemonic = false };
+        private readonly CheckBox _chkLocked = new ThemedCheckBox { Text = "Khóa thẻ", AutoSize = true, UseMnemonic = false };
         private readonly TextBox _note = new TextBox { MaxLength = PrepaidCardText.MaxTextLength };
 
         private readonly TextBox _txtTotalLoaded = new TextBox { ReadOnly = true, TextAlign = HorizontalAlignment.Right, TabStop = false };

@@ -29,8 +29,8 @@ namespace Kazuko_FnB.UI
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
-        private readonly CheckBox _chkFrom = new CheckBox { AutoSize = false, CheckAlign = ContentAlignment.MiddleLeft, Checked = false };
-        private readonly CheckBox _chkTo = new CheckBox { AutoSize = false, CheckAlign = ContentAlignment.MiddleLeft, Checked = false };
+        private readonly CheckBox _chkFrom = new ThemedCheckBox { AutoSize = false, CheckAlign = ContentAlignment.MiddleLeft, Checked = false };
+        private readonly CheckBox _chkTo = new ThemedCheckBox { AutoSize = false, CheckAlign = ContentAlignment.MiddleLeft, Checked = false };
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
         private DateTime _lastFromDate = DateTime.Today;

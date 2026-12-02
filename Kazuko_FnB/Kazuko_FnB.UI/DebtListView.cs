@@ -34,7 +34,7 @@ namespace Kazuko_FnB.UI
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly InputBox _txtSearch = new InputBox();
-        private readonly CheckBox _chkOnlyDebt = new CheckBox { AutoSize = true, Checked = true };
+        private readonly CheckBox _chkOnlyDebt = new ThemedCheckBox { AutoSize = true, Checked = true };
         private readonly Label _treeTitle = new Label { Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = true, ShowRootLines = true };
 

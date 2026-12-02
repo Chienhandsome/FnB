@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly decimal _maxItemQty;
         private readonly TableMapView _tableMap = new TableMapView { Dock = DockStyle.Fill, PickerMode = true };
         private readonly Panel _qtyPanel = new Panel { Dock = DockStyle.Top };
-        private readonly CheckBox _chkAll = new CheckBox { AutoSize = true };
+        private readonly CheckBox _chkAll = new ThemedCheckBox { AutoSize = true };
         private readonly NumberBox _numQty = new NumberBox { Minimum = 0.01m, Maximum = 99999m, DecimalPlaces = 2 };
         private readonly Label _lblSelected = new Label { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleLeft };
         private readonly FlatButton _btnOk;

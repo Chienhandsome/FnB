@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly NumberBox _numTransfer = new NumberBox { Minimum = 0m, Maximum = 9999999999m, DecimalPlaces = 2 };
         private readonly LookupCombo _cboBank = new LookupCombo();
         private readonly NumberBox _numCash = new NumberBox { Minimum = 0m, Maximum = 9999999999m, DecimalPlaces = 2 };
-        private readonly CheckBox _chkDebt = new CheckBox { Text = "Khách nợ", AutoSize = true };
+        private readonly CheckBox _chkDebt = new ThemedCheckBox { Text = "Khách nợ", AutoSize = true };
         private readonly NumberBox _numChange = new NumberBox { ReadOnly = true, Maximum = 9999999999m, DecimalPlaces = 2 };
         private readonly TextBox _txtOrderNumbers = new TextBox();
         private readonly LookupCombo _cboEmployee = new LookupCombo();

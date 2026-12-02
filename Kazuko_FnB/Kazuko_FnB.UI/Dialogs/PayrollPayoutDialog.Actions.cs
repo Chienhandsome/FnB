@@ -357,7 +357,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private sealed class VoucherPickDialog : ThemedDialog
         {
             private readonly List<PayrollPayoutVoucherInfo> _items;
-            private readonly ListBox _list = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false };
+            private readonly ListBox _list = new ThemedListBox { Dock = DockStyle.Fill, IntegralHeight = false };
 
             public PayrollPayoutVoucherInfo Picked { get; private set; }
 

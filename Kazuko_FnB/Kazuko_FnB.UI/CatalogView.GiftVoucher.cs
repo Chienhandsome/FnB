@@ -36,7 +36,7 @@ namespace Kazuko_FnB.UI
         private readonly ThemedContextMenu _giftVoucherTreeMenu = new ThemedContextMenu();
         private ToolStripMenuItem _giftVoucherColSubmenu;
 
-        private readonly CheckBox _chkVoucherUsableOnly = new CheckBox
+        private readonly CheckBox _chkVoucherUsableOnly = new ThemedCheckBox
         {
             Text = "Chỉ voucher còn dùng được",
             AutoSize = true,

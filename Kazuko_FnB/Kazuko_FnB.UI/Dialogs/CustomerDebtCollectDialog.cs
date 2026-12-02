@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly LookupCombo _reason = new LookupCombo();
         private readonly NumberBox _numAmount = new NumberBox { DecimalPlaces = 0, Minimum = 0m, Maximum = 1000000000000m, TextAlign = HorizontalAlignment.Right };
         private readonly FlatButton _btnAutoAlloc = new FlatButton { Text = "Phân bổ cũ nhất" };
-        private readonly CheckBox _chkTransfer = new CheckBox { Text = "Chuyển khoản", AutoSize = true };
+        private readonly CheckBox _chkTransfer = new ThemedCheckBox { Text = "Chuyển khoản", AutoSize = true };
         private readonly LookupCombo _bank = new LookupCombo();
         private readonly TextBox _txtDescription = new TextBox();
         private readonly TextBox _txtNote = new TextBox();

@@ -46,13 +46,13 @@ namespace Kazuko_FnB.UI.Dialogs
             MaxLength = RepairNoticeText.MaxTextLength,
             ScrollBars = ScrollBars.Vertical
         };
-        private readonly CheckBox _chkFixed = new CheckBox
+        private readonly CheckBox _chkFixed = new ThemedCheckBox
         {
             Text = "Đã sửa xong",
             AutoSize = true,
             UseMnemonic = false
         };
-        private readonly CheckBox _chkUsable = new CheckBox
+        private readonly CheckBox _chkUsable = new ThemedCheckBox
         {
             Text = "Còn sử dụng được",
             AutoSize = true,

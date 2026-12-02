@@ -34,13 +34,13 @@ namespace Kazuko_FnB.UI
         private ToolStripMenuItem _prepaidColSubmenu;
 
         private readonly Panel _prepaidFilterBar = new Panel { Dock = DockStyle.Top, Visible = false };
-        private readonly CheckBox _chkPrepaidHasBalance = new CheckBox
+        private readonly CheckBox _chkPrepaidHasBalance = new ThemedCheckBox
         {
             Text = "Chỉ thẻ còn tiền",
             AutoSize = true,
             UseMnemonic = false
         };
-        private readonly CheckBox _chkPrepaidUnlockedOnly = new CheckBox
+        private readonly CheckBox _chkPrepaidUnlockedOnly = new ThemedCheckBox
         {
             Text = "Chỉ thẻ chưa khóa",
             AutoSize = true,

@@ -59,7 +59,7 @@ namespace Kazuko_FnB.UI
         private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly DateBox _dtDate = new DateBox(false);
         private readonly InputBox _txtSearch = new InputBox();
-        private readonly CheckBox _chkOnlyEntered = new CheckBox { Text = "Chỉ hiện hàng đã nhập tồn", AutoSize = true };
+        private readonly CheckBox _chkOnlyEntered = new ThemedCheckBox { Text = "Chỉ hiện hàng đã nhập tồn", AutoSize = true };
 
         private readonly Panel _warnBanner = new Panel { Dock = DockStyle.Top, Visible = false };
         private readonly Label _lblWarn = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };

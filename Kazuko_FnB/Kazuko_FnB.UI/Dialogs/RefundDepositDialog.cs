@@ -24,10 +24,10 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly DateBox _dtDate = new DateBox();
         private readonly TextBox _txtCustomer = new TextBox();
         private readonly NumberBox _numAmount = new NumberBox { Minimum = 0m, Maximum = 9999999999m, DecimalPlaces = 2 };
-        private readonly CheckBox _chkTransfer = new CheckBox { Text = "Chuyển khoản từ tài khoản ngân hàng", AutoSize = true };
+        private readonly CheckBox _chkTransfer = new ThemedCheckBox { Text = "Chuyển khoản từ tài khoản ngân hàng", AutoSize = true };
         private readonly LookupCombo _cboBank = new LookupCombo();
         private readonly LookupCombo _cboReason = new LookupCombo();
-        private readonly CheckBox _chkNoDebtChange = new CheckBox { Text = "Không thay đổi công nợ", Checked = true, Enabled = false, AutoSize = true };
+        private readonly CheckBox _chkNoDebtChange = new ThemedCheckBox { Text = "Không thay đổi công nợ", Checked = true, Enabled = false, AutoSize = true };
         private readonly TextBox _txtNote = new TextBox();
         private readonly FlatButton _btnSave;
         private readonly FlatButton _btnClose;

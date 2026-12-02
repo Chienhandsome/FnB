@@ -335,7 +335,7 @@ namespace Kazuko_FnB.UI
                 case LayoutKind.Lookup:
                     return new LookupCombo { Font = _font };
                 case LayoutKind.Check:
-                    return new CheckBox { Font = _font, Text = c.Text, AutoSize = false, UseMnemonic = false };
+                    return new ThemedCheckBox { Font = _font, Text = c.Text, AutoSize = false, UseMnemonic = false };
                 default:
                     return new TextBox { Font = _font };
             }

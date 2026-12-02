@@ -54,10 +54,10 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly LookupCombo _group = new LookupCombo();
         private readonly LookupCombo _type = new LookupCombo();
         private readonly TextBox _note = new TextBox();
-        private readonly GroupBox _grpPrice = new GroupBox { Text = "Giá theo giờ", TabStop = false };
-        private readonly RadioButton _rByArea = new RadioButton { Text = "Theo khu vực" };
-        private readonly RadioButton _rByHour = new RadioButton { Text = "Theo giờ" };
-        private readonly RadioButton _rByPriceList = new RadioButton { Text = "Theo bảng giá" };
+        private readonly GroupBox _grpPrice = new ThemedGroupBox { Text = "Giá theo giờ", TabStop = false };
+        private readonly RadioButton _rByArea = new ThemedRadioButton { Text = "Theo khu vực" };
+        private readonly RadioButton _rByHour = new ThemedRadioButton { Text = "Theo giờ" };
+        private readonly RadioButton _rByPriceList = new ThemedRadioButton { Text = "Theo bảng giá" };
         private readonly Label _lblLegacyCalc = new Label { AutoSize = false, Visible = false };
         private readonly NumberBox _unitPrice = new NumberBox();
         private readonly NumberBox _openAmount = new NumberBox();
@@ -88,7 +88,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnSave;
         private readonly FlatButton _btnSaveNew;
         private readonly FlatButton _btnSaveClose;
-        private readonly TabControl _tabs = new TabControl();
+        private readonly TabControl _tabs = new ThemedTabControl();
         private readonly TabPage _tabInfo = new TabPage("Thông tin bàn");
         private readonly TabPage _tabPrice = new TabPage("Bảng giá áp dụng");
 

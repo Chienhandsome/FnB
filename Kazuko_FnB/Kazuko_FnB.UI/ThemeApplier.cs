@@ -146,6 +146,14 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
+            if (c is GroupBox)
+            {
+                // ThemedGroupBox tự vẽ khung theo token; ở đây chỉ chỉnh màu chữ/nền cho GroupBox thô còn sót.
+                c.BackColor = Color.Transparent;
+                c.ForeColor = t.Text;
+                return;
+            }
+
             if (c is Label)
             {
                 c.BackColor = Color.Transparent;

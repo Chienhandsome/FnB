@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const string EmptyItemText = "(Chưa có dữ liệu nào, vui lòng tạo mới trước)";
 
-        private readonly ListBox _list = new ListBox();
+        private readonly ListBox _list = new ThemedListBox();
         private readonly FlatButton _btnOk;
         private readonly List<AreaRow> _areas = new List<AreaRow>();
 

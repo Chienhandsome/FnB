@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private readonly UserSession _session;
         private readonly ConfigViewModel _vm;
-        private readonly ListBox _groups = new ListBox { BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false };
+        private readonly ListBox _groups = new ThemedListBox { BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false };
         private readonly FlowLayoutPanel _flow = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -231,7 +231,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 case ConfigControl.Check:
                 {
-                    var cb = new CheckBox
+                    var cb = new ThemedCheckBox
                     {
                         Text = it.Caption,
                         AutoSize = false,

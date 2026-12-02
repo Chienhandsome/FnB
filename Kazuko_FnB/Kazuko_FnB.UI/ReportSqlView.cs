@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI
 
             if (param.ControlType == SqlReportParamControl.Checkbox)
             {
-                var chk = new CheckBox
+                var chk = new ThemedCheckBox
                 {
                     Text = caption,
                     AutoSize = true,

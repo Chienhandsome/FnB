@@ -47,8 +47,8 @@ namespace Kazuko_FnB.UI
         private readonly ComboBox _cboStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _storeFrame;
         private readonly FlowLayoutPanel _costModePanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        private readonly RadioButton _rbCostPrice = new RadioButton { Text = "Theo giá vốn", Checked = true, AutoSize = true };
-        private readonly RadioButton _rbBuyPrice = new RadioButton { Text = "Theo giá nhập", Checked = false, AutoSize = true };
+        private readonly RadioButton _rbCostPrice = new ThemedRadioButton { Text = "Theo giá vốn", Checked = true, AutoSize = true };
+        private readonly RadioButton _rbBuyPrice = new ThemedRadioButton { Text = "Theo giá nhập", Checked = false, AutoSize = true };
         private readonly InputBox _txtFilter = new InputBox();
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Refresh (F5)", Tag = "primary" };
         private readonly FlatButton _btnPrint = new FlatButton { Text = "In báo cáo" };

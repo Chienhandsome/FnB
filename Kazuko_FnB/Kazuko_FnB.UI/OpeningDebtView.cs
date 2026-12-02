@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI
         private readonly Panel _filterPanel = new Panel { Dock = DockStyle.Top };
         private readonly DateBox _dtDate = new DateBox(false);
         private readonly InputBox _txtSearch = new InputBox();
-        private readonly CheckBox _chkOnlyWithDebt = new CheckBox { Text = "Chỉ hiện đối tác có nợ đầu", AutoSize = true };
+        private readonly CheckBox _chkOnlyWithDebt = new ThemedCheckBox { Text = "Chỉ hiện đối tác có nợ đầu", AutoSize = true };
 
         private readonly Panel _warnBanner = new Panel { Dock = DockStyle.Top, Visible = false };
         private readonly Label _lblWarn = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };

@@ -37,14 +37,25 @@ namespace Kazuko_FnB.UI
         private const int TopPanelWidth96 = 200;
         private const int TopPanelHeight96 = 44;
 
-        // Màu cố định của app gốc (không có trong theme token — ghi rõ nguồn ở đây).
-        private static readonly Color MonthHeaderBack = Color.FromArgb(112, 128, 144); // SlateGray
-        private static readonly Color GroupRowBack = Color.FromArgb(105, 105, 105);   // DimGray
-        private static readonly Color TotalRowBack = Color.FromArgb(255, 255, 224);    // LightYellow
-        private static readonly Color TodayBack = Color.FromArgb(211, 211, 211);       // LightGray
-        private static readonly Color RoomNameBack = Color.FromArgb(0, 128, 255);      // xanh ô tên phòng
-        private static readonly Color DragGhostBack = Color.FromArgb(176, 196, 222);   // LightSteelBlue
-        private static readonly Color TotalRowFore = Color.FromArgb(139, 0, 0);        // đỏ đậm
+        // Màu lịch lấy từ theme token (style-chung S6), đổi theme thì lịch đổi theo. Màu từng thanh/loại phòng do DB quy định, giữ nguyên.
+        private static ThemeTokens Tk { get { return ThemeManager.Current; } }
+        private static Color MonthHeaderBack { get { return Draw.Darken(Tk.Primary, 0.25f); } }
+        private static Color HeaderFore { get { return Tk.OnPrimary; } }
+        private static Color SundayFore { get { return Draw.Lighten(Tk.Accent, 0.4f); } }
+        private static Color GroupRowBack { get { return Draw.Mix(Tk.Text, Tk.Background, 0.35f); } }
+        private static Color GroupRowFore { get { return Tk.Background; } }
+        private static Color TotalRowBack { get { return Draw.Mix(Tk.Surface, Tk.Primary, 0.10f); } }
+        private static Color TotalRowFore { get { return Draw.Darken(Tk.Danger, 0.2f); } }
+        private static Color TodayBack { get { return Draw.Mix(Tk.Background, Tk.Primary, 0.28f); } }
+        private static Color RoomNameBack { get { return Tk.Info; } }
+        private static Color DragGhostBack { get { return Draw.Mix(Tk.Info, Tk.Background, 0.55f); } }
+
+        /// <summary>Chữ đọc được trên nền cho trước: OnPrimary khi nền tối, Text khi nền sáng.</summary>
+        private static Color ReadableOn(Color back)
+        {
+            float lum = (0.299f * back.R + 0.587f * back.G + 0.114f * back.B) / 255f;
+            return lum < 0.6f ? Tk.OnPrimary : Tk.Text;
+        }
 
         private readonly string _databasePath;
         private readonly BookingCalendarRepository _repo;
@@ -941,10 +952,10 @@ namespace Kazuko_FnB.UI
                             {
                                 for (int d = 0; d < _days; d++)
                                     DrawCellText(g, CountText(counts[d]), DayRect(d, y),
-                                        Color.White, _fontBold, true);
+                                        GroupRowFore, _fontBold, true);
                             }
                             DrawCellText(g, GroupTotalText(row.Type.Id), TotalRect(y),
-                                Color.White, _fontBold, true);
+                                GroupRowFore, _fontBold, true);
                         }
                         else if (row.Kind == RowKind.Room)
                         {
@@ -989,9 +1000,9 @@ namespace Kazuko_FnB.UI
                     int y = HeaderH2 + _regionFirstRow * RowH;
                     int w = (_regionLastDay - _regionFirstDay + 1) * DayW;
                     int h = (_regionLastRow - _regionFirstRow + 1) * RowH;
-                    using (var fill = new SolidBrush(Color.FromArgb(80, 0, 120, 215)))
+                    using (var fill = new SolidBrush(Color.FromArgb(80, t.Info)))
                         g.FillRectangle(fill, x, y, w, h);
-                    using (var pen = new Pen(Color.FromArgb(0, 120, 215), 2))
+                    using (var pen = new Pen(t.Info, 2))
                         g.DrawRectangle(pen, x, y, w - 1, h - 1);
                 }
                 // Khung chọn quanh thanh đang chọn + 2 tay nắm (spec §1.2).
@@ -1006,7 +1017,7 @@ namespace Kazuko_FnB.UI
                             bar.TuNgay, bar.DenNgay, _from, _days, out first, out last))
                         {
                             Rectangle rect = BarRect(row.Top, first, last);
-                            using (var pen = new Pen(Color.Black, 2))
+                            using (var pen = new Pen(Tk.Text, 2))
                                 g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
                             DrawHandles(g, rect);
                         }
@@ -1046,10 +1057,10 @@ namespace Kazuko_FnB.UI
                 if (!BookingCalendarRules.TryClipBar(bar.TuNgay, bar.DenNgay, _from, _days, out first, out last))
                     return;
                 Rectangle rect = BarRect(row.Top, first, last);
-                Color fill = BookingCalendarView.ColorFromArgbOr(bar.ColorArgb, Color.Orange);
+                Color fill = BookingCalendarView.ColorFromArgbOr(bar.ColorArgb, Tk.Accent);
                 using (var brush = new SolidBrush(fill))
                     g.FillRectangle(brush, rect);
-                DrawBarText(g, bar.TenKhach, rect, Color.White, withArrow);
+                DrawBarText(g, bar.TenKhach, rect, ReadableOn(fill), withArrow);
             }
 
             private void PaintGhostBar(Graphics g, int rowTop)
@@ -1057,8 +1068,8 @@ namespace Kazuko_FnB.UI
                 Rectangle rect = BarRect(rowTop, _dragFirstDay, _dragLastDay);
                 using (var brush = new SolidBrush(DragGhostBack))
                     g.FillRectangle(brush, rect);
-                DrawBarText(g, _dragBar.TenKhach, rect, Color.Black, false);
-                using (var pen = new Pen(Color.Black, 2))
+                DrawBarText(g, _dragBar.TenKhach, rect, Tk.Text, false);
+                using (var pen = new Pen(Tk.Text, 2))
                     g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
                 DrawHandles(g, rect);
             }
@@ -1066,7 +1077,7 @@ namespace Kazuko_FnB.UI
             private void DrawHandles(Graphics g, Rectangle rect)
             {
                 int h = (int)(8 * S);
-                using (var brush = new SolidBrush(Color.Black))
+                using (var brush = new SolidBrush(Tk.Text))
                 {
                     g.FillRectangle(brush, rect.X - h / 2, rect.Y + rect.Height / 2 - h / 2, h, h);
                     g.FillRectangle(brush, rect.X + rect.Width - h / 2, rect.Y + rect.Height / 2 - h / 2, h, h);
@@ -1107,7 +1118,7 @@ namespace Kazuko_FnB.UI
                         var rect = new Rectangle(LeftW + d * DayW, 0, (end - d + 1) * DayW, HeaderH);
                         string label = "Tháng " + day.Month.ToString(CultureInfo.InvariantCulture) +
                                        " - " + day.Year.ToString(CultureInfo.InvariantCulture);
-                        TextRenderer.DrawText(g, label, _font, rect, Color.White,
+                        TextRenderer.DrawText(g, label, _font, rect, HeaderFore,
                             TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
                             TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
                         d = end + 1;
@@ -1116,7 +1127,7 @@ namespace Kazuko_FnB.UI
                     for (int i = 0; i < _days; i++)
                     {
                         DateTime day = _from.AddDays(i);
-                        Color fore = day.DayOfWeek == DayOfWeek.Sunday ? Color.Yellow : Color.White;
+                        Color fore = day.DayOfWeek == DayOfWeek.Sunday ? SundayFore : HeaderFore;
                         TextRenderer.DrawText(g, BookingCalendarRules.WeekdayLabel(day), _font,
                             DayRect(i, HeaderH), fore,
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
@@ -1160,9 +1171,9 @@ namespace Kazuko_FnB.UI
                         {
                             g.FillRectangle(groupBrush, 0, y, LeftW, RowH);
                             DrawCellText(g, row.Type.Name, new Rectangle(0, y, TypeW, RowH),
-                                Color.White, _fontBold, true);
+                                GroupRowFore, _fontBold, true);
                             DrawCellText(g, "Phòng", new Rectangle(TypeW, y, RoomW, RowH),
-                                Color.White, _fontBold, true);
+                                GroupRowFore, _fontBold, true);
                         }
                         else if (row.Kind == RowKind.Room)
                         {
@@ -1178,14 +1189,14 @@ namespace Kazuko_FnB.UI
                             {
                                 if (bar.RoomId == row.Room.Id)
                                 {
-                                    roomBack = BookingCalendarView.ColorFromArgbOr(bar.ColorArgb, Color.Orange);
+                                    roomBack = BookingCalendarView.ColorFromArgbOr(bar.ColorArgb, Tk.Accent);
                                     break;
                                 }
                             }
                             using (var brush = new SolidBrush(roomBack))
                                 g.FillRectangle(brush, TypeW, y, RoomW, RowH);
                             DrawCellText(g, row.Room.Name, new Rectangle(TypeW, y, RoomW, RowH),
-                                Color.White, _font, true);
+                                ReadableOn(roomBack), _font, true);
                         }
                         else
                         {

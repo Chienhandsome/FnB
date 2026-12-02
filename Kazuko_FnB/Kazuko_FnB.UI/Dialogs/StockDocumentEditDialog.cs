@@ -293,7 +293,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int valBoxW = TextRenderer.MeasureText("-999,999,999", headingFont).Width + spinW + (int)Math.Ceiling(24 * s);
             int boxW = lblW + pctBoxW + pctSignW + valBoxW + (int)Math.Ceiling(28 * s);
 
-            _moneyBox = new GroupBox
+            _moneyBox = new ThemedGroupBox
             {
                 Text = "Tổng tiền",
                 Dock = DockStyle.Right,

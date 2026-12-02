@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _dtRnFrom = new DateBox(true);
         private readonly Label _lblRnTo = new Label { Text = "Đến ngày:", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
         private readonly DateBox _dtRnTo = new DateBox(true);
-        private readonly CheckBox _chkRnUnfixedOnly = new CheckBox
+        private readonly CheckBox _chkRnUnfixedOnly = new ThemedCheckBox
         {
             Text = "Chỉ chưa sửa xong",
             AutoSize = true,

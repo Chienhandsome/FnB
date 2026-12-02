@@ -391,7 +391,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildMoneyPanel(Panel top)
         {
             float s = Dpi;
-            var box = new GroupBox
+            var box = new ThemedGroupBox
             {
                 Text = "Tiền",
                 Dock = DockStyle.Right,
