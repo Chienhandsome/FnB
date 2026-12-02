@@ -167,6 +167,7 @@
     <Compile Include="AutoReportSqlBuilder.B7.cs" />
     <Compile Include="AutoReportRepository.cs" />
     <Compile Include="DatabaseBackupRepository.cs" />
+    <Compile Include="QuickNoteRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

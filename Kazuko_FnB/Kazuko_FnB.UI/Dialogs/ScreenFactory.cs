@@ -27,6 +27,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "sys.password", session => new ChangePasswordDialog(session) },
                 { "sys.db.backup", session => new BackupDatabaseDialog(session) },
                 { "sys.db.restore", session => new RestoreDatabaseDialog(session) },
+                { "tb.note", session => new QuickNoteDialog(session) },
+                { "preview.quicknote", session => new QuickNoteDialog(session) },
                 // Chỉ để chụp thử bằng --render-screen (không có mục menu):
                 { "preview.booking", session => new BookingPreviewForm(session) },
                 { "preview.quote", session => new QuotePreviewForm(session) },
@@ -483,7 +485,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 if (form == null)
                     return false;
-                form.ShowDialog(owner);
+                ShowModalDialog(owner, form);
                 // Hộp Cấu hình: bấm Sửa mẫu thì mở tab trình thiết kế ở cửa sổ chính (docs/specs/mau-hoa-don.md §8).
                 var cfg = form as ConfigDialog;
                 var main = owner as MainForm;

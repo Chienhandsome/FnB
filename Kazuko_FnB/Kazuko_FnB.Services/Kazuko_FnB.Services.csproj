@@ -176,6 +176,8 @@
     <Compile Include="AutoReportGroupingEngine.cs" />
     <Compile Include="AutoReportGroupingEngine.Binding.cs" />
     <Compile Include="AutoReportService.cs" />
+    <Compile Include="QuickNoteRules.cs" />
+    <Compile Include="QuickNoteService.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
