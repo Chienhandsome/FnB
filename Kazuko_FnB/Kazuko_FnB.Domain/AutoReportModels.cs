@@ -10,10 +10,12 @@ namespace Kazuko_FnB.Domain
         public string ReportIdPrefix { get; set; }
         public string DefaultTitle { get; set; }
         public int Batch { get; set; }
+        public bool ApplyCostVisibility { get; set; }
+        public string ScreenNote { get; set; }
     }
 
-    /// <summary>Bảng đăng ký các báo cáo tự sinh đã triển khai theo tiền tố 8 ký tự của SREPORT.ID (đợt B5: 24 báo cáo bán hàng).</summary>
-    public static class AutoReportRegistry
+    /// <summary>Bảng đăng ký các báo cáo tự sinh đã triển khai theo tiền tố 8 ký tự của SREPORT.ID (đợt B5 bán hàng, B6 kho).</summary>
+    public static partial class AutoReportRegistry
     {
         public const string AllLookupLabel = "Tất cả";
 
@@ -90,7 +92,7 @@ namespace Kazuko_FnB.Domain
 
         private static List<AutoReportEntry> BuildEntries()
         {
-            return new List<AutoReportEntry>
+            var list = new List<AutoReportEntry>
             {
                 Make(SalesSummaryByDayPrefix, "TỔNG HỢP BÁN HÀNG THEO NGÀY", 5),
                 Make(ItemSummaryByDayPrefix, "TỔNG HỢP MẶT HÀNG BÁN THEO NGÀY", 5),
@@ -122,11 +124,20 @@ namespace Kazuko_FnB.Domain
                 Make(SalesCommissionByNvkdPrefix, "TỔNG HỢP HOA HỒNG THEO NVKD", 5),
                 Make(PromotionItemDetailPrefix, "BÁO CÁO CHI TIẾT HÀNG KHUYẾN MẠI", 5)
             };
+            AddB6Entries(list);
+            return list;
         }
 
-        private static AutoReportEntry Make(string prefix, string title, int batch)
+        private static AutoReportEntry Make(string prefix, string title, int batch, bool applyCostVisibility = false, string screenNote = null)
         {
-            return new AutoReportEntry { ReportIdPrefix = prefix, DefaultTitle = title, Batch = batch };
+            return new AutoReportEntry
+            {
+                ReportIdPrefix = prefix,
+                DefaultTitle = title,
+                Batch = batch,
+                ApplyCostVisibility = applyCostVisibility,
+                ScreenNote = screenNote ?? ""
+            };
         }
     }
 
@@ -207,6 +218,7 @@ namespace Kazuko_FnB.Domain
     public sealed class AutoReportTemplateColumn
     {
         public string DataField { get; set; }
+        public string OriginalDataField { get; set; }
         public string Cot { get; set; }
         public string Caption { get; set; }
         public int HienThi { get; set; }
@@ -220,6 +232,28 @@ namespace Kazuko_FnB.Domain
         public string ControlType { get; set; }
         public string Format { get; set; }
         public int OrderIndex { get; set; }
+
+        public AutoReportTemplateColumn CloneWithDataField(string resolvedDataField)
+        {
+            return new AutoReportTemplateColumn
+            {
+                DataField = resolvedDataField,
+                OriginalDataField = string.IsNullOrWhiteSpace(OriginalDataField) ? DataField : OriginalDataField,
+                Cot = Cot,
+                Caption = Caption,
+                HienThi = HienThi,
+                Index = Index,
+                Width = Width,
+                Nhom1 = Nhom1,
+                Nhom2 = Nhom2,
+                TongNhom1 = TongNhom1,
+                TongNhom2 = TongNhom2,
+                TongCong = TongCong,
+                ControlType = ControlType,
+                Format = Format,
+                OrderIndex = OrderIndex
+            };
+        }
 
         public string DisplayCaption
         {
@@ -314,7 +348,8 @@ namespace Kazuko_FnB.Domain
         DateRange = 0,
         ForeignKey = 1,
         TextChoice = 2,
-        Unsupported = 3
+        Unsupported = 3,
+        TextInput = 4
     }
 
     public enum AutoReportDatePreset
@@ -380,6 +415,7 @@ namespace Kazuko_FnB.Domain
             TableAliasesByName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             ResolvedFilters = new List<AutoReportFilterField>();
             SelectedColumnNames = new List<string>();
+            SelectedOriginalColumnNames = new List<string>();
             UnresolvedFilterNotes = new List<string>();
         }
 
@@ -390,6 +426,7 @@ namespace Kazuko_FnB.Domain
         public Dictionary<string, string> TableAliasesByName { get; private set; }
         public List<AutoReportFilterField> ResolvedFilters { get; private set; }
         public List<string> SelectedColumnNames { get; private set; }
+        public List<string> SelectedOriginalColumnNames { get; private set; }
         public List<string> UnresolvedFilterNotes { get; private set; }
     }
 
@@ -424,6 +461,7 @@ namespace Kazuko_FnB.Domain
             VisibleColumns = new List<AutoReportTemplateColumn>();
             DisplayRows = new List<AutoReportDisplayRow>();
             GrandTotals = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            HiddenMoneyColumns = new List<string>();
         }
 
         public string ReportId { get; set; }
@@ -435,6 +473,7 @@ namespace Kazuko_FnB.Domain
         public List<AutoReportTemplateColumn> VisibleColumns { get; private set; }
         public List<AutoReportDisplayRow> DisplayRows { get; private set; }
         public Dictionary<string, decimal> GrandTotals { get; private set; }
+        public List<string> HiddenMoneyColumns { get; private set; }
         public string FilterSummaryText { get; set; }
         public bool AccessDenied { get; set; }
         public string ErrorMessage { get; set; }

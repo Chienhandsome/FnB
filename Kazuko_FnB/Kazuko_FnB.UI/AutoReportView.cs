@@ -28,6 +28,8 @@ namespace Kazuko_FnB.UI
         private readonly AutoReportService _service;
 
         private readonly FlowLayoutPanel _topBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
+        private readonly Panel _noteBar = new Panel { Dock = DockStyle.Top, Visible = false };
+        private readonly Label _noteLabel = new Label { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Panel _contentHost = new Panel { Dock = DockStyle.Fill };
         private readonly PreviewControl _previewControl = new PreviewControl { Dock = DockStyle.Fill };
         private readonly DataGridView _grid = new DataGridView();
@@ -41,6 +43,7 @@ namespace Kazuko_FnB.UI
 
         private readonly Font _bodyFont;
         private readonly Font _boldFont;
+        private readonly Font _noteFont;
         private readonly float _scale;
 
         private ThemeTokens _theme = ThemeManager.Current;
@@ -80,12 +83,14 @@ namespace Kazuko_FnB.UI
             _scale = DeviceDpi / 96f;
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _boldFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize, FontStyle.Bold);
+            _noteFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize, FontStyle.Italic);
 
             _accessDenied = !AutoReportService.CanViewReport(_session, _reportId);
             LoadContextSafe();
 
             ConfigureGrid();
             BuildTopBar();
+            BuildNoteBar();
 
             _contentHost.Controls.Add(_previewControl);
             _contentHost.Controls.Add(_grid);
@@ -96,6 +101,7 @@ namespace Kazuko_FnB.UI
                 _previewControl.BringToFront();
 
             Controls.Add(_contentHost);
+            Controls.Add(_noteBar);
             Controls.Add(_topBar);
             _contentHost.BringToFront();
 
@@ -142,6 +148,21 @@ namespace Kazuko_FnB.UI
             _topBar.Controls.Add(_btnGrid);
             _topBar.Controls.Add(_btnPrint);
             _topBar.Controls.Add(_btnExcel);
+        }
+
+        private void BuildNoteBar()
+        {
+            float s = _scale;
+            string note = (AutoReportRegistry.GetScreenNote(_reportId) ?? "").Trim();
+            _noteBar.Height = (int)(26 * s);
+            _noteBar.Padding = new Padding((int)(12 * s), (int)(2 * s), (int)(12 * s), (int)(2 * s));
+            _noteLabel.Font = _noteFont;
+            _noteLabel.Tag = "muted";
+            _noteLabel.Text = note;
+            _noteBar.Controls.Add(_noteLabel);
+            _noteBar.Visible = note.Length > 0;
+            _noteBar.SizeChanged += delegate { UpdateNoteBarHeight(); };
+            UpdateNoteBarHeight();
         }
 
         private void BuildTemplateSelector(float s)

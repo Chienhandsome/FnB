@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Services
     /// và dòng tổng cộng (TONGCONG) dùng chung cho cả lưới DataGridView lẫn mẫu in FastReport
     /// để đảm bảo số trên bản in = số trên lưới. Toàn bộ phép cộng dùng kiểu decimal.
     /// </summary>
-    public static class AutoReportGroupingEngine
+    public static partial class AutoReportGroupingEngine
     {
         private static readonly CultureInfo ViCulture = new CultureInfo("vi-VN");
 
@@ -28,7 +28,20 @@ namespace Kazuko_FnB.Services
             out List<AutoReportTemplateColumn> visibleColumns,
             out Dictionary<string, decimal> grandTotals)
         {
-            visibleColumns = ResolveVisibleColumns(table, template);
+            return BuildDisplayRows(table, template, null, hasGroupBy, null, out visibleColumns, out grandTotals);
+        }
+
+        public static List<AutoReportDisplayRow> BuildDisplayRows(
+            DataTable table,
+            AutoReportTemplateInfo template,
+            AutoReportBuiltQuery builtQuery,
+            bool hasGroupBy,
+            HashSet<string> excludedColumns,
+            out List<AutoReportTemplateColumn> visibleColumns,
+            out Dictionary<string, decimal> grandTotals)
+        {
+            List<AutoReportTemplateColumn> boundCols = BindTemplateColumns(table, template, builtQuery);
+            visibleColumns = ResolveVisibleColumns(table, boundCols, excludedColumns);
             grandTotals = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
             var displayRows = new List<AutoReportDisplayRow>();
 
@@ -37,7 +50,7 @@ namespace Kazuko_FnB.Services
 
             AutoReportTemplateColumn group1Col;
             AutoReportTemplateColumn group2Col;
-            ResolveGroupColumns(table, template, out group1Col, out group2Col);
+            ResolveGroupColumns(table, boundCols, excludedColumns, out group1Col, out group2Col);
 
             int labelColIdx = ResolveLabelColumnIndex(visibleColumns);
 
@@ -130,13 +143,25 @@ namespace Kazuko_FnB.Services
             DataTable table,
             AutoReportTemplateInfo template)
         {
+            List<AutoReportTemplateColumn> bound = BindTemplateColumns(table, template, null);
+            return ResolveVisibleColumns(table, bound, null);
+        }
+
+        private static List<AutoReportTemplateColumn> ResolveVisibleColumns(
+            DataTable table,
+            List<AutoReportTemplateColumn> boundColumns,
+            HashSet<string> excludedColumns)
+        {
             var result = new List<AutoReportTemplateColumn>();
-            if (template != null && template.Columns.Count > 0)
+            bool hadTemplateCols = boundColumns != null && boundColumns.Count > 0;
+            if (hadTemplateCols)
             {
-                for (int i = 0; i < template.Columns.Count; i++)
+                for (int i = 0; i < boundColumns.Count; i++)
                 {
-                    AutoReportTemplateColumn c = template.Columns[i];
+                    AutoReportTemplateColumn c = boundColumns[i];
                     if (c == null || !c.IsVisible || string.IsNullOrWhiteSpace(c.DataField))
+                        continue;
+                    if (IsExcludedColumn(c, excludedColumns))
                         continue;
                     if (table != null && table.Columns.Count > 0 && !table.Columns.Contains(c.DataField))
                         continue;
@@ -150,17 +175,20 @@ namespace Kazuko_FnB.Services
                 });
             }
 
-            if (result.Count == 0 && table != null)
+            if (result.Count == 0 && table != null && !hadTemplateCols)
             {
                 for (int i = 0; i < table.Columns.Count; i++)
                 {
                     DataColumn dc = table.Columns[i];
+                    if (excludedColumns != null && excludedColumns.Contains(dc.ColumnName))
+                        continue;
                     string ctrlType = dc.DataType == typeof(decimal)
                         ? "Number"
                         : (dc.DataType == typeof(DateTime) ? "Date" : "");
                     result.Add(new AutoReportTemplateColumn
                     {
                         DataField = dc.ColumnName,
+                        OriginalDataField = dc.ColumnName,
                         Cot = dc.ColumnName,
                         Caption = dc.ColumnName,
                         HienThi = 30,
@@ -231,19 +259,22 @@ namespace Kazuko_FnB.Services
 
         private static void ResolveGroupColumns(
             DataTable table,
-            AutoReportTemplateInfo template,
+            List<AutoReportTemplateColumn> boundColumns,
+            HashSet<string> excludedColumns,
             out AutoReportTemplateColumn group1,
             out AutoReportTemplateColumn group2)
         {
             group1 = null;
             group2 = null;
-            if (template == null || table == null)
+            if (boundColumns == null || table == null)
                 return;
 
-            for (int i = 0; i < template.Columns.Count; i++)
+            for (int i = 0; i < boundColumns.Count; i++)
             {
-                AutoReportTemplateColumn c = template.Columns[i];
+                AutoReportTemplateColumn c = boundColumns[i];
                 if (c == null || string.IsNullOrWhiteSpace(c.DataField) || !table.Columns.Contains(c.DataField))
+                    continue;
+                if (IsExcludedColumn(c, excludedColumns))
                     continue;
                 if (group1 == null && c.IsGroup1)
                     group1 = c;
@@ -271,11 +302,12 @@ namespace Kazuko_FnB.Services
         {
             var buckets = new List<GroupBucket>();
             var byKey = new Dictionary<string, GroupBucket>(StringComparer.OrdinalIgnoreCase);
+            bool groupByDatePart = IsDateColumn(groupCol, table);
 
             foreach (DataRow row in rows)
             {
                 object raw = table.Columns.Contains(groupCol.DataField) ? row[groupCol.DataField] : null;
-                string key = FormatCellValue(raw, groupCol, hasGroupBy);
+                string key = FormatGroupKey(raw, groupCol, hasGroupBy, groupByDatePart);
                 if (key.Length == 0)
                     key = "(Trống)";
 

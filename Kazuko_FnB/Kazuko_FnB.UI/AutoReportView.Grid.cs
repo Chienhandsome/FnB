@@ -250,6 +250,22 @@ namespace Kazuko_FnB.UI
                 Msg.Warning(this, _deniedLabel.Text);
         }
 
+        private void UpdateNoteBarHeight()
+        {
+            if (!_noteBar.Visible)
+                return;
+            float s = _scale;
+            int availW = Math.Max((int)(200 * s), (_noteBar.Width > 0 ? _noteBar.Width : 900) - _noteBar.Padding.Horizontal);
+            System.Drawing.Size measured = TextRenderer.MeasureText(
+                _noteLabel.Text ?? "",
+                _noteFont,
+                new System.Drawing.Size(availW, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+            int desired = Math.Max((int)(26 * s), measured.Height + _noteBar.Padding.Vertical + (int)(4 * s));
+            if (_noteBar.Height != desired)
+                _noteBar.Height = desired;
+        }
+
         private void OnThemeChanged(object sender, EventArgs e)
         {
             if (!IsDisposed)
@@ -276,6 +292,10 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyButton(_btnPrint, t, null);
             ThemeApplier.ApplyButton(_btnExcel, t, null);
 
+            _noteBar.BackColor = t.Surface;
+            _noteLabel.BackColor = t.Surface;
+            _noteLabel.ForeColor = t.TextMuted;
+
             _deniedLabel.BackColor = t.Background;
             _deniedLabel.ForeColor = t.Danger;
 
@@ -294,6 +314,7 @@ namespace Kazuko_FnB.UI
                 ReplaceLoadedResult(null);
                 _bodyFont.Dispose();
                 _boldFont.Dispose();
+                _noteFont.Dispose();
                 if (_gridMenu != null)
                 {
                     _gridMenu.Dispose();
@@ -309,10 +330,15 @@ namespace Kazuko_FnB.UI
         internal AutoReportContext ContextForTest { get { return _context; } }
         internal AutoReportResult LoadedResultForTest { get { return _loadedResult; } }
         internal Report CurrentReportForTest { get { return _currentReport; } }
+        internal PrintJobData CurrentPrintJobForTest { get { return _currentPrintJob; } }
         internal PreviewControl PreviewControlForTest { get { return _previewControl; } }
         internal DataGridView GridForTest { get { return _grid; } }
         internal ComboBox TemplateComboForTest { get { return _cboTemplate; } }
         internal bool TemplateSelectorVisibleForTest { get { return _templateFrame != null && _templateFrame.Visible; } }
+        internal bool NoteVisibleForTest { get { return _noteBar.Visible; } }
+        internal string NoteTextForTest { get { return _noteLabel.Text; } }
+        internal bool IsAccessDeniedForTest { get { return _accessDenied; } }
+        internal int FilterCountForTest { get { return _filterEntries.Count; } }
         internal FlatButton LoadButtonForTest { get { return _btnLoad; } }
         internal FlatButton PreviewButtonForTest { get { return _btnPreview; } }
         internal FlatButton GridButtonForTest { get { return _btnGrid; } }

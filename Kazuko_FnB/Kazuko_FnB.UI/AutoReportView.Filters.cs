@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI
             public DateBox ToBox;
             public ComboBox ChoiceCombo;
             public FieldFrame ChoiceFrame;
+            public InputBox TextBox;
             public bool SuppressDateSync;
         }
 
@@ -48,6 +49,10 @@ namespace Kazuko_FnB.UI
                 else if (field.Kind == AutoReportFilterKind.DateRange)
                 {
                     AddDateRangeFilter(entry, s);
+                }
+                else if (field.Kind == AutoReportFilterKind.TextInput)
+                {
+                    AddTextInputFilter(entry, s);
                 }
                 else
                 {
@@ -158,6 +163,22 @@ namespace Kazuko_FnB.UI
             entry.ChoiceFrame = frame;
 
             _topBar.Controls.Add(frame);
+        }
+
+        private void AddTextInputFilter(FilterUiEntry entry, float s)
+        {
+            string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? entry.Field.ColumnName : entry.Field.Label.Trim();
+            _topBar.Controls.Add(MakeFlowLabel(caption, s));
+
+            var input = new InputBox
+            {
+                Size = new Size((int)(160 * s), (int)(32 * s)),
+                Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s))
+            };
+            input.Inner.Font = _bodyFont;
+
+            entry.TextBox = input;
+            _topBar.Controls.Add(input);
         }
 
         private void AddDisabledFilter(FilterUiEntry entry, float s)
@@ -276,6 +297,16 @@ namespace Kazuko_FnB.UI
                             + (to.HasValue ? to.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "")
                     };
                 }
+                else if (entry.Field.Kind == AutoReportFilterKind.TextInput && entry.TextBox != null)
+                {
+                    string txt = (entry.TextBox.Text ?? "").Trim();
+                    map[entry.Field.ColId] = new AutoReportFilterValue
+                    {
+                        ColId = entry.Field.ColId,
+                        SelectedValue = txt,
+                        DisplayText = txt
+                    };
+                }
                 else if (entry.ChoiceCombo != null)
                 {
                     var selected = entry.ChoiceCombo.SelectedItem as SqlReportLookupItem;
@@ -301,6 +332,7 @@ namespace Kazuko_FnB.UI
                 if (e.FromBox != null) e.FromBox.ApplyTheme(t, t.Background);
                 if (e.ToBox != null) e.ToBox.ApplyTheme(t, t.Background);
                 if (e.ChoiceFrame != null) e.ChoiceFrame.ApplyTheme(t, t.Background);
+                if (e.TextBox != null) ThemeApplier.ApplyInput(e.TextBox, t, t.Background, Draw.StrongBorder(t));
             }
         }
 
@@ -391,6 +423,38 @@ namespace Kazuko_FnB.UI
                 }
             }
             return false;
+        }
+
+        internal bool SetTextFilterForTest(string tableName, string columnName, string text)
+        {
+            for (int i = 0; i < _filterEntries.Count; i++)
+            {
+                FilterUiEntry e = _filterEntries[i];
+                if (e.TextBox == null)
+                    continue;
+                if (string.Equals(e.Field.TableName, tableName, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(e.Field.ColumnName, columnName, StringComparison.OrdinalIgnoreCase))
+                {
+                    e.TextBox.Text = text ?? "";
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        internal InputBox FindTextFilterForTest(string tableName, string columnName)
+        {
+            for (int i = 0; i < _filterEntries.Count; i++)
+            {
+                FilterUiEntry e = _filterEntries[i];
+                if (e.TextBox != null
+                    && string.Equals(e.Field.TableName, tableName, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(e.Field.ColumnName, columnName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return e.TextBox;
+                }
+            }
+            return null;
         }
     }
 }

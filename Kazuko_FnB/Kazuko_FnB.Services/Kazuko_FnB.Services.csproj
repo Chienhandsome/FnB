@@ -170,7 +170,9 @@
     <Compile Include="SqlReportService.B3.cs" />
     <Compile Include="SqlReportService.B4.cs" />
     <Compile Include="AutoReportDatePresets.cs" />
+    <Compile Include="AutoReportCostPolicy.cs" />
     <Compile Include="AutoReportGroupingEngine.cs" />
+    <Compile Include="AutoReportGroupingEngine.Binding.cs" />
     <Compile Include="AutoReportService.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

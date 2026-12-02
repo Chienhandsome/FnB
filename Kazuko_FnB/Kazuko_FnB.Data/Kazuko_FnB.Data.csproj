@@ -156,6 +156,7 @@
     <Compile Include="SqlReportRepository.B3.cs" />
     <Compile Include="SqlReportRepository.B4.cs" />
     <Compile Include="AutoReportSqlBuilder.cs" />
+    <Compile Include="AutoReportSqlBuilder.LegacyConfig.cs" />
     <Compile Include="AutoReportSqlBuilder.Filters.cs" />
     <Compile Include="AutoReportRepository.cs" />
     <Compile Include="DatabaseBackupRepository.cs" />

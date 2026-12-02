@@ -56,7 +56,7 @@ namespace Kazuko_FnB.Data
                 ff.TableName = schema.GetTableName(col.TableDescId);
                 ff.ColumnName = (col.Name ?? "").Trim().ToUpperInvariant();
                 ff.RefTableName = schema.GetTableName(col.RefTableId);
-                ff.Kind = DetermineFilterKind(col, ff.RefTableName, cfg.DefaultValue);
+                ff.Kind = DetermineFilterKind(col, ff.TableName, ff.RefTableName, cfg.DefaultValue);
 
                 string alias;
                 if (ff.TableName.Length > 0 && state.FirstAliasByTableName.TryGetValue(ff.TableName, out alias))
@@ -107,7 +107,9 @@ namespace Kazuko_FnB.Data
                         });
                     }
                 }
-                else if (ff.Kind == AutoReportFilterKind.ForeignKey || ff.Kind == AutoReportFilterKind.TextChoice)
+                else if (ff.Kind == AutoReportFilterKind.ForeignKey
+                    || ff.Kind == AutoReportFilterKind.TextChoice
+                    || ff.Kind == AutoReportFilterKind.TextInput)
                 {
                     string selected = (fv.SelectedValue ?? "").Trim();
                     if (selected.Length > 0)
@@ -127,6 +129,7 @@ namespace Kazuko_FnB.Data
 
         private static AutoReportFilterKind DetermineFilterKind(
             AutoReportColumnMeta col,
+            string tableName,
             string refTableName,
             string defaultValue)
         {
@@ -149,6 +152,12 @@ namespace Kazuko_FnB.Data
                 return AutoReportFilterKind.DateRange;
             }
 
+            if (string.Equals(tableName, "TDONHANG", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(colName, "NAME", StringComparison.OrdinalIgnoreCase))
+            {
+                return AutoReportFilterKind.TextInput;
+            }
+
             return AutoReportFilterKind.TextChoice;
         }
 
@@ -168,6 +177,9 @@ namespace Kazuko_FnB.Data
                     return "";
                 return f.RawExpr + (needsSpace ? " " : "") + cond;
             }
+
+            if (cond.IndexOf(" OR ", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "(" + cond + ")";
 
             return cond;
         }

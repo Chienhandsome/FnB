@@ -124,12 +124,18 @@ namespace Kazuko_FnB.Services
 
             DataTable rawTable = _repository.ExecuteQuery(built);
 
+            HashSet<string> excludedCols = null;
+            if (AutoReportCostPolicy.ShouldHideMoneyColumns(context.Definition.ReportId, session))
+                excludedCols = AutoReportCostPolicy.ApplyCostRestriction(rawTable, built);
+
             List<AutoReportTemplateColumn> visibleCols;
             Dictionary<string, decimal> grandTotals;
             List<AutoReportDisplayRow> displayRows = AutoReportGroupingEngine.BuildDisplayRows(
                 rawTable,
                 activeTemplate,
+                built,
                 built.HasGroupBy,
+                excludedCols,
                 out visibleCols,
                 out grandTotals);
 
@@ -147,6 +153,11 @@ namespace Kazuko_FnB.Services
             result.DisplayRows.AddRange(displayRows);
             foreach (KeyValuePair<string, decimal> kv in grandTotals)
                 result.GrandTotals[kv.Key] = kv.Value;
+            if (excludedCols != null)
+            {
+                foreach (string colName in excludedCols)
+                    result.HiddenMoneyColumns.Add(colName);
+            }
 
             return result;
         }

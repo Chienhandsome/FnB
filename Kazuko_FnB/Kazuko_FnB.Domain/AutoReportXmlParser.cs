@@ -30,7 +30,7 @@ namespace Kazuko_FnB.Domain
                 string colId = ReadChild(rowNode, "COLID").Trim();
                 string tableId = ReadChild(rowNode, "TABLEID").Trim();
                 string replace = ReadChild(rowNode, "REPLACE").Trim();
-                if (colId.Length == 0 && replace.Length == 0)
+                if (colId.Length == 0 && tableId.Length == 0 && replace.Length == 0)
                     continue;
 
                 result.Add(new AutoReportMasterField

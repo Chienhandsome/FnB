@@ -718,6 +718,11 @@
     <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Rules.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportAutoB5.Print.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB6.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB6.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB6.Rules.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB6.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportAutoB6.Print.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />

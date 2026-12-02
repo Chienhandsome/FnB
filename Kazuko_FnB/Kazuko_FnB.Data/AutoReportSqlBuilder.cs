@@ -31,12 +31,18 @@ namespace Kazuko_FnB.Data
         private sealed class BuilderState
         {
             public string BaseTableName;
+            public bool HasLegacyParentInference;
+            public int[] InferredParentRowByIndex;
+            public bool[] NeededRowFlags;
             public readonly Dictionary<string, int> TableUsageCount = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             public readonly Dictionary<string, string> FirstAliasByTableName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             public readonly Dictionary<string, string> JoinedAliasByParentColId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            public readonly Dictionary<int, string> JoinedAliasByMasterRowIndex = new Dictionary<int, string>();
             public readonly Dictionary<string, AutoReportMasterField> MasterByColId = new Dictionary<string, AutoReportMasterField>(StringComparer.OrdinalIgnoreCase);
             public readonly HashSet<string> ParentColIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            public readonly HashSet<int> InferredParentRowSet = new HashSet<int>();
             public readonly HashSet<string> Visiting = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            public readonly HashSet<int> VisitingRows = new HashSet<int>();
             public readonly List<string> JoinClauses = new List<string>();
             public readonly List<string> TdonhangAliases = new List<string>();
         }
@@ -80,6 +86,7 @@ namespace Kazuko_FnB.Data
                     EnsureJoin(parentId, definition, schema, state);
             }
 
+            EnsureInferredJoins(definition, schema, state);
             EnsureFilterFallbackJoins(definition, schema, state);
 
             List<ResolvedField> fields = ResolveMasterFields(definition, schema, state);
@@ -114,13 +121,15 @@ namespace Kazuko_FnB.Data
                 if (!f.IsSelectable)
                     continue;
 
-                string alias = MakeUniqueAlias(f.ResultAlias, usedAliases);
+                string originalAlias = f.ResultAlias;
+                string alias = MakeUniqueAlias(originalAlias, usedAliases);
                 f.ResultAlias = alias;
                 result.SelectedColumnNames.Add(alias);
+                result.SelectedOriginalColumnNames.Add(originalAlias);
 
                 if (hasGroupBy && !string.IsNullOrEmpty(f.AggregateFunc))
                 {
-                    selectClauses.Add(f.AggregateFunc + "(" + f.RawExpr + ") AS " + alias);
+                    selectClauses.Add(WrapAggregate(f.AggregateFunc, f.RawExpr) + " AS " + alias);
                 }
                 else
                 {
@@ -162,7 +171,7 @@ namespace Kazuko_FnB.Data
                     if (!f.IsSelectable)
                         continue;
                     string orderExpr = !string.IsNullOrEmpty(f.AggregateFunc)
-                        ? (f.AggregateFunc + "(" + f.RawExpr + ")")
+                        ? WrapAggregate(f.AggregateFunc, f.RawExpr)
                         : f.EffectiveExpr;
                     orderByClauses.Add(orderExpr + " " + dir);
                 }
@@ -194,6 +203,8 @@ namespace Kazuko_FnB.Data
         private static BuilderState InitializeState(AutoReportDefinition definition, AutoReportSchemaCatalog schema)
         {
             var state = new BuilderState();
+            state.BaseTableName = FindRootMarkerBaseTable(definition, schema);
+
             for (int i = 0; i < definition.MasterFields.Count; i++)
             {
                 AutoReportMasterField f = definition.MasterFields[i];
@@ -217,6 +228,8 @@ namespace Kazuko_FnB.Data
                 if (string.Equals(state.BaseTableName, "TDONHANG", StringComparison.OrdinalIgnoreCase))
                     state.TdonhangAliases.Add(state.BaseTableName);
             }
+
+            InferLegacyParentsAndNeeds(definition, schema, state);
             return state;
         }
 
@@ -346,7 +359,10 @@ namespace Kazuko_FnB.Data
                     AutoReportColumnMeta mc = schema.GetColumn(cid);
                     if (mc != null && string.Equals(schema.GetTableName(mc.RefTableId), filterTable, StringComparison.OrdinalIgnoreCase))
                     {
-                        EnsureJoin(cid, definition, schema, state);
+                        if (state.HasLegacyParentInference && string.IsNullOrEmpty(definition.MasterFields[m].ParentId))
+                            EnsureJoinByMasterRow(m, definition, schema, state);
+                        else
+                            EnsureJoin(cid, definition, schema, state);
                         break;
                     }
                 }
@@ -366,27 +382,41 @@ namespace Kazuko_FnB.Data
                 string colName = colMeta != null ? (colMeta.Name ?? "").Trim().ToUpperInvariant() : "";
                 string tableName = ResolveFieldTableName(src, schema);
 
-                bool isJoined = !string.IsNullOrEmpty(src.ParentId);
+                bool hasExplicitParent = !string.IsNullOrEmpty(src.ParentId);
+                int inferredParentIdx = state.InferredParentRowByIndex != null && i < state.InferredParentRowByIndex.Length
+                    ? state.InferredParentRowByIndex[i]
+                    : -1;
+                bool isJoined = hasExplicitParent || inferredParentIdx >= 0;
+                bool isRootMarker = string.IsNullOrEmpty(src.ColId) && string.IsNullOrWhiteSpace(src.Replace);
+
                 string alias = state.BaseTableName;
-                if (isJoined)
+                if (hasExplicitParent)
                 {
                     string joinedAlias;
                     alias = state.JoinedAliasByParentColId.TryGetValue(src.ParentId, out joinedAlias) ? joinedAlias : "";
                 }
+                else if (inferredParentIdx >= 0)
+                {
+                    string joinedAlias;
+                    alias = state.JoinedAliasByMasterRowIndex.TryGetValue(inferredParentIdx, out joinedAlias) ? joinedAlias : "";
+                }
 
-                string rawExpr = !string.IsNullOrWhiteSpace(src.Replace)
-                    ? src.Replace.Trim()
-                    : (alias.Length > 0 && colName.Length > 0 ? (alias + "." + colName) : "");
+                string rawExpr = isRootMarker
+                    ? ""
+                    : (!string.IsNullOrWhiteSpace(src.Replace)
+                        ? src.Replace.Trim()
+                        : (alias.Length > 0 && colName.Length > 0 ? (alias + "." + colName) : ""));
 
                 string resultAlias = colName;
                 if (isJoined && colName.Length > 0)
                 {
-                    string prefix = alias.Length > 0 ? alias : tableName;
+                    string prefix = tableName.Length > 0 ? tableName : alias;
                     resultAlias = prefix.Length > 0 ? (prefix + "_" + colName) : colName;
                 }
 
-                bool isJoinNode = !string.IsNullOrEmpty(src.ColId) && state.ParentColIds.Contains(src.ColId);
-                bool isSelectable = src.Checked && !isJoinNode && rawExpr.Length > 0 && resultAlias.Length > 0;
+                bool isJoinNode = (!string.IsNullOrEmpty(src.ColId) && state.ParentColIds.Contains(src.ColId))
+                    || state.InferredParentRowSet.Contains(i);
+                bool isSelectable = !isRootMarker && src.Checked && !isJoinNode && rawExpr.Length > 0 && resultAlias.Length > 0;
 
                 list.Add(new ResolvedField
                 {
