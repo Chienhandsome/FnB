@@ -335,7 +335,7 @@ namespace Kazuko_FnB.UI
             ServiceOrderLine line = SelectedParentLine();
             if (_currentBill == null || line == null)
                 return;
-            string text = PromptDialog.Ask(this, "GHI CHÚ DÒNG", line.ItemName, line.Note ?? "");
+            string text = LineNoteDialog.Ask(this, _session.DatabasePath, line.ItemName, line.Note ?? "");
             if (text == null)
                 return;
             ServiceOpResult res = _service.ChangeLineNote(_currentBill.Id, _currentTable.Id, line.Id, text);

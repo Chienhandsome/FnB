@@ -43,6 +43,7 @@
     <Compile Include="ActivityModels.cs" />
     <Compile Include="AdminModels.cs" />
     <Compile Include="BillReportScope.cs" />
+    <Compile Include="LineNoteNode.cs" />
     <Compile Include="BookingModels.cs" />
     <Compile Include="BookingCalendarModels.cs" />
     <Compile Include="BusinessResultModels.cs" />

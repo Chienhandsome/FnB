@@ -104,6 +104,7 @@
     <Compile Include="SalesManageRepository.Write.cs" />
     <Compile Include="VoucherRepository.cs" />
     <Compile Include="CashReasonRepository.cs" />
+    <Compile Include="LineNoteRepository.cs" />
     <Compile Include="BankAccountRepository.cs" />
     <Compile Include="WarehouseRepository.cs" />
     <Compile Include="StoreRepository.cs" />

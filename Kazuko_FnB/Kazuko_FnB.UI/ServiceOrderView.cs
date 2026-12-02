@@ -44,7 +44,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnMinus = new FlatButton { Text = "−" };
         private readonly FlatButton _btnSetQty = new FlatButton { Text = "Đặt sl" };
         private readonly FlatButton _btnPrice = new FlatButton { Text = "Đổi giá" };
-        private readonly FlatButton _btnNote = new FlatButton { Text = "Ghi chú" };
+        private readonly FlatButton _btnNote = new FlatButton { Text = "Ghi chú (F2)" };
         private readonly FlatButton _btnLineDiscount = new FlatButton { Text = "CK%" };
 
         // ---- Lưới chi tiết 7 cột: Tên hàng | ĐVT | SL | Đ giá | CK% | T tiền | Ghi chú ----
@@ -250,7 +250,7 @@ namespace Kazuko_FnB.UI
             SetupBarButton(_btnMinus, (int)(48 * s), h, s);
             SetupBarButton(_btnSetQty, (int)(74 * s), h, s);
             SetupBarButton(_btnPrice, (int)(78 * s), h, s);
-            SetupBarButton(_btnNote, (int)(78 * s), h, s);
+            SetupBarButton(_btnNote, Math.Max((int)(78 * s), TextRenderer.MeasureText(_btnNote.Text, _bodyFont).Width + (int)(28 * s)), h, s);
             SetupBarButton(_btnLineDiscount, (int)(62 * s), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });
         }

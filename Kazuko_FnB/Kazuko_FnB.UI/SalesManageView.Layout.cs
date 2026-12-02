@@ -206,7 +206,7 @@ namespace Kazuko_FnB.UI
             SetupBarButton(_btnMinus, (int)(46 * s), h, s);
             SetupBarButton(_btnSetQty, (int)(72 * s), h, s);
             SetupBarButton(_btnPrice, (int)(76 * s), h, s);
-            SetupBarButton(_btnNote, (int)(76 * s), h, s);
+            SetupBarButton(_btnNote, Math.Max((int)(76 * s), TextRenderer.MeasureText(_btnNote.Text, _bodyFont).Width + (int)(28 * s)), h, s);
             SetupBarButton(_btnLineDiscount, (int)(60 * s), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });
         }

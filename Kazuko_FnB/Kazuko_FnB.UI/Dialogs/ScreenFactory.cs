@@ -46,6 +46,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "preview.purchase", session => new PurchasePreviewForm(session) },
                 { "preview.purchaseedit", session => PurchaseEditDialog.CreateForPreview(session) },
                 { "preview.stockexport", session => new StockDocumentPreviewForm(session, StockDocumentKind.Export) },
+                { "preview.linenote", session => LineNoteDialog.CreateForPreview() },
                 { "preview.stockexportedit", session => StockDocumentEditDialog.CreateForPreview(session, StockDocumentKind.Export) },
                 { "preview.stocktransfer", session => new StockDocumentPreviewForm(session, StockDocumentKind.Transfer) },
                 { "preview.stocktransferedit", session => StockDocumentEditDialog.CreateForPreview(session, StockDocumentKind.Transfer) },
