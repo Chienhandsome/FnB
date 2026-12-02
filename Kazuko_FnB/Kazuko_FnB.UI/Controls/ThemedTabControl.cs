@@ -40,8 +40,8 @@ namespace Kazuko_FnB.UI.Controls
             // Khung quanh vùng nội dung của tab (dải tab ở trên).
             Rectangle page = DisplayRectangle;
             page.Inflate(2, 2);
-            // Cùng màu viền với lưới/cây chính (đen mảnh) thay vì viền cam → hết hai kiểu viền cạnh nhau.
-            using (var border = new Pen(SystemColors.WindowFrame))
+            // Cùng màu viền với lưới/cây (viền cam theo theme, spec style-chung S4).
+            using (var border = new Pen(Draw.FieldBorder(t)))
                 g.DrawRectangle(border, page.Left, page.Top, page.Width - 1, page.Height - 1);
             for (int i = 0; i < TabCount; i++)
             {
@@ -58,7 +58,7 @@ namespace Kazuko_FnB.UI.Controls
             Rectangle r = GetTabRect(index);
             using (var back = new SolidBrush(selected ? t.Background : Draw.Mix(t.Background, t.Primary, 0.12f)))
                 g.FillRectangle(back, r);
-            using (var line = new Pen(SystemColors.WindowFrame))
+            using (var line = new Pen(Draw.FieldBorder(t)))
             {
                 g.DrawLine(line, r.Left, r.Top, r.Left, r.Bottom);
                 g.DrawLine(line, r.Right - 1, r.Top, r.Right - 1, r.Bottom);

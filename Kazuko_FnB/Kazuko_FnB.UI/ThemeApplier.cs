@@ -79,6 +79,7 @@ namespace Kazuko_FnB.UI
                 tree.ForeColor = t.Text;
                 tree.LineColor = strong;
                 tree.BorderStyle = BorderStyle.FixedSingle;
+                ThemedBorder.AttachNonClient(tree);
                 return;
             }
 
@@ -88,6 +89,20 @@ namespace Kazuko_FnB.UI
                 list.BackColor = surface;
                 list.ForeColor = t.Text;
                 list.BorderStyle = BorderStyle.FixedSingle;
+                ThemedBorder.AttachNonClient(list);
+                return;
+            }
+
+            var listBox = c as ListBox;
+            if (listBox != null)
+            {
+                listBox.BackColor = surface;
+                listBox.ForeColor = t.Text;
+                if (listBox.BorderStyle != BorderStyle.None)
+                {
+                    listBox.BorderStyle = BorderStyle.FixedSingle;
+                    ThemedBorder.AttachNonClient(listBox);
+                }
                 return;
             }
 
@@ -161,28 +176,37 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        /// <summary>
+        /// Tô nút theo spec style-chung: mọi nút cùng kiểu cam 3D (S1) bất kể tag ("primary", "muted", rỗng…);
+        /// "danger" = nền đỏ, chữ trắng đậm (S2); "selected" = cam, vẽ lún (nút bật/tắt đang chọn).
+        /// </summary>
         public static void ApplyButton(FlatButton b, ThemeTokens t, string tag)
         {
             b.SurfaceColor = b.Parent != null ? b.Parent.BackColor : t.Background;
-            if (tag == "primary")
-            {
-                b.FillColor = t.Primary;
-                b.TextColor = t.OnPrimary;
-                b.BorderColor = Color.Empty;
-            }
-            else if (tag == "danger")
+            b.BorderColor = Color.Empty;
+            bool danger = tag == "danger";
+            if (danger)
             {
                 b.FillColor = t.Danger;
-                b.TextColor = t.Surface;
-                b.BorderColor = Color.Empty;
+                b.TextColor = Color.White;
             }
             else
             {
-                b.FillColor = t.Surface;
-                b.TextColor = t.Text;
-                b.BorderColor = Draw.StrongBorder(t);
+                b.FillColor = t.Primary;
+                b.TextColor = t.OnPrimary;
             }
+            b.Selected = tag == "selected";
+            SetBold(b, danger);
             b.Invalidate();
+        }
+
+        /// <summary>Đổi đậm/thường cho chữ nút; chỉ tạo Font mới khi kiểu thực sự đổi.</summary>
+        private static void SetBold(FlatButton b, bool bold)
+        {
+            Font f = b.Font;
+            if (f == null || f.Bold == bold)
+                return;
+            b.Font = new Font(f, bold ? (f.Style | FontStyle.Bold) : (f.Style & ~FontStyle.Bold));
         }
 
         /// <summary>Tô một ô nhập bo góc: surface = màu nền phía sau (lộ ra ở góc bo), border = màu viền khi chưa focus.</summary>
@@ -201,6 +225,7 @@ namespace Kazuko_FnB.UI
         {
             g.EnableHeadersVisualStyles = false;
             g.BorderStyle = BorderStyle.FixedSingle;
+            ThemedBorder.AttachGrid(g); // viền cam đè lên viền đen của lưới, không đổi bố cục (S4)
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;

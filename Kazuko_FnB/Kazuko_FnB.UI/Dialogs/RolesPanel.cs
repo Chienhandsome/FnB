@@ -215,9 +215,9 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private static void StyleTab(FlatButton b, bool selected)
         {
-            b.Tag = selected ? "primary" : null;
+            b.Tag = selected ? "selected" : null;
             Theme.ThemeTokens t = Theme.ThemeManager.Current;
-            ThemeApplier.ApplyButton(b, t, selected ? "primary" : null);
+            ThemeApplier.ApplyButton(b, t, selected ? "selected" : null);
         }
 
         // ------------------------------------------------------------------ quyền sử dụng

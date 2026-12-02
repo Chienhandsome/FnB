@@ -58,10 +58,8 @@ namespace Kazuko_FnB.UI
         private void ApplyEmployeeTheme(ThemeTokens t, Color page)
         {
             _empTrashBar.BackColor = page;
+            ThemeApplier.ApplyButton(_btnEmpTrash, t, null); // mọi nút cùng kiểu cam (style-chung S1)
             _btnEmpTrash.SurfaceColor = page;
-            _btnEmpTrash.FillColor = t.Surface;
-            _btnEmpTrash.TextColor = t.Text;
-            _btnEmpTrash.BorderColor = Draw.StrongBorder(t);
             _btnEmpTrash.Invalidate();
             _grid.Invalidate();
         }

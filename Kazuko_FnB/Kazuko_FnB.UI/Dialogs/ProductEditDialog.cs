@@ -100,7 +100,7 @@ namespace Kazuko_FnB.UI.Dialogs
         // ---- Tab 2: Định lượng ----
         private readonly DataGridView _recipeGrid = new DataGridView();
         private readonly FlatButton _btnAddLine = new FlatButton { Text = "Thêm dòng (F4)" };
-        private readonly FlatButton _btnDelLine = new FlatButton { Text = "Xóa dòng (F8)" };
+        private readonly FlatButton _btnDelLine = new FlatButton { Text = "Xóa dòng (F8)", Tag = "danger" };
         private readonly FlatButton _btnExportRecipe = new FlatButton { Text = "Xuất excel" };
         private readonly TextBox _recipeFilter = new TextBox();
         private readonly Label _recipeTotals = new Label { AutoSize = false };

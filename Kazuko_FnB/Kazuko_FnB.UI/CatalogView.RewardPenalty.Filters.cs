@@ -243,10 +243,8 @@ namespace Kazuko_FnB.UI
             _dtRpTo.ApplyTheme(t, page);
             _cboRpEmp.BackColor = t.Surface;
             _cboRpEmp.ForeColor = t.Text;
+            ThemeApplier.ApplyButton(_btnRpFilter, t, null); // mọi nút cùng kiểu cam (style-chung S1)
             _btnRpFilter.SurfaceColor = page;
-            _btnRpFilter.FillColor = t.Surface;
-            _btnRpFilter.TextColor = t.Text;
-            _btnRpFilter.BorderColor = Draw.StrongBorder(t);
             _btnRpFilter.Invalidate();
 
             _rpTotalBar.BackColor = Draw.Mix(t.Surface, t.Primary, 0.08f);

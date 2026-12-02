@@ -536,6 +536,7 @@
     <Compile Include="Controls\FieldFrame.cs" />
     <Compile Include="Controls\PlaceholderTextBox.cs" />
     <Compile Include="Controls\ThemedTabControl.cs" />
+    <Compile Include="Controls\ThemedBorder.cs" />
     <Compile Include="Controls\DetailGridMenu.cs" />
     <Compile Include="Controls\DetailTabsHost.cs" />
     <Compile Include="Controls\ImageCombo.cs" />
@@ -726,6 +727,7 @@
     <Compile Include="Diagnostics\SelfTest.ReportB7.Fixture.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Fixture2.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.cs" />
+    <Compile Include="Diagnostics\SelfTest.StyleSt1.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Rules.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />

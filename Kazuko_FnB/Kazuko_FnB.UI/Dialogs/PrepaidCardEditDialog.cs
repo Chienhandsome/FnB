@@ -55,7 +55,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnTopUp = new FlatButton { Text = "Nạp tiền" };
         private readonly FlatButton _btnWithdraw = new FlatButton { Text = "Chi trả tiền" };
         private readonly FlatButton _btnEditVoucher = new FlatButton { Text = "Sửa phiếu" };
-        private readonly FlatButton _btnDeleteVoucher = new FlatButton { Text = "Xóa phiếu" };
+        private readonly FlatButton _btnDeleteVoucher = new FlatButton { Text = "Xóa phiếu", Tag = "danger" };
         private readonly DataGridView _voucherGrid = new DataGridView();
         private readonly DataGridView _usageGrid = new DataGridView();
         private readonly Label _lblError = new Label { AutoSize = false, Visible = false, UseMnemonic = false };

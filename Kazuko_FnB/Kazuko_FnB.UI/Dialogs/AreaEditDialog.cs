@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Dialogs
         // ---- Tab Mặt hàng mặc định ----
         private readonly DataGridView _defaultsGrid = new DataGridView();
         private readonly FlatButton _btnAddLine = new FlatButton { Text = "Thêm dòng (F4)" };
-        private readonly FlatButton _btnDelLine = new FlatButton { Text = "Xóa dòng (F8)" };
+        private readonly FlatButton _btnDelLine = new FlatButton { Text = "Xóa dòng (F8)", Tag = "danger" };
 
         // ---- Tab Bảng giá áp dụng / Truy cập ----
         private readonly DataGridView _priceGrid = new DataGridView();

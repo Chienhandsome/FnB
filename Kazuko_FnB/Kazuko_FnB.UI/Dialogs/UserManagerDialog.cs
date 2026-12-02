@@ -120,6 +120,7 @@ namespace Kazuko_FnB.UI.Dialogs
             var b = new FlatButton
             {
                 Text = text,
+                Tag = text.StartsWith("Xóa", StringComparison.Ordinal) ? "danger" : null, // nút Xóa nền đỏ (style-chung S2)
                 Width = (int)(Math.Max(64, text.Length * 9 + 24) * s),
                 Height = (int)(32 * s),
                 Radius = (int)(6 * s),

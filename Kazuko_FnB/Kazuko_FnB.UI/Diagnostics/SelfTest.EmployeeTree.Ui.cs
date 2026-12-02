@@ -164,8 +164,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                         bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll && view.TreeForTest.Visible;
                         bool trashBtnThemeOk = view.EmployeeTrashButtonForTest.Visible
-                            && view.EmployeeTrashButtonForTest.FillColor == tB.Surface
-                            && view.EmployeeTrashButtonForTest.TextColor == tB.Text;
+                            // style-chung S1: mọi nút cùng kiểu cam (trước đây nút này nền trắng).
+                            && view.EmployeeTrashButtonForTest.FillColor == tB.Primary
+                            && view.EmployeeTrashButtonForTest.TextColor == tB.OnPrimary;
 
                         bool folderDlgOk = false;
                         using (var fdlg = new EmployeeFolderEditDialog(adminSess, null, null, false))

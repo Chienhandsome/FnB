@@ -37,6 +37,15 @@ namespace Kazuko_FnB.UI
             return Mix(t.Border, t.Primary, 0.45f);
         }
 
+        /// <summary>
+        /// Viền 1px dùng chung cho lưới, cây, danh sách, tab và ô nhập (spec style-chung S4: viền cam, không viền đen).
+        /// Một chỗ định nghĩa để mọi control cùng màu viền.
+        /// </summary>
+        public static Color FieldBorder(Theme.ThemeTokens t)
+        {
+            return StrongBorder(t);
+        }
+
         public static Color Mix(Color a, Color b, float t)
         {
             t = Math.Max(0f, Math.Min(1f, t));

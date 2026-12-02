@@ -1009,10 +1009,8 @@ namespace Kazuko_FnB.UI
                 p.BackColor = t.Background;
             if (_detail != null)
                 _detail.ApplyTheme(t);
+            ThemeApplier.ApplyButton(_refresh, t, null); // mọi nút cùng kiểu cam (style-chung S1)
             _refresh.SurfaceColor = t.Background;
-            _refresh.FillColor = t.Surface;
-            _refresh.TextColor = t.Text;
-            _refresh.BorderColor = Draw.StrongBorder(t);
             _refresh.Invalidate();
             ThemeApplier.ApplyGrid(_grid, t);
             UpdateButtons();

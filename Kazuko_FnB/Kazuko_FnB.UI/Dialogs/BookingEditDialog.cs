@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly NumberBox _numQty = new NumberBox();
         private readonly FlatButton _btnAddProduct = new FlatButton { Text = "Thêm" };
         private readonly DataGridView _productGrid = new DataGridView();
-        private readonly FlatButton _btnDeleteLine = new FlatButton { Text = "Xóa dòng (F8)" };
+        private readonly FlatButton _btnDeleteLine = new FlatButton { Text = "Xóa dòng (F8)", Tag = "danger" };
         private readonly FlatButton _btnImportExcel = new FlatButton { Text = "Nhập từ excel" };
         private readonly FlatButton _btnExportExcel = new FlatButton { Text = "Xuất excel" };
         private readonly DataGridView _detailGrid = new DataGridView();

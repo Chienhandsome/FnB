@@ -424,8 +424,8 @@ namespace Kazuko_FnB.UI
             ApplyTemplateSelectorTheme(t);
 
             ThemeApplier.ApplyButton(_btnLoad, t, "primary");
-            ThemeApplier.ApplyButton(_btnPreview, t, _showingGrid ? null : "primary");
-            ThemeApplier.ApplyButton(_btnGrid, t, _showingGrid ? "primary" : null);
+            ThemeApplier.ApplyButton(_btnPreview, t, _showingGrid ? null : "selected");
+            ThemeApplier.ApplyButton(_btnGrid, t, _showingGrid ? "selected" : null);
             ThemeApplier.ApplyButton(_btnPrint, t, null);
             ThemeApplier.ApplyButton(_btnExcel, t, null);
 

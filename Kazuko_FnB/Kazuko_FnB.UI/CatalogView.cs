@@ -66,7 +66,7 @@ namespace Kazuko_FnB.UI
         private bool _canViewBuyPrice;
         private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới" };
         private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa" };
-        private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa" };
+        private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa", Tag = "danger" };
         private readonly FlatButton _btnExcelAdd = new FlatButton { Text = "Thêm excel" };
         private readonly FlatButton _btnExcelExport = new FlatButton { Text = "Xuất excel" };
         private readonly FlatButton _btnExcelImport = new FlatButton { Text = "Import định lượng" };
@@ -987,10 +987,8 @@ namespace Kazuko_FnB.UI
             _split.BackColor = Draw.StrongBorder(t);
             _split.Panel1.BackColor = page;
             _split.Panel2.BackColor = page;
+            ThemeApplier.ApplyButton(_refresh, t, null); // mọi nút cùng kiểu cam (style-chung S1)
             _refresh.SurfaceColor = page;
-            _refresh.FillColor = t.Surface;
-            _refresh.TextColor = t.Text;
-            _refresh.BorderColor = Draw.StrongBorder(t);
             _refresh.Invalidate();
             if (_productMode || _roomMode || _customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
             {
