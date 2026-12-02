@@ -1,6 +1,6 @@
 # Đợt In 2: mẫu in, số phiếu, In danh sách, nhập Excel, Ctrl+P
 
-- Trạng thái: **Phần A: ĐÃ DUYỆT đợt 1 (Chiến, 02/12/2026), đợt 2 chờ thử DLL; phần B đã duyệt (tách `so-phieu.md`); phần C, D, E CHƯA DUYỆT** (Chiến chốt 28/11 là làm đợt này sau khi xem app gốc; 29/11 đã xem tab Mẫu hóa đơn, chưa xem In danh sách, nhập Excel, Ctrl+P). Không code phần chưa duyệt.
+- Trạng thái: **Phần A: đợt 1 và 2 đã làm; phần B đã duyệt (tách `so-phieu.md`); phần C ĐÃ DUYỆT, chưa code; phần E ĐÓNG (Chiến duyệt 02/12/2026 theo đề xuất); phần D tách sang [`nhap-excel.md`](nhap-excel.md), đã duyệt.**
 - Ngày: 2026-11-29. Mở rộng `in-xuat-excel/` (P0, P1a, P1b, P2, P3a, P4 đã làm; còn P3b, P5, P6 và các mục dưới).
 - Loại: **nặng** (số phiếu đụng đánh số chứng từ; mẫu in có số tiền; nhập Excel ghi giá).
 
@@ -20,23 +20,41 @@ Phần in và cấu hình in của bản mới giống app gốc: chọn và s�
 ## 3. Phần B: tab Số phiếu và bộ sinh số chứng từ — ĐÃ DUYỆT 29/11, TÁCH SANG `so-phieu.md`
 Chiến duyệt 29/11/2026 (kể cả câu B2 đến B5 theo đề xuất). Nội dung đầy đủ, tiêu chí selftest và bằng chứng từ app gốc nằm ở [`so-phieu.md`](so-phieu.md). Tóm tắt: định dạng ở `NOTEMPLATE` (`STABLEDESC` hoặc `SFORM`), không có bộ đếm riêng, số kế = số lớn nhất khớp mẫu + 1; tab Số phiếu 11 dòng với hộp "Cấu hình cách sinh"; mọi chứng từ đọc `NOTEMPLATE` thay vì ghi cứng.
 
-## 4. Phần C: In danh sách (P3b) — CHƯA ĐỦ THÔNG TIN
-- 3 mẫu lưới "Mẫu 80", "Mẫu A4 nằm ngang", "Mẫu A4 thẳng đứng" chính là mẫu mở được bằng Sửa mẫu ở phần A: **chỉ có tiêu đề (`[CompanyName]`, `[CompanyAddress]`, `[CompanyPhone]`, `[CompanyEmail]`, `[TIÊU ĐỀ BÁO CÁO]`, `[Tham số báo cáo]`) và chân chữ ký ("Trưởng phòng", "Người lập"), không có băng dữ liệu**; app gốc thêm bảng theo cột đã tích lúc chạy.
-- **Chưa biết:** hộp "Cấu hình trang in" (tích cột, độ rộng cột, khổ giấy); nút hay menu nào mở (menu chuột phải "In danh sách").
-- **Cần làm trước:** Chiến mở "In danh sách" ở Danh mục mặt hàng của app gốc, tôi chụp hộp cấu hình và trang xem trước.
+## 4. Phần C: In danh sách (P3b) — ĐÃ DUYỆT 02/12
 
-## 5. Phần D: nhập Excel (P5) — CHƯA ĐỦ THÔNG TIN, tách spec riêng như đã duyệt
-Ghi dữ liệu, có thể hỏng giá/kho. Chưa xem: Thêm nhanh, Cập nhật nhanh, Nhập Excel ở Danh mục mặt hàng; nhập Excel ở Đặt hàng. Biết từ mã gốc: mẫu xuất của "Tồn kho ban đầu" có cột "Mã sẵn có", "Mã hàng", "Tên hàng", "Tồn", "Giá vốn". Cần ảnh hộp chọn file, bước xem trước, cách báo dòng lỗi, ghi đè hay cộng dồn.
+### 4.1 App gốc (bấm thử 02/12, bản chép; ảnh `C1`–`C4` ở `fnb-agy-work/_tmp/_origin-shots/muc-b/`)
+- Mở bằng nút **In** trên thanh công cụ Danh mục mặt hàng; menu chuột phải có **In danh sách** (chưa bấm mục menu, coi là cùng hộp).
+- Hộp **"In lưới" / "Cấu hình trang in"**: **Tiêu đề** (điền sẵn "Mặt hàng"), **Ghi chú**, **Mẫu in** (Mẫu 80, Mẫu A4 nằm ngang, Mẫu A4 thẳng đứng), **Cột hiển thị** (mỗi cột lưới một ô tích, mặc định tích hết), **In cột số thứ tự** (mặc định tích); nút **Hiển thị**, **Thoát**. Không có ô chỉnh độ rộng cột hay khổ giấy.
+- **Hiển thị** mở cửa sổ xem trước "In danh sách": đầu trang công ty, tiêu đề, bảng đúng các cột đã tích, chân "Trưởng phòng" / "Người lập". Cột đúng/sai in chữ `True`/`False`. Mẫu 80 vẫn nhét đủ cột nên chữ bị bẻ dọc.
+- **Chưa xem:** A4 nằm ngang, trường Ghi chú in ở đâu, in khi lưới đang lọc.
 
-## 6. Phần E: Ctrl+P ở hộp sửa (P6) — CHƯA ĐỦ THÔNG TIN
-Chưa xem app gốc in gì khi bấm Ctrl+P trong hộp sửa mặt hàng, bàn, khu vực. Giữ "chưa hỗ trợ" tới khi xem.
+### 4.2 Đề xuất bản mới
+- Hộp giống app gốc, theo style chung; dựng bảng lúc chạy trên mẫu `STEMPLATE` (mẫu không có băng dữ liệu). **Việc kiểm trước khi code:** thử thêm băng và bảng vào mẫu thật bằng `FastReport.DLL` 1.2.47.
+- Dữ liệu in là đúng các dòng và thứ tự đang hiện trên lưới. Cột bị chặn quyền không có trong danh sách chọn và không có trong bản in (quy tắc N3).
+- Cột đúng/sai in **"x"** khi đúng, để trống khi sai (C1, khác gốc). Mẫu 80 giữ như gốc, người dùng tự bỏ tích cột (C2).
+- Độ rộng cột chia theo tỉ lệ độ rộng trên lưới, vừa khít khổ giấy.
+- Đợt 1: thành phần dùng chung và Danh mục mặt hàng. Đợt 2: các chỗ "In danh sách" còn lại đang báo chưa hỗ trợ (danh mục bàn, khách hàng, đặt hàng, lưới chi tiết).
+
+### 4.3 Selftest
+1. Hộp mở với tiêu đề đúng tên danh sách, 3 mẫu, mọi cột đang hiện được tích.
+2. Bỏ tích một cột thì bản dựng không có cột đó; tắt "In cột số thứ tự" thì không có cột STT.
+3. Số dòng và thứ tự bằng lưới (kể cả đang lọc); giá trị số định dạng như lưới.
+4. Người không có quyền xem giá vốn: không có cột đó ở hộp lẫn bản in.
+5. Cả 3 mẫu dựng được, đọc lại chữ trên trang thấy đủ tiêu đề cột; không ghi CSDL.
+
+## 5. Phần D: nhập Excel (P5)
+Tách sang [`nhap-excel.md`](nhap-excel.md) như đã duyệt ở `in-xuat-excel` (Q6).
+
+## 6. Phần E: Ctrl+P ở hộp sửa (P6) — ĐÓNG (Chiến, 02/12)
+- App gốc (02/12): ở hộp **MẶT HÀNG - SỬA** tiêu đề ghi "Ctrl+P: In" nhưng bấm Ctrl+P **không có gì xảy ra** (không hộp, không lệnh in); menu Phím tắt không có mục In. Hộp **BÀN - SỬA** cũng không có gì. Khu vực chưa thử. Thử khi chưa sửa gì trong hộp.
+- Quyết định: **không code**. Bản mới hiện không xử lý Ctrl+P ở các hộp này, tức đã giống. Đóng P6.
 
 ## 7. Thứ tự đề xuất
-1. Phần A đợt 1 đã duyệt 02/12: làm tab Mẫu hóa đơn (khóa, cây, danh sách). Đợt 2 (Sửa mẫu): thử DLL FastReport trước (DLL có sẵn 56 lớp `FastReport.Design.*` nhưng chưa thấy lớp cửa sổ thiết kế; chưa xác nhận nhúng được), rồi hỏi Chiến duyệt.
-2. **Phần B đã duyệt (29/11), tách sang `so-phieu.md`**; phần C, D, E còn chờ Chiến mở app gốc giúp ở mục 9.
-3. Khi duyệt: giao agy theo `workflow-agy.md`, mỗi phần một chức năng.
+1. Phần A và B đã làm.
+2. Duyệt và làm D đợt 1 (nhập Excel đơn đặt hàng), rồi C, rồi D đợt 2 (`nhap-excel.md`).
+3. Giao theo `workflow-agy.md`, mỗi đợt một chức năng.
 
-## 8. Tiêu chí selftest (phần A ở đây; phần B ở `so-phieu.md` mục B.6; phần khác bổ sung khi có thông tin)
+## 8. Tiêu chí selftest phần A (phần B ở `so-phieu.md` mục B.6; phần C ở §4.3; phần D ở `nhap-excel.md`)
 1. Tab Mẫu hóa đơn khóa khi mở; sai mật khẩu không mở; đúng mật khẩu mở và hiện đủ 19 thư mục.
 2. Chọn thư mục hiện đúng các mẫu `STEMPLATE` của thư mục đó; thư mục rỗng hiện danh sách rỗng.
 3. Sửa mẫu mở tab với tên mẫu; "Cập nhật vào cơ sở dữ liệu" ghi `TEMPLATE` và mở lại thấy bản mới; Thoát khi chưa cập nhật thì hỏi.
@@ -49,5 +67,6 @@ Chưa xem app gốc in gì khi bấm Ctrl+P trong hộp sửa mặt hàng, bàn,
 | A1 | Giấy phép FastReport có Designer nhúng không? (điều kiện của quyết định 19/11) | Chỉ ảnh hưởng đợt 2. Kiểm DLL trước khi làm đợt 2; hỏi sếp nếu cần mua |
 | A2 | (xong 02/12) Mật khẩu tab Mẫu hóa đơn | Cố định trong code (băm), không đổi được, nhập lại mỗi phiên |
 | B1 | (xong 29/11) Đổi thử định dạng Số phiếu trên bản chép app gốc | Đã làm, kết quả ở §3 |
-| C1 | Mở "In danh sách" ở Danh mục mặt hàng | Chiến mở, tôi chụp |
-| D1 | Xem nhập Excel (Thêm nhanh, Cập nhật nhanh) và Ctrl+P | Làm sau, cùng cách |
+| C1 | (xong 02/12) Cột đúng/sai | In "x" / để trống |
+| C2 | (xong 02/12) Mẫu 80 bẻ chữ dọc | Giữ như gốc |
+| E1 | (xong 02/12) Ctrl+P | Đóng, không code |
