@@ -203,6 +203,7 @@
     <Compile Include="CatalogView.Barcode.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.ListPrint.cs" />
     <Compile Include="CatalogView.Customer.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -778,6 +779,8 @@
     <Compile Include="Diagnostics\SelfTest.PayrollPopup.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Rules.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportB7.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.ListPrint.cs" />
+    <Compile Include="Diagnostics\SelfTest.ListPrint.Helpers.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
@@ -810,6 +813,10 @@
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
+    <Compile Include="Printing\ListPrintBuilder.cs" />
+    <Compile Include="Printing\ListPrintTemplateInjector.cs" />
+    <Compile Include="Printing\ListPrintConfigDialog.cs" />
+    <Compile Include="Printing\ListPrintCoordinator.cs" />
     <Compile Include="Dialogs\BookingEditDialog.cs" />
     <Compile Include="Dialogs\BookingEditDialog.Print.cs" />
     <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs" />

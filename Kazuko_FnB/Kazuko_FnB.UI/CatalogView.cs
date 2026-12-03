@@ -1096,7 +1096,7 @@ namespace Kazuko_FnB.UI
             _btnExcelAdd.Click += delegate { if (_productMode) OpenProductQuickAddExcel(); else Msg.Info(this, UnsupportedText); };
             _btnExcelExport.Click += delegate { ExportGridToExcel(); };
             _btnExcelImport.Click += delegate { Msg.Info(this, UnsupportedText); };
-            _btnPrint.Click += delegate { Msg.Info(this, UnsupportedText); };
+            _btnPrint.Click += delegate { if (_productMode) PrintProductList(); else Msg.Info(this, UnsupportedText); };
             _btnPrintBarcode.Click += delegate { OpenBarcodePanel(); };
             FlatButton[] barButtons = { _btnAdd, _btnEdit, _btnRemove, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode };
             foreach (FlatButton b in barButtons)
@@ -2190,7 +2190,7 @@ namespace Kazuko_FnB.UI
             AddSortItem(sort, "Giá bán (giảm dần)", "p_sell", false);
             _gridMenu.Items.Add(sort);
             _gridMenu.AddItem("Refresh", delegate { Reload(); });
-            _gridMenu.AddItem("In danh sách", delegate { Msg.Info(this, UnsupportedText); });
+            _gridMenu.AddItem("In danh sách", delegate { if (_productMode) PrintProductList(); else Msg.Info(this, UnsupportedText); });
             _gridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
             _gridMenu.AddItem("Sao chép vùng chọn", delegate { CopySelection(); });
             _gridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteProduct(); });

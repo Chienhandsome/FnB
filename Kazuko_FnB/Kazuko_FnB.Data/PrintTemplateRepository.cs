@@ -124,6 +124,33 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        /// <summary>
+        /// Đọc một mẫu in cơ bản trong STEMPLATE theo tên (SFORMID trống, STATUS = 30, có nội dung TEMPLATE).
+        /// Dùng cho chức năng "In danh sách" (Mẫu 80, Mẫu A4 nằm ngang, Mẫu A4 thẳng đứng). Chỉ đọc, SQL tham số hóa.
+        /// </summary>
+        public PrintTemplateRecord LoadBaseTemplateByName(string templateName)
+        {
+            if (string.IsNullOrWhiteSpace(templateName))
+                return null;
+            string name = templateName.Trim();
+
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                const string sql =
+                    "SELECT FIRST 1 ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
+                    "FROM STEMPLATE " +
+                    "WHERE NAME = @Name AND (SFORMID IS NULL OR TRIM(SFORMID) = '') " +
+                    "AND STATUS = @Status AND TEMPLATE IS NOT NULL";
+
+                DataTable dt = DbHelper.Table(conn, null, sql,
+                    "@Name", name,
+                    "@Status", PrintConstants.ActiveStatus);
+
+                List<PrintTemplateRecord> list = ReadTemplatesAndConfig(conn, dt);
+                return list.Count > 0 ? list[0] : null;
+            });
+        }
+
         private static List<PrintTemplateRecord> ReadTemplatesAndConfig(FbConnection conn, DataTable dt)
         {
             var list = new List<PrintTemplateRecord>(dt.Rows.Count);

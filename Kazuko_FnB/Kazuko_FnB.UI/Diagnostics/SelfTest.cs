@@ -626,6 +626,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             QuickNoteTests(db);
             BookingExcelTests(db);
             ProductQuickAddTests(db);
+            ListPrintTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)
