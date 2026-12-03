@@ -29,3 +29,6 @@
 - Kết quả ở `doi-chieu-tien-kho.md` §6; không đổi code. `DATA.FDB` gốc giữ nguyên mã băm.
 - Chiến chốt: giữ cách tính nợ NCC của bản mới (khác danh sách của app gốc khi phiếu xuất trả có tiền thanh toán).
 - Chưa kiểm: app gốc xử lý `TCHITIETTHANHTOAN`, `LAPHIEUTHUCONGNO = 30` do bản mới ghi.
+
+## Chiến chốt 03/12
+- Tính lại giá vốn (#47.1, #47.2) và voucher (#50.3): giữ như đang làm, không đổi code.

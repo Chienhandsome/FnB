@@ -40,6 +40,8 @@ Cấu hình "Tự động tính giá vốn" (`TuDongTinhGiaVon`, mặc định t
 
 ## 6. Điểm TẠM (tiền, giá vốn; mở issue `cho-chien`)
 
+**Chiến chốt 03/12:** giữ cả T1 đến T4; giữ tự tính lại sau lưu, sửa, xóa phiếu nhập, lỗi tính không làm mất phiếu (§4).
+
 - **T1** Không ghi đè `DMATHANG.GIAVON` về 0 cho loại mặt hàng không được tính (app gốc có lỗi này: B7).
 - **T2** Một transaction (app gốc không dùng transaction).
 - **T3** Tồn ≤ 0 khi tính: giữ giá vốn của tháng trước, không chia (app gốc không xử lý).

@@ -28,7 +28,7 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 
 ## 4. Còn treo
 - #42.1, #42.2 đã đối chiếu trên app gốc (mục 6). Còn cần app gốc: mục 2.2 (làm tròn phiếu xuất, chuyển).
-- Cần Chiến quyết (bản mới cố ý khác gốc): #47.1, #47.2, #50.3.
+- #47.1, #47.2, #50.3: Chiến chốt 03/12 giữ như bản mới (#50.3 vốn giống app gốc). Mã phiếu nhập gốc chỉ thấy tính lại giá vốn sau khi lưu.
 - Chưa đọc: #50.1 cột lưu số tiền của "Giảm giá tiền theo sản phẩm"; công thức bán hàng ngoài các lưới trên (làm tròn: xem mục 5).
 
 ## 5. Làm tròn ở bán hàng (rà 03/12, base `10c6713`; đọc mã, chưa đo trên app gốc)

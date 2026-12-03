@@ -51,6 +51,8 @@ Không đổi cấu trúc CSDL. Cột dùng: `DVOUCHER` (`NAME`, `NOTE`, `DNHOMV
 
 ## 7. Điểm TẠM
 
+**Chiến chốt 03/12:** T2, T3 giữ như app gốc.
+
 - **T1** Thêm các chặn sửa/xóa voucher đã dùng (gốc không nêu rõ cách xóa vì nằm trong khung No1Lib).
 - **T2** Đối tác phân phối chỉ là thông tin, không ràng buộc khách dùng (như gốc); nếu Chiến muốn ràng buộc thì làm sau.
 - **T3** Phát hành hàng loạt không làm (gốc không có, Q24).
