@@ -25,7 +25,8 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
 - Phần lớn màn chưa kiểm 125/150% DPI; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
-- Selftest sau tab dưới và sau khi bỏ hai mục menu: chưa chạy.
+- Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới), spec sửa: `specs/hieu-nang-tab-duoi.md`.
+- Checklist bấm thử theo luồng: `checklist-bam-thu.md`.
 
 ## 4. Việc gác lại
 - Đọc mã form POS TAP (`POS_TAP_SRC_EXPORT/`) rút công thức tiền, giá, kho, công nợ làm tài liệu đối chiếu (Chiến dặn nhắc).
