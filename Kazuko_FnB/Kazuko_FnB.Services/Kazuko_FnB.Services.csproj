@@ -79,6 +79,10 @@
     <Compile Include="ProductQuickAddSchema.cs" />
     <Compile Include="ProductQuickAddService.cs" />
     <Compile Include="ProductQuickAddService.Parsers.cs" />
+    <Compile Include="RecipeImportService.cs" />
+    <Compile Include="ProductQuickUpdateSchema.cs" />
+    <Compile Include="ProductQuickUpdateService.cs" />
+    <Compile Include="ProductQuickUpdateService.Parsers.cs" />
     <Compile Include="QuoteCalculator.cs" />
     <Compile Include="QuoteExcelImporter.cs" />
     <Compile Include="QuoteItemRules.cs" />
@@ -184,6 +188,7 @@
     <Compile Include="AutoReportService.cs" />
     <Compile Include="QuickNoteRules.cs" />
     <Compile Include="QuickNoteService.cs" />
+    <Compile Include="LineNoteService.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -141,7 +141,9 @@ namespace Kazuko_FnB.UI.Printing
                 for (int c = 0; c < columns.Count; c++)
                 {
                     DataGridViewColumn col = columns[c];
-                    object rawValue = row.Cells[col.Index].Value;
+                    object rawValue = col is DataGridViewComboBoxColumn
+                        ? row.Cells[col.Index].FormattedValue
+                        : row.Cells[col.Index].Value;
                     WriteCellValue(cells[excelRow, c], rawValue, col);
                 }
                 excelRow++;

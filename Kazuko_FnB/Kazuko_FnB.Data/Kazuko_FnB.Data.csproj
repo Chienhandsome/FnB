@@ -86,11 +86,14 @@
     <Compile Include="ProductGroupRepository.cs" />
     <Compile Include="ProductRepository.cs" />
     <Compile Include="ProductQuickAddRepository.cs" />
+    <Compile Include="RecipeImportRepository.cs" />
+    <Compile Include="ProductQuickUpdateRepository.cs" />
     <Compile Include="BookingMethodRepository.cs" />
     <Compile Include="FundRepository.cs" />
     <Compile Include="DetailRepository.cs" />
     <Compile Include="DetailRepository.Columns.cs" />
     <Compile Include="DetailRepository.Rows.cs" />
+    <Compile Include="RecordAuditRepository.cs" />
     <Compile Include="ListFilterSql.cs" />
     <Compile Include="RoomRepository.cs" />
     <Compile Include="AreaRepository.cs" />

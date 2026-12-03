@@ -57,7 +57,6 @@ namespace Kazuko_FnB.UI.Dialogs
             _shortcutsMenu.AddItem("Lưu (Ctrl+L)", delegate { SaveStay(); });
             _shortcutsMenu.AddItem("Lưu & Mới (Ctrl+S)", delegate { SaveAndNew(); });
             _shortcutsMenu.AddItem("Tạo mới (Ctrl+N)", delegate { NewBlank(); });
-            _shortcutsMenu.AddItem("In (Ctrl+P)", delegate { Msg.Info(this, UnsupportedText); });
             _shortcutsMenu.AddSeparator();
             _shortcutsMenu.AddItem("Thoát (Esc)", delegate { Close(); });
         }

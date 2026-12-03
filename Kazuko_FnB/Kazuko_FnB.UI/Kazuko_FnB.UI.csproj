@@ -793,6 +793,11 @@
     <Compile Include="Diagnostics\SelfTest.StockTakeExcel.cs" />
     <Compile Include="Diagnostics\SelfTest.InventoryByDate.cs" />
     <Compile Include="Diagnostics\SelfTest.AutoBackup.cs" />
+    <Compile Include="Diagnostics\SelfTest.Dem0412.D.cs" />
+    <Compile Include="Diagnostics\SelfTest.Dem0412.D4.cs" />
+    <Compile Include="Diagnostics\SelfTest.Dem0412.EF.cs" />
+    <Compile Include="Diagnostics\SelfTest.Dem0412.F.cs" />
+    <Compile Include="Diagnostics\SelfTest.Dem0412.F2.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
@@ -980,6 +985,7 @@
     <Compile Include="Dialogs\TemplateEditorView.cs" />
     <Compile Include="Dialogs\ConfigDialog.Templates.cs" />
     <Compile Include="Dialogs\LineNoteDialog.cs" />
+    <Compile Include="Dialogs\RecordPropertiesDialog.cs" />
     <Compile Include="Dialogs\QuickNoteDialog.cs" />
     <Compile Include="Dialogs\QuickNoteDialog.Formatting.cs" />
     <Compile Include="Dialogs\PromptDialog.cs" />
@@ -989,6 +995,11 @@
     <Compile Include="Dialogs\ProductQuickAddDialog.cs" />
     <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs" />
     <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs" />
+    <Compile Include="Dialogs\RecipeImportChoiceDialog.cs" />
+    <Compile Include="Dialogs\RecipeImportPreviewDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickUpdateColumnMapDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickUpdateDialog.cs" />
+    <Compile Include="Dialogs\ProductQuickUpdateDialog.Actions.cs" />
     <Compile Include="Dialogs\RoomEditDialog.cs" />
     <Compile Include="Dialogs\RoomEditDialog.Layout.cs" />
     <Compile Include="Dialogs\RoomEditDialog.Actions.cs" />

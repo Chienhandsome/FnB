@@ -3,6 +3,24 @@ using System.Collections.Generic;
 
 namespace Kazuko_FnB.Domain
 {
+    /// <summary>Mã loại mặt hàng (DLOAIMATHANG.ID) — nguồn định nghĩa duy nhất cho Domain, Data, Services và UI.</summary>
+    public static class ProductTypeIds
+    {
+        public const string Dual = "0";          // Mặt hàng kiêm vật tư
+        public const string Brew = "1";          // Mặt hàng pha chế
+        public const string Material = "2";      // Vật tư nguyên liệu
+        public const string Open = "3";          // Mặt hàng mở
+        public const string Combo = "4";         // Combo
+        public const string ComboOpen = "5";     // Combo mở
+        public const string Service = "6";       // Dịch vụ
+        public const string HourlyService = "7"; // Dịch vụ theo giờ
+
+        public static bool IsRecipeType(string typeId)
+        {
+            return typeId == Brew || typeId == Combo || typeId == ComboOpen;
+        }
+    }
+
     /// <summary>Một dòng DMATHANG: đủ các cột dialog sửa + các cột không có ô (giữ nguyên khi ghi, xem spec 1.2/3.1b).</summary>
     public sealed class ProductRow
     {

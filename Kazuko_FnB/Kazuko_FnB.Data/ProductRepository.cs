@@ -350,55 +350,8 @@ namespace Kazuko_FnB.Data
                 }
 
                 // Định lượng: xóa hết dòng cũ rồi ghi lại (dòng không chọn vật tư thì bỏ — dialog đã chặn ở 2.1 #7).
-                DbHelper.Exec(conn, tx, "DELETE FROM DDINHLUONG WHERE DMATHANGID = @P", "@P", row.Id);
-                bool hasRecipeLines = false;
-                foreach (RecipeLine line in lines)
-                {
-                    if (string.IsNullOrEmpty(line.MaterialId))
-                        continue;
-                    hasRecipeLines = true;
-                    DbHelper.Exec(conn, tx,
-                        "INSERT INTO DDINHLUONG (ID, NOTE, STATUS, USERCREATEDID, TIMECREATED, USERMODIFIEDID, TIMEMODIFIED, DMATHANGID, SOLUONG, DVATTUID) " +
-                        "VALUES (@I, NULL, @S, @U, @T, NULL, NULL, @P, @Q, @M)",
-                        "@I", DbHelper.NewId(), "@S", ActiveStatus, "@U", actorId, "@T", DbHelper.Now(),
-                        "@P", row.Id, "@Q", line.Quantity, "@M", line.MaterialId);
-                }
-
-                string effectiveType = row.EffectiveTypeId;
-                if (hasRecipeLines && (effectiveType == "1" || effectiveType == "4" || effectiveType == "5"))
-                {
-                    if (options.AutoUpdateCostPrice)
-                        DbHelper.Exec(conn, tx,
-                            "UPDATE DMATHANG SET GIAVON = (" +
-                            "SELECT SUM(D.SOLUONG * B.GIAVON) FROM DDINHLUONG D " +
-                            "INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
-                            "WHERE ID = @P",
-                            "@P", row.Id);
-                    if (options.AutoUpdateBuyPrice)
-                        DbHelper.Exec(conn, tx,
-                            "UPDATE DMATHANG SET GIANHAP = (" +
-                            "SELECT SUM(D.SOLUONG * B.GIANHAP / CASE WHEN COALESCE(B.QUYDOI, 0) = 0 OR COALESCE(B.DDONVITINHCHANID, '') = '' THEN 1 ELSE B.QUYDOI END) " +
-                            "FROM DDINHLUONG D INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
-                            "WHERE ID = @P",
-                            "@P", row.Id);
-                }
-
-                if (options.AutoUpdateCostPrice)
-                    DbHelper.Exec(conn, tx,
-                        "UPDATE DMATHANG SET GIAVON = (" +
-                        "SELECT SUM(D.SOLUONG * B.GIAVON) FROM DDINHLUONG D " +
-                        "INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
-                        "WHERE (DLOAIMATHANGID = '1' OR DLOAIMATHANGID = '4' OR DLOAIMATHANGID = '5') " +
-                        "AND EXISTS (SELECT * FROM DDINHLUONG WHERE DVATTUID = @M AND DMATHANGID = DMATHANG.ID)",
-                        "@M", row.Id);
-                if (options.AutoUpdateBuyPrice)
-                    DbHelper.Exec(conn, tx,
-                        "UPDATE DMATHANG SET GIANHAP = (" +
-                        "SELECT SUM(D.SOLUONG * B.GIANHAP / CASE WHEN COALESCE(B.QUYDOI, 0) = 0 OR COALESCE(B.DDONVITINHCHANID, '') = '' THEN 1 ELSE B.QUYDOI END) " +
-                        "FROM DDINHLUONG D INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
-                        "WHERE (DLOAIMATHANGID = '1' OR DLOAIMATHANGID = '4' OR DLOAIMATHANGID = '5') " +
-                        "AND EXISTS (SELECT * FROM DDINHLUONG WHERE DVATTUID = @M AND DMATHANGID = DMATHANG.ID)",
-                        "@M", row.Id);
+                ReplaceRecipeAndRecalcPricesIn(conn, tx, row.Id, row.EffectiveTypeId, lines, actorId,
+                    options.AutoUpdateBuyPrice, options.AutoUpdateCostPrice);
 
                 result.Ok = true;
                 result.SavedId = row.Id;
@@ -410,6 +363,104 @@ namespace Kazuko_FnB.Data
                     ResetNew(row, oldName);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Ghi lại toàn bộ định lượng (DDINHLUONG) của một mặt hàng trong transaction có sẵn, rồi tính lại
+        /// GIANHAP/GIAVON cho chính mặt hàng đó và mọi mặt hàng cha đang dùng nó làm vật tư (một nguồn công thức duy nhất).
+        /// </summary>
+        public static void ReplaceRecipeAndRecalcPricesIn(
+            FbConnection conn,
+            FbTransaction tx,
+            string productId,
+            string effectiveTypeId,
+            IList<RecipeLine> lines,
+            string actorId,
+            bool autoUpdateBuyPrice,
+            bool autoUpdateCostPrice)
+        {
+            DbHelper.Exec(conn, tx, "DELETE FROM DDINHLUONG WHERE DMATHANGID = @P", "@P", productId);
+            bool hasRecipeLines = false;
+            if (lines != null)
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    RecipeLine line = lines[i];
+                    if (line == null || string.IsNullOrEmpty(line.MaterialId))
+                        continue;
+                    hasRecipeLines = true;
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO DDINHLUONG (ID, NOTE, STATUS, USERCREATEDID, TIMECREATED, USERMODIFIEDID, TIMEMODIFIED, DMATHANGID, SOLUONG, DVATTUID) " +
+                        "VALUES (@I, NULL, @S, @U, @T, NULL, NULL, @P, @Q, @M)",
+                        "@I", DbHelper.NewId(), "@S", ActiveStatus, "@U", actorId ?? "", "@T", DbHelper.Now(),
+                        "@P", productId, "@Q", line.Quantity, "@M", line.MaterialId);
+                }
+            }
+
+            if (hasRecipeLines && ProductTypeIds.IsRecipeType(effectiveTypeId))
+                RecalcSelfFromRecipeIn(conn, tx, productId, autoUpdateBuyPrice, autoUpdateCostPrice);
+
+            RecalcParentsForMaterialIn(conn, tx, productId, autoUpdateBuyPrice, autoUpdateCostPrice);
+        }
+
+        /// <summary>
+        /// Tính lại GIANHAP/GIAVON của chính mặt hàng <paramref name="productId"/> từ các dòng DDINHLUONG hiện có,
+        /// theo hai cờ cấu hình tự cập nhật (một nguồn công thức duy nhất dùng chung cho hộp mặt hàng, Import định lượng và Cập nhật nhanh).
+        /// </summary>
+        public static void RecalcSelfFromRecipeIn(
+            FbConnection conn,
+            FbTransaction tx,
+            string productId,
+            bool autoUpdateBuyPrice,
+            bool autoUpdateCostPrice)
+        {
+            if (string.IsNullOrEmpty(productId))
+                return;
+            if (autoUpdateCostPrice)
+                DbHelper.Exec(conn, tx,
+                    "UPDATE DMATHANG SET GIAVON = (" +
+                    "SELECT SUM(D.SOLUONG * B.GIAVON) FROM DDINHLUONG D " +
+                    "INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
+                    "WHERE ID = @P",
+                    "@P", productId);
+            if (autoUpdateBuyPrice)
+                DbHelper.Exec(conn, tx,
+                    "UPDATE DMATHANG SET GIANHAP = (" +
+                    "SELECT SUM(D.SOLUONG * B.GIANHAP / CASE WHEN COALESCE(B.QUYDOI, 0) = 0 OR COALESCE(B.DDONVITINHCHANID, '') = '' THEN 1 ELSE B.QUYDOI END) " +
+                    "FROM DDINHLUONG D INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
+                    "WHERE ID = @P",
+                    "@P", productId);
+        }
+
+        /// <summary>
+        /// Tính lại GIANHAP/GIAVON cho mọi mặt hàng định lượng/combo (DLOAIMATHANGID IN '1','4','5') đang chứa
+        /// <paramref name="materialId"/> trong DDINHLUONG, dùng đúng công thức của hộp mặt hàng.
+        /// </summary>
+        public static void RecalcParentsForMaterialIn(
+            FbConnection conn,
+            FbTransaction tx,
+            string materialId,
+            bool autoUpdateBuyPrice,
+            bool autoUpdateCostPrice)
+        {
+            if (string.IsNullOrEmpty(materialId))
+                return;
+            if (autoUpdateCostPrice)
+                DbHelper.Exec(conn, tx,
+                    "UPDATE DMATHANG SET GIAVON = (" +
+                    "SELECT SUM(D.SOLUONG * B.GIAVON) FROM DDINHLUONG D " +
+                    "INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
+                    "WHERE (DLOAIMATHANGID = '1' OR DLOAIMATHANGID = '4' OR DLOAIMATHANGID = '5') " +
+                    "AND EXISTS (SELECT * FROM DDINHLUONG WHERE DVATTUID = @M AND DMATHANGID = DMATHANG.ID)",
+                    "@M", materialId);
+            if (autoUpdateBuyPrice)
+                DbHelper.Exec(conn, tx,
+                    "UPDATE DMATHANG SET GIANHAP = (" +
+                    "SELECT SUM(D.SOLUONG * B.GIANHAP / CASE WHEN COALESCE(B.QUYDOI, 0) = 0 OR COALESCE(B.DDONVITINHCHANID, '') = '' THEN 1 ELSE B.QUYDOI END) " +
+                    "FROM DDINHLUONG D INNER JOIN DMATHANG B ON D.DVATTUID = B.ID WHERE D.DMATHANGID = DMATHANG.ID) " +
+                    "WHERE (DLOAIMATHANGID = '1' OR DLOAIMATHANGID = '4' OR DLOAIMATHANGID = '5') " +
+                    "AND EXISTS (SELECT * FROM DDINHLUONG WHERE DVATTUID = @M AND DMATHANGID = DMATHANG.ID)",
+                    "@M", materialId);
         }
 
         /// <summary>Trả đối tượng về trạng thái "chưa lưu" sau khi thêm mới thất bại.</summary>

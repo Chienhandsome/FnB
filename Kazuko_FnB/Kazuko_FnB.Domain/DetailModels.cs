@@ -69,4 +69,22 @@ namespace Kazuko_FnB.Domain
             return new DetailAccess { IsAdmin = true, StoreIds = new List<string>(), CanView = name => true };
         }
     }
+
+    /// <summary>Tham chiếu tới bản ghi gốc của một dòng trên lưới chỉ-xem (dùng cho hộp Thuộc tính).</summary>
+    public sealed class DetailRecordRef
+    {
+        public string TableName { get; set; }
+        public string DisplayTypeName { get; set; }
+        public string RecordId { get; set; }
+    }
+
+    /// <summary>Thông tin khởi tạo và sửa đổi gần nhất của một bản ghi (hộp Thuộc tính).</summary>
+    public sealed class RecordAuditInfo
+    {
+        public string DisplayTypeName { get; set; }
+        public DateTime? TimeCreated { get; set; }
+        public string UserCreatedName { get; set; }
+        public DateTime? TimeModified { get; set; }
+        public string UserModifiedName { get; set; }
+    }
 }

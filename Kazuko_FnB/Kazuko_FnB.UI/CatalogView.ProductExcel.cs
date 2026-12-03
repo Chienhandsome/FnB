@@ -15,7 +15,10 @@ namespace Kazuko_FnB.UI
     internal sealed partial class CatalogView
     {
         internal Func<ProductQuickAddDialog, DialogResult> ProductQuickAddOpenerForTest { get; set; }
+        internal Func<RecipeImportChoiceDialog, DialogResult> RecipeImportOpenerForTest { get; set; }
+        internal Func<ProductQuickUpdateDialog, DialogResult> ProductQuickUpdateOpenerForTest { get; set; }
         internal ThemedContextMenu ProductGridMenuForTest { get { return _gridMenu; } }
+        internal FlatButton ExcelImportButtonForTest { get { return _btnExcelImport; } }
 
         internal List<string> GetVisibleProductHeadersForTest()
         {
@@ -36,6 +39,44 @@ namespace Kazuko_FnB.UI
             {
                 DialogResult res = ProductQuickAddOpenerForTest != null
                     ? ProductQuickAddOpenerForTest(dlg)
+                    : dlg.ShowDialog(this);
+                if (res == DialogResult.OK && dlg.SaveResult != null && dlg.SaveResult.Ok)
+                    Reload();
+            }
+        }
+
+        internal void OpenRecipeImportExcel()
+        {
+            if (!_productMode || !_canEdit)
+                return;
+            if (!RecipeImportService.CanImport(AppSession.Current))
+                return;
+            if (AppSession.Current == null || string.IsNullOrEmpty(AppSession.Current.DatabasePath))
+                return;
+
+            using (var dlg = new RecipeImportChoiceDialog(AppSession.Current))
+            {
+                DialogResult res = RecipeImportOpenerForTest != null
+                    ? RecipeImportOpenerForTest(dlg)
+                    : dlg.ShowDialog(this);
+                if (res == DialogResult.OK && dlg.SaveResult != null && dlg.SaveResult.Ok)
+                    Reload();
+            }
+        }
+
+        internal void OpenProductQuickUpdateExcel()
+        {
+            if (!_productMode || !_canEdit)
+                return;
+            if (!ProductQuickUpdateService.CanEdit(AppSession.Current))
+                return;
+            if (AppSession.Current == null || string.IsNullOrEmpty(AppSession.Current.DatabasePath))
+                return;
+
+            using (var dlg = new ProductQuickUpdateDialog(AppSession.Current))
+            {
+                DialogResult res = ProductQuickUpdateOpenerForTest != null
+                    ? ProductQuickUpdateOpenerForTest(dlg)
                     : dlg.ShowDialog(this);
                 if (res == DialogResult.OK && dlg.SaveResult != null && dlg.SaveResult.Ok)
                     Reload();

@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
+
+namespace Kazuko_FnB.Services
+{
+    /// <summary>
+    /// Nghiệp vụ quản trị danh mục ghi chú pha chế sẵn (DGHICHUPHACHE, docs/specs/ghi-chu-va-nut.md §1).
+    /// Tạm giới hạn quyền thêm/sửa/xóa cho tài khoản quản trị (IsAdmin).
+    /// </summary>
+    public sealed class LineNoteService
+    {
+        public const int MaxNameLength = 255;
+        private readonly LineNoteRepository _repo;
+
+        public LineNoteService(string databasePath)
+        {
+            _repo = new LineNoteRepository(databasePath);
+        }
+
+        public static bool CanManage(UserSession session)
+        {
+            return session != null && session.IsAdmin;
+        }
+
+        public static string ValidateName(string rawName, out string trimmed)
+        {
+            trimmed = (rawName ?? "").Trim();
+            if (trimmed.Length == 0)
+                return "Tên ghi chú không được để trống.";
+            if (trimmed.Length > MaxNameLength)
+                return "Tên ghi chú tối đa " + MaxNameLength + " ký tự.";
+            return null;
+        }
+
+        public List<LineNoteNode> LoadAll()
+        {
+            return _repo.LoadAll();
+        }
+
+        public LineNoteOpResult Add(string rawName, string parentId, UserSession actor)
+        {
+            if (!CanManage(actor))
+                return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
+            string trimmed;
+            string err = ValidateName(rawName, out trimmed);
+            if (err != null)
+                return LineNoteOpResult.Fail(err);
+            string savedId = _repo.Add(trimmed, parentId, actor.UserId);
+            if (string.IsNullOrEmpty(savedId))
+                return LineNoteOpResult.Fail("Không tìm thấy ghi chú cha để thêm nút con.");
+            return new LineNoteOpResult { Ok = true, SavedId = savedId };
+        }
+
+        public LineNoteOpResult Rename(string id, string rawName, UserSession actor)
+        {
+            if (!CanManage(actor))
+                return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
+            if (string.IsNullOrEmpty(id))
+                return LineNoteOpResult.Fail("Chưa chọn ghi chú cần đổi tên.");
+            string trimmed;
+            string err = ValidateName(rawName, out trimmed);
+            if (err != null)
+                return LineNoteOpResult.Fail(err);
+            if (!_repo.Rename(id, trimmed, actor.UserId))
+                return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
+            return new LineNoteOpResult { Ok = true, SavedId = id };
+        }
+
+        public int CountActiveDescendants(string id)
+        {
+            return _repo.CountActiveDescendants(id);
+        }
+
+        public LineNoteOpResult DeleteSubtree(string id, UserSession actor)
+        {
+            if (!CanManage(actor))
+                return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
+            if (string.IsNullOrEmpty(id))
+                return LineNoteOpResult.Fail("Chưa chọn ghi chú cần xóa.");
+            int deleted = _repo.DeleteSubtree(id);
+            if (deleted <= 0)
+                return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
+            return new LineNoteOpResult { Ok = true, DeletedCount = deleted };
+        }
+    }
+}

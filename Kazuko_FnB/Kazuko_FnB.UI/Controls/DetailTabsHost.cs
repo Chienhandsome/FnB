@@ -86,12 +86,14 @@ namespace Kazuko_FnB.UI.Controls
             public DetailTab Tab;
             public TabPage Control;
             public DataGridView Grid;
+            public ThemedContextMenu Menu;
             public Label Empty;
             public bool IsOwn;
             public bool Stale = true;
         }
 
         private readonly TabControl _tabs;
+        private readonly string _databasePath;
         private readonly DetailRepository _repo;
         private readonly string _masterTable;
         private readonly int _managerLoai;
@@ -106,6 +108,7 @@ namespace Kazuko_FnB.UI.Controls
             int managerLoai = -1)
         {
             _tabs = tabs;
+            _databasePath = databasePath;
             _repo = new DetailRepository(databasePath, AppSession.DetailAccessOf(AppSession.Current));
             _masterTable = masterTable;
             _managerLoai = managerLoai;
@@ -307,7 +310,8 @@ namespace Kazuko_FnB.UI.Controls
             p.Grid = grid;
             p.Empty = empty;
             p.Control.Controls.Add(grid);
-            DetailGridMenu.Attach(grid, _owner, delegate { Reload(p); });
+            p.Menu = DetailGridMenu.AttachMenu(grid, _owner, delegate { Reload(p); }, _databasePath,
+                delegate (DataGridViewRow row) { return ResolveRecordRef(p.Tab, row); });
             ThemeTokens t = _theme ?? ThemeManager.Current;
             if (t != null)
             {
@@ -349,6 +353,42 @@ namespace Kazuko_FnB.UI.Controls
             p.Grid.DataSource = rows.Columns.Count == 0 ? null : rows;
             p.Empty.Visible = rows.Rows.Count == 0;
             PaneGrid.Place(p.Grid, p.Empty);
+        }
+
+        private static DetailRecordRef ResolveRecordRef(DetailTab tab, DataGridViewRow row)
+        {
+            if (tab == null || row == null)
+                return null;
+            DataRowView drv = row.DataBoundItem as DataRowView;
+            if (drv == null || drv.DataView == null || drv.DataView.Table == null
+                || !drv.DataView.Table.Columns.Contains("__ROWID"))
+                return null;
+            object rawId = drv["__ROWID"];
+            string id = rawId == null || rawId is DBNull ? "" : Convert.ToString(rawId, CultureInfo.InvariantCulture);
+            if (string.IsNullOrEmpty(id))
+                return null;
+            return new DetailRecordRef
+            {
+                TableName = tab.TableName,
+                DisplayTypeName = tab.Title,
+                RecordId = id
+            };
+        }
+
+        internal DataGridView FindTabGridForTest(string title)
+        {
+            foreach (Page p in _pages)
+                if (p.Tab != null && string.Equals(p.Tab.Title, title, StringComparison.Ordinal))
+                    return p.Grid;
+            return null;
+        }
+
+        internal ThemedContextMenu FindTabMenuForTest(string title)
+        {
+            foreach (Page p in _pages)
+                if (p.Tab != null && string.Equals(p.Tab.Title, title, StringComparison.Ordinal))
+                    return p.Menu;
+            return null;
         }
     }
 }

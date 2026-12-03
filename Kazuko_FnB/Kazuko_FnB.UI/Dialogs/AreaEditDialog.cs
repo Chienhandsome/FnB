@@ -28,8 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const int ContentWidth96 = 600;
         private const int MinGridHeight96 = 260; // tab phụ là lưới, cần đủ cao khi có hiện
-        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, Ctrl+P: In, ESC: Thoát)";
-        private const string UnsupportedText = "Chức năng chưa hỗ trợ trong phiên bản này.";
+        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
 
         private readonly string _databasePath;
         private int _mainHeight96;
@@ -210,6 +209,9 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             FormClosing += OnFormClosing;
         }
+
+        internal ThemedContextMenu ShortcutsMenuForTest { get { return _shortcutsMenu; } }
+        internal string SubtitleTextForTest { get { return SubtitleText; } }
 
         private void FitContent()
         {

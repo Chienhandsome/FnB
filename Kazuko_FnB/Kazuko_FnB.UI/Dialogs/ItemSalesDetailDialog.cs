@@ -23,7 +23,10 @@ namespace Kazuko_FnB.UI.Dialogs
         private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
 
         private readonly ItemSalesRepository _repository;
+        private readonly string _databasePath;
         private readonly UserSession _previewSession;
+        private ThemedContextMenu _billsMenu;
+        private ThemedContextMenu _linesMenu;
         private BillReportScope _scope;
         private ItemSalesDetailKey _detailKey;
         private int _previewSelectIndex;
@@ -65,6 +68,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (string.IsNullOrEmpty(databasePath))
                 throw new ArgumentException("Chưa có đường dẫn cơ sở dữ liệu.", "databasePath");
 
+            _databasePath = databasePath;
             _repository = new ItemSalesRepository(databasePath);
             _scope = scope ?? new BillReportScope { FromDate = DateTime.Today, ToDate = DateTime.Today, IsAdmin = true };
             _detailKey = detailKey;
@@ -82,8 +86,8 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildBillsPane(s);
             BuildLinesPane(s);
 
-            DetailGridMenu.Attach(_billsGrid, this, ReloadBills);
-            DetailGridMenu.Attach(_linesGrid, this, ReloadLines);
+            _billsMenu = DetailGridMenu.AttachMenu(_billsGrid, this, ReloadBills, _databasePath, ResolveBillRecordRef);
+            _linesMenu = DetailGridMenu.AttachMenu(_linesGrid, this, ReloadLines, _databasePath, ResolveLineRecordRef);
 
             _split.SplitterWidth = Math.Max(5, (int)(6 * s));
             _split.SizeChanged += delegate { PlaceSplit(); };
@@ -597,9 +601,37 @@ namespace Kazuko_FnB.UI.Dialogs
 
         internal DataGridView BillsGridForTest { get { return _billsGrid; } }
         internal DataGridView LinesGridForTest { get { return _linesGrid; } }
+        internal ThemedContextMenu BillsMenuForTest { get { return _billsMenu; } }
+        internal ThemedContextMenu LinesMenuForTest { get { return _linesMenu; } }
         internal FlatButton ExitButtonForTest { get { return _btnExit; } }
         internal int BillRowCount { get { return _billsGrid.Rows.Count; } }
         internal int LineRowCount { get { return _linesGrid.Rows.Count; } }
+
+        private static DetailRecordRef ResolveBillRecordRef(DataGridViewRow row)
+        {
+            var bill = row == null ? null : row.Tag as ItemSalesBillRow;
+            if (bill == null || string.IsNullOrEmpty(bill.Id))
+                return null;
+            return new DetailRecordRef
+            {
+                TableName = "TDONHANG",
+                DisplayTypeName = "Hóa đơn nhà hàng",
+                RecordId = bill.Id
+            };
+        }
+
+        private static DetailRecordRef ResolveLineRecordRef(DataGridViewRow row)
+        {
+            var line = row == null ? null : row.Tag as ItemSalesBillLine;
+            if (line == null || string.IsNullOrEmpty(line.Id))
+                return null;
+            return new DetailRecordRef
+            {
+                TableName = "TDONHANGCHITIET",
+                DisplayTypeName = "Đơn hàng chi tiết",
+                RecordId = line.Id
+            };
+        }
 
         internal List<string> BillColumnHeaders()
         {

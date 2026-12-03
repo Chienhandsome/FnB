@@ -66,6 +66,8 @@
     <Compile Include="BarcodePrintModels.cs" />
     <Compile Include="ProductModels.cs" />
     <Compile Include="ProductQuickAddModels.cs" />
+    <Compile Include="RecipeImportModels.cs" />
+    <Compile Include="ProductQuickUpdateModels.cs" />
     <Compile Include="QuoteModels.cs" />
     <Compile Include="RevenueReportModels.cs" />
     <Compile Include="DetailModels.cs" />

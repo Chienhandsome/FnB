@@ -1096,7 +1096,7 @@ namespace Kazuko_FnB.UI
             _btnRemove.Click += delegate { if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (IsFundCatalogMode) DeleteFundCatalogItem(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) DeleteEmployee(); else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteProduct(); };
             _btnExcelAdd.Click += delegate { if (_productMode) OpenProductQuickAddExcel(); else Msg.Info(this, UnsupportedText); };
             _btnExcelExport.Click += delegate { ExportGridToExcel(); };
-            _btnExcelImport.Click += delegate { Msg.Info(this, UnsupportedText); };
+            _btnExcelImport.Click += delegate { if (_productMode) OpenRecipeImportExcel(); else Msg.Info(this, UnsupportedText); };
             _btnPrint.Click += delegate { if (_productMode) PrintProductList(); else ListPrintCoordinator.PrintGrid(_grid, _title); };
             _btnPrintBarcode.Click += delegate { OpenBarcodePanel(); };
             FlatButton[] barButtons = { _btnAdd, _btnEdit, _btnRemove, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode };
@@ -1972,6 +1972,7 @@ namespace Kazuko_FnB.UI
             bool hasRow = CurrentProductId() != null;
             _btnAdd.Enabled = _canAdd;
             _btnExcelAdd.Enabled = _canAdd;
+            _btnExcelImport.Enabled = _canEdit;
             _btnEdit.Enabled = _canEdit && hasRow;
             _btnRemove.Enabled = _canRemove && hasRow;
             string groupId = SelectedGroupId();
@@ -2180,7 +2181,7 @@ namespace Kazuko_FnB.UI
             _gridMenu = new ThemedContextMenu();
             _gridMenu.AddItem("Thêm Mặt hàng", Keys.Insert, delegate { AddProduct(); });
             _gridMenu.AddItem("Thêm nhanh (excel)", delegate { OpenProductQuickAddExcel(); });
-            _gridMenu.AddItem("Cập nhật nhanh (excel)", delegate { Msg.Info(this, UnsupportedText); });
+            _gridMenu.AddItem("Cập nhật nhanh (excel)", delegate { OpenProductQuickUpdateExcel(); });
             _gridMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditProduct(); });
             _gridMenu.AddItem("Đặt giá trị", delegate { Msg.Info(this, UnsupportedText); });
             _gridMenu.AddItem("Lọc theo giá trị", delegate { FilterByValue(); });
@@ -2240,6 +2241,7 @@ namespace Kazuko_FnB.UI
                 {
                     case "Thêm Mặt hàng": mi.Enabled = _canAdd; break;
                     case "Thêm nhanh (excel)": mi.Enabled = _canAdd; break;
+                    case "Cập nhật nhanh (excel)": mi.Enabled = _canEdit; break;
                     case "Chỉnh sửa": mi.Enabled = _canEdit && hasRow; break;
                     case "Xóa": mi.Enabled = _canRemove && hasRow; break;
                     case "Đặt giá trị":

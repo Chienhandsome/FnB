@@ -4,26 +4,44 @@ using System.Drawing;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
     /// Menu chuột phải của lưới chỉ-xem ở các pane dưới (menu "mnuReadOnly" của No1DataGrid app gốc, đã decompile):
-    /// Sao chép ▸ (Sao chép ô, Sao chép vùng chọn) · Cột hiển thị ▸ · — · Refresh · Tìm kiếm… · In danh sách · — ·
-    /// Tự động dãn cột · Thuộc tính. Tìm kiếm/Thuộc tính chưa hỗ trợ (báo như các nút Excel/In khác).
+    /// Sao chép ▸ (Sao chép ô, Sao chép vùng chọn) · Cột hiển thị ▸ · — · Refresh · Tìm kiếm… (tắt) · In danh sách · — ·
+    /// Tự động dãn cột · Thuộc tính (mở hộp thuộc tính bản ghi khi nháy phải vào ô dữ liệu của bảng hỗ trợ).
     /// </summary>
     internal static class DetailGridMenu
     {
-        private const string UnsupportedText = "Chức năng chưa hỗ trợ trong phiên bản này.";
+        /// <summary>Hook cho selftest kiểm tra nội dung hộp Thuộc tính mà không chặn vòng lặp sự kiện; trả false để bỏ qua ShowDialog.</summary>
+        internal static Func<RecordPropertiesDialog, bool> BeforeShowPropertiesForTest { get; set; }
 
         /// <summary>Gắn menu vào lưới; <paramref name="refresh"/> null thì mục Refresh bị mờ.</summary>
         public static void Attach(DataGridView grid, IWin32Window owner, Action refresh)
         {
-            AttachMenu(grid, owner, refresh);
+            AttachMenu(grid, owner, refresh, null, null);
+        }
+
+        /// <summary>Gắn menu vào lưới kèm nguồn đọc hộp Thuộc tính.</summary>
+        public static void Attach(DataGridView grid, IWin32Window owner, Action refresh,
+            string databasePath, Func<DataGridViewRow, DetailRecordRef> recordResolver)
+        {
+            AttachMenu(grid, owner, refresh, databasePath, recordResolver);
         }
 
         /// <summary>Gắn menu vào lưới và trả về thể hiện menu (để kiểm thử kiểm tra mục menu thật).</summary>
         internal static ThemedContextMenu AttachMenu(DataGridView grid, IWin32Window owner, Action refresh)
+        {
+            return AttachMenu(grid, owner, refresh, null, null);
+        }
+
+        /// <summary>Gắn menu vào lưới kèm nguồn đọc hộp Thuộc tính và trả về thể hiện menu.</summary>
+        internal static ThemedContextMenu AttachMenu(DataGridView grid, IWin32Window owner, Action refresh,
+            string databasePath, Func<DataGridViewRow, DetailRecordRef> recordResolver)
         {
             var menu = new ThemedContextMenu();
             ToolStripMenuItem copy = menu.AddItem("Sao chép", null);
@@ -33,11 +51,56 @@ namespace Kazuko_FnB.UI.Controls
             menu.AddSeparator();
             ToolStripMenuItem refreshItem = menu.AddItem("Refresh", delegate { if (refresh != null) refresh(); });
             refreshItem.Enabled = refresh != null;
-            menu.AddItem("Tìm kiếm...", delegate { Msg.Info(owner, UnsupportedText); });
+            ToolStripMenuItem searchItem = menu.AddItem("Tìm kiếm...", null);
+            searchItem.Enabled = false;
             menu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(grid, "Danh sách"); });
             menu.AddSeparator();
             menu.AddItem("Tự động dãn cột", delegate { AutoFit(grid); });
-            menu.AddItem("Thuộc tính", delegate { Msg.Info(owner, UnsupportedText); });
+
+            bool openedByMouse = false;
+            int rightClickedRow = -1;
+            int rightClickedCol = -1;
+            DetailRecordRef currentRecordRef = null;
+
+            Func<DetailRecordRef> resolveTarget = delegate
+            {
+                if (recordResolver == null || string.IsNullOrEmpty(databasePath))
+                    return null;
+                int rowIndex;
+                int colIndex;
+                if (openedByMouse)
+                {
+                    rowIndex = rightClickedRow;
+                    colIndex = rightClickedCol;
+                }
+                else if (grid.CurrentCell != null)
+                {
+                    rowIndex = grid.CurrentCell.RowIndex;
+                    colIndex = grid.CurrentCell.ColumnIndex;
+                }
+                else
+                {
+                    return null;
+                }
+                if (rowIndex < 0 || colIndex < 0 || rowIndex >= grid.Rows.Count)
+                    return null;
+                DataGridViewRow row = grid.Rows[rowIndex];
+                if (row == null || row.IsNewRow)
+                    return null;
+                DetailRecordRef rec = recordResolver(row);
+                if (rec == null || string.IsNullOrEmpty(rec.RecordId) || !RecordAuditRepository.IsSupportedTable(rec.TableName))
+                    return null;
+                return rec;
+            };
+
+            ToolStripMenuItem propsItem = menu.AddItem("Thuộc tính", delegate
+            {
+                DetailRecordRef target = currentRecordRef ?? resolveTarget();
+                if (target == null)
+                    return;
+                ShowRecordProperties(owner, databasePath, target);
+            });
+            propsItem.Enabled = false;
 
             menu.Opening += delegate
             {
@@ -49,13 +112,26 @@ namespace Kazuko_FnB.UI.Controls
                     copy.DropDownItems[1].Enabled = hasVisibleSelection;
                 }
                 FillColumnsMenu(columns, grid, menu.Font);
+                searchItem.Enabled = false;
+                currentRecordRef = resolveTarget();
+                propsItem.Enabled = currentRecordRef != null;
             };
 
-            grid.MouseDown += delegate(object sender, MouseEventArgs e)
+            menu.Closed += delegate
+            {
+                openedByMouse = false;
+                rightClickedRow = -1;
+                rightClickedCol = -1;
+            };
+
+            grid.MouseDown += delegate (object sender, MouseEventArgs e)
             {
                 if (e.Button != MouseButtons.Right)
                     return;
                 DataGridView.HitTestInfo hit = grid.HitTest(e.X, e.Y);
+                openedByMouse = true;
+                rightClickedRow = hit.RowIndex;
+                rightClickedCol = hit.ColumnIndex;
                 if (hit.RowIndex >= 0 && hit.ColumnIndex >= 0)
                 {
                     grid.ClearSelection();
@@ -66,6 +142,31 @@ namespace Kazuko_FnB.UI.Controls
             };
             grid.Disposed += delegate { menu.Dispose(); };
             return menu;
+        }
+
+        private static void ShowRecordProperties(IWin32Window owner, string databasePath, DetailRecordRef target)
+        {
+            RecordAuditInfo info;
+            try
+            {
+                info = new RecordAuditRepository(databasePath).Load(target.TableName, target.RecordId, target.DisplayTypeName);
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(owner, "Không đọc được thông tin bản ghi: " + ex.Message);
+                return;
+            }
+            if (info == null)
+            {
+                Msg.Info(owner, "Không tìm thấy thông tin bản ghi.");
+                return;
+            }
+            using (var dlg = new RecordPropertiesDialog(info))
+            {
+                if (BeforeShowPropertiesForTest != null && !BeforeShowPropertiesForTest(dlg))
+                    return;
+                dlg.ShowDialog(owner);
+            }
         }
 
         private static ToolStripMenuItem Sub(ThemedContextMenu menu, string text, EventHandler onClick)

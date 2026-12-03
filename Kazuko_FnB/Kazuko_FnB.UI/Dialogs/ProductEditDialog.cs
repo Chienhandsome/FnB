@@ -10,6 +10,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -25,8 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const int ContentWidth96 = 636;
         private const int ContentHeight96 = 387;
-        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, Ctrl+P: In, ESC: Thoát)";
-        private const string UnsupportedText = "Chức năng chưa hỗ trợ trong phiên bản này.";
+        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
 
         private readonly string _databasePath;
         private readonly ProductRepository _repo;
@@ -283,7 +283,6 @@ namespace Kazuko_FnB.UI.Dialogs
             _shortcutsMenu.AddItem("Lưu (Ctrl+L)", delegate { SaveStay(); });
             _shortcutsMenu.AddItem("Lưu & Mới (Ctrl+S)", delegate { SaveAndNew(); });
             _shortcutsMenu.AddItem("Tạo mới (Ctrl+N)", delegate { NewBlank(); });
-            _shortcutsMenu.AddItem("In (Ctrl+P)", delegate { Msg.Info(this, UnsupportedText); });
             _shortcutsMenu.AddSeparator();
             _shortcutsMenu.AddItem("Thoát (Esc)", delegate { Close(); });
         }
@@ -442,7 +441,7 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             _btnAddLine.Click += delegate { AddRecipeLine(); };
             _btnDelLine.Click += delegate { DeleteRecipeLine(); };
-            _btnExportRecipe.Click += delegate { Msg.Info(this, UnsupportedText); };
+            _btnExportRecipe.Click += delegate { ExportRecipeToExcel(); };
 
             _recipeGrid.Dock = DockStyle.Fill;
             _recipeGrid.AllowUserToAddRows = false;
@@ -1631,6 +1630,21 @@ namespace Kazuko_FnB.UI.Dialogs
                 e.Handled = true;
                 e.SuppressKeyPress = true;
             }
+        }
+
+        internal IGridExportOutput GridExportOutputForTest { get; set; }
+        internal FlatButton ExportRecipeButtonForTest { get { return _btnExportRecipe; } }
+        internal ThemedContextMenu ShortcutsMenuForTest { get { return _shortcutsMenu; } }
+        internal string SubtitleTextForTest { get { return SubtitleText; } }
+
+        private void ExportRecipeToExcel()
+        {
+            _recipeGrid.EndEdit();
+            string name = (_name.Text ?? "").Trim();
+            foreach (char ch in Path.GetInvalidFileNameChars())
+                name = name.Replace(ch, '_');
+            string fileName = name.Length > 0 ? "DinhLuong_" + name : "DinhLuong";
+            GridExcelExporter.Export(this, _recipeGrid, fileName, GridExportOutputForTest, null);
         }
 
         protected override void ApplyDialogTheme()

@@ -13,15 +13,15 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class ProductRules
     {
-        // Loại mặt hàng (DLOAIMATHANG.ID).
-        public const string TypeDual = "0";         // Mặt hàng kiêm vật tư
-        public const string TypeBrew = "1";         // Mặt hàng pha chế
-        public const string TypeMaterial = "2";     // Vật tư nguyên liệu
-        public const string TypeOpen = "3";         // Mặt hàng mở
-        public const string TypeCombo = "4";        // Combo
-        public const string TypeComboOpen = "5";    // Combo mở
-        public const string TypeService = "6";      // Dịch vụ
-        public const string TypeHourlyService = "7";// Dịch vụ theo giờ (không tạo mới qua dialog, 5.3)
+        // Loại mặt hàng (DLOAIMATHANG.ID) — trỏ về nguồn hằng duy nhất ProductTypeIds ở Domain.
+        public const string TypeDual = ProductTypeIds.Dual;
+        public const string TypeBrew = ProductTypeIds.Brew;
+        public const string TypeMaterial = ProductTypeIds.Material;
+        public const string TypeOpen = ProductTypeIds.Open;
+        public const string TypeCombo = ProductTypeIds.Combo;
+        public const string TypeComboOpen = ProductTypeIds.ComboOpen;
+        public const string TypeService = ProductTypeIds.Service;
+        public const string TypeHourlyService = ProductTypeIds.HourlyService;
 
         /// <summary>Các loại dialog được tạo mới (5.7: chỉ 4 radio; loại 4/5/6/7 chỉ còn ở dữ liệu cũ).</summary>
         public static bool CanCreateType(string typeId)

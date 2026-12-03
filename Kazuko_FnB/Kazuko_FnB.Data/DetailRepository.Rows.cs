@@ -45,6 +45,8 @@ namespace Kazuko_FnB.Data
                             .Append("\" R WHERE R.ID = X.\"").Append(c.SourceColumn).Append("\")");
                     sql.Append(" AS \"").Append(c.Field).Append('"');
                 }
+                if (fields.ContainsKey("ID"))
+                    sql.Append(", X.\"ID\" AS \"__ROWID\"");
 
                 var args = new List<object> { "@M", masterId };
                 sql.Append(" FROM \"").Append(tab.TableName).Append("\" X WHERE ");

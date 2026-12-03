@@ -631,6 +631,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             StockTakeExcelTests(db);
             InventoryByDateTests(db);
             AutoBackupTests(db);
+            Dem0412GhiChuVaNutTests(db);
+            Dem0412ImportVaCapNhatNhanhTests(db);
             PrintVoucherStockTests(db);
         }
 
