@@ -45,12 +45,6 @@ namespace Kazuko_FnB.Services
             return Math.Round(rawQuantity * unitPrice * (1m - discountPct / 100m), 2, MidpointRounding.ToEven);
         }
 
-        /// <summary>Sửa Thành tiền thì suy ngược DONGIA (cùng công thức phiếu nhập).</summary>
-        public static decimal CalcUnitPriceFromAmount(decimal rawQuantity, decimal discountPct, decimal amount)
-        {
-            return PurchaseRules.CalcUnitPriceFromAmount(rawQuantity, discountPct, amount);
-        }
-
         /// <summary>
         /// Tính tổng đầu phiếu bằng đúng công thức <see cref="PurchaseRules.CalcTotalsFromSubtotal"/>:
         /// - Xuất khác (LOAI = 2): ép TILETHUE = TIENTHUE = PHIVANCHUYEN = 0; TONGCONG = TIENHANG - TIENGIAMGIA.

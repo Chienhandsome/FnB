@@ -62,8 +62,6 @@ namespace Kazuko_FnB.UI.Diagnostics
             PurchaseTotals trTot = StockDocumentRules.CalcTotals(StockDocumentKind.Transfer, lines, 10m, 0m, false, 8m, 15000m);
             // Transfer: sau giảm = 648.000, thuế 8% = 51.840, phí = 15.000 => TONGCONG = 714.840.
 
-            decimal revPrice = StockDocumentRules.CalcUnitPriceFromAmount(3m, 0m, 750000m);
-
             // Validate: thiếu số phiếu, thiếu kho xuất, thiếu kho nhập, kho nhập trùng kho xuất, dòng trống, SL=0.
             var okLine = new StockDocumentLine { ProductId = "P1", RawQuantity = 1m, UnitPrice = 10000m };
             string vNoNum = StockDocumentRules.Validate(new StockDocumentRow { Name = " ", SourceWarehouseId = "W1", Lines = new List<StockDocumentLine> { okLine } }, StockDocumentKind.Export);
@@ -76,7 +74,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 priceModeOk && e1 == null && e2 == null && eZero == StockDocumentConstants.ExportQtyMustBePositive
                 && lines.Count == 1 && lines[0].RawQuantity == 3m && lines[0].ConvertedQuantity == 72m
                 && expTot.TienHang == 720000m && expTot.TienGiamGia == 72000m && expTot.TienThue == 0m && expTot.TongCong == 648000m
-                && trTot.TienThue == 51840m && trTot.TongCong == 714840m && revPrice == 250000m
+                && trTot.TienThue == 51840m && trTot.TongCong == 714840m
                 && vNoNum == PurchaseConstants.NumberRequired
                 && vNoSrc == StockDocumentConstants.SourceWarehouseRequired
                 && vNoDst == StockDocumentConstants.DestWarehouseRequired

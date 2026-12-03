@@ -144,7 +144,7 @@ namespace Kazuko_FnB.UI.Dialogs
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_qty"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_price"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_disc"] as DataGridViewTextBoxColumn, 2);
-            NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_amount"] as DataGridViewTextBoxColumn, 2);
+            _detailGrid.Columns["d_amount"].ReadOnly = true; // app gốc khóa Thành tiền ở phiếu xuất, chuyển
             AddTextColumn(_detailGrid, "d_note", "Ghi chú", 120, "Ghi chú dòng", false, false, s);
 
             _detailGrid.CellParsing += DetailCellParsing;
@@ -417,18 +417,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     return;
                 }
                 line.DiscountPct = Math.Max(0m, Math.Min(100m, v));
-                StockDocumentRules.RecalcLine(line);
-            }
-            else if (col == "d_amount")
-            {
-                decimal v;
-                if (parseFailed || !NumberInput.TryParse(r.Cells["d_amount"].Value, out v) || v < 0m)
-                {
-                    SyncDetailRow(e.RowIndex);
-                    OnDirtyChanged();
-                    return;
-                }
-                line.UnitPrice = StockDocumentRules.CalcUnitPriceFromAmount(line.RawQuantity, line.DiscountPct, v);
                 StockDocumentRules.RecalcLine(line);
             }
             else if (col == "d_note")

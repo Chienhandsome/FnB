@@ -112,7 +112,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // 2. Phạm vi cửa hàng non-admin (cả Xuất khác & Chuyển kho, T4) + hộp thoại chỉ đọc khi không có quyền Sửa.
                 TestStockNonAdminAndReadOnlyUi(db, storeA, expA.Id, expB.Id, trA.Id, trB.Id, tag);
 
-                // 3. Hộp thoại Xuất khác (không thuế/phí) & Chuyển kho (có thuế/phí): thêm hàng, 2 ĐVT, suy ngược đơn giá, đổi màu theme, lưu thật 0 DataError, khóa ngày.
+                // 3. Hộp thoại Xuất khác (không thuế/phí) & Chuyển kho (có thuế/phí): thêm hàng, 2 ĐVT, khóa Thành tiền, đổi màu theme, lưu thật 0 DataError, khóa ngày.
                 List<string> dlgIds = TestStockEditDialogsUi(db, adminSess, storeA, whA1, whA2, tag);
                 createdOrderIds.AddRange(dlgIds);
 
@@ -347,8 +347,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             ThemeTokens tTarget = themes.Count > 1 ? themes[1] : themes[0];
             ThemeManager.Apply(themes[0]);
 
-            // 1. Export dialog: không có ô thuế/phí trong MoneyBox, không có cột % giảm trên lưới chi tiết, thêm hàng, đổi 2 ĐVT, suy ngược đơn giá, đổi theme, lưu thật 0 DataError.
-            bool expNoTaxShip = false, expNoDiscCol = false, expUnitSwitchOk = false, expRevOk = false, expThemeOk = false;
+            // 1. Export dialog: không có ô thuế/phí trong MoneyBox, có cột % giảm trên lưới chi tiết, thêm hàng, đổi 2 ĐVT, khóa Thành tiền, đổi theme, lưu thật 0 DataError.
+            bool expNoTaxShip = false, expDiscCol = false, expUnitSwitchOk = false, expRevOk = false, expThemeOk = false;
             int expDataErr = -1;
             string expSavedId = null;
             using (var dlg = new StockDocumentEditDialog(adminSess, StockDocumentKind.Export, null, false))
@@ -358,7 +358,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     expNoTaxShip = dlg.TileThueBoxForTest.Parent == null && dlg.PhiVanChuyenBoxForTest.Parent == null;
-                    expNoDiscCol = dlg.DetailGridForTest.Columns["d_disc"] == null;
+                    expDiscCol = dlg.DetailGridForTest.Columns["d_disc"] != null;
 
                     dlg.SearchBoxForTest.Text = "XCK-" + tag;
                     Application.DoEvents();
@@ -374,9 +374,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                     decimal slEven = dlg.LinesForTest.Count == 1 ? dlg.LinesForTest[0].ConvertedQuantity : -1m;
                     expUnitSwitchOk = slOdd == 2m && slEven == 24m;
 
-                    dlg.CommitDetailCellEditForTest(0, "d_amount", 360000m);
+                    dlg.CommitDetailCellEditForTest(0, "d_price", 180000m);
                     Application.DoEvents();
-                    expRevOk = dlg.LinesForTest.Count == 1 && dlg.LinesForTest[0].UnitPrice == 180000m && dlg.TongCongBoxForTest.Value == 360000m;
+                    expRevOk = dlg.DetailGridForTest.Columns["d_amount"].ReadOnly && dlg.LinesForTest.Count == 1 && dlg.LinesForTest[0].UnitPrice == 180000m && dlg.TongCongBoxForTest.Value == 360000m;
 
                     ThemeManager.Apply(tTarget);
                     Application.DoEvents();
@@ -428,8 +428,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             if (!string.IsNullOrEmpty(trSavedId)) savedIds.Add(trSavedId);
 
             StockDocumentRow savedTr = trSavedId == null ? null : new StockDocumentService(adminSess, StockDocumentKind.Transfer).LoadById(trSavedId);
-            Check("Xuất/Chuyển UI (hộp phiếu Xuất không thuế/phí & Chuyển có thuế/phí, 2 ĐVT, suy ngược giá, đổi theme, khóa ngày, lưu thật 0 DataError): đạt toàn bộ",
-                dateLocked && expNoTaxShip && expNoDiscCol && expUnitSwitchOk && expRevOk && expThemeOk && expDataErr == 0 && !string.IsNullOrEmpty(expSavedId)
+            Check("Xuất/Chuyển UI (hộp phiếu Xuất không thuế/phí & Chuyển có thuế/phí, 2 ĐVT, khóa Thành tiền, đổi theme, khóa ngày, lưu thật 0 DataError): đạt toàn bộ",
+                dateLocked && expNoTaxShip && expDiscCol && expUnitSwitchOk && expRevOk && expThemeOk && expDataErr == 0 && !string.IsNullOrEmpty(expSavedId)
                 && trHasTaxShip && trCalcOk && trDataErr == 0 && savedTr != null && savedTr.TongCong == 245000m,
                 SingleLine("dt=" + dateLocked + ", expTax=" + expNoTaxShip + ", unit=" + expUnitSwitchOk + ", theme=" + expThemeOk + ", trCalc=" + trCalcOk + ", err=" + expDataErr + "/" + trDataErr));
 
