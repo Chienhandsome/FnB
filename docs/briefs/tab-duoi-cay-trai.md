@@ -1,6 +1,6 @@
 # Tab dưới, cây bên trái, ô lọc màn phiếu
 
-Spec: [`../specs/tab-duoi-cay-trai/index.md`](../specs/tab-duoi-cay-trai/index.md). Trạng thái 03/12/2026: **đã implement P0–P4, build sạch, chưa commit**. Base local `7dce2fa`.
+Spec: [`../specs/tab-duoi-cay-trai/index.md`](../specs/tab-duoi-cay-trai/index.md). Trạng thái 03/12/2026: **đã implement P0–P4, build sạch, commit `084e33d`** (chưa push). Base `7dce2fa`.
 
 ## Đã làm
 - P0: xem tab, cây, ô lọc trên bản chép app gốc (mã băm CSDL trong `POS TAP/Database` không đổi).

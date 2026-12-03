@@ -1,6 +1,6 @@
 # Bỏ hẳn "Lịch sử tương tác hệ thống" và "Thiết kế giao diện màn cảm ứng"
 
-Chiến chốt 03/12/2026. Base local `084e33d`, **chưa commit**.
+Chiến chốt 03/12/2026. Base `084e33d`, **commit `b297329`** (chưa push).
 
 ## Đã làm
 - `Shell/MainMenuBuilder.cs`: gỡ hai mục khỏi menu Quản trị; "Thiết kế giao diện màn cảm ứng" (dòng SMENU) bị chặn ở menu, thanh công cụ, Truy cập nhanh. DB không đổi.
