@@ -47,7 +47,7 @@ Sửa: ghi lại chi tiết trong một transaction, kiểm tồn lại với s�
 
 ## 8. Điểm TẠM
 
-- **T1** Công thức `THANHTIEN` xuất/chuyển chưa thấy trong mã gốc (nằm ở framework): lấy `SL × DONGIA` như phiếu nhập và bán lẻ.
+- **T1** Công thức `THANHTIEN` xuất/chuyển chưa thấy trong mã gốc (nằm ở framework): lấy `SL × DONGIA` như phiếu nhập và bán lẻ. **Bác 03/12:** gốc có chiết khấu dòng và không làm tròn, xem `../doi-chieu-tien-kho.md`; chờ sửa.
 - **T2** (đã chốt, Chiến 27/11) Thuế/phí phiếu chuyển giữ như app gốc, không ép 0.
 - **T3** Quy đổi đúng ĐVT khi kiểm tồn chuyển kho.
 - **T4** Bản gốc không lọc theo cửa hàng ở lưới chuyển kho; bản mới lọc cho an toàn.

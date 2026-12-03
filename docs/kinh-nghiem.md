@@ -129,3 +129,4 @@ Rút từ các phiên 23–25/11/2026. Mỗi mục là một lỗi hoặc vướ
 - **125% mà bố cục không giãn** (03/12): app.manifest khai dpiAware chưa đủ, `App.config` phải có `DpiAwareness` trong `System.Windows.Forms.ApplicationConfigurationSection`, nếu không `DeviceDpi` luôn 96. Exe thử đo DPI phải có `[assembly: TargetFramework]`. Chụp 96 DPI thật: exe không manifest và config bỏ mục này.
 - **FastReport dựng bằng XML:** thuộc tính `Landscape` đứng trước `PaperWidth`/`PaperHeight`, đứng sau thì rộng/cao bị đổi chỗ.
 - **`FlowLayoutPanel` AutoScroll đổi một ↔ hai cột:** tắt `AutoScroll` trước khi xếp lại, thanh cuộn dọc còn sót ép nút về một cột.
+- **Công thức cột ẩn của app gốc** (03/12): không thấy trong `code.cs`, `AELAYOUT`, `SCOLUMN.FORMULA` thì giải mã base64 `ViewConfig` của `GridMapper` trong `layout.xml` (lấy đúng `Object ... name="detail" children`, không phải thẻ `Reference`), tìm `<FORMULA>`. Số phiếu: `SFORM.NOTEMPLATE`.
