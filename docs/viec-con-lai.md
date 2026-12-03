@@ -25,7 +25,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
 - Phần lớn màn chưa kiểm 125/150% DPI; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
-- Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới), spec sửa: `specs/hieu-nang-tab-duoi.md`.
+- Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới). Đã sửa ở `b656b26`, chờ selftest cuối xác nhận (Chiến: chạy một lần khi xong toàn bộ).
 - Checklist bấm thử theo luồng: `checklist-bam-thu.md`.
 
 ## 4. Việc gác lại

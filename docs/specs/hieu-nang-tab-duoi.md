@@ -1,6 +1,6 @@
 # Spec: mở màn danh mục không chậm đi vì tab dưới
 
-- Trạng thái: **ĐÃ DUYỆT** (Chiến, 03/12/2026)
+- Trạng thái: **ĐÃ IMPLEMENT** (`b656b26`), chờ selftest cuối. Chiến duyệt 03/12/2026.
 - Ngày: 2026-12-03. Base: `53d57db`. Loại: nhẹ (chỉ đọc dữ liệu).
 
 ## Bối cảnh
@@ -21,10 +21,10 @@ Không làm:
 - Không nới ngưỡng, không sửa ca KH §6. Không đổi cấu trúc CSDL.
 
 ## Acceptance criteria
-- [ ] Ca KH §6 đạt: mở màn 1.000 khách dưới 1 giây.
-- [ ] Với `DKHACHHANG`, `DNHACUNGCAP`, `DMATHANG`, `DBAN`, `DVOUCHER`, `DTHETRATRUOC`, `TDATHANG`, màn quản lý `TTHUCHI` và `TDONHANG` (LOAI 1 đến 4): danh sách tab, tên, thứ tự, cột và tiêu đề cột giống hệt trước khi sửa. Có ca selftest so với danh sách chuẩn ghi trong ca.
-- [ ] Tài khoản không phải admin: tab bị ẩn theo quyền và cột giá nhập vẫn như cũ. Có ca selftest.
-- [ ] Build không lỗi, không thêm cảnh báo; selftest 0 lỗi; mỗi file `.cs` không quá 500 dòng.
+- [ ] Ca KH §6 đạt: mở màn 1.000 khách dưới 1 giây. (chưa chạy)
+- [ ] Với `DKHACHHANG`, `DNHACUNGCAP`, `DMATHANG`, `DBAN`, `DVOUCHER`, `DTHETRATRUOC`, `TDATHANG`, màn quản lý `TTHUCHI` và `TDONHANG` (LOAI 1 đến 4): danh sách tab, tên, thứ tự, cột và tiêu đề cột giống hệt trước khi sửa. Có ca selftest so với danh sách chuẩn ghi trong ca. (đã so bằng script trên bản copy: giống; ca selftest chưa chạy)
+- [ ] Tài khoản không phải admin: tab bị ẩn theo quyền và cột giá nhập vẫn như cũ. Có ca selftest. (đã so bằng script: giống; ca selftest chưa chạy)
+- [ ] Build không lỗi, không thêm cảnh báo; selftest 0 lỗi; mỗi file `.cs` không quá 500 dòng. (build và số dòng đạt; selftest chưa chạy)
 
 ## Kế hoạch
 1. Đo `LoadTabs` trước khi sửa, ghi số vào `AGY-NOTES.md`.
