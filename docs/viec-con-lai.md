@@ -11,7 +11,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 ## 2. Chức năng đã có nhưng thiếu phần (theo docs)
 | Mảng | Còn thiếu |
 |---|---|
-| In | In danh sách đợt 2: bàn, khách hàng, đặt hàng, lưới chi tiết (đợt 1 Danh mục mặt hàng đã làm, `fb55ffd`, chờ bấm tay); in phiếu thu/chi và phiếu kho |
+| In | In danh sách đã làm cả hai đợt (`fb55ffd`, `2199222`), chờ bấm tay; đợt 2 chưa chạy selftest; in phiếu thu/chi và phiếu kho |
 | Nhập Excel | Cập nhật nhanh, Import định lượng (thiếu thông tin); kiểm kê nhập từ máy kiểm kho hoặc Excel |
 | Số phiếu | Hóa đơn nhà hàng, Bảng lương |
 | Hệ thống | Sao lưu tự động; kích hoạt bản quyền; kết nối máy chủ Firebird |
