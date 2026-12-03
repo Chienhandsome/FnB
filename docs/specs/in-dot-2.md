@@ -1,6 +1,6 @@
 # Đợt In 2: mẫu in, số phiếu, In danh sách, nhập Excel, Ctrl+P
 
-- Trạng thái: **Phần A: đợt 1 và 2 đã làm; phần B đã duyệt (tách `so-phieu.md`); phần C ĐÃ DUYỆT, chưa code; phần E ĐÓNG (Chiến duyệt 02/12/2026 theo đề xuất); phần D tách sang [`nhap-excel.md`](nhap-excel.md), đã duyệt.**
+- Trạng thái: **Phần A: đợt 1 và 2 đã làm; phần B đã duyệt (tách `so-phieu.md`); phần C đợt 1 đã làm (`in-danh-sach.md`), còn đợt 2; phần E ĐÓNG (Chiến duyệt 02/12/2026 theo đề xuất); phần D tách sang [`nhap-excel.md`](nhap-excel.md), đã duyệt.**
 - Ngày: 2026-11-29. Mở rộng `in-xuat-excel/` (P0, P1a, P1b, P2, P3a, P4 đã làm; còn P3b, P5, P6 và các mục dưới).
 - Loại: **nặng** (số phiếu đụng đánh số chứng từ; mẫu in có số tiền; nhập Excel ghi giá).
 

@@ -11,7 +11,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 ## 2. Chức năng đã có nhưng thiếu phần (theo docs)
 | Mảng | Còn thiếu |
 |---|---|
-| In | In danh sách (đã duyệt, chưa code, `specs/in-dot-2.md` phần C); in phiếu thu/chi và phiếu kho |
+| In | In danh sách đợt 2: bàn, khách hàng, đặt hàng, lưới chi tiết (đợt 1 Danh mục mặt hàng đã làm, `fb55ffd`, chờ bấm tay); in phiếu thu/chi và phiếu kho |
 | Nhập Excel | Cập nhật nhanh, Import định lượng (thiếu thông tin); kiểm kê nhập từ máy kiểm kho hoặc Excel |
 | Số phiếu | Hóa đơn nhà hàng, Bảng lương |
 | Hệ thống | Sao lưu tự động; kích hoạt bản quyền; kết nối máy chủ Firebird |
@@ -29,12 +29,15 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Báo cáo tự dựng: nhãn ô lọc có thể xuống dòng tách khỏi ô của nó.
 - Ba lỗi thấy khi soát 03/12 đã sửa (`specs/sua-hien-thi-0312.md`), chờ bấm tay.
 
+- In danh sách: A4 đứng và Mẫu 80 làm số tiền gãy dòng khi tích đủ cột (cột chia theo tỉ lệ lưới, đúng spec).
+
 ## 4. Nợ kiểm thử
 - Issue "Bấm thử" còn mở trên GitHub (bán hàng, thanh toán, quỹ, kho, công nợ, lương...); danh sách ở `specs/QUEUE.md`.
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
 - Bố cục 125% mới chụp ngoài màn hình, chưa bấm tay; 150% chưa kiểm; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
 - Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới). Đã sửa ở `b656b26`, chờ selftest cuối xác nhận (Chiến: chạy một lần khi xong toàn bộ). Ba ca `SelfTest.Display0312.cs` chưa chạy; từ `77b59bf` máy 125% có `DeviceDpi`=120 nên số selftest có thể đổi.
+- Selftest trên `fb55ffd` (03/12): 1763 đạt, 2 đỏ có từ trước tính năng này, chưa tìm nguyên nhân: Hiển thị 0312 (cột nút Sử dụng dịch vụ 1366x640) và KM UI (bố cục PromotionEditDialog).
 - Checklist bấm thử theo luồng: `checklist-bam-thu.md`.
 
 ## 5. Việc gác lại

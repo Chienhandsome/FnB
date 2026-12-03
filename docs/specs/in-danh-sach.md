@@ -1,6 +1,6 @@
 # In danh sách, đợt 1: thành phần dùng chung và Danh mục mặt hàng
 
-- Trạng thái: **ĐÃ DUYỆT** (Chiến duyệt phần C của `in-dot-2.md` ngày 02/12/2026).
+- Trạng thái: **ĐÃ DUYỆT** (Chiến duyệt phần C của `in-dot-2.md` ngày 02/12/2026). Đợt 1 đã làm: `fb55ffd`.
 - Yêu cầu: [`in-dot-2.md`](in-dot-2.md) §4.2 và §4.3. File này chỉ thêm phạm vi đợt 1 và kết quả thử kỹ thuật; không đổi yêu cầu.
 
 ## Phạm vi đợt 1
