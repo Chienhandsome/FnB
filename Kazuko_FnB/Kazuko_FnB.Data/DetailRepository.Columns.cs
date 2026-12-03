@@ -30,6 +30,35 @@ namespace Kazuko_FnB.Data
             public string CodeColumnId;
         }
 
+        private sealed class RawColumn
+        {
+            public string Id;
+            public string Name;
+            public string Caption;
+            public string Control;
+            public string Format;
+            public string RefId;
+            public string RefTable;
+            public int RefType;
+            public string FunctionName;
+        }
+
+        private sealed class CodeColumnInfo
+        {
+            public string Id;
+            public string Caption;
+        }
+
+        private sealed class BatchColumnMeta
+        {
+            public readonly Dictionary<string, List<RawColumn>> ColumnsByTableId =
+                new Dictionary<string, List<RawColumn>>(StringComparer.Ordinal);
+            public readonly Dictionary<string, Dictionary<string, int>> FieldsByTable =
+                new Dictionary<string, Dictionary<string, int>>(StringComparer.OrdinalIgnoreCase);
+            public readonly Dictionary<string, CodeColumnInfo> CodeByTableId =
+                new Dictionary<string, CodeColumnInfo>(StringComparer.Ordinal);
+        }
+
         private static List<LayoutRow> ParseLayout(string base64)
         {
             var rows = new List<LayoutRow>();
@@ -57,12 +86,9 @@ namespace Kazuko_FnB.Data
             return rows;
         }
 
-        /// <summary>Lưới chính của form quản lý (dòng Data không có TABLEID) của bảng đang hiện với đúng LOAI.</summary>
-        private static List<LayoutRow> ManagerLayout(FbConnection conn, string tableId, int loai)
+        /// <summary>Lưới chính của form quản lý (dòng Data không có TABLEID) trong AELAYOUT.</summary>
+        private static List<LayoutRow> ExtractMainLayout(XmlDocument doc)
         {
-            XmlDocument doc = ReadXml(conn,
-                "SELECT FIRST 1 AELAYOUT FROM SFORM WHERE STABLEDESCID = @T AND FORMTYPE = @F AND LOAI = @L AND STATUS = @S",
-                "@T", tableId, "@F", FormTypeManager, "@L", loai, "@S", ActiveStatus);
             if (doc == null)
                 return null;
             foreach (XmlNode data in doc.SelectNodes("/DocumentElement/Data"))
@@ -76,20 +102,160 @@ namespace Kazuko_FnB.Data
             return null;
         }
 
-        private List<DetailColumn> BuildColumns(FbConnection conn, TabConfig config, TabSource source, int loai,
-            int managerLoai)
+        /// <summary>
+        /// Đọc theo lô toàn bộ SCOLUMN, RDB$RELATION_FIELDS và cột CODE của bảng tham chiếu cho mọi tab sẽ hiện,
+        /// trên cùng một kết nối.
+        /// </summary>
+        private static BatchColumnMeta LoadBatchColumnMeta(FbConnection conn, List<CandidateTab> candidates)
+        {
+            var meta = new BatchColumnMeta();
+            var gridTableIds = new List<string>();
+            var seenGridIds = new HashSet<string>(StringComparer.Ordinal);
+            var tableNames = new List<string>();
+            var seenTables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (CandidateTab c in candidates)
+            {
+                if (!IsIdentifier(c.Source.GridTable))
+                    continue;
+                if (!string.IsNullOrEmpty(c.Source.GridTableId) && seenGridIds.Add(c.Source.GridTableId))
+                    gridTableIds.Add(c.Source.GridTableId);
+                if (seenTables.Add(c.Source.GridTable))
+                    tableNames.Add(c.Source.GridTable);
+            }
+            if (gridTableIds.Count == 0)
+                return meta;
+
+            LoadRawColumnsBatch(conn, gridTableIds, meta.ColumnsByTableId, tableNames, seenTables);
+            LoadFieldsBatch(conn, tableNames, meta.FieldsByTable);
+
+            var codeTableIds = new List<string>();
+            var seenCodeIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (List<RawColumn> cols in meta.ColumnsByTableId.Values)
+            {
+                foreach (RawColumn col in cols)
+                {
+                    if (col.Control != "Lookup" || col.RefTable == null || !IsIdentifier(col.RefTable)
+                        || col.RefType == 0 || string.IsNullOrEmpty(col.RefId))
+                        continue;
+                    Dictionary<string, int> refFields;
+                    if (meta.FieldsByTable.TryGetValue(col.RefTable, out refFields)
+                        && refFields.ContainsKey("NAME") && refFields.ContainsKey("ID")
+                        && refFields.ContainsKey("CODE") && seenCodeIds.Add(col.RefId))
+                        codeTableIds.Add(col.RefId);
+                }
+            }
+            if (codeTableIds.Count > 0)
+                LoadCodeColumnsBatch(conn, codeTableIds, meta.CodeByTableId);
+
+            return meta;
+        }
+
+        private static void LoadRawColumnsBatch(FbConnection conn, List<string> tableIds,
+            Dictionary<string, List<RawColumn>> map, List<string> tableNames, HashSet<string> seenTables)
+        {
+            for (int start = 0; start < tableIds.Count; start += InChunkSize)
+            {
+                int count = Math.Min(InChunkSize, tableIds.Count - start);
+                var args = new List<object>();
+                string inClause = BuildInClause(tableIds, start, count, "@T", args);
+                DataTable sc = DbHelper.Table(conn, null,
+                    "SELECT C.STABLEDESCID, C.ID, C.NAME, C.CAPTION, C.CONTROLTYPE, C.FORMAT, " +
+                    "R.ID AS REFID, R.NAME AS REFNAME, R.TABLETYPE AS REFTYPE, F.NAME AS FUNCTIONNAME " +
+                    "FROM SCOLUMN C LEFT JOIN STABLEDESC R ON R.ID = C.REFTABLEID " +
+                    "LEFT JOIN SFUNCTION F ON F.ID = C.SFUNCTIONID " +
+                    "WHERE C.STABLEDESCID IN (" + inClause + ") AND C.STATUS = 30", args.ToArray());
+                foreach (DataRow r in sc.Rows)
+                {
+                    string tid = DbHelper.Str(r["STABLEDESCID"]);
+                    if (string.IsNullOrEmpty(tid))
+                        continue;
+                    string control = DbHelper.Str(r["CONTROLTYPE"]) ?? "Text";
+                    string refTable = control == "Lookup" ? Upper(DbHelper.Str(r["REFNAME"])) : null;
+                    if (refTable != null && IsIdentifier(refTable) && seenTables.Add(refTable))
+                        tableNames.Add(refTable);
+                    List<RawColumn> list;
+                    if (!map.TryGetValue(tid, out list))
+                        map[tid] = list = new List<RawColumn>();
+                    list.Add(new RawColumn
+                    {
+                        Id = DbHelper.Str(r["ID"]),
+                        Name = Upper(DbHelper.Str(r["NAME"])),
+                        Caption = DbHelper.Str(r["CAPTION"]),
+                        Control = control,
+                        Format = DbHelper.Str(r["FORMAT"]),
+                        RefId = DbHelper.Str(r["REFID"]),
+                        RefTable = refTable,
+                        RefType = DbHelper.Int(r["REFTYPE"]),
+                        FunctionName = DbHelper.Str(r["FUNCTIONNAME"])
+                    });
+                }
+            }
+        }
+
+        private static void LoadFieldsBatch(FbConnection conn, List<string> tableNames,
+            Dictionary<string, Dictionary<string, int>> fieldsByTable)
+        {
+            for (int start = 0; start < tableNames.Count; start += InChunkSize)
+            {
+                int count = Math.Min(InChunkSize, tableNames.Count - start);
+                var args = new List<object>();
+                string inClause = BuildInClause(tableNames, start, count, "@N", args);
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT TRIM(R.RDB$RELATION_NAME) AS REL, TRIM(R.RDB$FIELD_NAME) AS N, F.RDB$FIELD_TYPE AS T " +
+                    "FROM RDB$RELATION_FIELDS R INNER JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = R.RDB$FIELD_SOURCE " +
+                    "WHERE R.RDB$RELATION_NAME IN (" + inClause + ")", args.ToArray());
+                foreach (DataRow r in dt.Rows)
+                {
+                    string rel = DbHelper.Str(r["REL"]);
+                    if (string.IsNullOrEmpty(rel))
+                        continue;
+                    Dictionary<string, int> d;
+                    if (!fieldsByTable.TryGetValue(rel, out d))
+                        fieldsByTable[rel] = d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    d[DbHelper.Str(r["N"])] = DbHelper.Int(r["T"]);
+                }
+            }
+        }
+
+        private static void LoadCodeColumnsBatch(FbConnection conn, List<string> refTableIds,
+            Dictionary<string, CodeColumnInfo> codeByTableId)
+        {
+            for (int start = 0; start < refTableIds.Count; start += InChunkSize)
+            {
+                int count = Math.Min(InChunkSize, refTableIds.Count - start);
+                var args = new List<object>();
+                string inClause = BuildInClause(refTableIds, start, count, "@T", args);
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT STABLEDESCID, ID, CAPTION FROM SCOLUMN " +
+                    "WHERE STABLEDESCID IN (" + inClause + ") AND NAME = 'CODE' AND STATUS = 30", args.ToArray());
+                foreach (DataRow r in dt.Rows)
+                {
+                    string tid = DbHelper.Str(r["STABLEDESCID"]);
+                    if (!string.IsNullOrEmpty(tid) && !codeByTableId.ContainsKey(tid))
+                        codeByTableId[tid] = new CodeColumnInfo
+                        {
+                            Id = DbHelper.Str(r["ID"]),
+                            Caption = DbHelper.Str(r["CAPTION"])
+                        };
+                }
+            }
+        }
+
+        private List<DetailColumn> BuildColumns(TabConfig config, TabSource source, int loai, int managerLoai,
+            Dictionary<string, List<LayoutRow>> managerLayouts, BatchColumnMeta batchMeta)
         {
             var result = new List<DetailColumn>();
             if (!IsIdentifier(source.GridTable))
                 return result;
-            List<ColumnMeta> metas = ReadColumns(conn, source.GridTableId, source.GridTable, managerLoai);
+            List<ColumnMeta> metas = ReadColumns(source.GridTableId, source.GridTable, managerLoai, batchMeta);
             // Phiếu nhập: mọi số tiền đều là giá nhập (màn Nhập kho cũng ẩn cả tổng cộng khi thiếu quyền).
             if (source.GridTable == "TDONHANG" && loai == PurchaseLoai && !SeesBuyPrice())
                 metas.RemoveAll(m => m.Column.Kind == DetailKind.Money);
 
             List<LayoutRow> layout = null;
             if (loai >= 0)
-                layout = ManagerLayout(conn, source.GridTableId, loai);
+                managerLayouts.TryGetValue(source.GridTableId + "|" + loai, out layout);
             if (layout == null)
                 config.Layouts.TryGetValue(source.RefTableId, out layout);
 
@@ -141,19 +307,17 @@ namespace Kazuko_FnB.Data
             return result;
         }
 
-        private static ColumnMeta WithCode(FbConnection conn, ColumnMeta meta, string refTableId)
+        private static ColumnMeta WithCode(ColumnMeta meta, string refTableId,
+            Dictionary<string, CodeColumnInfo> codeByTableId)
         {
-            DataTable t = DbHelper.Table(conn, null,
-                "SELECT FIRST 1 ID, CAPTION FROM SCOLUMN WHERE STABLEDESCID = @T AND NAME = 'CODE' AND STATUS = 30",
-                "@T", refTableId);
-            if (t.Rows.Count == 0)
+            CodeColumnInfo info;
+            if (string.IsNullOrEmpty(refTableId) || !codeByTableId.TryGetValue(refTableId, out info))
                 return meta;
-            string caption = DbHelper.Str(t.Rows[0]["CAPTION"]);
-            meta.CodeColumnId = DbHelper.Str(t.Rows[0]["ID"]);
+            meta.CodeColumnId = info.Id;
             meta.Code = new DetailColumn
             {
                 Field = meta.Column.SourceColumn + "_CODE",
-                Header = string.IsNullOrWhiteSpace(caption) ? "Mã" : caption.Trim(),
+                Header = string.IsNullOrWhiteSpace(info.Caption) ? "Mã" : info.Caption.Trim(),
                 Kind = DetailKind.Text,
                 Width = 100,
                 SourceColumn = meta.Column.SourceColumn,
@@ -163,55 +327,53 @@ namespace Kazuko_FnB.Data
             return meta;
         }
 
-        /// <summary>Cột được phép hiện của bảng, theo thứ tự siêu dữ liệu.</summary>
-        private List<ColumnMeta> ReadColumns(FbConnection conn, string tableId, string table, int managerLoai)
+        /// <summary>Cột được phép hiện của bảng, theo thứ tự siêu dữ liệu (đọc từ lô đã nạp).</summary>
+        private List<ColumnMeta> ReadColumns(string tableId, string table, int managerLoai, BatchColumnMeta batchMeta)
         {
-            Dictionary<string, int> fields = ReadFields(conn, table);
-            DataTable sc = DbHelper.Table(conn, null,
-                "SELECT C.ID, C.NAME, C.CAPTION, C.CONTROLTYPE, C.FORMAT, R.ID AS REFID, R.NAME AS REFNAME, R.TABLETYPE AS REFTYPE, " +
-                "F.NAME AS FUNCTIONNAME " +
-                "FROM SCOLUMN C LEFT JOIN STABLEDESC R ON R.ID = C.REFTABLEID " +
-                "LEFT JOIN SFUNCTION F ON F.ID = C.SFUNCTIONID " +
-                "WHERE C.STABLEDESCID = @T AND C.STATUS = 30", "@T", tableId);
+            var list = new List<ColumnMeta>();
+            Dictionary<string, int> fields;
+            List<RawColumn> rawCols;
+            if (!batchMeta.FieldsByTable.TryGetValue(table, out fields)
+                || !batchMeta.ColumnsByTableId.TryGetValue(tableId, out rawCols))
+                return list;
 
             bool seeBuyPrice = SeesBuyPrice();
-            var list = new List<ColumnMeta>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (DataRow r in sc.Rows)
+            foreach (RawColumn r in rawCols)
             {
-                string name = Upper(DbHelper.Str(r["NAME"]));
-                string control = DbHelper.Str(r["CONTROLTYPE"]) ?? "Text";
+                string name = r.Name;
+                string control = r.Control;
                 int fieldType;
                 if (!IsIdentifier(name) || name == "ID" || !fields.TryGetValue(name, out fieldType) || !seen.Add(name))
                     continue;
                 if (control == "NotShow" || control == "Image" || control == "RadioButton" || fieldType == FirebirdBlobType)
                     continue;
-                string function = DbHelper.Str(r["FUNCTIONNAME"]);
-                if (!string.IsNullOrEmpty(function) && !_access.IsAdmin && _access.CanView != null && !_access.CanView(function))
+                if (!string.IsNullOrEmpty(r.FunctionName) && !_access.IsAdmin && _access.CanView != null
+                    && !_access.CanView(r.FunctionName))
                     continue;
                 if (!seeBuyPrice && IsBuyPrice(table, name, managerLoai))
                     continue;
 
-                string caption = DbHelper.Str(r["CAPTION"]);
                 var column = new DetailColumn
                 {
                     Field = name,
                     SourceColumn = name,
-                    Header = string.IsNullOrWhiteSpace(caption) ? name : caption.Trim(),
-                    Kind = KindOf(control, DbHelper.Str(r["FORMAT"])),
+                    Header = string.IsNullOrWhiteSpace(r.Caption) ? name : r.Caption.Trim(),
+                    Kind = KindOf(control, r.Format),
                     Width = 120
                 };
-                string refTable = control == "Lookup" ? Upper(DbHelper.Str(r["REFNAME"])) : null;
                 bool hasCode = false;
-                if (refTable != null)
+                if (r.RefTable != null)
                 {
-                    Dictionary<string, int> refFields = IsIdentifier(refTable) ? ReadFields(conn, refTable) : null;
+                    Dictionary<string, int> refFields = null;
+                    if (IsIdentifier(r.RefTable))
+                        batchMeta.FieldsByTable.TryGetValue(r.RefTable, out refFields);
                     if (refFields == null || !refFields.ContainsKey("NAME") || !refFields.ContainsKey("ID"))
                         continue; // không đổi được ra tên: bỏ, không hiện mã GUID.
-                    column.RefTable = refTable;
+                    column.RefTable = r.RefTable;
                     column.RefField = "NAME";
                     column.Width = 150;
-                    hasCode = refFields.ContainsKey("CODE") && DbHelper.Int(r["REFTYPE"]) != 0;
+                    hasCode = refFields.ContainsKey("CODE") && r.RefType != 0;
                 }
                 else if (column.Kind == DetailKind.Money)
                     column.Width = 110;
@@ -219,8 +381,8 @@ namespace Kazuko_FnB.Data
                     column.Width = 95;
                 else if (column.Kind == DetailKind.DateTime)
                     column.Width = 135;
-                var meta = new ColumnMeta { Id = DbHelper.Str(r["ID"]), Column = column };
-                list.Add(hasCode ? WithCode(conn, meta, DbHelper.Str(r["REFID"])) : meta);
+                var meta = new ColumnMeta { Id = r.Id, Column = column };
+                list.Add(hasCode ? WithCode(meta, r.RefId, batchMeta.CodeByTableId) : meta);
             }
             return list;
         }

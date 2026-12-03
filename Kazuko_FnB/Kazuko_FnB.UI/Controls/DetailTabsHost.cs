@@ -87,6 +87,7 @@ namespace Kazuko_FnB.UI.Controls
             public TabPage Control;
             public DataGridView Grid;
             public Label Empty;
+            public bool IsOwn;
             public bool Stale = true;
         }
 
@@ -97,6 +98,7 @@ namespace Kazuko_FnB.UI.Controls
         private readonly IWin32Window _owner;
         private readonly List<Page> _pages = new List<Page>();
         private string _masterId;
+        private ThemeTokens _theme;
         private bool _built;
 
         /// <param name="managerLoai">LOAI của màn quản lý phiếu (cấu hình tab lấy ở form quản lý); -1: màn danh mục.</param>
@@ -166,10 +168,10 @@ namespace Kazuko_FnB.UI.Controls
                     {
                         _ownPage.Text = def.Title;
                         _tabs.TabPages.Remove(_ownPage);
-                        _pages.Add(new Page { Tab = def, Control = _ownPage });
+                        _pages.Add(new Page { Tab = def, Control = _ownPage, IsOwn = true });
                     }
                     else
-                        _pages.Add(BuildPage(def));
+                        _pages.Add(new Page { Tab = def, Control = new TabPage(def.Title) });
                 }
             }
             foreach (Page p in _pages)
@@ -177,6 +179,12 @@ namespace Kazuko_FnB.UI.Controls
                 if (!_tabs.TabPages.Contains(p.Control))
                     _tabs.TabPages.Add(p.Control);
             }
+            // Tab liên quan đang đứng sẵn (màn phiếu kho mở ở tab đầu) không có sự kiện chọn: dựng lưới ngay,
+            // kẻo danh sách trống thì pane trắng.
+            TabPage selected = _tabs.SelectedTab;
+            foreach (Page p in _pages)
+                if (p.Control == selected)
+                    EnsureGridBuilt(p);
         }
 
         /// <summary>Gỡ các tab khỏi TabControl (khi màn chuyển sang chế độ khác).</summary>
@@ -210,19 +218,29 @@ namespace Kazuko_FnB.UI.Controls
 
         public void ApplyTheme(ThemeTokens t)
         {
+            _theme = t;
             foreach (Page p in _pages)
             {
                 p.Control.BackColor = t.Background;
-                if (p.Grid == null)
-                    continue; // tab viết tay: màn tự tô.
-                ThemeApplier.ApplyGrid(p.Grid, t);
-                p.Grid.BorderStyle = BorderStyle.None; // viền đã có ở khung tab: tránh viền kép
-                PaneGrid.ApplyEmptyTheme(p.Grid, p.Empty, t);
+                ApplyGridTheme(p, t);
             }
         }
 
-        private Page BuildPage(DetailTab def)
+        private static void ApplyGridTheme(Page p, ThemeTokens t)
         {
+            if (p.Grid == null || t == null)
+                return; // tab viết tay hoặc chưa dựng lưới.
+            ThemeApplier.ApplyGrid(p.Grid, t);
+            p.Grid.BorderStyle = BorderStyle.None; // viền đã có ở khung tab: tránh viền kép
+            PaneGrid.ApplyEmptyTheme(p.Grid, p.Empty, t);
+        }
+
+        /// <summary>Dựng lưới và cột khi tab được bấm tới lần đầu để không làm chậm lúc mở màn.</summary>
+        private void EnsureGridBuilt(Page p)
+        {
+            if (p.Grid != null || p.IsOwn)
+                return;
+            DetailTab def = p.Tab;
             var grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -238,35 +256,38 @@ namespace Kazuko_FnB.UI.Controls
             PaneGrid.Configure(grid);
             float s = grid.DeviceDpi / 96f;
             var vi = new CultureInfo("vi-VN");
-            foreach (DetailColumn c in def.Columns)
+            if (def.Columns != null)
             {
-                var col = new DataGridViewTextBoxColumn
+                foreach (DetailColumn c in def.Columns)
                 {
-                    Name = "d_" + c.Field,
-                    DataPropertyName = c.Field,
-                    HeaderText = c.Header,
-                    Width = (int)(c.Width * s),
-                    ReadOnly = true,
-                    SortMode = DataGridViewColumnSortMode.Automatic
-                };
-                col.DefaultCellStyle.FormatProvider = vi;
-                switch (c.Kind)
-                {
-                    case DetailKind.Money:
-                        col.DefaultCellStyle.Format = "#,##0.##";
-                        col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        break;
-                    case DetailKind.Date:
-                        col.DefaultCellStyle.Format = "dd/MM/yyyy";
-                        break;
-                    case DetailKind.DateTime:
-                        col.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
-                        break;
-                    case DetailKind.Bool:
-                        col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                        break;
+                    var col = new DataGridViewTextBoxColumn
+                    {
+                        Name = "d_" + c.Field,
+                        DataPropertyName = c.Field,
+                        HeaderText = c.Header,
+                        Width = (int)(c.Width * s),
+                        ReadOnly = true,
+                        SortMode = DataGridViewColumnSortMode.Automatic
+                    };
+                    col.DefaultCellStyle.FormatProvider = vi;
+                    switch (c.Kind)
+                    {
+                        case DetailKind.Money:
+                            col.DefaultCellStyle.Format = "#,##0.##";
+                            col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                            break;
+                        case DetailKind.Date:
+                            col.DefaultCellStyle.Format = "dd/MM/yyyy";
+                            break;
+                        case DetailKind.DateTime:
+                            col.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                            break;
+                        case DetailKind.Bool:
+                            col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                            break;
+                    }
+                    grid.Columns.Add(col);
                 }
-                grid.Columns.Add(col);
             }
             PaneGrid.FitHeaderWidths(grid);
             if (grid.Columns.Count > 0)
@@ -275,18 +296,24 @@ namespace Kazuko_FnB.UI.Controls
             empty.Visible = true;
             grid.CellFormatting += delegate(object sender, DataGridViewCellFormattingEventArgs e)
             {
-                if (e.ColumnIndex < 0 || e.ColumnIndex >= def.Columns.Count || def.Columns[e.ColumnIndex].Kind != DetailKind.Bool)
+                if (def.Columns == null || e.ColumnIndex < 0 || e.ColumnIndex >= def.Columns.Count
+                    || def.Columns[e.ColumnIndex].Kind != DetailKind.Bool)
                     return;
                 bool on = e.Value != null && !(e.Value is DBNull) && Convert.ToInt32(e.Value, CultureInfo.InvariantCulture) != 0;
                 e.Value = on ? "✓" : "";
                 e.FormattingApplied = true;
             };
 
-            var tab = new TabPage(def.Title);
-            tab.Controls.Add(grid);
-            var page = new Page { Tab = def, Control = tab, Grid = grid, Empty = empty };
-            DetailGridMenu.Attach(grid, _owner, delegate { Reload(page); });
-            return page;
+            p.Grid = grid;
+            p.Empty = empty;
+            p.Control.Controls.Add(grid);
+            DetailGridMenu.Attach(grid, _owner, delegate { Reload(p); });
+            ThemeTokens t = _theme ?? ThemeManager.Current;
+            if (t != null)
+            {
+                p.Control.BackColor = t.Background;
+                ApplyGridTheme(p, t);
+            }
         }
 
         private void LoadSelected()
@@ -294,9 +321,11 @@ namespace Kazuko_FnB.UI.Controls
             TabPage selected = _tabs.SelectedTab;
             foreach (Page p in _pages)
             {
-                if (p.Control == selected && p.Stale && p.Grid != null)
+                if (p.Control == selected && !p.IsOwn)
                 {
-                    Reload(p);
+                    EnsureGridBuilt(p);
+                    if (p.Stale)
+                        Reload(p);
                     return;
                 }
             }

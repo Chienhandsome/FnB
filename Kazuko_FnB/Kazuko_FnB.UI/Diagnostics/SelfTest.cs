@@ -47,6 +47,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 DisableAutoCostForTests(databasePath);
                 string schemaBefore = Schema(databasePath);
 
+                DetailTabsGoldenTests(databasePath);
                 ConfigTests(databasePath);
                 RunExtra(databasePath);
 
