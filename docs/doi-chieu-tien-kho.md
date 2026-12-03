@@ -29,4 +29,18 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 ## 4. Còn treo
 - Cần chạy app gốc: #42.1 (thu nợ theo đơn), #42.2 (dấu công nợ nhà cung cấp, xuất trả), mục 2.2.
 - Cần Chiến quyết (bản mới cố ý khác gốc): #47.1, #47.2, #50.3.
-- Chưa đọc: #50.1 cột lưu số tiền của "Giảm giá tiền theo sản phẩm"; công thức bán hàng ngoài các lưới trên.
+- Chưa đọc: #50.1 cột lưu số tiền của "Giảm giá tiền theo sản phẩm"; công thức bán hàng ngoài các lưới trên (làm tròn: xem mục 5).
+
+## 5. Làm tròn ở bán hàng (rà 03/12, base `10c6713`; đọc mã, chưa đo trên app gốc)
+
+| Chỗ | App gốc | Bản viết lại | Kết luận |
+|---|---|---|---|
+| Hóa đơn nhà hàng, thành tiền dòng (`UpdateThanhTien`) | `DONGIA × SL × (1 − %)` hoặc trừ tiền giảm, không làm tròn | `OrderCalculator.CalcLineAmount` như vậy | Khớp |
+| `LamTron` tiền hàng, giảm giá, phí, thuế, tổng | bội `LamTronTien`, `AwayFromZero` | `MoneyRounding.RoundToStep` như vậy | Khớp |
+| % giảm / phí suy từ tiền | 2 số lẻ, `AwayFromZero` | như vậy | Khớp |
+| Báo giá, đặt bàn | khác (bội 100, thuế/tổng không tròn) | dùng `LamTron` | Cố ý khác, đã chốt 21/11 (`specs/bao-gia-ban-hang.md` Q1/P1) |
+| Form `Hóa đơn bán hàng` (bán lẻ) | giảm theo %: bội 100 về số chẵn; tổng: bội `LamTronTien` về số chẵn; % dòng 2 số lẻ về số chẵn | không thấy màn riêng | Không có gì để sửa; khi làm bán lẻ phải theo kiểu về số chẵn, không dùng `MoneyRounding` |
+
+- Form `Hóa đơn bán hàng` không có menu trong POS TAP (`huong-dan-kien-truc-va-ui-cho-claude.md`). `Quản lý bán hàng` gốc có đoạn tính cùng kiểu bán lẻ (`mapper_OnCalculation`); chưa xác minh POS TAP có chạy tới đoạn đó không.
+- Chưa đọc: `Shared.DuLieuHoaDonOk` gốc (không có trong bản export); bản mới cho lệch 10đ nên kiểu làm tròn dòng ở bước kiểm không đổi tiền lưu.
+- Tiền giờ bỏ qua (ngoài phạm vi).

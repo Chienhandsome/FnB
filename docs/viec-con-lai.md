@@ -22,7 +22,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 
 ## 2b. Tiền so với app gốc (đợt 1, `doi-chieu-tien-kho.md`)
 - Ba chỗ lệch ở phiếu kho đã sửa (`17d9cf8`), chờ bấm tay và selftest cuối.
-- Rà làm tròn ở bán hàng (chưa làm).
+- Rà làm tròn ở bán hàng: hóa đơn nhà hàng khớp gốc, không sửa (`doi-chieu-tien-kho.md` §5).
 
 ## 3. Lỗi hiển thị còn lại (sau `77b59bf`)
 - Cửa sổ rộng khoảng 1100 đơn vị (ví dụ 1366×768 ở 125%): lưới món ở Sử dụng dịch vụ và Quản lý bán hàng hẹp, phải cuộn ngang.
