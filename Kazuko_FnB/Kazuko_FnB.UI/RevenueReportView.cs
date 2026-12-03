@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI
     /// dưới cùng: khối tổng cộng 3 nhóm (Doanh thu, Hình thức thanh toán, Thu chi) thuần decimal.
     /// Không chứa SQL; mọi màu và cỡ chữ từ ThemeTokens / ThemeManager.
     /// </summary>
-    internal sealed class RevenueReportView : Panel
+    internal sealed partial class RevenueReportView : Panel
     {
         public const string MenuId = RevenueReportConstants.MenuId;
 

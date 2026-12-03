@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI
     /// và trình xem FastReport nhúng trực tiếp phía dưới dùng mẫu SREPORT.LASTTEMPLATEID.
     /// Không chứa SQL; phần khung theo ThemeTokens / ThemeManager, vùng giấy FastReport giữ nguyên.
     /// </summary>
-    internal sealed class BusinessResultView : Panel
+    internal sealed partial class BusinessResultView : Panel
     {
         public const string MenuId = BusinessResultConstants.MenuId;
 

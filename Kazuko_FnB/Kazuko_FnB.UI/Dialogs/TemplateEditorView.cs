@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// thanh công cụ Cập nhật vào cơ sở dữ liệu / Khôi phục mẫu gốc / Xem trước. Mọi lưu đều đi vào STEMPLATE.TEMPLATE
     /// (Ctrl+S cũng vậy); mở/lưu file từ đĩa bị tắt. Đóng khi còn thay đổi chưa cập nhật thì hỏi.
     /// </summary>
-    internal sealed class TemplateEditorView : UserControl, IConfirmCloseView
+    internal sealed partial class TemplateEditorView : UserControl, IConfirmCloseView
     {
         private static readonly Regex ModifiedStamp = new Regex("ReportInfo\\.Modified=\"[^\"]*\"", RegexOptions.Compiled);
 

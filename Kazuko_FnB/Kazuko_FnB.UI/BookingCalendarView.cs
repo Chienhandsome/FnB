@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI
     /// cố định (loại phòng 90, phòng 109), 2 hàng tiêu đề cố định (tháng + ngày), cột Tổng 40.
     /// Quyết định của Chiến 23/11: giữ y hệt app gốc (§5.1–§5.6) — xem ghi chú ở từng chỗ.
     /// </summary>
-    internal sealed class BookingCalendarView : Panel
+    internal sealed partial class BookingCalendarView : Panel
     {
         /// <summary>ID menu trong SMENU ("Theo dõi đặt phòng").</summary>
         public const string MenuId = "a5142f0f-bc85-4b6e-b1da-6c4436e07a3f";

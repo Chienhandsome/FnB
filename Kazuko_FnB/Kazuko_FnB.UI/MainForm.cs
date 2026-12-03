@@ -292,7 +292,7 @@ namespace Kazuko_FnB.UI
                 kv.Value.Visible = kv.Key == key;
             Control shown;
             if (key != null && _views.TryGetValue(key, out shown))
-                shown.BringToFront();
+                ActivateView(shown);
             UpdateStatus();
         }
 

@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI
     /// Sơ đồ bàn chỉ đọc theo khu vực với 2 dải tab trên (TABHIENTHI=0) và dưới (TABHIENTHI=1, ẩn nếu rỗng)
     /// (docs/specs/su-dung-dich-vu.md §2.1, §2.3, §3.1). Không chứa SQL; mọi màu/cỡ chữ lấy từ ThemeTokens/ThemeManager.
     /// </summary>
-    internal sealed class TableMapView : Panel
+    internal sealed partial class TableMapView : Panel
     {
         private readonly SplitContainer _split = new SplitContainer
         {

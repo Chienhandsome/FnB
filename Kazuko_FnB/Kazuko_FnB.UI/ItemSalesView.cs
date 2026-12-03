@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI
     /// Quyền "Xem giá nhập" kiểm trên đúng phiên của view; không có quyền thì ẩn 5 cột, khối tổng và nút In.
     /// Không chứa SQL; mọi màu và cỡ chữ từ ThemeTokens / ThemeManager.
     /// </summary>
-    internal sealed class ItemSalesView : Panel
+    internal sealed partial class ItemSalesView : Panel
     {
         public const string MenuId = ItemSalesConstants.MenuId;
 

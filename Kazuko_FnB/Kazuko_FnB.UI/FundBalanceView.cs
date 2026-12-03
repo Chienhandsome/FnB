@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI
     /// Màn "Tồn quỹ" (chỉ xem), docs/specs/quy-tien.md §4.7: cây quỹ bên trái, bộ lọc ngày/cửa hàng,
     /// hàng số tổng và lưới thu chi kèm tồn cộng dồn. Mọi phép tính ở FundLedgerRules.
     /// </summary>
-    internal sealed class FundBalanceView : Panel
+    internal sealed partial class FundBalanceView : Panel
     {
         /// <summary>ID mục menu "Tồn quỹ" (form tự viết của app gốc, không gắn bảng chuẩn).</summary>
         public const string MenuId = "380a7acb-1b00-49ba-875a-26757f9f3579";

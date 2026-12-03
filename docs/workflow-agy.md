@@ -17,6 +17,7 @@ Vì code lên `main` mà không ai khác xem, **Claude là người review** và
 - Push chỉ **fast-forward**: không force-push, không merge, không sửa lịch sử `main`.
 - Trước khi push, **toàn bộ diff, kể cả selftest, phải được Claude đọc ít nhất một lần**, cộng dồn qua các vòng (§4 bước 6). Selftest do agy viết qua không chứng minh được gì nếu ca test không kiểm đúng điều tiêu chí nói.
 - Mỗi chức năng có một issue nhãn `agy-patch` ghi kết quả từng vòng, kể cả khi dừng.
+- **Hỏi trước về selftest** (Chiến chốt 03/12/2026): vòng này chạy selftest ở bước 1–2 và 7, nên trước khi bắt đầu một chức năng phải đề xuất và được Chiến đồng ý. Không đồng ý thì không chạy vòng agy; Claude làm trực tiếp, kiểm bằng build.
 
 ## 2. Vai trò
 

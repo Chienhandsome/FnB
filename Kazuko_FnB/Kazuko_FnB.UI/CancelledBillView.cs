@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI
     /// Dòng ghi chú Q3; hai lưới master (22 cột cuộn ngang) – detail (7 cột) chỉ đọc, dùng DetailGridMenu.
     /// Không chứa SQL; mọi màu và cỡ chữ lấy từ ThemeTokens / ThemeManager.
     /// </summary>
-    internal sealed class CancelledBillView : Panel
+    internal sealed partial class CancelledBillView : Panel
     {
         public const string MenuId = CancelledBillConstants.MenuId;
 

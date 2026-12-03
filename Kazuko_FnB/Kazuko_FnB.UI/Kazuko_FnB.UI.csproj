@@ -181,6 +181,13 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="MainForm.Reload.cs" />
+    <Compile Include="Reload\IReloadOnActivate.cs" />
+    <Compile Include="Reload\ViewState.cs" />
+    <Compile Include="Reload\DocumentListsReload.cs" />
+    <Compile Include="Reload\ReportViewsReload.cs" />
+    <Compile Include="Reload\WorkViewsReload.cs" />
+    <Compile Include="Reload\TemplateEditorViewReload.cs" />
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>

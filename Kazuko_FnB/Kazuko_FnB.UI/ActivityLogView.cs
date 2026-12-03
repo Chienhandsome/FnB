@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI
     /// khung phải "CHI TIẾT THAO TÁC" (Tài khoản, Lọc dữ liệu, nút Xóa lưu vết ẩn + lưới đúng 9 cột).
     /// Không chứa SQL; mọi màu và cỡ chữ lấy từ ThemeTokens / ThemeManager.
     /// </summary>
-    internal sealed class ActivityLogView : Panel
+    internal sealed partial class ActivityLogView : Panel
     {
         public const string MenuId = ActivityConstants.MenuId;
 

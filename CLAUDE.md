@@ -19,6 +19,7 @@ Trong repo:
 - Trước mọi task và trước mọi câu trả lời về repo: `git fetch origin main` và xác nhận commit mới nhất. Không làm việc trên base cũ.
 - Chạy app bằng F5 trong Visual Studio. Trước khi build/run phải tắt hẳn app đang chạy (đóng cửa sổ + Shift+F5 nếu đang debug), nếu không DLL bị lock (MSB3021/MSB3027). Nếu luồng bị chặn vì app đang chạy thì tự tắt đúng tiến trình của workspace này, không chờ Chiến tắt tay.
 - Kiểm tra biên dịch bằng **MSBuild hoặc Visual Studio** ở cấu hình **x86** (`Kazuko_FnB` là .NET Framework classic, không phải SDK-style).
+- **Không tự chạy selftest** (Chiến chốt 03/12/2026). Thấy cần thì đề xuất trước khi làm, nêu lý do; Chiến đồng ý mới chạy. Áp dụng cả khi spec hay quy trình khác ghi phải chạy selftest. Kiểm mặc định là build.
 - Sửa code thì làm theo skill `kazuko-patch`: 1 patch/task, build trên đúng base, verify `git apply --check` trên main sạch, strip BOM, ghi rõ base commit.
 - Trước khi giao việc cho `agy`: đọc [`docs/model-agy.md`](docs/model-agy.md) và truyền `-Model` theo bảng ở đó.
 - Trước khi sửa `CLAUDE.md`, `.claude/`, `docs/workflow-agy.md` hoặc `tools/agy/`: trình bày diff, chờ Chiến bảo "go" mới sửa.
