@@ -131,3 +131,11 @@ Rút từ các phiên 23–25/11/2026. Mỗi mục là một lỗi hoặc vướ
 - **`FlowLayoutPanel` AutoScroll đổi một ↔ hai cột:** tắt `AutoScroll` trước khi xếp lại, thanh cuộn dọc còn sót ép nút về một cột.
 - **Công thức cột ẩn của app gốc** (03/12): không thấy trong `code.cs`, `AELAYOUT`, `SCOLUMN.FORMULA` thì giải mã base64 `ViewConfig` của `GridMapper` trong `layout.xml` (lấy đúng `Object ... name="detail" children`, không phải thẻ `Reference`), tìm `<FORMULA>`. Số phiếu: `SFORM.NOTEMPLATE`.
 - **Bản chép app gốc tự đăng nhập và dùng CSDL trong thư mục chép** (03/12): trước khi nhập, kiểm file bị khóa là bản chép. Dữ liệu thử chèn thẳng bằng SQL lúc app đóng rồi chỉ chụp màn cần xem, ít tốn hơn bấm nhập. Ở Phiếu thu, Tab khỏi ô "Phân loại" với chữ mới sẽ mở hộp thêm lý do.
+
+## Rút từ đêm 03→04/12/2026
+- **`PerformClick` trên hộp chưa `Show` không làm gì:** ca thử bấm nút phải mở hộp ngoài màn hình trước.
+- **`SplitContainer`: không đặt `Panel1MinSize`/`Panel2MinSize` trong hàm dựng** (bề rộng mặc định 150, ném `InvalidOperationException`, hộp không mở được). Đặt trong `Load` sau `SplitterDistance`. Build qua, chỉ mở thật mới lộ: hộp mới nào cũng nên dựng và `Show` một lần bằng script trước khi push.
+- **Máy này để 125% nên selftest chạy ở 120 DPI:** kích thước cửa sổ trong ca bố cục phải nhân theo `DeviceDpi`; hộp phải cao không quá 728 px.
+- **Đo bố cục 120 DPI ngoài selftest:** exe nhỏ chứa runspace PowerShell, biên dịch `csc -platform:x86 -win32manifest:app.manifest`, đặt cạnh bản build; trong host này còn phải gán `DpiHelper.deviceDpi = 120` bằng reflection.
+- **Ca so chuỗi trên bản in:** số ngắn ("24") nằm trong số tiền, nhãn dòng đếm cũng là "Tổng cộng". So cả ô hoặc so đúng số tiền định dạng.
+- **agy không build được** nên lỗi biên dịch lộ dần theo từng project; prompt đòi tra chữ ký hàm thật. agy tự tạo subagent rồi chờ thì lượt kết thúc `ERROR`, không có file nào.

@@ -6,3 +6,4 @@
 - Màn Tồn kho thêm nút và menu "In danh sách".
 - TẠM: tệp Excel trùng mặt hàng thành hai dòng, Lưu chặn trùng; dọn sao lưu chỉ xóa đúng mẫu tên; tồn theo ngày lấy giá hiện tại.
 - Còn: kiểm kê "Nhập từ máy kiểm kho" chưa hỗ trợ.
+- 04/12 selftest cuối (1801/8): không ca đỏ nào do lỗi sản phẩm của đợt này.

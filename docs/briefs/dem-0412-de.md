@@ -8,3 +8,4 @@
 - Lưới mặt hàng: "Import định lượng", "Cập nhật nhanh (excel)"; công thức giá dùng chung ở `ProductRepository`.
 - TẠM chính: giá trong tệp khác giá tự tính từ định lượng thì lỗi dòng; import định lượng luôn tính lại cả hai giá.
 - Claude tự sửa 2 lỗi biên dịch (hàm kiểm quyền, `Font` mơ hồ).
+- 04/12 selftest cuối: hộp Cập nhật nhanh không mở được (lỗi thật), ca E1–E3 bấm trên hộp chưa mở. Sửa `b44e0d9`; thử bằng script luồng E1 và F4 đúng giá; E2, E3, F1–F3, F5, F6 chưa chạy.

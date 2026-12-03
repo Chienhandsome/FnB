@@ -7,3 +7,4 @@
 - Đã kiểm: build; dựng 18 mẫu bằng dữ liệu giả, xem ảnh vài mẫu.
 - Chưa kiểm: selftest (dồn cuối đợt); đặt cạnh bản in app gốc; bấm tay; máy in thật.
 - Dữ liệu thử còn trong bản chép: PT26/00001, PN26/00001.
+- 04/12 selftest cuối: 2 ca đỏ đều do ca thử so chuỗi, sửa `b44e0d9`, chưa chạy lại.
