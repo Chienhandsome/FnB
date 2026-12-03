@@ -11,7 +11,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 ## 2. Chức năng đã có nhưng thiếu phần (theo docs)
 | Mảng | Còn thiếu |
 |---|---|
-| In | In danh sách đã làm cả hai đợt (`fb55ffd`, `2199222`), chờ bấm tay; đợt 2 chưa chạy selftest; in phiếu thu/chi và phiếu kho |
+| In | In danh sách đã làm cả hai đợt (`fb55ffd`, `2199222`), chờ bấm tay; in phiếu thu/chi và phiếu kho đã làm (`4eaf262`), chờ selftest cuối, bấm tay và so bản in với app gốc |
 | Nhập Excel | Cập nhật nhanh, Import định lượng (thiếu thông tin); kiểm kê nhập từ máy kiểm kho hoặc Excel |
 | Hệ thống | Sao lưu tự động; kích hoạt bản quyền; kết nối máy chủ Firebird |
 | Danh mục | Quản lý ghi chú pha chế; gán người dùng vào cửa hàng; một số nút trong hộp Mặt hàng, Khu vực, Bàn; Tìm kiếm, In, Thuộc tính ở menu chuột phải tab dưới |
@@ -35,6 +35,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
 - Bố cục 125% mới chụp ngoài màn hình, chưa bấm tay; 150% chưa kiểm; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
+- In phiếu (`4eaf262`, issue #81): chờ selftest cuối.
 - Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới). Đã sửa ở `b656b26`, chờ selftest cuối xác nhận (Chiến: chạy một lần khi xong toàn bộ). Ba ca `SelfTest.Display0312.cs` chưa chạy; từ `77b59bf` máy 125% có `DeviceDpi`=120 nên số selftest có thể đổi.
 - Selftest trên `fb55ffd` (03/12): 1763 đạt, 2 đỏ có từ trước tính năng này, chưa tìm nguyên nhân: Hiển thị 0312 (cột nút Sử dụng dịch vụ 1366x640) và KM UI (bố cục PromotionEditDialog).
 - Checklist bấm thử theo luồng: `checklist-bam-thu.md`.

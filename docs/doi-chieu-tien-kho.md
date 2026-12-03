@@ -27,9 +27,9 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 - #50.1: CSDL mẫu có 5 loại khuyến mại (Giảm giá tổng bill, theo nhóm hàng, % theo sản phẩm, tiền theo sản phẩm, Mua x tặng y).
 
 ## 4. Còn treo
-- #42.1, #42.2 đã đối chiếu trên app gốc (mục 6). Còn cần app gốc: mục 2.2 (làm tròn phiếu xuất, chuyển).
+- #42.1, #42.2 đã đối chiếu trên app gốc (mục 6). Mục 2.2 (làm tròn phiếu xuất) đã đo, xem mục 7.
 - #47.1, #47.2, #50.3: Chiến chốt 03/12 giữ như bản mới (#50.3 vốn giống app gốc). Mã phiếu nhập gốc chỉ thấy tính lại giá vốn sau khi lưu.
-- Chưa đọc: #50.1 cột lưu số tiền của "Giảm giá tiền theo sản phẩm"; công thức bán hàng ngoài các lưới trên (làm tròn: xem mục 5).
+- #50.1 đã đọc xong, xem mục 8. Chưa đọc: công thức bán hàng ngoài các lưới trên (làm tròn: xem mục 5).
 
 ## 5. Làm tròn ở bán hàng (rà 03/12, base `10c6713`; đọc mã, chưa đo trên app gốc)
 
@@ -61,3 +61,20 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 
 - Phiếu chi trả NCC làm nợ giảm: khớp bản mới (T2).
 - Xuất trả: chi tiết đảo dấu cả tổng và tiền thanh toán (550.000); danh sách chỉ đảo tổng, vẫn trừ 50.000 (450.000). App gốc tự lệch đúng 2 lần số tiền thanh toán của phiếu xuất trả. Bản mới theo cách của chi tiết (T3). **Chiến chốt 03/12: giữ 450.000**, cố ý khác danh sách của app gốc.
+
+## 7. Làm tròn phiếu xuất, đo trên app gốc (04/12, bản chép ngoài repo)
+
+| Nhập | `THANHTIEN` dòng đã lưu | `TIENHANG`, `TONGCONG` |
+|---|---|---|
+| 11,5 × 12.345 | 141.967,5 (không làm tròn tới đồng) | giảm 7%: hiện 132.029,78 |
+| 0,5 × 1,01 = 0,505 | 0,50 | 0,51 |
+| 0,5 × 1,03 = 0,515 | 0,51 | 0,52 |
+
+- Suy ra: gốc cắt thành tiền dòng ở 2 số lẻ, còn tổng là tổng chưa cắt rồi làm tròn 2 số lẻ ra xa số 0.
+- Bản mới (`StockDocumentRules`): dòng làm tròn 2 số lẻ về số chẵn, tổng là cộng các dòng đã làm tròn. Lệch tối đa 0,01 đ mỗi dòng.
+- Phiếu chuyển chưa đo (cùng kiểu công thức). **Chưa sửa**, chờ Chiến chốt (issue #82).
+
+## 8. "Giảm giá tiền theo sản phẩm" (#50.1)
+
+- `STABLEDESC` của `DDOTKHUYENMAI` có loại `8be106e5-37b5-4523-8eec-a7c6ea0d40f9` nhưng form gốc chỉ có tab nhập và nhánh bán cho 8 loại khác. Loại này không có tab, không có nhánh áp dụng khi bán.
+- Kết luận: app gốc không lưu số tiền của loại này vào cột nào. Việc bản mới lưu vào `GIABAN` (spec danh mục khuyến mại, T1) là phần thêm, giữ nguyên.
