@@ -181,7 +181,7 @@ namespace Kazuko_FnB.Data
                 "VALUES (" +
                 "@ID, @OID, @PID, @NAME, @UID, @WID, " +
                 "@SLN, @SLNRAW, @SLX, @SLXRAW, " +
-                "@PRICE, 0, @AMT, @NOTE, 0, @ST, " +
+                "@PRICE, @DISC, @AMT, @NOTE, 0, @ST, " +
                 "@UC, @TC, NULL, NULL)",
                 "@ID", lineId,
                 "@OID", orderId,
@@ -194,6 +194,7 @@ namespace Kazuko_FnB.Data
                 "@SLX", slXuat,
                 "@SLXRAW", slXuatRaw,
                 "@PRICE", l.UnitPrice,
+                "@DISC", l.DiscountPct,
                 "@AMT", l.Amount,
                 "@NOTE", NullIfEmpty(l.Note),
                 "@ST", ActiveStatus,

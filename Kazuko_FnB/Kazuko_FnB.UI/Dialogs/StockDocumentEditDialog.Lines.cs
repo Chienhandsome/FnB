@@ -139,10 +139,12 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_detailGrid, "d_unit", "ĐVT", 82, "Thùng", false, false, s);
             AddMoneyColumn(_detailGrid, "d_qty", "Số lượng", 82, "999,99", "#,##0.##", s);
             AddMoneyColumn(_detailGrid, "d_price", "Đơn giá", 96, "999.999.999", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 108, "999.999.999", "N0", s);
+            AddMoneyColumn(_detailGrid, "d_disc", "% giảm", 76, "100,00", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 108, "999.999.999", "#,##0.##", s);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_qty"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_price"] as DataGridViewTextBoxColumn, 2);
-            NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_amount"] as DataGridViewTextBoxColumn, 0);
+            NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_disc"] as DataGridViewTextBoxColumn, 2);
+            NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_amount"] as DataGridViewTextBoxColumn, 2);
             AddTextColumn(_detailGrid, "d_note", "Ghi chú", 120, "Ghi chú dòng", false, false, s);
 
             _detailGrid.CellParsing += DetailCellParsing;
@@ -228,6 +230,7 @@ namespace Kazuko_FnB.UI.Dialogs
                         l.UnitName,
                         l.RawQuantity,
                         l.UnitPrice,
+                        l.DiscountPct,
                         l.Amount,
                         l.Note);
                     _detailGrid.Rows[idx].Tag = l;
@@ -280,6 +283,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 DataGridViewRow r = _detailGrid.Rows[rowIndex];
                 r.Cells["d_qty"].Value = l.RawQuantity;
                 r.Cells["d_price"].Value = l.UnitPrice;
+                r.Cells["d_disc"].Value = l.DiscountPct;
                 r.Cells["d_amount"].Value = l.Amount;
                 r.Cells["d_note"].Value = l.Note ?? "";
             }
@@ -403,6 +407,18 @@ namespace Kazuko_FnB.UI.Dialogs
                 line.UnitPrice = v;
                 StockDocumentRules.RecalcLine(line);
             }
+            else if (col == "d_disc")
+            {
+                decimal v;
+                if (parseFailed || !NumberInput.TryParse(r.Cells["d_disc"].Value, out v))
+                {
+                    SyncDetailRow(e.RowIndex);
+                    OnDirtyChanged();
+                    return;
+                }
+                line.DiscountPct = Math.Max(0m, Math.Min(100m, v));
+                StockDocumentRules.RecalcLine(line);
+            }
             else if (col == "d_amount")
             {
                 decimal v;
@@ -412,7 +428,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     OnDirtyChanged();
                     return;
                 }
-                line.UnitPrice = StockDocumentRules.CalcUnitPriceFromAmount(line.RawQuantity, v);
+                line.UnitPrice = StockDocumentRules.CalcUnitPriceFromAmount(line.RawQuantity, line.DiscountPct, v);
                 StockDocumentRules.RecalcLine(line);
             }
             else if (col == "d_note")

@@ -183,7 +183,8 @@ namespace Kazuko_FnB.Data
                 "SELECT L.ID, L.TDONHANGID, L.DMATHANGID, L.TENHANG, L.DDONVITINHID, L.DKHOHANGID, " +
                 "COALESCE(L.SLNHAP, 0) AS SLNHAP, COALESCE(L.SLNHAPCHUAQUYDOI, 0) AS SLNHAPCHUAQUYDOI, " +
                 "COALESCE(L.SLXUAT, 0) AS SLXUAT, COALESCE(L.SLXUATCHUAQUYDOI, 0) AS SLXUATCHUAQUYDOI, " +
-                "COALESCE(L.DONGIA, 0) AS DONGIA, COALESCE(L.THANHTIEN, 0) AS THANHTIEN, L.NOTE, " +
+                "COALESCE(L.DONGIA, 0) AS DONGIA, COALESCE(L.TILEGIAMGIA, 0) AS TILEGIAMGIA, " +
+                "COALESCE(L.THANHTIEN, 0) AS THANHTIEN, L.NOTE, " +
                 "COALESCE(M.CODE, '') AS PCODE, COALESCE(M.NAME, '') AS PNAME, " +
                 "M.DDONVITINHID AS BASEUNITID, COALESCE(U1.NAME, '') AS BASEUNITNAME, " +
                 "M.DDONVITINHCHANID AS BIGUNITID, COALESCE(U2.NAME, '') AS BIGUNITNAME, " +
@@ -238,6 +239,7 @@ namespace Kazuko_FnB.Data
                     RawQuantity = raw,
                     ConvertedQuantity = converted,
                     UnitPrice = DbHelper.Dec(r["DONGIA"]),
+                    DiscountPct = DbHelper.Dec(r["TILEGIAMGIA"]),
                     Amount = DbHelper.Dec(r["THANHTIEN"]),
                     Note = DbHelper.Str(r["NOTE"]) ?? ""
                 });

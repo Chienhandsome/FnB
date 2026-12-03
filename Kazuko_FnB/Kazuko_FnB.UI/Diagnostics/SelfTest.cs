@@ -49,6 +49,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 DetailTabsGoldenTests(databasePath);
                 Display0312Tests(databasePath);
+                StockRoundingTests();
                 ConfigTests(databasePath);
                 RunExtra(databasePath);
 

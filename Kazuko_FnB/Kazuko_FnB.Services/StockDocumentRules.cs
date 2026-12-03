@@ -24,8 +24,8 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Cập nhật lại số lượng đã quy đổi (SLXUAT / SLNHAP) và THANHTIEN = Round(SL * DONGIA, 0)
-        /// bằng đúng hàm của <see cref="PurchaseRules"/> (không có chiết khấu dòng).
+        /// Cập nhật lại số lượng đã quy đổi (SLXUAT / SLNHAP) và THANHTIEN theo công thức cột của app gốc
+        /// (<see cref="CalcLineAmount"/>).
         /// </summary>
         public static void RecalcLine(StockDocumentLine line)
         {
@@ -33,13 +33,22 @@ namespace Kazuko_FnB.Services
                 return;
             line.ConvertedQuantity = PurchaseRules.CalcConvertedQuantity(
                 line.RawQuantity, line.UnitId, line.BaseUnitId, line.BigUnitId, line.QuyDoi);
-            line.Amount = PurchaseRules.CalcLineAmount(line.RawQuantity, line.UnitPrice, 0m);
+            line.Amount = CalcLineAmount(line.RawQuantity, line.UnitPrice, line.DiscountPct);
         }
 
-        /// <summary>Sửa Thành tiền thì suy ngược DONGIA (dùng lại PurchaseRules với chiết khấu dòng = 0).</summary>
-        public static decimal CalcUnitPriceFromAmount(decimal rawQuantity, decimal amount)
+        /// <summary>
+        /// THANHTIEN dòng xuất / chuyển = SL chưa quy đổi * DONGIA * (1 - TILEGIAMGIA / 100),
+        /// không làm tròn đến đồng; giữ 2 số lẻ đúng bằng cột trong CSDL.
+        /// </summary>
+        public static decimal CalcLineAmount(decimal rawQuantity, decimal unitPrice, decimal discountPct)
         {
-            return PurchaseRules.CalcUnitPriceFromAmount(rawQuantity, 0m, amount);
+            return Math.Round(rawQuantity * unitPrice * (1m - discountPct / 100m), 2, MidpointRounding.ToEven);
+        }
+
+        /// <summary>Sửa Thành tiền thì suy ngược DONGIA (cùng công thức phiếu nhập).</summary>
+        public static decimal CalcUnitPriceFromAmount(decimal rawQuantity, decimal discountPct, decimal amount)
+        {
+            return PurchaseRules.CalcUnitPriceFromAmount(rawQuantity, discountPct, amount);
         }
 
         /// <summary>
@@ -63,7 +72,7 @@ namespace Kazuko_FnB.Services
                 {
                     if (line == null)
                         continue;
-                    tienHang += PurchaseRules.CalcLineAmount(line.RawQuantity, line.UnitPrice, 0m);
+                    tienHang += CalcLineAmount(line.RawQuantity, line.UnitPrice, line.DiscountPct);
                 }
             }
             decimal effTileThue = kind == StockDocumentKind.Export ? 0m : tileThue;

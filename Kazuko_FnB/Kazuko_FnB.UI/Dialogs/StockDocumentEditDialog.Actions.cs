@@ -441,7 +441,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 sb.Append(l.ProductId).Append(':').Append(l.UnitId ?? "").Append(':');
                 sb.Append(l.RawQuantity).Append(':').Append(l.UnitPrice).Append(':');
-                sb.Append(l.Amount).Append(':').Append(l.Note ?? "").Append(';');
+                sb.Append(l.DiscountPct).Append(':').Append(l.Amount).Append(':').Append(l.Note ?? "").Append(';');
             }
             return sb.ToString();
         }

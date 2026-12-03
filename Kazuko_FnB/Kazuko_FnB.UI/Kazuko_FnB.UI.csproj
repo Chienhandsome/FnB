@@ -597,6 +597,7 @@
     <Compile Include="Diagnostics\SelfTest.cs" />
     <Compile Include="Diagnostics\SelfTest.DetailTabs.cs" />
     <Compile Include="Diagnostics\SelfTest.Display0312.cs" />
+    <Compile Include="Diagnostics\SelfTest.StockRounding.cs" />
     <Compile Include="Diagnostics\SelfTest.SampleDataHelpers.cs" />
     <Compile Include="Diagnostics\SelfTest.Booking.TwoUnit.cs" />
     <Compile Include="Diagnostics\SelfTest.Booking.TwoUnit.Ui.cs" />

@@ -143,6 +143,8 @@ namespace Kazuko_FnB.Domain
         /// <summary>SLXUAT (xuất khác) hoặc SLNHAP (chuyển kho) — số lượng đã quy đổi về ĐVT cơ sở.</summary>
         public decimal ConvertedQuantity { get; set; }
         public decimal UnitPrice { get; set; }
+        /// <summary>TILEGIAMGIA của dòng (0–100).</summary>
+        public decimal DiscountPct { get; set; }
         public decimal Amount { get; set; }
         public string Note { get; set; }
 

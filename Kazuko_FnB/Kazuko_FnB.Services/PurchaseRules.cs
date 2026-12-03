@@ -35,7 +35,7 @@ namespace Kazuko_FnB.Services
         /// <summary>Thành tiền một dòng = Round(SL * DONGIA * (1 - TILEGIAMGIA / 100), 0).</summary>
         public static decimal CalcLineAmount(decimal rawQuantity, decimal unitPrice, decimal discountPct)
         {
-            return Math.Round(rawQuantity * unitPrice * (1m - discountPct / 100m), 0, MidpointRounding.AwayFromZero);
+            return Math.Round(rawQuantity * unitPrice * (1m - discountPct / 100m), 0, MidpointRounding.ToEven);
         }
 
         /// <summary>Sửa Thành tiền thì suy ngược DONGIA (0 khi SL = 0 hoặc giảm 100%).</summary>
@@ -46,7 +46,7 @@ namespace Kazuko_FnB.Services
             decimal factor = rawQuantity * (1m - discountPct / 100m);
             if (factor == 0m)
                 return 0m;
-            return Math.Round(amount / factor, 0, MidpointRounding.AwayFromZero);
+            return Math.Round(amount / factor, 0, MidpointRounding.ToEven);
         }
 
         /// <summary>Cập nhật lại SLNHAP và THANHTIEN của một dòng chi tiết.</summary>
@@ -106,7 +106,8 @@ namespace Kazuko_FnB.Services
             else
             {
                 outTile = tileGiamGia;
-                outTienGiam = 100m * Math.Round(tienHang * tileGiamGia / 10000m, 0, MidpointRounding.AwayFromZero);
+                // Về số chẵn khi lẻ đúng ,5 như Math.Round mặc định của app gốc.
+                outTienGiam = 100m * Math.Round(tienHang * tileGiamGia / 10000m, 0, MidpointRounding.ToEven);
             }
 
             decimal tienThue = tileThue * (tienHang - outTienGiam) / 100m;

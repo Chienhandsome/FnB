@@ -62,7 +62,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             PurchaseTotals trTot = StockDocumentRules.CalcTotals(StockDocumentKind.Transfer, lines, 10m, 0m, false, 8m, 15000m);
             // Transfer: sau giảm = 648.000, thuế 8% = 51.840, phí = 15.000 => TONGCONG = 714.840.
 
-            decimal revPrice = StockDocumentRules.CalcUnitPriceFromAmount(3m, 750000m);
+            decimal revPrice = StockDocumentRules.CalcUnitPriceFromAmount(3m, 0m, 750000m);
 
             // Validate: thiếu số phiếu, thiếu kho xuất, thiếu kho nhập, kho nhập trùng kho xuất, dòng trống, SL=0.
             var okLine = new StockDocumentLine { ProductId = "P1", RawQuantity = 1m, UnitPrice = 10000m };
