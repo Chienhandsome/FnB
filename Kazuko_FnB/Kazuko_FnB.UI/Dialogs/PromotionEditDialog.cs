@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed partial class PromotionEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 860;
-        private const int BodyHeight96 = 460;
+        private const int BodyHeight96 = 430; // 460 làm hộp cao quá 1366x768 khi Windows để 125%
 
         private readonly UserSession _session;
         private readonly PromotionService _service;
@@ -137,7 +137,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal Func<IList<PromotionProductItem>, string, PromotionProductItem> ProductPickerOpenerForTest { get; set; }
 
         public PromotionEditDialog(UserSession session, string promotionId, bool readOnly = false)
-            : base("ĐỢT KHUYẾN MẠI - THÊM MỚI", "Thông tin đợt khuyến mại", BodyWidth96, 576)
+            : base("ĐỢT KHUYẾN MẠI - THÊM MỚI", "Thông tin đợt khuyến mại", BodyWidth96, 546)
         {
             _session = session ?? AppSession.Current;
             _service = new PromotionService(_session);

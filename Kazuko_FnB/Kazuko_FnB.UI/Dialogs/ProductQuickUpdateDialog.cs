@@ -90,8 +90,6 @@ namespace Kazuko_FnB.UI.Dialogs
             _split.SplitterWidth = Math.Max(5, (int)(6 * s));
             _split.Panel1.Controls.Add(_grid);
             _split.Panel2.Controls.Add(_grpCommon);
-            _split.Panel1MinSize = (int)(440 * s);
-            _split.Panel2MinSize = (int)(260 * s);
             Body.Controls.Add(_split);
             _split.BringToFront();
 
@@ -99,16 +97,26 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnAccept = AddButton("Chấp nhận", "primary", delegate { OnAcceptClick(); });
             AcceptButton = _btnAccept;
 
-            Load += delegate
-            {
-                int want = Math.Max(_split.Panel1MinSize, _split.Width - (int)(320 * s));
-                if (want < _split.Width - _split.Panel2MinSize)
-                    _split.SplitterDistance = want;
-            };
+            Load += delegate { PlaceSplit(); };
 
             RebuildGridColumns();
             RevalidateAndRender();
             ApplyDialogTheme();
+        }
+
+        // Đặt bề rộng tối thiểu của hai khung sau khi đã có kích thước thật: đặt trong constructor thì
+        // SplitContainer còn rộng mặc định 150 và ném InvalidOperationException, hộp không mở được.
+        private void PlaceSplit()
+        {
+            float s = Dpi;
+            int min1 = (int)(440 * s);
+            int min2 = (int)(260 * s);
+            int max = _split.Width - min2 - _split.SplitterWidth;
+            if (max < min1)
+                return;
+            _split.SplitterDistance = Math.Max(min1, Math.Min(max, _split.Width - (int)(320 * s)));
+            _split.Panel1MinSize = min1;
+            _split.Panel2MinSize = min2;
         }
 
         private void BuildToolbar(float s)

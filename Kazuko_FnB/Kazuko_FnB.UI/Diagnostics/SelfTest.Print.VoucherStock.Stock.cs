@@ -213,7 +213,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                                 bool hasWh = PageTextsContain(texts, "KHO NHẬP IN PHIẾU");
                                 bool hasTotal = PageTextsContain(texts, "398");
                                 bool hasSingleWords = PageTextsContain(texts, "đồng chẵn") && !HasDuplicateDongChan(texts);
-                                bool hasUnitBig = PageTextsContain(texts, "ThùngIP") && !PageTextsContain(texts, "24");
+                                bool hasUnitBig = PageTextsContain(texts, "ThùngIP") && !texts.Exists(kv => (kv.Value ?? "").Trim() == "24"); // số tiền như 240,000 vẫn chứa "24"
                                 pA4DetailsOk = orderOk && hasWh && hasTotal && hasSingleWords && hasUnitBig;
                             }
                         }

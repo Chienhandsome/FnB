@@ -135,6 +135,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool e1TemplateOk = false, e1PreviewGroupOk = false;
                 using (var dlg = new RecipeImportChoiceDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     e1TemplateOk = dlg.ExportTemplateToPathForTest(e1Path);
                     XlsSheetSnapshot tplSnap = ReadFirstXlsSheet(e1Path);
                     e1TemplateOk = e1TemplateOk && tplSnap.ColCount == 3
@@ -153,6 +154,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.LoadFileForTest(e1Path);
                     dlg.PreviewOpenerForTest = delegate (RecipeImportPreviewDialog pv)
                     {
+                        ShowDialogOffscreen(pv);
                         pv.ConfirmSaveOverrideForTest = msg => msg == RecipeImportText.ConfirmSave;
                         // Tên mặt hàng chỉ hiện một lần ở dòng đầu của nhóm
                         e1PreviewGroupOk = pv.GridForTest.Rows.Count == 2
@@ -194,6 +196,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 int e2CountAfterNo = -1;
                 using (var dlgNo = new RecipeImportChoiceDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlgNo);
                     dlgNo.LoadFileForTest(e2Path);
                     dlgNo.ConfirmSkipErrorsOverrideForTest = msg => false;
                     dlgNo.PreviewOpenerForTest = pv => { e2NoPreview = false; return DialogResult.Cancel; };
@@ -204,10 +207,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                 int e2PreviewRows = -1;
                 using (var dlgYes = new RecipeImportChoiceDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlgYes);
                     dlgYes.LoadFileForTest(e2Path);
                     dlgYes.ConfirmSkipErrorsOverrideForTest = msg => true;
                     dlgYes.PreviewOpenerForTest = delegate (RecipeImportPreviewDialog pv)
                     {
+                        ShowDialogOffscreen(pv);
                         e2PreviewRows = pv.GridForTest.Rows.Count;
                         pv.ConfirmSaveOverrideForTest = msg => true;
                         pv.AcceptButtonForTest.PerformClick();
@@ -231,9 +236,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool e3SaveFailed = false;
                 using (var dlgE3 = new RecipeImportChoiceDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlgE3);
                     dlgE3.LoadFileForTest(e3Path);
                     dlgE3.PreviewOpenerForTest = delegate (RecipeImportPreviewDialog pv)
                     {
+                        ShowDialogOffscreen(pv);
                         pv.FaultAfterProductIndexForTest = 0;
                         pv.ConfirmSaveOverrideForTest = msg => true;
                         pv.AcceptButtonForTest.PerformClick();

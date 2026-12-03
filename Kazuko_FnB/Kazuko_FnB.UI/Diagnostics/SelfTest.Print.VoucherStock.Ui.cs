@@ -319,9 +319,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     };
                     view.PrintButtonForTest.PerformClick();
                     Application.DoEvents();
-                    bool noMoneyInPrint = !PageTextsContain(cap.LastTexts, "Tổng cộng")
-                        && !PageTextsContain(cap.LastTexts, "Tiền hàng")
-                        && !PageTextsContain(cap.LastTexts, "398.420");
+                    // "Tổng cộng" còn là nhãn dòng đếm cuối bảng nên không dùng làm dấu hiệu lộ tiền.
+                    bool noMoneyInPrint = !PageTextsContain(cap.LastTexts, "Tiền hàng")
+                        && !PageTextsContain(cap.LastTexts, "398,530")
+                        && !PageTextsContain(cap.LastTexts, "398.530")
+                        && !PageTextsContain(cap.LastTexts, "402,500")
+                        && !PageTextsContain(cap.LastTexts, "402.500");
                     pNoBuyBlockedOk = cap.PreviewCount == 1 && noMoneyInDlg && noMoneyInPrint
                         && PageTextsContain(cap.LastTexts, "PN26/IP001");
                 }

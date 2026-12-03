@@ -111,6 +111,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 });
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f4aPath, null);
                     dlg.ConfirmSaveOverrideForTest = msg => true;
                     dlg.AcceptButtonForTest.PerformClick();
@@ -126,6 +127,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 });
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f4bPath, null);
                     dlg.ConfirmSaveOverrideForTest = msg => true;
                     dlg.AcceptButtonForTest.PerformClick();
@@ -150,6 +152,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f5BuyBlocked = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f5BuyDiffPath, null);
                     string errText = dlg.LastValidationForTest.Rows.Count > 0 ? dlg.LastValidationForTest.Rows[0].ErrorText : "";
                     f5BuyBlocked = dlg.LastValidationForTest.HasErrors
@@ -165,6 +168,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f5CostBlocked = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f5CostDiffPath, null);
                     string errText = dlg.LastValidationForTest.Rows.Count > 0 ? dlg.LastValidationForTest.Rows[0].ErrorText : "";
                     f5CostBlocked = dlg.LastValidationForTest.HasErrors
@@ -180,6 +184,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f5SamePriceAllowed = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f5SamePricePath, null);
                     f5SamePriceAllowed = !dlg.LastValidationForTest.HasErrors
                         && dlg.AcceptButtonForTest.Enabled
@@ -202,6 +207,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f5OffCanSave = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f5OffPath, null);
                     f5OffCanSave = !dlg.LastValidationForTest.HasErrors && dlg.AcceptButtonForTest.Enabled;
                     dlg.ConfirmSaveOverrideForTest = msg => true;
@@ -227,6 +233,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f6Blocked = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f6Path, null);
                     f6Blocked = dlg.LastValidationForTest.HasErrors && !dlg.AcceptButtonForTest.Enabled;
                 }

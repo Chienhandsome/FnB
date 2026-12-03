@@ -74,6 +74,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f1ConfirmOk = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     f1CommonOff = !dlg.AnyCommonFieldCheckedForTest();
                     var map = new Dictionary<ProductQuickUpdateField, int>
                     {
@@ -122,6 +123,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f2AfterRemoveErrorsOk = false;
                 using (var dlg = new ProductQuickUpdateDialog(adminSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlg);
                     dlg.LoadExcelForTest(f2Path, null);
                     f2BlockedWithErrors = dlg.LastValidationForTest.ErrorRowCount == 2 && !dlg.AcceptButtonForTest.Enabled;
                     dlg.RemoveErrorsButtonForTest.PerformClick();
@@ -202,6 +204,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool f3HidePriceFields = false;
                 using (var dlgNoPrice = new ProductQuickUpdateDialog(editNoPriceSession) { SuppressPopup = true })
                 {
+                    ShowDialogOffscreen(dlgNoPrice);
                     List<ProductQuickUpdateField> commonFields = dlgNoPrice.AvailableCommonFieldsForTest();
                     List<ProductQuickUpdateFieldSpec> schemaFields = ProductQuickUpdateSchema.GetAllFields(false);
                     f3HidePriceFields = !commonFields.Contains(ProductQuickUpdateField.BuyPrice)

@@ -67,7 +67,9 @@ namespace Kazuko_FnB.UI.Diagnostics
         {
             using (var host = MakeOffscreenHost())
             {
-                host.ClientSize = new System.Drawing.Size(1366, 640);
+                // Tiêu chí ghi 1366x640 ở 96 DPI; máy để 125%/150% thì nhân theo tỉ lệ.
+                float s = host.DeviceDpi / 96f;
+                host.ClientSize = new System.Drawing.Size((int)(1366 * s), (int)(640 * s));
                 var view = new ServiceOrderView(session) { Dock = DockStyle.Fill, SuppressPopup = true };
                 host.Controls.Add(view);
                 host.Show();
