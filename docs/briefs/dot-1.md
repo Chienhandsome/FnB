@@ -8,12 +8,14 @@
 - Comment issue #42, #47.
 - Sửa phiếu kho theo `specs/sua-lam-tron-kho.md` (Chiến duyệt), **commit `17d9cf8`**.
 
+- Khóa ô Thành tiền phiếu xuất, chuyển như app gốc (Chiến chốt), **commit `0df131c`**; bỏ hàm suy ngược giá của phiếu kho, sửa ca selftest hộp phiếu.
+
 ## Đã kiểm
+- Dựng hộp xuất và chuyển, thêm một dòng: ô Thành tiền chỉ đọc, SL, Đơn giá, % giảm sửa được.
 - Build x86, 51 cảnh báo như trước; 227 mục chụp ở 96 và 120 DPI không lỗi.
 - Bản copy CSDL: lưu rồi đọc lại phiếu xuất và chuyển kho, % giảm và thành tiền đúng ở cả dòng đối ứng.
 
 ## Còn
-- Thành tiền phiếu xuất, chuyển: gốc khóa, bản mới cho sửa (chờ Chiến).
 - Rà làm tròn ở bán hàng.
 - #42.1, #42.2: cần chạy app gốc (báo Chiến trước khi mở).
 - #50: cột lưu số tiền của "Giảm giá tiền theo sản phẩm".

@@ -22,7 +22,6 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 
 ## 2b. Tiền so với app gốc (đợt 1, `doi-chieu-tien-kho.md`)
 - Ba chỗ lệch ở phiếu kho đã sửa (`17d9cf8`), chờ bấm tay và selftest cuối.
-- Phiếu xuất, chuyển: bản mới cho sửa Thành tiền, app gốc khóa ô này. Chờ Chiến quyết.
 - Rà làm tròn ở bán hàng (chưa làm).
 
 ## 3. Lỗi hiển thị còn lại (sau `77b59bf`)

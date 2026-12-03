@@ -11,7 +11,7 @@ Làm: hộp phiếu, ghi `TDONHANG` + `TDONHANGCHITIET`, kiểm tồn, quy đổ
 ## 2. Xuất khác
 
 - Đầu phiếu: Ngày (khóa như phiếu nhập), Số phiếu (tự sinh `PX` + yy + / + 5 chữ số, TẠM), Kho xuất (bắt buộc), Nhân viên xuất, Nhà cung cấp (tùy chọn, dùng cho xuất trả hàng), Diễn giải, Ghi chú.
-- Dòng: mặt hàng, ĐVT, Số lượng (`SLXUATCHUAQUYDOI`; `SLXUAT = QUYDOI × …` khi xuất theo ĐVT chẵn), Đơn giá mặc định `GIABAN` (hoặc `GIANHAP`/`GIAVON` theo cấu hình "giá sử dụng khi chuyển, xuất kho" = 0/1/2), Thành tiền, cột "% giảm" từng dòng (`sua-lam-tron-kho.md`).
+- Dòng: mặt hàng, ĐVT, Số lượng (`SLXUATCHUAQUYDOI`; `SLXUAT = QUYDOI × …` khi xuất theo ĐVT chẵn), Đơn giá mặc định `GIABAN` (hoặc `GIANHAP`/`GIAVON` theo cấu hình "giá sử dụng khi chuyển, xuất kho" = 0/1/2), Thành tiền (chỉ đọc), cột "% giảm" từng dòng (`sua-lam-tron-kho.md`).
 - **Công thức (T1):** `THANHTIEN = SL × DONGIA × (1 − % giảm / 100)`, giữ 2 số lẻ; `TIENHANG = ΣTHANHTIEN`; `TILETHUE = TIENTHUE = PHIVANCHUYEN = 0`; `TONGCONG = TIENHANG − TIENGIAMGIA`.
 - Lưu: mọi dòng `SLXUAT > 0`; dòng ghi `DKHOHANGID` = kho xuất; `LOAI = 2`, `DKHOXUATID`, `STATUS = 30`, `DATHANHTOAN = 30`.
 - **Kiểm tồn:** khi kho xuất không cho âm (kho tắt "cho phép âm kho" và cấu hình toàn hệ thống mặc định chặn): tổng `SLXUAT` theo mặt hàng không được vượt tồn hiện có của kho (ĐVT cơ sở). Vượt: không lưu, nêu tên mặt hàng, tồn có, số xuất.

@@ -8,7 +8,7 @@
 2. `THANHTIEN` phiếu xuất, chuyển giữ 2 số lẻ (về số chẵn), không làm tròn đến đồng; lưới hiện số lẻ khi có.
 3. Làm tròn đến đồng về số chẵn (như `Math.Round(x, 0)` của gốc) ở: `THANHTIEN` phiếu nhập, đơn giá suy ngược từ thành tiền, `TIENGIAMGIA` theo % của phiếu nhập, xuất, chuyển.
 
-Không đổi: Thành tiền vẫn sửa được trên bản mới (gốc khóa ở phiếu xuất, chuyển; chưa được duyệt đổi). Bán hàng chưa rà.
+Thành tiền ở phiếu xuất, chuyển: khóa như app gốc (Chiến 03/12: "Khóa như app gốc", `0df131c`); phiếu nhập vẫn sửa được. Không đổi: bán hàng chưa rà.
 
 ## Tiêu chí nghiệm thu
 - [x] Xuất 2 × 50.000 giảm 10%: thành tiền 90.000; mở lại phiếu còn đủ % giảm. (lưu, đọc lại trên bản copy)
