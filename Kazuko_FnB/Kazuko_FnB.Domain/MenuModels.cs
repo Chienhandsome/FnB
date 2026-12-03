@@ -68,6 +68,8 @@ namespace Kazuko_FnB.Domain
 
         public string Title { get; set; }
         public string Glyph { get; set; }
+        /// <summary>Số cột các hàng trong thẻ; 0 hoặc 1 = một cột.</summary>
+        public int Columns { get; set; }
         public List<MenuNode> Items { get; private set; }
     }
 

@@ -167,6 +167,11 @@ namespace Kazuko_FnB.UI
             {
                 var top = new ToolStripMenuItem(root.Title) { Tag = root };
                 AddChildren(top, root, usedShortcuts);
+                if (root.IsLeaf) // nút trên thanh menu không có mục con (AppFood, Từ xa)
+                {
+                    MenuNode captured = root;
+                    top.Click += delegate { HandleNode(captured); };
+                }
                 _menu.Items.Add(top);
             }
             _menu.StyleItems(S);

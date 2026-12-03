@@ -993,6 +993,7 @@
     <Compile Include="Shell\MainMenuBuilder.cs" />
     <Compile Include="Shell\ReportMenuTreeBuilder.cs" />
     <Compile Include="Shell\ToolbarLayout.cs" />
+    <Compile Include="Shell\ExtraMenu.cs" />
     <Compile Include="Dialogs\ToolbarCustomizeDialog.cs" />
     <Compile Include="ThemeApplier.cs" />
     <Compile Include="Theme\BuiltInThemes.cs" />

@@ -40,6 +40,9 @@ namespace Kazuko_FnB.UI
             P("đổi mật khẩu", "key"), P("đăng xuất", "export"), P("thoát", "cancel"),
             P("đăng ký bản quyền", "data_protection"), P("thông tin phần mềm", "info"),
 
+            // Ngoài app gốc
+            P("appfood", "shop"), P("từ xa", "tablet_android"), P("hóa đơn điện tử", "data_sheet"), P("hđđt", "data_sheet"),
+
             // Thanh công cụ
             P("tùy chỉnh", "settings"),
 
@@ -82,6 +85,7 @@ namespace Kazuko_FnB.UI
 
         private static readonly KeyValuePair<string, string>[] GroupRules =
         {
+            P("appfood", "shop"), P("từ xa", "tablet_android"), P("hóa đơn điện tử", "data_sheet"), P("hđđt", "data_sheet"),
             P("hệ thống", "settings"), P("hoạt động", "shop"), P("khách hàng", "contacts"), P("kho hàng", "package"),
             P("công nợ", "debt"), P("quỹ", "safe"), P("nhân sự", "businessman"), P("quản trị", "manager"),
             P("báo cáo", "statistics"), P("trợ giúp", "faq")

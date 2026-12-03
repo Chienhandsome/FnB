@@ -37,25 +37,80 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Gọi sau khi đã thêm mục: bỏ lề icon/tick và đặt kích thước theo DPI.</summary>
         public void StyleItems(float scale)
         {
+            _scale = scale;
             Padding = new Padding((int)(14 * scale), (int)(2 * scale), (int)(8 * scale), (int)(2 * scale));
             foreach (ToolStripItem top in Items)
             {
-                top.Padding = new Padding((int)(4 * scale), (int)(6 * scale), (int)(20 * scale), (int)(6 * scale));
-                top.Margin = new Padding((int)(3 * scale), 0, (int)(3 * scale), 0);
                 var mi = top as ToolStripMenuItem;
                 if (mi != null)
                 {
                     // Ảnh trong suốt giữ chỗ cho icon nhóm; renderer vẽ icon font đè lên.
                     mi.ImageScaling = ToolStripItemImageScaling.None;
-                    // Ảnh rộng hơn icon để có khoảng cách giữa viền trái và icon (icon vẽ căn giữa ảnh).
-                    mi.Image = Placeholder((int)(36 * scale), (int)(18 * scale));
                     mi.ImageAlign = ContentAlignment.MiddleLeft;
                     mi.TextImageRelation = TextImageRelation.ImageBeforeText;
                     // Rê chuột vào mục là mở menu thả xuống (MenuStrip chuẩn chỉ mở khi bấm).
                     mi.MouseEnter += OpenOnHover;
-                    StyleDropDown(mi, scale, Font);
+                    StyleDropDown(mi, scale, DropDownFont);
                 }
             }
+            _level = -1;
+            FitItems();
+        }
+
+        // Các mức gọn dần để mọi mục nằm trên một hàng: {rộng ô icon, lề phải, khoảng cách mục, cỡ chữ x10}.
+        private static readonly int[][] Levels =
+        {
+            new[] { 36, 20, 3, 105 },
+            new[] { 28, 8, 2, 105 },
+            new[] { 22, 2, 1, 100 },
+            new[] { 20, 0, 0, 90 },
+            new[] { 0, 2, 1, 90 }       // quá hẹp: bỏ icon
+        };
+
+        private static readonly Font DropDownFont = new Font("Segoe UI Semibold", 10.5f);
+        private float _scale;
+        private int _level = -1;
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            FitItems();
+        }
+
+        /// <summary>MenuStrip giấu mục không vừa bề ngang, nên chọn mức rộng nhất mà mọi mục còn đủ chỗ.</summary>
+        private void FitItems()
+        {
+            if (_scale <= 0 || Width <= 0 || Items.Count == 0)
+                return;
+            for (int i = 0; i < Levels.Length; i++)
+            {
+                ApplyLevel(i);
+                int total = Padding.Horizontal;
+                foreach (ToolStripItem top in Items)
+                    total += top.GetPreferredSize(Size.Empty).Width + top.Margin.Horizontal;
+                if (total <= Width)
+                    break;
+            }
+        }
+
+        private void ApplyLevel(int level)
+        {
+            if (level == _level)
+                return;
+            _level = level;
+            int[] v = Levels[level];
+            Font old = Font;
+            Font = new Font("Segoe UI Semibold", v[3] / 10f);
+            foreach (ToolStripItem top in Items)
+            {
+                top.Padding = new Padding((int)(4 * _scale), (int)(6 * _scale), (int)(v[1] * _scale), (int)(6 * _scale));
+                top.Margin = new Padding((int)(v[2] * _scale), 0, (int)(v[2] * _scale), 0);
+                var mi = top as ToolStripMenuItem;
+                if (mi != null)
+                    mi.Image = v[0] == 0 ? null : Placeholder((int)(v[0] * _scale), (int)(18 * _scale));
+            }
+            if (old != null && old != DefaultFont)
+                old.Dispose();
         }
 
         // ---- tự đóng menu khi chuột rời khỏi mục và toàn bộ menu thả xuống (kể cả menu con)

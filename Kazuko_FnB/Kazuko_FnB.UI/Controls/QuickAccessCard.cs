@@ -44,6 +44,14 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Hệ số nén chiều cao hàng (1 = đầy đủ) để vừa màn hình, không cần cuộn dọc.</summary>
         public float Density { get; set; }
 
+        /// <summary>Số cột của các hàng chức năng (mặc định 1).</summary>
+        public int Columns { get; set; }
+
+        private int ColumnCount
+        {
+            get { return Math.Max(1, Columns); }
+        }
+
         public QuickAccessCard()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
@@ -81,7 +89,7 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Chiều cao cần để hiện hết các hàng.</summary>
         public int RequiredHeight(float s)
         {
-            return HeaderHeight(s) + TopGap(s) + _items.Count * (RowHeight(s) + RowGap(s)) + (int)(6 * s * Density);
+            return HeaderHeight(s) + TopGap(s) + ((_items.Count + ColumnCount - 1) / ColumnCount) * (RowHeight(s) + RowGap(s)) + (int)(6 * s * Density);
         }
 
         private int HeaderHeight(float s)
@@ -107,8 +115,11 @@ namespace Kazuko_FnB.UI.Controls
         private Rectangle RowRect(int i, float s)
         {
             int pad = (int)(14 * s);
-            int y = HeaderHeight(s) + TopGap(s) + i * (RowHeight(s) + RowGap(s));
-            return new Rectangle(pad, y, Width - pad * 2, RowHeight(s));
+            int cols = ColumnCount;
+            int gap = (int)(8 * s);
+            int w = (Width - pad * 2 - gap * (cols - 1)) / cols;
+            int y = HeaderHeight(s) + TopGap(s) + (i / cols) * (RowHeight(s) + RowGap(s));
+            return new Rectangle(pad + (i % cols) * (w + gap), y, w, RowHeight(s));
         }
 
         private int HitRow(Point p)
@@ -241,7 +252,9 @@ namespace Kazuko_FnB.UI.Controls
                 }
 
                 int bs = Math.Min((int)(30 * s), r.Height - (int)(6 * s));
-                var badge = new Rectangle(r.X + (int)(10 * s), r.Y + (r.Height - bs) / 2, bs, bs);
+                // Nhiều cột thì ô hẹp: thu lề quanh icon để chữ đủ chỗ.
+                int lead = (int)((ColumnCount > 1 ? 6 : 10) * s);
+                var badge = new Rectangle(r.X + lead, r.Y + (r.Height - bs) / 2, bs, bs);
                 Image rowIcon = IconCatalog.ForItem(_items[i].Title);
                 if (rowIcon != null)
                 {
@@ -264,7 +277,9 @@ namespace Kazuko_FnB.UI.Controls
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
 
-                var textRect = new Rectangle(badge.Right + (int)(12 * s), r.Y, r.Right - badge.Right - (int)(20 * s), r.Height);
+                int textGap = (int)((ColumnCount > 1 ? 6 : 12) * s);
+                var textRect = new Rectangle(badge.Right + textGap, r.Y,
+                    r.Right - badge.Right - textGap - (int)((ColumnCount > 1 ? 4 : 8) * s), r.Height);
                 TextRenderer.DrawText(g, _items[i].Title, _rowFont, textRect, TextColor,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);

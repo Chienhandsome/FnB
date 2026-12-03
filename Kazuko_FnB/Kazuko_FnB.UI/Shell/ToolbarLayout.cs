@@ -39,7 +39,12 @@ namespace Kazuko_FnB.UI
             }
             Trim(_defaults);
             foreach (MenuNode root in model.Roots)
-                Index(root);
+            {
+                if (root.IsLeaf)
+                    _known[root.Id] = root;
+                else
+                    Index(root);
+            }
         }
 
         /// <summary>Đổ nút lên thanh và xử lý bấm (kể cả nút "Tùy chỉnh").</summary>

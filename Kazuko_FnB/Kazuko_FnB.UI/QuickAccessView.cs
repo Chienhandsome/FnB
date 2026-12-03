@@ -30,7 +30,7 @@ namespace Kazuko_FnB.UI
 
             foreach (QuickGroup g in groups)
             {
-                var card = new QuickAccessCard { Title = g.Title, Glyph = g.Glyph };
+                var card = new QuickAccessCard { Title = g.Title, Glyph = g.Glyph, Columns = g.Columns };
                 card.SetItems(g.Items);
                 card.ItemClicked += delegate (object sender, MenuNode node)
                 {
