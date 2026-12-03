@@ -20,17 +20,17 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 | Giao diện | Hộp thông báo theo theme (ST3, đang hoãn); ô ngày giờ tự vẽ (ST4b); áp style từng màn (ST5+) |
 | Tab dưới | Tiêu chí còn mở ở `specs/tab-duoi-cay-trai/nghiem-thu.md` §1 |
 
-## 3. Lỗi hiển thị thấy khi soát ảnh (03/12, bản `b656b26`)
-- Báo cáo tự dựng (`AutoReportView`): nhãn ô lọc là tên trường thô, ví dụ `TDONHANG.DNHACUNGCAPID`, `DKHOHANG.NAME`.
-- Một số báo cáo bảng rộng (ví dụ Danh sách phiếu nhập kho theo nhà cung cấp): cột bên phải nằm ngoài khổ trang. Chưa đối chiếu app gốc, chưa thử in.
-- Sử dụng dịch vụ: ở 1366×640 cột nút giữa lưới và cây món bị cắt ngang, phải cuộn. Ảnh `--render-screen` ở 125% còn ngắt chữ, cụt nhãn (`Ngày`, `Số khách`, `Thanh toán`). Chưa bấm tay.
+## 3. Lỗi hiển thị còn lại (sau `77b59bf`)
+- Cửa sổ rộng khoảng 1100 đơn vị (ví dụ 1366×768 ở 125%): lưới món ở Sử dụng dịch vụ và Quản lý bán hàng hẹp, phải cuộn ngang.
+- Báo cáo tự dựng: nhãn ô lọc có thể xuống dòng tách khỏi ô của nó.
+- Ba lỗi thấy khi soát 03/12 đã sửa (`specs/sua-hien-thi-0312.md`), chờ bấm tay.
 
 ## 4. Nợ kiểm thử
 - Issue "Bấm thử" còn mở trên GitHub (bán hàng, thanh toán, quỹ, kho, công nợ, lương...); danh sách ở `specs/QUEUE.md`.
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
-- Phần lớn màn chưa kiểm 125/150% DPI; nhiều báo cáo chưa đối chiếu số với app gốc.
+- Bố cục 125% mới chụp ngoài màn hình, chưa bấm tay; 150% chưa kiểm; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
-- Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới). Đã sửa ở `b656b26`, chờ selftest cuối xác nhận (Chiến: chạy một lần khi xong toàn bộ).
+- Selftest trên `53d57db` (03/12): 1733 đạt, 1 đỏ (mở Danh mục khách hàng 1.000 khách chậm do tab dưới). Đã sửa ở `b656b26`, chờ selftest cuối xác nhận (Chiến: chạy một lần khi xong toàn bộ). Ba ca `SelfTest.Display0312.cs` chưa chạy; từ `77b59bf` máy 125% có `DeviceDpi`=120 nên số selftest có thể đổi.
 - Checklist bấm thử theo luồng: `checklist-bam-thu.md`.
 
 ## 5. Việc gác lại
