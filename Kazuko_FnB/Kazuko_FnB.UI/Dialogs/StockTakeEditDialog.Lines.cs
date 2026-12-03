@@ -121,7 +121,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 WrapContents = false,
                 Padding = new Padding(0, (int)(3 * s), 0, 0)
             };
-            foreach (FlatButton b in new[] { _btnDeleteLine, _btnUncounted, _btnExportExcel })
+            foreach (FlatButton b in new[] { _btnDeleteLine, _btnUncounted, _btnImportExcel, _btnExportExcel })
             {
                 b.Font = bodyFont;
                 b.Height = (int)(34 * s);
@@ -131,6 +131,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _btnDeleteLine.Click += delegate { DeleteLine(); };
             _btnUncounted.Click += delegate { OpenUncountedDialog(); };
+            _btnImportExcel.Click += delegate { ImportExcel(); };
             _btnExportExcel.Click += delegate { ExportDetailGridToExcel(); };
             lineRow.Controls.Add(lineFlow);
 

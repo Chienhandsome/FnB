@@ -64,6 +64,7 @@ namespace Kazuko_FnB.UI
         {
             _gridMenu = new ThemedContextMenu();
             _gridMenu.AddItem("Làm mới", Keys.F5, delegate { ReloadAll(); });
+            _gridMenu.AddItem("In danh sách", delegate { PrintList(); });
             ToolStripMenuItem exportItem = _gridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);
@@ -284,6 +285,9 @@ namespace Kazuko_FnB.UI
             _split.BackColor = Draw.StrongBorder(t);
             _split.Panel1.BackColor = _split.Panel2.BackColor = t.Background;
             ThemeApplier.ApplyInput(_txtSearch, t, t.Background, Draw.StrongBorder(t));
+            _dtAsOf.ApplyTheme(t, t.Background);
+            _lblCutoff.ForeColor = IsViewingHistoricalDate() ? t.Primary : t.TextMuted;
+            _lblPriceNote.ForeColor = t.TextMuted;
             foreach (FieldFrame f in _frames)
                 f.ApplyTheme(t, t.Background);
             ThemeApplier.ApplyGrid(_grid, t);

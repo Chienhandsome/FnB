@@ -279,7 +279,9 @@ namespace Kazuko_FnB.UI
             string caption = string.IsNullOrEmpty(item.Code)
                 ? (item.Name ?? "")
                 : (item.Code + " - " + (item.Name ?? ""));
-            _detailTitle.Text = "Tồn chi tiết theo kho — " + caption;
+            _detailTitle.Text = IsViewingHistoricalDate()
+                ? "Tồn chi tiết theo kho (" + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), DateTime.Today) + ") — " + caption
+                : "Tồn chi tiết theo kho — " + caption;
 
             List<InventoryWarehouseDetailRow> details = _service.BuildProductWarehouseDetails(
                 item, _allowedWarehouses, _stockByWarehouse, _chkHideZero.Checked);

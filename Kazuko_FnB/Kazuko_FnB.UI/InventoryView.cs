@@ -45,19 +45,23 @@ namespace Kazuko_FnB.UI
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
         private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly DateBox _dtAsOf = new DateBox();
         private readonly ComboBox _productType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
         private readonly CheckBox _chkBelowMin = new ThemedCheckBox { Text = "Chỉ hiện hàng dưới mức tồn tối thiểu", AutoSize = true };
         private readonly CheckBox _chkHideZero = new ThemedCheckBox { Text = "Ẩn hàng tồn 0", AutoSize = true };
         private readonly Label _lblCutoff = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Tag = "muted" };
+        private readonly Label _lblPriceNote = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Visible = false, Tag = "muted" };
         private readonly Label _treeTitle = new Label { Text = "Nhóm mặt hàng", Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = true, ShowRootLines = true };
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In danh sách" };
         private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
+        private readonly ListPrintCoordinator _listPrint = new ListPrintCoordinator();
 
         private readonly DataGridView _grid = new DataGridView();
         private readonly Label _empty = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Visible = false };
@@ -76,15 +80,23 @@ namespace Kazuko_FnB.UI
         // Hook kiểm thử UI (selftest).
         internal bool SuppressPopup { get; set; }
         internal string LastExportMessageForTest { get; private set; }
+        internal string LastListPrintMessageForTest { get; private set; }
         internal IGridExportOutput GridExportOutputForTest { get; set; }
+        internal IPrintOutputHandler ListPrintOutputForTest { get; set; }
+        internal Func<ListPrintConfigDialog, DialogResult> ListPrintDialogOpenerForTest { get; set; }
+        internal Func<string, PrintTemplateRecord> ListPrintTemplateLoaderForTest { get; set; }
         internal DataGridView GridForTest { get { return _grid; } }
         internal ComboBox WarehouseComboForTest { get { return _warehouse; } }
+        internal DateBox AsOfDateBoxForTest { get { return _dtAsOf; } }
+        internal Label CutoffLabelForTest { get { return _lblCutoff; } }
+        internal Label PriceNoteLabelForTest { get { return _lblPriceNote; } }
         internal ComboBox ProductTypeComboForTest { get { return _productType; } }
         internal InputBox SearchBoxForTest { get { return _txtSearch; } }
         internal CheckBox BelowMinCheckForTest { get { return _chkBelowMin; } }
         internal CheckBox HideZeroCheckForTest { get { return _chkHideZero; } }
         internal TreeView GroupTreeForTest { get { return _tree; } }
         internal FlatButton FilterButtonForTest { get { return _btnFilter; } }
+        internal FlatButton PrintListButtonForTest { get { return _btnPrint; } }
         internal FlatButton ExcelButtonForTest { get { return _btnExcel; } }
         internal FlatButton RefreshButtonForTest { get { return _btnRefresh; } }
         internal ThemedContextMenu GridMenuForTest { get { return _gridMenu; } }
@@ -173,7 +185,7 @@ namespace Kazuko_FnB.UI
                 Font = _headingFont
             };
 
-            string[] captions = { "Kho", "Loại hàng", "Tìm kiếm" };
+            string[] captions = { "Kho", "Tồn đến ngày", "Loại hàng", "Tìm kiếm" };
             int lblColW = MeasureMaxWidth(captions, _bodyFont, (int)Math.Ceiling(16 * s));
             int rowMinW = lblColW + (int)Math.Ceiling(190 * s);
             int chkMinW = Math.Max(
@@ -185,24 +197,28 @@ namespace Kazuko_FnB.UI
             {
                 Dock = DockStyle.Top,
                 ColumnCount = 2,
-                RowCount = 6,
+                RowCount = 8,
                 Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(6 * s)),
-                Height = (int)(3 * 40 * s + 2 * 30 * s + 26 * s + 12 * s)
+                Height = (int)(4 * 40 * s + 2 * 30 * s + 24 * s + 22 * s + 12 * s)
             };
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
+            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 30 * s));
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 30 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 26 * s));
+            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24 * s));
+            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 22 * s));
 
             _txtSearch.Placeholder = "Mã hàng, tên mặt hàng...";
             _warehouse.KeyDown += OnKeyDown;
+            _dtAsOf.Inner.KeyDown += OnKeyDown;
             _productType.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _warehouse.SelectedIndexChanged += delegate { if (!_loading) ReloadStock(); };
+            _dtAsOf.ValueChanged += delegate { if (!_loading) ReloadStock(); };
             _productType.SelectedIndexChanged += delegate { if (!_loading) ApplyLocalFilter(); };
             _txtSearch.TextChanged += delegate { if (!_loading) ApplyLocalFilter(); };
 
@@ -219,16 +235,24 @@ namespace Kazuko_FnB.UI
             _lblCutoff.Dock = DockStyle.Fill;
             _lblCutoff.Margin = new Padding((int)(2 * s), (int)(2 * s), 0, 0);
 
-            AddFilterRow(panel, 0, "Kho", _warehouse, s);
-            AddFilterRow(panel, 1, "Loại hàng", _productType, s);
-            AddFilterRow(panel, 2, "Tìm kiếm", _txtSearch, s);
+            _lblPriceNote.Font = _smallFont;
+            _lblPriceNote.Text = InventoryConstants.HistoricalPriceNote;
+            _lblPriceNote.Dock = DockStyle.Fill;
+            _lblPriceNote.Margin = new Padding((int)(2 * s), 0, 0, 0);
 
-            panel.Controls.Add(_chkBelowMin, 0, 3);
+            AddFilterRow(panel, 0, "Kho", _warehouse, s);
+            AddFilterRow(panel, 1, "Tồn đến ngày", _dtAsOf, s);
+            AddFilterRow(panel, 2, "Loại hàng", _productType, s);
+            AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, s);
+
+            panel.Controls.Add(_chkBelowMin, 0, 4);
             panel.SetColumnSpan(_chkBelowMin, 2);
-            panel.Controls.Add(_chkHideZero, 0, 4);
+            panel.Controls.Add(_chkHideZero, 0, 5);
             panel.SetColumnSpan(_chkHideZero, 2);
-            panel.Controls.Add(_lblCutoff, 0, 5);
+            panel.Controls.Add(_lblCutoff, 0, 6);
             panel.SetColumnSpan(_lblCutoff, 2);
+            panel.Controls.Add(_lblPriceNote, 0, 7);
+            panel.SetColumnSpan(_lblPriceNote, 2);
 
             _treeTitle.Font = _headingFont;
             _treeTitle.Height = (int)(30 * s);
@@ -265,8 +289,11 @@ namespace Kazuko_FnB.UI
                 Font = _bodyFont
             };
             var input = field as InputBox;
+            var dateBox = field as DateBox;
             if (input != null)
                 input.Inner.Font = _bodyFont;
+            else if (dateBox != null)
+                dateBox.Inner.Font = _bodyFont;
             else
                 field.Font = _bodyFont;
 
@@ -295,7 +322,7 @@ namespace Kazuko_FnB.UI
                 WrapContents = false,
                 Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s))
             };
-            foreach (FlatButton b in new[] { _btnFilter, _btnExcel, _btnRefresh })
+            foreach (FlatButton b in new[] { _btnFilter, _btnPrint, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
@@ -305,6 +332,7 @@ namespace Kazuko_FnB.UI
             }
 
             _btnFilter.Click += delegate { ReloadStock(); };
+            _btnPrint.Click += delegate { PrintList(); };
             _btnExcel.Click += delegate { ExportGridToExcel(); };
             _btnRefresh.Click += delegate { ReloadAll(); };
 

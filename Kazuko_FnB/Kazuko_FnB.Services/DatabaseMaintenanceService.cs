@@ -156,13 +156,15 @@ namespace Kazuko_FnB.Services
             return DatabaseOperationResult.Ok(CreateSuccessMessage, fullTarget);
         }
 
-        /// <summary>Sao lưu CSDL đang mở ra tệp .gbk.</summary>
-        public DatabaseOperationResult Backup(string sourceDatabasePath, string rawBackupPath)
+        /// <summary>Sao lưu CSDL đang mở ra tệp .gbk (hoặc đường dẫn tệp tạm chính xác khi ensureGbkExtension = false).</summary>
+        public DatabaseOperationResult Backup(string sourceDatabasePath, string rawBackupPath, bool ensureGbkExtension = true)
         {
             if (string.IsNullOrWhiteSpace(sourceDatabasePath) || !File.Exists(sourceDatabasePath))
                 return DatabaseOperationResult.Fail("Không tìm thấy cơ sở dữ liệu đang sử dụng để sao lưu.");
 
-            string target = EnsureExtension(rawBackupPath, ".gbk");
+            string target = ensureGbkExtension
+                ? EnsureExtension(rawBackupPath, ".gbk")
+                : (rawBackupPath == null ? "" : rawBackupPath.Trim());
             if (string.IsNullOrWhiteSpace(target))
                 return DatabaseOperationResult.Fail("Chưa chọn tệp đích để sao lưu.");
 

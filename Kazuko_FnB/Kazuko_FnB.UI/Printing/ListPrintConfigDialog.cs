@@ -37,6 +37,14 @@ namespace Kazuko_FnB.UI.Printing
             AutoSize = false
         };
 
+        private readonly Label _lblOverflowWarning = new Label
+        {
+            AutoSize = false,
+            Visible = false,
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        private readonly Func<ListPrintConfig, bool> _overflowChecker;
         private readonly FlatButton _btnShow;
         private readonly FlatButton _btnClose;
         private readonly Font _bodyFont;
@@ -46,11 +54,16 @@ namespace Kazuko_FnB.UI.Printing
 
         public ListPrintConfig Result { get; private set; }
         internal string LastValidationMessageForTest { get; private set; }
+        internal string LastWarningMessageForTest { get; private set; }
 
-        public ListPrintConfigDialog(string defaultTitle, IList<ListPrintColumnSpec> columns)
-            : base(ListPrintConstants.DialogTitle, ListPrintConstants.DialogSubtitle, 480, 536)
+        public ListPrintConfigDialog(
+            string defaultTitle,
+            IList<ListPrintColumnSpec> columns,
+            Func<ListPrintConfig, bool> overflowChecker = null)
+            : base(ListPrintConstants.DialogTitle, ListPrintConstants.DialogSubtitle, 480, 572)
         {
             float s = Dpi;
+            _overflowChecker = overflowChecker;
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
             _templateFrame = new FieldFrame(_cboTemplate, 0);
@@ -66,11 +79,14 @@ namespace Kazuko_FnB.UI.Printing
             CancelButton = _btnClose;
 
             Body.AutoScroll = false;
-            FitBody(480, 420);
+            FitBody(480, 456);
 
             BuildLayout(s, defaultTitle ?? "");
             PopulateTemplates();
             PopulateColumns(columns);
+            _cboTemplate.SelectedIndexChanged += delegate { UpdateOverflowWarning(); };
+            _chkRowNumber.CheckedChanged += delegate { UpdateOverflowWarning(); };
+            UpdateOverflowWarning();
 
             Shown += delegate { _txtTitle.Inner.Focus(); };
         }
@@ -112,9 +128,10 @@ namespace Kazuko_FnB.UI.Printing
             y += headingH + (int)(6 * s);
 
             int chkRowH = Math.Max((int)(28 * s), TextRenderer.MeasureText("In cột số thứ tự", _bodyFont).Height + (int)(8 * s));
-            int bottomPad = (int)(10 * s);
-            int bodyH = (int)(420 * s);
-            int colFrameH = Math.Max((int)(140 * s), bodyH - y - chkRowH - bottomPad - (int)(10 * s));
+            int warnH = Math.Max((int)(34 * s), TextRenderer.MeasureText("Ág", _bodyFont).Height * 2 + (int)(6 * s));
+            int bottomPad = (int)(8 * s);
+            int bodyH = (int)(456 * s);
+            int colFrameH = Math.Max((int)(140 * s), bodyH - y - chkRowH - warnH - bottomPad - (int)(14 * s));
 
             _colBorderPanel.SetBounds(padX, y, fullW, colFrameH);
             _colBorderPanel.Paint += DrawColumnBorder;
@@ -125,10 +142,14 @@ namespace Kazuko_FnB.UI.Printing
             _colScrollPanel.SetBounds(1, 1, Math.Max(10, fullW - 2), Math.Max(10, colFrameH - 2));
             _colScrollPanel.Resize += delegate { LayoutColumnCheckBoxes(); };
             _colBorderPanel.Controls.Add(_colScrollPanel);
-            y += colFrameH + (int)(10 * s);
+            y += colFrameH + (int)(8 * s);
 
             _chkRowNumber.Font = _bodyFont;
             _chkRowNumber.SetBounds(padX, y, fullW, chkRowH);
+            y += chkRowH + (int)(4 * s);
+
+            _lblOverflowWarning.Font = _bodyFont;
+            _lblOverflowWarning.SetBounds(padX, y, fullW, warnH);
 
             Body.Controls.Add(_lblTitle);
             Body.Controls.Add(_txtTitle);
@@ -139,6 +160,7 @@ namespace Kazuko_FnB.UI.Printing
             Body.Controls.Add(_lblColumns);
             Body.Controls.Add(_colBorderPanel);
             Body.Controls.Add(_chkRowNumber);
+            Body.Controls.Add(_lblOverflowWarning);
         }
 
         private void PopulateTemplates()
@@ -180,6 +202,7 @@ namespace Kazuko_FnB.UI.Printing
                             Font = _bodyFont,
                             Tag = spec
                         };
+                        chk.CheckedChanged += delegate { UpdateOverflowWarning(); };
                         _columnCheckBoxes.Add(chk);
                         _colScrollPanel.Controls.Add(chk);
                     }
@@ -227,7 +250,7 @@ namespace Kazuko_FnB.UI.Printing
             }
         }
 
-        private void AcceptConfiguration()
+        private ListPrintConfig BuildCurrentConfig()
         {
             var selected = new List<ListPrintColumnSpec>();
             for (int i = 0; i < _columnCheckBoxes.Count; i++)
@@ -249,18 +272,11 @@ namespace Kazuko_FnB.UI.Printing
                 }
             }
 
-            if (selected.Count == 0)
-            {
-                LastValidationMessageForTest = ListPrintConstants.NoColumnSelectedMessage;
-                Msg.Warning(this, ListPrintConstants.NoColumnSelectedMessage);
-                return;
-            }
-
             string templateName = _cboTemplate.SelectedItem as string;
             if (string.IsNullOrWhiteSpace(templateName))
                 templateName = ListPrintConstants.DefaultTemplateName;
 
-            Result = new ListPrintConfig
+            return new ListPrintConfig
             {
                 Title = _txtTitle.Text ?? "",
                 Note = _txtNote.Text ?? "",
@@ -268,6 +284,45 @@ namespace Kazuko_FnB.UI.Printing
                 IncludeRowNumber = _chkRowNumber.Checked,
                 SelectedColumns = selected
             };
+        }
+
+        private void UpdateOverflowWarning()
+        {
+            if (_overflowChecker == null)
+            {
+                _lblOverflowWarning.Visible = false;
+                _lblOverflowWarning.Text = "";
+                return;
+            }
+            ListPrintConfig current = BuildCurrentConfig();
+            bool overflow = current.SelectedColumns.Count > 0 && _overflowChecker(current);
+            _lblOverflowWarning.Text = overflow ? ListPrintConstants.TooManyNumericColumnsWarning : "";
+            _lblOverflowWarning.Visible = overflow;
+        }
+
+        private void AcceptConfiguration()
+        {
+            ListPrintConfig cfg = BuildCurrentConfig();
+            if (cfg.SelectedColumns.Count == 0)
+            {
+                LastValidationMessageForTest = ListPrintConstants.NoColumnSelectedMessage;
+                Msg.Warning(this, ListPrintConstants.NoColumnSelectedMessage);
+                return;
+            }
+
+            if (_overflowChecker != null && _overflowChecker(cfg))
+            {
+                LastWarningMessageForTest = ListPrintConstants.TooManyNumericColumnsWarning;
+                _lblOverflowWarning.Text = ListPrintConstants.TooManyNumericColumnsWarning;
+                _lblOverflowWarning.Visible = true;
+                Msg.Warning(this, ListPrintConstants.TooManyNumericColumnsWarning);
+            }
+            else
+            {
+                LastWarningMessageForTest = null;
+            }
+
+            Result = cfg;
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -297,6 +352,8 @@ namespace Kazuko_FnB.UI.Printing
             _chkRowNumber.BackColor = Body.BackColor;
             _chkRowNumber.ForeColor = _theme.Text;
             _chkRowNumber.Invalidate();
+            _lblOverflowWarning.BackColor = Body.BackColor;
+            _lblOverflowWarning.ForeColor = _theme.Danger;
             _colBorderPanel.Invalidate();
         }
 
@@ -318,6 +375,7 @@ namespace Kazuko_FnB.UI.Printing
         internal ThemedCheckBox IncludeRowNumberCheckBoxForTest { get { return _chkRowNumber; } }
         internal FlatButton ShowButtonForTest { get { return _btnShow; } }
         internal FlatButton CloseButtonForTest { get { return _btnClose; } }
+        internal Label OverflowWarningLabelForTest { get { return _lblOverflowWarning; } }
 
         protected override void Dispose(bool disposing)
         {

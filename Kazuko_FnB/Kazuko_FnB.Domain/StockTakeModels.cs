@@ -23,6 +23,9 @@ namespace Kazuko_FnB.Domain
         public const string WarehouseLockedOnEdit = "Không thể đổi kho kiểm kê khi phiếu đã có dòng chi tiết.";
         public const string SystemStockChanged = "Tồn hệ thống đã thay đổi, hãy xem lại.";
         public const string DeleteConfirm = "Bạn có muốn xóa phiếu kiểm kê đang chọn vĩnh viễn khỏi hệ thống không?";
+        public const string SelectColumnCode = "Mời bạn chọn cột 'Mã hàng'";
+        public const string SelectColumnName = "Mời bạn chọn cột 'Tên hàng'";
+        public const string SelectColumnActualQty = "Mời bạn chọn cột 'Số lượng thực tế'";
 
         public static string DuplicateProductInLines(string itemName)
         {
@@ -207,6 +210,35 @@ namespace Kazuko_FnB.Domain
         public static StockTakeDeleteResult Fail(string message)
         {
             return new StockTakeDeleteResult { Ok = false, ErrorMessage = message };
+        }
+    }
+
+    /// <summary>Ánh xạ cột khi nhập Excel chi tiết phiếu kiểm kê (-1 = không chọn).</summary>
+    public sealed class StockTakeExcelColumnMap
+    {
+        public int ItemCol { get; set; }
+        public int ActualQtyCol { get; set; }
+        public int UnitCol { get; set; }
+
+        public StockTakeExcelColumnMap()
+        {
+            ItemCol = -1;
+            ActualQtyCol = -1;
+            UnitCol = -1;
+        }
+    }
+
+    /// <summary>Kết quả đọc và kiểm tra dữ liệu nhập Excel cho phiếu kiểm kê.</summary>
+    public sealed class StockTakeExcelImportResult
+    {
+        public bool Ok { get; set; }
+        public List<string> Errors { get; set; }
+        public List<StockTakeLine> Lines { get; set; }
+
+        public StockTakeExcelImportResult()
+        {
+            Errors = new List<string>();
+            Lines = new List<StockTakeLine>();
         }
     }
 }

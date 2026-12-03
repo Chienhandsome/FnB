@@ -32,6 +32,8 @@ namespace Kazuko_FnB.Domain
 
         public const string NoColumnSelectedMessage = "Vui lòng chọn ít nhất một cột hiển thị để in.";
         public const string NoPrintableColumnsMessage = "Lưới hiện không có cột hiển thị nào để in.";
+        public const string TooManyNumericColumnsWarning =
+            "Quá nhiều cột số cho khổ giấy này, hãy bỏ bớt cột hoặc chọn A4 nằm ngang.";
     }
 
     /// <summary>Mô tả một cột đang hiện trên lưới dùng cho hộp "Cấu hình trang in" và bộ dựng bảng.</summary>

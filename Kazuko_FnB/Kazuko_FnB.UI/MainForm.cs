@@ -333,6 +333,7 @@ namespace Kazuko_FnB.UI
                     return;
                 }
             }
+            WaitForAutoBackupOnClosing();
             base.OnFormClosing(e);
         }
 
@@ -342,8 +343,7 @@ namespace Kazuko_FnB.UI
             DocTab t = _tabs.SelectedTab;
             _status.LeftText = (t == null ? "" : "Đang xem: " + t.Title + "    ") +
                                DateTime.Now.ToString("HH:mm:ss - dd/MM/yyyy", CultureInfo.InvariantCulture);
-            _status.MiddleText = "Đăng ký bản quyền: Dùng thử, còn " +
-                                 TrialRules.DaysLeft(_installDate, DateTime.Today) + " ngày";
+            _status.MiddleText = BuildMiddleStatusText();
             _status.RightText = "CSDL: " + (_session.DatabasePath ?? "");
         }
 
@@ -440,6 +440,7 @@ namespace Kazuko_FnB.UI
         {
             base.OnShown(e);
             UpdateMaximizedBounds();
+            StartAutoBackupIfEligible();
         }
 
         protected override void OnLocationChanged(EventArgs e)

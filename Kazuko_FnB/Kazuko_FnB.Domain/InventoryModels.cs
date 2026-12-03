@@ -26,6 +26,7 @@ namespace Kazuko_FnB.Domain
         public const string EmptyNoItems = "Không có mặt hàng tồn kho khớp điều kiện lọc.";
         public const string EmptyWarehouseDetail = "Chọn một mặt hàng để xem tồn chi tiết theo từng kho.";
         public const string EmptyWarehouseDetailNoRows = "Không có kho nào khớp điều kiện hiển thị cho mặt hàng đang chọn.";
+        public const string HistoricalPriceNote = "Giá trị vốn/bán tính theo giá hiện tại.";
     }
 
     /// <summary>Trạng thái tô màu dòng tồn kho trên lưới (spec §1).</summary>
@@ -107,6 +108,8 @@ namespace Kazuko_FnB.Domain
         public bool OnlyBelowMinStock { get; set; }
         /// <summary>Tích "Ẩn hàng tồn 0" (ẩn dòng có tồn == 0, vẫn giữ tồn âm và tồn dương).</summary>
         public bool HideZeroStock { get; set; }
+        /// <summary>Tồn đến hết ngày (null hoặc &gt;= hôm nay = tồn hiện tại như cũ).</summary>
+        public DateTime? AsOfDate { get; set; }
     }
 
     /// <summary>Tổng cộng giá trị của lưới tồn kho đang hiển thị (thuần decimal).</summary>

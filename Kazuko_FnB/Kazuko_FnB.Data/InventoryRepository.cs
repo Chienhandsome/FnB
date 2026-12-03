@@ -29,12 +29,12 @@ namespace Kazuko_FnB.Data
         /// Đọc tồn kho một mặt hàng tại một kho bằng đúng hàm dùng chung
         /// <see cref="ServiceOrderRepository.GetStockBalanceIn"/>.
         /// </summary>
-        public decimal GetStockBalance(string productId, string warehouseId)
+        public decimal GetStockBalance(string productId, string warehouseId, DateTime? upperBoundExclusive = null)
         {
             if (string.IsNullOrEmpty(productId) || string.IsNullOrEmpty(warehouseId))
                 return 0m;
             return DbHelper.Read(_databasePath, conn =>
-                ServiceOrderRepository.GetStockBalanceIn(conn, null, productId, warehouseId, ""));
+                ServiceOrderRepository.GetStockBalanceIn(conn, null, productId, warehouseId, "", upperBoundExclusive));
         }
 
         /// <summary>
@@ -42,31 +42,47 @@ namespace Kazuko_FnB.Data
         /// Giữ nguyên điều kiện lọc (STATUS = 30, LOAI &lt;&gt; 0 hoặc LOAI = 0 và DATHANHTOAN = 30)
         /// và công thức SUM(SLNHAP - SLXUAT) của <see cref="ServiceOrderRepository.GetStockBalanceIn"/>.
         /// </summary>
-        public Dictionary<string, decimal> LoadStockBalancesByWarehouse(string warehouseId)
+        public Dictionary<string, decimal> LoadStockBalancesByWarehouse(string warehouseId, DateTime? upperBoundExclusive = null)
         {
             if (string.IsNullOrEmpty(warehouseId))
                 return new Dictionary<string, decimal>(StringComparer.Ordinal);
-            return DbHelper.Read(_databasePath, conn => LoadStockBalancesByWarehouseIn(conn, null, warehouseId));
+            return DbHelper.Read(_databasePath, conn => LoadStockBalancesByWarehouseIn(conn, null, warehouseId, upperBoundExclusive));
         }
 
         public static Dictionary<string, decimal> LoadStockBalancesByWarehouseIn(
             FbConnection conn,
             FbTransaction tx,
-            string warehouseId)
+            string warehouseId,
+            DateTime? upperBoundExclusive = null)
         {
             var map = new Dictionary<string, decimal>(StringComparer.Ordinal);
             if (string.IsNullOrEmpty(warehouseId))
                 return map;
 
-            DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT C.DMATHANGID, COALESCE(SUM(COALESCE(C.SLNHAP, 0) - COALESCE(C.SLXUAT, 0)), 0) AS TONKHO " +
-                "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
-                "WHERE C.DKHOHANGID = @W " +
-                "AND C.DMATHANGID IS NOT NULL " +
-                "AND COALESCE(H.STATUS, 0) = 30 " +
-                "AND (COALESCE(H.LOAI, 0) <> 0 OR (COALESCE(H.LOAI, 0) = 0 AND COALESCE(H.DATHANHTOAN, 0) = 30)) " +
-                "GROUP BY C.DMATHANGID",
-                "@W", warehouseId);
+            DataTable dt;
+            if (upperBoundExclusive.HasValue)
+            {
+                dt = DbHelper.Table(conn, tx,
+                    "SELECT C.DMATHANGID, COALESCE(SUM(COALESCE(C.SLNHAP, 0) - COALESCE(C.SLXUAT, 0)), 0) AS TONKHO " +
+                    "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
+                    "WHERE C.DKHOHANGID = @W " +
+                    "AND C.DMATHANGID IS NOT NULL " +
+                    "AND " + ServiceOrderRepository.StockBalanceHeaderFilterSql + " " +
+                    "AND H.NGAY IS NOT NULL AND H.NGAY < @ToExcl " +
+                    "GROUP BY C.DMATHANGID",
+                    "@W", warehouseId, "@ToExcl", upperBoundExclusive.Value);
+            }
+            else
+            {
+                dt = DbHelper.Table(conn, tx,
+                    "SELECT C.DMATHANGID, COALESCE(SUM(COALESCE(C.SLNHAP, 0) - COALESCE(C.SLXUAT, 0)), 0) AS TONKHO " +
+                    "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
+                    "WHERE C.DKHOHANGID = @W " +
+                    "AND C.DMATHANGID IS NOT NULL " +
+                    "AND " + ServiceOrderRepository.StockBalanceHeaderFilterSql + " " +
+                    "GROUP BY C.DMATHANGID",
+                    "@W", warehouseId);
+            }
 
             foreach (DataRow r in dt.Rows)
             {
@@ -153,14 +169,14 @@ namespace Kazuko_FnB.Data
         /// Tải danh sách mặt hàng theo dõi tồn kho (loại rỗng, '0' kiêm vật tư, '2' nguyên liệu; STATUS = 30; bỏ 'KM')
         /// kèm số tồn tại <paramref name="warehouseId"/> trong cùng một kết nối đọc.
         /// </summary>
-        public List<InventoryItemRow> LoadStockItems(string warehouseId, bool sortByCode)
+        public List<InventoryItemRow> LoadStockItems(string warehouseId, bool sortByCode, DateTime? upperBoundExclusive = null)
         {
             if (string.IsNullOrEmpty(warehouseId))
                 return new List<InventoryItemRow>();
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                Dictionary<string, decimal> balances = LoadStockBalancesByWarehouseIn(conn, null, warehouseId);
+                Dictionary<string, decimal> balances = LoadStockBalancesByWarehouseIn(conn, null, warehouseId, upperBoundExclusive);
                 return LoadStockItemsWithBalancesIn(conn, balances, sortByCode);
             });
         }
@@ -176,7 +192,8 @@ namespace Kazuko_FnB.Data
             IList<string> allowedWarehouseIds,
             bool sortByCode,
             out Dictionary<string, Dictionary<string, decimal>> balancesByWarehouse,
-            string selectedWarehouseId = null)
+            string selectedWarehouseId = null,
+            DateTime? upperBoundExclusive = null)
         {
             var perWh = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.Ordinal);
             balancesByWarehouse = perWh;
@@ -190,7 +207,7 @@ namespace Kazuko_FnB.Data
                 {
                     if (string.IsNullOrEmpty(whId) || !seen.Add(whId))
                         continue;
-                    perWh[whId] = LoadStockBalancesByWarehouseIn(conn, null, whId);
+                    perWh[whId] = LoadStockBalancesByWarehouseIn(conn, null, whId, upperBoundExclusive);
                 }
 
                 Dictionary<string, decimal> mainBalances;
@@ -224,7 +241,10 @@ namespace Kazuko_FnB.Data
         /// Đọc tồn kho một mặt hàng trên từng kho được phép bằng đúng hàm dùng chung
         /// <see cref="ServiceOrderRepository.GetStockBalanceIn"/> trong một kết nối đọc.
         /// </summary>
-        public Dictionary<string, decimal> LoadProductStockByWarehouses(string productId, IList<string> allowedWarehouseIds)
+        public Dictionary<string, decimal> LoadProductStockByWarehouses(
+            string productId,
+            IList<string> allowedWarehouseIds,
+            DateTime? upperBoundExclusive = null)
         {
             var result = new Dictionary<string, decimal>(StringComparer.Ordinal);
             if (string.IsNullOrEmpty(productId) || allowedWarehouseIds == null || allowedWarehouseIds.Count == 0)
@@ -237,7 +257,7 @@ namespace Kazuko_FnB.Data
                 {
                     if (string.IsNullOrEmpty(whId) || !seen.Add(whId))
                         continue;
-                    result[whId] = ServiceOrderRepository.GetStockBalanceIn(conn, null, productId, whId, "");
+                    result[whId] = ServiceOrderRepository.GetStockBalanceIn(conn, null, productId, whId, "", upperBoundExclusive);
                 }
                 return result;
             });

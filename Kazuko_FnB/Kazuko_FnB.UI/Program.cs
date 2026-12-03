@@ -88,6 +88,9 @@ namespace Kazuko_FnB
 
                 using (var main = new MainForm(session))
                 {
+                    main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(
+                        settings.UseServer, settings.ServerHost, session.DatabasePath);
+                    main.EnableAutoBackupOnShown = true;
                     Application.Run(main);
                     if (!main.LogoutRequested)
                         return 0;

@@ -93,6 +93,8 @@ namespace Kazuko_FnB.Services
         public static int DoanhSoTuongUngVoi1Diem { get { return GetInt("DoanhSoTuongUngVoi1Diem"); } }
         public static bool KichHoatLuuVetHoatDong { get { return GetBool("KichHoatLuuVetHoatDong"); } }
         public static bool TuDongSaoLuuDuLieu { get { return GetBool("TuDongSaoLuuDuLieu"); } }
+        public static int SoNgaySaoLuu { get { return GetInt("SoNgaySaoLuu", 0); } }
+        public static string DuongDanSaoLuu { get { return GetText("DuongDanSaoLuu", ""); } }
 
         // ---- Khóa của chức năng Danh mục mặt hàng (spec 3.7) ----
 

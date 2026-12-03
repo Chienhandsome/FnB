@@ -192,6 +192,28 @@ namespace Kazuko_FnB.UI.Printing
             return widths;
         }
 
+        /// <summary>Chia bề rộng ưu tiên đủ chỗ cho cột số (hàm thuần chuyển tiếp sang <see cref="ListPrintWidthLayout"/>).</summary>
+        public static float[] ComputeNumericSafeWidths(
+            float[] rawWidths,
+            bool[] isNumeric,
+            float[] minNumericWidths,
+            float textFloor,
+            float targetTotalWidth,
+            out bool overflow)
+        {
+            return ListPrintWidthLayout.ComputeNumericSafeWidths(
+                rawWidths, isNumeric, minNumericWidths, textFloor, targetTotalWidth, out overflow);
+        }
+
+        /// <summary>Kiểm tra tổ hợp cột và khổ giấy hiện chọn có bị quá nhiều cột số (vượt bề rộng ngay cả ở 6pt) hay không.</summary>
+        public static bool CheckNumericOverflow(DataGridView grid, ListPrintConfig config, float tableWidth)
+        {
+            if (grid == null || config == null || config.SelectedColumns == null || config.SelectedColumns.Count == 0)
+                return false;
+            DataTable table0 = BuildDataTable(grid, config.SelectedColumns, config.IncludeRowNumber);
+            return ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth).HasOverflow;
+        }
+
         /// <summary>
         /// Dựng mẫu FastReport trong bộ nhớ từ mẫu gốc STEMPLATE và dữ liệu lưới rồi chạy FastReportEngine.TryPrepare.
         /// </summary>
@@ -204,8 +226,25 @@ namespace Kazuko_FnB.UI.Printing
             out PrintJobData printJob,
             out string errorMessage)
         {
+            bool hasOverflow;
+            return TryBuildAndPrepare(
+                grid, config, baseTemplate, companyInfo,
+                out preparedReport, out printJob, out hasOverflow, out errorMessage);
+        }
+
+        public static bool TryBuildAndPrepare(
+            DataGridView grid,
+            ListPrintConfig config,
+            PrintTemplateRecord baseTemplate,
+            CompanyPrintInfo companyInfo,
+            out Report preparedReport,
+            out PrintJobData printJob,
+            out bool hasNumericOverflow,
+            out string errorMessage)
+        {
             preparedReport = null;
             printJob = null;
+            hasNumericOverflow = false;
             errorMessage = null;
 
             if (grid == null)
@@ -229,14 +268,15 @@ namespace Kazuko_FnB.UI.Printing
                 return false;
             }
 
+            DataTable table0 = BuildDataTable(grid, config.SelectedColumns, config.IncludeRowNumber);
+
             bool usedParamPlaceholders;
             float tableWidth;
             PrintTemplateRecord injectedTemplate = ListPrintTemplateInjector.InjectTableIntoTemplate(
-                baseTemplate, config, out usedParamPlaceholders, out tableWidth, out errorMessage);
+                baseTemplate, config, table0, out usedParamPlaceholders, out tableWidth, out hasNumericOverflow, out errorMessage);
             if (injectedTemplate == null)
                 return false;
 
-            DataTable table0 = BuildDataTable(grid, config.SelectedColumns, config.IncludeRowNumber);
             var ds = new DataSet("Data");
             ds.Tables.Add(table0);
 

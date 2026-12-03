@@ -244,6 +244,34 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
+        /// Tính cận trên độc quyền (<c>NGAY &lt; upperBoundExclusive</c>) cho chức năng "Tồn kho theo ngày"
+        /// (docs/specs/ton-theo-ngay.md):
+        /// - null hoặc ngày &gt;= hôm nay: trả null để giữ nguyên truy vấn hiện tại (không thêm điều kiện ngày).
+        /// - ngày trước hôm nay: trả 00:00 của ngày kế tiếp (<c>asOfDate.Date.AddDays(1)</c>).
+        /// </summary>
+        public static DateTime? ResolveAsOfUpperBoundExclusive(DateTime? asOfDate, DateTime today)
+        {
+            if (!asOfDate.HasValue)
+                return null;
+            DateTime d = asOfDate.Value.Date;
+            if (d >= today.Date)
+                return null;
+            return d.AddDays(1);
+        }
+
+        public static bool IsHistoricalAsOfDate(DateTime? asOfDate, DateTime today)
+        {
+            return ResolveAsOfUpperBoundExclusive(asOfDate, today).HasValue;
+        }
+
+        public static string FormatAsOfCaption(DateTime? asOfDate, DateTime today)
+        {
+            if (IsHistoricalAsOfDate(asOfDate, today))
+                return "Tồn đến hết ngày " + asOfDate.Value.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            return "Ngày chốt: hiện tại";
+        }
+
+        /// <summary>
         /// Dựng bảng tồn chi tiết theo từng kho cho một mặt hàng (màn Tồn nhiều kho, docs/specs/quan-tri-nho.md §4):
         /// chỉ liệt kê các kho trong <paramref name="allowedWarehouses"/>; kho tồn 0 vẫn hiện khi
         /// <paramref name="hideZeroStock"/> tắt, ngược lại ẩn; ẩn/xóa giá vốn và giá trị vốn khi không có quyền xem giá nhập.

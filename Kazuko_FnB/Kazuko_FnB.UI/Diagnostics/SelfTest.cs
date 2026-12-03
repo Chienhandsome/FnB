@@ -627,6 +627,10 @@ namespace Kazuko_FnB.UI.Diagnostics
             BookingExcelTests(db);
             ProductQuickAddTests(db);
             ListPrintTests(db);
+            ListPrintNumericTests(db);
+            StockTakeExcelTests(db);
+            InventoryByDateTests(db);
+            AutoBackupTests(db);
             PrintVoucherStockTests(db);
         }
 

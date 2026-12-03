@@ -127,6 +127,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnAddProduct.Enabled = !_readOnly;
             _numQty.Enabled = !_readOnly;
             _btnDeleteLine.Enabled = !_readOnly;
+            _btnImportExcel.Enabled = !_readOnly;
             _detailGrid.ReadOnly = _readOnly;
 
             // Spec §5: nút "Mặt hàng chưa kiểm kê" chỉ hiện khi phiếu đã lưu.

@@ -61,8 +61,33 @@ namespace Kazuko_FnB.UI.Printing
                 if (triggerButton != null)
                     triggerButton.Enabled = false;
 
+                var templateCache = new Dictionary<string, PrintTemplateRecord>(StringComparer.OrdinalIgnoreCase);
+                Func<ListPrintConfig, bool> overflowChecker = delegate (ListPrintConfig cfg)
+                {
+                    if (cfg == null || cfg.SelectedColumns == null || cfg.SelectedColumns.Count == 0)
+                        return false;
+                    string tplKey = cfg.TemplateName ?? "";
+                    PrintTemplateRecord tpl;
+                    if (!templateCache.TryGetValue(tplKey, out tpl))
+                    {
+                        try
+                        {
+                            tpl = templateLoaderOverride != null
+                                ? templateLoaderOverride(cfg.TemplateName)
+                                : new PrintTemplateRepository(databasePath).LoadBaseTemplateByName(cfg.TemplateName);
+                            templateCache[tplKey] = tpl;
+                        }
+                        catch
+                        {
+                            tpl = null;
+                        }
+                    }
+                    float tblW = ListPrintTemplateInjector.ResolveTableWidth(tpl, cfg.TemplateName);
+                    return ListPrintBuilder.CheckNumericOverflow(grid, cfg, tblW);
+                };
+
                 ListPrintConfig config;
-                using (var dlg = new ListPrintConfigDialog(defaultTitle ?? "", columns))
+                using (var dlg = new ListPrintConfigDialog(defaultTitle ?? "", columns, overflowChecker))
                 {
                     DialogResult dr = configDialogOpenerOverride != null
                         ? configDialogOpenerOverride(dlg)
@@ -84,9 +109,12 @@ namespace Kazuko_FnB.UI.Printing
                 PrintTemplateRecord baseTemplate;
                 try
                 {
-                    baseTemplate = templateLoaderOverride != null
-                        ? templateLoaderOverride(config.TemplateName)
-                        : new PrintTemplateRepository(databasePath).LoadBaseTemplateByName(config.TemplateName);
+                    if (!templateCache.TryGetValue(config.TemplateName ?? "", out baseTemplate))
+                    {
+                        baseTemplate = templateLoaderOverride != null
+                            ? templateLoaderOverride(config.TemplateName)
+                            : new PrintTemplateRepository(databasePath).LoadBaseTemplateByName(config.TemplateName);
+                    }
                 }
                 catch (DataAccessException ex)
                 {

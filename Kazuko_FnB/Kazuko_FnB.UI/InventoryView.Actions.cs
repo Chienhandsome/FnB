@@ -40,6 +40,7 @@ namespace Kazuko_FnB.UI
 
         public void ReloadStock()
         {
+            UpdateAsOfIndicators();
             _loading = true;
             try
             {
@@ -72,15 +73,16 @@ namespace Kazuko_FnB.UI
                     return;
                 }
 
+                DateTime asOf = SelectedAsOfDate();
                 if (_allWarehousesMode)
                 {
                     Dictionary<string, Dictionary<string, decimal>> byWh;
-                    _warehouseItems = _service.LoadItemsForMode(whId, true, out byWh);
+                    _warehouseItems = _service.LoadItemsForMode(whId, true, out byWh, asOf);
                     _stockByWarehouse = byWh ?? new Dictionary<string, Dictionary<string, decimal>>(StringComparer.Ordinal);
                 }
                 else
                 {
-                    _warehouseItems = _service.LoadWarehouseItems(whId);
+                    _warehouseItems = _service.LoadWarehouseItems(whId, asOf);
                 }
             }
             catch (DataAccessException ex)
@@ -260,6 +262,26 @@ namespace Kazuko_FnB.UI
             return li == null ? "" : (li.Id ?? "");
         }
 
+        private DateTime SelectedAsOfDate()
+        {
+            return _dtAsOf.Value.Date;
+        }
+
+        private bool IsViewingHistoricalDate()
+        {
+            return InventoryRules.IsHistoricalAsOfDate(SelectedAsOfDate(), DateTime.Today);
+        }
+
+        private void UpdateAsOfIndicators()
+        {
+            DateTime asOf = SelectedAsOfDate();
+            bool historical = InventoryRules.IsHistoricalAsOfDate(asOf, DateTime.Today);
+            _lblCutoff.Text = InventoryRules.FormatAsOfCaption(asOf, DateTime.Today);
+            _lblCutoff.ForeColor = historical ? _theme.Primary : _theme.TextMuted;
+            _lblPriceNote.Text = InventoryConstants.HistoricalPriceNote;
+            _lblPriceNote.Visible = historical;
+        }
+
         private InventoryFilter CurrentFilter()
         {
             var selType = _productType.SelectedItem as LookupItem;
@@ -274,7 +296,8 @@ namespace Kazuko_FnB.UI
                 GroupIds = groupIds,
                 SearchText = _txtSearch.Text,
                 OnlyBelowMinStock = _chkBelowMin.Checked,
-                HideZeroStock = _chkHideZero.Checked
+                HideZeroStock = _chkHideZero.Checked,
+                AsOfDate = SelectedAsOfDate()
             };
         }
 
@@ -283,6 +306,29 @@ namespace Kazuko_FnB.UI
             InventoryFilter filter = CurrentFilter();
             _visibleItems = _warehouseItems.FindAll(r => InventoryRules.MatchesFilter(r, filter));
             FillGrid();
+        }
+
+        internal bool PrintList()
+        {
+            LastListPrintMessageForTest = null;
+            string baseTitle = _allWarehousesMode
+                ? InventoryConstants.AllWarehousesMenuTitle
+                : InventoryConstants.FunctionName;
+            if (IsViewingHistoricalDate())
+                baseTitle = baseTitle + " - " + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), DateTime.Today);
+
+            ICollection<string> excluded = _canViewBuyPrice ? null : PriceProtectedColumns;
+            return _listPrint.Print(
+                this,
+                _btnPrint,
+                _session.DatabasePath,
+                _grid,
+                baseTitle,
+                excluded,
+                ListPrintOutputForTest,
+                ListPrintDialogOpenerForTest,
+                ListPrintTemplateLoaderForTest,
+                delegate (string msg) { LastListPrintMessageForTest = msg; });
         }
 
         internal bool ExportGridToExcel()

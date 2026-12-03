@@ -789,6 +789,10 @@
     <Compile Include="Diagnostics\SelfTest.ReportB7.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ListPrint.cs" />
     <Compile Include="Diagnostics\SelfTest.ListPrint.Helpers.cs" />
+    <Compile Include="Diagnostics\SelfTest.ListPrintNumeric.cs" />
+    <Compile Include="Diagnostics\SelfTest.StockTakeExcel.cs" />
+    <Compile Include="Diagnostics\SelfTest.InventoryByDate.cs" />
+    <Compile Include="Diagnostics\SelfTest.AutoBackup.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
@@ -826,6 +830,7 @@
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
     <Compile Include="Printing\ListPrintBuilder.cs" />
+    <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
     <Compile Include="Printing\ListPrintConfigDialog.cs" />
     <Compile Include="Printing\ListPrintCoordinator.cs" />
@@ -938,6 +943,8 @@
     <Compile Include="Dialogs\StockTakeEditDialog.Actions.cs" />
     <Compile Include="Dialogs\StockTakeEditDialog.Helpers.cs" />
     <Compile Include="Dialogs\StockTakeEditDialog.Print.cs" />
+    <Compile Include="Dialogs\StockTakeEditDialog.ExcelImport.cs" />
+    <Compile Include="Dialogs\StockTakeExcelImportDialog.cs" />
     <Compile Include="Dialogs\UncountedStockDialog.cs" />
     <Compile Include="Dialogs\StockTakePreviewForm.cs">
       <SubType>Form</SubType>
@@ -1038,6 +1045,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.AutoBackup.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MainForm.TemplateEditor.cs" />

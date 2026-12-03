@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -28,15 +29,43 @@ namespace Kazuko_FnB.UI.Printing
             public string HorzAlign;
         }
 
+        internal static float ResolveTableWidth(PrintTemplateRecord baseTemplate, string templateName)
+        {
+            string xml = ResolveTemplateXml(baseTemplate);
+            if (!string.IsNullOrWhiteSpace(xml))
+            {
+                try
+                {
+                    var doc = new XmlDocument();
+                    doc.LoadXml(xml);
+                    XmlElement pageEl = FindFirstElement(doc, "ReportPage");
+                    if (pageEl != null)
+                    {
+                        float dummyBottom;
+                        return ResolveTableWidthAndTitleBottom(pageEl, out dummyBottom);
+                    }
+                }
+                catch (XmlException) { }
+            }
+            if (string.Equals(templateName, ListPrintConstants.Template80, StringComparison.OrdinalIgnoreCase))
+                return 264.6f;
+            if (string.Equals(templateName, ListPrintConstants.TemplateA4Landscape, StringComparison.OrdinalIgnoreCase))
+                return 1047.06f;
+            return DefaultTableWidthPx;
+        }
+
         internal static PrintTemplateRecord InjectTableIntoTemplate(
             PrintTemplateRecord baseTemplate,
             ListPrintConfig config,
+            DataTable table0,
             out bool usedParamPlaceholders,
             out float tableWidth,
+            out bool hasNumericOverflow,
             out string errorMessage)
         {
             usedParamPlaceholders = false;
             tableWidth = DefaultTableWidthPx;
+            hasNumericOverflow = false;
             errorMessage = null;
 
             string xml = ResolveTemplateXml(baseTemplate);
@@ -72,13 +101,11 @@ namespace Kazuko_FnB.UI.Printing
             tableWidth = ResolveTableWidthAndTitleBottom(pageEl, out titleBottom);
 
             List<TableColumnLayout> tableCols = BuildColumnLayouts(config);
-            var rawWidths = new float[tableCols.Count];
-            for (int i = 0; i < tableCols.Count; i++)
-                rawWidths[i] = tableCols[i].RawWidth;
-            float[] scaledWidths = ListPrintBuilder.ComputeProportionalWidths(rawWidths, tableWidth);
+            ListPrintWidthLayoutResult layout = ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth);
+            hasNumericOverflow = layout.HasOverflow;
 
             EnsureTable0SchemaInDictionary(doc, reportEl, tableCols);
-            InsertTableBands(doc, pageEl, usedNames, tableCols, scaledWidths, tableWidth, titleBottom);
+            InsertTableBands(doc, pageEl, usedNames, tableCols, layout.Widths, layout.DataFontSizePt, tableWidth, titleBottom);
 
             byte[] bytes = SerializeUtf8NoBom(doc);
             return new PrintTemplateRecord
@@ -232,12 +259,13 @@ namespace Kazuko_FnB.UI.Printing
             HashSet<string> usedNames,
             List<TableColumnLayout> tableCols,
             float[] widths,
+            float dataFontSizePt,
             float tableWidth,
             float titleBottom)
         {
-            bool narrow = tableWidth < 400f;
+            bool narrow = tableWidth < ListPrintWidthLayout.NarrowTableThresholdPx;
             string headerFont = narrow ? "Arial, 7.5pt, style=Bold" : "Arial, 8.5pt, style=Bold";
-            string cellFont = narrow ? "Arial, 7.5pt" : "Arial, 8.5pt";
+            string cellFont = "Arial, " + Fmt(dataFontSizePt) + "pt";
 
             float headerHeight = 26f;
             float rowHeight = 22f;

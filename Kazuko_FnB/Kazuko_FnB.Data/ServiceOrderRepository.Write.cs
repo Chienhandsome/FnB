@@ -77,25 +77,44 @@ namespace Kazuko_FnB.Data
 
         // ------------------------------------------------------------------ Kiểm tồn kho (§6.6) & In bếp (§3.5)
 
+        /// <summary>Điều kiện lọc đầu phiếu chuẩn cho công thức tồn kho dùng chung (ton-kho.md §2).</summary>
+        public const string StockBalanceHeaderFilterSql =
+            "COALESCE(H.STATUS, 0) = 30 " +
+            "AND (COALESCE(H.LOAI, 0) <> 0 OR (COALESCE(H.LOAI, 0) = 0 AND COALESCE(H.DATHANHTOAN, 0) = 30))";
+
         /// <summary>
-        /// Tồn kho dùng chung (phieu-xuat-chuyen-kho.md §4): SUM(SLNHAP - SLXUAT) của kho trên phiếu STATUS = 30
+        /// Tồn kho dùng chung (phieu-xuat-chuyen-kho.md §4, ton-theo-ngay.md): SUM(SLNHAP - SLXUAT) của kho trên phiếu STATUS = 30
         /// với chứng từ LOAI &lt;&gt; 0 hoặc bill bán đã thanh toán (LOAI = 0 AND DATHANHTOAN = 30), loại trừ phiếu hiện tại.
+        /// Khi <paramref name="upperBoundExclusive"/> có giá trị, chỉ tính phiếu có NGAY khác rỗng và NGAY &lt; cận trên;
+        /// khi null giữ nguyên hoàn toàn câu truy vấn cũ.
         /// </summary>
         public static decimal GetStockBalanceIn(
             FbConnection conn,
             FbTransaction tx,
             string productId,
             string warehouseId,
-            string excludeOrderId)
+            string excludeOrderId,
+            DateTime? upperBoundExclusive = null)
         {
             if (string.IsNullOrEmpty(productId) || string.IsNullOrEmpty(warehouseId))
                 return 0m;
+            if (upperBoundExclusive.HasValue)
+            {
+                object bounded = DbHelper.Scalar(conn, tx,
+                    "SELECT COALESCE(SUM(COALESCE(C.SLNHAP, 0) - COALESCE(C.SLXUAT, 0)), 0) " +
+                    "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
+                    "WHERE C.DMATHANGID = @P AND C.DKHOHANGID = @W " +
+                    "AND " + StockBalanceHeaderFilterSql + " " +
+                    "AND H.ID <> @Ex " +
+                    "AND H.NGAY IS NOT NULL AND H.NGAY < @ToExcl",
+                    "@P", productId, "@W", warehouseId, "@Ex", excludeOrderId ?? "", "@ToExcl", upperBoundExclusive.Value);
+                return DbHelper.Dec(bounded);
+            }
             object v = DbHelper.Scalar(conn, tx,
                 "SELECT COALESCE(SUM(COALESCE(C.SLNHAP, 0) - COALESCE(C.SLXUAT, 0)), 0) " +
                 "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
                 "WHERE C.DMATHANGID = @P AND C.DKHOHANGID = @W " +
-                "AND COALESCE(H.STATUS, 0) = 30 " +
-                "AND (COALESCE(H.LOAI, 0) <> 0 OR (COALESCE(H.LOAI, 0) = 0 AND COALESCE(H.DATHANHTOAN, 0) = 30)) " +
+                "AND " + StockBalanceHeaderFilterSql + " " +
                 "AND H.ID <> @Ex",
                 "@P", productId, "@W", warehouseId, "@Ex", excludeOrderId ?? "");
             return DbHelper.Dec(v);
