@@ -92,8 +92,7 @@ namespace Kazuko_FnB.UI
             _bar.LogoutClicked += delegate { DoLogout(); };
 
             BuildMenu();
-            _toolbar.SetItems(_model.Toolbar);
-            _toolbar.ItemClicked += delegate (object s, MenuNode n) { HandleNode(n); };
+            new ToolbarLayout(_model, session).Attach(_toolbar, this, HandleNode);
 
             _tabs.SelectedChanged += delegate { ShowSelectedView(); };
             _tabs.TabCloseRequested += delegate (object s, string key) { CloseTab(key); };

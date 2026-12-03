@@ -40,6 +40,9 @@ namespace Kazuko_FnB.UI
             P("đổi mật khẩu", "key"), P("đăng xuất", "export"), P("thoát", "cancel"),
             P("đăng ký bản quyền", "data_protection"), P("thông tin phần mềm", "info"),
 
+            // Thanh công cụ
+            P("tùy chỉnh", "settings"),
+
             // Quản trị
             P("thư viện ảnh", "gallery"), P("thiết kế giao diện", "touchscreen_smartphone"),
             P("xóa dữ liệu", "delete_database"),

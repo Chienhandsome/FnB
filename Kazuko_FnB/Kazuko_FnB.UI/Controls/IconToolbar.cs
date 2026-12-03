@@ -175,7 +175,10 @@ namespace Kazuko_FnB.UI.Controls
                 Cursor = h >= 0 ? Cursors.Hand : Cursors.Default;
                 // Tooltip tên đầy đủ khi nút đang hiện tên rút gọn.
                 string tip = h >= 0 ? _entries[h].Node.FullTitle : null;
-                _tip.SetToolTip(this, string.IsNullOrEmpty(tip) || tip == _entries[h].Node.Title ? null : tip);
+                if (h >= 0 && string.IsNullOrEmpty(tip))
+                    tip = _entries[h].Node.Title;
+                bool cut = h >= 0 && TextRenderer.MeasureText(_entries[h].Node.Title ?? "", _textFont).Width > _entries[h].Bounds.Width;
+                _tip.SetToolTip(this, h >= 0 && (cut || tip != _entries[h].Node.Title) ? tip : null);
                 Invalidate();
             }
         }
