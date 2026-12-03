@@ -130,3 +130,4 @@ Rút từ các phiên 23–25/11/2026. Mỗi mục là một lỗi hoặc vướ
 - **FastReport dựng bằng XML:** thuộc tính `Landscape` đứng trước `PaperWidth`/`PaperHeight`, đứng sau thì rộng/cao bị đổi chỗ.
 - **`FlowLayoutPanel` AutoScroll đổi một ↔ hai cột:** tắt `AutoScroll` trước khi xếp lại, thanh cuộn dọc còn sót ép nút về một cột.
 - **Công thức cột ẩn của app gốc** (03/12): không thấy trong `code.cs`, `AELAYOUT`, `SCOLUMN.FORMULA` thì giải mã base64 `ViewConfig` của `GridMapper` trong `layout.xml` (lấy đúng `Object ... name="detail" children`, không phải thẻ `Reference`), tìm `<FORMULA>`. Số phiếu: `SFORM.NOTEMPLATE`.
+- **Bản chép app gốc tự đăng nhập và dùng CSDL trong thư mục chép** (03/12): trước khi nhập, kiểm file bị khóa là bản chép. Dữ liệu thử chèn thẳng bằng SQL lúc app đóng rồi chỉ chụp màn cần xem, ít tốn hơn bấm nhập. Ở Phiếu thu, Tab khỏi ô "Phân loại" với chữ mới sẽ mở hộp thêm lý do.

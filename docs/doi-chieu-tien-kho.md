@@ -27,7 +27,7 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 - #50.1: CSDL mẫu có 5 loại khuyến mại (Giảm giá tổng bill, theo nhóm hàng, % theo sản phẩm, tiền theo sản phẩm, Mua x tặng y).
 
 ## 4. Còn treo
-- Cần chạy app gốc: #42.1 (thu nợ theo đơn), #42.2 (dấu công nợ nhà cung cấp, xuất trả), mục 2.2.
+- #42.1, #42.2 đã đối chiếu trên app gốc (mục 6). Còn cần app gốc: mục 2.2 (làm tròn phiếu xuất, chuyển).
 - Cần Chiến quyết (bản mới cố ý khác gốc): #47.1, #47.2, #50.3.
 - Chưa đọc: #50.1 cột lưu số tiền của "Giảm giá tiền theo sản phẩm"; công thức bán hàng ngoài các lưới trên (làm tròn: xem mục 5).
 
@@ -44,3 +44,20 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 - Form `Hóa đơn bán hàng` không có menu trong POS TAP (`huong-dan-kien-truc-va-ui-cho-claude.md`). `Quản lý bán hàng` gốc có đoạn tính cùng kiểu bán lẻ (`mapper_OnCalculation`); chưa xác minh POS TAP có chạy tới đoạn đó không.
 - Chưa đọc: `Shared.DuLieuHoaDonOk` gốc (không có trong bản export); bản mới cho lệch 10đ nên kiểu làm tròn dòng ở bước kiểm không đổi tiền lưu.
 - Tiền giờ bỏ qua (ngoài phạm vi).
+
+## 6. Đối chiếu công nợ trên app gốc đang chạy (03/12, bản chép ngoài repo, dữ liệu thử)
+
+**Thu nợ khách (#42.1).** Khách có hai bill 200.000 và 150.000. Nút "Thanh toán" ở Công nợ khách hàng mở hộp **Phiếu thu** thường, điền sẵn tổng nợ; thu 250.000 thì còn nợ 100.000.
+- Ghi đúng một dòng `TTHUCHI`: `LOAI = 0`, `THU = 250000`, `DKHACHHANGID`, `LAPHIEUTHUCONGNO = 0`, `KHONGTHAYDOICONGNO = 0`.
+- Không ghi `TCHITIETTHANHTOAN`, không sửa `TIENTHANHTOAN` của bill. Không phân bổ theo đơn; chi tiết là một danh sách bill và phiếu thu có cột "Lũy kế".
+- Bản mới (Chiến chốt 27/11 phân bổ theo đơn) ghi thêm `LAPHIEUTHUCONGNO = 30` và `TCHITIETTHANHTOAN`. Tổng nợ theo công thức vẫn khớp. Chưa kiểm app gốc đọc các dòng thêm này thế nào.
+
+**Công nợ nhà cung cấp (#42.2).** Nhập 1.000.000 trả 300.000; xuất trả 200.000 trả lại 50.000; phiếu chi trả NCC 100.000.
+
+| Chỗ ở app gốc | Có phiếu chi | Bỏ phiếu chi |
+|---|---|---|
+| Danh sách, cột "Còn nợ" và TỔNG | 350.000 | 450.000 |
+| Chi tiết, "Lũy kế" dòng cuối | 450.000 | 550.000 |
+
+- Phiếu chi trả NCC làm nợ giảm: khớp bản mới (T2).
+- Xuất trả: chi tiết đảo dấu cả tổng và tiền thanh toán (550.000); danh sách chỉ đảo tổng, vẫn trừ 50.000 (450.000). App gốc tự lệch đúng 2 lần số tiền thanh toán của phiếu xuất trả. Bản mới theo cách của chi tiết (T3).

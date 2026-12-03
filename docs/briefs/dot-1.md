@@ -24,3 +24,8 @@
 ## Chưa kiểm
 - Selftest chưa chạy (`SelfTest.StockRounding.cs` và ca cũ). Làm tròn phiếu nhập chưa thử qua màn hình.
 - Chưa bấm tay, chưa đo trên app gốc. Phiếu đã lưu trước đó không tính lại.
+
+## Đối chiếu công nợ trên app gốc (03/12)
+- Kết quả ở `doi-chieu-tien-kho.md` §6; không đổi code. `DATA.FDB` gốc giữ nguyên mã băm.
+- Chờ Chiến: danh sách "Còn nợ" NCC của app gốc lệch chi tiết khi phiếu xuất trả có tiền thanh toán.
+- Chưa kiểm: app gốc xử lý `TCHITIETTHANHTOAN`, `LAPHIEUTHUCONGNO = 30` do bản mới ghi.
