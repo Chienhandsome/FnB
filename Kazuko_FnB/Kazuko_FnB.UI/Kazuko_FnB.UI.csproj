@@ -537,6 +537,7 @@
     <Compile Include="Controls\DateBox.cs" />
     <Compile Include="Controls\NumberBox.cs" />
     <Compile Include="Controls\FieldFrame.cs" />
+    <Compile Include="Controls\FieldLayout.cs" />
     <Compile Include="Controls\PlaceholderTextBox.cs" />
     <Compile Include="Controls\ThemedTabControl.cs" />
     <Compile Include="Controls\ThemedToggles.cs" />
@@ -929,7 +930,12 @@
     <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs" />
     <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs" />
     <Compile Include="Dialogs\RoomEditDialog.cs" />
+    <Compile Include="Dialogs\RoomEditDialog.Layout.cs" />
+    <Compile Include="Dialogs\RoomEditDialog.Actions.cs" />
     <Compile Include="Dialogs\AreaEditDialog.cs" />
+    <Compile Include="Dialogs\AreaEditDialog.Layout.cs" />
+    <Compile Include="Dialogs\AreaEditDialog.Data.cs" />
+    <Compile Include="Dialogs\AreaEditDialog.Actions.cs" />
     <Compile Include="Dialogs\QuickAddRoomDialog.cs" />
     <Compile Include="Dialogs\AreaPickerDialog.cs" />
     <Compile Include="Dialogs\ProductGroupEditDialog.cs" />

@@ -103,6 +103,24 @@ namespace Kazuko_FnB.UI.Dialogs
         }
 
         /// <summary>
+        /// Co dialog để một trang của <paramref name="tabs"/> đúng bằng kích thước nội dung (96 DPI).
+        /// Đo trang thật rồi bù chênh lệch, nên header/tab/viền/chân tự được tính.
+        /// </summary>
+        protected void FitTabs(TabControl tabs, TabPage page, int widthAt96, int heightAt96)
+        {
+            float s = Dpi;
+            PerformLayout();
+            tabs.PerformLayout();
+            int dw = (int)(widthAt96 * s) - page.ClientSize.Width;
+            int dh = (int)(heightAt96 * s) - page.ClientSize.Height;
+            if (dw == 0 && dh == 0)
+                return;
+            Point loc = Location;
+            ClientSize = new Size(ClientSize.Width + dw, ClientSize.Height + dh);
+            Location = new Point(loc.X - dw / 2, Math.Max(0, loc.Y - dh / 2));
+        }
+
+        /// <summary>
         /// Thu hẹp khoảng cách/lề của hàng nút chân hộp để đủ 4 nút trong dialog hẹp (vd. nhóm 395 px).
         /// Gọi sau khi đã AddButton xong.
         /// </summary>
