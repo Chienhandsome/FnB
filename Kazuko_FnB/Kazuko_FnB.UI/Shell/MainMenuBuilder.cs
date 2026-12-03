@@ -529,6 +529,12 @@ namespace Kazuko_FnB.UI
             { "Quản trị", new[] { "Cấu hình máy in hóa đơn theo khu vực", "Nhập dữ liệu từ hệ thống cũ", "Tồn kho ban đầu" } }
         };
 
+        // Mục không đưa vào "Truy cập nhanh" (vẫn có trong menu thả xuống như trước).
+        private static readonly HashSet<string> QuickHiddenTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Gửi tin nhắn tới khách hàng"
+        };
+
         private static void BuildQuickGroups(MenuModel model, List<MenuNode> prunedRoots)
         {
             foreach (MenuNode root in prunedRoots)
@@ -570,7 +576,8 @@ namespace Kazuko_FnB.UI
                 {
                     if (group.Items.Count >= QuickItemsPerGroup)
                         break;
-                    if (group.Items.Contains(l) || ToolbarHiddenTitles.Contains((l.Title ?? "").Trim()))
+                    if (group.Items.Contains(l) || ToolbarHiddenTitles.Contains((l.Title ?? "").Trim())
+                        || QuickHiddenTitles.Contains((l.Title ?? "").Trim()))
                         continue;
                     group.Items.Add(l);
                 }
