@@ -950,6 +950,12 @@
     <Compile Include="Dialogs\ProductHistoryDialog.cs" />
     <Compile Include="Dialogs\QuantityDialog.cs" />
     <Compile Include="Dialogs\RolesPanel.cs" />
+    <Compile Include="Dialogs\AboutDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\LicenseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ScreenFactory.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />

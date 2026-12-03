@@ -25,6 +25,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },
                 { "preview.phieuchi", session => new PhieuThuDialog(session, VoucherKind.Expense) },
                 { "sys.password", session => new ChangePasswordDialog(session) },
+                { "help.license", session => new LicenseDialog(session) },
+                { "help.about", session => new AboutDialog(session) },
                 { "sys.db.backup", session => new BackupDatabaseDialog(session) },
                 { "sys.db.restore", session => new RestoreDatabaseDialog(session) },
                 { "tb.note", session => new QuickNoteDialog(session) },
