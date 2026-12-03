@@ -558,7 +558,7 @@ namespace Kazuko_FnB.UI
             AddSortItem(sort, "Tổng cộng (cao → thấp)", "colTotal", false);
             AddSortItem(sort, "Tổng cộng (thấp → cao)", "colTotal", true);
             _gridMenu.AddItem("Refresh", delegate { Reload(); });
-            _gridMenu.AddItem("In danh sách", delegate { Msg.Info(this, BookingText.Unsupported); });
+            _gridMenu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(_grid, "Danh sách đặt hàng"); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);
             var copyCell = new ToolStripMenuItem("Sao chép ô") { Font = _gridMenu.Font };

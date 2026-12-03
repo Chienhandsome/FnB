@@ -101,7 +101,7 @@ namespace Kazuko_FnB.UI.Printing
                 return "";
             var str = formatted as string;
             if (str != null)
-                return str;
+                return str == "✓" ? ListPrintConstants.BooleanCheckedText : str; // C1: cột đúng/sai in "x"
             return Convert.ToString(formatted, CultureInfo.CurrentCulture) ?? "";
         }
 

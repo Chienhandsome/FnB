@@ -17,6 +17,12 @@ namespace Kazuko_FnB.UI.Printing
     {
         private bool _isBusy;
 
+        /// <summary>In danh sách của một lưới bất kỳ bằng CSDL của phiên đăng nhập (menu chuột phải).</summary>
+        public static void PrintGrid(DataGridView grid, string title)
+        {
+            new ListPrintCoordinator().Print(grid, null, Kazuko_FnB.Services.AppSession.DatabasePath, grid, title);
+        }
+
         public bool IsBusy
         {
             get { return _isBusy; }

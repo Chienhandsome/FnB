@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI
             _customerGridMenu.Items.Add(sort);
             _customerGridMenu.AddItem("Refresh", delegate { Reload(); });
             _customerGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
-            _customerGridMenu.AddItem("In danh sách", delegate { Msg.Info(this, UnsupportedText); });
+            _customerGridMenu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(_grid, _title); });
             _customerGridMenu.AddSeparator();
             _customerGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
             _customerGridMenu.AddItem("Sao chép vùng chọn", delegate { CopySelection(); });

@@ -14,6 +14,7 @@ using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
 {
@@ -1096,7 +1097,7 @@ namespace Kazuko_FnB.UI
             _btnExcelAdd.Click += delegate { if (_productMode) OpenProductQuickAddExcel(); else Msg.Info(this, UnsupportedText); };
             _btnExcelExport.Click += delegate { ExportGridToExcel(); };
             _btnExcelImport.Click += delegate { Msg.Info(this, UnsupportedText); };
-            _btnPrint.Click += delegate { if (_productMode) PrintProductList(); else Msg.Info(this, UnsupportedText); };
+            _btnPrint.Click += delegate { if (_productMode) PrintProductList(); else ListPrintCoordinator.PrintGrid(_grid, _title); };
             _btnPrintBarcode.Click += delegate { OpenBarcodePanel(); };
             FlatButton[] barButtons = { _btnAdd, _btnEdit, _btnRemove, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode };
             foreach (FlatButton b in barButtons)
@@ -1745,7 +1746,7 @@ namespace Kazuko_FnB.UI
             AddRoomSortItem(sort, "Tên bàn (Z → A)", "r_name", false);
             _roomGridMenu.Items.Add(sort);
             _roomGridMenu.AddItem("Refresh", delegate { Reload(); });
-            _roomGridMenu.AddItem("In danh sách", delegate { Msg.Info(this, UnsupportedText); });
+            _roomGridMenu.AddItem("In danh sách", delegate { ListPrintCoordinator.PrintGrid(_grid, _title); });
             _roomGridMenu.AddSeparator();
             _roomGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
             _roomGridMenu.AddItem("Sao chép vùng chọn", delegate { CopySelection(); });
@@ -2190,7 +2191,7 @@ namespace Kazuko_FnB.UI
             AddSortItem(sort, "Giá bán (giảm dần)", "p_sell", false);
             _gridMenu.Items.Add(sort);
             _gridMenu.AddItem("Refresh", delegate { Reload(); });
-            _gridMenu.AddItem("In danh sách", delegate { if (_productMode) PrintProductList(); else Msg.Info(this, UnsupportedText); });
+            _gridMenu.AddItem("In danh sách", delegate { if (_productMode) PrintProductList(); else ListPrintCoordinator.PrintGrid(_grid, _title); });
             _gridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
             _gridMenu.AddItem("Sao chép vùng chọn", delegate { CopySelection(); });
             _gridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteProduct(); });

@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem del = _gridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteQuote(); });
             _gridMenu.AddSeparator();
             _gridMenu.AddItem("Làm mới", delegate { Reload(); });
-            _gridMenu.AddItem("In danh sách", delegate { ShowInfo(QuoteText.Unsupported); });
+            _gridMenu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(_grid, "Danh sách báo giá"); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);
             var copyCell = new ToolStripMenuItem("Sao chép ô") { Font = _gridMenu.Font };
