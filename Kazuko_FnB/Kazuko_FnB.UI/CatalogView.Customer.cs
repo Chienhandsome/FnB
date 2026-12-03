@@ -70,11 +70,7 @@ namespace Kazuko_FnB.UI
             BuildCustomerColumns();
             BuildCustomerTable();
 
-            // Gỡ các tab của chế độ Mặt hàng / Bàn nếu có; chỉ giữ tab "Thông tin" ở pane dưới.
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            ShowDetailTabs("DKHACHHANG");
 
             ApplyCustomerBarVisibility();
             UpdateCustomerButtons();
@@ -307,6 +303,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdateCustomerAuditPanel()
         {
+            SyncDetailTabs(CurrentCustomerId());
             if (!_customerMode)
                 return;
             CustomerRow row = CurrentCustomerRow();

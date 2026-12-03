@@ -80,10 +80,7 @@ namespace Kazuko_FnB.UI
             BuildWarehouseColumns();
             BuildWarehouseTable();
 
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            HideDetailTabs();
 
             ApplyWarehouseBarVisibility();
             UpdateWarehouseButtons();

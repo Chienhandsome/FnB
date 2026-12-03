@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
@@ -18,6 +19,28 @@ namespace Kazuko_FnB.Services
         public static string UserId
         {
             get { return Current == null ? null : Current.UserId; }
+        }
+
+        /// <summary>
+        /// Quyền và phạm vi cửa hàng cho các tab liên quan dưới lưới. Không có phiên (lệnh dựng màn thử): toàn quyền.
+        /// </summary>
+        public static DetailAccess DetailAccessOf(UserSession session)
+        {
+            if (session == null)
+                return DetailAccess.Full();
+            var stores = new List<string>();
+            if (session.Stores != null)
+            {
+                foreach (StoreRecord store in session.Stores)
+                    stores.Add(store.Id);
+            }
+            return new DetailAccess
+            {
+                IsAdmin = session.IsAdmin,
+                UserId = session.UserId,
+                StoreIds = stores,
+                CanView = name => Can(session, name, RoleModes.View)
+            };
         }
 
         /// <summary>Có cờ quyền <paramref name="bit"/> trên chức năng <paramref name="functionName"/>? Chưa đăng nhập = không.</summary>

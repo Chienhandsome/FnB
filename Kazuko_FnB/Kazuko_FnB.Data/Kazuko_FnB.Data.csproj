@@ -87,6 +87,9 @@
     <Compile Include="BookingMethodRepository.cs" />
     <Compile Include="FundRepository.cs" />
     <Compile Include="DetailRepository.cs" />
+    <Compile Include="DetailRepository.Columns.cs" />
+    <Compile Include="DetailRepository.Rows.cs" />
+    <Compile Include="ListFilterSql.cs" />
     <Compile Include="RoomRepository.cs" />
     <Compile Include="AreaRepository.cs" />
     <Compile Include="ReferenceChecker.cs" />

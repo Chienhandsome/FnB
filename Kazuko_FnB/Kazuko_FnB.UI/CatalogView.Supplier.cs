@@ -96,10 +96,7 @@ namespace Kazuko_FnB.UI
             BuildSupplierColumns();
             BuildSupplierTable();
 
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            ShowDetailTabs("DNHACUNGCAP");
 
             ApplySupplierBarVisibility();
             UpdateSupplierButtons();
@@ -284,6 +281,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdateSupplierAuditPanel()
         {
+            SyncDetailTabs(CurrentSupplierId());
             if (!_supplierMode)
                 return;
             SupplierRow row = CurrentSupplierRow();

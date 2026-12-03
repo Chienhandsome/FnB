@@ -33,7 +33,6 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _dtTo = new DateBox();
         private readonly ComboBox _sourceWarehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly ComboBox _destWarehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-        private readonly LookupCombo _supplier = new LookupCombo();
         private readonly InputBox _txtSearch = new InputBox();
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
@@ -78,7 +77,6 @@ namespace Kazuko_FnB.UI
         internal DateBox ToDateBoxForTest { get { return _dtTo; } }
         internal ComboBox SourceWarehouseComboForTest { get { return _sourceWarehouse; } }
         internal ComboBox DestWarehouseComboForTest { get { return _destWarehouse; } }
-        internal LookupCombo SupplierComboForTest { get { return _supplier; } }
         internal InputBox SearchBoxForTest { get { return _txtSearch; } }
         internal FlatButton FilterButtonForTest { get { return _btnFilter; } }
         internal FlatButton AddButtonForTest { get { return _btnAdd; } }
@@ -163,69 +161,6 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void BuildFilterPanel(float s)
-        {
-            Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-
-            var title = new Label
-            {
-                Text = "Điều kiện lọc",
-                Dock = DockStyle.Top,
-                Height = (int)(32 * s),
-                Padding = new Padding((int)(10 * s), 0, 0, 0),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = headingFont
-            };
-
-            string fourthCaption = _kind == StockDocumentKind.Transfer ? "Kho nhập" : "Nhà cung cấp";
-            string[] captions = { "Từ ngày", "Đến ngày", "Kho xuất", fourthCaption, "Tìm kiếm" };
-            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
-            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 5,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
-                Height = (int)(5 * 40 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < 5; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
-            _dtTo.Value = DateTime.Today;
-            _txtSearch.Placeholder = _kind == StockDocumentKind.Transfer
-                ? "Số phiếu, kho xuất/nhập, diễn giải..."
-                : "Số phiếu, kho xuất, NCC, ghi chú...";
-            _dtFrom.Inner.KeyDown += OnKeyDown;
-            _dtTo.Inner.KeyDown += OnKeyDown;
-            _sourceWarehouse.KeyDown += OnKeyDown;
-            _destWarehouse.KeyDown += OnKeyDown;
-            _supplier.KeyDown += OnKeyDown;
-            _txtSearch.Inner.KeyDown += OnKeyDown;
-            _sourceWarehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _destWarehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _supplier.ValueChanged += delegate { if (!_loading) Reload(); };
-            _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
-
-            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
-            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
-            AddFilterRow(panel, 2, "Kho xuất", _sourceWarehouse, bodyFont, s);
-            if (_kind == StockDocumentKind.Transfer)
-                AddFilterRow(panel, 3, "Kho nhập", _destWarehouse, bodyFont, s);
-            else
-                AddFilterRow(panel, 3, "Nhà cung cấp", _supplier, bodyFont, s);
-            AddFilterRow(panel, 4, "Tìm kiếm", _txtSearch, bodyFont, s);
-
-            _split.Panel1.Controls.Add(panel);
-            _split.Panel1.Controls.Add(title);
-            LoadFilterLookups();
-        }
-
         private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
         {
             var lbl = new Label
@@ -262,50 +197,6 @@ namespace Kazuko_FnB.UI
             host.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
             panel.Controls.Add(lbl, 0, row);
             panel.Controls.Add(host, 1, row);
-        }
-
-        private void LoadFilterLookups()
-        {
-            try
-            {
-                _allowedWarehouses = _service.LoadAllowedWarehouses();
-            }
-            catch (DataAccessException)
-            {
-                _allowedWarehouses = new List<WarehouseRow>();
-            }
-
-            FillWarehouseCombo(_sourceWarehouse);
-            if (_kind == StockDocumentKind.Transfer)
-            {
-                FillWarehouseCombo(_destWarehouse);
-            }
-            else
-            {
-                var suppliers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
-                try
-                {
-                    suppliers.AddRange(_formRepo.LoadAll("DNHACUNGCAP"));
-                }
-                catch (DataAccessException)
-                {
-                    // Giữ danh sách trống nếu lỗi đọc NCC.
-                }
-                _supplier.SetItems(suppliers);
-                if (_supplier.Items.Count > 0)
-                    _supplier.SelectedIndex = 0;
-            }
-        }
-
-        private void FillWarehouseCombo(ComboBox combo)
-        {
-            combo.Items.Clear();
-            combo.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
-            foreach (WarehouseRow w in _allowedWarehouses)
-                combo.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            combo.DisplayMember = "Name";
-            if (combo.Items.Count > 0)
-                combo.SelectedIndex = 0;
         }
 
         private void BuildBar(float s)
@@ -409,6 +300,7 @@ namespace Kazuko_FnB.UI
             dNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             detailPage.Controls.Add(_detailGrid);
             _infoTabs.TabPages.Add(detailPage);
+            _detail = DetailTabsHost.ForStockScreen(_infoTabs, _session.DatabasePath, _kind == StockDocumentKind.Transfer ? 3 : 2, detailPage, this);
         }
 
         private static void ConfigureReadOnlyGrid(DataGridView g, float s, bool showRowHeaders)

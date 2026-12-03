@@ -147,10 +147,7 @@ namespace Kazuko_FnB.UI
             BuildGiftVoucherColumns();
             BuildGiftVoucherTable();
 
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            ShowDetailTabs("DVOUCHER");
 
             ApplyGiftVoucherBarVisibility();
             UpdateGiftVoucherButtons();
@@ -351,6 +348,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdateGiftVoucherAuditPanel()
         {
+            SyncDetailTabs(CurrentGiftVoucherId());
             if (!_giftVoucherMode)
                 return;
             GiftVoucherRow row = CurrentGiftVoucherRow();

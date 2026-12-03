@@ -94,10 +94,7 @@ namespace Kazuko_FnB.UI
             BuildEmployeeColumns();
             BuildEmployeeTable();
 
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            HideDetailTabs();
 
             ApplyEmployeeBarVisibility();
             ApplyEmployeeTheme(_theme, _page);

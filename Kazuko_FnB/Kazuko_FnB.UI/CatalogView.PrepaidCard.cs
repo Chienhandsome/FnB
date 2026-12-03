@@ -159,10 +159,7 @@ namespace Kazuko_FnB.UI
             BuildPrepaidCardColumns();
             BuildPrepaidCardTable();
 
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
+            ShowDetailTabs("DTHETRATRUOC");
 
             ApplyPrepaidCardBarVisibility();
             UpdatePrepaidCardButtons();
@@ -370,6 +367,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdatePrepaidCardAuditPanel()
         {
+            SyncDetailTabs(CurrentPrepaidCardId());
             if (!_prepaidCardMode)
                 return;
             PrepaidCardRow row = CurrentPrepaidCardRow();

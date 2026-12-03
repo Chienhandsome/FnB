@@ -203,9 +203,8 @@ namespace Kazuko_FnB.UI
             AddFilterRow(panel, 2, "Cửa hàng", _store, bodyFont, s);
             AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, bodyFont, s);
 
-            _split.Panel1.Controls.Add(panel);
-            _split.Panel1.Controls.Add(title);
             LoadStoreLookup();
+            BuildReasonTree(title, panel);
         }
 
         private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
@@ -381,6 +380,8 @@ namespace Kazuko_FnB.UI
             AddInfoLabel(infoPage, "Sửa đổi gần nhất:", _lblModified, 12, 42, 145, s, bodyFont);
             AddInfoLabel(infoPage, "Sửa đổi bởi:", _lblModifiedBy, 340, 42, 120, s, bodyFont);
             _infoTabs.TabPages.Add(infoPage);
+            _detail = new DetailTabsHost(_infoTabs, _session.DatabasePath, "TTHUCHI", this, (int)_kind);
+            _detail.Attach();
         }
 
         private DataGridViewTextBoxColumn AddGridColumn(string name, string header, int minWidth96,

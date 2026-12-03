@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Windows.Forms;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.UI.Printing;
+using System.Linq;
+
+namespace Kazuko_FnB.UI
+{
+    /// <summary>Ô lọc và cây kho bên trái.</summary>
+    internal sealed partial class StockTakeListView
+    {
+        private readonly FilterTree _groupTree = new FilterTree();
+
+        internal FilterTree GroupTreeForTest { get { return _groupTree; } }
+
+        private void BuildFilterPanel(float s)
+        {
+            Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
+            Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
+
+            var title = new Label
+            {
+                Text = "Điều kiện lọc",
+                Dock = DockStyle.Top,
+                Height = (int)(32 * s),
+                Padding = new Padding((int)(10 * s), 0, 0, 0),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = headingFont
+            };
+
+            string[] captions = { "Từ ngày", "Đến ngày", "Kho kiểm kê", "Tìm kiếm" };
+            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
+            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
+
+            var panel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                ColumnCount = 2,
+                RowCount = 4,
+                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
+                Height = (int)(4 * 40 * s) + (int)(12 * s)
+            };
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            for (int i = 0; i < 4; i++)
+                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
+
+            _dtFrom.Value = DateTime.Today.AddDays(-30);
+            _dtTo.Value = DateTime.Today;
+            _txtSearch.Placeholder = "Số phiếu, kho kiểm kê, diễn giải...";
+            _dtFrom.Inner.KeyDown += OnKeyDown;
+            _dtTo.Inner.KeyDown += OnKeyDown;
+            _warehouse.KeyDown += OnKeyDown;
+            _txtSearch.Inner.KeyDown += OnKeyDown;
+            _warehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
+            _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
+
+            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
+            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
+            AddFilterRow(panel, 2, "Kho kiểm kê", _warehouse, bodyFont, s);
+            AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, bodyFont, s);
+
+            BuildWarehouseTree();
+            title.Text = "Kho hàng";
+            FilterTree.Arrange(_split.Panel1, title, panel, _groupTree);
+            LoadFilterLookups();
+        }
+
+        private void BuildWarehouseTree()
+        {
+            var warehouses = new WarehouseService(_session);
+            _groupTree.SetPermissions(warehouses.CanAdd, warehouses.CanEdit);
+            _groupTree.GroupChanged += delegate { if (!_loading) Reload(); };
+            _groupTree.AddRequested += delegate { EditWarehouseFromTree(null); };
+            _groupTree.EditRequested += delegate { EditWarehouseFromTree(_groupTree.GroupId); };
+            _groupTree.RefreshRequested += delegate { RefreshFilters(); };
+        }
+
+        private void EditWarehouseFromTree(string warehouseId)
+        {
+            using (var dlg = new WarehouseEditDialog(_session, warehouseId, false))
+            {
+                dlg.ShowDialog(FindForm());
+                if (dlg.AnySaved)
+                    RefreshFilters();
+            }
+        }
+
+        private void LoadFilterLookups()
+        {
+            try
+            {
+                _allowedWarehouses = _service.LoadAllowedWarehouses();
+            }
+            catch (DataAccessException)
+            {
+                _allowedWarehouses = new List<WarehouseRow>();
+            }
+
+            _warehouse.Items.Clear();
+            _warehouse.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
+            foreach (WarehouseRow w in _allowedWarehouses)
+                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            _warehouse.DisplayMember = "Name";
+            if (_warehouse.Items.Count > 0)
+                _warehouse.SelectedIndex = 0;
+
+            _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
+        }
+
+        /// <summary>Nạp lại ô lọc và cây, giữ lựa chọn đang có.</summary>
+        private void RefreshFilters()
+        {
+            _loading = true;
+            string keep0 = SelectedItemId(_warehouse);
+            LoadFilterLookups();
+            SelectItem(_warehouse, keep0);
+            _loading = false;
+            Reload();
+        }
+
+        private static void SelectItem(ComboBox combo, string id)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                var item = combo.Items[i] as LookupItem;
+                if (item != null && item.Id == id)
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+            if (combo.Items.Count > 0)
+                combo.SelectedIndex = 0;
+        }
+
+        private static string SelectedItemId(ComboBox combo)
+        {
+            var item = combo.SelectedItem as LookupItem;
+            return item == null ? "" : (item.Id ?? "");
+        }
+    }
+}

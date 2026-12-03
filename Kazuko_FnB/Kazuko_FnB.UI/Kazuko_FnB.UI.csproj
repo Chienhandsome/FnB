@@ -191,6 +191,9 @@
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Detail.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Excel.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -308,10 +311,16 @@
     <Compile Include="VoucherListView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="VoucherListView.Tree.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="VoucherListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="PurchaseListView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="PurchaseListView.Filters.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="PurchaseListView.Actions.cs">
@@ -320,10 +329,16 @@
     <Compile Include="StockDocumentListView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="StockDocumentListView.Filters.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="StockDocumentListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="StockTakeListView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="StockTakeListView.Filters.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="StockTakeListView.Actions.cs">
@@ -552,6 +567,7 @@
     <Compile Include="Controls\ThemedBorder.cs" />
     <Compile Include="Controls\DetailGridMenu.cs" />
     <Compile Include="Controls\DetailTabsHost.cs" />
+    <Compile Include="Controls\FilterTree.cs" />
     <Compile Include="Controls\ImageCombo.cs" />
     <Compile Include="Controls\InputBox.cs">
       <SubType>UserControl</SubType>

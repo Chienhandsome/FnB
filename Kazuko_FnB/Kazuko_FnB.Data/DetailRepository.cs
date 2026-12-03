@@ -4,36 +4,51 @@ using System.Data;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
     /// <summary>
-    /// Các tab liên quan dưới lưới danh mục (pane dưới), dựng theo đúng cơ chế app gốc
-    /// (No1Lib.Sys No1TreeGrid.LoadReferences, đã decompile): mọi bảng có cột SCOLUMN.REFTABLEID trỏ tới bảng
-    /// đang xem là một ứng viên; bảng có SFORM (FORMTYPE = 0) thì mỗi form một tab (tên form, LOAI), không thì
-    /// một tab tên STABLEDESC.DESCRIPTION; bảng con của bảng KHÁC thì lấy form của bảng cha; REFCONFIG của bảng
-    /// đang xem là danh sách tab BỊ ẨN (ID bảng + LOAI). Dữ liệu từng tab: SQL cố định theo bảng bên dưới
-    /// (tham số hóa, tên cột khóa ngoại chỉ nhận từ danh sách cho phép).
+    /// Các tab liên quan dưới lưới (pane dưới), dựng theo đúng cơ chế app gốc (No1Lib.Sys
+    /// No1TreeGrid.LoadReferences): mọi bảng có cột SCOLUMN.REFTABLEID trỏ tới bảng đang xem là một ứng viên;
+    /// bảng có SFORM (FORMTYPE = 0) thì mỗi form một tab (tên form, LOAI), không thì một tab tên
+    /// STABLEDESC.DESCRIPTION. Bảng con của một bảng KHÁC thì lưới hiện bảng cha (lọc bằng EXISTS trên bảng con).
+    /// Cột, dòng đều dựng từ siêu dữ liệu: xem DetailRepository.Columns.cs và DetailRepository.Rows.cs.
     /// </summary>
-    public sealed class DetailRepository
+    public sealed partial class DetailRepository
     {
         private const int ActiveStatus = 30;
-        private const int TableTypeMaster = 3;
+        private const int TableTypeLink = 1;
         private const int TableTypeDetail = 4;
-        private static readonly Regex KeyPattern = new Regex("^[A-Z][A-Z0-9_]*$", RegexOptions.Compiled);
+        private const int FormTypeRecord = 0;
+        private const int FormTypeManager = 1;
+        private static readonly Regex Identifier = new Regex("^[A-Z][A-Z0-9_]*$", RegexOptions.Compiled);
 
         private readonly string _databasePath;
+        private readonly DetailAccess _access;
 
-        public DetailRepository(string databasePath)
+        public DetailRepository(string databasePath) : this(databasePath, null)
         {
-            _databasePath = databasePath;
         }
 
-        // ------------------------------------------------------------------ Danh sách tab
+        public DetailRepository(string databasePath, DetailAccess access)
+        {
+            _databasePath = databasePath;
+            _access = access ?? DetailAccess.Full();
+        }
 
-        /// <summary>Các tab liên quan của bảng <paramref name="masterTable"/> (tên bảng, vd. DBAN, TDATHANG).</summary>
+        /// <summary>Tab của màn danh mục (cấu hình ẩn tab ở STABLEDESC).</summary>
         public List<DetailTab> LoadTabs(string masterTable)
+        {
+            return LoadTabs(masterTable, -1);
+        }
+
+        /// <summary>
+        /// Tab của một màn. <paramref name="managerLoai"/> &gt;= 0: màn quản lý phiếu, cấu hình ẩn tab, tên tab và cột
+        /// lấy ở form quản lý (SFORM.FORMTYPE = 1) của bảng đó với đúng LOAI.
+        /// </summary>
+        public List<DetailTab> LoadTabs(string masterTable, int managerLoai)
         {
             return DbHelper.Read(_databasePath, conn =>
             {
@@ -43,11 +58,21 @@ namespace Kazuko_FnB.Data
                 if (string.IsNullOrEmpty(masterId))
                     return tabs;
 
-                HashSet<string> hidden = LoadHidden(conn, masterId);
+                TabConfig config = LoadConfig(conn, masterId, managerLoai);
                 DataTable refs = DbHelper.Table(conn, null,
                     "SELECT D.TABLETYPE, C.NAME AS COLNAME, D.MASTERTABLEID, D.ID, D.NAME, D.DESCRIPTION " +
                     "FROM SCOLUMN C INNER JOIN STABLEDESC D ON D.ID = C.STABLEDESCID " +
                     "WHERE C.REFTABLEID = @M ORDER BY D.DESCRIPTION", "@M", masterId);
+
+                var keys = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+                foreach (DataRow r in refs.Rows)
+                {
+                    string id = DbHelper.Str(r["ID"]);
+                    List<string> list;
+                    if (!keys.TryGetValue(id, out list))
+                        keys[id] = list = new List<string>();
+                    list.Add(Upper(DbHelper.Str(r["COLNAME"])));
+                }
 
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 foreach (DataRow r in refs.Rows)
@@ -56,208 +81,196 @@ namespace Kazuko_FnB.Data
                     if (string.IsNullOrEmpty(id) || !seen.Add(id))
                         continue; // mỗi bảng một lần (app gốc cũng loại trùng theo STABLEDESC.ID)
                     int type = DbHelper.Int(r["TABLETYPE"]);
-                    if (type != TableTypeMaster && type != TableTypeDetail)
-                        continue; // loại LINK và các loại khác: app gốc bỏ qua
-                    string name = DbHelper.Str(r["NAME"]);
-                    string description = DbHelper.Str(r["DESCRIPTION"]);
-                    if (string.IsNullOrEmpty(description))
-                        description = name;
-                    string key = DbHelper.Str(r["COLNAME"]);
+                    if (type == TableTypeLink)
+                        continue;
 
-                    // Bảng con của một bảng KHÁC bảng đang xem: tab đặt tên theo các form của bảng cha
-                    // (vd. TDONHANGGIO là con của TDONHANG → lặp lại các tab Hóa đơn/Phiếu nhập/xuất/...).
-                    string formOwner = id;
+                    var source = new TabSource
+                    {
+                        RefTableId = id,
+                        Keys = keys[id],
+                        GridTableId = id,
+                        GridTable = Upper(DbHelper.Str(r["NAME"])),
+                        Description = DbHelper.Str(r["DESCRIPTION"])
+                    };
                     string parentId = DbHelper.Str(r["MASTERTABLEID"]);
                     if (type == TableTypeDetail && !string.IsNullOrEmpty(parentId) && parentId != masterId)
-                        formOwner = parentId;
+                    {
+                        DataTable parent = DbHelper.Table(conn, null,
+                            "SELECT NAME, DESCRIPTION FROM STABLEDESC WHERE ID = @I", "@I", parentId);
+                        if (parent.Rows.Count > 0)
+                        {
+                            source.LinkTable = source.GridTable;
+                            source.GridTableId = parentId;
+                            source.GridTable = Upper(DbHelper.Str(parent.Rows[0]["NAME"]));
+                            source.Description = DbHelper.Str(parent.Rows[0]["DESCRIPTION"]);
+                        }
+                    }
+                    if (string.IsNullOrEmpty(source.Description))
+                        source.Description = source.GridTable;
 
                     DataTable forms = DbHelper.Table(conn, null,
-                        "SELECT NAME, LOAI FROM SFORM WHERE STABLEDESCID = @T AND FORMTYPE = 0 AND STATUS = @S ORDER BY LOAI, NAME",
-                        "@T", formOwner, "@S", ActiveStatus);
+                        "SELECT NAME, LOAI FROM SFORM WHERE STABLEDESCID = @T AND FORMTYPE = @F AND STATUS = @S ORDER BY LOAI, NAME",
+                        "@T", source.GridTableId, "@F", FormTypeRecord, "@S", ActiveStatus);
                     if (forms.Rows.Count == 0)
                     {
-                        AddTab(tabs, hidden, id, name, key, description, -1);
+                        AddTab(conn, tabs, config, source, config.Caption(id) ?? source.Description, -1, managerLoai);
                         continue;
                     }
                     foreach (DataRow f in forms.Rows)
-                        AddTab(tabs, hidden, id, name, key, DbHelper.Str(f["NAME"]) ?? description, DbHelper.Int(f["LOAI"]));
+                        AddTab(conn, tabs, config, source, DbHelper.Str(f["NAME"]) ?? source.Description,
+                            DbHelper.Int(f["LOAI"]), managerLoai);
                 }
                 return tabs;
             });
         }
 
-        private static void AddTab(List<DetailTab> tabs, HashSet<string> hidden, string tableId, string tableName,
-            string key, string title, int loai)
+        private sealed class TabSource
         {
-            if (hidden.Contains(tableId + "|" + loai))
-                return; // REFCONFIG liệt kê tab bị ẩn
+            public string RefTableId;
+            public string GridTableId;
+            public string GridTable;
+            public string LinkTable;
+            public string Description;
+            public List<string> Keys;
+        }
+
+        private void AddTab(FbConnection conn, List<DetailTab> tabs, TabConfig config, TabSource source, string title,
+            int loai, int managerLoai)
+        {
+            if (config.Hidden.Contains(source.RefTableId + "|" + loai))
+                return;
+            if (!CanViewTable(conn, source.GridTableId, loai))
+                return;
+            List<DetailColumn> columns = BuildColumns(conn, config, source, loai, managerLoai);
+            if (columns.Count == 0)
+                return;
             tabs.Add(new DetailTab
             {
                 Title = title,
-                TableName = tableName,
-                TableId = tableId,
-                KeyColumn = key,
+                TableName = source.GridTable,
+                TableId = source.RefTableId,
+                LinkTable = source.LinkTable,
+                KeyColumn = source.Keys[0],
+                ExtraKeyColumns = source.Keys.GetRange(1, source.Keys.Count - 1),
                 Loai = loai,
-                Columns = DetailColumns.For(tableName)
+                Columns = columns
             });
         }
 
-        /// <summary>STABLEDESC.REFCONFIG (XML: &lt;Data&gt;&lt;ID/&gt;&lt;LOAI/&gt;&lt;/Data&gt;…) → tập "idBảng|LOAI" bị ẩn.</summary>
-        private static HashSet<string> LoadHidden(FirebirdSql.Data.FirebirdClient.FbConnection conn, string masterId)
+        /// <summary>Quyền Xem của tab: chức năng của form quản lý đúng LOAI, không có thì của bảng.</summary>
+        private bool CanViewTable(FbConnection conn, string tableId, int loai)
         {
-            var hidden = new HashSet<string>(StringComparer.Ordinal);
-            object blob = DbHelper.Scalar(conn, null, "SELECT REFCONFIG FROM STABLEDESC WHERE ID = @I", "@I", masterId);
-            string xml = null;
+            if (_access.IsAdmin || _access.CanView == null)
+                return true;
+            string function = null;
+            if (loai >= 0)
+                function = DbHelper.Str(DbHelper.Scalar(conn, null,
+                    "SELECT FIRST 1 F.NAME FROM SFORM M INNER JOIN SFUNCTION F ON F.ID = M.SFUNCTIONID " +
+                    "WHERE M.STABLEDESCID = @T AND M.FORMTYPE = @F AND M.LOAI = @L AND M.STATUS = @S",
+                    "@T", tableId, "@F", FormTypeManager, "@L", loai, "@S", ActiveStatus));
+            if (string.IsNullOrEmpty(function))
+                function = DbHelper.Str(DbHelper.Scalar(conn, null,
+                    "SELECT F.NAME FROM STABLEDESC D INNER JOIN SFUNCTION F ON F.ID = D.SFUNCTIONID WHERE D.ID = @T",
+                    "@T", tableId));
+            return string.IsNullOrEmpty(function) || _access.CanView(function);
+        }
+
+        // ------------------------------------------------------------------ Cấu hình tab của màn
+
+        private sealed class TabConfig
+        {
+            public readonly HashSet<string> Hidden = new HashSet<string>(StringComparer.Ordinal);
+            public readonly Dictionary<string, string> Captions = new Dictionary<string, string>(StringComparer.Ordinal);
+            public readonly Dictionary<string, List<LayoutRow>> Layouts = new Dictionary<string, List<LayoutRow>>(StringComparer.Ordinal);
+
+            public string Caption(string tableId)
+            {
+                string c;
+                return Captions.TryGetValue(tableId, out c) ? c : null;
+            }
+        }
+
+        private TabConfig LoadConfig(FbConnection conn, string masterId, int managerLoai)
+        {
+            var config = new TabConfig();
+            if (managerLoai < 0)
+            {
+                LoadHidden(config, ReadXml(conn, "SELECT REFCONFIG FROM STABLEDESC WHERE ID = @T", "@T", masterId));
+                return config;
+            }
+            string where = " FROM SFORM WHERE STABLEDESCID = @T AND FORMTYPE = @F AND LOAI = @L AND STATUS = @S";
+            object[] args = { "@T", masterId, "@F", FormTypeManager, "@L", managerLoai, "@S", ActiveStatus };
+            LoadHidden(config, ReadXml(conn, "SELECT FIRST 1 REFCONFIG" + where, args));
+            XmlDocument layout = ReadXml(conn, "SELECT FIRST 1 AELAYOUT" + where, args);
+            if (layout == null)
+                return config;
+            foreach (XmlNode data in layout.SelectNodes("/DocumentElement/Data"))
+            {
+                string tableId = Text(data, "TABLEID");
+                if (string.IsNullOrEmpty(tableId))
+                    continue;
+                string caption = Text(data, "CAPTION");
+                if (!string.IsNullOrEmpty(caption))
+                    config.Captions[tableId] = caption;
+                List<LayoutRow> rows = ParseLayout(Text(data, "DATA"));
+                if (rows.Count > 0)
+                    config.Layouts[tableId] = rows;
+            }
+            return config;
+        }
+
+        /// <summary>REFCONFIG (XML: &lt;Data&gt;&lt;ID/&gt;&lt;LOAI/&gt;&lt;/Data&gt;…) → tập "idBảng|LOAI" bị ẩn.</summary>
+        private static void LoadHidden(TabConfig config, XmlDocument doc)
+        {
+            if (doc == null)
+                return;
+            foreach (XmlNode data in doc.SelectNodes("//Data"))
+            {
+                string id = Text(data, "ID");
+                int loai;
+                if (!string.IsNullOrEmpty(id) && int.TryParse(Text(data, "LOAI"), out loai))
+                    config.Hidden.Add(id + "|" + loai);
+            }
+        }
+
+        private static XmlDocument ReadXml(FbConnection conn, string sql, params object[] args)
+        {
+            object blob = DbHelper.Scalar(conn, null, sql, args);
             var bytes = blob as byte[];
-            if (bytes != null && bytes.Length > 0)
-                xml = Encoding.UTF8.GetString(bytes);
-            else if (blob is string)
-                xml = (string)blob;
+            string xml = bytes != null ? Encoding.UTF8.GetString(bytes) : blob as string;
+            return ParseXml(xml);
+        }
+
+        private static XmlDocument ParseXml(string xml)
+        {
             if (string.IsNullOrWhiteSpace(xml))
-                return hidden;
+                return null;
             try
             {
                 var doc = new XmlDocument();
                 doc.LoadXml(xml.TrimStart('﻿'));
-                foreach (XmlNode data in doc.SelectNodes("//Data"))
-                {
-                    XmlNode idNode = data.SelectSingleNode("ID");
-                    XmlNode loaiNode = data.SelectSingleNode("LOAI");
-                    int loai;
-                    if (idNode != null && loaiNode != null && int.TryParse(loaiNode.InnerText, out loai))
-                        hidden.Add(idNode.InnerText.Trim() + "|" + loai);
-                }
+                return doc;
             }
             catch (XmlException)
             {
-                // REFCONFIG hỏng: coi như không ẩn tab nào.
-            }
-            return hidden;
-        }
-
-        // ------------------------------------------------------------------ Dữ liệu một tab
-
-        /// <summary>Dòng của một tab cho dòng chủ <paramref name="masterId"/>; bảng chưa hỗ trợ trả bảng rỗng.</summary>
-        public DataTable LoadRows(DetailTab tab, string masterId)
-        {
-            if (tab == null || string.IsNullOrEmpty(masterId))
-                return new DataTable();
-            string key = tab.KeyColumn;
-            if (key == null || !KeyPattern.IsMatch(key) || (key != "DBANID" && key != "TDATHANGID"))
-                return new DataTable();
-            string sql = SqlFor(tab.TableName, key, tab.Loai >= 0);
-            if (sql == null)
-                return new DataTable();
-            return DbHelper.Read(_databasePath, conn =>
-            {
-                var args = new List<object> { "@M", masterId };
-                if (tab.Loai >= 0)
-                {
-                    args.Add("@L");
-                    args.Add(tab.Loai);
-                }
-                return DbHelper.Table(conn, null, sql, args.ToArray());
-            });
-        }
-
-        /// <summary>SQL cố định theo bảng (key đã kiểm ở trên, không đến từ người dùng).</summary>
-        private static string SqlFor(string table, string key, bool byLoai)
-        {
-            switch (table)
-            {
-                case "DBANGGIATHEOBAN":
-                    return "SELECT P.NAME AS PRICENAME, B.NOTE FROM DBANGGIATHEOBAN B " +
-                        "LEFT JOIN DBANGGIA P ON P.ID = B.DBANGGIAID WHERE B." + key + " = @M AND B.STATUS = 30 ORDER BY P.NAME";
-                case "TDATHANG":
-                    return "SELECT NGAY, NAME, TENKHACH, DIACHI, DIENTHOAI, EMAIL, TONGCONG, GIODAT, NOTE FROM TDATHANG " +
-                        "WHERE " + key + " = @M AND STATUS = 30 ORDER BY NGAY DESC, NAME";
-                case "TDONHANG":
-                    return "SELECT NGAY, NAME, TIENHANG, TIENGIAMGIA, TONGCONG, DATHANHTOAN, NOTE FROM TDONHANG " +
-                        "WHERE " + key + " = @M AND STATUS = 30" + (byLoai ? " AND LOAI = @L" : "") + " ORDER BY NGAY DESC, NAME";
-                case "TDONHANGGIO":
-                    return "SELECT O.NAME AS ORDERNAME, G.TUGIO, G.DENGIO, G.DONGIA, G.THANHTIEN, G.NOTE FROM TDONHANGGIO G " +
-                        "INNER JOIN TDONHANG O ON O.ID = G.TDONHANGID WHERE G." + key + " = @M AND G.STATUS = 30" +
-                        (byLoai ? " AND O.LOAI = @L" : "") + " ORDER BY G.TUGIO";
-                case "TSUACHUA":
-                    return "SELECT NGAY, NAME, NOIDUNG, DASUAXONG, NOTE FROM TSUACHUA " +
-                        "WHERE " + key + " = @M AND STATUS = 30 ORDER BY NGAY DESC";
-                case "TTHUCHI":
-                    return "SELECT NGAY, NAME, TENDOITUONG, DIENGIAI, THU, CHI, NOTE FROM TTHUCHI " +
-                        "WHERE " + key + " = @M AND STATUS = 30" + (byLoai ? " AND LOAI = @L" : "") + " ORDER BY NGAY DESC, NAME";
-                case "TDATHANGCHITIET":
-                    return "SELECT M.NAME AS ITEMNAME, U.NAME AS UNITNAME, D.SOLUONG, D.DONGIA, D.TILEGIAMGIA, D.THANHTIEN, D.NOTE " +
-                        "FROM TDATHANGCHITIET D LEFT JOIN DMATHANG M ON M.ID = D.DMATHANGID " +
-                        "LEFT JOIN DDONVITINH U ON U.ID = D.DDONVITINHID WHERE D.TDATHANGID = @M AND D.STATUS = 30 ORDER BY D.TIMECREATED";
-                default:
-                    return null;
+                return null; // cấu hình hỏng: coi như không có.
             }
         }
-    }
 
-    /// <summary>Cột hiển thị của lưới từng bảng tab (khớp danh sách cột SELECT trong DetailRepository.SqlFor).</summary>
-    internal static class DetailColumns
-    {
-        private static DetailColumn C(string field, string header, DetailKind kind, int width)
+        private static string Text(XmlNode node, string child)
         {
-            return new DetailColumn { Field = field, Header = header, Kind = kind, Width = width };
+            XmlNode n = node.SelectSingleNode(child);
+            return n == null ? null : n.InnerText.Trim();
         }
 
-        public static List<DetailColumn> For(string table)
+        private static string Upper(string s)
         {
-            switch (table)
-            {
-                case "DBANGGIATHEOBAN":
-                    return new List<DetailColumn> { C("PRICENAME", "Bảng giá", DetailKind.Text, 220), C("NOTE", "Ghi chú", DetailKind.Text, 260) };
-                case "TDATHANG":
-                    return new List<DetailColumn>
-                    {
-                        C("NGAY", "Ngày", DetailKind.Date, 90), C("NAME", "Số phiếu", DetailKind.Text, 110),
-                        C("TENKHACH", "Tên khách", DetailKind.Text, 160), C("DIACHI", "Địa chỉ", DetailKind.Text, 170),
-                        C("DIENTHOAI", "Điện thoại", DetailKind.Text, 110), C("EMAIL", "Email", DetailKind.Text, 150),
-                        C("TONGCONG", "Tổng cộng", DetailKind.Money, 110), C("GIODAT", "Giờ đặt", DetailKind.DateTime, 130),
-                        C("NOTE", "Ghi chú", DetailKind.Text, 180)
-                    };
-                case "TDONHANG":
-                    return new List<DetailColumn>
-                    {
-                        C("NGAY", "Ngày", DetailKind.Date, 90), C("NAME", "Số phiếu", DetailKind.Text, 120),
-                        C("TIENHANG", "Tiền hàng", DetailKind.Money, 110), C("TIENGIAMGIA", "Tiền giảm giá", DetailKind.Money, 110),
-                        C("TONGCONG", "Tổng cộng", DetailKind.Money, 110), C("DATHANHTOAN", "Đã thanh toán", DetailKind.Bool, 100),
-                        C("NOTE", "Ghi chú", DetailKind.Text, 200)
-                    };
-                case "TDONHANGGIO":
-                    return new List<DetailColumn>
-                    {
-                        C("ORDERNAME", "Số phiếu", DetailKind.Text, 120), C("TUGIO", "Từ giờ", DetailKind.DateTime, 130),
-                        C("DENGIO", "Đến giờ", DetailKind.DateTime, 130), C("DONGIA", "Đơn giá", DetailKind.Money, 100),
-                        C("THANHTIEN", "Thành tiền", DetailKind.Money, 110), C("NOTE", "Ghi chú", DetailKind.Text, 200)
-                    };
-                case "TSUACHUA":
-                    return new List<DetailColumn>
-                    {
-                        C("NGAY", "Ngày", DetailKind.Date, 90), C("NAME", "Số phiếu", DetailKind.Text, 110),
-                        C("NOIDUNG", "Nội dung", DetailKind.Text, 240), C("DASUAXONG", "Đã sửa xong", DetailKind.Bool, 100),
-                        C("NOTE", "Ghi chú", DetailKind.Text, 200)
-                    };
-                case "TTHUCHI":
-                    return new List<DetailColumn>
-                    {
-                        C("NGAY", "Ngày", DetailKind.Date, 90), C("NAME", "Số phiếu", DetailKind.Text, 110),
-                        C("TENDOITUONG", "Đối tượng", DetailKind.Text, 160), C("DIENGIAI", "Diễn giải", DetailKind.Text, 200),
-                        C("THU", "Thu", DetailKind.Money, 100), C("CHI", "Chi", DetailKind.Money, 100),
-                        C("NOTE", "Ghi chú", DetailKind.Text, 160)
-                    };
-                case "TDATHANGCHITIET":
-                    return new List<DetailColumn>
-                    {
-                        C("ITEMNAME", "Mặt hàng", DetailKind.Text, 220), C("UNITNAME", "Đơn vị tính", DetailKind.Text, 90),
-                        C("SOLUONG", "Số lượng", DetailKind.Money, 90), C("DONGIA", "Đơn giá", DetailKind.Money, 100),
-                        C("TILEGIAMGIA", "Tỉ lệ giảm giá", DetailKind.Money, 100), C("THANHTIEN", "Thành tiền", DetailKind.Money, 110),
-                        C("NOTE", "Ghi chú", DetailKind.Text, 180)
-                    };
-                default:
-                    return new List<DetailColumn> { C("NOTE", "Ghi chú", DetailKind.Text, 300) };
-            }
+            return string.IsNullOrWhiteSpace(s) ? null : s.Trim().ToUpperInvariant();
+        }
+
+        private static bool IsIdentifier(string name)
+        {
+            return name != null && Identifier.IsMatch(name);
         }
     }
 }

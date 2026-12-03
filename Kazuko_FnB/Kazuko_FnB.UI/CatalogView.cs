@@ -80,12 +80,10 @@ namespace Kazuko_FnB.UI
         private readonly Panel _bottom = new Panel { Dock = DockStyle.Bottom, Visible = false };
         private readonly PaneSplitter _paneSplitter = new PaneSplitter { Visible = false };
         private readonly TabControl _infoTabs = new ThemedTabControl { Dock = DockStyle.Fill };
-        private Label _areaEmpty;
         private readonly Label _lblCreated = new Label { AutoSize = true };
         private readonly Label _lblCreatedBy = new Label { AutoSize = true };
         private readonly Label _lblModified = new Label { AutoSize = true };
         private readonly Label _lblModifiedBy = new Label { AutoSize = true };
-        private readonly DataGridView _areaGrid = new DataGridView();
         private ThemedContextMenu _gridMenu;
         private ThemedContextMenu _treeMenu;
         private ToolStripMenuItem _colSubmenu;
@@ -102,9 +100,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnTotal = new FlatButton { Text = "Tổng" };
         private readonly ThemedContextMenu _roomGridMenu = new ThemedContextMenu();
         private readonly ThemedContextMenu _roomTreeMenu = new ThemedContextMenu();
-        private TabPage _areaTabPage;
         // Các tab liên quan dưới lưới bàn (Bảng giá theo bàn, Đặt hàng, Đơn hàng…), dựng theo metadata như app gốc.
-        private DetailTabsHost _roomDetail;
 
         public CatalogView(string databasePath, string stableDescId, string title)
         {
@@ -998,13 +994,7 @@ namespace Kazuko_FnB.UI
                 _infoTabs.ForeColor = t.Text;
                 foreach (TabPage p in _infoTabs.TabPages)
                     p.BackColor = page;
-                _areaGrid.BackgroundColor = t.Surface;
-                ThemeApplier.ApplyGrid(_areaGrid, t);
-                _areaGrid.BorderStyle = BorderStyle.None;
-                if (_areaEmpty != null)
-                    PaneGrid.ApplyEmptyTheme(_areaGrid, _areaEmpty, t);
-                if (_roomDetail != null)
-                    _roomDetail.ApplyTheme(t);
+                ApplyDetailTheme(t);
                 if (_productMode)
                 {
                     UpdateProductButtons();
@@ -1128,7 +1118,6 @@ namespace Kazuko_FnB.UI
 
             _bottom.Height = (int)(220 * s);
             BuildInfoTab();
-            BuildAreaTab();
             _bottom.Controls.Add(_infoTabs);
             // Thanh kéo nằm giữa lưới và pane dưới (thêm trước pane để dock ngay trên nó).
             _split.Panel2.Controls.Add(_paneSplitter);
@@ -1158,36 +1147,6 @@ namespace Kazuko_FnB.UI
             page.Controls.Add(value);
         }
 
-        /// <summary>
-        /// Tab Khu vực (Q2): lưới chỉ-xem đúng 13 cột theo ảnh app gốc + cột chọn dòng; rỗng
-        /// (điều kiện liên quan giữa mặt hàng và khu vực chưa xác minh nên chưa nạp dữ liệu).
-        /// </summary>
-        private void BuildAreaTab()
-        {
-            var page = new TabPage("Khu vực");
-            _areaGrid.Dock = DockStyle.Fill;
-            _areaGrid.ReadOnly = true;
-            _areaGrid.AllowUserToAddRows = false;
-            _areaGrid.AllowUserToDeleteRows = false;
-            _areaGrid.RowHeadersVisible = false;
-            _areaGrid.AutoGenerateColumns = false;
-            _areaGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _areaGrid.MultiSelect = false;
-            _areaGrid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "a_sel", HeaderText = "", Width = 32 });
-            string[] cols = { "Ghi chú", "Tên khu vực", "Mẫu hóa đơn", "Kho hàng", "Tab hiển thị", "Giá mặt hàng", "Biểu tượng", "Tiền mở bàn", "Giá theo giờ", "Từ giờ", "Đến giờ", "Đơn giá", "Bảng giá" };
-            for (int i = 0; i < cols.Length; i++)
-                _areaGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "a_" + i, HeaderText = cols[i], Width = 110, ReadOnly = true });
-            PaneGrid.Configure(_areaGrid);
-            PaneGrid.FitHeaderWidths(_areaGrid); // tiêu đề như "Giá mặt hàng" không bị cắt
-            _areaGrid.Columns[_areaGrid.Columns.Count - 1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            _areaEmpty = PaneGrid.AttachEmpty(_areaGrid, "Chưa có dữ liệu");
-            _areaEmpty.Visible = true;
-            page.Controls.Add(_areaGrid);
-            DetailGridMenu.Attach(_areaGrid, this, delegate { Reload(); }); // menu chuột phải của lưới pane (hình 1)
-            _areaTabPage = page;
-            _infoTabs.TabPages.Add(page);
-        }
-
         private void LoadProductData(CatalogData data)
         {
             _productRepo = _productRepo ?? new ProductRepository(_databasePath);
@@ -1202,11 +1161,7 @@ namespace Kazuko_FnB.UI
             BuildTree(data);
             BuildProductColumns();
             BuildProductTable();
-            // Tab "Khu vực" chỉ thuộc chế độ mặt hàng: thêm lại khi quay về chế độ này (chế độ bàn đã gỡ).
-            if (_roomDetail != null)
-                _roomDetail.Detach();
-            if (_areaTabPage != null && !_infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Add(_areaTabPage);
+            ShowDetailTabs("DMATHANG");
             UpdateProductButtons();
             UpdateAuditPanel();
         }
@@ -1376,15 +1331,8 @@ namespace Kazuko_FnB.UI
             BuildTree(data);
             BuildRoomColumns();
             BuildRoomTable();
-            // Tab "Khu vực" là của chế độ mặt hàng, không có ở chế độ bàn (Q1: lưới bàn chỉ có 5 cột + panel Thông tin).
-            if (_areaTabPage != null && _infoTabs.TabPages.Contains(_areaTabPage))
-                _infoTabs.TabPages.Remove(_areaTabPage);
             // Các tab liên quan của bàn (như app gốc): Bảng giá theo bàn, Đặt hàng, Đơn hàng (5 form)…
-            if (_roomDetail == null)
-                _roomDetail = new DetailTabsHost(_infoTabs, _databasePath, "DBAN", this);
-            _roomDetail.Attach();
-            _roomDetail.ApplyTheme(ThemeManager.Current);
-            _roomDetail.Refresh();
+            ShowDetailTabs("DBAN");
             UpdateRoomButtons();
             UpdateRoomAuditPanel();
         }
@@ -1760,8 +1708,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdateRoomAuditPanel()
         {
-            if (_roomDetail != null)
-                _roomDetail.SetMaster(CurrentRoomId());
+            SyncDetailTabs(CurrentRoomId());
             RoomRow row = CurrentRoomRow();
             if (row == null)
             {
@@ -2035,6 +1982,7 @@ namespace Kazuko_FnB.UI
 
         private void UpdateAuditPanel()
         {
+            SyncDetailTabs(CurrentProductId());
             if (!_productMode)
                 return;
             ProductRow row = CurrentProductRow();

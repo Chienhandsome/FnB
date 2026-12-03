@@ -163,6 +163,8 @@ namespace Kazuko_FnB.Domain
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
         public string WarehouseId { get; set; }
+        /// <summary>Dòng đang chọn trên cây bên trái: null = tất cả, rỗng = chưa thiết lập.</summary>
+        public string GroupId { get; set; }
         /// <summary>Giới hạn kho theo cửa hàng của người dùng không phải admin (null = không giới hạn).</summary>
         public List<string> AllowedWarehouseIds { get; set; }
         public string SearchText { get; set; }

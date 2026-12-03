@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
@@ -92,18 +93,56 @@ namespace Kazuko_FnB.UI.Controls
         private readonly TabControl _tabs;
         private readonly DetailRepository _repo;
         private readonly string _masterTable;
+        private readonly int _managerLoai;
         private readonly IWin32Window _owner;
         private readonly List<Page> _pages = new List<Page>();
         private string _masterId;
         private bool _built;
 
-        public DetailTabsHost(TabControl tabs, string databasePath, string masterTable, IWin32Window owner)
+        /// <param name="managerLoai">LOAI của màn quản lý phiếu (cấu hình tab lấy ở form quản lý); -1: màn danh mục.</param>
+        public DetailTabsHost(TabControl tabs, string databasePath, string masterTable, IWin32Window owner,
+            int managerLoai = -1)
         {
             _tabs = tabs;
-            _repo = new DetailRepository(databasePath);
+            _repo = new DetailRepository(databasePath, AppSession.DetailAccessOf(AppSession.Current));
             _masterTable = masterTable;
+            _managerLoai = managerLoai;
             _owner = owner;
             _tabs.SelectedIndexChanged += delegate { LoadSelected(); };
+        }
+
+        private string _ownTable;
+        private TabPage _ownPage;
+
+        /// <summary>
+        /// Màn đã có tab viết tay cho bảng <paramref name="tableName"/>: dùng tab đó ở đúng vị trí và tên của tab
+        /// tương ứng, không dựng tab trùng. Gọi trước Attach.
+        /// </summary>
+        public void UseOwnPage(string tableName, TabPage page)
+        {
+            _ownTable = tableName;
+            _ownPage = page;
+        }
+
+        /// <summary>
+        /// Tab của bốn màn phiếu kho: dựng theo form quản lý đúng LOAI của TDONHANG; tab chi tiết viết tay
+        /// <paramref name="linesPage"/> đứng đúng chỗ và mang tên tab chi tiết của app gốc.
+        /// </summary>
+        public static DetailTabsHost ForStockScreen(TabControl tabs, string databasePath, int loai, TabPage linesPage,
+            IWin32Window owner)
+        {
+            var host = new DetailTabsHost(tabs, databasePath, "TDONHANG", owner, loai);
+            host.UseOwnPage("TDONHANGCHITIET", linesPage);
+            host.Attach();
+            tabs.SelectedIndex = 0;
+            return host;
+        }
+
+        /// <summary>Hiện dữ liệu của dòng chủ và đọc lại, kể cả khi vẫn là dòng cũ (vừa sửa phiếu, làm mới).</summary>
+        public void ShowMaster(string id)
+        {
+            _masterId = id;
+            Refresh();
         }
 
         /// <summary>Dựng các tab (một lần) và gắn vào TabControl; gọi lại để gắn lại sau khi Detach.</summary>
@@ -115,14 +154,23 @@ namespace Kazuko_FnB.UI.Controls
                 List<DetailTab> defs;
                 try
                 {
-                    defs = _repo.LoadTabs(_masterTable);
+                    defs = _repo.LoadTabs(_masterTable, _managerLoai);
                 }
                 catch (DataAccessException)
                 {
                     defs = new List<DetailTab>();
                 }
                 foreach (DetailTab def in defs)
-                    _pages.Add(BuildPage(def));
+                {
+                    if (_ownPage != null && def.TableName == _ownTable && def.LinkTable == null)
+                    {
+                        _ownPage.Text = def.Title;
+                        _tabs.TabPages.Remove(_ownPage);
+                        _pages.Add(new Page { Tab = def, Control = _ownPage });
+                    }
+                    else
+                        _pages.Add(BuildPage(def));
+                }
             }
             foreach (Page p in _pages)
             {
@@ -165,6 +213,8 @@ namespace Kazuko_FnB.UI.Controls
             foreach (Page p in _pages)
             {
                 p.Control.BackColor = t.Background;
+                if (p.Grid == null)
+                    continue; // tab viết tay: màn tự tô.
                 ThemeApplier.ApplyGrid(p.Grid, t);
                 p.Grid.BorderStyle = BorderStyle.None; // viền đã có ở khung tab: tránh viền kép
                 PaneGrid.ApplyEmptyTheme(p.Grid, p.Empty, t);
@@ -244,7 +294,7 @@ namespace Kazuko_FnB.UI.Controls
             TabPage selected = _tabs.SelectedTab;
             foreach (Page p in _pages)
             {
-                if (p.Control == selected && p.Stale)
+                if (p.Control == selected && p.Stale && p.Grid != null)
                 {
                     Reload(p);
                     return;
@@ -256,6 +306,7 @@ namespace Kazuko_FnB.UI.Controls
         {
             p.Stale = false;
             DataTable rows;
+            string emptyText = "Chưa có dữ liệu";
             try
             {
                 rows = _repo.LoadRows(p.Tab, _masterId);
@@ -263,7 +314,9 @@ namespace Kazuko_FnB.UI.Controls
             catch (DataAccessException)
             {
                 rows = new DataTable();
+                emptyText = "Không đọc được dữ liệu";
             }
+            p.Empty.Text = emptyText;
             p.Grid.DataSource = rows.Columns.Count == 0 ? null : rows;
             p.Empty.Visible = rows.Rows.Count == 0;
             PaneGrid.Place(p.Grid, p.Empty);

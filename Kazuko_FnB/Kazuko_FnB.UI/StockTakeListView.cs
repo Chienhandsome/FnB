@@ -151,58 +151,6 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void BuildFilterPanel(float s)
-        {
-            Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-
-            var title = new Label
-            {
-                Text = "Điều kiện lọc",
-                Dock = DockStyle.Top,
-                Height = (int)(32 * s),
-                Padding = new Padding((int)(10 * s), 0, 0, 0),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = headingFont
-            };
-
-            string[] captions = { "Từ ngày", "Đến ngày", "Kho kiểm kê", "Tìm kiếm" };
-            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
-            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 4,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
-                Height = (int)(4 * 40 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < 4; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
-            _dtTo.Value = DateTime.Today;
-            _txtSearch.Placeholder = "Số phiếu, kho kiểm kê, diễn giải...";
-            _dtFrom.Inner.KeyDown += OnKeyDown;
-            _dtTo.Inner.KeyDown += OnKeyDown;
-            _warehouse.KeyDown += OnKeyDown;
-            _txtSearch.Inner.KeyDown += OnKeyDown;
-            _warehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
-
-            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
-            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
-            AddFilterRow(panel, 2, "Kho kiểm kê", _warehouse, bodyFont, s);
-            AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, bodyFont, s);
-
-            _split.Panel1.Controls.Add(panel);
-            _split.Panel1.Controls.Add(title);
-            LoadFilterLookups();
-        }
-
         private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
         {
             var lbl = new Label
@@ -239,26 +187,6 @@ namespace Kazuko_FnB.UI
             host.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
             panel.Controls.Add(lbl, 0, row);
             panel.Controls.Add(host, 1, row);
-        }
-
-        private void LoadFilterLookups()
-        {
-            try
-            {
-                _allowedWarehouses = _service.LoadAllowedWarehouses();
-            }
-            catch (DataAccessException)
-            {
-                _allowedWarehouses = new List<WarehouseRow>();
-            }
-
-            _warehouse.Items.Clear();
-            _warehouse.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
-            foreach (WarehouseRow w in _allowedWarehouses)
-                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            _warehouse.DisplayMember = "Name";
-            if (_warehouse.Items.Count > 0)
-                _warehouse.SelectedIndex = 0;
         }
 
         private void BuildBar(float s)
@@ -340,6 +268,7 @@ namespace Kazuko_FnB.UI
             dNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             detailPage.Controls.Add(_detailGrid);
             _infoTabs.TabPages.Add(detailPage);
+            _detail = DetailTabsHost.ForStockScreen(_infoTabs, _session.DatabasePath, 4, detailPage, this);
         }
 
         private static void ConfigureReadOnlyGrid(DataGridView g, float s, bool showRowHeaders)

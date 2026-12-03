@@ -106,6 +106,11 @@ namespace Kazuko_FnB.Data
                     args.Add(filter.SupplierId);
                 }
 
+                where += ListFilterSql.Equal(args, "H.DNHANVIENXUATID", "@ExpEmp", filter.ExportEmployeeId);
+                if (filter.Kind == StockDocumentKind.Transfer)
+                    where += ListFilterSql.Equal(args, "H.DNHANVIENNHAPID", "@ImpEmp", filter.ImportEmployeeId);
+                where += ListFilterSql.Group(args, "H.DKHOXUATID", filter.GroupId);
+
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT " + SelectColumns + " " + SelectFrom + where +
                     "ORDER BY H.NGAY DESC, H.TIMECREATED DESC, H.NAME DESC",

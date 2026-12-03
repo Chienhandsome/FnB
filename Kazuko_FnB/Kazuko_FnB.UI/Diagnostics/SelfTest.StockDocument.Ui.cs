@@ -177,7 +177,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                     view.FromDateBoxForTest.Value = DateTime.Today;
                     view.ToDateBoxForTest.Value = DateTime.Today;
                     SelectWarehouseCombo(view.SourceWarehouseComboForTest, whA1);
-                    view.SupplierComboForTest.SelectId(supp1);
                     view.FilterButtonForTest.PerformClick();
                     Application.DoEvents();
                     bool filteredOk = grid.Rows.Count == 2 && view.SelectRowByIdForTest(expAId);

@@ -95,7 +95,9 @@ namespace Kazuko_FnB.UI
                 ToDate = _dtTo.Value.Date,
                 SourceWarehouseId = selSrc == null ? "" : (selSrc.Id ?? ""),
                 DestWarehouseId = _kind == StockDocumentKind.Transfer && selDst != null ? (selDst.Id ?? "") : "",
-                SupplierId = _kind == StockDocumentKind.Export ? (_supplier.SelectedId ?? "") : "",
+                ExportEmployeeId = SelectedItemId(_exportEmployee),
+                ImportEmployeeId = _kind == StockDocumentKind.Transfer ? SelectedItemId(_importEmployee) : "",
+                GroupId = _groupTree.GroupId,
                 AllowedWarehouseIds = _session.IsAdmin ? null : _allowedWarehouses.Select(w => w.Id).ToList(),
                 SearchText = _txtSearch.Text
             };
@@ -203,6 +205,8 @@ namespace Kazuko_FnB.UI
             return _grid.CurrentRow == null ? null : _grid.CurrentRow.Tag as StockDocumentRow;
         }
 
+        private DetailTabsHost _detail;
+
         private void UpdateInfo()
         {
             StockDocumentRow row = CurrentRow();
@@ -210,6 +214,7 @@ namespace Kazuko_FnB.UI
             _lblCreatedBy.Text = row == null ? "" : (row.CreatedByName ?? "");
             _lblModified.Text = row == null ? "" : FormatAuditTime(row.ModifiedAt);
             _lblModifiedBy.Text = row == null ? "" : (row.ModifiedByName ?? "");
+            _detail.ShowMaster(row == null ? null : row.Id);
 
             _detailGrid.Rows.Clear();
             if (row == null || string.IsNullOrEmpty(row.Id)) return;
@@ -389,6 +394,8 @@ namespace Kazuko_FnB.UI
             foreach (TabPage p in _infoTabs.TabPages) p.BackColor = t.Background;
             ThemeApplier.ApplyGrid(_grid, t);
             ThemeApplier.ApplyGrid(_detailGrid, t);
+            _detail.ApplyTheme(t);
+            _groupTree.ApplyTheme(t);
             foreach (DataGridViewRow r in _grid.Rows)
                 if (ReferenceEquals(r.Tag, SummaryRowTag))
                     StyleSummaryRow(r, t);

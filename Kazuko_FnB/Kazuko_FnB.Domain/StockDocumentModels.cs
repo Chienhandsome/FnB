@@ -235,6 +235,10 @@ namespace Kazuko_FnB.Domain
         public string SourceWarehouseId { get; set; }
         public string DestWarehouseId { get; set; }
         public string SupplierId { get; set; }
+        public string ImportEmployeeId { get; set; }
+        public string ExportEmployeeId { get; set; }
+        /// <summary>Dòng đang chọn trên cây bên trái: null = tất cả, rỗng = chưa thiết lập.</summary>
+        public string GroupId { get; set; }
         /// <summary>Giới hạn kho theo cửa hàng của người dùng không phải admin (null = không giới hạn).</summary>
         public List<string> AllowedWarehouseIds { get; set; }
         public string SearchText { get; set; }

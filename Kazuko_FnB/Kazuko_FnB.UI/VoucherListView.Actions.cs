@@ -97,6 +97,7 @@ namespace Kazuko_FnB.UI
                 FromDate = _dtFrom.Value.Date,
                 ToDate = _dtTo.Value.Date,
                 StoreId = storeId,
+                GroupId = _groupTree.GroupId,
                 AllowedStoreIds = _session.IsAdmin ? null : new List<string>(_allowedStoreIds),
                 SearchText = _txtSearch.Text
             };
@@ -172,6 +173,7 @@ namespace Kazuko_FnB.UI
             _lblCreatedBy.Text = row == null ? "" : (row.CreatedByName ?? "");
             _lblModified.Text = row == null ? "" : FormatAuditTime(row.ModifiedAt);
             _lblModifiedBy.Text = row == null ? "" : (row.ModifiedByName ?? "");
+            _detail.ShowMaster(row == null ? null : row.Id);
         }
 
         private static string FormatAuditTime(DateTime? t)
@@ -404,6 +406,8 @@ namespace Kazuko_FnB.UI
             foreach (TabPage p in _infoTabs.TabPages)
                 p.BackColor = t.Background;
             ThemeApplier.ApplyGrid(_grid, t);
+            _detail.ApplyTheme(t);
+            _groupTree.ApplyTheme(t);
             UpdateButtons();
         }
 

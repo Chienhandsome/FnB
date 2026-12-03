@@ -93,6 +93,8 @@ namespace Kazuko_FnB.Data
                     args.Add(filter.StoreId);
                 }
 
+                where += ListFilterSql.Group(args, "T.DLYDOTHUCHIID", filter.GroupId);
+
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT " + SelectColumns + " " + SelectFrom + where +
                     "ORDER BY T.NGAY DESC, T.TIMECREATED DESC, T.NAME DESC",

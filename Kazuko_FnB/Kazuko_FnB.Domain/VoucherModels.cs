@@ -200,6 +200,8 @@ namespace Kazuko_FnB.Domain
         public DateTime ToDate { get; set; }
         /// <summary>Rỗng = tất cả cửa hàng được phép.</summary>
         public string StoreId { get; set; }
+        /// <summary>Dòng đang chọn trên cây bên trái: null = tất cả, rỗng = chưa thiết lập.</summary>
+        public string GroupId { get; set; }
         /// <summary>Ràng buộc cửa hàng của người dùng không phải admin (null = không giới hạn).</summary>
         public List<string> AllowedStoreIds { get; set; }
         public string SearchText { get; set; }

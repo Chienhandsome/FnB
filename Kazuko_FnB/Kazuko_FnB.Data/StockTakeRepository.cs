@@ -82,6 +82,8 @@ namespace Kazuko_FnB.Data
                     args.Add(filter.WarehouseId);
                 }
 
+                where += ListFilterSql.Group(args, "H.DKHONHAPID", filter.GroupId);
+
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT " + SelectColumns + " " + SelectFrom + where +
                     "ORDER BY H.NGAY DESC, H.TIMECREATED DESC, H.NAME DESC",
