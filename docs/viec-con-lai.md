@@ -20,10 +20,10 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 | Giao diện | Hộp thông báo theo theme (ST3, đang hoãn); ô ngày giờ tự vẽ (ST4b); áp style từng màn (ST5+) |
 | Tab dưới | Tiêu chí còn mở ở `specs/tab-duoi-cay-trai/nghiem-thu.md` §1 |
 
-## 2b. Lệch tiền so với app gốc (đợt 1, `doi-chieu-tien-kho.md`)
-- Phiếu xuất, chuyển kho thiếu chiết khấu dòng; thành tiền làm tròn 0 (gốc để 2 số lẻ).
-- Phiếu nhập làm tròn `AwayFromZero`, gốc làm tròn về số chẵn.
-- Rà làm tròn tương tự ở bán hàng (chưa làm).
+## 2b. Tiền so với app gốc (đợt 1, `doi-chieu-tien-kho.md`)
+- Ba chỗ lệch ở phiếu kho đã sửa (`17d9cf8`), chờ bấm tay và selftest cuối.
+- Phiếu xuất, chuyển: bản mới cho sửa Thành tiền, app gốc khóa ô này. Chờ Chiến quyết.
+- Rà làm tròn ở bán hàng (chưa làm).
 
 ## 3. Lỗi hiển thị còn lại (sau `77b59bf`)
 - Cửa sổ rộng khoảng 1100 đơn vị (ví dụ 1366×768 ở 125%): lưới món ở Sử dụng dịch vụ và Quản lý bán hàng hẹp, phải cuộn ngang.

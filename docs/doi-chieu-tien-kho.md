@@ -15,7 +15,7 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 | Quản lý bán hàng, `grTraLai` | như trên, `THANHTIEN` dùng `SLNHAPCHUAQUYDOI` |
 | Chi tiết bán hàng theo mặt hàng | `SLXUAT = SLXUAT-SLNHAP` |
 
-## 2. Bản viết lại lệch app gốc (chưa sửa)
+## 2. Bản viết lại lệch app gốc (đã sửa ở `17d9cf8`)
 1. **Phiếu xuất, chuyển kho thiếu chiết khấu dòng.** Gốc: cột `TILEGIAMGIA` được tạo, sửa được; `THANHTIEN` chỉ đọc, có trừ chiết khấu. Mới: không có cột, `THANHTIEN = SL × ĐƠN GIÁ`. Ví dụ 2 × 50.000, giảm 10%: gốc 90.000, mới không nhập được (100.000).
 2. **Làm tròn thành tiền xuất, chuyển.** Công thức gốc không làm tròn, cột lưu 2 số lẻ. Mới làm tròn 0. Ví dụ 1,5 × 12.345: gốc 18.517,5, mới 18.518. (Suy từ mã và kiểu cột, chưa đo trên app gốc.)
 3. **Kiểu làm tròn phiếu nhập.** Gốc `Math.Round(x, 0)` (về số chẵn); mới `AwayFromZero` (`PurchaseRules.CalcLineAmount`, giảm giá theo %). Ví dụ 0,5 × 25 = 12,5: gốc 12, mới 13. Tiền hàng 5.000 giảm 5%: gốc 200, mới 300.
