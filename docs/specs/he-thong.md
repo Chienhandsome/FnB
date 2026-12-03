@@ -33,7 +33,7 @@ Hạn chế nguồn: phần lớn màn hình này là **màn dựng sẵn trong 
 
 **KHÔNG làm (giai đoạn/spec khác)**
 - Đăng nhập, khung chính, menu (đã xong).
-- Đăng ký bản quyền; Xóa dữ liệu; Dữ liệu ban đầu; Công cụ nhà phát triển (**đã bỏ**, Chiến 29/11, `menu-he-thong.md`); Lịch sử tương tác hệ thống / Lưu vết hoạt động (`TLUUVET`) — hỏi Chiến ở Q13 có gộp vào không.
+- Đăng ký bản quyền; Xóa dữ liệu; Dữ liệu ban đầu; Công cụ nhà phát triển (**đã bỏ**, Chiến 29/11, `menu-he-thong.md`); Lịch sử tương tác hệ thống (**đã bỏ**, Chiến 03/12); Lưu vết hoạt động (`TLUUVET`) làm theo `luu-vet-hoat-dong.md`.
 - Báo cáo chi tiết phân quyền hệ thống (G4).
 - Chế độ máy chủ Firebird (tab "Cơ sở dữ liệu" ở màn đăng nhập đã ghi "chưa hỗ trợ").
 - Đổi cấu trúc DB, thêm cột.

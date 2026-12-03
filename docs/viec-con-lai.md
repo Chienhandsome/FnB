@@ -1,0 +1,38 @@
+# Việc còn lại
+
+Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.md`, `briefs/`. Mục "theo docs" chưa kiểm lại trong app. Xong việc nào thì xóa dòng đó.
+
+## 1. Mục menu còn mở ra màn tạm (10)
+- AppFood, Từ xa.
+- HĐĐT: Viettel, VNPT, MISA, BKAV, FPT, EasyInvoice (mới có giao diện, `specs/appfood-hddt-tu-xa.md`).
+- Quản trị: Nhập dữ liệu từ hệ thống cũ, Xóa dữ liệu.
+- Báo cáo: 107/108 đã làm (theo `briefs/bao-cao-b7.md`), 1 báo cáo cố ý bỏ.
+
+## 2. Chức năng đã có nhưng thiếu phần (theo docs)
+| Mảng | Còn thiếu |
+|---|---|
+| In | In danh sách (đã duyệt, chưa code, `specs/in-dot-2.md` phần C); in phiếu thu/chi và phiếu kho |
+| Nhập Excel | Cập nhật nhanh, Import định lượng (thiếu thông tin); kiểm kê nhập từ máy kiểm kho hoặc Excel |
+| Số phiếu | Hóa đơn nhà hàng, Bảng lương |
+| Hệ thống | Sao lưu tự động; kích hoạt bản quyền; kết nối máy chủ Firebird |
+| Danh mục | Quản lý ghi chú pha chế; gán người dùng vào cửa hàng; một số nút trong hộp Mặt hàng, Khu vực, Bàn; Tìm kiếm, In, Thuộc tính ở menu chuột phải tab dưới |
+| Tồn kho | Xem tồn theo ngày |
+| Giao diện | Hộp thông báo theo theme (ST3, đang hoãn); ô ngày giờ tự vẽ (ST4b); áp style từng màn (ST5+) |
+| Tab dưới | Tiêu chí còn mở ở `specs/tab-duoi-cay-trai/nghiem-thu.md` §1 |
+
+## 3. Nợ kiểm thử
+- Issue "Bấm thử" còn mở trên GitHub (bán hàng, thanh toán, quỹ, kho, công nợ, lương...); danh sách ở `specs/QUEUE.md`.
+- Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50.
+- Phần lớn màn chưa kiểm 125/150% DPI; nhiều báo cáo chưa đối chiếu số với app gốc.
+- Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
+- Selftest sau tab dưới và sau khi bỏ hai mục menu: chưa chạy.
+
+## 4. Việc gác lại
+- Đọc mã form POS TAP (`POS_TAP_SRC_EXPORT/`) rút công thức tiền, giá, kho, công nợ làm tài liệu đối chiếu (Chiến dặn nhắc).
+
+## Đã bỏ, không làm
+- Lịch sử tương tác hệ thống, Thiết kế giao diện màn cảm ứng (Chiến, 03/12/2026).
+- Công cụ nhà phát triển (29/11), Gửi tin nhắn tới khách hàng (28/11).
+- Karaoke, tính tiền giờ, loại phòng. Tablet làm sau.
+- Ẩn tiền ở tab hóa đơn Xuất, Chuyển, Kiểm kê khi thiếu "Xem giá nhập" (Chiến, 03/12/2026).
+- App gốc sắp hết dùng thử: không cần lo, Chiến gia hạn được.

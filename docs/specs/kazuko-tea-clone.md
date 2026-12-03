@@ -19,7 +19,7 @@
 | **Cơ sở dữ liệu** | Dùng **schema POS TAP**, không đổi cấu trúc. DB dev/test là **bản copy** ở `Kazuko_FnB\Database\` (đã `.gitignore`, không commit): `DATA.fdb` (copy từ `POS TAP\Database\DATA.fdb`), `DEMO.FDB`, `ONLINE.FDB`. Không đụng file gốc trong `POS TAP\Database\`. DB `DATA.FDB` ở gốc repo là schema TEA, không dùng nữa. |
 | **Thư viện** | Thư viện bên thứ ba (FastReport, Krypton, Aspose.Cells, Newtonsoft.Json, SourceGrid, FastColoredTextBox, Ionic.Zip, TaskScheduler) đã được bê vào `Kazuko_FnB\lib` (thư mục đã `.gitignore`; giấy phép xem mục 9, câu 4). **Không dùng `No1Lib.*`** (xem mục 1.2). Firebird client dùng bản giống POS TAP. |
 | **Giao diện** | Bỏ dark mode; **4 bảng màu** đều sáng (Chiến đổi từ 10 xuống 4, 2026-11-19: Cam Nắng mặc định, Cà Phê, Matcha, Xanh Biển); đổi màu ở menu Quản trị, mục "Giao diện chương trình" (xem mục 2, 3a). |
-| **Làm sau** | Lịch sử tương tác, Xóa dữ liệu, Dữ liệu ban đầu (mỗi mục một spec riêng; Sao lưu / phục hồi / tạo mới CSDL đã làm theo `menu-he-thong.md`, Công cụ nhà phát triển đã bỏ); bản POS cảm ứng; G6 (web/mobile). |
+| **Làm sau** | Xóa dữ liệu, Dữ liệu ban đầu (mỗi mục một spec riêng; Lịch sử tương tác và Thiết kế giao diện màn cảm ứng đã bỏ 03/12/2026; Sao lưu / phục hồi / tạo mới CSDL đã làm theo `menu-he-thong.md`, Công cụ nhà phát triển đã bỏ); bản POS cảm ứng; G6 (web/mobile). |
 
 ### Tiến độ (2026-11-19)
 

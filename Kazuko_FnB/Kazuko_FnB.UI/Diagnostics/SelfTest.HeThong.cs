@@ -100,7 +100,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             string[] requiredAdminIds =
             {
-                "admin.images", "admin.wipe", "admin.audit", "admin.users", "admin.config", "admin.themes"
+                "admin.images", "admin.wipe", "admin.users", "admin.config", "admin.themes"
             };
             bool allKeptAdmin = adminRoot != null;
             bool allKeptGroup = groupAdminRoot != null;
@@ -112,8 +112,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     allKeptGroup = false;
             }
 
-            Check("Hệ thống menu §5: menu Quản trị (Admin và nhóm đủ quyền) bỏ admin.devtools và giữ đủ 6 mục còn lại",
-                noDevToolsAdmin && noDevToolsGroup && allKeptAdmin && allKeptGroup,
+            bool noDropped = FindMenuNodeById(adminModel.Roots, "admin.audit") == null
+                && FindMenuLeafByTitle(adminModel.Roots, "Thiết kế giao diện màn cảm ứng") == null;
+
+            Check("Hệ thống menu §5: menu Quản trị (Admin và nhóm đủ quyền) bỏ mục đã bỏ hẳn và giữ đủ 5 mục còn lại",
+                noDevToolsAdmin && noDevToolsGroup && noDropped && allKeptAdmin && allKeptGroup,
                 SingleLine("noDevAdmin=" + noDevToolsAdmin + ", noDevGroup=" + noDevToolsGroup
                     + ", keptAdmin=" + allKeptAdmin + ", keptGroup=" + allKeptGroup));
 
