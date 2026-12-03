@@ -60,4 +60,4 @@ Lưới `GridMapper` lưu công thức cột ở `layout.xml`, thuộc tính `Vi
 | Chi tiết, "Lũy kế" dòng cuối | 450.000 | 550.000 |
 
 - Phiếu chi trả NCC làm nợ giảm: khớp bản mới (T2).
-- Xuất trả: chi tiết đảo dấu cả tổng và tiền thanh toán (550.000); danh sách chỉ đảo tổng, vẫn trừ 50.000 (450.000). App gốc tự lệch đúng 2 lần số tiền thanh toán của phiếu xuất trả. Bản mới theo cách của chi tiết (T3).
+- Xuất trả: chi tiết đảo dấu cả tổng và tiền thanh toán (550.000); danh sách chỉ đảo tổng, vẫn trừ 50.000 (450.000). App gốc tự lệch đúng 2 lần số tiền thanh toán của phiếu xuất trả. Bản mới theo cách của chi tiết (T3). **Chiến chốt 03/12: giữ 450.000**, cố ý khác danh sách của app gốc.

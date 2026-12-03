@@ -27,5 +27,5 @@
 
 ## Đối chiếu công nợ trên app gốc (03/12)
 - Kết quả ở `doi-chieu-tien-kho.md` §6; không đổi code. `DATA.FDB` gốc giữ nguyên mã băm.
-- Chờ Chiến: danh sách "Còn nợ" NCC của app gốc lệch chi tiết khi phiếu xuất trả có tiền thanh toán.
+- Chiến chốt: giữ cách tính nợ NCC của bản mới (khác danh sách của app gốc khi phiếu xuất trả có tiền thanh toán).
 - Chưa kiểm: app gốc xử lý `TCHITIETTHANHTOAN`, `LAPHIEUTHUCONGNO = 30` do bản mới ghi.
