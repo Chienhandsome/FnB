@@ -18,6 +18,8 @@ namespace Kazuko_FnB.UI.Printing
         public bool HideActionOptions { get; set; }
         public string DefaultTemplateId { get; set; }
         public string DefaultTemplateName { get; set; }
+        /// <summary>Từ khóa dự phòng khi tên mẫu trong CSDL không khớp chính xác DefaultTemplateName (vd. "80", "A4").</summary>
+        public string DefaultTemplateNameContains { get; set; }
         public bool SelectLastByDefault { get; set; }
         public bool UseBookingOrder { get; set; }
 
@@ -90,6 +92,49 @@ namespace Kazuko_FnB.UI.Printing
                 CancelButtonText = "Thoát",
                 UseComboBox = false,
                 HideActionOptions = true,
+                SelectLastByDefault = false,
+                UseBookingOrder = false
+            };
+        }
+
+        public static PrintDialogOptions ForVoucherReportDialog(VoucherKind kind)
+        {
+            string label = kind == VoucherKind.Expense ? "phiếu chi" : "phiếu thu";
+            return new PrintDialogOptions
+            {
+                Title = PrintConstants.PrintReportDialogTitle,
+                Subtitle = "Chọn mẫu in " + label + " và hình thức thực hiện",
+                OkButtonText = "Thực hiện",
+                CancelButtonText = "Thoát",
+                UseComboBox = true,
+                DefaultTemplateName = PrintConstants.DefaultVoucherTemplateName,
+                DefaultTemplateNameContains = PrintConstants.DefaultVoucherTemplateKeyword,
+                SelectLastByDefault = false,
+                UseBookingOrder = false
+            };
+        }
+
+        public static PrintDialogOptions ForStockReportDialog(int loai)
+        {
+            string label = "phiếu kho";
+            if (loai == PurchaseConstants.OrderType)
+                label = "phiếu nhập kho";
+            else if (loai == StockDocumentConstants.ExportOrderType)
+                label = "phiếu xuất kho";
+            else if (loai == StockDocumentConstants.TransferOrderType)
+                label = "phiếu chuyển kho";
+            else if (loai == StockTakeConstants.OrderType)
+                label = "phiếu kiểm kê";
+
+            return new PrintDialogOptions
+            {
+                Title = PrintConstants.PrintReportDialogTitle,
+                Subtitle = "Chọn mẫu in " + label + " và hình thức thực hiện",
+                OkButtonText = "Thực hiện",
+                CancelButtonText = "Thoát",
+                UseComboBox = true,
+                DefaultTemplateName = PrintConstants.DefaultStockTemplateName,
+                DefaultTemplateNameContains = PrintConstants.DefaultStockTemplateKeyword,
                 SelectLastByDefault = false,
                 UseBookingOrder = false
             };
@@ -182,6 +227,16 @@ namespace Kazuko_FnB.UI.Printing
                     string name = (ordered[i].Name ?? "").Trim();
                     if (string.Equals(name, want, StringComparison.OrdinalIgnoreCase))
                         return i;
+                }
+                if (!string.IsNullOrWhiteSpace(options.DefaultTemplateNameContains))
+                {
+                    string kw = options.DefaultTemplateNameContains.Trim();
+                    for (int i = 0; i < ordered.Count; i++)
+                    {
+                        string name = (ordered[i].Name ?? "").Trim();
+                        if (name.IndexOf(kw, StringComparison.OrdinalIgnoreCase) >= 0)
+                            return i;
+                    }
                 }
                 return 0;
             }

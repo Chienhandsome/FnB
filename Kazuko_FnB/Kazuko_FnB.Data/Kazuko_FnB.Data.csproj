@@ -75,10 +75,12 @@
     <Compile Include="BookingCalendarRepository.cs" />
     <Compile Include="PhieuThuRepository.cs" />
     <Compile Include="PrintTemplateRepository.cs" />
+    <Compile Include="PrintTemplateRepository.FormPrefix.cs" />
     <Compile Include="TemplateBrowseRepository.cs" />
     <Compile Include="TemplateEditRepository.cs" />
     <Compile Include="BarcodePrintRepository.cs" />
     <Compile Include="DocumentPrintRepository.cs" />
+    <Compile Include="DocumentPrintRepository.VoucherStock.cs" />
     <Compile Include="KazukoConnection.cs" />
     <Compile Include="MenuRepository.cs" />
     <Compile Include="ProductGroupRepository.cs" />

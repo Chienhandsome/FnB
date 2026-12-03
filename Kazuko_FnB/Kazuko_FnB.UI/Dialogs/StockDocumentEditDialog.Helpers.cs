@@ -34,6 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             else if (e.Control && e.KeyCode == Keys.L && !_readOnly) { SaveStay(); e.Handled = true; }
             else if (e.Control && e.KeyCode == Keys.S && !_readOnly && _service.CanAdd) { SaveAndNew(); e.Handled = true; }
+            else if (e.Control && e.KeyCode == Keys.P && !_readOnly && _btnSavePrint != null && _btnSavePrint.Enabled) { SaveAndPrint(); e.Handled = true; }
             else if (e.KeyCode == Keys.F8 && _detailGrid.ContainsFocus && !_readOnly) { DeleteLine(); e.Handled = true; }
         }
 

@@ -25,6 +25,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem del = _gridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteVoucher(); });
             _gridMenu.AddSeparator();
             _gridMenu.AddItem("Làm mới", delegate { Reload(); });
+            _gridMenu.AddItem("In danh sách", delegate { PrintList(); });
             _gridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);

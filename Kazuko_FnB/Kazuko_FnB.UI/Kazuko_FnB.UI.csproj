@@ -318,6 +318,7 @@
     <Compile Include="VoucherListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="VoucherListView.ListPrint.cs" />
     <Compile Include="PurchaseListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -327,6 +328,7 @@
     <Compile Include="PurchaseListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="PurchaseListView.ListPrint.cs" />
     <Compile Include="StockDocumentListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -336,6 +338,7 @@
     <Compile Include="StockDocumentListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="StockDocumentListView.ListPrint.cs" />
     <Compile Include="StockTakeListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -345,6 +348,7 @@
     <Compile Include="StockTakeListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="StockTakeListView.ListPrint.cs" />
     <Compile Include="InventoryView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -637,6 +641,10 @@
     <Compile Include="Diagnostics\SelfTest.Print.Booking.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Print.Quote.cs" />
     <Compile Include="Diagnostics\SelfTest.Print.Quote.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.Print.VoucherStock.cs" />
+    <Compile Include="Diagnostics\SelfTest.Print.VoucherStock.Stock.cs" />
+    <Compile Include="Diagnostics\SelfTest.Print.VoucherStock.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.Print.VoucherStock.R2.cs" />
     <Compile Include="Diagnostics\SelfTest.Print.GridExcel.Helpers.cs" />
     <Compile Include="Diagnostics\SelfTest.Print.GridExcel.cs" />
     <Compile Include="Diagnostics\SelfTest.Print.GridExcel.Ui.cs" />
@@ -783,6 +791,7 @@
     <Compile Include="Diagnostics\SelfTest.ListPrint.Helpers.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
+    <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
     <Compile Include="Printing\IPrintOutputHandler.cs" />
@@ -797,7 +806,10 @@
     <Compile Include="Printing\FormPrintCoordinator.cs" />
     <Compile Include="Printing\BookingPrintDataBuilder.cs" />
     <Compile Include="Printing\QuotePrintDataBuilder.cs" />
+    <Compile Include="Printing\VoucherPrintDataBuilder.cs" />
+    <Compile Include="Printing\StockPrintDataBuilder.cs" />
     <Compile Include="Printing\DocumentPrintCoordinator.cs" />
+    <Compile Include="Printing\DocumentPrintCoordinator.VoucherStock.cs" />
     <Compile Include="Printing\BarcodePrintDataBuilder.cs" />
     <Compile Include="Printing\BarcodePrintCoordinator.cs" />
     <Compile Include="Printing\ItemSalesPrintDataBuilder.cs" />
@@ -819,6 +831,7 @@
     <Compile Include="Printing\ListPrintCoordinator.cs" />
     <Compile Include="Dialogs\BookingEditDialog.cs" />
     <Compile Include="Dialogs\BookingEditDialog.Print.cs" />
+    <Compile Include="Dialogs\BookingEditDialog.Deposit.cs" />
     <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs" />
     <Compile Include="Dialogs\NumericEditGridCell.cs" />
     <Compile Include="Dialogs\QuoteEditDialog.cs" />
@@ -863,6 +876,7 @@
     <Compile Include="Dialogs\PhieuThuDialog.PrepaidCard.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\PhieuThuDialog.Print.cs" />
     <Compile Include="Dialogs\CashReasonEditDialog.cs" />
     <Compile Include="Dialogs\BankAccountEditDialog.cs" />
     <Compile Include="Dialogs\WarehouseEditDialog.cs" />
@@ -907,6 +921,7 @@
     <Compile Include="Dialogs\PurchaseEditDialog.Lines.cs" />
     <Compile Include="Dialogs\PurchaseEditDialog.Actions.cs" />
     <Compile Include="Dialogs\PurchaseEditDialog.Helpers.cs" />
+    <Compile Include="Dialogs\PurchaseEditDialog.Print.cs" />
     <Compile Include="Dialogs\PurchasePreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -914,6 +929,7 @@
     <Compile Include="Dialogs\StockDocumentEditDialog.Lines.cs" />
     <Compile Include="Dialogs\StockDocumentEditDialog.Actions.cs" />
     <Compile Include="Dialogs\StockDocumentEditDialog.Helpers.cs" />
+    <Compile Include="Dialogs\StockDocumentEditDialog.Print.cs" />
     <Compile Include="Dialogs\StockDocumentPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -921,6 +937,7 @@
     <Compile Include="Dialogs\StockTakeEditDialog.Lines.cs" />
     <Compile Include="Dialogs\StockTakeEditDialog.Actions.cs" />
     <Compile Include="Dialogs\StockTakeEditDialog.Helpers.cs" />
+    <Compile Include="Dialogs\StockTakeEditDialog.Print.cs" />
     <Compile Include="Dialogs\UncountedStockDialog.cs" />
     <Compile Include="Dialogs\StockTakePreviewForm.cs">
       <SubType>Form</SubType>

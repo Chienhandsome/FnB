@@ -1331,7 +1331,7 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             using (var dlg = new PhieuThuDialog(_session, preset))
             {
-                if (dlg.ShowDialog(this) == DialogResult.OK)
+                if (ShowDepositDialog(dlg) == DialogResult.OK || dlg.AnySaved)
                     LoadDepositLabels();
             }
         }

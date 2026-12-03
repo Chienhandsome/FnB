@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Data
     /// Truy vấn chỉ đọc dữ liệu phiếu Khách đặt hàng (TDATHANG) và Báo giá (TBAOGIA) để đổ vào mẫu in FastReport.
     /// Luôn đọc lại trực tiếp từ CSDL bằng SQL tham số hóa (không tính lại số tiền từ màn hình).
     /// </summary>
-    public sealed class DocumentPrintRepository
+    public sealed partial class DocumentPrintRepository
     {
         private readonly string _databasePath;
 

@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed partial class PurchaseEditDialog : ThemedDialog, IScreenPreview
     {
-        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, Ctrl+P: In, ESC: Thoát)";
 
         private readonly UserSession _session;
         private readonly PurchaseService _service;
@@ -142,6 +142,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
+            AddPrintButtons();
             _btnDelete = AddButton("Xóa", "danger", delegate { DeleteCurrent(); });
             CancelButton = _btnClose;
 

@@ -118,6 +118,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _loading = false;
             }
             ApplyObjectType();
+            CapturePrintSnapshot();
         }
 
         private void InitDepositMode(PhieuThuDepositPreset preset)
@@ -134,6 +135,8 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 if (existing != null)
                 {
+                    _editingId = existing.Id;
+                    _isNew = false;
                     _lastAutoNumber = null;
                     _number.Text = existing.Number ?? "";
                     _number.ReadOnly = true;
@@ -173,6 +176,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _loading = false;
             }
             ApplyObjectType();
+            CapturePrintSnapshot();
         }
 
         private void ApplyModeState()
@@ -195,6 +199,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _btnSave.Visible = !_readOnly;
             _btnSaveNew.Visible = !_readOnly && !_isDepositMode && !_isSalaryPayoutMode && !_isPrepaidCardMode;
+            ApplyPrintButtonsState();
             if (_isPrepaidCardMode)
                 ApplyPrepaidCardModeState();
             else if (_isSalaryPayoutMode)
@@ -225,6 +230,8 @@ namespace Kazuko_FnB.UI.Dialogs
                     Save(true);
                     return true;
                 }
+                if (TryHandlePrintKey(keyData))
+                    return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -363,12 +370,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
 
-            BookingDeposit existing = null;
-            if (!string.IsNullOrEmpty(_depositPreset.ExistingReceiptId))
-            {
-                try { existing = _phieuThuRepo.LoadReceipt(_depositPreset.ExistingReceiptId); }
-                catch (DataAccessException) { existing = null; }
-            }
+            BookingDeposit existing = ResolveExistingDeposit();
 
             var dep = new BookingDeposit
             {
@@ -409,6 +411,9 @@ namespace Kazuko_FnB.UI.Dialogs
 
             SavedId = savedId;
             SavedNumber = dep.Number;
+            _editingId = savedId;
+            _depositPreset.ExistingReceiptId = savedId;
+            _isNew = false;
             AnySaved = true;
             DialogResult = DialogResult.OK;
             Close();

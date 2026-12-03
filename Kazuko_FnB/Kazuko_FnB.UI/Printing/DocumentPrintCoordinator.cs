@@ -11,7 +11,7 @@ namespace Kazuko_FnB.UI.Printing
     /// Điều phối in phiếu Khách đặt hàng và Báo giá: đọc lại phiếu từ CSDL qua <see cref="DocumentPrintRepository"/>,
     /// dựng dữ liệu qua builder và dùng chung <see cref="FormPrintCoordinator"/> để tránh nhân đôi mã.
     /// </summary>
-    internal sealed class DocumentPrintCoordinator
+    internal sealed partial class DocumentPrintCoordinator
     {
         private readonly FormPrintCoordinator _core = new FormPrintCoordinator();
 

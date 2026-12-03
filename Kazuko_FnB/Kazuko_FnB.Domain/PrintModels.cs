@@ -33,6 +33,14 @@ namespace Kazuko_FnB.Domain
         /// <summary>STABLEDESCID của bảng DMATHANG (Danh mục mặt hàng / In mã vạch) trong bảng STEMPLATE.</summary>
         public const string ProductTableDescId = "a4a16216-aee9-4dd3-9f92-c1e4d85c06a2";
 
+        /// <summary>8 ký tự đầu SFORMID của 6 phiếu thu/chi/kho trong bảng STEMPLATE (docs/specs/in-phieu/nghiep-vu.md).</summary>
+        public const string IncomeVoucherFormIdPrefix = "6a447203";
+        public const string ExpenseVoucherFormIdPrefix = "9f094553";
+        public const string PurchaseFormIdPrefix = "24399cd6";
+        public const string StockExportFormIdPrefix = "1f13b546";
+        public const string StockTransferFormIdPrefix = "cc92bb29";
+        public const string StockTakeFormIdPrefix = "93d9d7d4";
+
         public const int ActiveStatus = 30;
         /// <summary>Giá trị cột STEMPLATE.BARCODE đánh dấu mẫu tem mã vạch.</summary>
         public const int BarcodeFlagValue = 30;
@@ -55,6 +63,10 @@ namespace Kazuko_FnB.Domain
         public const string DefaultBookingTemplateName = "Mẫu đặt hàng A4";
         public const string DefaultQuoteTemplateName = "Báo Giá A4";
         public const string DefaultSalesInvoiceTemplateName = "Mẫu in bill 80mm";
+        public const string DefaultVoucherTemplateName = "Mẫu 80 1 liên";
+        public const string DefaultVoucherTemplateKeyword = "80";
+        public const string DefaultStockTemplateName = "A4";
+        public const string DefaultStockTemplateKeyword = "A4";
         public const string ConfirmOpenExportedFileMessage = "Bạn có muốn mở file đã xuất không?";
         public const string NoTemplateFoundMessage = "Không tìm thấy mẫu in nào đang hoạt động cho màn hình này.";
         public const string NoCostPermissionPrintMessage = "Bạn không có quyền Xem giá nhập để in báo cáo này.";
@@ -200,6 +212,18 @@ namespace Kazuko_FnB.Domain
         /// rồi Prepare lần nữa để script _StartReport điền dữ liệu trực tiếp vào DataSet (dùng cho mẫu KQKD).
         /// </summary>
         public bool RaiseStartReportWithData { get; set; }
+
+        /// <summary>
+        /// Khi true, bỏ chữ "đồng chẵn" thừa liền sau biểu thức ToVndWords trên đối tượng mẫu trong bộ nhớ (Q3 in-phieu).
+        /// Không sửa STEMPLATE trong CSDL và không ảnh hưởng Báo giá / Đặt hàng (mặc định false).
+        /// </summary>
+        public bool DeduplicateVndWordsSuffix { get; set; }
+
+        /// <summary>
+        /// Khi true, xóa biểu thức giá/tiền/tiền bằng chữ trên mẫu trong bộ nhớ (Q2 in-phieu khi thiếu quyền Xem giá nhập)
+        /// để FastReport không đổi null/DBNull thành 0 hay "Không đồng chẵn".
+        /// </summary>
+        public bool HideMoneyFields { get; set; }
 
         public PrintJobData()
         {

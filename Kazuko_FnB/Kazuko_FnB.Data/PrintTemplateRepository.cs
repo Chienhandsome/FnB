@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// Truy vấn chỉ đọc mẫu in (STEMPLATE) và thông tin công ty (SCONFIG) phục vụ chức năng in FastReport.
     /// Không bao giờ ghi vào STEMPLATE; mọi câu SQL đều tham số hóa.
     /// </summary>
-    public sealed class PrintTemplateRepository
+    public sealed partial class PrintTemplateRepository
     {
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 

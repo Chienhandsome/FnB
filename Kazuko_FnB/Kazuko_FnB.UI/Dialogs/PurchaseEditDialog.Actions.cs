@@ -202,6 +202,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnSaveNew.Visible = !_readOnly && _service.CanAdd;
             _btnSaveClose.Visible = !_readOnly;
             _btnDelete.Visible = !_readOnly && !_isNew && _service.CanRemove;
+            UpdatePrintButtonsState();
 
             SubtitleText = _readOnly
                 ? "Chế độ chỉ xem (không có quyền sửa)"
@@ -411,6 +412,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void UpdateButtons()
         {
+            UpdatePrintButtonsState();
             if (_readOnly)
                 return;
             bool dirty = Dirty;

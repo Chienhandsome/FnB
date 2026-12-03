@@ -152,6 +152,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             ApplyObjectType();
             ApplyModeState();
+            CapturePrintSnapshot();
         }
 
         private PhieuThuDialog(
@@ -239,6 +240,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { Save(true); });
             _btnSave = AddButton("Lưu", "primary", delegate { Save(false); });
+            AddPrintButtons();
             CancelButton = _btnClose;
 
             LoadLookups();
@@ -265,6 +267,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 LoadExistingVoucher(_editingId);
 
             ApplyModeState();
+            CapturePrintSnapshot();
 
             ClientSize = new Size(ClientSize.Width, (int)((60 + 56 + 24) * Dpi) + _form.ContentHeight + (int)(16 * Dpi));
             Shown += delegate

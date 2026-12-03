@@ -96,6 +96,57 @@ namespace Kazuko_FnB.UI.Printing
                 recordMessage);
         }
 
+        public bool PrintForFormPrefix(
+            Control hostControl,
+            Control triggerButton,
+            string databasePath,
+            string formIdPrefix,
+            PrintDialogOptions dialogOptions,
+            Func<CompanyPrintInfo, PrintJobData> buildJob,
+            IPrintOutputHandler outputOverride,
+            Func<IWin32Window, IList<PrintTemplateRecord>, PrintSelectionResult> templatePickerOverride,
+            Func<string, List<PrintTemplateRecord>> templateLoaderOverride,
+            Action<string> recordMessage)
+        {
+            return ExecuteCore(
+                hostControl,
+                triggerButton,
+                databasePath,
+                repo => repo.LoadTemplatesForFormPrefix(formIdPrefix),
+                templateLoaderOverride == null ? (Func<List<PrintTemplateRecord>>)null : delegate { return templateLoaderOverride(formIdPrefix); },
+                dialogOptions,
+                false,
+                buildJob,
+                outputOverride,
+                templatePickerOverride,
+                recordMessage);
+        }
+
+        public bool PrintDirectForFormPrefix(
+            Control hostControl,
+            Control triggerButton,
+            string databasePath,
+            string formIdPrefix,
+            PrintDialogOptions dialogOptions,
+            Func<CompanyPrintInfo, PrintJobData> buildJob,
+            IPrintOutputHandler outputOverride,
+            Func<string, List<PrintTemplateRecord>> templateLoaderOverride,
+            Action<string> recordMessage)
+        {
+            return ExecuteCore(
+                hostControl,
+                triggerButton,
+                databasePath,
+                repo => repo.LoadTemplatesForFormPrefix(formIdPrefix),
+                templateLoaderOverride == null ? (Func<List<PrintTemplateRecord>>)null : delegate { return templateLoaderOverride(formIdPrefix); },
+                dialogOptions,
+                true,
+                buildJob,
+                outputOverride,
+                null,
+                recordMessage);
+        }
+
         private bool ExecuteCore(
             Control hostControl,
             Control triggerButton,

@@ -57,6 +57,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)", Tag = "primary" };
         private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In" };
         private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
@@ -97,7 +98,9 @@ namespace Kazuko_FnB.UI
         internal FlatButton AddButtonForTest { get { return _btnAdd; } }
         internal FlatButton EditButtonForTest { get { return _btnEdit; } }
         internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
+        internal FlatButton PrintButtonForTest { get { return _btnPrint; } }
         internal FlatButton ExcelButtonForTest { get { return _btnExcel; } }
+        internal ThemedContextMenu GridMenuForTest { get { return _gridMenu; } }
         internal bool CanViewBuyPriceForTest { get { return _canViewBuyPrice; } }
 
         public PurchaseListView(UserSession session)
@@ -227,7 +230,7 @@ namespace Kazuko_FnB.UI
                 Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s))
             };
             Font btnFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnExcel, _btnRefresh })
+            foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnPrint, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
@@ -240,6 +243,7 @@ namespace Kazuko_FnB.UI
             _btnAdd.Click += delegate { AddPurchase(); };
             _btnEdit.Click += delegate { EditPurchase(); };
             _btnRemove.Click += delegate { DeletePurchase(); };
+            _btnPrint.Click += delegate { PrintList(); };
             _btnExcel.Click += delegate { ExportGridToExcel(); };
             _btnRefresh.Click += delegate { Reload(); };
 
