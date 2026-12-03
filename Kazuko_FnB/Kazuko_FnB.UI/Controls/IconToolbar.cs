@@ -128,6 +128,24 @@ namespace Kazuko_FnB.UI.Controls
                 en.Label = en.Node.Title;
                 x += w;
             }
+
+            AlignFixedRight(Width - left - x);
+        }
+
+        /// <summary>Đẩy nhóm cố định (từ "Ghi chú" tới cuối, kèm dải kẻ đứng trước) sát mép phải.</summary>
+        private void AlignFixedRight(int offset)
+        {
+            int start = _entries.FindIndex(en => en.Node.Id == QuickNoteConstants.ToolbarMenuId);
+            if (start < 0 || offset <= 0)
+                return;
+            if (start > 0 && _entries[start - 1].Node.IsSeparator)
+                start--;
+            for (int i = start; i < _entries.Count; i++)
+            {
+                Rectangle b = _entries[i].Bounds;
+                b.Offset(offset, 0);
+                _entries[i].Bounds = b;
+            }
         }
 
         /// <summary>Chọn cỡ chữ lớn nhất (9 → 8pt) để nhãn dài nhất vẫn vừa một dòng trong nút; cả thanh dùng chung một cỡ.</summary>

@@ -17,6 +17,8 @@
 
 ## Bố cục thanh
 
+Ghi chú, Thoát, Tùy chỉnh nằm sát mép phải (Chiến dặn 03/12).
+
 `[nút người dùng chọn, có vạch ngăn] | Ghi chú · Thoát · Tùy chỉnh`
 
 Bộ mặc định = các nút đang có hôm nay trừ "Báo cáo": Dịch vụ, Quản lý, Doanh thu, Mặt hàng, Hoạt động, KQKD, Tồn kho (giữ vạch ngăn như hiện tại).
