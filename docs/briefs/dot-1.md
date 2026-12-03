@@ -6,12 +6,18 @@
 - Quét công thức ẩn trong mọi `layout.xml`; đối chiếu phiếu kho. Kết quả: `doi-chieu-tien-kho.md`.
 - Sửa hai nhận định cũ trong `pos-tap-nghiep-vu-kho.md`; ghi T1 của spec xuất chuyển kho bị bác.
 - Comment issue #42, #47.
+- Sửa phiếu kho theo `specs/sua-lam-tron-kho.md` (Chiến duyệt), **commit `17d9cf8`**.
+
+## Đã kiểm
+- Build x86, 51 cảnh báo như trước; 227 mục chụp ở 96 và 120 DPI không lỗi.
+- Bản copy CSDL: lưu rồi đọc lại phiếu xuất và chuyển kho, % giảm và thành tiền đúng ở cả dòng đối ứng.
 
 ## Còn
-- Spec và sửa: chiết khấu dòng phiếu xuất, chuyển; làm tròn phiếu xuất, chuyển, nhập.
+- Thành tiền phiếu xuất, chuyển: gốc khóa, bản mới cho sửa (chờ Chiến).
 - Rà làm tròn ở bán hàng.
 - #42.1, #42.2: cần chạy app gốc (báo Chiến trước khi mở).
 - #50: cột lưu số tiền của "Giảm giá tiền theo sản phẩm".
 
 ## Chưa kiểm
-- Chưa chạy app gốc, chưa đo số. Chưa build (không đổi code), không selftest.
+- Selftest chưa chạy (`SelfTest.StockRounding.cs` và ca cũ). Làm tròn phiếu nhập chưa thử qua màn hình.
+- Chưa bấm tay, chưa đo trên app gốc. Phiếu đã lưu trước đó không tính lại.
