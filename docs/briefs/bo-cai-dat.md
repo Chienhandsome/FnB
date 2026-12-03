@@ -19,3 +19,4 @@ Ngày 29/11/2026. Base: main 08a22e5. Chưa commit (chờ Chiến bảo).
 - Bản quyền FastReport, Aspose.Cells, Krypton trong `lib/`: chưa xác nhận được phép phát hành kèm; Aspose chưa license sẽ in watermark khi xuất Excel.
 - Chưa ký số: Windows SmartScreen có thể cảnh báo.
 - Không có Inno Setup trên máy khác: cài bằng `winget install JRSoftware.InnoSetup` (đã cài vào `%LOCALAPPDATA%\Programs\Inno Setup 6`). Bản ghi gỡ cài cũ của Inno trong registry trỏ vào `KAZUKO_ERP_JEWELRY` đã hỏng, không đụng tới.
+- 03/12: thêm `installer/Build-Installer.bat` (nhấn đúp, hỏi số phiên bản). Đã commit theo yêu cầu 03/12, chưa chạy thử. Chiến chốt: không đóng gói bộ cài trong đợt này.

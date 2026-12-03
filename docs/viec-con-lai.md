@@ -13,7 +13,6 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 |---|---|
 | In | In danh sách đã làm cả hai đợt (`fb55ffd`, `2199222`), chờ bấm tay; đợt 2 chưa chạy selftest; in phiếu thu/chi và phiếu kho |
 | Nhập Excel | Cập nhật nhanh, Import định lượng (thiếu thông tin); kiểm kê nhập từ máy kiểm kho hoặc Excel |
-| Số phiếu | Hóa đơn nhà hàng, Bảng lương |
 | Hệ thống | Sao lưu tự động; kích hoạt bản quyền; kết nối máy chủ Firebird |
 | Danh mục | Quản lý ghi chú pha chế; gán người dùng vào cửa hàng; một số nút trong hộp Mặt hàng, Khu vực, Bàn; Tìm kiếm, In, Thuộc tính ở menu chuột phải tab dưới |
 | Tồn kho | Xem tồn theo ngày |
@@ -44,6 +43,7 @@ Cập nhật 03/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Đọc mã form POS TAP (`POS_TAP_SRC_EXPORT/`) rút công thức tiền, giá, kho, công nợ làm tài liệu đối chiếu (Chiến dặn nhắc).
 
 ## Đã bỏ, không làm
+- Số phiếu Hóa đơn nhà hàng và Bảng lương: đóng (Chiến, 03/12/2026).
 - Lịch sử tương tác hệ thống, Thiết kế giao diện màn cảm ứng (Chiến, 03/12/2026).
 - Công cụ nhà phát triển (29/11), Gửi tin nhắn tới khách hàng (28/11).
 - Karaoke, tính tiền giờ, loại phòng. Tablet làm sau.
