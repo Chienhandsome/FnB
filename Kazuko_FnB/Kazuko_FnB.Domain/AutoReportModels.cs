@@ -154,6 +154,7 @@ namespace Kazuko_FnB.Domain
     {
         public string Id { get; set; }
         public string Name { get; set; }
+        public string Caption { get; set; }
         public string TableDescId { get; set; }
         public string RefTableId { get; set; }
         public string Format { get; set; }

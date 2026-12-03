@@ -48,6 +48,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 string schemaBefore = Schema(databasePath);
 
                 DetailTabsGoldenTests(databasePath);
+                Display0312Tests(databasePath);
                 ConfigTests(databasePath);
                 RunExtra(databasePath);
 

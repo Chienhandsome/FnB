@@ -175,9 +175,10 @@ namespace Kazuko_FnB.UI.Printing
                 // ReportPage
                 xw.WriteStartElement("ReportPage");
                 xw.WriteAttributeString("Name", "Page1");
+                // Landscape phải đứng trước khổ giấy: FastReport đổi chỗ rộng/cao khi đặt thuộc tính này.
+                xw.WriteAttributeString("Landscape", landscape ? "true" : "false");
                 xw.WriteAttributeString("PaperWidth", landscape ? "297" : "210");
                 xw.WriteAttributeString("PaperHeight", landscape ? "210" : "297");
-                xw.WriteAttributeString("Landscape", landscape ? "true" : "false");
                 xw.WriteAttributeString("LeftMargin", "10");
                 xw.WriteAttributeString("TopMargin", "10");
                 xw.WriteAttributeString("RightMargin", "10");

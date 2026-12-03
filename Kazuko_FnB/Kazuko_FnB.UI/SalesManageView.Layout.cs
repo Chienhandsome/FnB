@@ -276,6 +276,9 @@ namespace Kazuko_FnB.UI
             _lblAddQty.Font = _bodyFont;
             _numAddQty.Size = new Size(innerW, (int)(32 * s));
             _numAddQty.Font = _bodyFont;
+            // Lề ngang 0: lề mặc định làm ô rộng hơn cột và sinh thanh cuộn ngang.
+            _lblAddQty.Margin = new Padding(0, (int)(3 * s), 0, 0);
+            _numAddQty.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
 
             flow.Controls.Add(_lblAddQty);
             flow.Controls.Add(_numAddQty);

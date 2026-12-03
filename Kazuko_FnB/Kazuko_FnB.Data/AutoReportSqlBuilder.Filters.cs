@@ -40,7 +40,7 @@ namespace Kazuko_FnB.Data
                 var ff = new AutoReportFilterField
                 {
                     ColId = cfg.ColId,
-                    Label = !string.IsNullOrWhiteSpace(cfg.Name) ? cfg.Name.Trim() : (col != null ? col.Name : cfg.ColId),
+                    Label = FilterLabel(cfg, col),
                     DefaultValue = cfg.DefaultValue ?? ""
                 };
 
@@ -125,6 +125,16 @@ namespace Kazuko_FnB.Data
                     }
                 }
             }
+        }
+
+        /// <summary>Nhãn ô lọc như app gốc: SCOLUMN.CAPTION; FILTERCONFIG.NAME chỉ là ghi chú dự phòng.</summary>
+        private static string FilterLabel(AutoReportFilterConfigItem cfg, AutoReportColumnMeta col)
+        {
+            if (col != null && !string.IsNullOrWhiteSpace(col.Caption))
+                return col.Caption.Trim();
+            if (!string.IsNullOrWhiteSpace(cfg.Name))
+                return cfg.Name.Trim();
+            return col != null ? col.Name : cfg.ColId;
         }
 
         private static AutoReportFilterKind DetermineFilterKind(

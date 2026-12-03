@@ -178,7 +178,10 @@ namespace Kazuko_FnB.UI
         {
             if (_splitPlaced || _mainSplit.Width < 500)
                 return;
-            int want = Math.Max((int)(300 * DeviceDpi / 96f), (int)(_mainSplit.Width * 0.30));
+            float s = DeviceDpi / 96f;
+            // Màn hẹp: sơ đồ bàn giữ mức tối thiểu, nhường chỗ cho lưới và cột nút (có thể xếp hai cột).
+            double share = _mainSplit.Width < 1500 * s ? 0 : 0.30;
+            int want = Math.Max((int)(300 * s), (int)(_mainSplit.Width * share));
             if (_mainSplit.Width > want + 320)
             {
                 _mainSplit.SplitterDistance = want;
@@ -311,47 +314,6 @@ namespace Kazuko_FnB.UI
             if (fill)
                 col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _detailGrid.Columns.Add(col);
-        }
-
-        private void BuildActionColumn(float s)
-        {
-            int colW = (int)(116 * s);
-            int btnH = Math.Max((int)(44 * s), 44);
-            _actionCol.Width = colW;
-            _actionCol.Padding = new Padding((int)(4 * s));
-
-            var flow = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                AutoScroll = true
-            };
-            int innerW = colW - (int)(12 * s);
-            var lblQty = new Label { Text = "Số lượng", Size = new Size(innerW, (int)(22 * s)), Font = _bodyFont, TextAlign = ContentAlignment.BottomLeft };
-            _numAddQty.Size = new Size(innerW, (int)(32 * s));
-            _numAddQty.Font = _bodyFont;
-
-            FlatButton[] topBtns = { _btnMoveTable, _btnMergeTable };
-            foreach (FlatButton b in topBtns)
-                AddActionBtn(flow, b, innerW, btnH, s);
-
-            flow.Controls.Add(lblQty);
-            flow.Controls.Add(_numAddQty);
-
-            FlatButton[] mainBtns = { _btnAdd, _btnReduce, _btnDelete, _btnGroupDiscount, _btnKitchenPrint };
-            foreach (FlatButton b in mainBtns)
-                AddActionBtn(flow, b, innerW, btnH, s);
-
-            _actionCol.Controls.Add(flow);
-        }
-
-        private void AddActionBtn(FlowLayoutPanel flow, FlatButton btn, int w, int h, float s)
-        {
-            btn.Size = new Size(w, h);
-            btn.Font = _bodyFont;
-            btn.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
-            flow.Controls.Add(btn);
         }
 
         private void BuildBottomPanel(float s)

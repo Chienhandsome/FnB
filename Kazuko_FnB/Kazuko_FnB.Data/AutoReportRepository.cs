@@ -61,7 +61,7 @@ namespace Kazuko_FnB.Data
                 }
 
                 DataTable dtCols = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, STABLEDESCID, REFTABLEID, FORMAT FROM SCOLUMN");
+                    "SELECT ID, NAME, CAPTION, STABLEDESCID, REFTABLEID, FORMAT FROM SCOLUMN");
                 foreach (DataRow r in dtCols.Rows)
                 {
                     string id = (DbHelper.Str(r["ID"]) ?? "").Trim();
@@ -72,6 +72,7 @@ namespace Kazuko_FnB.Data
                     {
                         Id = id,
                         Name = name,
+                        Caption = (DbHelper.Str(r["CAPTION"]) ?? "").Trim(),
                         TableDescId = (DbHelper.Str(r["STABLEDESCID"]) ?? "").Trim(),
                         RefTableId = (DbHelper.Str(r["REFTABLEID"]) ?? "").Trim(),
                         Format = (DbHelper.Str(r["FORMAT"]) ?? "").Trim()
