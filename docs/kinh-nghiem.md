@@ -136,6 +136,6 @@ Rút từ các phiên 23–25/11/2026. Mỗi mục là một lỗi hoặc vướ
 - **`PerformClick` trên hộp chưa `Show` không làm gì:** ca thử bấm nút phải mở hộp ngoài màn hình trước.
 - **`SplitContainer`: không đặt `Panel1MinSize`/`Panel2MinSize` trong hàm dựng** (bề rộng mặc định 150, ném `InvalidOperationException`, hộp không mở được). Đặt trong `Load` sau `SplitterDistance`. Build qua, chỉ mở thật mới lộ: hộp mới nào cũng nên dựng và `Show` một lần bằng script trước khi push.
 - **Máy này để 125% nên selftest chạy ở 120 DPI:** kích thước cửa sổ trong ca bố cục phải nhân theo `DeviceDpi`; hộp phải cao không quá 728 px.
-- **Đo bố cục 120 DPI ngoài selftest:** exe nhỏ chứa runspace PowerShell, biên dịch `csc -platform:x86 -win32manifest:app.manifest`, đặt cạnh bản build; trong host này còn phải gán `DpiHelper.deviceDpi = 120` bằng reflection.
+- **Đo bố cục 120 DPI ngoài selftest:** exe nhỏ chứa runspace PowerShell, biên dịch `csc -platform:x86 -win32manifest:app.manifest`, đặt cạnh bản build; trong host này còn phải gán `DpiHelper.deviceDpi = 120` bằng reflection. **Bắt buộc thêm `/subsystemversion:6.00`** (như MSBuild), thiếu thì viền cửa sổ đo mỏng hơn app 12 px và hộp quá cao vẫn tưởng vừa.
 - **Ca so chuỗi trên bản in:** số ngắn ("24") nằm trong số tiền, nhãn dòng đếm cũng là "Tổng cộng". So cả ô hoặc so đúng số tiền định dạng.
 - **agy không build được** nên lỗi biên dịch lộ dần theo từng project; prompt đòi tra chữ ký hàm thật. agy tự tạo subagent rồi chờ thì lượt kết thúc `ERROR`, không có file nào.

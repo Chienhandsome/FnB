@@ -23,9 +23,12 @@
 | In phiếu TC1-3 Nhập kho | Ca thử: "240,000" chứa "24" | So đúng cả ô | Bản in đã soi bằng script: đúng |
 | In danh sách thiếu quyền giá nhập | Ca thử: "Tổng cộng" là nhãn dòng đếm | Bỏ điều kiện, so số tiền | Script: hộp và bản in không có cột tiền |
 
+## Selftest chạy lại (04/12, trên `bcb1b50`, Chiến yêu cầu)
+1813 đạt, 1 đỏ, 6,3 phút; build 0 lỗi. Các ca E, F và các ca thử sửa ở `b44e0d9` đều đạt. Còn đỏ: bố cục PromotionEditDialog. Số 717 px ở bảng trên là **đo sai**: máy đo thử biên dịch thiếu `/subsystemversion:6.00` nên viền cửa sổ mỏng hơn app 12 px; thật là 729 px, quá 1 px. Đã giảm thân hộp 430 → 420, build 0 lỗi, đo lại đúng cách: 717 px. Chưa chạy lại selftest sau sửa này.
+
+Cũng vì lỗi đo đó, hộp Cập nhật nhanh ở 125% cao hơn con số 847 px ghi dưới đây khoảng 12 px (suy ra, chưa đo lại).
+
 ## Chưa kiểm
-- Các ca E2, E3 và F1, F2, F3, F5, F6 **chưa lần nào chạy tới cùng** (hộp Cập nhật nhanh hỏng chặn nhóm F; E vướng ca thử).
-- Các sửa trong ca thử mới chỉ qua build.
 - Chưa bấm tay chức năng nào; chưa in giấy; chưa so bản in cạnh bản app gốc; sao lưu tự động chưa thử qua đăng nhập thật.
 - Hộp Cập nhật nhanh ở 125% cao 847 px: vừa màn 1920×1080, quá màn 1366×768 (kéo nhỏ được).
 - Hai issue báo cáo #81, #85 ghi tiêu chí theo thời điểm push, chưa cập nhật theo selftest.

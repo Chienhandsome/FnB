@@ -34,7 +34,7 @@ Cập nhật 04/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Điểm **TẠM** về tiền, kho chờ Chiến xác nhận: issue #42, #47, #50, #82, #84, #86; câu hỏi spec #87.
 - Bố cục 125% mới chụp ngoài màn hình, chưa bấm tay; 150% chưa kiểm; nhiều báo cáo chưa đối chiếu số với app gốc.
 - Bộ cài: chưa thử máy sạch, chưa ký số, chưa xác nhận bản quyền FastReport, Aspose, Krypton.
-- Selftest cuối 04/12 trên `a41748b`: 1801 đạt, 8 đỏ; sửa ở `b44e0d9`, **chưa chạy lại**. Ca E2, E3, F1–F3, F5, F6 của Import định lượng, Cập nhật nhanh chưa lần nào chạy tới cùng (`bao-cao-dem-03-12-b.md`).
+- Selftest 04/12 chạy lại trên `bcb1b50`: 1813 đạt, 1 đỏ (PromotionEditDialog cao 729 px ở 125%); đã sửa còn 717 px, chưa chạy lại selftest (`bao-cao-dem-03-12-b.md`).
 - In phiếu, in danh sách, nhập Excel kiểm kê, tồn theo ngày, sao lưu tự động, ghi chú pha chế, Import định lượng, Cập nhật nhanh: chờ bấm tay.
 - Checklist bấm thử theo luồng: `checklist-bam-thu.md`.
 
