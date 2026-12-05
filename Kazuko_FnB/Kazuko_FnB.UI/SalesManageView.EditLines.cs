@@ -164,13 +164,10 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
                 return;
             }
+            if (!AskReducePassword("Giảm món: " + line.ItemName))
+                return;
             if (!EnsurePermissionWithReLogin(ServiceOrderConstants.FuncXoaGiamMon, "Xóa giảm món"))
                 return;
-            if (SystemConfig.NhapMatKhauGiamDo)
-            {
-                ShowWarning(ServiceOrderConstants.ReducePasswordBlocked);
-                return;
-            }
 
             decimal targetQty;
             if (keepMinOne)
@@ -197,6 +194,13 @@ namespace Kazuko_FnB.UI
             MarkDirtyAndRecalc(line.Id);
         }
 
+        // Sửa bill trong bộ nhớ: chỉ cần qua hộp mật khẩu lúc thao tác, Lưu không hỏi lại.
+        private bool AskReducePassword(string subtitle)
+        {
+            string password;
+            return ReducePasswordDialog.TryObtain(this, subtitle, SuppressPopup, ShowWarning, out password);
+        }
+
         private void DoSetQtySelectedInMemory()
         {
             if (!EnsureManageEditable())
@@ -211,11 +215,8 @@ namespace Kazuko_FnB.UI
             {
                 if (!EnsurePermissionWithReLogin(ServiceOrderConstants.FuncXoaGiamMon, "Xóa giảm món"))
                     return;
-                if (SystemConfig.NhapMatKhauGiamDo)
-                {
-                    ShowWarning(ServiceOrderConstants.ReducePasswordBlocked);
+                if (!AskReducePassword("Đặt số lượng: " + line.ItemName))
                     return;
-                }
             }
             decimal oldQty = line.Quantity;
             line.Quantity = val.Value;
@@ -289,13 +290,10 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
                 return;
             }
+            if (!AskReducePassword("Xóa món: " + line.ItemName))
+                return;
             if (!EnsurePermissionWithReLogin(ServiceOrderConstants.FuncXoaGiamMon, "Xóa giảm món"))
                 return;
-            if (SystemConfig.NhapMatKhauGiamDo)
-            {
-                ShowWarning(ServiceOrderConstants.ReducePasswordBlocked);
-                return;
-            }
             string reason = "";
             if (!SuppressPopup)
             {

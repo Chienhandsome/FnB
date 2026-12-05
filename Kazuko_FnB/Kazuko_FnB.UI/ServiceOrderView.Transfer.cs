@@ -142,15 +142,17 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServiceTransferConstants.TransferItemSelectLine);
                 return;
             }
+            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncChuyenMatHang, "Chuyển mặt hàng");
+            if (authSession == null)
+                return;
+            string password;
+            if (!TryObtainReducePassword("Chuyển món: " + line.ItemName, out password))
+                return;
             if (_currentBill.TempPrintCount > 0 && !SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh)
             {
                 ShowWarning(ServiceTransferConstants.TableTempPrintedBlocked);
                 return;
             }
-
-            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncChuyenMatHang, "Chuyển mặt hàng");
-            if (authSession == null)
-                return;
 
             ServiceTableInfo target;
             decimal? transferQty;
@@ -163,7 +165,8 @@ namespace Kazuko_FnB.UI
                 SourceTableId = _currentTable.Id,
                 TargetTableId = target.Id,
                 LineId = line.Id,
-                TransferQty = transferQty
+                TransferQty = transferQty,
+                ReducePassword = password
             }, authSession);
             LastTransferResultForTest = res;
 

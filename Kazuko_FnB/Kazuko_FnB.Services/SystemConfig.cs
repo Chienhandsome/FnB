@@ -145,6 +145,8 @@ namespace Kazuko_FnB.Services
         public static bool ChoPhepThayDoiHoaDonSauKhiInTamTinh { get { return GetBool("ChoPhepThayDoiHoaDonSauKhiInTamTinh"); } }
         public static bool KhongDuocGiamDoSauKhiInPhaChe { get { return GetBool("KhongDuocGiamDoSauKhiInPhaChe"); } }
         public static bool NhapMatKhauGiamDo { get { return GetBool("NhapMatKhauGiamDo"); } }
+        /// <summary>Mật khẩu giảm đồ, lưu chữ thường như app gốc (docs/specs/mat-khau-giam-do).</summary>
+        public static string PasswordGiamDo { get { return GetText("PasswordGiamDo"); } }
         public static bool NhapLyDoKhiXoaMon { get { return GetBool("NhapLyDoKhiXoaMon"); } }
         public static bool ChoPhepNhapGiamGia { get { return GetBool("ChoPhepNhapGiamGia"); } }
         public static bool CoPhiDichVu { get { return GetBool("CoPhiDichVu"); } }

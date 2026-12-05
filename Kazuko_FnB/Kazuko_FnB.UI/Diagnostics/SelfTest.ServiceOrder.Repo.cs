@@ -78,6 +78,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ServiceOrderOrderingAndStockDbTests(db, configRepo, adminSession, fx);
                 ServiceOrderReduceDeletePermissionDbTests(db, configRepo, adminSession, fx);
                 ServiceOrderUiTests(db, adminSession, fx);
+                ReducePasswordDbTests(db, configRepo, adminSession);
             }
             finally
             {
@@ -414,7 +415,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && tmpSet.ErrorMessage == ServiceOrderConstants.CannotSetQtyTempPrinted
                 && tmpDel.ErrorMessage == ServiceOrderConstants.CannotDeleteTempPrinted);
 
-            // §6.4/§7: Quyền chưa cấu hình -> tài khoản không phải admin không làm được; NhapMatKhauGiamDo=30 -> chặn giảm.
+            // §6.4/§7: Quyền chưa cấu hình -> tài khoản không phải admin không làm được; NhapMatKhauGiamDo=30 mà không kèm mật khẩu -> chặn giảm.
             var noPermSession = new UserSession { UserId = "u-none", UserName = "none", IsAdmin = false, DatabasePath = db, Permissions = new FunctionPermissions(false) };
             var noPermSvc = new TableService(noPermSession);
             ServiceOpResult noPermReduce = noPermSvc.ReduceLineQty(bill.Id, fx.TableEmptyId, line.Id, 1m, true);
@@ -425,9 +426,9 @@ namespace Kazuko_FnB.UI.Diagnostics
             ServiceOpResult passBlocked = svc.ReduceLineQty(bill.Id, fx.TableEmptyId, line.Id, 1m, true);
             configRepo.Save(new[] { new ConfigChange { Name = "NhapMatKhauGiamDo", DataType = 3, IntValue = 0 } }, "selftest");
             SystemConfig.Reload(db);
-            Check("SDDV §6.4/§7 Quyền chưa cấu hình chặn non-admin và NhapMatKhauGiamDo=30 chặn giảm món",
+            Check("SDDV §6.4/§7 Quyền chưa cấu hình chặn non-admin và NhapMatKhauGiamDo=30 chặn giảm khi không kèm mật khẩu",
                 !noPermReduce.Ok && noPermReduce.NeedsReLogin && !noPermPrice.Ok && noPermPrice.NeedsReLogin
-                && !passBlocked.Ok && passBlocked.ErrorMessage == ServiceOrderConstants.ReducePasswordBlocked);
+                && !passBlocked.Ok && passBlocked.ErrorMessage == ServiceOrderConstants.WrongReducePassword);
         }
 
         private static void CleanupServiceOrderFixture(string db, ServiceOrderTestFixture fx)

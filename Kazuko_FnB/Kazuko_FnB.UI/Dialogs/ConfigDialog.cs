@@ -335,7 +335,9 @@ namespace Kazuko_FnB.UI.Dialogs
                         Width = width,
                         Text = (string)_vm.Get(name) ?? "",
                         Multiline = it.Control == ConfigControl.MultiLine,
-                        ScrollBars = it.Control == ConfigControl.MultiLine ? ScrollBars.Vertical : ScrollBars.None
+                        ScrollBars = it.Control == ConfigControl.MultiLine ? ScrollBars.Vertical : ScrollBars.None,
+                        // App gốc che riêng ô mật khẩu giảm đồ (docs/specs/mat-khau-giam-do/giao-dien.md §3).
+                        UseSystemPasswordChar = name == "PasswordGiamDo"
                     };
                     if (tb.Multiline)
                         tb.Height = height;

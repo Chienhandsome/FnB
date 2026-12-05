@@ -293,8 +293,11 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
                 return;
             }
+            string password;
+            if (!TryObtainReducePassword("Giảm món: " + line.ItemName, out password))
+                return;
             ServiceOpResult res = ExecuteWithReLogin(
-                overrideUser => _service.ReduceLineQty(_currentBill.Id, _currentTable.Id, line.Id, delta, keepMinOne, overrideUser),
+                overrideUser => _service.ReduceLineQty(_currentBill.Id, _currentTable.Id, line.Id, delta, keepMinOne, overrideUser, password),
                 "Xóa giảm món");
             ApplyMutationResult(res, line.Id);
         }
@@ -310,6 +313,11 @@ namespace Kazuko_FnB.UI
             decimal? val = ServiceNumberPromptDialog.Ask(this, "ĐẶT SỐ LƯỢNG", line.ItemName, line.Quantity, 0.01m, 99999m, 2);
             if (!val.HasValue)
                 return;
+            if (val.Value < line.Quantity && TableService.RequiresReducePassword)
+            {
+                SetLowerQtyWithPassword(line, val.Value);
+                return;
+            }
             ServiceOpResult res = ExecuteWithReLogin(
                 overrideUser => _service.SetLineQty(_currentBill.Id, _currentTable.Id, line.Id, val.Value, overrideUser),
                 "Xóa giảm món");
@@ -366,6 +374,9 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
                 return;
             }
+            string password;
+            if (!TryObtainReducePassword("Xóa món: " + line.ItemName, out password))
+                return;
             string reason = "";
             if (!SuppressPopup)
             {
@@ -381,7 +392,7 @@ namespace Kazuko_FnB.UI
                 }
             }
             ServiceOpResult res = ExecuteWithReLogin(
-                overrideUser => _service.DeleteLine(_currentBill.Id, _currentTable.Id, line.Id, reason, overrideUser),
+                overrideUser => _service.DeleteLine(_currentBill.Id, _currentTable.Id, line.Id, reason, overrideUser, password),
                 "Xóa giảm món");
             ApplyMutationResult(res, null);
         }

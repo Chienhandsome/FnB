@@ -80,7 +80,7 @@ namespace Kazuko_FnB.Domain
         public const string SelectLineToReduce = "Mời bạn chọn mặt hàng trong hóa đơn để giảm số lượng";
         public const string DeleteLineConfirm = "Bạn có muốn xóa mặt hàng đang chọn ra khỏi hóa đơn không?";
         public const string DeleteReasonRequired = "Mời bạn nhập lý do xóa món.";
-        public const string ReducePasswordBlocked = "Hệ thống đang bật yêu cầu mật khẩu giảm đồ (chưa hỗ trợ nhập mật khẩu giảm đồ nên không thể giảm/xóa món).";
+        public const string WrongReducePassword = "Mật khẩu không đúng, vui lòng nhập lại!";
         public const string NoPermission = "Bạn không có quyền thực hiện chức năng này.";
         public const string NotSupportedYet = "Chức năng này chưa hỗ trợ trong phiên bản hiện tại.";
         public const string InvoiceDataErrorBase = "Tổng tiền hóa đơn bị sai, vui lòng kiểm tra lại";

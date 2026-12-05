@@ -230,7 +230,7 @@ Quyền chức năng dùng trong màn (bảng `SFUNCTION`; nhóm "Hóa đơn bá
 - **P6** `GiaBanLeUsd`: một chế độ tiền duy nhất ở v1 (VNĐ, bội `LamTronTien`); bỏ nhánh 2 số lẻ. ĐÃ CHỐT (Q1).
 - **P7** Trạng thái bàn **Sửa chữa** không chặn mở bill (như gốc) nhưng hiển thị cảnh báo trước khi mở.
 - **P8** Làm tươi sơ đồ bàn bằng poll nền 5–30 giây thay vì tải lại toàn bộ lưới.
-- **P9** Mật khẩu giảm đồ: kiểm với mật khẩu quản trị đã băm, không so chuỗi thô (cách gốc nằm trong DLL, chưa biết). **Lưu ý:** đây là thay đổi hành vi bảo mật so với gốc, cần Chiến duyệt rõ, không phải cải tiến nhỏ.
+- **P9** Mật khẩu giảm đồ: đã bỏ đề xuất băm; làm như app gốc theo [mat-khau-giam-do](mat-khau-giam-do/index.md).
 
 ## 6. Câu hỏi
 
@@ -274,7 +274,7 @@ Nhiều máy trạm khóa bàn bằng `DBAN.TAIKHOANGIU/GIULUC` (120 giây) ✔ 
 - **Q10, in:** bản đầu báo "chưa hỗ trợ", làm in sau; **chưa dùng thật ở quán cho tới khi có in**. Khi chưa in được phiếu bếp thì luật cấm giảm món đã in bếp chưa có tác dụng.
 - **Phạm vi (§1, Q4, Q9, Q11):** đồng ý. Làm chuyển món sang bill khác và mở bàn từ phiếu đặt; cắt màn hình khách, cân điện tử, đèn bàn cùng các mục "Cắt" ở §1.
 - **Q5, quyền:** quyền chưa cấu hình thì không cấp; admin toàn quyền.
-- **P9, mật khẩu giảm đồ:** để sau. Vẫn kiểm quyền "Xóa giảm món"; nếu `NhapMatKhauGiamDo = 30` thì **chặn giảm**.
+- **P9, mật khẩu giảm đồ:** đã làm 05/12/2026 theo [mat-khau-giam-do](mat-khau-giam-do/index.md); không còn chặn giảm khi `NhapMatKhauGiamDo = 30`.
 - **Gói kỹ thuật (Q2, Q7, Q12, P1, P4, P5, P7, P8):** đồng ý. Ghi DB sau mỗi thao tác kèm kiểm `DATHANHTOAN`; gia hạn giữ bàn 30 giây, hết hạn 120 giây; làm tươi sơ đồ bàn 5–30 giây; cảnh báo trước khi mở bàn đang sửa chữa; sửa "muỗn" thành "muốn".
 - Còn mở: Q13 (chụp bổ sung app gốc) và các chỗ đánh dấu **[CHƯA XÁC MINH]** trong spec.
 
@@ -321,7 +321,7 @@ Mã dùng chung **không nằm trong DLL**: ở `SCONFIG` bản ghi `SharedCode`
 - [ ] (§6.5) Số hóa đơn đúng định dạng cho cả 4 kiểu quay vòng; số tiếp nối đúng dữ liệu có sẵn.
 - [ ] (§6.5) Kiểm hóa đơn: lệch dòng 10đ qua, 11đ chặn; tổng cộng lệch 1.000đ qua, 1.001đ chặn.
 - [ ] (§6.5) Giữ bàn gia hạn 20 giây, hết hạn 120 giây.
-- [ ] (§6.4) Quyền chưa cấu hình thì tài khoản không phải admin không làm được; `NhapMatKhauGiamDo = 30` thì chặn giảm; mở bàn đang sửa chữa có cảnh báo.
+- [ ] (§6.4) Quyền chưa cấu hình thì tài khoản không phải admin không làm được; `NhapMatKhauGiamDo = 30` thì phải nhập đúng mật khẩu mới giảm được; mở bàn đang sửa chữa có cảnh báo.
 
 ## 8. Gợi ý implement (không bắt buộc)
 

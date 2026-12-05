@@ -28,6 +28,8 @@ namespace Kazuko_FnB.Services
             UserSession actor = overrideSession ?? _session;
             if (!HasFunction(actor, ServiceOrderConstants.FuncChuyenMatHang))
                 return TableTransferResult.ReLogin(ServiceOrderConstants.FuncChuyenMatHang);
+            if (!IsReducePasswordAccepted(req.ReducePassword))
+                return TableTransferResult.Fail(ServiceOrderConstants.WrongReducePassword);
 
             bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             bool allowAfterTemp = SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh;

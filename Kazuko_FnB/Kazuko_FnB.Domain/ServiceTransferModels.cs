@@ -115,6 +115,8 @@ namespace Kazuko_FnB.Domain
         public string LineId { get; set; }
         /// <summary>Null hoặc &lt; 0 = chuyển nguyên dòng (kèm con combo); &gt; 0 = chuyển đúng số lượng này.</summary>
         public decimal? TransferQty { get; set; }
+        /// <summary>Mật khẩu giảm đồ người dùng nhập; chỉ xét khi NhapMatKhauGiamDo = 30. Null = chưa nhập.</summary>
+        public string ReducePassword { get; set; }
         /// <summary>Chỉ dùng cho selftest mô phỏng lỗi giữa chừng để kiểm tra rollback sạch transaction.</summary>
         public Action TestHookBeforeCommit { get; set; }
     }

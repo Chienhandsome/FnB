@@ -182,7 +182,8 @@ namespace Kazuko_FnB.Services
             string lineId,
             decimal reduceBy,
             bool keepMinOne,
-            UserSession overrideSession = null)
+            UserSession overrideSession = null,
+            string reducePassword = null)
         {
             if (string.IsNullOrEmpty(lineId))
                 return ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
@@ -192,8 +193,8 @@ namespace Kazuko_FnB.Services
             UserSession actor = overrideSession ?? _session;
             if (!HasFunction(actor, ServiceOrderConstants.FuncXoaGiamMon))
                 return ServiceOpResult.ReLogin(ServiceOrderConstants.FuncXoaGiamMon);
-            if (SystemConfig.NhapMatKhauGiamDo)
-                return ServiceOpResult.Fail(ServiceOrderConstants.ReducePasswordBlocked);
+            if (!IsReducePasswordAccepted(reducePassword))
+                return ServiceOpResult.Fail(ServiceOrderConstants.WrongReducePassword);
 
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
@@ -287,7 +288,8 @@ namespace Kazuko_FnB.Services
             string tableId,
             string lineId,
             decimal newQty,
-            UserSession overrideSession = null)
+            UserSession overrideSession = null,
+            string reducePassword = null)
         {
             if (string.IsNullOrEmpty(lineId))
                 return ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
@@ -328,9 +330,9 @@ namespace Kazuko_FnB.Services
                         outcome = ServiceOpResult.ReLogin(ServiceOrderConstants.FuncXoaGiamMon);
                         return;
                     }
-                    if (SystemConfig.NhapMatKhauGiamDo)
+                    if (!IsReducePasswordAccepted(reducePassword))
                     {
-                        outcome = ServiceOpResult.Fail(ServiceOrderConstants.ReducePasswordBlocked);
+                        outcome = ServiceOpResult.Fail(ServiceOrderConstants.WrongReducePassword);
                         return;
                     }
                     if (tempPrint > 0 && !CanModifyAfterTempPrint(actor))
@@ -397,7 +399,8 @@ namespace Kazuko_FnB.Services
             string tableId,
             string lineId,
             string reason = "",
-            UserSession overrideSession = null)
+            UserSession overrideSession = null,
+            string reducePassword = null)
         {
             if (string.IsNullOrEmpty(lineId))
                 return ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
@@ -405,8 +408,8 @@ namespace Kazuko_FnB.Services
             UserSession actor = overrideSession ?? _session;
             if (!HasFunction(actor, ServiceOrderConstants.FuncXoaGiamMon))
                 return ServiceOpResult.ReLogin(ServiceOrderConstants.FuncXoaGiamMon);
-            if (SystemConfig.NhapMatKhauGiamDo)
-                return ServiceOpResult.Fail(ServiceOrderConstants.ReducePasswordBlocked);
+            if (!IsReducePasswordAccepted(reducePassword))
+                return ServiceOpResult.Fail(ServiceOrderConstants.WrongReducePassword);
             if (SystemConfig.KichHoatLuuVetHoatDong && SystemConfig.NhapLyDoKhiXoaMon && string.IsNullOrWhiteSpace(reason))
                 return ServiceOpResult.Fail(ServiceOrderConstants.DeleteReasonRequired);
 
@@ -421,7 +424,8 @@ namespace Kazuko_FnB.Services
                     outcome = ServiceOpResult.Fail(ServiceOrderConstants.BillAlreadyPaid);
                     return;
                 }
-                if (tempPrint > 0 && !CanModifyAfterTempPrint(actor))
+                // Như app gốc: bật mật khẩu giảm đồ thì mật khẩu thay cho lệnh chặn xóa sau in tạm tính.
+                if (tempPrint > 0 && !RequiresReducePassword && !CanModifyAfterTempPrint(actor))
                 {
                     outcome = ServiceOpResult.Fail(ServiceOrderConstants.CannotDeleteTempPrinted);
                     return;

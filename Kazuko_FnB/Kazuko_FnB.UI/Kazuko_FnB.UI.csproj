@@ -481,6 +481,9 @@
     <Compile Include="ServiceOrderView.ActionColumn.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.ReducePassword.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ServiceOrderView.Transfer.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -666,6 +669,7 @@
     <Compile Include="Diagnostics\SelfTest.Customer.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Repo.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReducePassword.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Payment.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Payment.Repo.cs" />
@@ -999,6 +1003,7 @@
     <Compile Include="Dialogs\QuickNoteDialog.cs" />
     <Compile Include="Dialogs\QuickNoteDialog.Formatting.cs" />
     <Compile Include="Dialogs\PromptDialog.cs" />
+    <Compile Include="Dialogs\ReducePasswordDialog.cs" />
     <Compile Include="Dialogs\ProductEditDialog.cs" />
     <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />
     <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs" />
