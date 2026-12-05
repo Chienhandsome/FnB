@@ -5,7 +5,7 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Mở màn hóa đơn điện tử (docs/specs/hoa-don-dien-tu/giao-dien.md §2, §3) và các màn chụp thử bằng --render-screen.
+    /// Mở màn hóa đơn điện tử (docs/specs/hoa-don-dien-tu/giao-dien.md §2, §3) và các màn chụp thử bằng --render-screen (kèm hộp thông báo mẫu "preview.msgbox").
     /// </summary>
     internal static partial class ScreenFactory
     {
@@ -27,6 +27,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 case "preview.einvoiceissue": return EInvoiceIssueDialog.CreateForPreview(session);
                 case "preview.einvoicereplace": return EInvoiceIssueDialog.CreateForPreview(session, true);
                 case "preview.einvoicereason": return EInvoiceTextDialog.CreateForPreview();
+                case "preview.msgbox": return ThemedMessageDialog.CreateForPreview();
                 default: return null;
             }
         }

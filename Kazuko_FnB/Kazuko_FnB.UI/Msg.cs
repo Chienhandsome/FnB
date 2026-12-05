@@ -3,10 +3,11 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Hộp thông báo thống nhất (cùng kiểu hộp thoại Windows như app gốc: Cảnh báo, Xác nhận, Thông báo).</summary>
+    /// <summary>Hộp thông báo thống nhất (tiêu đề như app gốc: Cảnh báo, Xác nhận, Thông báo; vẽ theo theme).</summary>
     internal static class Msg
     {
         /// <summary>Selftest bật cờ này: hộp thông báo không hiện (trả mặc định) để chạy không bị chặn; vẫn đếm số lần gọi.</summary>
@@ -20,7 +21,7 @@ namespace Kazuko_FnB.UI
             LastTextForTest = text;
             if (SilentForTest)
                 return;
-            MessageBox.Show(owner, text, "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Open(owner, text, "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         public static void Info(IWin32Window owner, string text)
@@ -29,7 +30,7 @@ namespace Kazuko_FnB.UI
             LastTextForTest = text;
             if (SilentForTest)
                 return;
-            MessageBox.Show(owner, text, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Open(owner, text, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         public static void Error(IWin32Window owner, string text)
@@ -38,29 +39,42 @@ namespace Kazuko_FnB.UI
             LastTextForTest = text;
             if (SilentForTest)
                 return;
-            MessageBox.Show(owner, text, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Open(owner, text, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         /// <summary>Hỏi Có/Không/Hủy (mặc định Có). Selftest im lặng trả Hủy (ở lại).</summary>
         public static DialogResult YesNoCancel(IWin32Window owner, string text)
         {
-            CallsForTest++;
-            LastTextForTest = text;
-            if (SilentForTest)
-                return DialogResult.Cancel;
-            return MessageBox.Show(owner, text, "Xác nhận", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
+            return Show(owner, text, "Xác nhận", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button1);
         }
 
         /// <summary>Hỏi Yes/No (mặc định No).</summary>
         public static bool Confirm(IWin32Window owner, string text)
         {
+            return Show(owner, text, "Xác nhận", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
+
+        /// <summary>
+        /// Hộp tự chọn tiêu đề, bộ nút, biểu tượng, nút mặc định. Selftest im lặng trả Hủy nếu có nút Hủy,
+        /// Không nếu là Có/Không, còn lại OK.
+        /// </summary>
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
+            MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+        {
             CallsForTest++;
             LastTextForTest = text;
             if (SilentForTest)
-                return false; // mặc định "Không", giống hộp thật
-            return MessageBox.Show(owner, text, "Xác nhận", MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+                return buttons == MessageBoxButtons.YesNoCancel ? DialogResult.Cancel
+                    : buttons == MessageBoxButtons.YesNo ? DialogResult.No : DialogResult.OK;
+            return Open(owner, text, caption, buttons, icon, defaultButton);
+        }
+
+        private static DialogResult Open(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
+            MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
+        {
+            return ThemedMessageDialog.ShowBox(owner, text, caption, buttons, icon, defaultButton);
         }
     }
 }

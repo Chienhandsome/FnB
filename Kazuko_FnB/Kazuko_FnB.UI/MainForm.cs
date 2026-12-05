@@ -319,7 +319,7 @@ namespace Kazuko_FnB.UI
                 return true;
             if (ConfirmPromptForTest != null)
                 return ConfirmPromptForTest(spec) == DialogResult.Yes;
-            return MessageBox.Show(this, spec.Message, spec.Caption, spec.Buttons, spec.Icon, spec.DefaultButton) == DialogResult.Yes;
+            return Msg.Show(this, spec.Message, spec.Caption, spec.Buttons, spec.Icon, spec.DefaultButton) == DialogResult.Yes;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

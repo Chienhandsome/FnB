@@ -345,8 +345,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (!Dirty || SuppressPopup)
                 return true;
-            DialogResult answer = MessageBox.Show(this, text, "Xác nhận", MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
+            DialogResult answer = Msg.YesNoCancel(this, text);
             if (answer == DialogResult.Cancel) return false;
             if (answer == DialogResult.Yes) return DoSave();
             return true;
@@ -356,8 +355,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (DialogResult == DialogResult.OK || _loadFailed || !Dirty || SuppressPopup)
                 return;
-            DialogResult answer = MessageBox.Show(this, "Dữ liệu đã thay đổi. Bạn có muốn lưu lại không?",
-                "Xác nhận", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
+            DialogResult answer = Msg.YesNoCancel(this, "Dữ liệu đã thay đổi. Bạn có muốn lưu lại không?");
             if (answer == DialogResult.Cancel)
             {
                 e.Cancel = true;
