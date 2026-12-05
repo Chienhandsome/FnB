@@ -14,13 +14,12 @@ namespace Kazuko_FnB.UI
             EInvoiceStatus st = r == null ? EInvoiceStatus.NotIssued : r.Status;
             bool billOk = r != null && r.Bill.TongCong > 0m && !r.BillChanged;
             bool free = !_busy;
-            bool op = free && _canOperate;
-            _btnIssue.Enabled = op && billOk && (r.Record == null || !r.Record.HoldsBill) && (r.Record == null || !r.Record.ReplacementPending);
-            _btnCheck.Enabled = op && r != null && (st == EInvoiceStatus.Unknown || st == EInvoiceStatus.Created
+            _btnIssue.Enabled = free && billOk && (r.Record == null || !r.Record.HoldsBill) && (r.Record == null || !r.Record.ReplacementPending);
+            _btnCheck.Enabled = free && r != null && (st == EInvoiceStatus.Unknown || st == EInvoiceStatus.Created
                 || st == EInvoiceStatus.Succeeded || st == EInvoiceStatus.Rejected || st == EInvoiceStatus.Replaced);
-            _btnSend.Enabled = op && st == EInvoiceStatus.Created;
-            _btnPdf.Enabled = op && (st == EInvoiceStatus.Succeeded || st == EInvoiceStatus.Replaced);
-            _btnReplace.Enabled = op && st == EInvoiceStatus.Succeeded && r.BillChanged && r.Bill.TongCong > 0m;
+            _btnSend.Enabled = free && st == EInvoiceStatus.Created;
+            _btnPdf.Enabled = free && (st == EInvoiceStatus.Succeeded || st == EInvoiceStatus.Replaced);
+            _btnReplace.Enabled = free && st == EInvoiceStatus.Succeeded && r.BillChanged && r.Bill.TongCong > 0m;
             _btnAbandon.Enabled = free && st == EInvoiceStatus.Rejected && _session.IsAdmin;
             _btnLog.Enabled = free && r != null && r.Record != null;
             _reload.Enabled = free;

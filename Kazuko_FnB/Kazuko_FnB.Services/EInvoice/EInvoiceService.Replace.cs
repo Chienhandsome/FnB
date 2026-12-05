@@ -6,73 +6,10 @@ using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
-    /// <summary>Sửa đổi 1 của spec hoa-don-dien-tu: quyền theo nhóm (nghiep-vu §7) và hóa đơn thay thế (§6.1).</summary>
+    /// <summary>Sửa đổi 1 của spec hoa-don-dien-tu: hóa đơn thay thế (§6.1).</summary>
     public sealed partial class EInvoiceService
     {
-        public const string NoPermissionMessage = "Bạn chưa được cấp quyền xuất hóa đơn điện tử. Báo quản trị viên.";
         public const string ReplaceBusyMessage = "Hóa đơn này đang được lập thay thế ở nơi khác. Tải lại danh sách để xem.";
-
-        // ------------------------------------------------------------------ Quyền
-
-        /// <summary>Admin, hoặc nhóm của người dùng có trong danh sách admin chọn. Chưa chọn nhóm nào = chỉ admin.</summary>
-        public bool CanOperate(UserSession actor)
-        {
-            if (actor == null)
-                return false;
-            if (actor.IsAdmin)
-                return true;
-            List<string> groups = _repo.LoadAllowedGroups();
-            if (groups.Count == 0)
-                return false;
-            string group = _bills.GetUserGroupId(actor.UserId);
-            return group != null && groups.Contains(group, StringComparer.OrdinalIgnoreCase);
-        }
-
-        /// <summary>Như <see cref="CanOperate"/> nhưng không tạo file HĐĐT (dùng ở Quản lý bán hàng). Lỗi đọc = không được.</summary>
-        public static bool CanOperateWithoutCreate(string databasePath, UserSession actor)
-        {
-            if (actor == null)
-                return false;
-            if (actor.IsAdmin)
-                return true;
-            try
-            {
-                string path = EInvoiceStore.PathFor(databasePath);
-                if (!System.IO.File.Exists(path))
-                    return false;
-                List<string> groups = new EInvoiceRepository(path).LoadAllowedGroups();
-                string group = new EInvoiceBillRepository(databasePath).GetUserGroupId(actor.UserId);
-                return group != null && groups.Contains(group, StringComparer.OrdinalIgnoreCase);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        private void RequireOperate(UserSession actor)
-        {
-            if (!CanOperate(actor))
-                throw new EInvoiceException(NoPermissionMessage);
-        }
-
-        /// <summary>Nhóm người dùng đang dùng (SGROUPUSER) để admin chọn.</summary>
-        public List<GroupRow> ListUserGroups()
-        {
-            return new GroupRepository(_databasePath).LoadAll();
-        }
-
-        public List<string> LoadAllowedGroups()
-        {
-            return _repo.LoadAllowedGroups();
-        }
-
-        public void SaveAllowedGroups(IEnumerable<string> groupIds, UserSession actor)
-        {
-            if (actor == null || !actor.IsAdmin)
-                throw new EInvoiceException("Chỉ quản trị viên được phân quyền hóa đơn điện tử.");
-            _repo.SaveAllowedGroups((groupIds ?? Enumerable.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), actor.UserName);
-        }
 
         // ------------------------------------------------------------------ Hóa đơn thay thế
 
@@ -140,7 +77,6 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public EInvoiceRecord Replace(string recordId, EInvoiceBuyer buyer, string reason, string storeName, UserSession actor)
         {
-            RequireOperate(actor);
             if (string.IsNullOrWhiteSpace(reason))
                 throw new EInvoiceException("Nhập lý do thay thế.");
             EInvoiceIssuePreparation prep = PrepareReplace(recordId, storeName);

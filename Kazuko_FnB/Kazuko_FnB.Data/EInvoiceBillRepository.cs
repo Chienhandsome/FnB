@@ -68,15 +68,6 @@ namespace Kazuko_FnB.Data
             });
         }
 
-        /// <summary>Nhóm người dùng (SUSER.SGROUPUSERID) của tài khoản; null nếu không có.</summary>
-        public string GetUserGroupId(string userId)
-        {
-            if (string.IsNullOrEmpty(userId))
-                return null;
-            return DbHelper.Read(_databasePath, conn =>
-                DbHelper.Str(DbHelper.Scalar(conn, null, "SELECT SGROUPUSERID FROM SUSER WHERE ID = @U", "@U", userId)));
-        }
-
         /// <summary>Đầu bill, khách và dòng hàng; null nếu không có bill.</summary>
         public EInvoiceBillInfo LoadBill(string billId)
         {

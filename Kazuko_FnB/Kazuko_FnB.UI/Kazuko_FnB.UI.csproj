@@ -515,7 +515,6 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="EInvoice\EInvoiceConfigView.Data.cs" />
-    <Compile Include="EInvoice\EInvoiceConfigView.Groups.cs" />
     <Compile Include="EInvoice\EInvoiceConfigView.cs" />
     <Compile Include="EInvoice\EInvoiceIssueDialog.cs" />
     <Compile Include="EInvoice\EInvoiceListView.Actions.cs" />

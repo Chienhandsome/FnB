@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI
         private readonly EInvoiceIssuePreparation _prep;
         private readonly string _storeName;
         private readonly Label _top = new Label { AutoSize = false, UseMnemonic = false };
-        private readonly Label _env = new Label { AutoSize = false, UseMnemonic = false, Tag = "danger-text" };
+        private readonly Label _warn = new Label { AutoSize = false, UseMnemonic = false, Tag = "danger-text" };
         private readonly ThemedCheckBox _walkIn = new ThemedCheckBox { Text = "Khách lẻ (không lấy thông tin người mua)", AutoSize = true };
         private readonly InputBox _buyerName = new InputBox();
         private readonly InputBox _company = new InputBox();
@@ -138,7 +138,7 @@ namespace Kazuko_FnB.UI
             var bill = new EInvoiceBillInfo { Id = "demo", BillNumber = "000123", Ngay = DateTime.Today, TongCong = 150000m, TienMat = 150000m };
             bill.Lines.Add(new EInvoiceBillLine { Code = "TS01", Name = "Trà sữa trân châu", Unit = "Ly", Quantity = 2, UnitPrice = 50000m, Amount = 100000m });
             bill.Lines.Add(new EInvoiceBillLine { Code = "BM02", Name = "Bánh mì bơ tỏi", Unit = "Cái", Quantity = 2, UnitPrice = 25000m, Amount = 50000m });
-            var conn = new EInvoiceConnection { ProviderCode = SimulatedEInvoiceProvider.ProviderCode, Symbol = SimulatedEInvoiceProvider.SimSymbol, Environment = EInvoiceEnvironment.Test };
+            var conn = new EInvoiceConnection { ProviderCode = SimulatedEInvoiceProvider.ProviderCode, Symbol = SimulatedEInvoiceProvider.SimSymbol };
             var prep = new EInvoiceIssuePreparation
             {
                 Bill = bill,
@@ -166,14 +166,14 @@ namespace Kazuko_FnB.UI
             EInvoiceConnection c = _prep.Connection;
             _top.Font = font;
             _top.Text = "Nhà cung cấp: " + EInvoiceProviderRegistry.NameOf(c.ProviderCode)
-                + "    Ký hiệu: " + (c.Symbol ?? "") + "    Môi trường: " + (c.Environment == EInvoiceEnvironment.Production ? "Thật" : "Thử");
+                + "    Ký hiệu: " + (c.Symbol ?? "");
             _top.SetBounds(0, 0, (int)(560 * s), (int)(24 * s));
-            _env.Font = EInvoiceUi.Font(10f, true);
-            _env.Text = c.Environment == EInvoiceEnvironment.Production ? "Hóa đơn phát hành thật, gửi cơ quan thuế" : "";
-            _env.TextAlign = ContentAlignment.MiddleRight;
-            _env.SetBounds((int)(560 * s), 0, (int)(280 * s), (int)(24 * s));
+            _warn.Font = EInvoiceUi.Font(10f, true);
+            _warn.Text = "Hóa đơn phát hành thật, gửi cơ quan thuế";
+            _warn.TextAlign = ContentAlignment.MiddleRight;
+            _warn.SetBounds((int)(560 * s), 0, (int)(280 * s), (int)(24 * s));
             Body.Controls.Add(_top);
-            Body.Controls.Add(_env);
+            Body.Controls.Add(_warn);
 
             _walkIn.Font = font;
             _walkIn.Location = new Point(0, (int)(30 * s));
@@ -434,7 +434,7 @@ namespace Kazuko_FnB.UI
         {
             base.ApplyDialogTheme();
             ThemeTokens t = ThemeManager.Current;
-            _env.ForeColor = t.Danger;
+            _warn.ForeColor = t.Danger;
             _result.BackColor = t.Surface;
             _result.ForeColor = _record != null && (_record.Status == EInvoiceStatus.Failed || _record.Status == EInvoiceStatus.Rejected)
                 ? t.Danger : t.Text;

@@ -85,7 +85,6 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public EInvoiceRecord Issue(string billId, EInvoiceBuyer buyer, string storeName, UserSession actor)
         {
-            RequireOperate(actor);
             EInvoiceIssuePreparation prep = Prepare(billId, storeName);
             if (prep.Error != null)
                 throw new EInvoiceException(prep.Error);
@@ -143,7 +142,6 @@ namespace Kazuko_FnB.Services
         /// <summary>Tra lại nhà cung cấp theo khóa (§3.4). Chưa rõ mà nhà cung cấp không có → Lỗi (được xuất lại).</summary>
         public EInvoiceRecord CheckAgain(string recordId, UserSession actor)
         {
-            RequireOperate(actor);
             EInvoiceRecord rec = Need(recordId);
             if (rec.Status == EInvoiceStatus.Failed || rec.Status == EInvoiceStatus.Abandoned || rec.Status == EInvoiceStatus.Sending)
                 throw new EInvoiceException("Dòng ở trạng thái " + EInvoiceStatusText.Of(rec.Status) + " không kiểm tra lại được.");
@@ -174,7 +172,6 @@ namespace Kazuko_FnB.Services
         /// <summary>Ký/gửi tiếp hóa đơn Đã tạo.</summary>
         public EInvoiceRecord SendPending(string recordId, UserSession actor)
         {
-            RequireOperate(actor);
             EInvoiceRecord rec = Need(recordId);
             if (rec.Status != EInvoiceStatus.Created)
                 throw new EInvoiceException("Chỉ gửi tiếp được hóa đơn ở trạng thái Đã tạo.");
@@ -210,7 +207,6 @@ namespace Kazuko_FnB.Services
 
         public byte[] DownloadPdf(string recordId, UserSession actor)
         {
-            RequireOperate(actor);
             EInvoiceRecord rec = Need(recordId);
             if (rec.Status != EInvoiceStatus.Succeeded && rec.Status != EInvoiceStatus.Replaced)
                 throw new EInvoiceException("Chỉ tải PDF được hóa đơn Thành công hoặc Đã bị thay thế.");

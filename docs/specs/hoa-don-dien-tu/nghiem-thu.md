@@ -12,7 +12,7 @@ Kiểm trên **bản chép** CSDL, chạy app với `--hddt-gia-lap`. Không ch�
 - [ ] Người không phải admin không thấy "Cấu hình kết nối" (menu, Truy cập nhanh).
 - [ ] Lưu cấu hình Đang dùng khi chưa kiểm tra kết nối hoặc chưa chọn dải ký hiệu: báo, không lưu.
 - [ ] Mật khẩu trong file HĐĐT không đọc được dạng chữ thường (tìm chuỗi mật khẩu trong file = 0 kết quả); mở lại tab ô mật khẩu hiện `●●●`; lưu với ô trống giữ mật khẩu cũ.
-- [ ] Chọn môi trường Thật hiện nhãn đỏ ở màn cấu hình và hộp Xuất.
+- [ ] (sửa đổi 2) Màn cấu hình không còn ô Môi trường; hộp Xuất luôn hiện nhãn đỏ "Hóa đơn phát hành thật, gửi cơ quan thuế".
 
 ### Xuất và tiền
 - [ ] Bill `TONGCONG = 100.000`, `TILETHUE = 0`, 2 dòng 50.000, thuế mặc định 8%: hộp Xuất hiện trước thuế 92.592, thuế 7.408, tổng 100.000.
@@ -43,8 +43,8 @@ Kiểm trên **bản chép** CSDL, chạy app với `--hddt-gia-lap`. Không ch�
 
 ### Quyền, MISA/FPT (sửa đổi 1)
 - [ ] Hộp chọn nhà cung cấp có MISA, FPT ghi "(chưa hỗ trợ)"; không lưu được ở trạng thái Đang dùng.
-- [ ] Chưa chọn nhóm nào: thu ngân thấy Danh sách nhưng nút Xuất/Kiểm tra lại/Gửi tiếp/Tải PDF/Lập thay thế mờ; nút Xuất HĐĐT ở Quản lý bán hàng mờ. Admin vẫn xuất được.
-- [ ] Admin chọn nhóm Thu ngân, Lưu quyền: thu ngân xuất được; bỏ chọn thì lại mờ. Dịch vụ cũng chặn (gọi thẳng `Issue` bằng phiên thu ngân không có quyền → báo lỗi).
+- [ ] (sửa đổi 2) Màn cấu hình không còn phần "Nhóm được xuất HĐĐT".
+- [ ] (sửa đổi 2) Thu ngân thường xuất được ở Danh sách và ở Quản lý bán hàng; nút Đánh dấu bỏ vẫn chỉ admin.
 
 ### Hóa đơn thay thế (sửa đổi 1)
 - [ ] Bill Thành công, sửa tiền ở Quản lý bán hàng: dòng "Bill đã đổi", nút Lập HĐ thay thế bật; bill chưa đổi thì mờ.
@@ -92,5 +92,5 @@ Kiểm trên **bản chép** CSDL, chạy app với `--hddt-gia-lap`. Không ch�
 3. ~~MISA, FPT~~ — Chiến chốt: giữ, chưa triển khai (sửa đổi 1).
 4. **MobiFone** chống trùng bằng gì? Cần hỏi MobiFone có trường khóa riêng không; URL `0318621270.mobifoneinvoice.vn` là môi trường thử hay thật.
 5. **VNPT Client-Id** cấp cho từng khách hay cho công ty làm tích hợp?
-6. ~~Quyền xuất~~ — Chiến chốt: admin chọn nhóm (sửa đổi 1).
+6. ~~Quyền xuất~~ — sửa đổi 2: ai cũng xuất được.
 7. **Thay thế hay điều chỉnh:** Chiến chốt 05/12 **giữ thay thế**. Vẫn hỏi kế toán trước khi dùng thật: có trường hợp bắt buộc **điều chỉnh** không (nếu có thì chỉ đổi phần tính tiền sang ghi chênh lệch, luồng giữ nguyên)? Có cần biên bản thỏa thuận với người mua không? Bill bị hủy sau khi xuất thì xử lý thế nào (hủy hóa đơn, điều chỉnh giảm hết)?

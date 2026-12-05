@@ -50,7 +50,6 @@ namespace Kazuko_FnB.UI
         private List<EInvoiceListRow> _rows = new List<EInvoiceListRow>();
         private bool _loading = true;
         private bool _busy;
-        private bool _canOperate;
 
         public EInvoiceListView(UserSession session)
         {
@@ -250,10 +249,9 @@ namespace Kazuko_FnB.UI
             {
                 _rows = Service.ListRows(_from.Value, _to.Value, storeId);
                 bool configured = Service.LoadConnections().Any(c => c.IsActive);
-                _canOperate = Service.CanOperate(_session);
                 _note.Text = !configured
                     ? "Chưa cấu hình kết nối hóa đơn điện tử." + (_session.IsAdmin ? " Vào HĐĐT > Cấu hình kết nối." : " Báo quản trị viên cấu hình.")
-                    : !_canOperate ? EInvoiceService.NoPermissionMessage : "";
+                    : "";
                 _note.Visible = _note.Text.Length > 0;
             }
             catch (Exception ex)

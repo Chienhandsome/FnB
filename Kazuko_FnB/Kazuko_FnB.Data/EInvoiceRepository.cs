@@ -63,7 +63,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_path, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, DCUAHANGID, NHACUNGCAP, MOITRUONG, CAUHINH, BIMAT, KYHIEUID, KYHIEU, MAUSO, " +
+                    "SELECT ID, DCUAHANGID, NHACUNGCAP, CAUHINH, BIMAT, KYHIEUID, KYHIEU, MAUSO, " +
                     "THUESUAT, DANGDUNG, NGUOISUA, GIOSUA FROM HDDT_KETNOI");
                 var list = new List<EInvoiceConnectionRow>();
                 foreach (DataRow r in dt.Rows)
@@ -73,8 +73,6 @@ namespace Kazuko_FnB.Data
                         Id = DbHelper.Str(r["ID"]),
                         StoreId = DbHelper.Str(r["DCUAHANGID"]) ?? "",
                         ProviderCode = DbHelper.Str(r["NHACUNGCAP"]) ?? "",
-                        Environment = DbHelper.Int(r["MOITRUONG"]) == (int)EInvoiceEnvironment.Production
-                            ? EInvoiceEnvironment.Production : EInvoiceEnvironment.Test,
                         SymbolId = DbHelper.Str(r["KYHIEUID"]),
                         Symbol = DbHelper.Str(r["KYHIEU"]),
                         TemplateCode = DbHelper.Str(r["MAUSO"]),
@@ -91,6 +89,9 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        // Cột MOITRUONG còn trong bảng; từ 05/12/2026 luôn là môi trường thật.
+        private const int ProductionEnvironment = 1;
+
         /// <summary>Thêm hoặc sửa kết nối của cửa hàng (một dòng mỗi DCUAHANGID). publicSettings không chứa ô bí mật.</summary>
         public void SaveConnection(EInvoiceConnection c, string publicSettings, string protectedSecrets)
         {
@@ -103,7 +104,7 @@ namespace Kazuko_FnB.Data
                 {
                     "@S", storeId,
                     "@P", c.ProviderCode ?? "",
-                    "@M", (int)c.Environment,
+                    "@M", ProductionEnvironment,
                     "@C", publicSettings ?? "",
                     "@B", protectedSecrets ?? "",
                     "@KI", c.SymbolId,
@@ -172,34 +173,6 @@ namespace Kazuko_FnB.Data
                     });
                 }
                 return list;
-            });
-        }
-
-        // ------------------------------------------------------------------ Quyền theo nhóm (sửa đổi 1, nghiep-vu §7)
-
-        /// <summary>Các nhóm người dùng (SGROUPUSER.ID) được thao tác HĐĐT.</summary>
-        public List<string> LoadAllowedGroups()
-        {
-            return DbHelper.Read(_path, conn =>
-            {
-                var list = new List<string>();
-                foreach (DataRow r in DbHelper.Table(conn, null, "SELECT SGROUPUSERID FROM HDDT_QUYEN").Rows)
-                    list.Add(DbHelper.Str(r[0]));
-                return list;
-            });
-        }
-
-        /// <summary>Ghi đè danh sách nhóm được thao tác HĐĐT.</summary>
-        public void SaveAllowedGroups(IEnumerable<string> groupIds, string user)
-        {
-            DbHelper.InTransaction(_path, (conn, tx) =>
-            {
-                DbHelper.Exec(conn, tx, "DELETE FROM HDDT_QUYEN");
-                foreach (string id in groupIds)
-                {
-                    DbHelper.Exec(conn, tx, "INSERT INTO HDDT_QUYEN (SGROUPUSERID, NGUOISUA, GIOSUA) VALUES (@G, @U, @T)",
-                        "@G", id, "@U", Cut(user, 100), "@T", DbHelper.Now());
-                }
             });
         }
 

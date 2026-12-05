@@ -18,12 +18,6 @@ namespace Kazuko_FnB.Domain
         Replaced = 80
     }
 
-    public enum EInvoiceEnvironment
-    {
-        Test = 0,
-        Production = 1
-    }
-
     public enum EInvoiceLineKind
     {
         Goods = 1,
@@ -134,7 +128,6 @@ namespace Kazuko_FnB.Domain
         /// <summary>DCUAHANG.ID; rỗng = dùng chung khi không chia cửa hàng.</summary>
         public string StoreId { get; set; }
         public string ProviderCode { get; set; }
-        public EInvoiceEnvironment Environment { get; set; }
         public Dictionary<string, string> Settings { get; private set; }
         public string SymbolId { get; set; }
         public string Symbol { get; set; }

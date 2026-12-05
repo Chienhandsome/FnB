@@ -15,16 +15,13 @@ Chung: màu, cỡ chữ theo design token và `ThemeManager`; hộp thoại kế
 - Bên trái: danh sách cửa hàng (`DCUAHANG` đang dùng); không chia cửa hàng thì một dòng "Tất cả". Cạnh tên: nhà cung cấp đang dùng hoặc "Chưa cấu hình".
 - Bên phải, theo cửa hàng đang chọn:
   - **Nhà cung cấp**: hộp chọn MobiFone, VNPT, Viettel, Bkav, EasyInvoice, MISA, FPT (+ Giả lập khi chạy `--hddt-gia-lap`). Bên chưa có lớp kết nối thật hiện "(chưa hỗ trợ)" và không lưu được ở trạng thái Đang dùng.
-  - **Môi trường**: Thử / Thật. Chọn Thật hiện nhãn đỏ "Hóa đơn phát hành thật, gửi cơ quan thuế".
   - Các ô riêng của nhà cung cấp, dựng theo `Fields` ([`nha-cung-cap.md`](nha-cung-cap.md) §1); ô bí mật hiện `●●●` (§9).
-  - Một dòng hướng dẫn ngắn theo nhà cung cấp (ví dụ Viettel: "Bật cho phép gọi API trên trang Viettel trước").
   - **Kiểm tra kết nối**: gọi `TestConnection`, hiện kết quả ngay dưới nút.
   - **Dải ký hiệu**: nút "Lấy danh sách" rồi chọn một dòng (ký hiệu, mẫu số).
   - **Thuế suất mặc định**: 0%, 5%, 8%, 10%, Không chịu thuế, Không kê khai nộp thuế. Chú thích: "Dùng khi bill không cộng thuế; giá bán coi là đã gồm thuế".
   - **Đang dùng** (ô chọn).
   - Nút **Lưu**, **Hủy thay đổi**.
 - Lưu khi Đang dùng mà chưa kiểm tra kết nối thành công hoặc chưa chọn dải ký hiệu: báo và không lưu.
-- **Nhóm được xuất HĐĐT** (sửa đổi 1): dưới danh sách cửa hàng bên trái, danh sách ô chọn các nhóm người dùng (`SGROUPUSER` đang dùng), nút **Lưu quyền**. Áp chung mọi cửa hàng. Chú thích: "Admin luôn được. Không chọn nhóm nào = chỉ admin."
 
 ## 3. Tab "Danh sách hóa đơn điện tử"
 
@@ -43,15 +40,14 @@ Chung: màu, cỡ chữ theo design token và `ThemeManager`; hộp thoại kế
 | Nhà cung cấp | |
 | Lỗi | lỗi cuối, rê chuột xem đủ |
 
-- Nút (bật/tắt theo trạng thái dòng chọn, §2, và quyền §7): **Xuất HĐĐT**, **Kiểm tra lại**, **Gửi tiếp**, **Tải PDF** (lưu vào thư mục người dùng chọn, nhớ thư mục trong phiên chạy app, rồi mở file), **Lập HĐ thay thế** (sửa đổi 1, chỉ bật khi dòng `Thành công` + "Bill đã đổi"), **Đánh dấu bỏ** (admin, bắt nhập lý do), **Nhật ký** (xem `HDDT_NHATKY` của dòng).
-- Người không có quyền xuất: thấy lưới và nút Nhật ký; các nút còn lại mờ, rê chuột "Bạn chưa được cấp quyền xuất hóa đơn điện tử".
+- Nút (bật/tắt theo trạng thái dòng chọn, §2; mọi người dùng, sửa đổi 2): **Xuất HĐĐT**, **Kiểm tra lại**, **Gửi tiếp**, **Tải PDF** (lưu vào thư mục người dùng chọn, nhớ thư mục trong phiên chạy app, rồi mở file), **Lập HĐ thay thế** (sửa đổi 1, chỉ bật khi dòng `Thành công` + "Bill đã đổi"), **Đánh dấu bỏ** (admin, bắt nhập lý do), **Nhật ký** (xem `HDDT_NHATKY` của dòng).
 - Cột thêm (sửa đổi 1): **Loại** (Gốc / Thay thế); dòng thay thế ghi "Thay thế cho <ký hiệu> số <số>" ở cột Lỗi khi không có lỗi.
 - Chưa có kết nối nào: lưới vẫn hiện bill, thanh trên có dòng "Chưa cấu hình kết nối hóa đơn điện tử" và liên kết mở tab Cấu hình (admin).
 - Dòng tổng cuối lưới: số bill, số đã thành công, tổng tiền đã xuất.
 
 ## 4. Hộp "Xuất hóa đơn điện tử"
 
-- Tiêu đề: "Xuất HĐĐT — bill <SOHD>". Dòng trên: nhà cung cấp, ký hiệu, môi trường (Thật: nhãn đỏ).
+- Tiêu đề: "Xuất HĐĐT — bill <SOHD>". Dòng trên: nhà cung cấp, ký hiệu, nhãn đỏ "Hóa đơn phát hành thật, gửi cơ quan thuế" (sửa đổi 2).
 - Nhóm **Người mua** (§4.2): ô chọn "Khách lẻ" (bỏ chọn mới nhập được), Tên người mua, Tên đơn vị, Mã số thuế, CCCD, Địa chỉ, Email, Điện thoại, Mã ĐVQHNS. Hai cột cho gọn.
 - Nhóm **Tiền** (chỉ đọc, §5): bảng dòng (tên, SL, tiền trước thuế, thuế) và ba ô Tổng trước thuế, Tiền thuế (thuế suất), **Tổng thanh toán** (đậm, bằng `TONGCONG`).
 - Nút **Xuất** (cam), **Đóng**. Khi đang gửi: nút mờ, hiện "Đang gửi… (tối đa 90 giây)", không đóng được hộp.
@@ -66,5 +62,5 @@ Chung: màu, cỡ chữ theo design token và `ThemeManager`; hộp thoại kế
 
 ## 5. Quản lý bán hàng
 
-- Thêm nút **Xuất HĐĐT** trên thanh nút của `SalesManageView` cho bill đang chọn, mở hộp §4. Không có quyền (§7) thì mờ; bill không đủ điều kiện (§4.1) thì bấm vào báo lý do (sửa đổi 1: không dò điều kiện mỗi lần chọn dòng).
+- Thêm nút **Xuất HĐĐT** trên thanh nút của `SalesManageView` cho bill đang chọn, mở hộp §4; bill không đủ điều kiện (§4.1) thì bấm vào báo lý do (sửa đổi 1: không dò điều kiện mỗi lần chọn dòng).
 - Cảnh báo khi bấm Cập nhật / Hủy phiếu bill đã xuất (§6): hộp xác nhận, nút **Tiếp tục** / **Thôi** (dùng `Msg.Confirm` tới khi xong ST3 hộp thông báo theo theme).

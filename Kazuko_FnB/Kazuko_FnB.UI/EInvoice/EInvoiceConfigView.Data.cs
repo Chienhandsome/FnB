@@ -42,7 +42,6 @@ namespace Kazuko_FnB.UI
                 _symbol.Items.Clear();
                 Touch();
             };
-            _env.SelectedIndexChanged += delegate { ShowEnvWarning(); if (!_filling) Touch(); };
             _symbol.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
             _tax.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
             _active.CheckedChanged += delegate { if (!_filling) _dirty = true; };
@@ -54,7 +53,7 @@ namespace Kazuko_FnB.UI
             _revert.Click += delegate { ShowStore(_stores.SelectedItem as StoreItem); };
         }
 
-        /// <summary>Đổi nhà cung cấp, môi trường hoặc ô kết nối thì phải kiểm tra lại (giao-dien §2).</summary>
+        /// <summary>Đổi nhà cung cấp hoặc ô kết nối thì phải kiểm tra lại (giao-dien §2).</summary>
         private void Touch()
         {
             _dirty = true;
@@ -131,7 +130,6 @@ namespace Kazuko_FnB.UI
                 _provider.SelectedItem = _provider.Items.Cast<Item>().FirstOrDefault(x => ((IEInvoiceProvider)x.Value).Code == c.ProviderCode);
             if (_provider.SelectedIndex < 0 && _provider.Items.Count > 0)
                 _provider.SelectedIndex = 0;
-            _env.SelectedIndex = c != null && c.Environment == EInvoiceEnvironment.Production ? 1 : 0;
             ShowFields(CurrentProvider(), c);
             _symbol.Items.Clear();
             if (c != null && !string.IsNullOrEmpty(c.SymbolId))
@@ -143,7 +141,6 @@ namespace Kazuko_FnB.UI
             _tax.SelectedItem = _tax.Items.Cast<Item>().FirstOrDefault(x => (string)x.Value == tax);
             _active.Checked = c != null && c.IsActive;
             _filling = false;
-            ShowEnvWarning();
             _dirty = false;
             // Kết nối đã lưu ở trạng thái Đang dùng thì đã từng kiểm tra thành công.
             _testOk = c != null && c.IsActive ? (bool?)true : null;
@@ -175,14 +172,7 @@ namespace Kazuko_FnB.UI
                 row.Box.IsPassword = f.Secret;
                 row.Box.Text = c == null ? "" : (c.Get(f.Key) ?? "");
             }
-            _guide.Text = p == null ? "" : p.Guide;
             _filling = was;
-        }
-
-        private void ShowEnvWarning()
-        {
-            var it = _env.SelectedItem as Item;
-            _envWarn.Visible = it != null && (EInvoiceEnvironment)it.Value == EInvoiceEnvironment.Production;
         }
 
         private EInvoiceConnection ReadForm()
@@ -194,7 +184,6 @@ namespace Kazuko_FnB.UI
                 Id = store != null && store.Connection != null ? store.Connection.Id : null,
                 StoreId = store == null ? "" : store.Id,
                 ProviderCode = p == null ? null : p.Code,
-                Environment = _env.SelectedIndex == 1 ? EInvoiceEnvironment.Production : EInvoiceEnvironment.Test,
                 DefaultTaxCode = _tax.SelectedItem is Item ? (string)((Item)_tax.SelectedItem).Value : null,
                 IsActive = _active.Checked
             };
@@ -301,7 +290,7 @@ namespace Kazuko_FnB.UI
             _testResult.ForeColor = _testOk == true ? t.Success : _testOk == false ? t.Danger : t.TextMuted;
         }
 
-        /// <summary>Chỉ dùng cho --render-screen: "store=N" chọn dòng cửa hàng, "provider=N", "env=1".</summary>
+        /// <summary>Chỉ dùng cho --render-screen: "store=N" chọn dòng cửa hàng, "provider=N".</summary>
         internal void Preview(string option)
         {
             string[] parts = (option ?? "").Split(new[] { '=' }, 2);
@@ -312,8 +301,6 @@ namespace Kazuko_FnB.UI
                 _stores.SelectedIndex = n;
             if (parts[0] == "provider" && n < _provider.Items.Count)
                 _provider.SelectedIndex = n;
-            if (parts[0] == "env" && n < _env.Items.Count)
-                _env.SelectedIndex = n;
         }
     }
 }

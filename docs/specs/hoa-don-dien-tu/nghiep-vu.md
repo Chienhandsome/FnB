@@ -11,9 +11,9 @@ Quay lại [`index.md`](index.md).
 
 | Bảng | Nội dung |
 |---|---|
-| `HDDT_KETNOI` | Một dòng mỗi cửa hàng (`DCUAHANGID`, rỗng = không chia cửa hàng): nhà cung cấp, môi trường (Thử/Thật), URL, tài khoản, mật khẩu và khóa bí mật **đã mã hóa**, mã số thuế, tham số riêng (JSON), dải ký hiệu đã chọn (ID và chuỗi ký hiệu), thuế suất mặc định, đang dùng, người và giờ sửa |
+| `HDDT_KETNOI` | Một dòng mỗi cửa hàng (`DCUAHANGID`, rỗng = không chia cửa hàng): nhà cung cấp, môi trường (sửa đổi 2: luôn ghi 1 = thật, không đọc lại), URL, tài khoản, mật khẩu và khóa bí mật **đã mã hóa**, mã số thuế, tham số riêng (JSON), dải ký hiệu đã chọn (ID và chuỗi ký hiệu), thuế suất mặc định, đang dùng, người và giờ sửa |
 | `HDDT_HOADON` | Một dòng mỗi lần xuất: `TDONHANGID`, `SOHD` của bill (chép để hiện), cửa hàng, nhà cung cấp, khóa chống trùng, ID hóa đơn phía nhà cung cấp, ký hiệu, số hóa đơn, mã cơ quan thuế, mã tra cứu, trạng thái (§2), loại (gốc / thay thế), ID dòng bị thay thế và lý do thay thế (§6.1, sửa đổi 1), trạng thái gốc của nhà cung cấp, tổng trước thuế, tiền thuế, tổng thanh toán, thuế suất, thông tin người mua (§4.2), lỗi cuối, số lần gửi, người và giờ tạo/sửa |
-| `HDDT_QUYEN` (sửa đổi 1) | Một dòng mỗi nhóm người dùng (`SGROUPUSER.ID`) được thao tác HĐĐT (§7); người và giờ sửa |
+| `HDDT_QUYEN` | Bảng của sửa đổi 1, từ sửa đổi 2 không dùng nữa (giữ trong file HĐĐT, không đọc, không ghi) |
 | `HDDT_NHATKY` | Mỗi lần gọi nhà cung cấp: giờ, `HDDT_HOADON.ID`, thao tác, mã HTTP, kết quả, thông báo lỗi. **Không** ghi mật khẩu, token, header xác thực, nội dung hóa đơn đầy đủ |
 
 - Một bill chỉ có **một** dòng `HDDT_HOADON` **giữ bill** (ràng buộc kiểm trong code và chỉ mục): dòng ở trạng thái khác `Lỗi`/`Đã bỏ`/`Đã bị thay thế`, trừ dòng thay thế chưa thành công (§6.1).
@@ -89,7 +89,7 @@ Theo `TIENMAT`, `CHUYENKHOAN`, `THE` của bill: chỉ tiền mặt → "Tiền 
 
 ### 6.1. Hóa đơn thay thế (sửa đổi 1)
 - **Khi nào được lập:** dòng giữ bill ở trạng thái `Thành công`, đánh dấu "Bill đã đổi", bill vẫn thỏa §4.1 (đã thanh toán, `TONGCONG > 0`). Bill đã hủy thì không lập được (ngoài phạm vi).
-- **Người lập:** người có quyền xuất (§7). Bắt buộc nhập **lý do thay thế** (gửi lên nhà cung cấp).
+- **Người lập:** mọi người dùng (§7). Bắt buộc nhập **lý do thay thế** (gửi lên nhà cung cấp).
 - **Nội dung:** tính lại toàn bộ theo bill hiện tại như hóa đơn mới (§5); người mua mặc định chép từ hóa đơn bị thay thế, sửa được (§4.2). Kèm tham chiếu hóa đơn bị thay thế: ký hiệu, số, ngày, mã cơ quan thuế, ID phía nhà cung cấp.
 - **Chống trùng:** như §3, khóa = `TDONHANG.ID` + `-` + số lần tiếp theo của bill. Dòng thay thế có trạng thái riêng theo §2.
 - **Giữ bill:** dòng gốc vẫn giữ bill cho tới khi dòng thay thế `Thành công`; lúc đó trong một giao dịch: dòng gốc → `Đã bị thay thế`, dòng thay thế giữ bill. Dòng thay thế `Lỗi`/`Đã bỏ` thì dòng gốc giữ nguyên `Thành công`, lập thay thế lại được.
@@ -98,10 +98,10 @@ Theo `TIENMAT`, `CHUYENKHOAN`, `THE` của bill: chỉ tiền mặt → "Tiền 
 
 ## 7. Quyền
 
-`DATA.FDB` không có quyền cho mục này và không đổi cấu trúc, nên:
-- **Cấu hình kết nối, chọn nhóm có quyền:** chỉ người dùng `ISADMIN = 1`.
+`DATA.FDB` không có quyền cho mục này:
+- **Cấu hình kết nối:** chỉ người dùng `ISADMIN = 1`.
 - **Xem Danh sách HĐĐT:** ai đăng nhập cũng xem được.
-- **Xuất, Kiểm tra lại, Gửi tiếp, Tải PDF, Lập HĐ thay thế** (sửa đổi 1): admin, và người dùng thuộc nhóm (`SUSER.SGROUPUSERID`) có trong `HDDT_QUYEN`. Chưa chọn nhóm nào = chỉ admin. Nút Xuất HĐĐT ở Quản lý bán hàng theo cùng quyền.
+- **Xuất, Kiểm tra lại, Gửi tiếp, Tải PDF, Lập HĐ thay thế** (sửa đổi 2): mọi người dùng đã đăng nhập.
 - **Đánh dấu bỏ:** chỉ `ISADMIN = 1`.
 
 ## 8. Sao lưu và phục hồi
@@ -115,4 +115,4 @@ Theo `TIENMAT`, `CHUYENKHOAN`, `THE` của bill: chỉ tiền mặt → "Tiền 
 - Mật khẩu, token, khóa bí mật (Bkav PartnerToken, VNPT Client-Id nếu là bí mật) mã hóa bằng DPAPI phạm vi **máy** (`LocalMachine`) kèm entropy riêng. Chép file HĐĐT sang máy khác thì phải nhập lại mật khẩu.
 - Ô mật khẩu luôn hiện `●●●`; để trống khi lưu = giữ mật khẩu cũ.
 - Token đăng nhập chỉ giữ trong bộ nhớ, hết hạn thì đăng nhập lại một lần rồi gọi lại.
-- Bật TLS 1.2 trước khi gọi. Môi trường **Thật** hiện nhãn đỏ ở màn cấu hình và hộp Xuất.
+- Bật TLS 1.2 trước khi gọi. Luôn là môi trường thật (sửa đổi 2); hộp Xuất hiện nhãn đỏ.

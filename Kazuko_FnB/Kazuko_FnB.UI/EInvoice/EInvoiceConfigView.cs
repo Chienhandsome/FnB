@@ -11,7 +11,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Tab "Cấu hình kết nối" hóa đơn điện tử (giao-dien.md §2), chỉ admin: cửa hàng bên trái,
-    /// bên phải nhà cung cấp, môi trường, ô riêng theo nhà cung cấp, kiểm tra kết nối, dải ký hiệu, thuế suất, Đang dùng.
+    /// bên phải nhà cung cấp, ô riêng theo nhà cung cấp, kiểm tra kết nối, dải ký hiệu, thuế suất, Đang dùng.
     /// </summary>
     internal sealed partial class EInvoiceConfigView : Panel
     {
@@ -35,9 +35,6 @@ namespace Kazuko_FnB.UI
         private readonly ThemedListBox _stores = new ThemedListBox { Dock = DockStyle.Left, IntegralHeight = false, BorderStyle = BorderStyle.None };
         private readonly Panel _right = new Panel { Dock = DockStyle.Fill };
         private readonly ComboBox _provider = Combo();
-        private readonly ComboBox _env = Combo();
-        private readonly Label _envWarn = new Label { AutoSize = false, UseMnemonic = false };
-        private readonly Label _guide = new Label { AutoSize = false, UseMnemonic = false, Tag = "muted" };
         private readonly List<FieldRow> _fields = new List<FieldRow>();
         private readonly FlatButton _test = new FlatButton { Text = "Kiểm tra kết nối" };
         private readonly Label _testResult = new Label { AutoSize = false, UseMnemonic = false, AutoEllipsis = true };
@@ -71,17 +68,16 @@ namespace Kazuko_FnB.UI
             _stores.Font = font;
             _stores.ItemHeight = (int)(32 * s);
             _right.Padding = new Padding((int)(16 * s), (int)(10 * s), (int)(16 * s), 0);
+            _stores.Width = (int)(300 * s);
             BuildRight(s, font);
             Controls.Add(_right);
             Controls.Add(new Panel { Dock = DockStyle.Left, Width = Math.Max(1, (int)s), Tag = "border" });
-            BuildLeft(s, font);
-            Controls.Add(_left);
+            Controls.Add(_stores);
 
             WireEvents();
             ThemeManager.ThemeChanged += OnThemeChanged;
             ApplyTheme(ThemeManager.Current);
             LoadAll();
-            LoadGroups();
         }
 
         private static ComboBox Combo()
@@ -94,13 +90,6 @@ namespace Kazuko_FnB.UI
         private void BuildRight(float s, Font font)
         {
             AddRow(s, font, "Nhà cung cấp", Frame(_provider), 300, null, 0);
-            _envWarn.Text = "Hóa đơn phát hành thật, gửi cơ quan thuế";
-            _envWarn.Font = EInvoiceUi.Font(10f, true);
-            AddRow(s, font, "Môi trường", Frame(_env), 160, _envWarn, 380);
-            _guide.Font = EInvoiceUi.Font(9.5f);
-            _guide.SetBounds(Left0(s), Y(s), (int)(720 * s), (int)(26 * s));
-            _right.Controls.Add(_guide);
-            _row++;
             for (int i = 0; i < MaxFields; i++)
             {
                 var box = new InputBox();
@@ -131,18 +120,10 @@ namespace Kazuko_FnB.UI
             _right.Controls.Add(_revert);
             _buttons.AddRange(new[] { _test, _getSymbols, _save, _revert });
 
-            foreach (Item it in EnvItems())
-                _env.Items.Add(it);
             foreach (string code in EInvoiceTaxCodes.All)
                 _tax.Items.Add(new Item { Text = EInvoiceTaxCodes.Text(code), Value = code });
             foreach (IEInvoiceProvider p in EInvoiceProviderRegistry.All())
                 _provider.Items.Add(new Item { Text = p.DisplayName + (p.Supported ? "" : " (chưa hỗ trợ)"), Value = p });
-        }
-
-        private static IEnumerable<Item> EnvItems()
-        {
-            yield return new Item { Text = "Thử", Value = EInvoiceEnvironment.Test };
-            yield return new Item { Text = "Thật", Value = EInvoiceEnvironment.Production };
         }
 
         private FieldFrame Frame(ComboBox combo)
@@ -204,12 +185,10 @@ namespace Kazuko_FnB.UI
                 if (c is Panel && (c.Tag as string) == "border")
                     c.BackColor = Draw.StrongBorder(t);
             _stores.BackColor = t.Surface;
-            ApplyLeftTheme(t);
             foreach (FieldFrame f in _frames)
                 f.ApplyTheme(t, t.Background);
             foreach (FlatButton b in _buttons)
                 ThemeApplier.ApplyButton(b, t, b.Tag as string);
-            _envWarn.ForeColor = t.Danger;
             _denied.ForeColor = t.TextMuted;
             PaintTestResult(t);
         }
