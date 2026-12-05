@@ -19,5 +19,5 @@
 - Ô giờ ở hộp Khu vực chỉ chụp rời đúng cỡ (nhóm giá theo giờ đang tắt trong CSDL mẫu).
 - Hộp đặt bàn ở 125% chưa chụp.
 
-## Thấy thêm, chưa sửa
+## Thấy thêm (đã sửa ở `sua-hop-dat-ban.md`)
 - Hộp đặt bàn: `SplitContainer` Fill thêm sau cùng không `BringToFront` nên chiếm cả thân hộp, phần trên bị thanh nút và khối thông tin đè lên (đo vị trí; có từ trước ST4b).

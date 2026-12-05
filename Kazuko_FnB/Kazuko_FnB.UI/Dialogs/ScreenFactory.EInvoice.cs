@@ -5,7 +5,7 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Mở màn hóa đơn điện tử (docs/specs/hoa-don-dien-tu/giao-dien.md §2, §3) và các màn chụp thử bằng --render-screen (kèm hộp mẫu "preview.msgbox", "preview.reducepass").
+    /// Mở màn hóa đơn điện tử (docs/specs/hoa-don-dien-tu/giao-dien.md §2, §3) và các màn chụp thử bằng --render-screen (kèm hộp mẫu "preview.msgbox", "preview.reducepass", "preview.bookingedit").
     /// </summary>
     internal static partial class ScreenFactory
     {
@@ -29,6 +29,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 case "preview.einvoicereason": return EInvoiceTextDialog.CreateForPreview();
                 case "preview.msgbox": return ThemedMessageDialog.CreateForPreview();
                 case "preview.reducepass": return ReducePasswordDialog.CreateForPreview();
+                case "preview.bookingedit": return new BookingEditDialog(session, null, null);
                 default: return null;
             }
         }

@@ -26,7 +26,7 @@ Cập nhật 05/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Cửa sổ rộng khoảng 1100 đơn vị (ví dụ 1366×768 ở 125%): lưới món ở Sử dụng dịch vụ và Quản lý bán hàng hẹp, phải cuộn ngang.
 - Báo cáo tự dựng: nhãn ô lọc có thể xuống dòng tách khỏi ô của nó.
 - Hộp Cập nhật nhanh cao 847 px ở 125%, quá màn 1366×768.
-- Hộp đặt bàn: khung chia hai bên chiếm cả thân hộp, phần trên bị khối thông tin đè (`briefs/style-st4b.md`).
+- Hộp đặt bàn: đã sửa đè khung và cắt nhãn (`briefs/sua-hop-dat-ban.md`), chờ bấm tay.
 - Ba lỗi thấy khi soát 03/12 đã sửa (`specs/sua-hien-thi-0312.md`), chờ bấm tay.
 
 

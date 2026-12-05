@@ -318,20 +318,20 @@ namespace Kazuko_FnB.UI.Dialogs
 
             // Hàng 1: Ngày / Số phiếu / Đặt lúc / Đặt tiền trước.
             Place(FieldLabel("Ngày"), top, 0, 7, 86, 20);
-            Place(_dtNgay, top, 91, 5, 118, 24);
+            Place(_dtNgay, top, 91, 5, 106, 24);
             _dtNgay.Inner.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Số phiếu"), top, 214, 7, 51, 20);
-            Place(_txtNumber, top, 270, 7, 127, 20);
+            Place(FieldLabel("Số phiếu"), top, 198, 7, 70, 20);
+            Place(_txtNumber, top, 272, 7, 108, 20);
             _txtNumber.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Đặt lúc"), top, 400, 9, 46, 20);
+            Place(FieldLabel("Đặt lúc"), top, 381, 7, 65, 20);
             Place(_dtGioDat, top, 448, 5, 68, 24);
             _dtGioDat.Inner.Font = new Font("Segoe UI", 10f);
             Place(_btnDeposit, top, 522, 4, 138, 23);
             _btnDeposit.Click += delegate { OpenDeposit(); };
 
-            Place(_lblReceiptNo, top, 522, 34, 200, 20);
-            Place(_lblDepositAmount, top, 522, 57, 200, 20);
-            Place(_lblInvoiceNo, top, 522, 82, 200, 20);
+            Place(_lblReceiptNo, top, 530, 34, 200, 20);
+            Place(_lblDepositAmount, top, 530, 57, 200, 20);
+            Place(_lblInvoiceNo, top, 530, 82, 200, 20);
 
             // Hàng 2: Giờ vào / Giờ ra / Màu. (K2: nhánh HOTEL Từ/Đến ngày đã bỏ — F&B thuần chỉ dùng POS, quyết định 19/11.)
             Place(_lblTuGio, top, 0, 34, 86, 20);
@@ -340,8 +340,8 @@ namespace Kazuko_FnB.UI.Dialogs
             Place(_lblDenGio, top, 247, 34, 47, 20);
             Place(_dtDenGio, top, 296, 32, 152, 24);
             SetupDateTime(_dtDenGio);
-            Place(FieldLabel("Màu:"), top, 450, 34, 34, 20);
-            Place(_btnColor, top, 486, 34, 30, 20);
+            Place(FieldLabel("Màu:"), top, 448, 34, 46, 20);
+            Place(_btnColor, top, 495, 34, 30, 20);
             _btnColor.Click += delegate { PickColor(); };
 
             // Hàng 3: Phòng/Bàn + Chọn.
@@ -357,21 +357,21 @@ namespace Kazuko_FnB.UI.Dialogs
             _customer.Font = new Font("Segoe UI", 10f);
             _customer.ValueChanged += delegate { OnCustomerChanged(); };
             Place(FieldLabel("Người đặt:"), top, 0, 114, 86, 20);
-            Place(_txtTenKhach, top, 92, 114, 128, 20);
+            Place(_txtTenKhach, top, 92, 114, 114, 20);
             _txtTenKhach.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Điện thoại"), top, 224, 114, 60, 20);
+            Place(FieldLabel("Điện thoại"), top, 207, 114, 82, 20);
             Place(_txtDienThoai, top, 290, 114, 226, 20);
             _txtDienThoai.Font = new Font("Segoe UI", 10f);
             Place(FieldLabel("Địa chỉ"), top, 0, 141, 86, 20);
             Place(_txtDiaChi, top, 92, 141, 424, 20);
             _txtDiaChi.Font = new Font("Segoe UI", 10f);
             Place(FieldLabel("Đặt qua"), top, 0, 167, 86, 20);
-            Place(_method, top, 92, 167, 128, 21);
+            Place(_method, top, 92, 167, 114, 21);
             _method.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Mục đích"), top, 224, 167, 60, 20);
+            Place(FieldLabel("Mục đích"), top, 207, 167, 82, 20);
             Place(_purpose, top, 290, 167, 226, 21);
             _purpose.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Yêu cầu khác"), top, 0, 194, 86, 20);
+            Place(FieldLabel("Yêu cầu khác"), top, 0, 194, 86, 40);
             Place(_txtNote, top, 92, 194, 424, 51);
             _txtNote.Font = new Font("Segoe UI", 10f);
 
@@ -452,20 +452,30 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildBottom()
         {
             float s = Dpi;
-            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical };
+            // Đặt bề rộng thiết kế trước SplitterDistance: lúc mới tạo khung chỉ rộng 150 nên số 445 không nhận đúng.
+            // Lưới chọn hàng giữ 445 (spec khach-dat-hang §1.2), phần rộng thêm dành cho lưới chi tiết.
+            var split = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                Size = new Size((int)(ContentWidth96 * s), (int)(200 * s)),
+                FixedPanel = FixedPanel.Panel1
+            };
             split.SplitterDistance = (int)(445 * s);
             Body.Controls.Add(split);
+            // Control Dock = Fill phải đứng trước trong danh sách con, nếu không nó chiếm cả khung và bị anh em đè lên.
+            split.BringToFront();
 
             // Trái: tìm mặt hàng + lưới chọn hàng.
             var searchRow = new Panel { Dock = DockStyle.Top, Height = (int)(30 * s) };
             var lblSearch = new Label { Text = "Tìm (F3)", AutoSize = true };
             lblSearch.SetBounds(0, (int)(6 * s), (int)(60 * s), (int)(20 * s));
-            _txtSearch.SetBounds((int)(64 * s), (int)(4 * s), (int)(200 * s), (int)(24 * s));
+            _txtSearch.SetBounds((int)(64 * s), (int)(4 * s), (int)(160 * s), (int)(24 * s));
             _txtSearch.Font = new Font("Segoe UI", 10f);
             _txtSearch.TextChanged += delegate { RebuildProductGrid(); };
             var lblQty = new Label { Text = "Số lượng", AutoSize = true };
-            lblQty.SetBounds((int)(272 * s), (int)(6 * s), (int)(62 * s), (int)(20 * s));
-            _numQty.SetBounds((int)(338 * s), (int)(4 * s), (int)(70 * s), (int)(24 * s));
+            lblQty.SetBounds((int)(230 * s), (int)(6 * s), (int)(68 * s), (int)(20 * s));
+            _numQty.SetBounds((int)(302 * s), (int)(4 * s), (int)(66 * s), (int)(24 * s));
             _numQty.DecimalPlaces = 2;
             _numQty.Minimum = 0m;
             _numQty.Maximum = 1000000m;
@@ -480,7 +490,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     e.Handled = true;
                 }
             };
-            _btnAddProduct.SetBounds((int)(414 * s), (int)(2 * s), (int)(64 * s), (int)(26 * s));
+            _btnAddProduct.SetBounds((int)(374 * s), (int)(2 * s), (int)(66 * s), (int)(26 * s));
             _btnAddProduct.Tag = "primary";
             _btnAddProduct.Click += delegate { AddProduct(); };
             searchRow.Controls.Add(lblSearch);
@@ -503,6 +513,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     AddProduct();
             };
             split.Panel1.Controls.Add(_productGrid);
+            _productGrid.BringToFront();
 
             // Phải: lưới chi tiết + nút dòng.
             var lineRow = new Panel { Dock = DockStyle.Top, Height = (int)(30 * s) };
@@ -531,6 +542,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _detailGrid.CurrentCellDirtyStateChanged += delegate { OnDirtyChanged(); };
             _detailGrid.DataError += DetailDataError;
             split.Panel2.Controls.Add(_detailGrid);
+            _detailGrid.BringToFront();
         }
 
         private void SetupGrid(DataGridView grid, bool readOnly)
@@ -546,7 +558,7 @@ namespace Kazuko_FnB.UI.Dialogs
             grid.MultiSelect = false;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            grid.ColumnHeadersHeight = (int)(30 * s);
+            grid.ColumnHeadersHeight = (int)(44 * s);
             grid.RowTemplate.Height = (int)(26 * s);
             grid.Font = new Font("Segoe UI", 10f);
             grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
