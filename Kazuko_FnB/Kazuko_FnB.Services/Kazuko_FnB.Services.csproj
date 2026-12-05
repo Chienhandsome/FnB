@@ -60,18 +60,37 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EInvoice\Bkav\BkavClient.cs" />
+    <Compile Include="EInvoice\Bkav\BkavCrypto.cs" />
+    <Compile Include="EInvoice\Bkav\BkavEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Bkav\BkavRequest.cs" />
+    <Compile Include="EInvoice\Bkav\BkavResponse.cs" />
+    <Compile Include="EInvoice\EasyInvoice\EasyAuth.cs" />
+    <Compile Include="EInvoice\EasyInvoice\EasyClient.cs" />
+    <Compile Include="EInvoice\EasyInvoice\EasyInvoiceProvider.cs" />
+    <Compile Include="EInvoice\EasyInvoice\EasyResponse.cs" />
+    <Compile Include="EInvoice\EasyInvoice\EasyXml.cs" />
     <Compile Include="EInvoice\EInvoiceBackupCompanion.cs" />
     <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.cs" />
     <Compile Include="EInvoice\EInvoiceHttpClient.cs" />
     <Compile Include="EInvoice\EInvoiceProviderCommon.cs" />
+    <Compile Include="EInvoice\EInvoiceProviderShared.cs" />
     <Compile Include="EInvoice\EInvoiceSecretProtector.cs" />
     <Compile Include="EInvoice\EInvoiceService.Issue.cs" />
     <Compile Include="EInvoice\EInvoiceService.Replace.cs" />
     <Compile Include="EInvoice\EInvoiceService.cs" />
     <Compile Include="EInvoice\IEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Mobifone\MobifoneClient.cs" />
+    <Compile Include="EInvoice\Mobifone\MobifoneEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Mobifone\MobifoneRequest.cs" />
+    <Compile Include="EInvoice\Mobifone\MobifoneResponse.cs" />
     <Compile Include="EInvoice\SimulatedEInvoiceProvider.cs" />
     <Compile Include="EInvoice\UnsupportedEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Viettel\ViettelClient.cs" />
+    <Compile Include="EInvoice\Viettel\ViettelEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Viettel\ViettelRequest.cs" />
+    <Compile Include="EInvoice\Viettel\ViettelResponse.cs" />
     <Compile Include="EInvoice\Vnpt\VnptClient.cs" />
     <Compile Include="EInvoice\Vnpt\VnptEInvoiceProvider.cs" />
     <Compile Include="EInvoice\Vnpt\VnptRequest.cs" />

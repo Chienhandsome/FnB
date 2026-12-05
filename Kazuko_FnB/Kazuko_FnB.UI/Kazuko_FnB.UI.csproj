@@ -681,6 +681,10 @@
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Repo.cs" />
     <Compile Include="Diagnostics\SelfTest.ReducePassword.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceVnpt.cs" />
+    <Compile Include="Diagnostics\SelfTest.EInvoiceBkav.cs" />
+    <Compile Include="Diagnostics\SelfTest.EInvoiceEasy.cs" />
+    <Compile Include="Diagnostics\SelfTest.EInvoiceViettel.cs" />
+    <Compile Include="Diagnostics\SelfTest.EInvoiceMobifone.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Payment.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Payment.Repo.cs" />

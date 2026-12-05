@@ -32,7 +32,10 @@ Quay lại [`index.md`](index.md). Tiền theo [nghiep-vu §5 phần chung](../h
 | `taxBreakdowns[]` | `taxPercentage`, `taxableAmount`, `taxAmount` | một phần tử mỗi thuế suất |
 | `summarizeInfo` | `totalAmountWithoutTax`, `totalTaxAmount`, `totalAmountWithTax`, `totalAmountWithTaxInWords`, `discountAmount` | tổng §5 phần chung |
 
-- `taxPercentage`: 0, 5, 8, 10; KCT → `-1`; KKKNT → `-2` (đối chiếu bảng mã tài liệu khi làm).
+- `taxPercentage`: 0, 5, 8, 10; KCT → `-2`; KKKNT → `-1` (đã đối chiếu bảng mã tài liệu mục 6.6: `-2` không thuế, `-1` không kê khai).
+- `generalInvoiceInfo.validation = 0`: SInvoice giữ nguyên số tiền app gửi, không tính lại (tài liệu mục 7.2).
+- Đăng nhập gọi `/auth/login` ở gốc máy chủ (tài liệu mục 5.5); ô "Địa chỉ API" để trống = địa chỉ mặc định.
+- Khách lẻ: `buyerNotGetInvoice = 1`.
 - Kết quả `result`: `supplierTaxCode`, `invoiceNo`, `transactionID`, `reservationCode` (mã tra cứu), `codeOfTax` (mã cơ quan thuế MTT).
   - Có `invoiceNo` và `codeOfTax` → `Thành công`.
   - `invoiceNo` rỗng (đang xử lý) → `Đã tạo`; app tự Kiểm tra lại một lần sau 30 giây (nền, không khóa màn hình); vẫn chưa có thì để người dùng bấm.

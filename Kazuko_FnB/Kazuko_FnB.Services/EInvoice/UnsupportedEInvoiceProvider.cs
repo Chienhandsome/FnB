@@ -35,55 +35,6 @@ namespace Kazuko_FnB.Services
         public string Guide { get; private set; }
         public IList<EInvoiceProviderField> Fields { get { return _fields; } }
 
-        public static UnsupportedEInvoiceProvider MobiFone()
-        {
-            return new UnsupportedEInvoiceProvider("mobifone", "MobiFone",
-                "URL riêng của đơn vị dạng https://<mã số thuế>.mobifoneinvoice.vn (không qua gateway).",
-                new List<EInvoiceProviderField>
-                {
-                    Field(KeyUrl, "Địa chỉ API", true, false, "https://0123456789.mobifoneinvoice.vn"),
-                    Field(KeyUser, "Tên đăng nhập", true, false, null),
-                    Field(KeyPassword, "Mật khẩu", true, true, null),
-                    Field(KeyTaxCode, "Mã số thuế bên bán", true, false, null)
-                });
-        }
-
-        public static UnsupportedEInvoiceProvider Viettel()
-        {
-            return new UnsupportedEInvoiceProvider("viettel", "Viettel",
-                "Bật cho phép gọi API cho tài khoản trên trang Viettel trước.",
-                new List<EInvoiceProviderField>
-                {
-                    Field(KeyUser, "Tên đăng nhập", true, false, null),
-                    Field(KeyPassword, "Mật khẩu", true, true, null),
-                    Field(KeyTaxCode, "Mã số thuế bên bán", true, false, null)
-                });
-        }
-
-        public static UnsupportedEInvoiceProvider Bkav()
-        {
-            return new UnsupportedEInvoiceProvider("bkav", "Bkav",
-                "PartnerGUID và PartnerToken do bộ phận hỗ trợ Bkav cấp.",
-                new List<EInvoiceProviderField>
-                {
-                    Field(KeyPartnerGuid, "PartnerGUID", true, true, null),
-                    Field(KeyPartnerToken, "PartnerToken", true, true, null),
-                    Field(KeyTaxCode, "Mã số thuế bên bán", true, false, null)
-                });
-        }
-
-        public static UnsupportedEInvoiceProvider EasyInvoice()
-        {
-            return new UnsupportedEInvoiceProvider("easyinvoice", "EasyInvoice",
-                "Tài khoản tích hợp do EasyInvoice cấp.",
-                new List<EInvoiceProviderField>
-                {
-                    Field(KeyUser, "Tên đăng nhập", true, false, null),
-                    Field(KeyPassword, "Mật khẩu", true, true, null),
-                    Field(KeyTaxCode, "Mã số thuế bên bán", true, false, null)
-                });
-        }
-
         /// <summary>MISA (sửa đổi 1): chưa có tài liệu API, chỉ ô chung.</summary>
         public static UnsupportedEInvoiceProvider Misa()
         {

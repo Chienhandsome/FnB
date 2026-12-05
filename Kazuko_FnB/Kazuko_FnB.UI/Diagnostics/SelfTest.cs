@@ -544,6 +544,10 @@ namespace Kazuko_FnB.UI.Diagnostics
             FundTests();
             FundLedgerTests();
             EInvoiceVnptTests();
+            EInvoiceBkavTests();
+            EInvoiceEasyTests();
+            EInvoiceViettelTests();
+            EInvoiceMobifoneTests();
             FundRepositoryTests(db);
             CatalogTests(db);
             PhieuThuTests(db);

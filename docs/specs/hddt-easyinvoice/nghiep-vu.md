@@ -14,8 +14,8 @@ Quay lại [`index.md`](index.md). Tiền theo [nghiep-vu §5 phần chung](../h
 | Hàm | Resource | Ghi chú |
 |---|---|---|
 | `TestConnection` | `api/business/getInvoiceStrip` | Đạt khi `Status = 2` |
-| `GetSymbols` | `api/business/getInvoiceStrip` | Mỗi dải: `Pattern` (mẫu số), `Serial` (ký hiệu). Chỉ giữ ký hiệu máy tính tiền |
-| `Issue` | `api/publish/importAndIssueInvoice` body `{XmlData, Pattern, Serial}` | §3 |
+| `GetSymbols` | ô Mẫu số + Ký hiệu nhập tay, hỏi `api/business/getInvoiceStrip` xem dải có trên tài khoản | Tài liệu không có lệnh liệt kê dải (`getInvoiceStrip` đòi sẵn `Pattern`) |
+| `Issue` | `api/publish/importAndIssueInvoice` body `{XmlData, Pattern, Serial}` | §3. Hóa đơn TT78: `Pattern` = Mẫu số + Ký hiệu (`1C26MAA`), `Serial` = `""` (tài liệu mục VII.1) |
 | `SendPending` | `api/publish/issueInvoices` (phát hành hóa đơn nháp theo Ikey) | Chỉ khi Lookup thấy `InvoiceStatus = 0` |
 | `Lookup` | `api/publish/getInvoicesByIkeys` body `{Ikeys:[khóa], Pattern}` | §4 |
 | `DownloadPdf` | `api/publish/getInvoicePdf` body `{Ikey, Pattern, Option: 0}` | `Data` PDF base64 |
@@ -37,7 +37,7 @@ Quay lại [`index.md`](index.md). Tiền theo [nghiep-vu §5 phần chung](../h
 | `GrossValue…`, `VatAmount…` theo thuế suất | tổng theo từng thuế suất nếu tài liệu đòi (chốt khi làm theo mẫu XML) |
 
 Mỗi `Product`: `Code`, `No` (STT), `Feature` (`1` hàng; dòng chiết khấu `3`), `ProdName`, `ProdUnit`, `ProdQuantity`, `ProdPrice` (trước thuế), `Total` (trước thuế), `VATRate`, `VATAmount`, `Amount` (sau thuế).
-- Dòng chiết khấu: ngay sau dòng hàng liên quan (giảm giá tổng thì để cuối), `Total`, `VATAmount`, `Amount` **âm**.
+- Dòng chiết khấu: ngay sau dòng hàng liên quan (giảm giá tổng thì để cuối), `Feature 3`, `Total`, `VATAmount`, `Amount` **dương** (đã đối chiếu tài liệu phụ lục chiết khấu thương mại: dòng Feature 3 ghi số dương, tổng = hàng − chiết khấu).
 - `VATRate`: 0, 5, 8, 10; KCT → `-1`; KKKNT → `-2`.
 - Kết quả `Data.Invoices[]` theo Ikey: `InvoiceStatus`, `No`, `LookupCode`, `TaxAuthorityCode`, `TCTCheckStatus`, `TCTErrorMessage`; `Data.Pattern`, `Data.Serial`.
 

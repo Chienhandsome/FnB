@@ -106,11 +106,11 @@ namespace Kazuko_FnB.Services
 
         private static readonly List<IEInvoiceProvider> Real = new List<IEInvoiceProvider>
         {
-            UnsupportedEInvoiceProvider.MobiFone(),
+            new MobifoneEInvoiceProvider(),
             new VnptEInvoiceProvider(),
-            UnsupportedEInvoiceProvider.Viettel(),
-            UnsupportedEInvoiceProvider.Bkav(),
-            UnsupportedEInvoiceProvider.EasyInvoice(),
+            new ViettelEInvoiceProvider(),
+            new BkavEInvoiceProvider(),
+            new EasyInvoiceProvider(),
             UnsupportedEInvoiceProvider.Misa(),
             UnsupportedEInvoiceProvider.Fpt()
         };

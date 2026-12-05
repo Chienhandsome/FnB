@@ -1,6 +1,6 @@
 # HĐĐT — kết nối MobiFone Invoice
 
-- Trạng thái: **Đã duyệt** (05/12/2026, Chiến: "Duyệt, làm VNPT"), chưa làm
+- Trạng thái: **Đã duyệt** (05/12/2026, Chiến: "Duyệt, làm VNPT"); đã làm, chưa thử với tài khoản thật. Brief: `docs/briefs/hddt-4-ncc.md`
 - Phần chung: [`hoa-don-dien-tu`](../hoa-don-dien-tu/index.md); quy ước lớp nhà cung cấp: [`nha-cung-cap.md` §5](../hoa-don-dien-tu/nha-cung-cap.md).
 
 ## Bối cảnh
