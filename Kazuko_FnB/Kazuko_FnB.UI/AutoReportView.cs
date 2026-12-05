@@ -188,8 +188,7 @@ namespace Kazuko_FnB.UI
                 ReloadAll();
             };
 
-            _topBar.Controls.Add(_lblTemplate);
-            _topBar.Controls.Add(_templateFrame);
+            FilterGroup.Add(_topBar, _lblTemplate, _templateFrame);
         }
 
         private void LoadTemplateSelector()

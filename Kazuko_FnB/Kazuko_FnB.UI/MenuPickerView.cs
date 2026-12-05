@@ -172,6 +172,14 @@ namespace Kazuko_FnB.UI
             RenderGrid();
         }
 
+        /// <summary>Màn hẹp: cột "Đơn giá" thu lại để tên món còn chỗ.</summary>
+        internal void SetCompact(bool compact)
+        {
+            DataGridViewColumn col = _productGrid.Columns["colProdPrice"];
+            if (col != null)
+                col.Width = (int)((compact ? 70 : 86) * DeviceDpi / 96f);
+        }
+
         public void FocusSearch()
         {
             _txtSearch.Inner.Focus();

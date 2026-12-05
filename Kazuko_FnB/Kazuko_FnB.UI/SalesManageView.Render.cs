@@ -302,6 +302,7 @@ namespace Kazuko_FnB.UI
             _mainSplit.BackColor = _theme.Border;
             _leftPane.BackColor = _theme.Background;
             _leftTopBar.BackColor = _theme.Background;
+            FilterGroup.Paint(_leftTopBar);
             _rightPane.BackColor = _theme.Background;
             _headerPanel.BackColor = _theme.Surface;
             _bottomPanel.BackColor = _theme.Surface;

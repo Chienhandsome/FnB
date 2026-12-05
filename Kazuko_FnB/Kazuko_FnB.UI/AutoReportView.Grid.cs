@@ -282,6 +282,7 @@ namespace Kazuko_FnB.UI
 
             ThemeApplier.Apply(_topBar, t);
             _topBar.BackColor = t.Background;
+            FilterGroup.Paint(_topBar);
             ApplyFiltersTheme(t);
             if (_templateFrame != null)
                 _templateFrame.ApplyTheme(t, t.Background);

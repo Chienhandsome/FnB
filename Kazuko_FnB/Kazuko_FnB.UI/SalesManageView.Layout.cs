@@ -35,12 +35,9 @@ namespace Kazuko_FnB.UI
             _btnCancelBill.Size = new Size((int)(96 * s), btnH);
             _btnCancelBill.Margin = new Padding((int)(2 * s), (int)(2 * s), 0, (int)(2 * s));
 
-            _leftTopBar.Controls.Add(MakeFlowLabel("Từ", s));
-            _leftTopBar.Controls.Add(_dtFrom);
-            _leftTopBar.Controls.Add(MakeFlowLabel("Đến", s));
-            _leftTopBar.Controls.Add(_dtTo);
-            _leftTopBar.Controls.Add(MakeFlowLabel("Lọc", s));
-            _leftTopBar.Controls.Add(_txtFilter);
+            FilterGroup.Add(_leftTopBar, MakeFlowLabel("Từ", s), _dtFrom);
+            FilterGroup.Add(_leftTopBar, MakeFlowLabel("Đến", s), _dtTo);
+            FilterGroup.Add(_leftTopBar, MakeFlowLabel("Lọc", s), _txtFilter);
             _leftTopBar.Controls.Add(_btnReload);
             _leftTopBar.Controls.Add(_btnCancelBill);
             _btnEInvoice.Font = _bodyFont;
@@ -53,7 +50,7 @@ namespace Kazuko_FnB.UI
 
             BuildBillListGrid(s);
             _leftEmpty.Font = _bodyFont;
-            _leftEmpty.Height = (int)(32 * s);
+            _leftEmpty.Height = (int)(46 * s);
 
             _leftPane.Controls.Add(_billGrid);
             _leftPane.Controls.Add(_leftEmpty);
@@ -240,6 +237,7 @@ namespace Kazuko_FnB.UI
             };
 
             AddDetailCol("colItemName", "Tên hàng", (int)(150 * s), DataGridViewContentAlignment.MiddleLeft, true, false);
+            _detailGrid.Columns["colItemName"].MinimumWidth = (int)(96 * s);
             AddDetailCol("colUnit", "ĐVT", (int)(58 * s), DataGridViewContentAlignment.MiddleCenter, false, false);
             AddDetailCol("colQty", "SL", (int)(54 * s), DataGridViewContentAlignment.MiddleRight, false, false);
             AddDetailCol("colPrice", "Đ giá", (int)(82 * s), DataGridViewContentAlignment.MiddleRight, false, true);

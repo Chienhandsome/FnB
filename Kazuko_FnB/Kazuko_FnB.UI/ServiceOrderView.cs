@@ -149,7 +149,8 @@ namespace Kazuko_FnB.UI
             _mainSplit.Panel2.Controls.Add(centerRight);
             _mainSplit.Panel2.Controls.Add(_headerPanel);
             _mainSplit.Panel2.Controls.Add(_bottomPanel);
-            _mainSplit.SizeChanged += delegate { PlaceMainSplit(); };
+            // Theo bề rộng khung chia (đã nhận kích thước mới), không theo sự kiện của màn: lúc đó khung còn cỡ cũ.
+            _mainSplit.SizeChanged += delegate { ApplyWidthMode(); PlaceMainSplit(); };
             Controls.Add(_mainSplit);
 
             WireEvents();
@@ -181,7 +182,9 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
             // Màn hẹp: sơ đồ bàn giữ mức tối thiểu, nhường chỗ cho lưới và cột nút (có thể xếp hai cột).
             double share = _mainSplit.Width < 1500 * s ? 0 : 0.30;
-            int want = Math.Max((int)(300 * s), (int)(_mainSplit.Width * share));
+            // Sơ đồ bàn chỉ được rộng thêm khi bên phải còn đủ 1110 cho lưới món, cột nút và cột chọn món.
+            int want = Math.Max((int)((_compact ? 200 : 300) * s),
+                Math.Min((int)(_mainSplit.Width * share), _mainSplit.Width - (int)(1110 * s)));
             if (_mainSplit.Width > want + 320)
             {
                 _mainSplit.SplitterDistance = want;
@@ -286,6 +289,7 @@ namespace Kazuko_FnB.UI
             };
 
             AddCol("colItemName", "Tên hàng", (int)(160 * s), DataGridViewContentAlignment.MiddleLeft, true);
+            _detailGrid.Columns["colItemName"].MinimumWidth = (int)(96 * s);
             AddCol("colUnit", "ĐVT", (int)(62 * s), DataGridViewContentAlignment.MiddleCenter, false);
             AddCol("colQty", "SL", (int)(56 * s), DataGridViewContentAlignment.MiddleRight, false);
             AddCol("colPrice", "Đ giá", (int)(86 * s), DataGridViewContentAlignment.MiddleRight, false);
@@ -452,6 +456,7 @@ namespace Kazuko_FnB.UI
                 }
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 _bodyFont.Dispose();
+                DisposeCompactFonts();
                 _headingFont.Dispose();
             }
             base.Dispose(disposing);

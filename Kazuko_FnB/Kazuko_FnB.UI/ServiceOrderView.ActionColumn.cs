@@ -88,7 +88,8 @@ namespace Kazuko_FnB.UI
                     oneColumn += c.Height + c.Margin.Vertical;
                 bool two = oneColumn > avail;
                 int gap = (int)(4 * s);
-                int btnW = Math.Min(Math.Max((int)(104 * s), textW + (int)(16 * s)), (int)(128 * s));
+                int minW = _compact ? 96 : 104, maxW = _compact ? 108 : 128;
+                int btnW = Math.Min(Math.Max((int)(minW * s), textW + (int)(16 * s)), (int)(maxW * s));
                 int rowW = two ? btnW * 2 + gap : btnW;
 
                 flow.SuspendLayout();

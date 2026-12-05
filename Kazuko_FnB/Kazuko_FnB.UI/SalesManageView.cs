@@ -186,7 +186,8 @@ namespace Kazuko_FnB.UI
 
             _mainSplit.Panel1.Controls.Add(_leftPane);
             _mainSplit.Panel2.Controls.Add(_rightPane);
-            _mainSplit.SizeChanged += delegate { PlaceMainSplit(); };
+            // Theo bề rộng khung chia (đã nhận kích thước mới), không theo sự kiện của màn: lúc đó khung còn cỡ cũ.
+            _mainSplit.SizeChanged += delegate { ApplyWidthMode(); PlaceMainSplit(); };
             Controls.Add(_mainSplit);
 
             WireEvents();
@@ -212,7 +213,9 @@ namespace Kazuko_FnB.UI
         {
             if (_splitPlaced || _mainSplit.Width < 600)
                 return;
-            int want = Math.Max((int)(360 * DeviceDpi / 96f), (int)(_mainSplit.Width * 0.36));
+            int want = _compact
+                ? (int)(340 * DeviceDpi / 96f)
+                : Math.Max((int)(360 * DeviceDpi / 96f), (int)(_mainSplit.Width * 0.36));
             if (_mainSplit.Width > want + 420)
             {
                 _mainSplit.SplitterDistance = want;

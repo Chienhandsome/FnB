@@ -66,7 +66,7 @@ namespace Kazuko_FnB.UI
         private void AddDateRangeFilter(FilterUiEntry entry, float s)
         {
             string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? "Ngày" : entry.Field.Label.Trim();
-            _topBar.Controls.Add(MakeFlowLabel(caption, s));
+            Label captionLabel = MakeFlowLabel(caption, s);
 
             var cboPreset = new ComboBox
             {
@@ -137,17 +137,15 @@ namespace Kazuko_FnB.UI
             entry.FromBox = fromBox;
             entry.ToBox = toBox;
 
-            _topBar.Controls.Add(presetFrame);
-            _topBar.Controls.Add(MakeFlowLabel("Từ", s));
-            _topBar.Controls.Add(fromBox);
-            _topBar.Controls.Add(MakeFlowLabel("Đến", s));
-            _topBar.Controls.Add(toBox);
+            FilterGroup.Add(_topBar, captionLabel, presetFrame);
+            FilterGroup.Add(_topBar, MakeFlowLabel("Từ", s), fromBox);
+            FilterGroup.Add(_topBar, MakeFlowLabel("Đến", s), toBox);
         }
 
         private void AddChoiceFilter(FilterUiEntry entry, float s)
         {
             string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? entry.Field.ColumnName : entry.Field.Label.Trim();
-            _topBar.Controls.Add(MakeFlowLabel(caption, s));
+            Label captionLabel = MakeFlowLabel(caption, s);
 
             var combo = new ComboBox
             {
@@ -162,13 +160,13 @@ namespace Kazuko_FnB.UI
             entry.ChoiceCombo = combo;
             entry.ChoiceFrame = frame;
 
-            _topBar.Controls.Add(frame);
+            FilterGroup.Add(_topBar, captionLabel, frame);
         }
 
         private void AddTextInputFilter(FilterUiEntry entry, float s)
         {
             string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? entry.Field.ColumnName : entry.Field.Label.Trim();
-            _topBar.Controls.Add(MakeFlowLabel(caption, s));
+            Label captionLabel = MakeFlowLabel(caption, s);
 
             var input = new InputBox
             {
@@ -178,13 +176,13 @@ namespace Kazuko_FnB.UI
             input.Inner.Font = _bodyFont;
 
             entry.TextBox = input;
-            _topBar.Controls.Add(input);
+            FilterGroup.Add(_topBar, captionLabel, input);
         }
 
         private void AddDisabledFilter(FilterUiEntry entry, float s)
         {
             string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? entry.Field.ColId : entry.Field.Label.Trim();
-            _topBar.Controls.Add(MakeFlowLabel(caption, s));
+            Label captionLabel = MakeFlowLabel(caption, s);
 
             var combo = new ComboBox
             {
@@ -200,7 +198,7 @@ namespace Kazuko_FnB.UI
 
             entry.ChoiceCombo = combo;
             entry.ChoiceFrame = frame;
-            _topBar.Controls.Add(frame);
+            FilterGroup.Add(_topBar, captionLabel, frame);
         }
 
         private void InitializeFilterDefaults()

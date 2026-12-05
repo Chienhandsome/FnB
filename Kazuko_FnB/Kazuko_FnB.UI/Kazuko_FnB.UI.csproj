@@ -478,6 +478,9 @@
     <Compile Include="ServiceOrderView.Payment.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.Compact.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="ServiceOrderView.ActionColumn.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -495,6 +498,9 @@
     </Compile>
     <Compile Include="SalesManageView.cs">
       <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="SalesManageView.Compact.cs">
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="SalesManageView.Layout.cs">
       <SubType>Component</SubType>
@@ -578,6 +584,8 @@
     <Compile Include="Dialogs\BookingMethodEditDialog.cs" />
     <Compile Include="Dialogs\BookingPreviewForm.cs" />
     <Compile Include="Controls\DateBox.cs" />
+    <Compile Include="Controls\FilterGroup.cs" />
+    <Compile Include="Controls\CompactSalesColumns.cs" />
     <Compile Include="Controls\TimeBox.cs">
       <SubType>Component</SubType>
     </Compile>

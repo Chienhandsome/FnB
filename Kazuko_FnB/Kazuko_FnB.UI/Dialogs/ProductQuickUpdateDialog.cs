@@ -97,7 +97,11 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnAccept = AddButton("Chấp nhận", "primary", delegate { OnAcceptClick(); });
             AcceptButton = _btnAccept;
 
-            Load += delegate { PlaceSplit(); };
+            Load += delegate
+            {
+                Bounds = FitInto(Bounds, Screen.FromPoint(Cursor.Position).WorkingArea);
+                PlaceSplit();
+            };
 
             RebuildGridColumns();
             RevalidateAndRender();
@@ -117,6 +121,22 @@ namespace Kazuko_FnB.UI.Dialogs
             _split.SplitterDistance = Math.Max(min1, Math.Min(max, _split.Width - (int)(320 * s)));
             _split.Panel1MinSize = min1;
             _split.Panel2MinSize = min2;
+        }
+
+        /// <summary>Hộp lớn hơn vùng làm việc (vd. 1366×768 ở 125%) thì thu cho vừa và canh giữa chiều đó.</summary>
+        internal static Rectangle FitInto(Rectangle bounds, Rectangle area)
+        {
+            if (bounds.Width > area.Width)
+            {
+                bounds.Width = area.Width;
+                bounds.X = area.X;
+            }
+            if (bounds.Height > area.Height)
+            {
+                bounds.Height = area.Height;
+                bounds.Y = area.Y;
+            }
+            return bounds;
         }
 
         private void BuildToolbar(float s)
