@@ -9,7 +9,7 @@ using Kazuko_FnB.Data;
 
 namespace Kazuko_FnB.UI.Controls
 {
-    /// <summary>Thanh chọn tab dạng "viên thuốc" (Đăng nhập / Cơ sở dữ liệu).</summary>
+    /// <summary>Thanh chọn tab dạng "viên thuốc" (Đăng nhập / Cơ sở dữ liệu): nền nhạt, ô đang chọn tô đặc, không viền.</summary>
     internal class SegmentedTabs : Control
     {
         private string[] _items = new string[0];
@@ -22,7 +22,6 @@ namespace Kazuko_FnB.UI.Controls
         public Color SelectedTextColor { get; set; }
         public Color TextColor { get; set; }
         public Color SurfaceColor { get; set; }
-        public Color BorderColor { get; set; }
 
         public SegmentedTabs()
         {
@@ -121,13 +120,8 @@ namespace Kazuko_FnB.UI.Controls
 
             float inset = 1.2f * s;
             using (GraphicsPath track = Draw.Rounded(new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f), 10 * s))
-            {
-                using (var b = new SolidBrush(TrackColor))
-                    g.FillPath(b, track);
-                if (!BorderColor.IsEmpty)
-                    using (var pen = new Pen(BorderColor, 1.8f * s))
-                        g.DrawPath(pen, track);
-            }
+            using (var b = new SolidBrush(TrackColor))
+                g.FillPath(b, track);
 
             for (int i = 0; i < _items.Length; i++)
             {
@@ -135,18 +129,9 @@ namespace Kazuko_FnB.UI.Controls
                 bool sel = i == _selected;
                 if (sel)
                 {
-                    var shadow = new RectangleF(r.X, r.Y + 1.5f * s, r.Width, r.Height);
-                    using (GraphicsPath sp = Draw.Rounded(shadow, 8 * s))
-                    using (var sb = new SolidBrush(Color.FromArgb(28, 0, 0, 0)))
-                        g.FillPath(sb, sp);
                     using (GraphicsPath pill = Draw.Rounded(r, 8 * s))
-                    {
-                        using (var pb = new SolidBrush(PillColor))
-                            g.FillPath(pb, pill);
-                        if (!BorderColor.IsEmpty)
-                            using (var pen = new Pen(BorderColor, 1.4f * s))
-                                g.DrawPath(pen, pill);
-                    }
+                    using (var pb = new SolidBrush(PillColor))
+                        g.FillPath(pb, pill);
                     if (Focused && ShowFocusCues)
                     {
                         using (var pen = new Pen(Draw.Mix(SelectedTextColor, PillColor, 0.5f)) { DashStyle = DashStyle.Dot })

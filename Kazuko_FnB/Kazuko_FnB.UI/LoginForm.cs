@@ -415,11 +415,10 @@ namespace Kazuko_FnB.UI
             _version.ForeColor = t.TextMuted;
 
             _tabs.SurfaceColor = card;
-            _tabs.TrackColor = Color.White;
-            _tabs.PillColor = Color.White;
-            _tabs.SelectedTextColor = t.Text;
+            _tabs.TrackColor = Draw.Mix(card, t.Primary, 0.11f);
+            _tabs.PillColor = t.Primary;
+            _tabs.SelectedTextColor = t.OnPrimary;
             _tabs.TextColor = t.TextMuted;
-            _tabs.BorderColor = strongBorder;
             _tabs.Invalidate();
 
             foreach (Label l in new[] { _lblUser, _lblPass, _lblConn, _lblHost, _lblPort, _lblFbUser, _lblFbPass })
