@@ -1,6 +1,6 @@
 # Việc còn lại
 
-Cập nhật 04/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.md`, `briefs/`. Mục "theo docs" chưa kiểm lại trong app. Xong việc nào thì xóa dòng đó.
+Cập nhật 05/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.md`, `briefs/`. Mục "theo docs" chưa kiểm lại trong app. Xong việc nào thì xóa dòng đó.
 
 ## 1. Mục menu còn mở ra màn tạm (10)
 - AppFood, Từ xa.
@@ -15,7 +15,7 @@ Cập nhật 04/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 | Nhập Excel | Kiểm kê nhập từ máy kiểm kho |
 | Hệ thống | Kích hoạt bản quyền; kết nối máy chủ Firebird |
 | Danh mục | "Tìm kiếm..." ở menu chuột phải tab dưới đang mờ; "Thuộc tính" mờ ở tab của bảng chưa xác minh |
-| Giao diện | Hộp thông báo theo theme (ST3: spec `specs/style-st3.md` đã duyệt, chưa code); ô ngày giờ tự vẽ (ST4b); áp style từng màn (ST5+) |
+| Giao diện | Áp style từng màn (ST5+); ô ngày giờ ST4b chờ bấm tay (`briefs/style-st4b.md`) |
 | Tab dưới | Tiêu chí còn mở ở `specs/tab-duoi-cay-trai/nghiem-thu.md` §1 |
 
 ## 2b. Tiền so với app gốc (đợt 1, `doi-chieu-tien-kho.md`)
@@ -26,6 +26,7 @@ Cập nhật 04/12/2026. Nguồn: dò menu trên bản copy CSDL, `specs/QUEUE.m
 - Cửa sổ rộng khoảng 1100 đơn vị (ví dụ 1366×768 ở 125%): lưới món ở Sử dụng dịch vụ và Quản lý bán hàng hẹp, phải cuộn ngang.
 - Báo cáo tự dựng: nhãn ô lọc có thể xuống dòng tách khỏi ô của nó.
 - Hộp Cập nhật nhanh cao 847 px ở 125%, quá màn 1366×768.
+- Hộp đặt bàn: khung chia hai bên chiếm cả thân hộp, phần trên bị khối thông tin đè (`briefs/style-st4b.md`).
 - Ba lỗi thấy khi soát 03/12 đã sửa (`specs/sua-hien-thi-0312.md`), chờ bấm tay.
 
 

@@ -51,7 +51,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly LookupCombo _store;
         private readonly LookupCombo _reason;
         private readonly CheckBox _transfer;
-        private readonly DateTimePicker _date;
+        private readonly DateBox _date;
         private readonly NumericUpDown _amount;
         private readonly TextBox _description;
         private readonly TextBox _originalDoc;
@@ -77,7 +77,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal bool IsReadOnlyForTest { get { return _readOnly; } }
         internal VoucherKind KindForTest { get { return _kind; } }
         internal TextBox NumberBoxForTest { get { return _number; } }
-        internal DateTimePicker DatePickerForTest { get { return _date; } }
+        internal DateBox DatePickerForTest { get { return _date; } }
         internal ComboBox ObjectTypeComboForTest { get { return _objectType; } }
         internal TextBox PartyNameBoxForTest { get { return _partyName; } }
         internal TextBox PartyAddressBoxForTest { get { return _partyAddress; } }
@@ -220,7 +220,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _store = (LookupCombo)Need("lueDCUAHANGID");
             _reason = (LookupCombo)Need("lueDLYDOTHUCHIID");
             _transfer = (CheckBox)Need("chkCHUYENKHOAN");
-            _date = (DateTimePicker)Need("dtNGAY");
+            _date = (DateBox)Need("dtNGAY");
 
             _amount = FindAmountEditor();
             _description = FindOptionalEditor<TextBox>("txtDIENGIAI", "DIENGIAI");

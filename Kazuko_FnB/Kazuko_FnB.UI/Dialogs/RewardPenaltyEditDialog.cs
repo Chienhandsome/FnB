@@ -32,11 +32,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly List<Label> _fieldLabels = new List<Label>();
 
         private readonly TextBox _number = new TextBox { MaxLength = RewardPenaltyText.MaxTextLength };
-        private readonly DateTimePicker _date = new DateTimePicker
-        {
-            Format = DateTimePickerFormat.Custom,
-            CustomFormat = "dd/MM/yyyy"
-        };
+        private readonly DateBox _date = new DateBox();
         private readonly LookupCombo _employee = new LookupCombo();
         private readonly NumberBox _bonus = new NumberBox
         {
@@ -198,8 +194,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 _number.Text = _row.Name ?? "";
                 DateTime d = _row.Date == DateTime.MinValue ? DateTime.Today : _row.Date.Date;
-                if (d < _date.MinDate) d = DateTime.Today;
-                if (d > _date.MaxDate) d = DateTime.Today;
+                if (d.Year < 1753 || d.Year > 9998) d = DateTime.Today;
                 _date.Value = d;
                 _employee.SelectId(string.IsNullOrEmpty(_row.EmployeeId) ? null : _row.EmployeeId);
                 _bonus.Value = ClampAmount(_row.Bonus);

@@ -20,6 +20,9 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Chừa bên phải cho lớp dẫn xuất tự vẽ (vd. nút lịch của DateBox), px ở 96 DPI.</summary>
         protected int RightReserve { get; set; }
 
+        /// <summary>Chừa bên trái cho lớp dẫn xuất đặt thêm control (vd. ô tích của TimeBox), px ở 96 DPI.</summary>
+        protected int LeftReserve { get; set; }
+
         public Color FieldColor { get; set; }
         public Color BorderColor { get; set; }
         public Color FocusColor { get; set; }
@@ -48,8 +51,21 @@ namespace Kazuko_FnB.UI.Controls
             FieldColor = Color.White;
             BorderColor = Draw.StrongBorder(t);
             FocusColor = t.Primary;
-            _child.BackColor = FieldColor;
+            _child.BackColor = EffectiveFill;
             _child.ForeColor = t.Text;
+            Invalidate();
+        }
+
+        /// <summary>Nền ô: bị khóa thì pha xám để thấy là không sửa được.</summary>
+        protected Color EffectiveFill
+        {
+            get { return Enabled ? FieldColor : Draw.Mix(FieldColor, BorderColor, 0.45f); }
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            _child.BackColor = EffectiveFill;
             Invalidate();
         }
 
@@ -60,7 +76,8 @@ namespace Kazuko_FnB.UI.Controls
             int pad = (int)(8 * s);
             int h = _child.PreferredSize.Height > 0 && !(_child is ComboBox) ? _child.PreferredSize.Height : _child.Height;
             int y = Math.Max(-_hide, (Height - h) / 2);
-            _child.SetBounds(pad - _hide, y, Math.Max(10, Width - pad - (int)(4 * s) - (int)(RightReserve * s) + _hide * 2), h);
+            int left = (int)(LeftReserve * s);
+            _child.SetBounds(pad + left - _hide, y, Math.Max(10, Width - pad - left - (int)(4 * s) - (int)(RightReserve * s) + _hide * 2), h);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -73,7 +90,7 @@ namespace Kazuko_FnB.UI.Controls
             var rect = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f);
             using (GraphicsPath path = Draw.Rounded(rect, 8 * s))
             {
-                using (var b = new SolidBrush(FieldColor))
+                using (var b = new SolidBrush(EffectiveFill))
                     g.FillPath(b, path);
                 using (var pen = new Pen(_focused ? FocusColor : BorderColor, (_focused ? 2.4f : 1.8f) * s))
                     g.DrawPath(pen, path);

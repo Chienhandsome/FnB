@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Check("ST4-2: ThemedGroupBox vẽ khung; ThemedListBox tô dòng chọn bằng Primary", ok, SingleLine(detail));
         }
 
-        // ST4-3: mã không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox thô (quét lệnh newobj trong IL của assembly UI).
+        // ST4-3: mã không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox/DateTimePicker thô (quét lệnh newobj trong IL của assembly UI).
         // Ngoại lệ có chủ đích: màn đăng nhập (kiểu riêng) và danh sách mẫu in (đã tự vẽ).
         private static void StyleSt4_NoRawControls()
         {
@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             {
                 var raw = new HashSet<Type>
                 {
-                    typeof(CheckBox), typeof(RadioButton), typeof(GroupBox), typeof(TabControl), typeof(ListBox)
+                    typeof(CheckBox), typeof(RadioButton), typeof(GroupBox), typeof(TabControl), typeof(ListBox), typeof(DateTimePicker)
                 };
                 var skip = new HashSet<string> { "LoginForm", "PrintTemplateDialog" };
                 var found = new List<string>();
@@ -205,7 +205,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ok = false;
                 detail = SingleLine(ex.GetType().Name + ": " + ex.Message);
             }
-            Check("ST4-3: không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox thô (trừ đăng nhập, mẫu in)", ok, SingleLine(detail));
+            Check("ST4-3: không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox/DateTimePicker thô (trừ đăng nhập, mẫu in)", ok, SingleLine(detail));
         }
 
         // ST4-5: ô chọn/nút tròn tự tô nền khi vẽ (ButtonBase đặt cờ Opaque nên .NET không tô hộ): vẽ lên nền "bẩn" rồi

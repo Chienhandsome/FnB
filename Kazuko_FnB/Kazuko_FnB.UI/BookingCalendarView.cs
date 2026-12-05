@@ -65,7 +65,7 @@ namespace Kazuko_FnB.UI
         private readonly bool _canRemove;
 
         private readonly Panel _topPanel;
-        private readonly DateTimePicker _dtNgay;
+        private readonly DateBox _dtNgay;
         private readonly LookupCombo _cboType;
         private readonly CalendarGrid _grid;
         private readonly ThemedContextMenu _menu;
@@ -106,14 +106,13 @@ namespace Kazuko_FnB.UI
                 Size = new Size((int)(TopPanelWidth96 * s), (int)(TopPanelHeight96 * s)),
                 BackColor = ThemeManager.Current.Surface
             };
-            _dtNgay = new DateTimePicker
+            _dtNgay = new DateBox
             {
-                Format = DateTimePickerFormat.Short,
                 Value = _from,
-                Location = new Point((int)(1 * s), (int)(1 * s)),
-                Size = new Size((int)(95 * s), (int)(20 * s)),
-                Font = new Font("Segoe UI", 10f)
+                Location = new Point((int)(1 * s), 0),
+                Size = new Size((int)(94 * s), (int)(23 * s))
             };
+            _dtNgay.Inner.Font = new Font("Segoe UI", 9.5f);
             _dtNgay.ValueChanged += delegate { _from = _dtNgay.Value.Date; Reload(); };
             _topPanel.Controls.Add(_dtNgay);
 
@@ -291,10 +290,10 @@ namespace Kazuko_FnB.UI
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            // F4 trên DateTimePicker/ComboBox là mở dropdown của chính nó — nhường cho control.
+            // F4 trên ô ngày/ComboBox là mở dropdown của chính nó — nhường cho control.
             Form form = FindForm();
             Control focused = form == null ? null : form.ActiveControl;
-            bool focusOnPicker = focused == _dtNgay || focused == _cboType;
+            bool focusOnPicker = _dtNgay.ContainsFocus || focused == _cboType;
             if (e.KeyCode == Keys.Insert)
             {
                 CreateBooking();

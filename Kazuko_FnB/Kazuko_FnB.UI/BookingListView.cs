@@ -936,7 +936,7 @@ namespace Kazuko_FnB.UI
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             // Đang gõ trong ô nhập thì Insert/Delete/F4 là của ô đó (vd. F4 mở dropdown), không phải phím màn hình.
-            bool inEditor = sender is TextBox || sender is ComboBox || sender is DateTimePicker;
+            bool inEditor = sender is TextBox || sender is ComboBox;
             if (e.KeyCode == Keys.F3)
             {
                 // K4: F3 chạy lọc (như nút "Lọc (F3)"), rồi đưa con trỏ về ô Số phiếu.

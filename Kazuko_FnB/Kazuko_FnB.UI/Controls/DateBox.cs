@@ -53,6 +53,11 @@ namespace Kazuko_FnB.UI.Controls
             {
                 if (e.KeyCode == Keys.Enter)
                     Commit();
+                else if (e.KeyCode == Keys.F4 || (e.Alt && e.KeyCode == Keys.Down))
+                {
+                    ShowCalendar();
+                    e.Handled = true;
+                }
             };
             Cursor = Cursors.IBeam;
         }
@@ -166,6 +171,19 @@ namespace Kazuko_FnB.UI.Controls
                 // Ngày sai định dạng → giữ nguyên giá trị cũ (nếu đang trống thì vẫn trống, không âm thầm thành ngày lạ).
                 _tb.Text = _value.HasValue ? _value.Value.ToString(Format, CultureInfo.InvariantCulture) : "";
             }
+        }
+
+        // Ô hẹp (vd. 95 px ở lịch đặt phòng): thu chỗ cho nút lịch để ngày không bị cắt.
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            RightReserve = Width < (int)(112 * DeviceDpi / 96f) ? 18 : 30;
+            base.OnLayout(e);
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            _tb.Focus();
         }
 
         protected override void OnPaint(PaintEventArgs e)

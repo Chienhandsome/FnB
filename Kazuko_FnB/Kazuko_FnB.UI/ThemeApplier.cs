@@ -31,6 +31,14 @@ namespace Kazuko_FnB.UI
                 Apply(c, t);
         }
 
+        private static Color SurfaceBehind(Control c, ThemeTokens t)
+        {
+            for (Control p = c.Parent; p != null; p = p.Parent)
+                if (p.BackColor.A == 255)
+                    return p.BackColor;
+            return t.Background;
+        }
+
         private static string TagOf(Control c)
         {
             return c.Tag as string;
@@ -64,6 +72,20 @@ namespace Kazuko_FnB.UI
             if (input != null)
             {
                 ApplyInput(input, t, input.Parent != null ? input.Parent.BackColor : t.Background, strong);
+                return;
+            }
+
+            // Ô ngày/giờ trong hộp thoại tự lấy màu theme (nền ngoài khung theo control cha).
+            var date = c as DateBox;
+            if (date != null)
+            {
+                date.ApplyTheme(t, SurfaceBehind(date, t));
+                return;
+            }
+            var time = c as TimeBox;
+            if (time != null)
+            {
+                time.ApplyTheme(t, SurfaceBehind(time, t));
                 return;
             }
 

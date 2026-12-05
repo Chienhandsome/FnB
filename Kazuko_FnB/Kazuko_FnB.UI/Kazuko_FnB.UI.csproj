@@ -578,6 +578,9 @@
     <Compile Include="Dialogs\BookingMethodEditDialog.cs" />
     <Compile Include="Dialogs\BookingPreviewForm.cs" />
     <Compile Include="Controls\DateBox.cs" />
+    <Compile Include="Controls\TimeBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\NumberBox.cs" />
     <Compile Include="Controls\FieldFrame.cs" />
     <Compile Include="Controls\FieldLayout.cs" />

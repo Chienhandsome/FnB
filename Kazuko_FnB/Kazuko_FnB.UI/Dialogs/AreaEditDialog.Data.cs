@@ -112,7 +112,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
         }
 
-        private static void SetHour(DateTimePicker picker, DateTime? value)
+        private static void SetHour(TimeBox picker, DateTime? value)
         {
             if (value.HasValue)
             {

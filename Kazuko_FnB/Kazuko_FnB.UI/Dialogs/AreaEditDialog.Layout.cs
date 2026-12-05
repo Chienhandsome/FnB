@@ -137,11 +137,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _openAmount.Maximum = 1000000000000m;
             _openAmount.DecimalPlaces = 2;
             _openAmount.ThousandsSeparator = true;
-            _fromHour.Format = DateTimePickerFormat.Time;
-            _fromHour.ShowUpDown = true;
             _fromHour.ShowCheckBox = true;
-            _toHour.Format = DateTimePickerFormat.Time;
-            _toHour.ShowUpDown = true;
             _toHour.ShowCheckBox = true;
 
             _icon.SelectedIndexChanged += delegate { UpdateIconPreview(); OnDirtyChanged(); };

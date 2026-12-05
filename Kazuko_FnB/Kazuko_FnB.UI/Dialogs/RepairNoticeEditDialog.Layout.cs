@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal string LastErrorForTest { get; private set; }
         internal bool IsReadOnlyForTest { get { return _readOnly; } }
         internal TextBox NumberBoxForTest { get { return _number; } }
-        internal DateTimePicker DatePickerForTest { get { return _date; } }
+        internal DateBox DatePickerForTest { get { return _date; } }
         internal LookupCombo RoomComboForTest { get { return _room; } }
         internal LookupCombo RoomTypeComboForTest { get { return _roomType; } }
         internal LookupCombo EmployeeComboForTest { get { return _employee; } }

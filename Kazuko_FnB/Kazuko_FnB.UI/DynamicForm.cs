@@ -323,7 +323,11 @@ namespace Kazuko_FnB.UI
                     return n;
                 }
                 case LayoutKind.Date:
-                    return new DateTimePicker { Font = _font, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy" };
+                    {
+                    var date = new DateBox();
+                    date.Inner.Font = _font;
+                    return date;
+                }
                 case LayoutKind.Combo:
                 {
                     var cb = new ComboBox { Font = _font, DropDownStyle = ComboBoxStyle.DropDownList };
@@ -497,11 +501,9 @@ namespace Kazuko_FnB.UI
                         c.BackColor = Color.Transparent;
                         c.ForeColor = t.Text;
                     }
-                    else if (c is DateTimePicker)
+                    else if (c is DateBox)
                     {
-                        // DateTimePicker không tô được nền ô chọn; chỉ chỉnh màu chữ/nền phần hiển thị.
-                        c.BackColor = t.Surface;
-                        c.ForeColor = t.Text;
+                        ((DateBox)c).ApplyTheme(t, t.Background);
                     }
                     else
                     {

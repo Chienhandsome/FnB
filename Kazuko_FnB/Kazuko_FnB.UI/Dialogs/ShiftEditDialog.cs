@@ -35,20 +35,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly List<Label> _fieldLabels = new List<Label>();
 
         private readonly TextBox _name = new TextBox { MaxLength = ShiftText.MaxTextLength };
-        private readonly DateTimePicker _fromTime = new DateTimePicker
-        {
-            Format = DateTimePickerFormat.Custom,
-            CustomFormat = "HH:mm",
-            ShowUpDown = true,
-            ShowCheckBox = true
-        };
-        private readonly DateTimePicker _toTime = new DateTimePicker
-        {
-            Format = DateTimePickerFormat.Custom,
-            CustomFormat = "HH:mm",
-            ShowUpDown = true,
-            ShowCheckBox = true
-        };
+        private readonly TimeBox _fromTime = new TimeBox { CustomFormat = "HH:mm", ShowCheckBox = true };
+        private readonly TimeBox _toTime = new TimeBox { CustomFormat = "HH:mm", ShowCheckBox = true };
         private readonly NumberBox _salaryRate = new NumberBox
         {
             Minimum = ShiftText.MinSalaryRate,
@@ -87,8 +75,8 @@ namespace Kazuko_FnB.UI.Dialogs
         internal bool IsReadOnlyForTest { get { return _readOnly; } }
         internal bool UseTimekeeperForTest { get { return _useTimekeeper; } }
         internal TextBox NameBoxForTest { get { return _name; } }
-        internal DateTimePicker FromTimePickerForTest { get { return _fromTime; } }
-        internal DateTimePicker ToTimePickerForTest { get { return _toTime; } }
+        internal TimeBox FromTimePickerForTest { get { return _fromTime; } }
+        internal TimeBox ToTimePickerForTest { get { return _toTime; } }
         internal NumberBox SalaryRateBoxForTest { get { return _salaryRate; } }
         internal Label RateHintLabelForTest { get { return _lblRateHint; } }
         internal TextBox NoteBoxForTest { get { return _note; } }
@@ -251,7 +239,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
         }
 
-        private static void SetTimePicker(DateTimePicker picker, DateTime? value, int fallbackHour, int fallbackMinute)
+        private static void SetTimePicker(TimeBox picker, DateTime? value, int fallbackHour, int fallbackMinute)
         {
             if (value.HasValue)
             {

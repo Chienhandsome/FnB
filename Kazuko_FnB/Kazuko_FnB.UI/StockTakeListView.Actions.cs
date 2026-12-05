@@ -302,7 +302,7 @@ namespace Kazuko_FnB.UI
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
-            bool inEditor = sender is TextBox || sender is ComboBox || sender is DateTimePicker;
+            bool inEditor = sender is TextBox || sender is ComboBox;
             if (e.KeyCode == Keys.F3)
             {
                 Reload();

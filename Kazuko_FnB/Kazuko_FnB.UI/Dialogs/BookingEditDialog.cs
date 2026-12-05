@@ -82,15 +82,15 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnSaveViewPrint;
 
         // ---- Panel trái (§1.2) ----
-        private readonly DateTimePicker _dtNgay = new DateTimePicker { Format = DateTimePickerFormat.Short };
+        private readonly DateBox _dtNgay = new DateBox();
         private readonly TextBox _txtNumber = new TextBox();
-        private readonly DateTimePicker _dtGioDat = new DateTimePicker { Format = DateTimePickerFormat.Time, ShowUpDown = true };
+        private readonly TimeBox _dtGioDat = new TimeBox();
         private readonly FlatButton _btnDeposit = new FlatButton { Text = "Đặt tiền trước" };
         private readonly Label _lblReceiptNo = new Label { AutoSize = true, Visible = false };
         private readonly Label _lblDepositAmount = new Label { AutoSize = true, Visible = false };
         private readonly Label _lblInvoiceNo = new Label { AutoSize = true, Visible = false };
-        private readonly DateTimePicker _dtTuGio = new DateTimePicker();
-        private readonly DateTimePicker _dtDenGio = new DateTimePicker();
+        private readonly TimeBox _dtTuGio = new TimeBox();
+        private readonly TimeBox _dtDenGio = new TimeBox();
         private readonly Label _lblTuGio = new Label { Text = "Giờ vào", AutoSize = false };
         private readonly Label _lblDenGio = new Label { Text = "Giờ ra", AutoSize = false };
         private readonly Button _btnColor = new Button { Text = "Màu" };
@@ -318,14 +318,14 @@ namespace Kazuko_FnB.UI.Dialogs
 
             // Hàng 1: Ngày / Số phiếu / Đặt lúc / Đặt tiền trước.
             Place(FieldLabel("Ngày"), top, 0, 7, 86, 20);
-            Place(_dtNgay, top, 91, 7, 118, 20);
-            _dtNgay.Font = new Font("Segoe UI", 10f);
+            Place(_dtNgay, top, 91, 5, 118, 24);
+            _dtNgay.Inner.Font = new Font("Segoe UI", 10f);
             Place(FieldLabel("Số phiếu"), top, 214, 7, 51, 20);
             Place(_txtNumber, top, 270, 7, 127, 20);
             _txtNumber.Font = new Font("Segoe UI", 10f);
-            Place(FieldLabel("Đặt lúc"), top, 402, 9, 48, 20);
-            Place(_dtGioDat, top, 456, 5, 60, 20);
-            _dtGioDat.Font = new Font("Segoe UI", 10f);
+            Place(FieldLabel("Đặt lúc"), top, 400, 9, 46, 20);
+            Place(_dtGioDat, top, 448, 5, 68, 24);
+            _dtGioDat.Inner.Font = new Font("Segoe UI", 10f);
             Place(_btnDeposit, top, 522, 4, 138, 23);
             _btnDeposit.Click += delegate { OpenDeposit(); };
 
@@ -335,13 +335,13 @@ namespace Kazuko_FnB.UI.Dialogs
 
             // Hàng 2: Giờ vào / Giờ ra / Màu. (K2: nhánh HOTEL Từ/Đến ngày đã bỏ — F&B thuần chỉ dùng POS, quyết định 19/11.)
             Place(_lblTuGio, top, 0, 34, 86, 20);
-            Place(_dtTuGio, top, 92, 34, 117, 20);
+            Place(_dtTuGio, top, 92, 32, 152, 24);
             SetupDateTime(_dtTuGio);
-            Place(_lblDenGio, top, 214, 34, 51, 20);
-            Place(_dtDenGio, top, 270, 34, 127, 20);
+            Place(_lblDenGio, top, 247, 34, 47, 20);
+            Place(_dtDenGio, top, 296, 32, 152, 24);
             SetupDateTime(_dtDenGio);
-            Place(FieldLabel("Màu:"), top, 402, 34, 48, 20);
-            Place(_btnColor, top, 456, 34, 60, 20);
+            Place(FieldLabel("Màu:"), top, 450, 34, 34, 20);
+            Place(_btnColor, top, 486, 34, 30, 20);
             _btnColor.Click += delegate { PickColor(); };
 
             // Hàng 3: Phòng/Bàn + Chọn.
@@ -378,14 +378,12 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildMoneyPanel(top);
         }
 
-        private void SetupDateTime(DateTimePicker dt)
+        private void SetupDateTime(TimeBox dt)
         {
-            dt.Format = DateTimePickerFormat.Custom;
             dt.CustomFormat = "dd/MM/yyyy HH:mm";
-            dt.ShowUpDown = true;
             dt.ShowCheckBox = true;
             dt.Checked = false;
-            dt.Font = new Font("Segoe UI", 10f);
+            dt.Inner.Font = new Font("Segoe UI", 9.5f);
         }
 
         private void BuildMoneyPanel(Panel top)

@@ -77,8 +77,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly NumberBox _openAmount = new NumberBox();
         private readonly LookupCombo _priceList = new LookupCombo();
         private readonly LookupCombo _hourlyPrice = new LookupCombo();
-        private readonly DateTimePicker _fromHour = new DateTimePicker();
-        private readonly DateTimePicker _toHour = new DateTimePicker();
+        private readonly TimeBox _fromHour = new TimeBox();
+        private readonly TimeBox _toHour = new TimeBox();
         private readonly Label _lblName = new Label { Text = "Tên khu vực *", AutoSize = false };
         private readonly Label _lblImage = new Label { Text = "Ảnh", AutoSize = false };
         private readonly Label _lblIcon = new Label { Text = "Biểu tượng", AutoSize = false };
