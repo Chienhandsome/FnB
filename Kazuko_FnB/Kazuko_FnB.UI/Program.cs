@@ -28,6 +28,10 @@ namespace Kazuko_FnB
             // Bộ giả lập HĐĐT (docs/specs/hoa-don-dien-tu/nha-cung-cap.md §2): chỉ bật khi chạy kèm cờ.
             if (Array.IndexOf(args, EInvoiceProviderRegistry.SimulatorFlag) >= 0)
                 EInvoiceProviderRegistry.SimulatorEnabled = true;
+            // Máy chủ thử của nhà cung cấp HĐĐT (nha-cung-cap.md §5.2, sửa đổi 3); mặc định gọi máy thật.
+            if (Array.IndexOf(args, EInvoiceProviderRegistry.TestServerFlag) >= 0)
+                EInvoiceProviderRegistry.TestServer = true;
+            EInvoiceProviderCommon.AmountWords = No1Lib.Sys.DocSo.ToVndWords;
 
             if (args.Length >= 2 && args[0] == "--db-smoke")
                 return RunDbSmoke(args);

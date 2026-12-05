@@ -26,7 +26,7 @@ Spec: `docs/specs/hoa-don-dien-tu/index.md`. Base `40fcce6`. Trạng thái: **Ch
 
 ## Còn lại
 - Hỏi kế toán câu mở 7 (thay thế hay điều chỉnh, biên bản, bill hủy).
-- Mỗi nhà cung cấp một spec + lớp kết nối thật (VNPT, Bkav trước). Sếp xin tài khoản thử.
+- Spec 5 nhà cung cấp đã viết và **Chiến duyệt** 05/12; VNPT đã làm (`docs/briefs/hddt-vnpt.md`): `docs/specs/hddt-{vnpt,bkav,easyinvoice,viettel,mobifone}/` + sửa đổi 3 (`nha-cung-cap.md` §5: cờ `--hddt-may-thu`, token, phân loại lỗi, ký hiệu nhập tay). Chưa commit. Làm theo thứ tự VNPT → Bkav → EasyInvoice → Viettel → MobiFone, mỗi bên một patch. Sếp xin tài khoản thử.
 - Selftest 05/12: lần 1 1813/1 (ST4-3: màn HĐĐT dùng CheckBox/ListBox thô), đã đổi sang control theo theme; lần 2 **1814/0**. Ô chữ một dòng đổi sang `InputBox`.
 
 ## Chưa kiểm

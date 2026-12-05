@@ -38,6 +38,11 @@
       <SpecificVersion>False</SpecificVersion>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\lib\Newtonsoft.Json.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Security" />
     <Reference Include="System.Core" />
@@ -59,6 +64,7 @@
     <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.cs" />
     <Compile Include="EInvoice\EInvoiceHttpClient.cs" />
+    <Compile Include="EInvoice\EInvoiceProviderCommon.cs" />
     <Compile Include="EInvoice\EInvoiceSecretProtector.cs" />
     <Compile Include="EInvoice\EInvoiceService.Issue.cs" />
     <Compile Include="EInvoice\EInvoiceService.Replace.cs" />
@@ -66,6 +72,10 @@
     <Compile Include="EInvoice\IEInvoiceProvider.cs" />
     <Compile Include="EInvoice\SimulatedEInvoiceProvider.cs" />
     <Compile Include="EInvoice\UnsupportedEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Vnpt\VnptClient.cs" />
+    <Compile Include="EInvoice\Vnpt\VnptEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\Vnpt\VnptRequest.cs" />
+    <Compile Include="EInvoice\Vnpt\VnptResponse.cs" />
     <Compile Include="ActivityLogger.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />

@@ -172,6 +172,10 @@ namespace Kazuko_FnB.UI
                 row.Box.IsPassword = f.Secret;
                 row.Box.Text = c == null ? "" : (c.Get(f.Key) ?? "");
             }
+            // Kéo phần dưới lên sát ô cuối cùng đang hiện, không để khoảng trống.
+            int shift = (int)((MaxFields - Math.Min(defs.Count, MaxFields)) * 40 * _scale);
+            foreach (KeyValuePair<Control, int> kv in _belowTops)
+                kv.Key.Top = kv.Value - shift;
             _filling = was;
         }
 

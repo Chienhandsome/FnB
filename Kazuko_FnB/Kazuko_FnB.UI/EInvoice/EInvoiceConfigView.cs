@@ -29,7 +29,12 @@ namespace Kazuko_FnB.UI
             public InputBox Box;
         }
 
-        private const int MaxFields = 4;
+        // VNPT cần 6 ô, thêm ô "URL máy thử" khi chạy --hddt-may-thu (hddt-vnpt/index.md, nha-cung-cap.md §5.2).
+        private const int MaxFields = 8;
+
+        // Đỉnh gốc (khi đủ MaxFields ô) của các control nằm dưới nhóm ô riêng; ShowFields kéo lên theo số ô đang hiện.
+        private readonly Dictionary<Control, int> _belowTops = new Dictionary<Control, int>();
+        private float _scale = 1f;
 
         private readonly UserSession _session;
         private readonly ThemedListBox _stores = new ThemedListBox { Dock = DockStyle.Left, IntegralHeight = false, BorderStyle = BorderStyle.None };
@@ -102,6 +107,8 @@ namespace Kazuko_FnB.UI
                 _fields.Add(new FieldRow { Caption = cap, Box = box });
                 _row++;
             }
+            _scale = s;
+            int belowFrom = _right.Controls.Count;
             _testResult.Font = font;
             AddButtonRow(s, font, _test, 170, _testResult);
             _getSymbols.Font = font;
@@ -119,6 +126,8 @@ namespace Kazuko_FnB.UI
             _right.Controls.Add(_save);
             _right.Controls.Add(_revert);
             _buttons.AddRange(new[] { _test, _getSymbols, _save, _revert });
+            for (int i = belowFrom; i < _right.Controls.Count; i++)
+                _belowTops[_right.Controls[i]] = _right.Controls[i].Top;
 
             foreach (string code in EInvoiceTaxCodes.All)
                 _tax.Items.Add(new Item { Text = EInvoiceTaxCodes.Text(code), Value = code });

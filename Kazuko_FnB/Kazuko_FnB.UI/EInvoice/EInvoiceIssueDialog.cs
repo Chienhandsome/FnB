@@ -169,7 +169,7 @@ namespace Kazuko_FnB.UI
                 + "    Ký hiệu: " + (c.Symbol ?? "");
             _top.SetBounds(0, 0, (int)(560 * s), (int)(24 * s));
             _warn.Font = EInvoiceUi.Font(10f, true);
-            _warn.Text = "Hóa đơn phát hành thật, gửi cơ quan thuế";
+            _warn.Text = EInvoiceProviderRegistry.TestServer ? EInvoiceProviderCommon.TestWarning : EInvoiceProviderCommon.ProductionWarning;
             _warn.TextAlign = ContentAlignment.MiddleRight;
             _warn.SetBounds((int)(560 * s), 0, (int)(280 * s), (int)(24 * s));
             Body.Controls.Add(_top);
@@ -434,7 +434,7 @@ namespace Kazuko_FnB.UI
         {
             base.ApplyDialogTheme();
             ThemeTokens t = ThemeManager.Current;
-            _warn.ForeColor = t.Danger;
+            _warn.ForeColor = EInvoiceProviderRegistry.TestServer ? t.Info : t.Danger;
             _result.BackColor = t.Surface;
             _result.ForeColor = _record != null && (_record.Status == EInvoiceStatus.Failed || _record.Status == EInvoiceStatus.Rejected)
                 ? t.Danger : t.Text;

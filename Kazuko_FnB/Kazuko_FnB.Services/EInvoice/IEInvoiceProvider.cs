@@ -101,11 +101,13 @@ namespace Kazuko_FnB.Services
     public static class EInvoiceProviderRegistry
     {
         public const string SimulatorFlag = "--hddt-gia-lap";
+        /// <summary>Gọi máy chủ thử của nhà cung cấp (nha-cung-cap.md §5.2, sửa đổi 3).</summary>
+        public const string TestServerFlag = "--hddt-may-thu";
 
         private static readonly List<IEInvoiceProvider> Real = new List<IEInvoiceProvider>
         {
             UnsupportedEInvoiceProvider.MobiFone(),
-            UnsupportedEInvoiceProvider.Vnpt(),
+            new VnptEInvoiceProvider(),
             UnsupportedEInvoiceProvider.Viettel(),
             UnsupportedEInvoiceProvider.Bkav(),
             UnsupportedEInvoiceProvider.EasyInvoice(),
@@ -116,6 +118,9 @@ namespace Kazuko_FnB.Services
         private static readonly IEInvoiceProvider Simulator = new SimulatedEInvoiceProvider();
 
         public static bool SimulatorEnabled { get; set; }
+
+        /// <summary>true khi chạy app với <see cref="TestServerFlag"/>: mọi lớp thật gọi máy chủ thử.</summary>
+        public static bool TestServer { get; set; }
 
         public static IList<IEInvoiceProvider> All()
         {

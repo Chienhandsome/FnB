@@ -57,3 +57,55 @@ Quay lại [`index.md`](index.md). Quy tắc tiền, trạng thái, chống trù
 1. **VNPT**, **Bkav**: có môi trường thử.
 2. **MobiFone**: khi có tài khoản thử và rõ cách chống trùng.
 3. **Viettel**, **EasyInvoice**: khi có tài khoản thử.
+
+Sửa đổi 3: spec riêng từng bên đã viết, làm theo thứ tự §5.8.
+
+## 5. Quy ước chung cho lớp nhà cung cấp thật (sửa đổi 3, 05/12/2026)
+
+Mục tiêu: có tài khoản thì nhập vào màn cấu hình, bấm Kiểm tra kết nối, xuất được ngay. Spec từng bên: [`hddt-vnpt`](../hddt-vnpt/index.md), [`hddt-bkav`](../hddt-bkav/index.md), [`hddt-easyinvoice`](../hddt-easyinvoice/index.md), [`hddt-viettel`](../hddt-viettel/index.md), [`hddt-mobifone`](../hddt-mobifone/index.md). MISA, FPT: chưa có tài liệu, giữ "(chưa hỗ trợ)".
+
+### 5.1. Chia file
+Mỗi bên một thư mục `Services/EInvoice/<Ben>/`, mỗi file ≤ 500 dòng:
+- `<Ben>Provider.cs`: cài `IEInvoiceProvider`, chỉ điều phối.
+- `<Ben>Client.cs`: đăng nhập, giữ token, gọi HTTP/SOAP qua `EInvoiceHttpClient`.
+- `<Ben>Request.cs`: hàm thuần dựng nội dung gửi từ `EInvoiceDocument` + cấu hình. Không gọi mạng.
+- `<Ben>Response.cs`: hàm thuần đọc phản hồi → `EInvoiceCallResult`. Không gọi mạng.
+- JSON dùng `Newtonsoft.Json` (đã có trong `lib/`, thêm tham chiếu cho Services). Không thêm thư viện mới.
+- Đăng ký trong `EInvoiceProviderRegistry` thay lớp `UnsupportedEInvoiceProvider` của bên đó.
+
+### 5.2. Máy chủ thử (thay cho ô Môi trường đã bỏ ở sửa đổi 2)
+- Mặc định mọi lớp gọi **máy chủ thật** của bên.
+- Chạy app với tham số `--hddt-may-thu` thì: mọi lớp gọi máy chủ thử ghi trong spec bên đó; màn cấu hình hiện thêm ô "URL máy thử" (không bắt buộc, để trống = địa chỉ mặc định); hộp Xuất đổi dòng cảnh báo thành "MÁY THỬ – không gửi cơ quan thuế".
+- Không có tham số thì ô "URL máy thử" ẩn và không được dùng, kể cả khi đã lưu giá trị.
+- Nhật ký `HDDT_NHATKY` ghi thêm tên máy chủ (host, không ghi đường dẫn có tham số).
+
+### 5.3. Token và đăng nhập
+- Giữ token trong bộ nhớ theo (nhà cung cấp, tài khoản, MST). Hết hạn (theo thời hạn bên trả, trừ 60 giây) thì đăng nhập lại trước khi gọi.
+- Gọi bị 401 (bên trả "token hết hạn"): đăng nhập lại và gửi lại **đúng một lần**. 401 nghĩa là bên chưa xử lý, gửi lại không gây trùng.
+- Đăng nhập sai (sai user/mật khẩu) → Lỗi chắc chắn, thông báo "Sai tên đăng nhập hoặc mật khẩu <bên>".
+- Không ghi mật khẩu, token, Client-Id, PartnerToken, chữ ký header vào nhật ký hay thông báo lỗi.
+
+### 5.4. Phân loại kết quả (bổ sung §1)
+| Tình huống | Loại |
+|---|---|
+| Không mở được kết nối (DNS, từ chối, lỗi TLS) trước khi gửi xong | Lỗi chắc chắn, "Không kết nối được máy chủ <bên>" |
+| Hết 90 giây, đứt kết nối sau khi đã gửi, HTTP 5xx, phản hồi không đọc được | Không rõ |
+| Bên trả mã lỗi nghiệp vụ (sai dữ liệu, sai ký hiệu, hết số…) | Lỗi chắc chắn, kèm thông báo gốc của bên |
+| Bên báo **khóa chống trùng đã tồn tại** | Gọi `Lookup` ngay, trả theo kết quả Lookup (không coi là lỗi) |
+| Tạo được nhưng chưa ký/chưa gửi thuế | Thành công gọi, trạng thái `Đã tạo` |
+- Hàm chỉ đọc (`Lookup`, `DownloadPdf`, `GetSymbols`, `TestConnection`) lỗi mạng/5xx thì báo lỗi, không đổi trạng thái hóa đơn.
+
+### 5.5. Ký hiệu nhập tay
+Bên không có API lấy dải ký hiệu: `Fields` có thêm "Mẫu số" và "Ký hiệu"; `GetSymbols` trả đúng một dòng dựng từ hai ô đó để màn cấu hình chạy như cũ. Kiểm dạng ký hiệu máy tính tiền: 6 ký tự, ký tự thứ 4 là `M` (ví dụ `C26MAA`); sai thì `TestConnection` báo.
+
+### 5.6. Tiền bằng chữ, ngày, số
+- Tiền bằng chữ: dùng `No1Lib.Sys.DocSo.ToVndWords(decimal)` (đang dùng khi in).
+- Ngày lập = ngày giờ máy lúc bấm Xuất (giờ Việt Nam), không lấy ngày bill. Bên đòi định dạng nào thì đổi theo spec bên đó.
+- Số gửi đi dùng `CultureInfo.InvariantCulture` (dấu chấm thập phân).
+
+### 5.7. Kiểm không cần mạng
+Mỗi bên một nhóm selftest `hddt-<ben>` (chỉ chạy khi Chiến đồng ý): dựng nội dung gửi từ bill mẫu (§5 nghiep-vu, ví dụ 100.000) và so từng trường; đọc phản hồi mẫu chép từ tài liệu bên (đã xóa token, mật khẩu, MST thật) và so `EInvoiceCallResult`. Đây là bước kiểm duy nhất được trước khi có tài khoản.
+
+### 5.8. Thứ tự làm và khi có tài khoản
+1. Thứ tự: VNPT → Bkav → EasyInvoice → Viettel → MobiFone; mỗi bên một patch.
+2. Có tài khoản: chọn bên → nhập ô → Kiểm tra kết nối → Lấy ký hiệu → xuất một bill nhỏ → Tải PDF → mở trang của bên đối chiếu số, mã cơ quan thuế. Lỗi ở bước nào thì gửi nhật ký `HDDT_NHATKY` để sửa.

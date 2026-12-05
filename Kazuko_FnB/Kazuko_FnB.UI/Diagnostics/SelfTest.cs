@@ -543,6 +543,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ThemeTests();
             FundTests();
             FundLedgerTests();
+            EInvoiceVnptTests();
             FundRepositoryTests(db);
             CatalogTests(db);
             PhieuThuTests(db);

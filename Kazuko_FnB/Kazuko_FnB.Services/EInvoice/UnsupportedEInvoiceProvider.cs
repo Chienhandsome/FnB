@@ -48,19 +48,6 @@ namespace Kazuko_FnB.Services
                 });
         }
 
-        public static UnsupportedEInvoiceProvider Vnpt()
-        {
-            return new UnsupportedEInvoiceProvider("vnpt", "VNPT",
-                "Client-Id do VNPT cấp kèm tài khoản API.",
-                new List<EInvoiceProviderField>
-                {
-                    Field(KeyUser, "Tên đăng nhập", true, false, null),
-                    Field(KeyPassword, "Mật khẩu", true, true, null),
-                    Field(KeyClientId, "Client-Id", true, true, null),
-                    Field(KeyTaxCode, "Mã số thuế bên bán", true, false, null)
-                });
-        }
-
         public static UnsupportedEInvoiceProvider Viettel()
         {
             return new UnsupportedEInvoiceProvider("viettel", "Viettel",
