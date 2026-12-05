@@ -25,6 +25,9 @@ namespace Kazuko_FnB
         static int Main(string[] args)
         {
             args = args ?? new string[0];
+            // Bộ giả lập HĐĐT (docs/specs/hoa-don-dien-tu/nha-cung-cap.md §2): chỉ bật khi chạy kèm cờ.
+            if (Array.IndexOf(args, EInvoiceProviderRegistry.SimulatorFlag) >= 0)
+                EInvoiceProviderRegistry.SimulatorEnabled = true;
 
             if (args.Length >= 2 && args[0] == "--db-smoke")
                 return RunDbSmoke(args);

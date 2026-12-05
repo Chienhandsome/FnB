@@ -187,7 +187,9 @@ namespace Kazuko_FnB.Services
             try
             {
                 _backupRepo.Backup(fullSource, fullTarget);
-                return DatabaseOperationResult.Ok(BackupSuccessMessage, fullTarget);
+                // Sao lưu tay thì kèm luôn file HĐĐT; sao lưu tự động (tệp tạm) gọi BackupEInvoiceCompanion sau khi đổi tên.
+                string note = ensureGbkExtension ? EInvoiceBackupCompanion.Backup(_backupRepo, fullSource, fullTarget) : null;
+                return DatabaseOperationResult.Ok(WithNote(BackupSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
             {
@@ -270,7 +272,8 @@ namespace Kazuko_FnB.Services
             try
             {
                 _backupRepo.Restore(fullBackup, fullTarget, targetExistedBefore);
-                return DatabaseOperationResult.Ok(RestoreSuccessMessage, fullTarget);
+                string note = EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget);
+                return DatabaseOperationResult.Ok(WithNote(RestoreSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
             {
@@ -279,6 +282,17 @@ namespace Kazuko_FnB.Services
                     TryDeletePartialFile(fullTarget);
                 return DatabaseOperationResult.Fail(ShortErrorMessage("Khôi phục cơ sở dữ liệu không thành công", ex));
             }
+        }
+
+        /// <summary>Sao lưu file HĐĐT kèm theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
+        public string BackupEInvoiceCompanion(string sourceDatabasePath, string mainBackupPath)
+        {
+            return EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath);
+        }
+
+        private static string WithNote(string message, string note)
+        {
+            return string.IsNullOrEmpty(note) ? message : message + Environment.NewLine + note;
         }
 
         private static Exception UnwrapException(Exception ex)

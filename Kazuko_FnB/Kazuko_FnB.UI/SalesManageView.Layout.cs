@@ -43,6 +43,13 @@ namespace Kazuko_FnB.UI
             _leftTopBar.Controls.Add(_txtFilter);
             _leftTopBar.Controls.Add(_btnReload);
             _leftTopBar.Controls.Add(_btnCancelBill);
+            _btnEInvoice.Font = _bodyFont;
+            _btnEInvoice.Size = new Size((int)(104 * s), btnH);
+            _btnEInvoice.Margin = new Padding((int)(6 * s), (int)(2 * s), 0, (int)(2 * s));
+            _btnEInvoice.Visible = _mode == Domain.BillManageMode.Manage;
+            // Quyền xuất HĐĐT theo nhóm (docs/specs/hoa-don-dien-tu/nghiep-vu.md §7, sửa đổi 1); không tạo file HĐĐT.
+            _btnEInvoice.Enabled = _btnEInvoice.Visible && Services.EInvoiceService.CanOperateWithoutCreate(_session.DatabasePath, _session);
+            _leftTopBar.Controls.Add(_btnEInvoice);
 
             BuildBillListGrid(s);
             _leftEmpty.Font = _bodyFont;

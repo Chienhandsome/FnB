@@ -16,6 +16,7 @@ namespace Kazuko_FnB.UI
             _txtFilter.TextChanged += delegate { if (!_loadingList) RenderBillListGrid(_activeBillId); };
             _btnReload.Click += delegate { OnReloadClicked(); };
             _btnCancelBill.Click += delegate { DoCancelBill(); };
+            _btnEInvoice.Click += delegate { DoIssueEInvoice(); };
 
             _billGrid.SelectionChanged += delegate
             {

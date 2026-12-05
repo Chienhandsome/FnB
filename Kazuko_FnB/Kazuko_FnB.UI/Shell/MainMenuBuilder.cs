@@ -78,7 +78,7 @@ namespace Kazuko_FnB.UI
             }
             BuildToolbar(model, dbRoots, perms, configById, prepaidCardConfigVal);
             BuildQuickGroups(model, dbPruned);
-            ExtraMenu.Add(model);
+            ExtraMenu.Add(model, session.IsAdmin);
             return model;
         }
 

@@ -505,6 +505,16 @@
     <Compile Include="SalesManageView.EditLines.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="EInvoice\EInvoiceConfigView.Data.cs" />
+    <Compile Include="EInvoice\EInvoiceConfigView.Groups.cs" />
+    <Compile Include="EInvoice\EInvoiceConfigView.cs" />
+    <Compile Include="EInvoice\EInvoiceIssueDialog.cs" />
+    <Compile Include="EInvoice\EInvoiceListView.Actions.cs" />
+    <Compile Include="EInvoice\EInvoiceListView.cs" />
+    <Compile Include="EInvoice\EInvoicePreviewForm.cs" />
+    <Compile Include="EInvoice\EInvoiceTextDialog.cs" />
+    <Compile Include="EInvoice\EInvoiceUi.cs" />
+    <Compile Include="SalesManageView.EInvoice.cs" />
     <Compile Include="SalesManageView.Commit.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1023,6 +1033,7 @@
     <Compile Include="Dialogs\ScreenFactory.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
+    <Compile Include="Dialogs\ScreenFactory.EInvoice.cs" />
     <Compile Include="Dialogs\ServiceOrderDialogs.cs" />
     <Compile Include="Dialogs\MoveMergeTableDialog.cs">
       <SubType>Form</SubType>

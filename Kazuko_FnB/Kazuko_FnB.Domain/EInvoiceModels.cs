@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+
+namespace Kazuko_FnB.Domain
+{
+    /// <summary>Trạng thái hóa đơn điện tử trong app (docs/specs/hoa-don-dien-tu/nghiep-vu.md §2). Giá trị lưu xuống file HĐĐT.</summary>
+    public enum EInvoiceStatus
+    {
+        NotIssued = 0,
+        Sending = 10,
+        Unknown = 20,
+        Created = 30,
+        Succeeded = 40,
+        Rejected = 50,
+        Failed = 60,
+        Abandoned = 70,
+        /// <summary>Đã có hóa đơn thay thế Thành công (nghiep-vu §6.1, sửa đổi 1).</summary>
+        Replaced = 80
+    }
+
+    public enum EInvoiceEnvironment
+    {
+        Test = 0,
+        Production = 1
+    }
+
+    public enum EInvoiceLineKind
+    {
+        Goods = 1,
+        Promotion = 2,
+        Discount = 3
+    }
+
+    public enum EInvoicePaymentMethod
+    {
+        Cash,
+        Transfer,
+        Mixed
+    }
+
+    public static class EInvoiceStatusText
+    {
+        public static string Of(EInvoiceStatus s)
+        {
+            switch (s)
+            {
+                case EInvoiceStatus.NotIssued: return "Chưa xuất";
+                case EInvoiceStatus.Sending: return "Đang gửi";
+                case EInvoiceStatus.Unknown: return "Chưa rõ";
+                case EInvoiceStatus.Created: return "Đã tạo";
+                case EInvoiceStatus.Succeeded: return "Thành công";
+                case EInvoiceStatus.Rejected: return "Bị từ chối";
+                case EInvoiceStatus.Failed: return "Lỗi";
+                case EInvoiceStatus.Abandoned: return "Đã bỏ";
+                case EInvoiceStatus.Replaced: return "Đã bị thay thế";
+                default: return s.ToString();
+            }
+        }
+
+        /// <summary>Trạng thái còn giữ bill (không được xuất bill đó lần nữa).</summary>
+        public static bool HoldsBill(EInvoiceStatus s)
+        {
+            return s != EInvoiceStatus.Failed && s != EInvoiceStatus.Abandoned && s != EInvoiceStatus.NotIssued
+                && s != EInvoiceStatus.Replaced;
+        }
+
+        public static string PaymentText(EInvoicePaymentMethod m)
+        {
+            switch (m)
+            {
+                case EInvoicePaymentMethod.Cash: return "Tiền mặt";
+                case EInvoicePaymentMethod.Transfer: return "Chuyển khoản";
+                default: return "Tiền mặt/Chuyển khoản";
+            }
+        }
+    }
+
+    /// <summary>Mã thuế suất: "0", "5", "8", "10", "KCT" (không chịu thuế), "KKKNT" (không kê khai nộp thuế).</summary>
+    public static class EInvoiceTaxCodes
+    {
+        public const string NotSubject = "KCT";
+        public const string NotDeclared = "KKKNT";
+
+        public static readonly string[] All = { "0", "5", "8", "10", NotSubject, NotDeclared };
+
+        public static bool IsValid(string code)
+        {
+            return Array.IndexOf(All, code) >= 0;
+        }
+
+        /// <summary>Phần trăm thuế; KCT, KKKNT = 0.</summary>
+        public static decimal Percent(string code)
+        {
+            switch (code)
+            {
+                case "5": return 5m;
+                case "8": return 8m;
+                case "10": return 10m;
+                default: return 0m;
+            }
+        }
+
+        public static string Text(string code)
+        {
+            switch (code)
+            {
+                case NotSubject: return "Không chịu thuế";
+                case NotDeclared: return "Không kê khai nộp thuế";
+                default: return (code ?? "") + "%";
+            }
+        }
+
+        /// <summary>Mã cho TILETHUE của bill; null nếu không phải 0/5/8/10.</summary>
+        public static string FromBillRate(decimal rate)
+        {
+            if (rate == 0m) return "0";
+            if (rate == 5m) return "5";
+            if (rate == 8m) return "8";
+            if (rate == 10m) return "10";
+            return null;
+        }
+    }
+
+    /// <summary>Kết nối HĐĐT của một cửa hàng (bảng HDDT_KETNOI). Settings giữ cả ô bí mật ở dạng chữ thường trong bộ nhớ.</summary>
+    public sealed class EInvoiceConnection
+    {
+        public EInvoiceConnection()
+        {
+            Settings = new Dictionary<string, string>(StringComparer.Ordinal);
+            DefaultTaxCode = "8";
+        }
+
+        public string Id { get; set; }
+        /// <summary>DCUAHANG.ID; rỗng = dùng chung khi không chia cửa hàng.</summary>
+        public string StoreId { get; set; }
+        public string ProviderCode { get; set; }
+        public EInvoiceEnvironment Environment { get; set; }
+        public Dictionary<string, string> Settings { get; private set; }
+        public string SymbolId { get; set; }
+        public string Symbol { get; set; }
+        public string TemplateCode { get; set; }
+        public string DefaultTaxCode { get; set; }
+        public bool IsActive { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime? ModifiedAt { get; set; }
+
+        public string Get(string key)
+        {
+            string v;
+            return key != null && Settings.TryGetValue(key, out v) ? v : null;
+        }
+    }
+
+    public sealed class EInvoiceBuyer
+    {
+        public bool IsWalkIn { get; set; }
+        public string CustomerCode { get; set; }
+        public string BuyerName { get; set; }
+        public string CompanyName { get; set; }
+        public string TaxCode { get; set; }
+        public string CitizenId { get; set; }
+        public string Address { get; set; }
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public string BudgetUnitCode { get; set; }
+
+        public string DisplayName
+        {
+            get
+            {
+                if (IsWalkIn) return "Khách lẻ";
+                if (!string.IsNullOrWhiteSpace(CompanyName)) return CompanyName;
+                return string.IsNullOrWhiteSpace(BuyerName) ? "Khách lẻ" : BuyerName;
+            }
+        }
+    }
+
+    /// <summary>Một lần xuất HĐĐT cho một bill (bảng HDDT_HOADON).</summary>
+    public sealed class EInvoiceRecord
+    {
+        public EInvoiceRecord()
+        {
+            Buyer = new EInvoiceBuyer { IsWalkIn = true };
+        }
+
+        public string Id { get; set; }
+        public string BillId { get; set; }
+        public string BillNumber { get; set; }
+        public DateTime BillDate { get; set; }
+        public string StoreId { get; set; }
+        public string ProviderCode { get; set; }
+        public string DedupKey { get; set; }
+        public int Attempt { get; set; }
+        public string ProviderInvoiceId { get; set; }
+        public string Symbol { get; set; }
+        public string TemplateCode { get; set; }
+        public string InvoiceNumber { get; set; }
+        public string TaxAuthorityCode { get; set; }
+        public string LookupCode { get; set; }
+        public EInvoiceStatus Status { get; set; }
+        public string ProviderStatus { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal Total { get; set; }
+        public string TaxCode { get; set; }
+        public EInvoiceBuyer Buyer { get; set; }
+        public string LastError { get; set; }
+        public int SendCount { get; set; }
+        public string AbandonReason { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime? ModifiedAt { get; set; }
+        /// <summary>ID dòng bị thay thế; null = hóa đơn gốc (sửa đổi 1).</summary>
+        public string ReplacesId { get; set; }
+        public string ReplaceReason { get; set; }
+
+        public bool IsReplacement
+        {
+            get { return !string.IsNullOrEmpty(ReplacesId); }
+        }
+
+        /// <summary>
+        /// Dòng đang giữ bill (nghiep-vu §1): khác Lỗi/Đã bỏ/Đã bị thay thế; dòng thay thế chỉ giữ bill khi đã Thành công.
+        /// </summary>
+        public bool HoldsBill
+        {
+            get { return EInvoiceStatusText.HoldsBill(Status) && (!IsReplacement || Status == EInvoiceStatus.Succeeded); }
+        }
+
+        /// <summary>Dòng thay thế còn chạy (chặn lập thay thế thứ hai cho cùng dòng gốc).</summary>
+        public bool ReplacementActive
+        {
+            get { return IsReplacement && Status != EInvoiceStatus.Failed && Status != EInvoiceStatus.Abandoned; }
+        }
+
+        /// <summary>Dòng thay thế chưa xong (Đang gửi/Chưa rõ/Đã tạo/Bị từ chối): chưa giữ bill, cũng chưa bị thay thế tiếp.</summary>
+        public bool ReplacementPending
+        {
+            get { return ReplacementActive && Status != EInvoiceStatus.Succeeded && Status != EInvoiceStatus.Replaced; }
+        }
+    }
+
+    public sealed class EInvoiceLogEntry
+    {
+        public string Id { get; set; }
+        public string RecordId { get; set; }
+        public DateTime Time { get; set; }
+        public string Operation { get; set; }
+        public int HttpStatus { get; set; }
+        public string Result { get; set; }
+        public string Message { get; set; }
+    }
+}

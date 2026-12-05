@@ -345,12 +345,13 @@ namespace Kazuko_FnB.Services
                 return Failed(ex);
             }
 
+            string einvoiceNote = _maintenance.BackupEInvoiceCompanion(sourceDatabasePath, finalPath);
             int deletedCount = plan.IsDefaultDirectory ? CleanupOldDefaultBackups(fullDir) : 0;
             return new AutoBackupRunResult
             {
                 Status = AutoBackupRunStatus.Succeeded,
                 BackupPath = finalPath,
-                Message = "Đã sao lưu: " + finalPath,
+                Message = "Đã sao lưu: " + finalPath + (string.IsNullOrEmpty(einvoiceNote) ? "" : Environment.NewLine + einvoiceNote),
                 DeletedOldCount = deletedCount
             };
         }
@@ -395,7 +396,10 @@ namespace Kazuko_FnB.Services
                 for (int i = 0; i < obsolete.Count; i++)
                 {
                     if (TryDeleteFile(obsolete[i]))
+                    {
                         deleted++;
+                        EInvoiceBackupCompanion.DeleteFor(obsolete[i]);
+                    }
                 }
             }
             catch (IOException) { }

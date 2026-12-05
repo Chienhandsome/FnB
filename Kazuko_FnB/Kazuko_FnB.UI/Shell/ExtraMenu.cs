@@ -1,30 +1,24 @@
+using System.Collections.Generic;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Mục ngoài app gốc (docs/specs/appfood-hddt-tu-xa.md): nút "AppFood", "HĐĐT", "Từ xa" trước "Nhân sự" và thẻ
-    /// "Hóa đơn điện tử" ở Truy cập nhanh. Mới có giao diện: bấm vào mở tab "sẽ được bổ sung".
+    /// "Hóa đơn điện tử" ở Truy cập nhanh. HĐĐT có 2 mục (docs/specs/hoa-don-dien-tu/giao-dien.md §1):
+    /// "Danh sách hóa đơn điện tử" và "Cấu hình kết nối" (chỉ admin). AppFood, Từ xa vẫn mở tab "sẽ được bổ sung".
     /// </summary>
     internal static class ExtraMenu
     {
-        private static readonly string[][] Providers =
-        {
-            new[] { "viettel", "Viettel" },
-            new[] { "vnpt", "VNPT" },
-            new[] { "misa", "MISA" },
-            new[] { "bkav", "BKAV" },
-            new[] { "fpt", "FPT" },
-            new[] { "easyinvoice", "EasyInvoice" }
-        };
-
-        public static void Add(MenuModel model)
+        public static void Add(MenuModel model, bool isAdmin)
         {
             var invoice = new MenuNode { Id = "ext.einvoice", Title = "HĐĐT", RawName = "HĐĐT" };
             var group = new QuickGroup { Title = "Hóa đơn điện tử", Glyph = GlyphMap.ForGroup("Hóa đơn điện tử"), Columns = 2 };
-            foreach (string[] p in Providers)
+            var items = new List<MenuNode> { Leaf(EInvoiceUi.ListMenuId, EInvoiceUi.ListTitle) };
+            if (isAdmin)
+                items.Add(Leaf(EInvoiceUi.ConfigMenuId, EInvoiceUi.ConfigTitle));
+            foreach (MenuNode item in items)
             {
-                MenuNode item = Leaf("ext.einvoice." + p[0], p[1]);
                 invoice.Children.Add(item);
                 group.Items.Add(item);
             }

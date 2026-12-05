@@ -39,6 +39,7 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
@@ -54,6 +55,17 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EInvoice\EInvoiceBackupCompanion.cs" />
+    <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
+    <Compile Include="EInvoice\EInvoiceCalculator.cs" />
+    <Compile Include="EInvoice\EInvoiceHttpClient.cs" />
+    <Compile Include="EInvoice\EInvoiceSecretProtector.cs" />
+    <Compile Include="EInvoice\EInvoiceService.Issue.cs" />
+    <Compile Include="EInvoice\EInvoiceService.Replace.cs" />
+    <Compile Include="EInvoice\EInvoiceService.cs" />
+    <Compile Include="EInvoice\IEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\SimulatedEInvoiceProvider.cs" />
+    <Compile Include="EInvoice\UnsupportedEInvoiceProvider.cs" />
     <Compile Include="ActivityLogger.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />

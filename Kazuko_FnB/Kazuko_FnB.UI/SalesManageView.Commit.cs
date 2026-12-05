@@ -132,6 +132,8 @@ namespace Kazuko_FnB.UI
             LastPreparedPaymentForTest = ctx;
             if (SuppressPopup)
                 return;
+            if (!ConfirmEInvoiceChange(_activeBillId))
+                return;
 
             DateTime originalDate = _loadedDetail != null && _loadedDetail.Header != null
                 ? _loadedDetail.Header.Ngay.Date
@@ -230,6 +232,8 @@ namespace Kazuko_FnB.UI
             string reason = ServiceTransferConstants.CancelDefaultReason;
             if (!SuppressPopup)
             {
+                if (!ConfirmEInvoiceChange(item.Id))
+                    return;
                 if (SystemConfig.NhapLyDoKhiHuyHoaDon)
                 {
                     reason = PromptDialog.Ask(this, "LÝ DO HỦY HÓA ĐƠN", "Nhập lý do hủy hóa đơn số '" + item.Name + "':", "");

@@ -46,6 +46,7 @@ namespace Kazuko_FnB.UI
         private readonly InputBox _txtFilter = new InputBox();
         private readonly FlatButton _btnReload = new FlatButton { Text = "Tải dữ liệu", Tag = "primary" };
         private readonly FlatButton _btnCancelBill = new FlatButton { Text = "Hủy phiếu", Tag = "danger" };
+        private readonly FlatButton _btnEInvoice = new FlatButton { Text = "Xuất HĐĐT" };
         private readonly DataGridView _billGrid = new DataGridView { Dock = DockStyle.Fill };
         private readonly Label _leftEmpty = new Label { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleCenter, Text = "Không có hóa đơn đã thanh toán trong khoảng ngày đã chọn", Visible = false };
         private readonly Timer _loadTimer = new Timer { Interval = 120 };
