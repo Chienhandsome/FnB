@@ -53,4 +53,4 @@ Base `e0965c5`. Nguồn gốc: [tiền bill](cong-thuc-nghiep-vu.md), [kho, giá
 
 ## 6. Chiến chốt 06/12/2026
 
-C1–C7 đồng ý theo đề xuất: C1 giữ cờ `CONNO` mới; C2 giữ ghi đủ cột bill nhóm; C3 phiếu chi NCC làm nợ giảm ở mọi nơi; C4 vẫn cần đo bằng app gốc trước khi chốt (chưa đo); C5 giữ lọc `STATUS = 30`, đếm trên DB thật trước bàn giao; C6 giữ làm tròn ra xa số 0; C7 giữ nguyên văn SQL lãi gộp đến khi khớp xong.
+C1–C7 đồng ý theo đề xuất: C1 giữ cờ `CONNO` mới; C2 giữ ghi đủ cột bill nhóm; C3 phiếu chi NCC làm nợ giảm ở mọi nơi; C4 đã xét 06/12: bill nhóm `NHOMGUID` chỉ tạo bằng nút "Ngắt giờ" (`Sử dụng dịch vụ code.cs:226-260`), nút này chỉ hiện khi `CoNgatGio` (ứng dụng BIDA hoặc `ChoPhepDungNhieuBangGiaTrenBill = 30`); DB mẫu cả hai đều 0, màn chính app gốc không có nút. Không dựng được tình huống trên cấu hình này, nên coi là ngoài phạm vi (liên quan tiền giờ); không đo; C5 giữ lọc `STATUS = 30`, đếm trên DB thật trước bàn giao; C6 giữ làm tròn ra xa số 0; C7 giữ nguyên văn SQL lãi gộp đến khi khớp xong.
