@@ -1,6 +1,6 @@
 # HĐĐT — kết nối VNPT (05/12/2026)
 
-Spec: `docs/specs/hddt-vnpt/` (Chiến duyệt 05/12). Patch `hddt-vnpt.patch`, base `f99e849` **sau** `hddt-sua-doi-2.patch` và `sua-tab-dang-nhap.patch`. Chưa commit.
+Spec: `docs/specs/hddt-vnpt/` (Chiến duyệt 05/12). Commit `15cf928`, base `f99e849`.
 
 ## Đã làm
 - Phần chung sửa đổi 3: cờ `--hddt-may-thu` (`EInvoiceProviderRegistry.TestServer`), ô "URL máy thử" chỉ hiện khi bật cờ, hộp Xuất ghi "MÁY THỬ – không gửi cơ quan thuế" (màu Info), thông báo có tiền tố `[máy thử host]` để nhật ký ghi máy chủ. `EInvoiceProviderCommon` (Services) + tiền bằng chữ qua `No1Lib.Sys.DocSo.ToVndWords` gán ở `Program.Main`.

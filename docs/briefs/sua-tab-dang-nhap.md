@@ -1,6 +1,6 @@
 # Sửa thanh tab đăng nhập (05/12/2026)
 
-Base `f99e849`. Trạng thái: **chưa commit**. Chiến chọn mẫu B trong hai phác thảo (A gạch chân, B nền nhạt + ô chọn tô màu).
+Base `f99e849`. Trạng thái: commit `902edac`. Chiến chọn mẫu B trong hai phác thảo (A gạch chân, B nền nhạt + ô chọn tô màu).
 
 ## Đã làm
 - `Controls/SegmentedTabs.cs`: bỏ viền khung, viền ô chọn và bóng; bỏ thuộc tính `BorderColor` (chỉ form đăng nhập dùng).

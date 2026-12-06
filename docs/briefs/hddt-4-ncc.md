@@ -1,6 +1,6 @@
 # HĐĐT — kết nối Bkav, EasyInvoice, Viettel, MobiFone (05/12/2026)
 
-Spec: `docs/specs/hddt-{bkav,easyinvoice,viettel,mobifone}/` (Chiến duyệt 05/12). Patch `hddt-4-ncc.patch` (một patch cho cả 4 vì dùng chung `EInvoiceProviderShared.cs`), base `f99e849` **sau** `hddt-sua-doi-2.patch` → `sua-tab-dang-nhap.patch` → `hddt-vnpt.patch`. Chưa commit.
+Spec: `docs/specs/hddt-{bkav,easyinvoice,viettel,mobifone}/` (Chiến duyệt 05/12). Commit `26e2f64` (một commit cho cả 4 vì dùng chung `EInvoiceProviderShared.cs`).
 
 ## Đã làm
 - `Services/EInvoice/EInvoiceProviderShared.cs`: đường gửi HTTP thay được cho selftest, ô Mẫu số/Ký hiệu nhập tay, `EInvoiceTokenCache`, đọc JSON mềm.
