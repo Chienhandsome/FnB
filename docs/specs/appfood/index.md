@@ -32,3 +32,4 @@ Quán bán qua 4 app giao đồ ăn. Sếp xác nhận (06/12/2026): chỉ quán
 | [`nghiep-vu.md`](nghiep-vu.md) | File dữ liệu, trạng thái đơn, ánh xạ món, lớp giao tiếp, nhập tay, quyền, sao lưu, bảo mật |
 | [`giao-dien.md`](giao-dien.md) | Tab AppFood: lưới đơn, chi tiết, ánh xạ món, cấu hình, thông báo đơn mới |
 | [`nghiem-thu.md`](nghiem-thu.md) | Acceptance criteria, kế hoạch implement, rủi ro, câu hỏi mở |
+| [`shopeefood-doc-don.md`](shopeefood-doc-don.md) | P2a (đã duyệt, chưa code): nhúng trang quản lý ShopeeFood vào tab AppFood và đọc đơn về danh sách, không chính thức |
