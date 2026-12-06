@@ -156,6 +156,58 @@ namespace Kazuko_FnB.UI.Printing
             }
         }
 
+        /// <summary>
+        /// In phiếu chế biến cho đơn ngoài bàn (AppFood): dùng chung cấu hình và mẫu in bếp, nhưng KHÔNG ghi TINCHEBIEN
+        /// và không đụng bill nào. Trả true nếu mọi phiếu in xong; <paramref name="message"/> là lý do khi không in được.
+        /// </summary>
+        public static bool PrintExternal(
+            Control host,
+            string databasePath,
+            UserSession session,
+            string title,
+            string caption,
+            IList<KitchenPendingItem> items,
+            out string message)
+        {
+            message = null;
+            try
+            {
+                KitchenPrintSettings settings = TableService.ReadKitchenSettings();
+                bool needsSetup;
+                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(settings, "", items, CreateDefaultPrinterStore(), out needsSetup);
+                if (batches.Count == 0)
+                {
+                    message = needsSetup || !settings.Enabled
+                        ? "Chưa bật hoặc chưa cấu hình máy in chế biến (Cấu hình in bếp)."
+                        : "Không có món để in.";
+                    return false;
+                }
+                PrintTemplateRecord template = ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, null);
+                Dictionary<string, bool> flags = new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template);
+                CompanyPrintInfo company = FormPrintCoordinator.LoadCompanyInfoSafe(databasePath);
+                string printedBy = DocumentPrintCoordinator.ResolvePrintedBy(session);
+                var plan = new KitchenPrintPlan { BillName = title, TableName = caption, AreaName = "" };
+                IWin32Window owner = host == null ? null : host.FindForm();
+                IPrintOutputHandler output = new WinFormsPrintOutputHandler();
+                DateTime now = DateTime.Now;
+                string counterPrinter = ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter();
+                for (int i = 0; i < batches.Count; i++)
+                {
+                    if (!PrintSingleBatch(owner, plan, batches[i], 1, template, flags, company, printedBy, now, settings, counterPrinter, output))
+                    {
+                        message = "In phiếu \"" + batches[i].Caption + "\" không thành công.";
+                        return false;
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                message = "Không thể in chế biến: " + ex.Message;
+                return false;
+            }
+        }
+
         private static bool PrintSingleBatch(
             IWin32Window owner,
             KitchenPrintPlan plan,

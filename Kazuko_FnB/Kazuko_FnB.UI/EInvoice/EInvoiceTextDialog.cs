@@ -46,6 +46,13 @@ namespace Kazuko_FnB.UI
                 return dlg.ShowDialog(owner) == DialogResult.OK ? dlg._text.Text.Trim() : null;
         }
 
+        /// <summary>Hộp xem chữ chỉ đọc dùng chung (nhật ký AppFood...).</summary>
+        public static void ShowText(IWin32Window owner, string title, string subtitle, string text)
+        {
+            using (var dlg = new EInvoiceTextDialog(title, subtitle, text, true, 760, 460))
+                dlg.ShowDialog(owner);
+        }
+
         public static void ShowLogs(IWin32Window owner, string billNumber, IList<EInvoiceLogEntry> logs)
         {
             var sb = new StringBuilder();

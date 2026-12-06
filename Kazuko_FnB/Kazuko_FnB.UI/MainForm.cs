@@ -116,7 +116,7 @@ namespace Kazuko_FnB.UI
             MainMenuStrip = _menu;
 
             _clock.Interval = 1000;
-            _clock.Tick += delegate { UpdateStatus(); };
+            _clock.Tick += delegate { UpdateStatus(); AppFoodTick(); };
             _clock.Start();
 
             ApplyFormTheme();

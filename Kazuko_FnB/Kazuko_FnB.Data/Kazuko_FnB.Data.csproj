@@ -51,6 +51,10 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AppFoodStore.cs" />
+    <Compile Include="AppFoodRepository.cs" />
+    <Compile Include="AppFoodRepository.Support.cs" />
+    <Compile Include="AppFoodProductReader.cs" />
     <Compile Include="EInvoiceStore.cs" />
     <Compile Include="EInvoiceRepository.cs" />
     <Compile Include="EInvoiceRepository.Records.cs" />

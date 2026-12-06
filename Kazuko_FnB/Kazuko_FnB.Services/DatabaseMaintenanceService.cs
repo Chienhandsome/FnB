@@ -188,7 +188,7 @@ namespace Kazuko_FnB.Services
             {
                 _backupRepo.Backup(fullSource, fullTarget);
                 // Sao lưu tay thì kèm luôn file HĐĐT; sao lưu tự động (tệp tạm) gọi BackupEInvoiceCompanion sau khi đổi tên.
-                string note = ensureGbkExtension ? EInvoiceBackupCompanion.Backup(_backupRepo, fullSource, fullTarget) : null;
+                string note = ensureGbkExtension ? BackupEInvoiceCompanion(fullSource, fullTarget) : null;
                 return DatabaseOperationResult.Ok(WithNote(BackupSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
@@ -272,7 +272,9 @@ namespace Kazuko_FnB.Services
             try
             {
                 _backupRepo.Restore(fullBackup, fullTarget, targetExistedBefore);
-                string note = EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget);
+                string note = AppFoodBackupCompanion.Join(
+                    EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                    AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
                 return DatabaseOperationResult.Ok(WithNote(RestoreSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
@@ -284,10 +286,12 @@ namespace Kazuko_FnB.Services
             }
         }
 
-        /// <summary>Sao lưu file HĐĐT kèm theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
+        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
         public string BackupEInvoiceCompanion(string sourceDatabasePath, string mainBackupPath)
         {
-            return EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath);
+            return AppFoodBackupCompanion.Join(
+                EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
         }
 
         private static string WithNote(string message, string note)

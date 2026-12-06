@@ -1,0 +1,70 @@
+using System;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
+
+namespace Kazuko_FnB.UI
+{
+    /// <summary>
+    /// Màn AppFood (docs/specs/appfood/giao-dien.md §2): 3 tab trong màn: Đơn hàng, Ánh xạ món, Cấu hình (chỉ quản trị viên).
+    /// File dữ liệu AppFood được tạo lúc mở màn lần đầu, không tạo lúc đăng nhập.
+    /// </summary>
+    internal sealed class AppFoodView : Panel
+    {
+        private readonly TabControl _tabs = new ThemedTabControl { Dock = DockStyle.Fill };
+        private readonly AppFoodOrdersPanel _orders;
+        private readonly AppFoodMappingPanel _mapping;
+
+        public AppFoodView(UserSession session)
+        {
+            DoubleBuffered = true;
+            Dock = DockStyle.Fill;
+            AppFoodService service = new AppFoodService(session);
+            _orders = new AppFoodOrdersPanel(session, service) { Dock = DockStyle.Fill };
+            _mapping = new AppFoodMappingPanel(session, service) { Dock = DockStyle.Fill };
+            AddPage("Đơn hàng", _orders);
+            AddPage("Ánh xạ món", _mapping);
+            if (session.IsAdmin)
+                AddPage("Cấu hình", new AppFoodConfigPanel(service) { Dock = DockStyle.Fill });
+            _tabs.SelectedIndexChanged += delegate
+            {
+                if (_tabs.SelectedTab != null && _tabs.SelectedTab.Controls.Contains(_mapping))
+                    _mapping.Reload();
+                else if (_tabs.SelectedTab != null && _tabs.SelectedTab.Controls.Contains(_orders))
+                    _orders.Reload();
+            };
+            Controls.Add(_tabs);
+            ThemeManager.ThemeChanged += OnThemeChanged;
+            BackColor = ThemeManager.Current.Background;
+        }
+
+        /// <summary>Chỉ cho --render-screen (tab=N).</summary>
+        internal void SelectTab(int index)
+        {
+            if (index >= 0 && index < _tabs.TabPages.Count)
+                _tabs.SelectedIndex = index;
+        }
+
+        private void AddPage(string title, Control content)
+        {
+            var page = new TabPage(title) { Padding = new Padding(0) };
+            page.Controls.Add(content);
+            _tabs.TabPages.Add(page);
+        }
+
+        private void OnThemeChanged(object sender, EventArgs e)
+        {
+            BackColor = ThemeManager.Current.Background;
+            Invalidate(true);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                ThemeManager.ThemeChanged -= OnThemeChanged;
+            base.Dispose(disposing);
+        }
+    }
+}

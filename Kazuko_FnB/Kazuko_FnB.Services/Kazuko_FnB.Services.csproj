@@ -70,6 +70,10 @@
     <Compile Include="EInvoice\EasyInvoice\EasyInvoiceProvider.cs" />
     <Compile Include="EInvoice\EasyInvoice\EasyResponse.cs" />
     <Compile Include="EInvoice\EasyInvoice\EasyXml.cs" />
+    <Compile Include="AppFood\AppFoodBackupCompanion.cs" />
+    <Compile Include="AppFood\AppFoodProviders.cs" />
+    <Compile Include="AppFood\AppFoodRules.cs" />
+    <Compile Include="AppFood\AppFoodService.cs" />
     <Compile Include="EInvoice\EInvoiceBackupCompanion.cs" />
     <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.cs" />

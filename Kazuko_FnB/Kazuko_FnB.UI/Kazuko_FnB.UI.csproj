@@ -1329,6 +1329,15 @@
     <Compile Include="Dialogs\ScreenFactory.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
+    <Compile Include="AppFood\AppFoodUi.cs" />
+    <Compile Include="AppFood\AppFoodOrderDialog.cs" />
+    <Compile Include="AppFood\AppFoodOrdersPanel.cs" />
+    <Compile Include="AppFood\AppFoodMappingPanel.cs" />
+    <Compile Include="AppFood\AppFoodConfigPanel.cs" />
+    <Compile Include="AppFood\AppFoodView.cs" />
+    <Compile Include="AppFood\AppFoodPreviewForm.cs" />
+    <Compile Include="Dialogs\ScreenFactory.AppFood.cs" />
+    <Compile Include="MainForm.AppFood.cs" />
     <Compile Include="Dialogs\ScreenFactory.EInvoice.cs" />
     <Compile Include="Dialogs\ServiceOrderDialogs.cs">
       <SubType>Form</SubType>
