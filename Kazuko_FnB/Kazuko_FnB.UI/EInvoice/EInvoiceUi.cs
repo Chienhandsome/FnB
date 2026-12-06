@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI
     {
         public const string ListMenuId = "ext.einvoice.list";
         public const string ConfigMenuId = "ext.einvoice.config";
-        public const string ListTitle = "Danh sách hóa đơn điện tử";
+        public const string ListTitle = "Danh sách HĐĐT";
         public const string ConfigTitle = "Cấu hình kết nối";
 
         /// <summary>Thư mục lưu PDF lần trước (nhớ trong phiên chạy app).</summary>

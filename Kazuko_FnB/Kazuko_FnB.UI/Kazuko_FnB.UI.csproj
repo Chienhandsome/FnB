@@ -181,13 +181,23 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="MainForm.Reload.cs" />
+    <Compile Include="MainForm.Reload.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Reload\IReloadOnActivate.cs" />
     <Compile Include="Reload\ViewState.cs" />
-    <Compile Include="Reload\DocumentListsReload.cs" />
-    <Compile Include="Reload\ReportViewsReload.cs" />
-    <Compile Include="Reload\WorkViewsReload.cs" />
-    <Compile Include="Reload\TemplateEditorViewReload.cs" />
+    <Compile Include="Reload\DocumentListsReload.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Reload\ReportViewsReload.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Reload\WorkViewsReload.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Reload\TemplateEditorViewReload.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -203,7 +213,9 @@
     <Compile Include="CatalogView.Barcode.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CatalogView.ListPrint.cs" />
+    <Compile Include="CatalogView.ListPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Customer.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -318,7 +330,9 @@
     <Compile Include="VoucherListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="VoucherListView.ListPrint.cs" />
+    <Compile Include="VoucherListView.ListPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="PurchaseListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -328,7 +342,9 @@
     <Compile Include="PurchaseListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="PurchaseListView.ListPrint.cs" />
+    <Compile Include="PurchaseListView.ListPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="StockDocumentListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -338,7 +354,9 @@
     <Compile Include="StockDocumentListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="StockDocumentListView.ListPrint.cs" />
+    <Compile Include="StockDocumentListView.ListPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="StockTakeListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -348,7 +366,9 @@
     <Compile Include="StockTakeListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="StockTakeListView.ListPrint.cs" />
+    <Compile Include="StockTakeListView.ListPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="InventoryView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -479,7 +499,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ServiceOrderView.Compact.cs">
-      <SubType>UserControl</SubType>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="ServiceOrderView.ActionColumn.cs">
       <SubType>Component</SubType>
@@ -500,7 +520,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.Compact.cs">
-      <SubType>UserControl</SubType>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.Layout.cs">
       <SubType>Component</SubType>
@@ -514,15 +534,31 @@
     <Compile Include="SalesManageView.EditLines.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="EInvoice\EInvoiceConfigView.Data.cs" />
-    <Compile Include="EInvoice\EInvoiceConfigView.cs" />
-    <Compile Include="EInvoice\EInvoiceIssueDialog.cs" />
-    <Compile Include="EInvoice\EInvoiceListView.Actions.cs" />
-    <Compile Include="EInvoice\EInvoiceListView.cs" />
-    <Compile Include="EInvoice\EInvoicePreviewForm.cs" />
-    <Compile Include="EInvoice\EInvoiceTextDialog.cs" />
+    <Compile Include="EInvoice\EInvoiceConfigView.Data.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoiceConfigView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoiceIssueDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoiceListView.Actions.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoiceListView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoicePreviewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EInvoice\EInvoiceTextDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="EInvoice\EInvoiceUi.cs" />
-    <Compile Include="SalesManageView.EInvoice.cs" />
+    <Compile Include="SalesManageView.EInvoice.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.Commit.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -538,7 +574,9 @@
     <Compile Include="Dialogs\CancelledBillPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\ItemSalesDetailDialog.cs" />
+    <Compile Include="Dialogs\ItemSalesDetailDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ItemSalesPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -554,7 +592,9 @@
     <Compile Include="Dialogs\OrderControlPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\ConfirmDeleteActivityLogDialog.cs" />
+    <Compile Include="Dialogs\ConfirmDeleteActivityLogDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\FundPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -580,26 +620,48 @@
     <Compile Include="Controls\IconToolbar.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Dialogs\BookingMethodEditDialog.cs" />
-    <Compile Include="Dialogs\BookingPreviewForm.cs" />
-    <Compile Include="Controls\DateBox.cs" />
+    <Compile Include="Dialogs\BookingMethodEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\BookingPreviewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\DateBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\FilterGroup.cs" />
     <Compile Include="Controls\CompactSalesColumns.cs" />
     <Compile Include="Controls\TimeBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Controls\NumberBox.cs" />
-    <Compile Include="Controls\FieldFrame.cs" />
+    <Compile Include="Controls\NumberBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\FieldFrame.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\FieldLayout.cs" />
-    <Compile Include="Controls\PlaceholderTextBox.cs" />
-    <Compile Include="Controls\ThemedTabControl.cs" />
-    <Compile Include="Controls\ThemedToggles.cs" />
-    <Compile Include="Controls\ThemedGroupBox.cs" />
+    <Compile Include="Controls\PlaceholderTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedTabControl.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedToggles.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ThemedGroupBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\ThemedBorder.cs" />
     <Compile Include="Controls\DetailGridMenu.cs" />
     <Compile Include="Controls\DetailTabsHost.cs" />
-    <Compile Include="Controls\FilterTree.cs" />
-    <Compile Include="Controls\ImageCombo.cs" />
+    <Compile Include="Controls\FilterTree.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\ImageCombo.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\InputBox.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -615,7 +677,9 @@
     <Compile Include="Controls\StatTile.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Controls\ThemeCard.cs" />
+    <Compile Include="Controls\ThemeCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\ThemedContextMenu.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -866,40 +930,86 @@
     <Compile Include="Printing\ListPrintBuilder.cs" />
     <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
-    <Compile Include="Printing\ListPrintConfigDialog.cs" />
+    <Compile Include="Printing\ListPrintConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Printing\ListPrintCoordinator.cs" />
-    <Compile Include="Dialogs\BookingEditDialog.cs" />
-    <Compile Include="Dialogs\BookingEditDialog.Print.cs" />
-    <Compile Include="Dialogs\BookingEditDialog.Deposit.cs" />
-    <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs" />
+    <Compile Include="Dialogs\BookingEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\BookingEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\BookingEditDialog.Deposit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\NumericEditGridCell.cs" />
-    <Compile Include="Dialogs\QuoteEditDialog.cs" />
-    <Compile Include="Dialogs\QuoteEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\QuoteEditDialog.Lines.cs" />
-    <Compile Include="Dialogs\QuoteEditDialog.Print.cs" />
-    <Compile Include="Dialogs\QuoteExcelImportDialog.cs" />
+    <Compile Include="Dialogs\QuoteEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteEditDialog.Lines.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteExcelImportDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\QuoteExcelReader.cs" />
     <Compile Include="Dialogs\QuotePreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\QuoteQuantityDialog.cs" />
+    <Compile Include="Dialogs\QuoteQuantityDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\CatalogPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\ChangePasswordDialog.cs" />
+    <Compile Include="Dialogs\ChangePasswordDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\NewDatabaseAction.cs" />
-    <Compile Include="Dialogs\BackupDatabaseDialog.cs" />
-    <Compile Include="Dialogs\RestoreDatabaseDialog.cs" />
-    <Compile Include="Dialogs\ConfigDialog.cs" />
-    <Compile Include="Dialogs\NumberTemplateDialog.cs" />
-    <Compile Include="Dialogs\CustomerEditDialog.cs" />
-    <Compile Include="Dialogs\CustomerEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\CustomerGroupEditDialog.cs" />
-    <Compile Include="Dialogs\CustomerGroupEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\GroupEditDialog.cs" />
+    <Compile Include="Dialogs\BackupDatabaseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RestoreDatabaseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\NumberTemplateDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerGroupEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\GroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\IScreenPreview.cs" />
-    <Compile Include="Dialogs\ImageLibraryDialog.cs" />
-    <Compile Include="Dialogs\ImagePickerDialog.cs" />
+    <Compile Include="Dialogs\ImageLibraryDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ImagePickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PhieuThuDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -915,22 +1025,54 @@
     <Compile Include="Dialogs\PhieuThuDialog.PrepaidCard.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\PhieuThuDialog.Print.cs" />
-    <Compile Include="Dialogs\CashReasonEditDialog.cs" />
-    <Compile Include="Dialogs\BankAccountEditDialog.cs" />
-    <Compile Include="Dialogs\WarehouseEditDialog.cs" />
-    <Compile Include="Dialogs\StoreEditDialog.cs" />
-    <Compile Include="Dialogs\EmployeeEditDialog.cs" />
-    <Compile Include="Dialogs\EmployeeEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\EmployeeFolderEditDialog.cs" />
-    <Compile Include="Dialogs\EmployeeTrashDialog.cs" />
-    <Compile Include="Dialogs\ShiftEditDialog.cs" />
-    <Compile Include="Dialogs\RewardPenaltyEditDialog.cs" />
-    <Compile Include="Dialogs\RewardPenaltyEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\RepairNoticeEditDialog.cs" />
-    <Compile Include="Dialogs\RepairNoticeEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\WifiPasswordEditDialog.cs" />
-    <Compile Include="Dialogs\WifiGroupEditDialog.cs" />
+    <Compile Include="Dialogs\PhieuThuDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CashReasonEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\BankAccountEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\WarehouseEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StoreEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\EmployeeEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\EmployeeEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\EmployeeFolderEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\EmployeeTrashDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ShiftEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RewardPenaltyEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RewardPenaltyEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RepairNoticeEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RepairNoticeEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\WifiPasswordEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\WifiGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PayrollCreateDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -943,43 +1085,105 @@
     <Compile Include="Dialogs\PayrollPayoutDialog.Actions.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\SupplierEditDialog.cs" />
-    <Compile Include="Dialogs\SupplierGroupEditDialog.cs" />
-    <Compile Include="Dialogs\GiftVoucherEditDialog.cs" />
-    <Compile Include="Dialogs\GiftVoucherGroupEditDialog.cs" />
-    <Compile Include="Dialogs\PrepaidCardEditDialog.cs" />
-    <Compile Include="Dialogs\PrepaidCardEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\PrepaidCardGroupEditDialog.cs" />
-    <Compile Include="Dialogs\ProductGroupTreePickerDialog.cs" />
-    <Compile Include="Dialogs\PromotionProductPickerDialog.cs" />
-    <Compile Include="Dialogs\PromotionEditDialog.cs" />
-    <Compile Include="Dialogs\PromotionEditDialog.Details.cs" />
-    <Compile Include="Dialogs\PromotionEditDialog.Lines.cs" />
-    <Compile Include="Dialogs\PromotionEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\PurchaseEditDialog.cs" />
-    <Compile Include="Dialogs\PurchaseEditDialog.Lines.cs" />
-    <Compile Include="Dialogs\PurchaseEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\PurchaseEditDialog.Helpers.cs" />
-    <Compile Include="Dialogs\PurchaseEditDialog.Print.cs" />
+    <Compile Include="Dialogs\SupplierEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\SupplierGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\GiftVoucherEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\GiftVoucherGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrepaidCardEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrepaidCardEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrepaidCardGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductGroupTreePickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromotionProductPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromotionEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromotionEditDialog.Details.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromotionEditDialog.Lines.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromotionEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.Lines.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.Helpers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PurchasePreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\StockDocumentEditDialog.cs" />
-    <Compile Include="Dialogs\StockDocumentEditDialog.Lines.cs" />
-    <Compile Include="Dialogs\StockDocumentEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\StockDocumentEditDialog.Helpers.cs" />
-    <Compile Include="Dialogs\StockDocumentEditDialog.Print.cs" />
+    <Compile Include="Dialogs\StockDocumentEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.Lines.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.Helpers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\StockDocumentPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\StockTakeEditDialog.cs" />
-    <Compile Include="Dialogs\StockTakeEditDialog.Lines.cs" />
-    <Compile Include="Dialogs\StockTakeEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\StockTakeEditDialog.Helpers.cs" />
-    <Compile Include="Dialogs\StockTakeEditDialog.Print.cs" />
-    <Compile Include="Dialogs\StockTakeEditDialog.ExcelImport.cs" />
-    <Compile Include="Dialogs\StockTakeExcelImportDialog.cs" />
-    <Compile Include="Dialogs\UncountedStockDialog.cs" />
+    <Compile Include="Dialogs\StockTakeEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.Lines.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.Helpers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.ExcelImport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeExcelImportDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\UncountedStockDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\StockTakePreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1007,43 +1211,115 @@
     <Compile Include="Dialogs\OpeningDebtPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\CostRecalcDialog.cs" />
-    <Compile Include="Dialogs\MaterialRegenDialog.cs" />
-    <Compile Include="Dialogs\PickRoomDialog.cs" />
-    <Compile Include="Dialogs\ConfigTemplatePage.cs" />
-    <Compile Include="Dialogs\TemplateEditorView.cs" />
-    <Compile Include="Dialogs\ConfigDialog.Templates.cs" />
-    <Compile Include="Dialogs\LineNoteDialog.cs" />
-    <Compile Include="Dialogs\RecordPropertiesDialog.cs" />
-    <Compile Include="Dialogs\QuickNoteDialog.cs" />
-    <Compile Include="Dialogs\QuickNoteDialog.Formatting.cs" />
-    <Compile Include="Dialogs\PromptDialog.cs" />
-    <Compile Include="Dialogs\ReducePasswordDialog.cs" />
-    <Compile Include="Dialogs\ProductEditDialog.cs" />
+    <Compile Include="Dialogs\CostRecalcDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\MaterialRegenDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PickRoomDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ConfigTemplatePage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\TemplateEditorView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ConfigDialog.Templates.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\LineNoteDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RecordPropertiesDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuickNoteDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuickNoteDialog.Formatting.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PromptDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ReducePasswordDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />
-    <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs" />
-    <Compile Include="Dialogs\ProductQuickAddDialog.cs" />
-    <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs" />
-    <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs" />
-    <Compile Include="Dialogs\RecipeImportChoiceDialog.cs" />
-    <Compile Include="Dialogs\RecipeImportPreviewDialog.cs" />
-    <Compile Include="Dialogs\ProductQuickUpdateColumnMapDialog.cs" />
-    <Compile Include="Dialogs\ProductQuickUpdateDialog.cs" />
-    <Compile Include="Dialogs\ProductQuickUpdateDialog.Actions.cs" />
-    <Compile Include="Dialogs\RoomEditDialog.cs" />
-    <Compile Include="Dialogs\RoomEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\RoomEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\AreaEditDialog.cs" />
-    <Compile Include="Dialogs\AreaEditDialog.Layout.cs" />
-    <Compile Include="Dialogs\AreaEditDialog.Data.cs" />
-    <Compile Include="Dialogs\AreaEditDialog.Actions.cs" />
-    <Compile Include="Dialogs\QuickAddRoomDialog.cs" />
-    <Compile Include="Dialogs\AreaPickerDialog.cs" />
-    <Compile Include="Dialogs\ProductGroupEditDialog.cs" />
-    <Compile Include="Dialogs\ProductGroupPickerDialog.cs" />
-    <Compile Include="Dialogs\ProductHistoryDialog.cs" />
-    <Compile Include="Dialogs\QuantityDialog.cs" />
-    <Compile Include="Dialogs\RolesPanel.cs" />
+    <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickAddDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RecipeImportChoiceDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RecipeImportPreviewDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickUpdateColumnMapDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickUpdateDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductQuickUpdateDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RoomEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RoomEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RoomEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.Data.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuickAddRoomDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductGroupPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductHistoryDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuantityDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RolesPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Dialogs\AboutDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1054,7 +1330,9 @@
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
     <Compile Include="Dialogs\ScreenFactory.EInvoice.cs" />
-    <Compile Include="Dialogs\ServiceOrderDialogs.cs" />
+    <Compile Include="Dialogs\ServiceOrderDialogs.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\MoveMergeTableDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1073,12 +1351,24 @@
     <Compile Include="Dialogs\KitchenPrintDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\ThemeChooserDialog.cs" />
-    <Compile Include="Dialogs\AreaInvoicePrinterDialog.cs" />
-    <Compile Include="Dialogs\ThemedDialog.cs" />
-    <Compile Include="Dialogs\ThemedMessageDialog.cs" />
-    <Compile Include="Dialogs\UserEditDialog.cs" />
-    <Compile Include="Dialogs\UserManagerDialog.cs" />
+    <Compile Include="Dialogs\ThemeChooserDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaInvoicePrinterDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ThemedDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ThemedMessageDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\UserEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\UserManagerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Draw.cs" />
     <Compile Include="DynamicForm.cs">
       <SubType>Component</SubType>
@@ -1093,7 +1383,9 @@
     <Compile Include="MainForm.AutoBackup.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="MainForm.TemplateEditor.cs" />
+    <Compile Include="MainForm.TemplateEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Msg.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="QuickAccessView.cs">
@@ -1107,7 +1399,9 @@
     <Compile Include="Shell\ReportMenuTreeBuilder.cs" />
     <Compile Include="Shell\ToolbarLayout.cs" />
     <Compile Include="Shell\ExtraMenu.cs" />
-    <Compile Include="Dialogs\ToolbarCustomizeDialog.cs" />
+    <Compile Include="Dialogs\ToolbarCustomizeDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="ThemeApplier.cs" />
     <Compile Include="Theme\BuiltInThemes.cs" />
     <Compile Include="Theme\ContrastChecker.cs" />
@@ -1189,6 +1483,9 @@
       <Link>Data\TEMPLATE.FDB</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Assets\icons\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
