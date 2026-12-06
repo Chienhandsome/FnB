@@ -18,5 +18,5 @@ Spec: `docs/specs/hddt-vnpt/` (Chiến duyệt 05/12). Patch `hddt-vnpt.patch`, 
 - Build MSBuild đạt. Chụp `--render-screen` tab Cấu hình: VNPT 7 ô (có máy thử), MobiFone 4 ô; hộp Xuất với cờ máy thử.
 
 ## Chưa kiểm
-- **Selftest chưa chạy** (chờ Chiến đồng ý). Chưa gọi máy chủ VNPT thật/thử nào: tên trường đọc phản hồi (tra cứu, ký hiệu, chứng thư, PDF) đọc mềm theo nhiều tên, phải chốt khi có tài khoản thử.
+- Selftest 06/12 (Chiến yêu cầu): 1871 đạt, 0 lỗi, trên bản chép `POS TAP/Database/DATA.fdb`, commit `26e2f64` (13 mục VNPT đạt hết). Chưa gọi máy chủ VNPT thật/thử nào: tên trường đọc phản hồi (tra cứu, ký hiệu, chứng thư, PDF) đọc mềm theo nhiều tên, phải chốt khi có tài khoản thử.
 - Câu hỏi mở spec: ai cấp Client-Id, mã `TSuat` KCT/KKKNT, `HTTToan`.

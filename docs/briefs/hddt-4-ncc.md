@@ -19,5 +19,5 @@ Spec: `docs/specs/hddt-{bkav,easyinvoice,viettel,mobifone}/` (Chiến duyệt 05
 - Build MSBuild x86 đạt, không cảnh báo mới. Chụp tab Cấu hình 4 bên (Bkav có/không cờ máy thử): đủ ô; nhãn Bkav dài bị cắt → đã rút gọn.
 
 ## Chưa kiểm
-- **Selftest chưa chạy** (chờ Chiến đồng ý). Chưa gọi máy chủ thật/thử nào; tên trường phản hồi đọc mềm, chốt khi có tài khoản thử.
+- Selftest 06/12 (Chiến yêu cầu): 1871 đạt, 0 lỗi, trên bản chép `POS TAP/Database/DATA.fdb`, commit `26e2f64` (39 mục của 4 bên đạt hết). Chưa gọi máy chủ thật/thử nào; tên trường phản hồi đọc mềm, chốt khi có tài khoản thử.
 - Bkav: kiểu nén/AES là đoán (chưa đọc `RemoteCommand.dll`). EasyInvoice: tên lệnh thay thế đoán `api/business/replaceInvoice`. MobiFone: `type_cmd 206` cho MTT.
