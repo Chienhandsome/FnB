@@ -405,6 +405,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("THÔNG BÁO SỬA CHỮA - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

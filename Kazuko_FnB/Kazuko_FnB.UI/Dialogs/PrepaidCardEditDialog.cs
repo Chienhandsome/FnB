@@ -68,6 +68,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public string SavedId { get; private set; }
         public bool AnySaved { get; private set; }
+        public bool AnyVoucherChanged { get { return _anyVoucherChanged; } }
         public bool AnyChanged { get { return AnySaved || _anyVoucherChanged; } }
 
         // Hook kiểm thử UI (selftest).

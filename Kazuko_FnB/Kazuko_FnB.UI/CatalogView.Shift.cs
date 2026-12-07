@@ -303,12 +303,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_shiftMode || !_canAdd)
                 return;
-            using (var dlg = new ShiftEditDialog(ResolveShiftSession(), null, false))
-            {
-                OpenShiftDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshShiftAndSelect(dlg.SavedId);
-            }
+            ShowShiftDialog(null, false);
         }
 
         private void EditShift()
@@ -318,12 +313,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentShiftId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new ShiftEditDialog(ResolveShiftSession(), id, false))
-            {
-                OpenShiftDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshShiftAndSelect(dlg.SavedId);
-            }
+            ShowShiftDialog(id, false);
         }
 
         /// <summary>Nhấp đôi dòng ca: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc.</summary>
@@ -341,8 +331,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentShiftId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new ShiftEditDialog(ResolveShiftSession(), id, true))
+            ShowShiftDialog(id, true);
+        }
+
+        private void ShowShiftDialog(string id, bool readOnly)
+        {
+            using (var dlg = new ShiftEditDialog(ResolveShiftSession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshShiftAndSelect(dlg.SavedId); };
                 OpenShiftDialog(dlg);
+            }
         }
 
         private void DeleteShift()

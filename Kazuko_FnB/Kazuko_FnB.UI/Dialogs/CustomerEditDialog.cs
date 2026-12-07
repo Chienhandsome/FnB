@@ -410,6 +410,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("KHÁCH HÀNG - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

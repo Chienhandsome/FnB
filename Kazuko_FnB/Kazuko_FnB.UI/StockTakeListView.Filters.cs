@@ -88,9 +88,8 @@ namespace Kazuko_FnB.UI
         {
             using (var dlg = new WarehouseEditDialog(_session, warehouseId, false))
             {
+                dlg.Saved += delegate { RefreshFilters(); };
                 dlg.ShowDialog(FindForm());
-                if (dlg.AnySaved)
-                    RefreshFilters();
             }
         }
 

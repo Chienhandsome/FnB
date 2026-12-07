@@ -298,12 +298,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_storeMode || !_canAdd)
                 return;
-            using (var dlg = new StoreEditDialog(ResolveStoreSession(), null, false))
-            {
-                OpenStoreDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshStoreAndSelect(dlg.SavedId);
-            }
+            ShowStoreDialog(null, false);
         }
 
         private void EditStore()
@@ -313,12 +308,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentStoreId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new StoreEditDialog(ResolveStoreSession(), id, false))
-            {
-                OpenStoreDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshStoreAndSelect(dlg.SavedId);
-            }
+            ShowStoreDialog(id, false);
         }
 
         /// <summary>Nhấp đôi dòng cửa hàng: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (Q4).</summary>
@@ -336,8 +326,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentStoreId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new StoreEditDialog(ResolveStoreSession(), id, true))
+            ShowStoreDialog(id, true);
+        }
+
+        private void ShowStoreDialog(string id, bool readOnly)
+        {
+            using (var dlg = new StoreEditDialog(ResolveStoreSession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshStoreAndSelect(dlg.SavedId); };
                 OpenStoreDialog(dlg);
+            }
         }
 
         private void DeleteStore()

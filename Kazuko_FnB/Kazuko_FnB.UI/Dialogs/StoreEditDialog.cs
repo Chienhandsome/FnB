@@ -399,6 +399,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("CỬA HÀNG - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

@@ -15,15 +15,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new CustomerGroupEditDialog(AppSession.Current, null, parentId, false))
-            {
-                OpenCustomerGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowCustomerGroupDialog(null, parentId, false);
         }
 
         private void EditCustomerGroup()
@@ -40,15 +32,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new CustomerGroupEditDialog(AppSession.Current, group, null, false))
-            {
-                OpenCustomerGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowCustomerGroupDialog(group, null, false);
         }
 
         /// <summary>Nhấp đôi nút nhóm trên cây: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (§9.0.2 Q10).</summary>
@@ -69,8 +53,23 @@ namespace Kazuko_FnB.UI
             CustomerGroupRow group = _customerGroupRepo.Load(id);
             if (group == null)
                 return;
-            using (var dlg = new CustomerGroupEditDialog(AppSession.Current, group, null, true))
+            ShowCustomerGroupDialog(group, null, true);
+        }
+
+        private void ShowCustomerGroupDialog(CustomerGroupRow group, string parentId, bool readOnly)
+        {
+            using (var dlg = new CustomerGroupEditDialog(AppSession.Current, group, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenCustomerGroupDialog(dlg);
+            }
         }
 
         private DialogResult OpenCustomerGroupDialog(CustomerGroupEditDialog dlg)

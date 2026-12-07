@@ -14,15 +14,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new GiftVoucherGroupEditDialog(ResolveGiftVoucherSession(), null, parentId, false))
-            {
-                OpenGiftVoucherGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowGiftVoucherGroupDialog(null, parentId, false);
         }
 
         private void EditGiftVoucherGroup()
@@ -39,15 +31,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new GiftVoucherGroupEditDialog(ResolveGiftVoucherSession(), group, null, false))
-            {
-                OpenGiftVoucherGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowGiftVoucherGroupDialog(group, null, false);
         }
 
         /// <summary>Nhấp đôi nút nhóm voucher trên cây: có quyền Sửa thì mở sửa; không có quyền Sửa thì mở chỉ đọc.</summary>
@@ -68,8 +52,23 @@ namespace Kazuko_FnB.UI
             GiftVoucherGroupRow group = _giftVoucherGroupService.LoadById(id);
             if (group == null)
                 return;
-            using (var dlg = new GiftVoucherGroupEditDialog(ResolveGiftVoucherSession(), group, null, true))
+            ShowGiftVoucherGroupDialog(group, null, true);
+        }
+
+        private void ShowGiftVoucherGroupDialog(GiftVoucherGroupRow group, string parentId, bool readOnly)
+        {
+            using (var dlg = new GiftVoucherGroupEditDialog(ResolveGiftVoucherSession(), group, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenGiftVoucherGroupDialog(dlg);
+            }
         }
 
         private DialogResult OpenGiftVoucherGroupDialog(GiftVoucherGroupEditDialog dlg)

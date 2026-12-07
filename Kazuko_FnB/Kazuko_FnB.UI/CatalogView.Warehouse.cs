@@ -265,12 +265,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_warehouseMode || !_canAdd)
                 return;
-            using (var dlg = new WarehouseEditDialog(ResolveWarehouseSession(), null, false))
-            {
-                OpenWarehouseDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshWarehouseAndSelect(dlg.SavedId);
-            }
+            ShowWarehouseDialog(null, false);
         }
 
         private void EditWarehouse()
@@ -280,12 +275,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentWarehouseId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new WarehouseEditDialog(ResolveWarehouseSession(), id, false))
-            {
-                OpenWarehouseDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshWarehouseAndSelect(dlg.SavedId);
-            }
+            ShowWarehouseDialog(id, false);
         }
 
         /// <summary>Nhấp đôi dòng kho hàng: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (Q4).</summary>
@@ -303,8 +293,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentWarehouseId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new WarehouseEditDialog(ResolveWarehouseSession(), id, true))
+            ShowWarehouseDialog(id, true);
+        }
+
+        private void ShowWarehouseDialog(string id, bool readOnly)
+        {
+            using (var dlg = new WarehouseEditDialog(ResolveWarehouseSession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshWarehouseAndSelect(dlg.SavedId); };
                 OpenWarehouseDialog(dlg);
+            }
         }
 
         private void DeleteWarehouse()

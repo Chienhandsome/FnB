@@ -330,12 +330,7 @@ namespace Kazuko_FnB.UI
             string groupId = SelectedGroupId();
             if (groupId == UnsetTag)
                 groupId = null;
-            using (var dlg = new CustomerEditDialog(AppSession.Current, null, groupId, false))
-            {
-                OpenCustomerDialog(dlg);
-                if (dlg.SavedId != null)
-                    RefreshCustomerAndSelect(dlg.SavedId);
-            }
+            ShowCustomerDialog(null, groupId, false);
         }
 
         private void EditCustomer()
@@ -345,12 +340,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentCustomerId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new CustomerEditDialog(AppSession.Current, id, null, false))
-            {
-                OpenCustomerDialog(dlg);
-                if (dlg.SavedId != null)
-                    RefreshCustomerAndSelect(dlg.SavedId);
-            }
+            ShowCustomerDialog(id, null, false);
         }
 
         /// <summary>Nhấp đôi dòng khách hàng: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (§9.0.2 Q10).</summary>
@@ -368,8 +358,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentCustomerId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new CustomerEditDialog(AppSession.Current, id, null, true))
+            ShowCustomerDialog(id, null, true);
+        }
+
+        private void ShowCustomerDialog(string id, string presetGroupId, bool readOnly)
+        {
+            using (var dlg = new CustomerEditDialog(AppSession.Current, id, presetGroupId, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshCustomerAndSelect(dlg.SavedId); };
                 OpenCustomerDialog(dlg);
+            }
         }
 
         private DialogResult OpenCustomerDialog(CustomerEditDialog dlg)

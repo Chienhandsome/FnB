@@ -1501,10 +1501,16 @@ namespace Kazuko_FnB.UI
                     areaId = picker.SelectedAreaId;
                 }
             }
-            using (var dlg = new RoomEditDialog(AppSession.Current, null, areaId, RoomRowIds()))
+            ShowRoomDialog(null, areaId);
+        }
+
+        private void ShowRoomDialog(string id, string areaId)
+        {
+            using (var dlg = new RoomEditDialog(AppSession.Current, id, areaId, RoomRowIds()))
             {
+                dlg.Saved += delegate { RefreshRoomAndSelect(dlg.SavedId); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     RefreshRoomAndSelect(dlg.SavedId);
             }
         }
@@ -1516,12 +1522,7 @@ namespace Kazuko_FnB.UI
             RoomRow row = CurrentRoomRow();
             if (row == null)
                 return;
-            using (var dlg = new RoomEditDialog(AppSession.Current, row.Id, row.AreaId, RoomRowIds()))
-            {
-                dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
-                    RefreshRoomAndSelect(dlg.SavedId);
-            }
+            ShowRoomDialog(row.Id, row.AreaId);
         }
 
         private void DeleteRoom()
@@ -1568,10 +1569,16 @@ namespace Kazuko_FnB.UI
         {
             if (!_roomMode || !_canAdd)
                 return;
-            using (var dlg = new AreaEditDialog(AppSession.Current, null, AreaRowIds()))
+            ShowAreaDialog(null);
+        }
+
+        private void ShowAreaDialog(string id)
+        {
+            using (var dlg = new AreaEditDialog(AppSession.Current, id, AreaRowIds()))
             {
+                dlg.Saved += delegate { RefreshRoomAndSelect(null); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     RefreshRoomAndSelect(null);
             }
         }
@@ -1590,12 +1597,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new AreaEditDialog(AppSession.Current, row.Id, AreaRowIds()))
-            {
-                dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
-                    RefreshRoomAndSelect(null);
-            }
+            ShowAreaDialog(row.Id);
         }
 
         private void DeleteArea()

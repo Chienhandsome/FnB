@@ -283,12 +283,7 @@ namespace Kazuko_FnB.UI
             string groupId = SelectedGroupId();
             if (groupId == UnsetTag)
                 groupId = null;
-            using (var dlg = new WifiPasswordEditDialog(ResolveWifiSession(), null, groupId, false))
-            {
-                OpenWifiPasswordDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshWifiPasswordAndSelect(dlg.SavedId);
-            }
+            ShowWifiPasswordDialog(null, groupId, false);
         }
 
         private void EditWifiPassword()
@@ -298,12 +293,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentWifiPasswordId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new WifiPasswordEditDialog(ResolveWifiSession(), id, null, false))
-            {
-                OpenWifiPasswordDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshWifiPasswordAndSelect(dlg.SavedId);
-            }
+            ShowWifiPasswordDialog(id, null, false);
         }
 
         private void OpenWifiPasswordFromGrid()
@@ -320,8 +310,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentWifiPasswordId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new WifiPasswordEditDialog(ResolveWifiSession(), id, null, true))
+            ShowWifiPasswordDialog(id, null, true);
+        }
+
+        private void ShowWifiPasswordDialog(string id, string presetGroupId, bool readOnly)
+        {
+            using (var dlg = new WifiPasswordEditDialog(ResolveWifiSession(), id, presetGroupId, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshWifiPasswordAndSelect(dlg.SavedId); };
                 OpenWifiPasswordDialog(dlg);
+            }
         }
 
         private DialogResult OpenWifiPasswordDialog(WifiPasswordEditDialog dlg)

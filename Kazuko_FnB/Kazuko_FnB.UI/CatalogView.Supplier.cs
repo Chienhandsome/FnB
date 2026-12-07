@@ -308,12 +308,7 @@ namespace Kazuko_FnB.UI
             string groupId = SelectedGroupId();
             if (groupId == UnsetTag)
                 groupId = null;
-            using (var dlg = new SupplierEditDialog(ResolveSupplierSession(), null, groupId, false))
-            {
-                OpenSupplierDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshSupplierAndSelect(dlg.SavedId);
-            }
+            ShowSupplierDialog(null, groupId, false);
         }
 
         private void EditSupplier()
@@ -323,12 +318,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentSupplierId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new SupplierEditDialog(ResolveSupplierSession(), id, null, false))
-            {
-                OpenSupplierDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshSupplierAndSelect(dlg.SavedId);
-            }
+            ShowSupplierDialog(id, null, false);
         }
 
         /// <summary>Nhấp đôi dòng nhà cung cấp: có quyền Sửa thì mở sửa; không có quyền Sửa (chỉ Xem / Thủ kho 80) thì mở chỉ đọc.</summary>
@@ -346,8 +336,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentSupplierId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new SupplierEditDialog(ResolveSupplierSession(), id, null, true))
+            ShowSupplierDialog(id, null, true);
+        }
+
+        private void ShowSupplierDialog(string id, string presetGroupId, bool readOnly)
+        {
+            using (var dlg = new SupplierEditDialog(ResolveSupplierSession(), id, presetGroupId, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshSupplierAndSelect(dlg.SavedId); };
                 OpenSupplierDialog(dlg);
+            }
         }
 
         private DialogResult OpenSupplierDialog(SupplierEditDialog dlg)

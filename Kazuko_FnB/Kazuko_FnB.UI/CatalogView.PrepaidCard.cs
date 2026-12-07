@@ -394,12 +394,7 @@ namespace Kazuko_FnB.UI
             string groupId = SelectedGroupId();
             if (groupId == UnsetTag)
                 groupId = null;
-            using (var dlg = new PrepaidCardEditDialog(ResolvePrepaidCardSession(), null, groupId, false))
-            {
-                OpenPrepaidCardDialog(dlg);
-                if (dlg.AnyChanged)
-                    RefreshPrepaidCardAndSelect(dlg.SavedId);
-            }
+            ShowPrepaidCardDialog(null, groupId, false);
         }
 
         private void EditPrepaidCard()
@@ -409,12 +404,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentPrepaidCardId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new PrepaidCardEditDialog(ResolvePrepaidCardSession(), id, null, false))
-            {
-                OpenPrepaidCardDialog(dlg);
-                if (dlg.AnyChanged)
-                    RefreshPrepaidCardAndSelect(dlg.SavedId ?? id);
-            }
+            ShowPrepaidCardDialog(id, null, false);
         }
 
         private void OpenPrepaidCardFromGrid()
@@ -431,11 +421,18 @@ namespace Kazuko_FnB.UI
             string id = CurrentPrepaidCardId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new PrepaidCardEditDialog(ResolvePrepaidCardSession(), id, null, true))
+            ShowPrepaidCardDialog(id, null, true);
+        }
+
+        private void ShowPrepaidCardDialog(string id, string presetGroupId, bool readOnly)
+        {
+            using (var dlg = new PrepaidCardEditDialog(ResolvePrepaidCardSession(), id, presetGroupId, readOnly))
             {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshPrepaidCardAndSelect(dlg.SavedId ?? id); };
                 OpenPrepaidCardDialog(dlg);
-                if (dlg.AnyChanged)
-                    RefreshPrepaidCardAndSelect(id);
+                if (dlg.AnyVoucherChanged)
+                    RefreshPrepaidCardAndSelect(dlg.SavedId ?? id);
             }
         }
 

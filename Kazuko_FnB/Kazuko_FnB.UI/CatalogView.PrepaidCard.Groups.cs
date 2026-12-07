@@ -14,15 +14,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new PrepaidCardGroupEditDialog(ResolvePrepaidCardSession(), null, parentId, false))
-            {
-                OpenPrepaidCardGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowPrepaidCardGroupDialog(null, parentId, false);
         }
 
         private void EditPrepaidCardGroup()
@@ -39,15 +31,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new PrepaidCardGroupEditDialog(ResolvePrepaidCardSession(), group, null, false))
-            {
-                OpenPrepaidCardGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowPrepaidCardGroupDialog(group, null, false);
         }
 
         private void OpenPrepaidCardGroupFromTree()
@@ -67,8 +51,23 @@ namespace Kazuko_FnB.UI
             PrepaidCardGroupRow group = _prepaidCardGroupService.LoadById(id);
             if (group == null)
                 return;
-            using (var dlg = new PrepaidCardGroupEditDialog(ResolvePrepaidCardSession(), group, null, true))
+            ShowPrepaidCardGroupDialog(group, null, true);
+        }
+
+        private void ShowPrepaidCardGroupDialog(PrepaidCardGroupRow group, string parentId, bool readOnly)
+        {
+            using (var dlg = new PrepaidCardGroupEditDialog(ResolvePrepaidCardSession(), group, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenPrepaidCardGroupDialog(dlg);
+            }
         }
 
         private DialogResult OpenPrepaidCardGroupDialog(PrepaidCardGroupEditDialog dlg)

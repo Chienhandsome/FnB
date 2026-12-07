@@ -296,6 +296,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _original = Snapshot();
             UpdateButtons();
             ReloadBalanceAndHistory();
+            RaiseSaved();
             return true;
         }
 

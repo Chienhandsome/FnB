@@ -288,6 +288,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ApplyDialogTheme();
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

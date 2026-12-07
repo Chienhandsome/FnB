@@ -295,6 +295,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("NHÓM VOUCHER - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

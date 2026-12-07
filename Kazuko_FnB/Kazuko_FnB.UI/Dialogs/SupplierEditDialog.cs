@@ -432,6 +432,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("NHÀ CUNG CẤP - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

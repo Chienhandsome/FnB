@@ -317,24 +317,7 @@ namespace Kazuko_FnB.UI
         {
             if (!IsFundCatalogMode || !_canAdd)
                 return;
-            if (_reasonMode)
-            {
-                using (var dlg = new CashReasonEditDialog(AppSession.Current, null, false))
-                {
-                    OpenCashReasonDialog(dlg);
-                    if (dlg.AnySaved)
-                        RefreshFundAndSelect(dlg.SavedId);
-                }
-            }
-            else if (_bankAccountMode)
-            {
-                using (var dlg = new BankAccountEditDialog(AppSession.Current, null, false))
-                {
-                    OpenBankAccountDialog(dlg);
-                    if (dlg.AnySaved)
-                        RefreshFundAndSelect(dlg.SavedId);
-                }
-            }
+            ShowFundCatalogDialog(null, false);
         }
 
         private void EditFundCatalogItem()
@@ -344,24 +327,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentFundCatalogId();
             if (string.IsNullOrEmpty(id))
                 return;
-            if (_reasonMode)
-            {
-                using (var dlg = new CashReasonEditDialog(AppSession.Current, id, false))
-                {
-                    OpenCashReasonDialog(dlg);
-                    if (dlg.AnySaved)
-                        RefreshFundAndSelect(dlg.SavedId);
-                }
-            }
-            else if (_bankAccountMode)
-            {
-                using (var dlg = new BankAccountEditDialog(AppSession.Current, id, false))
-                {
-                    OpenBankAccountDialog(dlg);
-                    if (dlg.AnySaved)
-                        RefreshFundAndSelect(dlg.SavedId);
-                }
-            }
+            ShowFundCatalogDialog(id, false);
         }
 
         private void OpenFundCatalogFromGrid()
@@ -378,15 +344,28 @@ namespace Kazuko_FnB.UI
             string id = CurrentFundCatalogId();
             if (string.IsNullOrEmpty(id))
                 return;
+            ShowFundCatalogDialog(id, true);
+        }
+
+        private void ShowFundCatalogDialog(string id, bool readOnly)
+        {
             if (_reasonMode)
             {
-                using (var dlg = new CashReasonEditDialog(AppSession.Current, id, true))
+                using (var dlg = new CashReasonEditDialog(AppSession.Current, id, readOnly))
+                {
+                    if (!readOnly)
+                        dlg.Saved += delegate { RefreshFundAndSelect(dlg.SavedId); };
                     OpenCashReasonDialog(dlg);
+                }
             }
             else if (_bankAccountMode)
             {
-                using (var dlg = new BankAccountEditDialog(AppSession.Current, id, true))
+                using (var dlg = new BankAccountEditDialog(AppSession.Current, id, readOnly))
+                {
+                    if (!readOnly)
+                        dlg.Saved += delegate { RefreshFundAndSelect(dlg.SavedId); };
                     OpenBankAccountDialog(dlg);
+                }
             }
         }
 

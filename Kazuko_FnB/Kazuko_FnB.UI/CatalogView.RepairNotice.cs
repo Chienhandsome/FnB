@@ -308,12 +308,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_repairNoticeMode || !_canAdd)
                 return;
-            using (var dlg = new RepairNoticeEditDialog(ResolveRepairNoticeSession(), null, false))
-            {
-                OpenRepairNoticeDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshRepairNoticeAndSelect(dlg.SavedId);
-            }
+            ShowRepairNoticeDialog(null, false);
         }
 
         private void EditRepairNotice()
@@ -323,12 +318,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentRepairNoticeId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new RepairNoticeEditDialog(ResolveRepairNoticeSession(), id, false))
-            {
-                OpenRepairNoticeDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshRepairNoticeAndSelect(dlg.SavedId);
-            }
+            ShowRepairNoticeDialog(id, false);
         }
 
         private void OpenRepairNoticeFromGrid()
@@ -345,8 +335,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentRepairNoticeId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new RepairNoticeEditDialog(ResolveRepairNoticeSession(), id, true))
+            ShowRepairNoticeDialog(id, true);
+        }
+
+        private void ShowRepairNoticeDialog(string id, bool readOnly)
+        {
+            using (var dlg = new RepairNoticeEditDialog(ResolveRepairNoticeSession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshRepairNoticeAndSelect(dlg.SavedId); };
                 OpenRepairNoticeDialog(dlg);
+            }
         }
 
         private void DeleteRepairNotice()

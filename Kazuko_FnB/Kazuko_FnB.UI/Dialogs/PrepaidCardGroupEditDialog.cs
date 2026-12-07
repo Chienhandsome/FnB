@@ -289,6 +289,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("NHÓM THẺ TRẢ TRƯỚC - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

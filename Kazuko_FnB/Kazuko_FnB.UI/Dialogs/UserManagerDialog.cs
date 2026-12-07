@@ -265,9 +265,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void AddUser()
         {
             GroupRow g = SelectedGroup;
-            using (var dlg = new UserEditDialog(_session, null, g == null ? null : g.Id, _shown))
-                if (dlg.ShowDialog(this) == DialogResult.OK)
-                    ReloadUsers(dlg.LastSavedId);
+            ShowUserDialog(null, g == null ? null : g.Id);
         }
 
         private void EditUser()
@@ -276,9 +274,17 @@ namespace Kazuko_FnB.UI.Dialogs
             if (u == null)
                 return;
             UserRow full = _users.Get(u.Id) ?? u;
-            using (var dlg = new UserEditDialog(_session, full, null, _shown))
-                if (dlg.ShowDialog(this) == DialogResult.OK)
-                    ReloadUsers(dlg.LastSavedId ?? u.Id);
+            ShowUserDialog(full, null);
+        }
+
+        private void ShowUserDialog(UserRow existing, string defaultGroupId)
+        {
+            string fallbackId = existing == null ? null : existing.Id;
+            using (var dlg = new UserEditDialog(_session, existing, defaultGroupId, _shown))
+            {
+                dlg.Saved += delegate { ReloadUsers(dlg.LastSavedId ?? fallbackId); };
+                dlg.ShowDialog(this);
+            }
         }
 
         private void DeleteUser()

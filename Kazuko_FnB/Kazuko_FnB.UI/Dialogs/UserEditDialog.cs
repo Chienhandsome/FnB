@@ -306,7 +306,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     _snapshot = Snapshot();
                     DialogResult = DialogResult.OK;
-                    Close();
                 }
                 else if (newAfter)
                 {
@@ -316,6 +315,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     LoadUser(saved);
                 }
+                RaiseSaved();
+                if (close)
+                    Close();
             }
             catch (DataAccessException ex)
             {

@@ -14,15 +14,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new SupplierGroupEditDialog(ResolveSupplierSession(), null, parentId, false))
-            {
-                OpenSupplierGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowSupplierGroupDialog(null, parentId, false);
         }
 
         private void EditSupplierGroup()
@@ -39,15 +31,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new SupplierGroupEditDialog(ResolveSupplierSession(), group, null, false))
-            {
-                OpenSupplierGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowSupplierGroupDialog(group, null, false);
         }
 
         /// <summary>Nhấp đôi nút nhóm nhà cung cấp trên cây: có quyền Sửa thì mở sửa; không có quyền Sửa thì mở chỉ đọc.</summary>
@@ -68,8 +52,23 @@ namespace Kazuko_FnB.UI
             SupplierGroupRow group = _supplierGroupService.LoadById(id);
             if (group == null)
                 return;
-            using (var dlg = new SupplierGroupEditDialog(ResolveSupplierSession(), group, null, true))
+            ShowSupplierGroupDialog(group, null, true);
+        }
+
+        private void ShowSupplierGroupDialog(SupplierGroupRow group, string parentId, bool readOnly)
+        {
+            using (var dlg = new SupplierGroupEditDialog(ResolveSupplierSession(), group, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenSupplierGroupDialog(dlg);
+            }
         }
 
         private DialogResult OpenSupplierGroupDialog(SupplierGroupEditDialog dlg)

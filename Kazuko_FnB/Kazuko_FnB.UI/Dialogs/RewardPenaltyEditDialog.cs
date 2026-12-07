@@ -369,6 +369,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("THƯỞNG PHẠT - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

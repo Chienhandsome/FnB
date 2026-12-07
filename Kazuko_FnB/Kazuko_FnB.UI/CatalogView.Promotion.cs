@@ -352,12 +352,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_promotionMode || !_canAdd)
                 return;
-            using (var dlg = new PromotionEditDialog(ResolvePromotionSession(), null, false))
-            {
-                OpenPromotionDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshPromotionAndSelect(dlg.SavedId);
-            }
+            ShowPromotionDialog(null, false);
         }
 
         private void EditPromotion()
@@ -367,12 +362,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentPromotionId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new PromotionEditDialog(ResolvePromotionSession(), id, false))
-            {
-                OpenPromotionDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshPromotionAndSelect(dlg.SavedId);
-            }
+            ShowPromotionDialog(id, false);
         }
 
         /// <summary>Nhấp đôi dòng đợt khuyến mại: có quyền Sửa thì mở sửa; thiếu quyền Sửa (chỉ Xem) thì mở chỉ đọc.</summary>
@@ -390,8 +380,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentPromotionId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new PromotionEditDialog(ResolvePromotionSession(), id, true))
+            ShowPromotionDialog(id, true);
+        }
+
+        private void ShowPromotionDialog(string id, bool readOnly)
+        {
+            using (var dlg = new PromotionEditDialog(ResolvePromotionSession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshPromotionAndSelect(dlg.SavedId); };
                 OpenPromotionDialog(dlg);
+            }
         }
 
         private DialogResult OpenPromotionDialog(PromotionEditDialog dlg)

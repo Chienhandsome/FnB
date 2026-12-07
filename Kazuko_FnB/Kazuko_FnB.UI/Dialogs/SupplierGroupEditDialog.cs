@@ -317,6 +317,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("NHÓM NHÀ CUNG CẤP - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

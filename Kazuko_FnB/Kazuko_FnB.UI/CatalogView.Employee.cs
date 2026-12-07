@@ -330,12 +330,7 @@ namespace Kazuko_FnB.UI
             if (!_employeeMode || !_canAdd)
                 return;
             string parentId = SelectedEmployeeFolderId();
-            using (var dlg = new EmployeeEditDialog(ResolveEmployeeSession(), null, false, parentId))
-            {
-                OpenEmployeeDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshEmployeeAndSelect(dlg.SavedId);
-            }
+            ShowEmployeeDialog(null, false, parentId);
         }
 
         private void EditEmployee()
@@ -351,12 +346,7 @@ namespace Kazuko_FnB.UI
             }
             if (row.IsSeparator)
                 return;
-            using (var dlg = new EmployeeEditDialog(ResolveEmployeeSession(), row.Id, false))
-            {
-                OpenEmployeeDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshEmployeeAndSelect(dlg.SavedId);
-            }
+            ShowEmployeeDialog(row.Id, false, null);
         }
 
         /// <summary>Nhấp đôi dòng nhân viên: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc; phân cách bỏ qua.</summary>
@@ -374,8 +364,17 @@ namespace Kazuko_FnB.UI
             }
             if (!_canViewEmployee)
                 return;
-            using (var dlg = new EmployeeEditDialog(ResolveEmployeeSession(), row.Id, true))
+            ShowEmployeeDialog(row.Id, true, null);
+        }
+
+        private void ShowEmployeeDialog(string id, bool readOnly, string parentId)
+        {
+            using (var dlg = new EmployeeEditDialog(ResolveEmployeeSession(), id, readOnly, parentId))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshEmployeeAndSelect(dlg.SavedId); };
                 OpenEmployeeDialog(dlg);
+            }
         }
 
         private void DeleteEmployee()

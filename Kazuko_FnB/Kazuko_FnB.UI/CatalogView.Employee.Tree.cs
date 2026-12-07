@@ -149,15 +149,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new EmployeeFolderEditDialog(ResolveEmployeeSession(), null, parentId, false))
-            {
-                OpenEmployeeFolderDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowEmployeeFolderDialog(null, parentId, false);
         }
 
         internal void EditEmployeeFolder()
@@ -174,15 +166,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new EmployeeFolderEditDialog(ResolveEmployeeSession(), folder, folder.ParentId, false))
-            {
-                OpenEmployeeFolderDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowEmployeeFolderDialog(folder, folder.ParentId, false);
         }
 
         private void OpenEmployeeFolderFromTree()
@@ -202,8 +186,23 @@ namespace Kazuko_FnB.UI
             EmployeeRow folder = _employeeService.LoadById(id);
             if (folder == null || !folder.IsFolder)
                 return;
-            using (var dlg = new EmployeeFolderEditDialog(ResolveEmployeeSession(), folder, folder.ParentId, true))
+            ShowEmployeeFolderDialog(folder, folder.ParentId, true);
+        }
+
+        private void ShowEmployeeFolderDialog(EmployeeRow folder, string parentId, bool readOnly)
+        {
+            using (var dlg = new EmployeeFolderEditDialog(ResolveEmployeeSession(), folder, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenEmployeeFolderDialog(dlg);
+            }
         }
 
         private void RenameSelectedEmployeeFolder()

@@ -343,12 +343,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_rewardPenaltyMode || !_canAdd)
                 return;
-            using (var dlg = new RewardPenaltyEditDialog(ResolveRewardPenaltySession(), null, false))
-            {
-                OpenRewardPenaltyDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshRewardPenaltyAndSelect(dlg.SavedId);
-            }
+            ShowRewardPenaltyDialog(null, false);
         }
 
         private void EditRewardPenalty()
@@ -358,12 +353,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentRewardPenaltyId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new RewardPenaltyEditDialog(ResolveRewardPenaltySession(), id, false))
-            {
-                OpenRewardPenaltyDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshRewardPenaltyAndSelect(dlg.SavedId);
-            }
+            ShowRewardPenaltyDialog(id, false);
         }
 
         private void OpenRewardPenaltyFromGrid()
@@ -380,8 +370,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentRewardPenaltyId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new RewardPenaltyEditDialog(ResolveRewardPenaltySession(), id, true))
+            ShowRewardPenaltyDialog(id, true);
+        }
+
+        private void ShowRewardPenaltyDialog(string id, bool readOnly)
+        {
+            using (var dlg = new RewardPenaltyEditDialog(ResolveRewardPenaltySession(), id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshRewardPenaltyAndSelect(dlg.SavedId); };
                 OpenRewardPenaltyDialog(dlg);
+            }
         }
 
         private void DeleteRewardPenalty()

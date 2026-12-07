@@ -375,12 +375,7 @@ namespace Kazuko_FnB.UI
             string groupId = SelectedGroupId();
             if (groupId == UnsetTag)
                 groupId = null;
-            using (var dlg = new GiftVoucherEditDialog(ResolveGiftVoucherSession(), null, groupId, false))
-            {
-                OpenGiftVoucherDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshGiftVoucherAndSelect(dlg.SavedId);
-            }
+            ShowGiftVoucherDialog(null, groupId, false);
         }
 
         private void EditGiftVoucher()
@@ -390,12 +385,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentGiftVoucherId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new GiftVoucherEditDialog(ResolveGiftVoucherSession(), id, null, false))
-            {
-                OpenGiftVoucherDialog(dlg);
-                if (dlg.AnySaved)
-                    RefreshGiftVoucherAndSelect(dlg.SavedId);
-            }
+            ShowGiftVoucherDialog(id, null, false);
         }
 
         /// <summary>Nhấp đôi dòng voucher: có quyền Sửa thì mở sửa; thiếu quyền Sửa (chỉ Xem) thì mở chỉ đọc.</summary>
@@ -413,8 +403,17 @@ namespace Kazuko_FnB.UI
             string id = CurrentGiftVoucherId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new GiftVoucherEditDialog(ResolveGiftVoucherSession(), id, null, true))
+            ShowGiftVoucherDialog(id, null, true);
+        }
+
+        private void ShowGiftVoucherDialog(string id, string presetGroupId, bool readOnly)
+        {
+            using (var dlg = new GiftVoucherEditDialog(ResolveGiftVoucherSession(), id, presetGroupId, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { RefreshGiftVoucherAndSelect(dlg.SavedId); };
                 OpenGiftVoucherDialog(dlg);
+            }
         }
 
         private DialogResult OpenGiftVoucherDialog(GiftVoucherEditDialog dlg)

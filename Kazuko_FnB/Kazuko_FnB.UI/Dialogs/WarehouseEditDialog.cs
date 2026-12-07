@@ -386,6 +386,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("KHO HÀNG - SỬA");
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

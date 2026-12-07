@@ -14,15 +14,7 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new WifiGroupEditDialog(ResolveWifiSession(), null, parentId, false))
-            {
-                OpenWifiGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(dlg.SavedId);
-                }
-            }
+            ShowWifiGroupDialog(null, parentId, false);
         }
 
         private void EditWifiGroup()
@@ -39,15 +31,7 @@ namespace Kazuko_FnB.UI
                 Reload();
                 return;
             }
-            using (var dlg = new WifiGroupEditDialog(ResolveWifiSession(), group, null, false))
-            {
-                OpenWifiGroupDialog(dlg);
-                if (!string.IsNullOrEmpty(dlg.SavedId))
-                {
-                    Reload();
-                    SelectTreeNode(id);
-                }
-            }
+            ShowWifiGroupDialog(group, null, false);
         }
 
         private void OpenWifiGroupFromTree()
@@ -67,8 +51,23 @@ namespace Kazuko_FnB.UI
             WifiGroupRow group = _wifiGroupService.LoadById(id);
             if (group == null)
                 return;
-            using (var dlg = new WifiGroupEditDialog(ResolveWifiSession(), group, null, true))
+            ShowWifiGroupDialog(group, null, true);
+        }
+
+        private void ShowWifiGroupDialog(WifiGroupRow group, string parentId, bool readOnly)
+        {
+            using (var dlg = new WifiGroupEditDialog(ResolveWifiSession(), group, parentId, readOnly))
+            {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        Reload();
+                        SelectTreeNode(dlg.SavedId);
+                    };
+                }
                 OpenWifiGroupDialog(dlg);
+            }
         }
 
         private DialogResult OpenWifiGroupDialog(WifiGroupEditDialog dlg)

@@ -103,6 +103,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _original = Snapshot();
             UpdateSaveButtons();
             UpdateNavButtons();
+            RaiseSaved();
             return true;
         }
 

@@ -49,11 +49,12 @@ namespace Kazuko_FnB.UI
         {
             using (var dlg = new CashReasonEditDialog(_session, reasonId, false))
             {
+                dlg.Saved += delegate
+                {
+                    LoadReasonTree();
+                    Reload();
+                };
                 dlg.ShowDialog(FindForm());
-                if (!dlg.AnySaved)
-                    return;
-                LoadReasonTree();
-                Reload();
             }
         }
     }

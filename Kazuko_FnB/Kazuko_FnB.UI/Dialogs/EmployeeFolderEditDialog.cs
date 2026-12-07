@@ -259,6 +259,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("THƯ MỤC NHÂN VIÊN - SỬA");
             _original = _name.Text ?? "";
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 
