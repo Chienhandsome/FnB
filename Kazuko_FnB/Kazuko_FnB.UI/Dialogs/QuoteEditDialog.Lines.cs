@@ -161,14 +161,15 @@ namespace Kazuko_FnB.UI.Dialogs
             _sortByCode = SystemConfig.SapXepThuTuTheo == 0;
             _roundStep = SystemConfig.LamTronTien;
 
-            var customers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            IList<LookupItem> customers;
             try
             {
-                customers.AddRange(_formRepo.LoadAll("DKHACHHANG"));
+                customers = LoadCustomerLookupItems();
             }
             catch (DataAccessException ex)
             {
                 ShowWarning("Không đọc được danh sách khách hàng: " + ex.Message);
+                customers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             }
             _customer.SetItems(customers);
 

@@ -93,6 +93,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord();
@@ -131,7 +132,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             try
             {
-                _employee.SetItems(_service.LoadActiveEmployees());
+                _employee.SetItems(LoadEmployeeLookupItems());
             }
             catch (DataAccessException)
             {

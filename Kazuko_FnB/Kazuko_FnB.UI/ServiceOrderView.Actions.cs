@@ -129,9 +129,7 @@ namespace Kazuko_FnB.UI
             _tableMap.ReloadAll();
             _menuPicker.SetData(_service.LoadMenuGroups(), _service.LoadMenuItems());
 
-            var customers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
-            foreach (CustomerLookupItem c in _service.LoadCustomers())
-                customers.Add(new LookupItem { Id = c.Id, Name = c.Name });
+            IList<LookupItem> customers = LoadCustomerLookupItems();
             _updatingUi = true;
             try
             {

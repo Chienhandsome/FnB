@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Bố cục gọn, đo nhãn bằng chữ thật, không cuộn dọc ở 1366×768 (100–150% DPI).
     /// Hỗ trợ chế độ chỉ đọc khi thiếu quyền và khóa mọi trường trừ Ghi chú khi voucher đã có hóa đơn tham chiếu.
     /// </summary>
-    internal sealed class GiftVoucherEditDialog : ThemedDialog
+    internal sealed partial class GiftVoucherEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 560;
         private const int BodyHeight96 = 344;
@@ -98,6 +98,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetGroupId);
@@ -201,7 +202,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            _group.SetItems(SafeLoadLookup(GiftVoucherText.GroupTableName));
+            try { _group.SetItems(LoadGroupLookupItems()); }
+            catch (Exception) { _group.SetItems(new List<LookupItem>()); }
             _partner.SetItems(SafeLoadLookup("DKHACHHANG"));
         }
 

@@ -154,6 +154,7 @@ namespace Kazuko_FnB.UI.Dialogs
             WireDirty();
 
             LoadLookups();
+            AttachCatalogLinks();
             if (_isNew)
                 NewRecord();
             else

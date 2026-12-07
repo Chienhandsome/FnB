@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private void LoadLookups()
         {
-            try { _group.SetItems(_formRepo.LoadAll(PrepaidCardText.GroupTableName)); }
+            try { _group.SetItems(LoadGroupLookupItems()); }
             catch (Exception) { _group.SetItems(new List<LookupItem>()); }
         }
 

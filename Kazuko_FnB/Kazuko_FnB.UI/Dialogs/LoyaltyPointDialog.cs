@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Khóa ngày nếu không có quyền "Thay đổi ngày"; khóa khách hàng khi mở từ tab;
     /// chỉ đọc khi thiếu quyền Thêm/Sửa.
     /// </summary>
-    internal sealed class LoyaltyPointDialog : ThemedDialog
+    internal sealed partial class LoyaltyPointDialog : ThemedDialog
     {
         private const int BodyWidth96 = 520;
         private const int BodyHeight96 = 340;
@@ -89,6 +89,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadCustomers();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetCustomerId);
@@ -178,21 +179,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadCustomers()
         {
-            var items = new List<LookupItem>();
+            IList<LookupItem> items;
             try
             {
-                List<CustomerLookupItem> list = _service.LoadCustomerLookup();
-                foreach (CustomerLookupItem c in list)
-                {
-                    if (c == null || string.IsNullOrEmpty(c.Id))
-                        continue;
-                    string label = string.IsNullOrEmpty(c.Code) ? c.Name : (c.Name + " (" + c.Code + ")");
-                    items.Add(new LookupItem { Id = c.Id, Name = label });
-                }
+                items = LoadCustomerLookupItems();
             }
             catch (Exception)
             {
                 // Giữ danh sách rỗng nếu DB lỗi.
+                items = new List<LookupItem>();
             }
             _customer.SetItems(items);
         }

@@ -171,6 +171,7 @@ namespace Kazuko_FnB.UI
             _btnGroupPay.Visible = _canViewPrice;
 
             ReloadAll();
+            AttachCatalogLinks();
             _tableMap.StartAutoRefresh();
             UpdateControlStates();
         }

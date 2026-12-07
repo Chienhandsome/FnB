@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Thứ tự trường: Wifi (bắt buộc, ≤ 255, không trùng UNICODE_CI_AI), Nhóm wifi (tùy chọn), Ghi chú.
     /// Hiển thị mật khẩu rõ (không che dấu *). Hỗ trợ chế độ chỉ đọc khi chỉ có quyền Xem.
     /// </summary>
-    internal sealed class WifiPasswordEditDialog : ThemedDialog
+    internal sealed partial class WifiPasswordEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 520;
         private const int BodyHeight96 = 224;
@@ -87,6 +87,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetGroupId);
@@ -164,15 +165,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            var groups = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
+            IList<LookupItem> groups;
             try
             {
-                foreach (WifiGroupRow g in _groupService.LoadAll())
-                    groups.Add(new LookupItem { Id = g.Id, Name = g.Name ?? "" });
+                groups = LoadGroupLookupItems();
             }
             catch (DataAccessException)
             {
                 // Bỏ qua nếu không tải được nhóm wifi.
+                groups = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
             }
             _group.SetItems(groups);
         }

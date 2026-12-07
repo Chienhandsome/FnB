@@ -146,6 +146,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildBody(s);
             BindData();
+            AttachCatalogLinks();
             WireEvents();
             if (initPay == null)
             {

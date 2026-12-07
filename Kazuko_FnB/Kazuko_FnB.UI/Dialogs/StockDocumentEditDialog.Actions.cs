@@ -29,13 +29,12 @@ namespace Kazuko_FnB.UI.Dialogs
             _sourceWarehouse.SetItems(whItems);
             _destWarehouse.SetItems(new List<LookupItem>(whItems));
 
-            var suppliers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
-            var employees = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            IList<LookupItem> suppliers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            IList<LookupItem> employees = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             try
             {
-                if (_kind == StockDocumentKind.Export)
-                    suppliers.AddRange(_formRepo.LoadAll("DNHACUNGCAP"));
-                employees.AddRange(_formRepo.LoadAll("DNHANVIEN"));
+                suppliers = LoadSupplierLookupItems();
+                employees = LoadEmployeeLookupItems();
             }
             catch (DataAccessException)
             {

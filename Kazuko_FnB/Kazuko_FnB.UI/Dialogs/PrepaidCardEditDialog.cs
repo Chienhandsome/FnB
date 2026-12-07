@@ -125,6 +125,7 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildFields();
             BuildTabs();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetGroupId);

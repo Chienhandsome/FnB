@@ -89,6 +89,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord();
@@ -144,14 +145,15 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _roomType.SetItems(roomTypes);
 
-            var employees = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
+            IList<LookupItem> employees;
             try
             {
-                employees.AddRange(_service.LoadActiveEmployees());
+                employees = LoadEmployeeLookupItems();
             }
             catch (DataAccessException)
             {
                 // Bỏ qua nếu không tải được nhân viên.
+                employees = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
             }
             _employee.SetItems(employees);
         }

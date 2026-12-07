@@ -516,7 +516,13 @@
     <Compile Include="ServiceOrderView.Print.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.CatalogLink.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="SalesManageView.CatalogLink.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.Compact.cs">
@@ -900,6 +906,8 @@
     <Compile Include="Diagnostics\SelfTest.Dem0412.F2.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooter.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooter.Actions.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooterB1.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooterB1.Live.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
@@ -982,6 +990,46 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogHostDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogLinks.cs" />
+    <Compile Include="Dialogs\BookingEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\GiftVoucherEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\LoyaltyPointDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PaymentDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrepaidCardEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RepairNoticeEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RewardPenaltyEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\SupplierEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\WifiPasswordEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ChangePasswordDialog.cs">

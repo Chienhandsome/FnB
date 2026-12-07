@@ -50,6 +50,11 @@ namespace Kazuko_FnB.Services
             return new FormRepository(_databasePath).LoadExpenseReasons();
         }
 
+        public List<LookupItem> LoadEmployees()
+        {
+            return PayRepo().LoadEmployees();
+        }
+
         public string GenerateRefundVoucherNumber(DateTime? forDate = null)
         {
             return new PhieuThuRepository(_databasePath).GenerateExpenseNumber(forDate);

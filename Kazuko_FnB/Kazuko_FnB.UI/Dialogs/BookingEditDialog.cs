@@ -196,6 +196,7 @@ namespace Kazuko_FnB.UI.Dialogs
             WireDirty();
 
             LoadLookups();
+            AttachCatalogLinks();
             if (_isNew)
             {
                 NewRecord();
@@ -601,7 +602,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _roundStep = SystemConfig.LamTronTien;
             try
             {
-                _customer.SetItems(_formRepo.LoadAll("DKHACHHANG"));
+                _customer.SetItems(LoadCustomerLookupItems());
             }
             catch (DataAccessException ex)
             {

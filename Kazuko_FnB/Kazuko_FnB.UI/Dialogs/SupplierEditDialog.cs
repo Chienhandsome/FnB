@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Bố cục 2 cột gọn đủ 8 trường theo layout.xml (Tên, Nhóm, Mã, Địa chỉ | Điện thoại, Email, Website, Ghi chú),
     /// đo nhãn bằng chữ thật, không cuộn dọc ở 1366×768 (100–150% DPI), chế độ chỉ đọc khi không có quyền sửa.
     /// </summary>
-    internal sealed class SupplierEditDialog : ThemedDialog
+    internal sealed partial class SupplierEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 760;
         private const int BodyHeight96 = 256;
@@ -99,6 +99,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetGroupId);
@@ -217,7 +218,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             try
             {
-                _group.SetItems(_formRepo.LoadAll(SupplierText.GroupTableName));
+                _group.SetItems(LoadGroupLookupItems());
             }
             catch (Exception)
             {

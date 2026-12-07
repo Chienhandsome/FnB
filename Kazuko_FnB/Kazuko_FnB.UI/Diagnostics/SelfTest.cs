@@ -640,6 +640,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Dem0412ImportVaCapNhatNhanhTests(db);
             PrintVoucherStockTests(db);
             ComboFooterTests(db);
+            ComboFooterB1Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

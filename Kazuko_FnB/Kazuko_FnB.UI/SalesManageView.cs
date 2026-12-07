@@ -205,6 +205,7 @@ namespace Kazuko_FnB.UI
             finally { _loadingList = false; }
 
             LoadLookups();
+            AttachCatalogLinks();
             ReloadBillList(null);
             ApplyModeAndControlStates();
         }

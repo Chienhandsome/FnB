@@ -21,6 +21,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private const int BodyWidth96 = 780;
         private const int BodyHeight96 = 316;
 
+        private readonly UserSession _session;
         private readonly string _databasePath;
         private readonly CustomerRepository _repo;
         private readonly FormRepository _formRepo;
@@ -87,7 +88,8 @@ namespace Kazuko_FnB.UI.Dialogs
         public CustomerEditDialog(UserSession session, string customerId, string presetGroupId, bool readOnly = false)
             : base("KHÁCH HÀNG - THÊM MỚI", "Thông tin khách hàng", BodyWidth96, 440)
         {
-            _databasePath = session.DatabasePath;
+            _session = session ?? AppSession.Current;
+            _databasePath = _session.DatabasePath;
             _repo = new CustomerRepository(_databasePath);
             _formRepo = new FormRepository(_databasePath);
             _presetGroupId = presetGroupId;
@@ -105,6 +107,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord(_presetGroupId);
@@ -136,10 +139,22 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            _group.SetItems(SafeLoadLookup("DNHOMKHACHHANG"));
-            _employee.SetItems(SafeLoadLookup("DNHANVIEN"));
+            _group.SetItems(SafeLoad(LoadGroupLookupItems));
+            _employee.SetItems(SafeLoad(LoadEmployeeLookupItems));
             _province.SetItems(SafeLoadLookup("DTINHTHANH"));
-            _prepaidCard.SetItems(SafeLoadLookup("DTHETRATRUOC"));
+            _prepaidCard.SetItems(SafeLoad(LoadPrepaidCardLookupItems));
+        }
+
+        private static IList<LookupItem> SafeLoad(Func<IList<LookupItem>> loader)
+        {
+            try
+            {
+                return loader();
+            }
+            catch (Exception)
+            {
+                return new List<LookupItem>();
+            }
         }
 
         private List<LookupItem> SafeLoadLookup(string table)
