@@ -1337,6 +1337,9 @@
     <Compile Include="Dialogs\ProductEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ProductEditDialog.InfoLayout.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />
     <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs">
       <SubType>Form</SubType>

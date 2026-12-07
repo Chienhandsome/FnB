@@ -24,7 +24,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed partial class ProductEditDialog : ThemedDialog
     {
-        private const int ContentWidth96 = 636;
+        private const int ContentWidth96 = 760;
         private const int ContentHeight96 = 387;
         private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
 
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <param name="presetGroupId">Nhóm chọn sẵn cho mặt hàng mới (null = chưa chọn — người gọi mở hộp chọn nhóm trước).</param>
         /// <param name="rowIds">ID các dòng trên lưới theo thứ tự hiện tại (để F10/F11 chuyển dòng); null = không chuyển được.</param>
         public ProductEditDialog(UserSession session, string productId, string presetGroupId, List<string> rowIds)
-            : base("MẶT HÀNG - THÊM MỚI", ShortcutsHint, 652, 555)
+            : base("MẶT HÀNG - THÊM MỚI", ShortcutsHint, 776, 555)
         {
             _session = session;
             _databasePath = session.DatabasePath;
@@ -303,10 +303,10 @@ namespace Kazuko_FnB.UI.Dialogs
             page.Controls.Add(c);
         }
 
-        private void PlaceLabel(Label l, TabPage page, int x, int y)
+        private void PlaceLabel(Label l, TabPage page, int x, int y, int w = 105)
         {
             float s = Dpi;
-            l.SetBounds((int)(x * s), (int)((y + 2) * s), (int)(105 * s), (int)(20 * s));
+            l.SetBounds((int)(x * s), (int)((y + 2) * s), (int)(w * s), (int)(20 * s));
             l.AutoEllipsis = true;
             l.TabStop = false;
             page.Controls.Add(l);
@@ -314,49 +314,9 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BuildInfoTab()
         {
-            // Vị trí/kích thước theo bảng 1.2 (96 DPI, tọa độ trong tab page 628×361).
+            // Vị trí/kích thước: ProductEditDialog.InfoLayout.cs.
             _lblName.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-            PlaceLabel(_lblCode, _tabInfo, 7, 10);
-            PlaceLabel(_lblName, _tabInfo, 7, 36);
-            PlaceLabel(_lblEnglish, _tabInfo, 7, 61);
-            PlaceLabel(_lblSell, _tabInfo, 7, 88);
-            PlaceLabel(_lblSell2, _tabInfo, 272, 86);
-            PlaceLabel(_lblSell3, _tabInfo, 7, 114);
-            PlaceLabel(_lblSell4, _tabInfo, 272, 112);
-            PlaceLabel(_lblUnit, _tabInfo, 7, 139);
-            PlaceLabel(_lblBigUnit, _tabInfo, 7, 166);
-            PlaceLabel(_lblQuyDoi, _tabInfo, 272, 167);
-            PlaceLabel(_lblBuy, _tabInfo, 7, 192);
-            PlaceLabel(_lblCost, _tabInfo, 272, 192);
-            PlaceLabel(_lblGroup, _tabInfo, 7, 216);
-            PlaceLabel(_lblType, _tabInfo, 7, 246);
-
-            Place(_code, _tabInfo, 118, 6, 87, 20, 0);
-            Place(_name, _tabInfo, 118, 32, 309, 20, 1);
-            Place(_english, _tabInfo, 118, 58, 309, 20, 2);
-            Place(_sell, _tabInfo, 118, 84, 86, 20, 3);
-            Place(_sell2, _tabInfo, 349, 84, 78, 20, 4);
-            Place(_sell3, _tabInfo, 118, 110, 86, 20, 5);
-            Place(_sell4, _tabInfo, 349, 112, 78, 20, 6);
-            Place(_unit, _tabInfo, 118, 136, 86, 21, 7);
-            Place(_chkPriceByTime, _tabInfo, 349, 138, 103, 17, 8);
-            Place(_bigUnit, _tabInfo, 118, 163, 86, 21, 9);
-            Place(_quyDoi, _tabInfo, 349, 164, 38, 20, 10);
-            Place(_buy, _tabInfo, 118, 190, 86, 20, 11);
-            Place(_cost, _tabInfo, 349, 190, 78, 20, 12);
-            Place(_group, _tabInfo, 118, 216, 309, 21, 13);
-            Place(_rBrew, _tabInfo, 118, 244, 112, 17, 14);
-            Place(_rDual, _tabInfo, 118, 267, 125, 17, 15);
-            Place(_rMaterial, _tabInfo, 118, 290, 110, 17, 16);
-            Place(_rOpen, _tabInfo, 118, 313, 87, 17, 17);
-            Place(_lblLegacyType, _tabInfo, 118, 336, 300, 17, 18);
-            Place(_lblImage, _tabInfo, 415, 10, 28, 16, 25);
-            Place(_pic, _tabInfo, 447, 10, 175, 149, 19);
-            Place(_btnPasteImage, _tabInfo, 419, 30, 24, 24, 20);
-            Place(_btnPickImage, _tabInfo, 419, 60, 24, 24, 21);
-            Place(_btnClearImage, _tabInfo, 419, 90, 24, 24, 22);
-            Place(_lnkBuy, _tabInfo, 479, 174, 143, 19, 23);
-            Place(_lnkSell, _tabInfo, 479, 196, 136, 19, 24);
+            LayoutInfoTab();
 
             _sell.Minimum = -1000000000000m;
             _sell.Maximum = 1000000000000m;
@@ -387,13 +347,6 @@ namespace Kazuko_FnB.UI.Dialogs
             _quyDoi.Maximum = 1000000000000m;
             _quyDoi.DecimalPlaces = 2;
             _quyDoi.ThousandsSeparator = true;
-
-            _lblQuyDoiDetail.SetBounds((int)(393 * Dpi), (int)(167 * Dpi), (int)(220 * Dpi), (int)(20 * Dpi));
-            _lblQuyDoiDetail.TabStop = false;
-            _tabInfo.Controls.Add(_lblQuyDoiDetail);
-            _lblBuyUnit.SetBounds((int)(210 * Dpi), (int)(192 * Dpi), (int)(130 * Dpi), (int)(20 * Dpi));
-            _lblBuyUnit.TabStop = false;
-            _tabInfo.Controls.Add(_lblBuyUnit);
 
             _btnPasteImage.Font = new Font("Segoe UI", 9f);
             _btnPickImage.Font = new Font("Segoe UI", 9f);
