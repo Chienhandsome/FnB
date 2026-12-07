@@ -6,19 +6,19 @@ Trước khi viết/sửa spec, đối chiếu app gốc, hỏi nghiệp vụ, b
 
 ## Dự án
 
-Viết lại nội bộ phần mềm quản lý F&B **KAZUKO F&B** (sản phẩm của chính công ty, sếp giao làm lại). Stack: **WinForms** desktop (Windows-only), **.NET Framework 4.8**, build **x86**, **Firebird 2.5 Embedded** (`fbembed.dll` 32-bit), SQL viết tay (không ORM), FastReport, MVP/MVVM nhẹ. Nghiệp vụ giữ **y hệt** app gốc; UI làm lại hiện đại hơn, có tính năng đổi bảng màu; dùng chung schema `DATA.FDB` (không đổi cấu trúc).
+Viết lại nội bộ phần mềm quản lý F&B **KAZUKO F&B** (sản phẩm của chính công ty, sếp giao làm lại). Stack: **WinForms** desktop (Windows-only), **.NET Framework 4.8**, chạy **32-bit** (AnyCPU + `Prefer32Bit`), **Firebird 2.5 Embedded** (`fbembed.dll` 32-bit), SQL viết tay (không ORM), FastReport, MVP/MVVM nhẹ. Nghiệp vụ giữ **y hệt** app gốc; UI làm lại hiện đại hơn, có tính năng đổi bảng màu; dùng chung schema `DATA.FDB` (không đổi cấu trúc).
 
 Trong repo:
 - `Kazuko_FnB/` — solution đang viết lại (WinForms net48 x86), tách 5 project classic (đã tách 19/11/2026): `Kazuko_FnB.UI` (exe, WinForms + theme), `Kazuko_FnB.Services` (luật nghiệp vụ), `Kazuko_FnB.Data` (repository Firebird), `Kazuko_FnB.Domain` (DTO/entity), `Kazuko_FnB.Infrastructure` (cấu hình). Tham chiếu một chiều UI → Services → Data → Domain. Mở `Kazuko_FnB/Kazuko_FnB.slnx`, startup = `Kazuko_FnB.UI`. `bin/obj/.vs` đã gitignore.
 - `POS TAP/` — app gốc (binary + `Database/DATA.FDB`): chỉ tham chiếu, **không sửa**.
 - `POS_TAP_SRC_EXPORT/` — mã form/báo cáo xuất từ DB để đọc (gitignored); có đồ thị graphify (`graphify-out/`) để tra cứu chức năng.
-- `docs/specs/` — spec. `DATA.FDB` ở thư mục gốc là bản copy để dev/test.
+- `docs/specs/` — spec. Bản copy CSDL để dev/test ở `Kazuko_FnB/Database/` (gitignored).
 
 ## Làm việc với Chiến
 
 - Trước mọi task và trước mọi câu trả lời về repo: `git fetch origin main` và xác nhận commit mới nhất. Không làm việc trên base cũ.
 - Chạy app bằng F5 trong Visual Studio. Trước khi build/run phải tắt hẳn app đang chạy (đóng cửa sổ + Shift+F5 nếu đang debug), nếu không DLL bị lock (MSB3021/MSB3027). Nếu luồng bị chặn vì app đang chạy thì tự tắt đúng tiến trình của workspace này, không chờ Chiến tắt tay.
-- Kiểm tra biên dịch bằng **MSBuild hoặc Visual Studio** ở cấu hình **x86** (`Kazuko_FnB` là .NET Framework classic, không phải SDK-style).
+- Kiểm tra biên dịch bằng **MSBuild hoặc Visual Studio** ở cấu hình mặc định; không truyền `Platform=x86` (lỗi MSB4126). (`Kazuko_FnB` là .NET Framework classic, không phải SDK-style).
 - **Không tự chạy selftest** (Chiến chốt 03/12/2026). Thấy cần thì đề xuất trước khi làm, nêu lý do; Chiến đồng ý mới chạy. Áp dụng cả khi spec hay quy trình khác ghi phải chạy selftest. Kiểm mặc định là build.
 - Sửa code thì làm theo skill `kazuko-patch`: 1 patch/task, build trên đúng base, verify `git apply --check` trên main sạch, strip BOM, ghi rõ base commit.
 - Trước khi giao việc cho `agy`: đọc [`docs/model-agy.md`](docs/model-agy.md) và truyền `-Model` theo bảng ở đó.
@@ -32,7 +32,7 @@ Trong repo:
   - Được tạo issue nhãn `agy-patch` và comment lên đó.
   - Được `git revert` commit của một chức năng khi Chiến yêu cầu.
   - Vẫn cấm: force-push, sửa lịch sử `main`, sửa `DATA.FDB` gốc, commit file DB. Có điểm phải dừng theo §4 thì dừng, không push.
-- Không sửa `DATA.FDB` gốc (trong `KAZUKO TEA/Database/`); không commit file DB (có thể chứa dữ liệu thật). Dev/test dùng bản copy.
+- Không sửa `DATA.FDB` gốc (trong `POS TAP/Database/`); không commit file DB (có thể chứa dữ liệu thật). Dev/test dùng bản copy.
 
 ## Quy trình spec-driven
 

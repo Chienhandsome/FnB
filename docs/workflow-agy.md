@@ -17,7 +17,7 @@ Vì code lên `main` mà không ai khác xem, **Claude là người review** và
 - Push chỉ **fast-forward**: không force-push, không merge, không sửa lịch sử `main`.
 - Trước khi push, **toàn bộ diff, kể cả selftest, phải được Claude đọc ít nhất một lần**, cộng dồn qua các vòng (§4 bước 6). Selftest do agy viết qua không chứng minh được gì nếu ca test không kiểm đúng điều tiêu chí nói.
 - Mỗi chức năng có một issue nhãn `agy-patch` ghi kết quả từng vòng, kể cả khi dừng.
-- **Hỏi trước về selftest** (Chiến chốt 03/12/2026): vòng này chạy selftest ở bước 1–2 và 7, nên trước khi bắt đầu một chức năng phải đề xuất và được Chiến đồng ý. Không đồng ý thì không chạy vòng agy; Claude làm trực tiếp, kiểm bằng build.
+- **Hỏi trước về selftest** (Chiến chốt 03/12/2026): vòng này chạy selftest ở bước 1–2 và 7, nên trước khi bắt đầu một chức năng phải đề xuất và được Chiến đồng ý. Không đồng ý thì vẫn chạy vòng agy nhưng thêm `-SkipSelfTest` cho `New-AgyFeature.ps1` và `Test-AgyBuild.ps1`; kiểm bằng build, tiêu chí dựa vào selftest ghi **Chưa kiểm**.
 
 ## 2. Vai trò
 
@@ -51,7 +51,7 @@ Vì code lên `main` mà không ai khác xem, **Claude là người review** và
 
 Bắt đầu khi Chiến bảo "làm <chức năng>". **Dừng ở bước nào cũng làm bước 12 (báo cáo)**. Trong lúc agy chạy (bước 4), Claude **không sửa thư mục chính**: `Test-AgyScope.ps1` coi mọi thay đổi ở đó là lỗi chặn.
 
-1–2. `New-AgyFeature.ps1`. Mốc selftest hiện tại (bản chép `POS TAP/Database/DATA.fdb`): 7 ca lỗi cũ, không tính là lỗi của chức năng.
+1–2. `New-AgyFeature.ps1`. Mốc selftest lấy từ `baseline.json` của lần chạy; ca lỗi đã có ở mốc không tính là lỗi của chức năng.
 3. **Viết prompt:** điền phần `<CLAUDE GHI CHI TIẾT VIỆC Ở ĐÂY>` trong `agy-in\prompt-r<N>.md` (mẫu `tools/agy/prompt-template.md`). Ghi rõ tiêu chí nào cần ca test kiểm điều gì.
 4. **Giao việc:** chạy nền `Invoke-Agy.ps1` (vòng 1 khoảng 7–10 phút).
    - Chế độ `-p` không hỏi được người dùng: mọi việc ngoài quyền bị **từ chối và dừng cả lượt**. Script báo "lượt bị dừng"; hỏi agy lệnh gì (`-Mode plan -Conversation <mã> -Message ...`), sửa quy tắc nếu lệnh vô hại, rồi cho làm tiếp trong cùng hội thoại. Không dùng `--dangerously-skip-permissions`.

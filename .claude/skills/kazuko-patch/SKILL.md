@@ -1,55 +1,33 @@
 ---
 name: kazuko-patch
-description: Quy trình làm patch cho KAZUKO ERP. Dùng khi Chiến yêu cầu sửa code, làm tính năng, hoặc fix bug trong repo này. Bao gồm fetch main mới nhất, build patch trên đúng base, strip BOM, verify git apply --check, kèm lệnh apply và migration.
+description: Quy trình làm patch cho Kazuko_FnB (repo FnB). Dùng khi Chiến yêu cầu sửa code, làm tính năng, hoặc fix bug trong repo này.
 ---
 
-# Skill: làm patch KAZUKO ERP
+# Skill: làm patch Kazuko_FnB
 
-## 1. Xác định base
-
-```powershell
-git fetch origin main
-git log --oneline -1 origin/main
-```
-
-Mọi patch build trên commit mới nhất của `origin/main`. Không build trên base cũ. Nếu worktree local lệch main thì reset về đúng HEAD của Chiến trước khi làm — nhưng hỏi Chiến trước nếu worktree có commit local chưa push (reset sẽ làm mất code đó).
+## 1. Base
+- `git fetch origin main`, rồi `git log --oneline -1 origin/main`.
+- Patch build trên commit mới nhất của `origin/main`.
+- Thư mục chính lệch main hoặc có thay đổi chưa commit: hỏi Chiến. Không tự reset.
 
 ## 2. Sửa code
-
-- Đọc `AGENTS.md` + docs liên quan trước khi sửa.
-- 1 patch = 1 task. Không gộp nhiều task vào 1 patch.
-- Không sửa `data/data.fdb`. Không commit, không push khi chưa được bảo.
+- Đọc `CLAUDE.md`, spec và brief liên quan trước.
+- 1 patch = 1 task.
+- Không đổi cấu trúc CSDL. Không sửa `POS TAP/`. Không commit file DB.
+- Không commit, push khi chưa được bảo (ngoại lệ ghi trong `CLAUDE.md`).
 
 ## 3. BOM và line ending
-
-- File XAML trong repo KHÔNG có BOM (Visual Studio lưu kèm BOM mặc định). Trước khi tạo patch, kiểm tra và strip BOM ở mọi file đã sửa/thêm.
+- Strip BOM ở file đã sửa/thêm. Ngoại lệ: `.ps1` có chữ Việt phải giữ BOM.
 - Giữ line ending như repo.
 
-## 4. Migration (nếu đổi schema)
+## 4. Kiểm
+- Tắt app của workspace này nếu đang khoá DLL, rồi build bằng MSBuild.
+- Không tự chạy selftest.
+- `git apply --check <ten>.patch` trên worktree main sạch đúng base. Build ở đó
+  cần chép thêm `Kazuko_FnB/lib/` và `POS TAP/Data/TEMPLATE.FDB`.
 
-- File mới: `database/migrations/NNNN__ten_mo_ta.sql` (NNNN = số tiếp theo).
-- Migration mới phải có version, checksum và tài liệu rollback (theo `docs/04-DEVELOPMENT-WORKFLOW.md`).
-
-## 5. Verify patch
-
-Trên một worktree main sạch tại đúng base:
-
-```powershell
-git apply --check <ten-patch>.patch
-```
-
-Patch phải pass `git apply --check` thì mới được gửi.
-
-## 6. Gửi patch
-
-Tin nhắn gửi patch luôn gồm:
-
+## 5. Gửi patch
 - Dòng: `patch này apply trên <sha đầy đủ của origin/main>`.
-- Lệnh apply: `git apply <ten-patch>.patch`
-- Nếu có migration, kèm lệnh chạy migration SAU lệnh apply, theo đúng thứ tự, tắt app trước:
-
-```powershell
-.\database\tools\Invoke-KazukoMigration.ps1 .\database\migrations\NNNN__ten_file.sql -Database "D:\Working\KAZUKO_ERP_JEWELRY\data\data.fdb"
-```
-
-- Checklist test ngắn để Chiến kiểm thử bằng tay.
+- Lệnh: `git apply <ten>.patch`
+- Checklist test tay ngắn.
+- Ghi `docs/briefs/<ten>.md` và một dòng vào `docs/hieu-qua.md` theo `CLAUDE.md`.

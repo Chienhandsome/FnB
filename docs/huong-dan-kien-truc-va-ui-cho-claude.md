@@ -7,7 +7,7 @@ Tài liệu này tóm gọn mọi quyết định đã chốt để Claude đọ
 - **App đích: POS TAP** (`Application.exe` desktop quản lý, `ApplicationTs.exe` POS cảm ứng). TEA chỉ còn là tham chiếu.
 - **F&B thuần:** chỉ giữ COFFEE (0) + POS (1). Bỏ BIDA/KARAOKE/HOTEL/MASSAGE/PS3/SPA và toàn bộ tính tiền theo giờ, bảng giá giờ/ngày-đêm, đặt phòng theo giờ. Sau này sẽ bổ sung nhà hàng, trà sữa, quán ăn,... nhưng cũng cùng là 1 dạng thôi.
 - **Bán lẻ CÓ trong phạm vi** (Chiến, 19/11) — loại hình tự phục vụ (khách tới quầy tự order/thanh toán, không phục vụ tại bàn). Lưu ý theo `docs/reference/db-pos-tap-do-truc-tiep.md` §5: cột `DMATHANG.LOAIDINHLUONG` không tồn tại trong DB thật và form `Hóa đơn bán hàng` không có menu trong POS TAP — bản clone làm luồng bán lẻ **KHÔNG được tham chiếu cột đó**. Ghi rõ điểm này để spec bán hàng xử lý sau, không tự bịa cách giải quyết.
-- **Stack:** WinForms **.NET Framework 4.8**, x86, Firebird 2.5 Embedded, **schema POS TAP giữ nguyên, không DDL**. Không dùng `No1Lib.*` (logic nghiệp vụ không nằm trong No1Lib mà nằm trong mã form lưu ở DB). Thư viện bên thứ ba bê vào `Kazuko_FnB\lib`.
+- **Stack:** WinForms **.NET Framework 4.8**, chạy 32-bit, Firebird 2.5 Embedded, **schema POS TAP giữ nguyên, không DDL**. Không dùng `No1Lib.*` (logic nghiệp vụ không nằm trong No1Lib mà nằm trong mã form lưu ở DB). Thư viện bên thứ ba bê vào `Kazuko_FnB\lib`.
 - **DB dev/test** là bản copy ở `Kazuko_FnB\Database\` (gitignore). **DB chuẩn = `DATA.fdb` hiện tại** (Chiến chốt 19/11): 100 bảng, 111 form, 128 dòng báo cáo (127 bật + 1 tắt), 86 function, 205 khóa `SCONFIG`, `DKHACHHANG` 21 cột, không có `DNGANHANG`. Các con số "DEMO thừa 1 form/1 báo cáo/3 function/7 config, chỉ khác `DNGANHANG`" của bản rà vòng 2 là của `FNB_DEMO.fdb`, không áp dụng. `DEMO.FDB` trong thư mục cài chỉ dùng làm dữ liệu mẫu cho demo.
 - **Sếp đã cho phép viết lại app mới (19/11/2026)** — được dùng lại nghiệp vụ/SQL/mẫu báo cáo trong DB. Thư viện thương mại (FastReport) cần chốt giấy phép riêng; `No1Lib.*` không dùng lại.
 - **Mốc gần nhất:** demo toàn bộ UI mới cho sếp duyệt. Desktop trước, POS cảm ứng sau. Thứ tự theo menu gốc: Hoạt động (danh mục trước, luồng tiền/giá/kho sau) → Khách hàng → Kho → Công nợ → Quỹ → Nhân sự → Báo cáo.
@@ -70,7 +70,7 @@ Services **không dính gì tới WinForms** (không nhận `Form`, `DataGridVie
 - Giấy phép FastReport: chọn license thương mại hay Open Source (xem mục 3, Mẫu in).
 - Lỗi tính sai tiền trong app cũ: sửa theo đúng công thức, hay giữ nguyên như app cũ?
 
-Hai câu này chưa có quyết định. Không viết code thanh toán/công nợ cho tới khi có đáp án (đúng theo mục 5).
+Ghi lúc 20/11. Code thanh toán/công nợ đã có; quyết định hiện hành xem spec trong `docs/specs/`.
 
 ## 3. Dựng lại UI y hệt nhưng restyle — nguồn dữ liệu trong DB
 
@@ -86,7 +86,7 @@ App gốc metadata-driven: UI + logic nằm trong DB. Việc dựng lại dựa 
 | Ảnh/icon | `SIMAGE` (272 ảnh PNG) |
 | Mẫu in | `SREPORTTEMPLATE` (156 dòng manifest: 36 `.frx` + `.config` của báo cáo tự sinh) |
 | Cột lưới | `AELAYOUT` FieldMap + `SGRID` (chỉ 2 dòng: Mặt hàng, Khách hàng; 14 danh mục còn lại dùng thứ tự `SCOLUMN`) |
-| Metadata UI khác | `SFORM` còn có `FILTERCONFIG`, `REFCONFIG`, `CLIENTCODE`/`SERVERCODE` (2 form), `TSLAYOUT` — đã xuất hết vào `pos-tap-review/raw/` |
+| Metadata UI khác | `SFORM` còn có `FILTERCONFIG`, `REFCONFIG`, `CLIENTCODE`/`SERVERCODE` (2 form), `TSLAYOUT` |
 
 ### Quy trình 4 bước
 
@@ -121,12 +121,12 @@ Ngoài 4 cái trên, các lưới (`DataSearch`/`GridMapper`) có menu chuột p
 
 1. **Design tokens — bảng màu theo theme.** 4 theme đã chốt, đều sáng, không dark mode: **Cam Nắng (mặc định), Cà Phê, Matcha, Xanh Biển**. Mỗi theme là một bảng màu cùng bộ tên: `Primary`, `PrimaryDark`, `Surface`, `Text`, `TextMuted`, `Border`, `Success`, `Warning`, `Danger`. Form không bao giờ xài mã màu trực tiếp, chỉ xài tên này. Đổi theme = đổi bảng màu, không đụng form nào. (Màn "Giao diện chương trình" trong Quản trị + cơ chế đổi theme đã code.)
 2. **`ThemeManager.ApplyTheme(form)` — hàm duy nhất tô màu.** Duyệt đệ quy cây control của form và tô theo loại: `Button` → kiểu nút, `TextBox` → kiểu ô nhập, `DataGridView` → header + dòng + màu chọn... Mọi form gọi đúng 1 dòng này trong `Load`. Đổi theme lúc đang chạy thì gọi lại hàm này cho các form đang mở.
-3. **Control riêng của app (`KzButton`, `KzTextBox`, `KzComboBox`...).** Kế thừa từ control chuẩn WinForms, style nhét sẵn trong constructor (kiểu nút phẳng, viền, padding, font). Form dùng `KzButton` thay vì `Button` là tự đẹp ngay từ lúc kéo thả trong designer. Lớp chống trôi thứ hai: kể cả ai đó quên gọi `ApplyTheme` thì nút vẫn đúng kiểu.
+3. **Control riêng của app** (`FlatButton`, `InputBox`...): xem bảng bên dưới.
 4. **`BaseForm` — form cha cho mọi form.** Tất cả form kế thừa nó thay vì `Form` trực tiếp. Nó lo: gọi `ApplyTheme` khi mở, set font/icon chung, phím tắt Enter/Escape, giới hạn kích thước.
 
 ### Thành phần dùng chung đã có trong code (`Kazuko_FnB.UI`) — màn mới PHẢI dùng, không tự tạo
 
-Tên thật trong code khác tên `Kz*` ghi ở trên; khi viết spec/màn mới dùng tên thật:
+Khi viết spec/màn mới dùng đúng các lớp sau:
 
 | Vai trò | Lớp thật | Quy tắc |
 |---|---|---|
@@ -166,8 +166,8 @@ Spec UI trích ra chỉ cần ghi **loại control** (nút, ô nhập, lưới, 
 
 - **1 money engine + transaction** cho thanh toán/trừ kho (mục 2). Không mang sang bản clone: nhiều bộ công thức tiền/số/tồn song song; mô hình DB không bảo vệ gì (0 FK/CHECK — đã chốt giữ schema thì bù bằng transaction + validation ở app + test khóa công thức); mật khẩu cứng/chữ thường, SQL ghép chuỗi, server không auth.
 - **Giữ lại:** phủ tính năng + quy ước dữ liệu đã đúng (BIGINT cho tiền, xóa mềm STATUS, tự điền người tạo/sửa, một bảng chứng từ `TDONHANG`); tinh thần metadata-driven ở mức dữ liệu — nhưng code phải ở trong repo, không nằm trong DB nữa.
-- Công thức tiền/kho/nợ đã rà soát 2 vòng (241 câu hỏi, trả lời thêm 186) — giữ đúng hoặc sửa theo danh sách bug đã chứng minh bằng code (ví dụ: bản tổng hợp NCC sai dấu, KQKD lệch `−2×ChiPhiThangTruoc`, 2 báo cáo tháng cộng nhầm cột...). Chi tiết trong `pos-tap-review/tong-hop-ra-soat-vong-2.md`.
-- **Câu chặn còn lại — chỉ trả lời được bằng app gốc, chưa viết code thanh toán/công nợ trước khi có đáp án** (thao tác test cụ thể ở `docs/checklist-test-app-goc.md` phần A): (1) trừ kho ở đâu + transaction khi thanh toán; (2) phiếu thu công nợ có trừ nợ thật không; (3) `LOAI 5/6` là gì; (4) bản tổng hợp NCC 10M/4M + Tồn quỹ `LOAI=2` + lỗi `@TODATE` + đặt trước; (5) thuật toán sinh `DeviceId`/`MADANGKY` bản quyền MTB (MTB làm sau).
+- Công thức tiền/kho/nợ đã rà soát 2 vòng (241 câu hỏi, trả lời thêm 186) — giữ đúng hoặc sửa theo danh sách bug đã chứng minh bằng code (ví dụ: bản tổng hợp NCC sai dấu, KQKD lệch `−2×ChiPhiThangTruoc`, 2 báo cáo tháng cộng nhầm cột...). Chi tiết trong `docs/tong-hop-ra-soat-vong-2.md`.
+- **Câu từng chặn (ghi 19/11; trạng thái hiện hành xem spec)** (thao tác test cụ thể ở `docs/checklist-test-app-goc.md` phần A): (1) trừ kho ở đâu + transaction khi thanh toán; (2) phiếu thu công nợ có trừ nợ thật không; (3) `LOAI 5/6` là gì; (4) bản tổng hợp NCC 10M/4M + Tồn quỹ `LOAI=2` + lỗi `@TODATE` + đặt trước; (5) thuật toán sinh `DeviceId`/`MADANGKY` bản quyền MTB (MTB làm sau).
 - **Đã trả lời bằng đo `DATA.fdb` thật (19/11):** giá trị `SCONFIG` (không có khóa "thừa"); báo cáo "thừa" chỉ là 1 báo cáo bị tắt (`STATUS=0`); `Tính lương bằng máy` có trong DB nhưng không có menu; `DMATHANG.LOAIDINHLUONG` không tồn tại (nên bán lẻ clone trừ vật tư theo `DLOAIMATHANGID='1'`).
 - **Bán lẻ được giữ lại** (Chiến, 19/11), phù hợp mô hình tự phục vụ; hai việc cần chốt khi làm: có thêm in phiếu/số thứ tự cho pha chế không, và định dạng số hóa đơn bán lẻ (`GenSoHoaDon` trong `No1Lib`, cần test app gốc).
 
