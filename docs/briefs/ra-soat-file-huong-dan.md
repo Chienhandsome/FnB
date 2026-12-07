@@ -12,7 +12,13 @@ Base `05f4314`. Commit: `docs: sua cho sai va mau thuan trong file huong dan`.
 - Chiến chốt: xoá mềm (`STATUS = -30`, hướng dẫn kiến trúc) hay xoá cứng (`workflow-agy.md` §8).
 - `Publish-AgyFeature.ps1` vẫn ghi "selftest" vào commit khi đã bỏ qua selftest.
 - Sót: `CLAUDE.md` mục "Trong repo" còn "net48 x86"; hướng dẫn kiến trúc §2 và §6 bước 4 còn nhắc x86 / "rồi mới viết code thanh toán".
-- Nhóm B (kiểm tự động) và C (gọn bớt): chưa làm.
+- Nhóm C (gọn bớt): chưa làm.
+
+## Nhóm B (commit `chore: kiem tu dong cac luat repo`)
+- `.gitignore` chặn `.fdb`, `.fbk` ở mọi nơi.
+- `tools/check/Test-Rules.ps1`: DB trong git, SQL trong UI, `Button`/`ContextMenuStrip` thô, 500 dòng, màu/font cứng ở dòng mới. Thử 13 ca trên repo tạm: đúng mã thoát cả 13.
+- Ngoại lệ `// rule-ok: <lý do>` cho `Button`; đã gắn ở `BookingEditDialog.cs:96` (nút Màu). Script ĐẠT; build 0 lỗi, 3 cảnh báo (chưa so với mốc).
+- Đã ghi vào `CLAUDE.md` và `kazuko-patch`. Chưa cài git hook, chưa nối vào `tools/agy`.
 
 ## Chưa kiểm
 - Không build, không chạy selftest (chỉ sửa tài liệu).

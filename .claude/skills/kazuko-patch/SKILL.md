@@ -22,6 +22,7 @@ description: Quy trình làm patch cho Kazuko_FnB (repo FnB). Dùng khi Chiến 
 
 ## 4. Kiểm
 - Tắt app của workspace này nếu đang khoá DLL, rồi build bằng MSBuild.
+- Chạy `tools/check/Test-Rules.ps1`, phải ĐẠT.
 - Không tự chạy selftest.
 - `git apply --check <ten>.patch` trên worktree main sạch đúng base. Build ở đó
   cần chép thêm `Kazuko_FnB/lib/` và `POS TAP/Data/TEMPLATE.FDB`.

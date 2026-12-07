@@ -93,7 +93,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly TimeBox _dtDenGio = new TimeBox();
         private readonly Label _lblTuGio = new Label { Text = "Giờ vào", AutoSize = false };
         private readonly Label _lblDenGio = new Label { Text = "Giờ ra", AutoSize = false };
-        private readonly Button _btnColor = new Button { Text = "Màu" };
+        private readonly Button _btnColor = new Button { Text = "Màu" }; // rule-ok: ô xem màu đã chọn
         private readonly TextBox _txtRooms = new TextBox { ReadOnly = true };
         private readonly FlatButton _btnPickRoom = new FlatButton { Text = "Chọn (F8)" };
         private readonly LookupCombo _customer = new LookupCombo();

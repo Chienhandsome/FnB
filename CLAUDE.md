@@ -26,6 +26,7 @@ Trong repo:
 - Xong mỗi task có sửa file trong repo: ghi `docs/briefs/<ten>.md`, tối đa khoảng 30 dòng (đã làm gì, commit nào, còn gì, điều chưa kiểm). Có sẵn thì cập nhật, không chép lại spec.
 - Xong mỗi chức năng (kể cả khi dừng giữa chừng): thống kê hiệu quả, báo trong chat và thêm một dòng vào `docs/hieu-qua.md` gồm số vòng và thời gian agy, nguyên nhân từng vòng thừa (do Claude, do agy, do đổi yêu cầu), số lần Claude tự sửa, selftest trước → sau, lỗi bắt được ở bước nào, hạn mức gói đầu và cuối, một bài học. Chỉ ghi số đo được; không đo được thì ghi "chưa đo".
 - Code mới: mỗi file `.cs` tối đa 500 dòng, tách module nhỏ, rõ trách nhiệm. File cũ đã quá 500 dòng chỉ tách khi có việc đụng tới, không tách đồng loạt.
+- Trước khi giao patch hoặc commit code: chạy `tools/check/Test-Rules.ps1`, phải ĐẠT.
 - Không commit, không push khi chưa được Chiến bảo. **Ngoại lệ (Chiến duyệt 25/11/2026), chỉ khi làm chức năng theo [`docs/workflow-agy.md`](docs/workflow-agy.md) (Antigravity CLI viết code, Claude kiểm):**
   - Được chạy `agy` trong worktree của chức năng; được tạo/xóa worktree trong `D:\Working\fnb-agy-work\`.
   - Được commit và push lên `main` (chỉ fast-forward) code của `agy` đã qua đủ các bước kiểm ở §4 của file đó, cùng các commit `fix(claude)` của vòng đó, không cần hỏi.
