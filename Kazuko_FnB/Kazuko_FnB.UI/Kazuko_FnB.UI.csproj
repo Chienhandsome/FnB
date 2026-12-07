@@ -1349,6 +1349,9 @@
     <Compile Include="Dialogs\ProductQuickAddDialog.CommonProps.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ProductQuickAddDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ProductQuickAddDialog.Actions.cs">
       <SubType>Form</SubType>
     </Compile>

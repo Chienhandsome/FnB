@@ -29,5 +29,8 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 - Selftest `SelfTest.ComboFooterB2*.cs` viết, chưa chạy. Build 0 lỗi.
 - Cần thử tay: Danh mục Phương thức đặt (mở BookingListView), 2 combo Kho trong Phiếu chuyển kho nạp lại cùng nhau, Ngân hàng ở Thanh toán/Hoàn cọc.
 
+## Đợt B cụm 3
+- Gắn nốt `ProductQuickAddDialog._cboCommonGroup` (Nhóm mặt hàng) qua `CatalogLinks.ProductGroups`; Tải nạp lại snapshot. Làm tay, không qua agy; chưa có selftest, chưa test tay.
+
 ## Còn lại
-- Cụm 3 nếu còn. Đợt C hoãn (Q2).
+- Đợt C hoãn (Q2). Hết combo C.

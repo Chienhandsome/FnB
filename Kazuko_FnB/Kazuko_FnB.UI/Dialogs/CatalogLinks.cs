@@ -18,6 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string CustomerGroup = "DNHOMKHACHHANG";
         public const string Employee = EmployeeText.TableName;
         public const string Supplier = SupplierText.TableName;
+        public const string ProductGroup = "DNHOMMATHANG";
         public const string PrepaidCard = PrepaidCardText.TableName;
         public const string SupplierGroup = SupplierText.GroupTableName;
         public const string GiftVoucherGroup = GiftVoucherText.GroupTableName;
@@ -84,6 +85,21 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new EmployeeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink ProductGroups(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Nhóm mặt hàng",
+                CatalogKeys.ProductGroup,
+                "DMATHANG",
+                ProductText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new ProductGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
         }
 

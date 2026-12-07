@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _snapshot = new ProductQuickAddLookupSnapshot();
             }
             PopulateCommonLookups();
+            AttachCatalogLinks();
         }
 
         // ------------------------------------------------------------------ Xuất file mẫu
