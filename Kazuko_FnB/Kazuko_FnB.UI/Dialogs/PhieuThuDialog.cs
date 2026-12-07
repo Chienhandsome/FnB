@@ -383,34 +383,17 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            Dictionary<string, string> tables = _repo.LookupTables(_layout.Table);
+            _lookupTables = _repo.LookupTables(_layout.Table);
             foreach (string name in _form.EditorNames)
             {
                 var lc = _form.Editor(name) as LookupCombo;
-                FieldMap map = _form.MapOf(name);
-                if (lc == null || map == null)
+                if (lc == null)
                     continue;
-
-                IList<LookupItem> items;
-                if (string.Equals(name, "lueDLYDOTHUCHIID", StringComparison.OrdinalIgnoreCase))
-                {
-                    items = _kind == VoucherKind.Expense
-                        ? _repo.LoadExpenseReasons()
-                        : _repo.LoadIncomeReasons();
-                }
-                else if (string.Equals(name, "lueDCUAHANGID", StringComparison.OrdinalIgnoreCase) && !_session.IsAdmin)
-                {
-                    items = _repo.LoadStoresOfUser(_session.UserId);
-                }
-                else
-                {
-                    string table;
-                    if (!tables.TryGetValue(map.DataField, out table))
-                        continue;
-                    items = _repo.LoadAll(table);
-                }
-                lc.SetItems(items);
+                IList<LookupItem> items = LoadLookupItems(name);
+                if (items != null)
+                    lc.SetItems(items);
             }
+            AttachCatalogLinks();
         }
 
         private void WireRules()

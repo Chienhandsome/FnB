@@ -1126,6 +1126,9 @@
     <Compile Include="Dialogs\PhieuThuDialog.Print.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\PhieuThuDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\CashReasonEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>

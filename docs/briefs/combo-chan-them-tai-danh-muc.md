@@ -34,3 +34,8 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 
 ## Còn lại
 - Đợt C hoãn (Q2). Hết combo C.
+
+## Bổ sung PhieuThuDialog (07/12, patch)
+- Bảng ánh xạ bỏ sót `PhieuThuDialog` (phiếu thu/chi, 6 ô khai báo không có `= new`). Gắn thanh chân cho `_employee`, `_customer`, `_supplier`, `_bank`, `_store`, `_reason` qua `CatalogLinks`; Tải dùng chung hàm nạp với lúc mở hộp (lý do thu/chi lọc theo loại phiếu, cửa hàng theo quyền người dùng). Đã thêm vào `anh-xa-combo.md`.
+- Patch `patches/phieuthu-combo-chan.patch`, apply trên `5679ff57e46c0a06484ad5c355b99792194aeb79` (`git apply --check` đạt trên bản sạch và cả thư mục chính). MSBuild 0 lỗi, Test-Rules ĐẠT. Làm tay, không qua agy.
+- Chưa kiểm: chưa có selftest, chưa bấm tay (Thêm lý do ở phiếu chi rồi Tải; ô Ngân hàng khi tắt Chuyển khoản; các chế độ tạm ứng/lương/thẻ trả trước).
