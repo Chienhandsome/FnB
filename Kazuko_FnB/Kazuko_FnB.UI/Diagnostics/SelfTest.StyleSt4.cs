@@ -149,7 +149,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         }
 
         // ST4-3: mã không còn tạo CheckBox/RadioButton/GroupBox/TabControl/ListBox/DateTimePicker thô (quét lệnh newobj trong IL của assembly UI).
-        // Ngoại lệ có chủ đích: màn đăng nhập (kiểu riêng) và danh sách mẫu in (đã tự vẽ).
+        // Ngoại lệ có chủ đích: màn đăng nhập (kiểu riêng) danh sách mẫu in và popup thanh chân combo (đều tự vẽ từng dòng).
         private static void StyleSt4_NoRawControls()
         {
             bool ok = true;
@@ -160,7 +160,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                     typeof(CheckBox), typeof(RadioButton), typeof(GroupBox), typeof(TabControl), typeof(ListBox), typeof(DateTimePicker)
                 };
-                var skip = new HashSet<string> { "LoginForm", "PrintTemplateDialog" };
+                var skip = new HashSet<string> { "LoginForm", "PrintTemplateDialog", "LookupFooterPopup" };
                 var found = new List<string>();
                 Assembly asm = typeof(ThemedCheckBox).Assembly;
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
