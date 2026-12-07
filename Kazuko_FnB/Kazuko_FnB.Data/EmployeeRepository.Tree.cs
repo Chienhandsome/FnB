@@ -8,8 +8,8 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Data
 {
     /// <summary>
-    /// Phần mở rộng dạng cây và Thùng rác của <see cref="EmployeeRepository"/>
-    /// (DNHANVIEN: thư mục ITEMTYPE = 1, phân cách ITEMTYPE = 2, xóa mềm STATUS = 0; spec docs/specs/nhan-su-cay.md).
+    /// Phần mở rộng dạng cây của <see cref="EmployeeRepository"/>
+    /// (DNHANVIEN: thư mục ITEMTYPE = 1, phân cách ITEMTYPE = 2, spec docs/specs/nhan-su-cay.md).
     /// </summary>
     public sealed partial class EmployeeRepository
     {
@@ -40,23 +40,6 @@ namespace Kazuko_FnB.Data
                     "WHERE E.STATUS = @S AND (E.ITEMTYPE IS NULL OR E.ITEMTYPE = 0 OR E.ITEMTYPE = @SEP) " +
                     "ORDER BY COALESCE(E.SORTORDER, ''), E.NAME",
                     "@S", ActiveStatus, "@SEP", EmployeeItemType.Separator);
-                var list = new List<EmployeeRow>(dt.Rows.Count);
-                foreach (DataRow r in dt.Rows)
-                    list.Add(RowFrom(r));
-                return list;
-            });
-        }
-
-        /// <summary>Mọi mục trong Thùng rác (STATUS = 0: nhân viên, thư mục, phân cách).</summary>
-        public List<EmployeeRow> LoadTrashItems()
-        {
-            return DbHelper.Read(_databasePath, conn =>
-            {
-                DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql +
-                    "WHERE COALESCE(E.STATUS, 0) = @S " +
-                    "ORDER BY COALESCE(E.ITEMTYPE, 0), COALESCE(E.SORTORDER, ''), E.NAME",
-                    "@S", TrashStatus);
                 var list = new List<EmployeeRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     list.Add(RowFrom(r));
@@ -210,26 +193,6 @@ namespace Kazuko_FnB.Data
                 "@TM", row.ModifiedAt,
                 "@ID", row.Id,
                 "@T", EmployeeItemType.Folder);
-        }
-
-        /// <summary>Xóa mềm vào Thùng rác: chỉ đổi STATUS = 0, giữ nguyên mọi cột khác (spec §1, §3).</summary>
-        public static int SoftDeleteIn(FbConnection conn, FbTransaction tx, string id)
-        {
-            return DbHelper.Exec(conn, tx,
-                "UPDATE DNHANVIEN SET STATUS = @ST WHERE ID = @ID",
-                "@ST", TrashStatus, "@ID", id);
-        }
-
-        /// <summary>Khôi phục từ Thùng rác về STATUS = 30 tại vị trí targetParentId/targetParentDir.</summary>
-        public static int RestoreIn(
-            FbConnection conn, FbTransaction tx, string id, string targetParentId, string targetParentDir)
-        {
-            return DbHelper.Exec(conn, tx,
-                "UPDATE DNHANVIEN SET STATUS = @ST, PARENTID = @PID, PARENTDIR = @PDIR WHERE ID = @ID",
-                "@ST", ActiveStatus,
-                "@PID", targetParentId ?? "",
-                "@PDIR", targetParentDir ?? "",
-                "@ID", id);
         }
     }
 }

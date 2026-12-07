@@ -15,8 +15,8 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Chế độ Danh mục nhân viên dạng cây (DNHANVIEN, spec docs/specs/nhan-su-danh-muc.md §2 &amp; docs/specs/nhan-su-cay.md)
-    /// trong <see cref="CatalogView"/>: cây thư mục + nút Thùng rác bên trái, lưới 9 cột (nhân viên + dòng phân cách) bên phải,
-    /// nút "Thêm mới ▾" gồm 4 mục, xóa mềm (Del) vào Thùng rác, xóa vĩnh viễn (Shift+Del), xuất Excel qua <c>GridExcelExporter</c>.
+    /// trong <see cref="CatalogView"/>: cây thư mục bên trái, lưới 9 cột (nhân viên + dòng phân cách) bên phải,
+    /// nút "Thêm mới ▾" gồm 4 mục, xóa hẳn (Del hoặc Shift+Del), xuất Excel qua <c>GridExcelExporter</c>.
     /// </summary>
     internal sealed partial class CatalogView
     {
@@ -36,7 +36,6 @@ namespace Kazuko_FnB.UI
         private void BuildEmployeeUi()
         {
             BuildEmployeeMenus();
-            BuildEmployeeTreePanelUi();
             _grid.CellFormatting += EmployeeGridCellFormatting;
             _grid.RowPostPaint += EmployeeGridRowPostPaint;
         }
@@ -120,8 +119,6 @@ namespace Kazuko_FnB.UI
             _btnTotal.Visible = false;
 
             _groupBar.Visible = false;
-            _empTrashBar.Visible = _canRemove;
-            LayoutEmployeeTrashBar();
             _bottom.Visible = true;
             _paneSplitter.Visible = true;
             LayoutBar();
@@ -292,8 +289,6 @@ namespace Kazuko_FnB.UI
             _btnAdd.Enabled = _canAdd;
             _btnEdit.Enabled = _canEdit && canEditTarget;
             _btnRemove.Enabled = _canRemove && (hasRow || hasRealFolder);
-            _btnEmpTrash.Visible = _canRemove;
-            _empTrashBar.Visible = _canRemove;
             _tree.LabelEdit = _canEdit;
             UpdateEmployeeAddMenuState();
         }
@@ -377,7 +372,7 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void DeleteEmployee()
+        internal void DeleteEmployee()
         {
             if (!_employeeMode || !_canRemove)
                 return;
@@ -385,16 +380,17 @@ namespace Kazuko_FnB.UI
             if (row == null)
             {
                 if (!string.IsNullOrEmpty(SelectedEmployeeFolderId()))
-                    DeleteEmployeeFolder(false);
+                    DeleteEmployeeFolder();
                 return;
             }
-            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.SoftDeleteConfirm(1)))
+            string label = row.IsSeparator ? "dòng phân cách" : (row.Name ?? "");
+            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.HardDeleteConfirm(label)))
                 return;
 
             EmployeeDeleteResult res;
             try
             {
-                res = _employeeService.SoftDelete(row.Id);
+                res = _employeeService.Delete(row.Id);
             }
             catch (DataAccessException ex)
             {

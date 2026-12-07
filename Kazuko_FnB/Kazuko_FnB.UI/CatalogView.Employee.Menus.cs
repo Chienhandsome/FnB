@@ -30,7 +30,6 @@ namespace Kazuko_FnB.UI
             _employeeGridMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditEmployee(); });
             _employeeGridMenu.AddItem("Xem chi tiết", delegate { OpenEmployeeFromGrid(); });
             _employeeGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteEmployee(); });
-            _employeeGridMenu.AddItem("Xóa vĩnh viễn", Keys.Shift | Keys.Delete, delegate { DeleteEmployeePermanent(); });
             _employeeGridMenu.AddSeparator();
             _employeeGridMenu.AddItem("Refresh", delegate { Reload(); });
             _employeeGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
@@ -48,8 +47,7 @@ namespace Kazuko_FnB.UI
             _employeeTreeMenu.AddSeparator();
             _employeeTreeMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditEmployeeFolder(); });
             _employeeTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedEmployeeFolder(); });
-            _employeeTreeMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteEmployeeFolder(false); });
-            _employeeTreeMenu.AddItem("Xóa vĩnh viễn", Keys.Shift | Keys.Delete, delegate { DeleteEmployeeFolder(true); });
+            _employeeTreeMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteEmployeeFolder(); });
             _employeeTreeMenu.AddSeparator();
             _employeeTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _employeeTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
@@ -104,7 +102,6 @@ namespace Kazuko_FnB.UI
                         mi.Enabled = editableRow;
                         break;
                     case "Xóa":
-                    case "Xóa vĩnh viễn":
                         mi.Visible = _canRemove;
                         mi.Enabled = _canRemove && hasRow;
                         break;
@@ -143,7 +140,6 @@ namespace Kazuko_FnB.UI
                         mi.Enabled = _canEdit && realFolder;
                         break;
                     case "Xóa":
-                    case "Xóa vĩnh viễn":
                         mi.Visible = _canRemove;
                         mi.Enabled = _canRemove && realFolder;
                         break;

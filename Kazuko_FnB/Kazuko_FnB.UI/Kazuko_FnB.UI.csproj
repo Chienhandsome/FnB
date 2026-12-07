@@ -1136,9 +1136,6 @@
     <Compile Include="Dialogs\EmployeeFolderEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\EmployeeTrashDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Dialogs\ShiftEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>

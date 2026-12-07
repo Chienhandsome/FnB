@@ -11,7 +11,7 @@ Tài liệu này tóm gọn mọi quyết định đã chốt để Claude đọ
 - **DB dev/test** là bản copy ở `Kazuko_FnB\Database\` (gitignore). **DB chuẩn = `DATA.fdb` hiện tại** (Chiến chốt 19/11): 100 bảng, 111 form, 128 dòng báo cáo (127 bật + 1 tắt), 86 function, 205 khóa `SCONFIG`, `DKHACHHANG` 21 cột, không có `DNGANHANG`. Các con số "DEMO thừa 1 form/1 báo cáo/3 function/7 config, chỉ khác `DNGANHANG`" của bản rà vòng 2 là của `FNB_DEMO.fdb`, không áp dụng. `DEMO.FDB` trong thư mục cài chỉ dùng làm dữ liệu mẫu cho demo.
 - **Sếp đã cho phép viết lại app mới (19/11/2026)** — được dùng lại nghiệp vụ/SQL/mẫu báo cáo trong DB. Thư viện thương mại (FastReport) cần chốt giấy phép riêng; `No1Lib.*` không dùng lại.
 - **Mốc gần nhất:** demo toàn bộ UI mới cho sếp duyệt. Desktop trước, POS cảm ứng sau. Thứ tự theo menu gốc: Hoạt động (danh mục trước, luồng tiền/giá/kho sau) → Khách hàng → Kho → Công nợ → Quỹ → Nhân sự → Báo cáo.
-- **Quy ước engine phải giữ:** PK `ID` là GUID; `STATUS = 30` đang dùng, `-30` xóa mềm; tự điền `USERCREATEDID`/`TIMECREATED` khi thêm, `USERMODIFIEDID`/`TIMEMODIFIED` khi sửa; `ConvertTo.Long` trả -1 khi null/lỗi (kiểu số khác trả 0).
+- **Quy ước engine phải giữ:** PK `ID` là GUID; `STATUS = 30` đang dùng; **xóa là xóa cứng**, không xóa mềm, không thùng rác (Chiến chốt 07/12) — truy vấn đọc vẫn loại bản ghi `STATUS = -30` đã có trong CSDL; tự điền `USERCREATEDID`/`TIMECREATED` khi thêm, `USERMODIFIEDID`/`TIMEMODIFIED` khi sửa; `ConvertTo.Long` trả -1 khi null/lỗi (kiểu số khác trả 0).
 
 ## 2. Kiến trúc: UI → BE → DB, trong cùng 1 process
 
@@ -165,7 +165,7 @@ Spec UI trích ra chỉ cần ghi **loại control** (nút, ô nhập, lưới, 
 ## 5. Luật cứng từ rà soát nghiệp vụ (nhắc lại ngắn)
 
 - **1 money engine + transaction** cho thanh toán/trừ kho (mục 2). Không mang sang bản clone: nhiều bộ công thức tiền/số/tồn song song; mô hình DB không bảo vệ gì (0 FK/CHECK — đã chốt giữ schema thì bù bằng transaction + validation ở app + test khóa công thức); mật khẩu cứng/chữ thường, SQL ghép chuỗi, server không auth.
-- **Giữ lại:** phủ tính năng + quy ước dữ liệu đã đúng (BIGINT cho tiền, xóa mềm STATUS, tự điền người tạo/sửa, một bảng chứng từ `TDONHANG`); tinh thần metadata-driven ở mức dữ liệu — nhưng code phải ở trong repo, không nằm trong DB nữa.
+- **Giữ lại:** phủ tính năng + quy ước dữ liệu đã đúng (BIGINT cho tiền, lọc theo `STATUS`, tự điền người tạo/sửa, một bảng chứng từ `TDONHANG`); tinh thần metadata-driven ở mức dữ liệu — nhưng code phải ở trong repo, không nằm trong DB nữa.
 - Công thức tiền/kho/nợ đã rà soát 2 vòng (241 câu hỏi, trả lời thêm 186) — giữ đúng hoặc sửa theo danh sách bug đã chứng minh bằng code (ví dụ: bản tổng hợp NCC sai dấu, KQKD lệch `−2×ChiPhiThangTruoc`, 2 báo cáo tháng cộng nhầm cột...). Chi tiết trong `docs/tong-hop-ra-soat-vong-2.md`.
 - **Câu từng chặn (ghi 19/11; trạng thái hiện hành xem spec)** (thao tác test cụ thể ở `docs/checklist-test-app-goc.md` phần A): (1) trừ kho ở đâu + transaction khi thanh toán; (2) phiếu thu công nợ có trừ nợ thật không; (3) `LOAI 5/6` là gì; (4) bản tổng hợp NCC 10M/4M + Tồn quỹ `LOAI=2` + lỗi `@TODATE` + đặt trước; (5) thuật toán sinh `DeviceId`/`MADANGKY` bản quyền MTB (MTB làm sau).
 - **Đã trả lời bằng đo `DATA.fdb` thật (19/11):** giá trị `SCONFIG` (không có khóa "thừa"); báo cáo "thừa" chỉ là 1 báo cáo bị tắt (`STATUS=0`); `Tính lương bằng máy` có trong DB nhưng không có menu; `DMATHANG.LOAIDINHLUONG` không tồn tại (nên bán lẻ clone trừ vật tư theo `DLOAIMATHANGID='1'`).

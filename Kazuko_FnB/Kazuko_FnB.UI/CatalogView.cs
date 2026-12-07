@@ -468,7 +468,6 @@ namespace Kazuko_FnB.UI
                     _rnFilterBar.Visible = false;
                 if (!_employeeMode)
                 {
-                    HideEmployeeTreeBars();
                     _btnAdd.Text = "Thêm mới";
                 }
                 if (_customerMode)
@@ -950,19 +949,14 @@ namespace Kazuko_FnB.UI
                     if (_productMode) EditProduct(); else if (_roomMode) EditRoom(); else if (_customerMode) OpenCustomerFromGrid(); else if (_warehouseMode) OpenWarehouseFromGrid(); else if (_storeMode) OpenStoreFromGrid(); else if (_supplierMode) OpenSupplierFromGrid(); else if (_giftVoucherMode) OpenGiftVoucherFromGrid(); else if (_promotionMode) OpenPromotionFromGrid(); else if (_employeeMode) { if (_tree.Focused) OpenEmployeeFolderFromTree(); else OpenEmployeeFromGrid(); } else if (_shiftMode) OpenShiftFromGrid(); else if (_rewardPenaltyMode) OpenRewardPenaltyFromGrid(); else if (_repairNoticeMode) OpenRepairNoticeFromGrid(); else if (_wifiPasswordMode) OpenWifiPasswordFromGrid(); else if (_prepaidCardMode) OpenPrepaidCardFromGrid(); else OpenFundCatalogFromGrid();
                     return true;
                 }
-                if (keyData == (Keys.Shift | Keys.Delete) && _employeeMode)
-                {
-                    DeleteEmployeeOrFolderPermanent();
-                    return true;
-                }
                 if (keyData == Keys.F2 && _employeeMode && _tree.Focused)
                 {
                     RenameSelectedEmployeeFolder();
                     return true;
                 }
-                if (keyData == Keys.Delete)
+                if (keyData == Keys.Delete || (_employeeMode && keyData == (Keys.Shift | Keys.Delete)))
                 {
-                    if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(false); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
+                    if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
                     return true;
                 }
             }

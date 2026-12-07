@@ -11,7 +11,7 @@ using Kazuko_FnB.UI.Dialogs;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Phần cây thư mục, phân cách, xóa mềm/xóa vĩnh viễn (Shift+Del) và Thùng rác của Danh mục nhân viên
+    /// Phần cây thư mục, phân cách và xóa của Danh mục nhân viên
     /// (DNHANVIEN, spec docs/specs/nhan-su-cay.md §1–§4) trong <see cref="CatalogView"/>.
     /// </summary>
     internal sealed partial class CatalogView
@@ -19,48 +19,14 @@ namespace Kazuko_FnB.UI
         private const string ColEmpItemType = "_emp_type";
 
         private List<EmployeeRow> _employeeFolders = new List<EmployeeRow>();
-        private readonly Panel _empTrashBar = new Panel { Dock = DockStyle.Bottom, Visible = false };
-        private readonly FlatButton _btnEmpTrash = new FlatButton { Text = "Thùng rác", BorderWidth = 1.2f };
 
-        // Hook kiểm thử UI (selftest) cho cây nhân viên và Thùng rác.
+        // Hook kiểm thử UI (selftest) cho cây nhân viên.
         internal List<EmployeeRow> EmployeeFoldersForTest { get { return _employeeFolders; } }
-        internal FlatButton EmployeeTrashButtonForTest { get { return _btnEmpTrash; } }
-        internal Panel EmployeeTrashBarForTest { get { return _empTrashBar; } }
         internal ThemedContextMenu EmployeeAddMenuForTest { get { return _employeeAddMenu; } }
         internal Func<EmployeeFolderEditDialog, DialogResult> EmployeeFolderDialogOpenerForTest { get; set; }
-        internal Func<EmployeeTrashDialog, DialogResult> EmployeeTrashDialogOpenerForTest { get; set; }
-
-        private void BuildEmployeeTreePanelUi()
-        {
-            float s = DeviceDpi / 96f;
-            _empTrashBar.Height = (int)(44 * s);
-            _btnEmpTrash.Click += delegate { OpenEmployeeTrash(); };
-            _empTrashBar.Controls.Add(_btnEmpTrash);
-            _empTrashBar.Resize += delegate { LayoutEmployeeTrashBar(); };
-            _split.Panel1.Controls.Add(_empTrashBar);
-            LayoutEmployeeTrashBar();
-        }
-
-        private void LayoutEmployeeTrashBar()
-        {
-            float s = DeviceDpi / 96f;
-            int pad = (int)(6 * s);
-            int w = Math.Max((int)(80 * s), _empTrashBar.ClientSize.Width - 2 * pad);
-            int h = Math.Max((int)(28 * s), _empTrashBar.ClientSize.Height - 2 * pad);
-            _btnEmpTrash.SetBounds(pad, pad, w, h);
-        }
-
-        private void HideEmployeeTreeBars()
-        {
-            _empTrashBar.Visible = false;
-        }
 
         private void ApplyEmployeeTheme(ThemeTokens t, Color page)
         {
-            _empTrashBar.BackColor = page;
-            ThemeApplier.ApplyButton(_btnEmpTrash, t, null); // mọi nút cùng kiểu cam (style-chung S1)
-            _btnEmpTrash.SurfaceColor = page;
-            _btnEmpTrash.Invalidate();
             _grid.Invalidate();
         }
 
@@ -283,7 +249,7 @@ namespace Kazuko_FnB.UI
             RefreshEmployeeAndSelect(res.SavedId);
         }
 
-        internal void DeleteEmployeeFolder(bool permanent)
+        internal void DeleteEmployeeFolder()
         {
             if (!_employeeMode || !_canRemove)
                 return;
@@ -298,16 +264,13 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            string prompt = permanent
-                ? EmployeeText.HardDeleteConfirm(folder.Name)
-                : EmployeeText.SoftDeleteConfirm(1);
-            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, prompt))
+            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.HardDeleteConfirm(folder.Name)))
                 return;
 
             EmployeeDeleteResult res;
             try
             {
-                res = permanent ? _employeeService.Delete(id) : _employeeService.SoftDelete(id);
+                res = _employeeService.Delete(id);
             }
             catch (DataAccessException ex)
             {
@@ -322,80 +285,12 @@ namespace Kazuko_FnB.UI
             }
             LastEmployeeMessageForTest = null;
             Reload();
-        }
-
-        internal void DeleteEmployeePermanent()
-        {
-            if (!_employeeMode || !_canRemove)
-                return;
-            EmployeeRow row = CurrentEmployeeRow();
-            if (row == null)
-                return;
-            string label = row.IsSeparator ? "dòng phân cách" : (row.Name ?? "");
-            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.HardDeleteConfirm(label)))
-                return;
-
-            EmployeeDeleteResult res;
-            try
-            {
-                res = _employeeService.Delete(row.Id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowEmployeeWarning("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-
-            if (!res.Ok)
-            {
-                ShowEmployeeWarning(res.ErrorMessage);
-                return;
-            }
-            LastEmployeeMessageForTest = null;
-            Reload();
-        }
-
-        private void DeleteEmployeeOrFolderPermanent()
-        {
-            if (!_employeeMode || !_canRemove)
-                return;
-            if (_tree.Focused && !string.IsNullOrEmpty(SelectedEmployeeFolderId()))
-            {
-                DeleteEmployeeFolder(true);
-                return;
-            }
-            if (CurrentEmployeeId() != null)
-            {
-                DeleteEmployeePermanent();
-                return;
-            }
-            if (!string.IsNullOrEmpty(SelectedEmployeeFolderId()))
-                DeleteEmployeeFolder(true);
-        }
-
-        internal void OpenEmployeeTrash()
-        {
-            if (!_employeeMode || !_canRemove)
-                return;
-            using (var dlg = new EmployeeTrashDialog(ResolveEmployeeSession()))
-            {
-                OpenEmployeeTrashDialog(dlg);
-                if (dlg.AnyChanged)
-                    Reload();
-            }
         }
 
         private DialogResult OpenEmployeeFolderDialog(EmployeeFolderEditDialog dlg)
         {
             return EmployeeFolderDialogOpenerForTest != null
                 ? EmployeeFolderDialogOpenerForTest(dlg)
-                : dlg.ShowDialog(this);
-        }
-
-        private DialogResult OpenEmployeeTrashDialog(EmployeeTrashDialog dlg)
-        {
-            return EmployeeTrashDialogOpenerForTest != null
-                ? EmployeeTrashDialogOpenerForTest(dlg)
                 : dlg.ShowDialog(this);
         }
 

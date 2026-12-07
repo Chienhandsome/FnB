@@ -15,7 +15,6 @@ namespace Kazuko_FnB.Data
     public sealed partial class EmployeeRepository
     {
         public const int ActiveStatus = EmployeeText.ActiveStatus;
-        public const int TrashStatus = EmployeeText.TrashStatus;
         public const string ActiveEmployeeWhere = "STATUS = 30 AND (ITEMTYPE IS NULL OR ITEMTYPE = 0)";
 
         /// <summary>8 bảng tham chiếu tới DNHANVIEN.ID theo spec §2.</summary>

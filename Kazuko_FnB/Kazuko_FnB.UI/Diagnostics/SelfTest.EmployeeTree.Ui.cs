@@ -118,42 +118,17 @@ namespace Kazuko_FnB.UI.Diagnostics
                                 + ", par=" + pHasParent + "/" + pHasChild + "/" + pHasSep + "/" + pExcludesRoot
                                 + ", sepRO=" + sepReadOnlyEdit + ", chi=" + cHasChild + "/" + cExcludesParent));
 
-                        // UI xóa mềm qua nút Xóa -> chuyển NV gốc vào Thùng rác, sau đó mở Thùng rác và Khôi phục lại.
+                        // UI xóa hẳn qua nút Xóa.
                         view.SelectEmployeeFolderByIdForTest(null);
                         Application.DoEvents();
                         bool selER = view.SelectEmployeeRowByIdForTest(rER.SavedId);
                         Application.DoEvents();
                         view.RemoveButtonForTest.PerformClick();
                         Application.DoEvents();
-                        EmployeeRow afterUiSoft = repo.LoadById(rER.SavedId);
 
-                        bool trashRestored = false;
-                        bool trashNoScroll = false;
-                        view.EmployeeTrashDialogOpenerForTest = tdlg =>
-                        {
-                            tdlg.SuppressPopup = true;
-                            ShowDialogOffscreen(tdlg);
-                            try
-                            {
-                                trashNoScroll = !tdlg.VerticalScroll.Visible && !tdlg.AutoScroll
-                                    && tdlg.Width <= 1366 && tdlg.Height <= 728;
-                                if (tdlg.SelectRowByIdForTest(rER.SavedId))
-                                {
-                                    tdlg.RestoreButtonForTest.PerformClick();
-                                    Application.DoEvents();
-                                    EmployeeRow restored = repo.LoadById(rER.SavedId);
-                                    trashRestored = restored != null && restored.Status == 30;
-                                }
-                            }
-                            finally { tdlg.Close(); }
-                            return DialogResult.OK;
-                        };
-                        view.EmployeeTrashButtonForTest.PerformClick();
-                        Application.DoEvents();
-
-                        Check("Nhân sự cây §5 #4/#5 UI (nút Xóa chuyển Thùng rác & hộp Thùng rác Khôi phục): hoạt động qua sự kiện nút thật",
-                            selER && afterUiSoft != null && afterUiSoft.Status == 0 && trashRestored && trashNoScroll,
-                            SingleLine("soft=" + (afterUiSoft == null ? -1 : afterUiSoft.Status) + ", restored=" + trashRestored + ", noScr=" + trashNoScroll));
+                        Check("Nhân sự cây §5 #4 UI (nút Xóa xóa hẳn dòng): hoạt động qua sự kiện nút thật",
+                            selER && repo.LoadById(rER.SavedId) == null && !GridContainsId(view.GridForTest, rER.SavedId),
+                            SingleLine("sel=" + selER));
 
                         // §5 #7: Kiểm giao diện 1366x768 không cuộn dọc, hộp thư mục gọn, đổi theme thật không lỗi.
                         var themes = new List<ThemeTokens>(BuiltInThemes.All());
@@ -163,11 +138,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
 
                         bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll && view.TreeForTest.Visible;
-                        bool trashBtnThemeOk = view.EmployeeTrashButtonForTest.Visible
-                            // style-chung S1: mọi nút cùng kiểu cam (trước đây nút này nền trắng).
-                            && view.EmployeeTrashButtonForTest.FillColor == tB.Primary
-                            && view.EmployeeTrashButtonForTest.TextColor == tB.OnPrimary;
-
                         bool folderDlgOk = false;
                         using (var fdlg = new EmployeeFolderEditDialog(adminSess, null, null, false))
                         {
@@ -184,14 +154,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                             finally { fdlg.Close(); }
                         }
 
-                        // Kiểm quyền chỉ Xem: ẩn nút Thùng rác.
-                        bool trashHiddenNoRemove = CheckTrashHiddenWithoutRemovePermission(db, empTableId);
-
-                        Check("Nhân sự cây §5 #7 (giao diện 1366x768 không cuộn dọc, Thêm mới ▾ đủ 4 mục, Thùng rác theo quyền Xóa, đổi theme): đạt",
+                        Check("Nhân sự cây §5 #7 (giao diện 1366x768 không cuộn dọc, Thêm mới ▾ đủ 4 mục, đổi theme): đạt",
                             addBtnTextOk && fourItems && subDisabledAtRoot && subEnabledAtFolder
-                            && noViewScroll && trashBtnThemeOk && folderDlgOk && trashHiddenNoRemove,
+                            && noViewScroll && folderDlgOk,
                             SingleLine("4=" + fourItems + ", subDis=" + subDisabledAtRoot + ", subEn=" + subEnabledAtFolder
-                                + ", noScr=" + noViewScroll + ", thm=" + trashBtnThemeOk + ", fdlg=" + folderDlgOk + ", noRem=" + trashHiddenNoRemove));
+                                + ", noScr=" + noViewScroll + ", fdlg=" + folderDlgOk));
                     }
                     finally { host.Close(); }
                 }
@@ -218,31 +185,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                     return true;
             }
             return false;
-        }
-
-        private static bool CheckTrashHiddenWithoutRemovePermission(string db, string empTableId)
-        {
-            UserSession prev = AppSession.Current;
-            try
-            {
-                var perms = new FunctionPermissions(false);
-                perms.Add("", EmployeeText.FunctionName, RoleModes.View | RoleModes.Add | RoleModes.Edit);
-                AppSession.Current = new UserSession
-                {
-                    UserId = "u_nvcay_norem", IsAdmin = false, DatabasePath = db, Permissions = perms
-                };
-                using (var host = MakeOffscreenHost())
-                {
-                    var v = new CatalogView(db, empTableId, EmployeeText.FunctionName) { Dock = DockStyle.Fill };
-                    host.Controls.Add(v);
-                    host.Show();
-                    Application.DoEvents();
-                    bool hidden = !v.EmployeeTrashButtonForTest.Visible && !v.EmployeeTrashBarForTest.Visible;
-                    host.Close();
-                    return hidden;
-                }
-            }
-            finally { AppSession.Current = prev; }
         }
     }
 }

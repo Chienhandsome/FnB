@@ -186,23 +186,6 @@ namespace Kazuko_FnB.Domain
         }
     }
 
-    /// <summary>Kết quả khôi phục mục từ Thùng rác.</summary>
-    public sealed class EmployeeRestoreResult
-    {
-        public bool Ok { get; set; }
-        public string ErrorMessage { get; set; }
-        public bool RestoredToRoot { get; set; }
-
-        public static EmployeeRestoreResult Fail(string message)
-        {
-            return new EmployeeRestoreResult
-            {
-                Ok = false,
-                ErrorMessage = message
-            };
-        }
-    }
-
     /// <summary>Hằng số, thông báo và chuẩn hóa so trùng của Danh mục nhân viên (DNHANVIEN).</summary>
     public static class EmployeeText
     {
@@ -212,7 +195,6 @@ namespace Kazuko_FnB.Domain
         public const string SeparatorName = "___________";
 
         public const int ActiveStatus = 30;
-        public const int TrashStatus = 0;
         public const int FlagOn = 30;
         public const int FlagOff = 0;
         public const int MaxTextLength = 255;
@@ -232,14 +214,6 @@ namespace Kazuko_FnB.Domain
         public const string ItemNotFound = "Dữ liệu không còn tồn tại.";
         public const string NoPermission = "Bạn không có quyền thực hiện thao tác này.";
         public const string DeleteConfirm = "Bạn có muốn xóa (1) dữ liệu đang chọn vĩnh viễn khỏi hệ thống không?";
-
-        public static string SoftDeleteConfirm(int count)
-        {
-            return string.Format(
-                "Bạn có muốn chuyển ({0}) dữ liệu đang chọn tới thùng rác không? " +
-                "Lưu ý: Dữ liệu chưa bị xóa ra khỏi hệ thống, để xóa hẳn ra khỏi hệ thống bạn bấm Shift + Delete",
-                count);
-        }
 
         public static string HardDeleteConfirm(string name)
         {
@@ -273,15 +247,6 @@ namespace Kazuko_FnB.Domain
         public static string FieldTooLong(string label, int maxLength)
         {
             return string.Format("Trường \"{0}\" không được vượt quá {1} ký tự!", label, maxLength);
-        }
-
-        public static string ItemTypeDisplayText(int? itemType)
-        {
-            if (itemType.HasValue && itemType.Value == EmployeeItemType.Folder)
-                return "Thư mục";
-            if (itemType.HasValue && itemType.Value == EmployeeItemType.Separator)
-                return "Phân cách";
-            return "Nhân viên";
         }
 
         /// <summary>

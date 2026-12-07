@@ -113,60 +113,60 @@ namespace Kazuko_FnB.UI.Diagnostics
                         + ", sep=" + (sep == null ? "null" : sep.ItemType + "/" + sep.SortOrder)
                         + ", eSub=" + (eSub == null ? "null" : (eSub.ItemType.HasValue ? eSub.ItemType.ToString() : "NULL") + "/" + eSub.ParentDir)));
 
-                // §5 #4: Xóa mềm NV đang được dùng -> STATUS = 0, dữ liệu khác nguyên vẹn; thư mục còn mục bên trong bị chặn.
+                // §5 #4: Xóa hẳn: NV đang được dùng bị chặn và còn nguyên; thư mục không rỗng bị chặn đúng số lượng.
                 EmployeeRow empUsed = EmployeeRow.NewDefault();
                 empUsed.Name = "NV Đang Dùng " + tag;
                 empUsed.Code = "NVUSED_" + tag;
-                empUsed.Phone = "0909888777";
                 empUsed.ParentId = f1.Id;
                 empUsed.ShiftSalary = 300000m;
                 EmployeeSaveResult rEmpUsed = svc.Save(empUsed);
                 if (rEmpUsed.Ok) createdIds.Add(rEmpUsed.SavedId);
-                EmployeeRow beforeSoft = repo.LoadById(rEmpUsed.SavedId);
                 InsertWarehouseRefRow(db, "TTHUCHI", "DNHANVIENID", refVoucherId, rEmpUsed.SavedId, "TC-CAY-" + tag);
 
-                EmployeeDeleteResult rSoftUsed = svc.SoftDelete(rEmpUsed.SavedId);
-                EmployeeRow afterSoft = repo.LoadById(rEmpUsed.SavedId);
-                bool untouched = afterSoft != null && beforeSoft != null
-                    && afterSoft.Status == 0
-                    && afterSoft.Name == beforeSoft.Name
-                    && afterSoft.Code == beforeSoft.Code
-                    && afterSoft.Phone == beforeSoft.Phone
-                    && afterSoft.ParentId == beforeSoft.ParentId
-                    && afterSoft.ParentDir == beforeSoft.ParentDir
-                    && afterSoft.SortOrder == beforeSoft.SortOrder
-                    && afterSoft.AutoId == beforeSoft.AutoId
-                    && afterSoft.ItemType == beforeSoft.ItemType
-                    && afterSoft.ShiftSalary == beforeSoft.ShiftSalary
-                    && afterSoft.ModifiedById == beforeSoft.ModifiedById
-                    && afterSoft.ModifiedAt == beforeSoft.ModifiedAt;
+                EmployeeDeleteResult rDelUsed = svc.Delete(rEmpUsed.SavedId);
+                bool usedKept = !rDelUsed.Ok && repo.LoadById(rEmpUsed.SavedId) != null
+                    && (rDelUsed.ErrorMessage ?? "").IndexOf("1 phiếu thu chi", StringComparison.Ordinal) >= 0;
 
-                // Thư mục f1 còn f2, sep, eSub -> chặn xóa mềm nêu rõ số mục bên trong (3 mục).
-                EmployeeDeleteResult rSoftNonEmpty = svc.SoftDelete(f1.Id);
-                bool blockedMsgOk = !rSoftNonEmpty.Ok && rSoftNonEmpty.ReferenceCount == 3
-                    && (rSoftNonEmpty.ErrorMessage ?? "").IndexOf("Thư mục còn 3 mục bên trong", StringComparison.Ordinal) >= 0;
+                // Thư mục f1 còn f2, sep, eSub, empUsed -> chặn xóa nêu rõ số mục bên trong (4 mục).
+                EmployeeDeleteResult rDelNonEmpty = svc.Delete(f1.Id);
+                bool blockedMsgOk = !rDelNonEmpty.Ok && rDelNonEmpty.ReferenceCount == 4
+                    && (rDelNonEmpty.ErrorMessage ?? "").IndexOf("Thư mục còn 4 mục bên trong", StringComparison.Ordinal) >= 0;
 
-                // Xóa mềm phân cách thành công.
-                EmployeeDeleteResult rSoftSep = svc.SoftDelete(sep.Id);
-                EmployeeRow sepAfterSoft = repo.LoadById(sep.Id);
+                // NV STATUS = 0 (Thùng rác của app gốc) để kiểm §5 #3 và #6.
+                EmployeeRow empHidden = EmployeeRow.NewDefault();
+                empHidden.Name = "NV Đã Ẩn " + tag;
+                empHidden.Code = "NVHID_" + tag;
+                EmployeeSaveResult rHidden = svc.Save(empHidden);
+                if (rHidden.Ok) createdIds.Add(rHidden.SavedId);
+                BookingExec(db, "UPDATE DNHANVIEN SET STATUS = 0 WHERE ID = @I", "@I", rHidden.SavedId);
 
-                Check("Nhân sự cây §5 #4 (xóa mềm): STATUS=0 giữ nguyên cột khác, NV đang dùng vẫn vào Thùng rác, thư mục không rỗng bị chặn đúng số lượng",
-                    rSoftUsed.Ok && untouched && blockedMsgOk && rSoftSep.Ok && sepAfterSoft != null && sepAfterSoft.Status == 0,
-                    SingleLine("softUsed=" + rSoftUsed.Ok + ", unt=" + untouched + ", blk=" + blockedMsgOk + ", msg=" + rSoftNonEmpty.ErrorMessage));
+                // Phân cách và thư mục rỗng xóa hẳn được.
+                EmployeeSaveResult rSep2 = svc.AddSeparator(null);
+                if (rSep2.Ok) createdIds.Add(rSep2.SavedId);
+                EmployeeRow emptyFolder = EmployeeRow.NewFolder(null);
+                emptyFolder.Name = "Thư Mục Rỗng " + tag;
+                EmployeeSaveResult rEmpty = svc.SaveFolder(emptyFolder);
+                if (rEmpty.Ok) createdIds.Add(rEmpty.SavedId);
+                EmployeeDeleteResult rDelSep = svc.Delete(rSep2.SavedId);
+                EmployeeDeleteResult rDelEmpty = svc.Delete(rEmpty.SavedId);
 
+                Check("Nhân sự cây §5 #4 (xóa hẳn): NV đang dùng bị chặn, thư mục không rỗng bị chặn đúng số lượng, phân cách & thư mục rỗng xóa được",
+                    usedKept && blockedMsgOk && rDelSep.Ok && repo.LoadById(rSep2.SavedId) == null
+                    && rDelEmpty.Ok && repo.LoadById(rEmpty.SavedId) == null,
+                    SingleLine("used=" + usedKept + ", blk=" + blockedMsgOk + ", msg=" + rDelNonEmpty.ErrorMessage));
                 // §5 #3: Mọi truy vấn chọn/lọc nhân viên ở nơi khác KHÔNG trả thư mục, phân cách, NV STATUS=0.
-                periodId = CheckAllOtherEmployeeLookups(db, adminSess, eSub.Id, f1.Id, sep.Id, rEmpUsed.SavedId, tag);
+                periodId = CheckAllOtherEmployeeLookups(db, adminSess, eSub.Id, f1.Id, sep.Id, rHidden.SavedId, tag);
 
-                // §5 #6: Trùng Tên/Mã không tính NV trong Thùng rác; trùng tên thư mục anh em bị chặn (không phân biệt hoa thường/dấu), khác cha cho phép.
+                // §5 #6: Trùng Tên/Mã không tính NV STATUS = 0; trùng tên thư mục anh em bị chặn (không phân biệt hoa thường/dấu), khác cha cho phép.
                 SetOpeningConfigInt(db, cfgRepo, cfgBackups, EmployeeText.ConfigUseTimekeeperKey, 30);
-                EmployeeRow dupOfTrashed = EmployeeRow.NewDefault();
-                dupOfTrashed.Name = "nv dang dung " + tag; // trùng không dấu với empUsed đang ở STATUS = 0
-                dupOfTrashed.Code = "nvused_" + tag;      // trùng mã với empUsed đang ở STATUS = 0
-                dupOfTrashed.ShiftId = shiftId;
-                EmployeeSaveResult rReuseTrashed = svc.Save(dupOfTrashed);
-                if (rReuseTrashed.Ok) createdIds.Add(rReuseTrashed.SavedId);
+                EmployeeRow dupOfHidden = EmployeeRow.NewDefault();
+                dupOfHidden.Name = "nv da an " + tag; // trùng không dấu với empHidden đang ở STATUS = 0
+                dupOfHidden.Code = "nvhid_" + tag;    // trùng mã với empHidden đang ở STATUS = 0
+                dupOfHidden.ShiftId = shiftId;
+                EmployeeSaveResult rReuseHidden = svc.Save(dupOfHidden);
+                if (rReuseHidden.Ok) createdIds.Add(rReuseHidden.SavedId);
 
-                EmployeeRow dupSiblingFolder = EmployeeRow.NewFolder(null);
+EmployeeRow dupSiblingFolder = EmployeeRow.NewFolder(null);
                 dupSiblingFolder.Name = "phong pha che " + tag; // trùng anh em cùng gốc với f1
                 EmployeeSaveResult rDupSib = svc.SaveFolder(dupSiblingFolder);
 
@@ -175,75 +175,24 @@ namespace Kazuko_FnB.UI.Diagnostics
                 EmployeeSaveResult rOtherParent = svc.SaveFolder(sameNameOtherParent);
                 if (rOtherParent.Ok) createdIds.Add(rOtherParent.SavedId);
 
-                Check("Nhân sự cây §5 #6 (trùng Tên/Mã bỏ qua Thùng rác & chặn trùng tên thư mục anh em): đạt",
-                    rReuseTrashed.Ok && !rDupSib.Ok && rOtherParent.Ok,
-                    SingleLine("reuse=" + rReuseTrashed.Ok + ", dupSib=" + rDupSib.Ok + ", otherP=" + rOtherParent.Ok));
+                Check("Nhân sự cây §5 #6 (trùng Tên/Mã bỏ qua STATUS=0 & chặn trùng tên thư mục anh em): đạt",
+                    rReuseHidden.Ok && !rDupSib.Ok && rOtherParent.Ok,
+                    SingleLine("reuse=" + rReuseHidden.Ok + ", dupSib=" + rDupSib.Ok + ", otherP=" + rOtherParent.Ok));
 
-                // §5 #5: Thùng rác — chặn khôi phục khi trùng Tên/Mã; khôi phục đúng vị trí cũ; khôi phục lên gốc khi cha vào Thùng rác hoặc bị xóa hẳn; xóa vĩnh viễn.
+                // §5 #5: không có quyền Xóa thì chặn.
                 SetOpeningConfigInt(db, cfgRepo, cfgBackups, EmployeeText.ConfigUseTimekeeperKey, 0);
-
-                // Khôi phục empUsed bị chặn vì dupOfTrashed đang dùng (STATUS = 30) có cùng Tên.
-                EmployeeRestoreResult rRestoreDupName = svc.Restore(rEmpUsed.SavedId);
-
-                // Đổi tên dupOfTrashed sang tên khác nhưng vẫn giữ cùng Mã -> khôi phục empUsed vẫn bị chặn vì trùng Mã.
-                EmployeeRow editDupForCode = repo.LoadById(rReuseTrashed.SavedId);
-                editDupForCode.Name = "NV Khác Tên Cùng Mã " + tag;
-                svc.Save(editDupForCode);
-                EmployeeRestoreResult rRestoreDupCode = svc.Restore(rEmpUsed.SavedId);
-
-                // Xóa hẳn dupOfTrashed (chưa dùng ở bảng nào) -> được; sau đó khôi phục empUsed về đúng thư mục f1.
-                EmployeeDeleteResult rDelDup = svc.Delete(rReuseTrashed.SavedId);
-                EmployeeRestoreResult rRestoreBack = svc.Restore(rEmpUsed.SavedId);
-                EmployeeRow empRestored = repo.LoadById(rEmpUsed.SavedId);
-
-                // Xóa vĩnh viễn NV đang có TTHUCHI bị chặn và nêu '1 phiếu thu chi'.
-                EmployeeDeleteResult rHardUsed = svc.Delete(rEmpUsed.SavedId);
-
-                // Thử khôi phục lên gốc khi thư mục cha vào Thùng rác / bị xóa hẳn.
-                EmployeeRow tempFolder = EmployeeRow.NewFolder(null);
-                tempFolder.Name = "Thư Mục Tạm " + tag;
-                EmployeeSaveResult rTmpF = svc.SaveFolder(tempFolder);
-                if (rTmpF.Ok) createdIds.Add(rTmpF.SavedId);
-
-                EmployeeRow empInTmp = EmployeeRow.NewDefault();
-                empInTmp.Name = "NV Trong Tạm " + tag;
-                empInTmp.ParentId = rTmpF.SavedId;
-                EmployeeSaveResult rEmpTmp = svc.Save(empInTmp);
-                if (rEmpTmp.Ok) createdIds.Add(rEmpTmp.SavedId);
-
-                // Xóa mềm NV -> thư mục tạm thành rỗng -> xóa mềm thư mục tạm -> khôi phục NV -> phải lên gốc!
-                EmployeeDeleteResult rSoftEmpTmp = svc.SoftDelete(rEmpTmp.SavedId);
-                EmployeeDeleteResult rSoftTmpF = svc.SoftDelete(rTmpF.SavedId);
-                EmployeeRestoreResult rRestoreToRoot = svc.Restore(rEmpTmp.SavedId);
-                EmployeeRow empTmpAfter = repo.LoadById(rEmpTmp.SavedId);
-
-                // Xóa vĩnh viễn thư mục tạm (đang ở Thùng rác, rỗng) và phân cách (đang ở Thùng rác) -> thành công.
-                EmployeeDeleteResult rHardFolder = svc.Delete(rTmpF.SavedId);
-                EmployeeDeleteResult rHardSep = svc.Delete(sep.Id);
-
-                // Kiểm quyền: không có quyền Sửa thì chặn Khôi phục; không có quyền Xóa thì chặn SoftDelete & LoadTrash.
                 var permsReadOnly = new FunctionPermissions(false);
                 permsReadOnly.Add("", EmployeeText.FunctionName, RoleModes.View);
                 var svcRo = new EmployeeService(new UserSession
                 {
                     UserId = "u_cay_ro", IsAdmin = false, DatabasePath = db, Permissions = permsReadOnly
                 });
-                EmployeeRestoreResult rRestoreNoPerm = svcRo.Restore(rEmpSub.SavedId);
-                EmployeeDeleteResult rSoftNoPerm = svcRo.SoftDelete(rEmpSub.SavedId);
+                EmployeeDeleteResult rDelNoPerm = svcRo.Delete(rEmpSub.SavedId);
 
-                Check("Nhân sự cây §5 #5 (Thùng rác khôi phục vị trí cũ, khôi phục lên gốc khi cha mất, chặn trùng Tên/Mã, xóa vĩnh viễn chặn NV đang dùng & xóa thư mục rỗng/phân cách): đạt",
-                    !rRestoreDupName.Ok && !rRestoreDupCode.Ok
-                    && rDelDup.Ok && rRestoreBack.Ok && !rRestoreBack.RestoredToRoot
-                    && empRestored != null && empRestored.Status == 30 && empRestored.ParentId == f1.Id
-                    && !rHardUsed.Ok && (rHardUsed.ErrorMessage ?? "").IndexOf("1 phiếu thu chi", StringComparison.Ordinal) >= 0
-                    && rSoftEmpTmp.Ok && rSoftTmpF.Ok && rRestoreToRoot.Ok && rRestoreToRoot.RestoredToRoot
-                    && empTmpAfter != null && empTmpAfter.Status == 30 && empTmpAfter.ParentId == "" && empTmpAfter.ParentDir == ""
-                    && rHardFolder.Ok && repo.LoadById(rTmpF.SavedId) == null
-                    && rHardSep.Ok && repo.LoadById(sep.Id) == null
-                    && !rRestoreNoPerm.Ok && rRestoreNoPerm.ErrorMessage == EmployeeText.NoPermission
-                    && !rSoftNoPerm.Ok && rSoftNoPerm.ErrorMessage == EmployeeText.NoPermission,
-                    SingleLine("dupN=" + !rRestoreDupName.Ok + ", dupC=" + !rRestoreDupCode.Ok + ", back=" + rRestoreBack.Ok + ", hardUsed=" + !rHardUsed.Ok
-                        + ", toRoot=" + rRestoreToRoot.RestoredToRoot + ", hF=" + rHardFolder.Ok + ", hS=" + rHardSep.Ok));
+                Check("Nhân sự cây §5 #5 (không có quyền Xóa thì bị chặn): đạt",
+                    !rDelNoPerm.Ok && rDelNoPerm.ErrorMessage == EmployeeText.NoPermission
+                    && repo.LoadById(rEmpSub.SavedId) != null,
+                    SingleLine("msg=" + rDelNoPerm.ErrorMessage));
             }
             finally
             {
@@ -266,14 +215,14 @@ namespace Kazuko_FnB.UI.Diagnostics
         }
 
         private static string CheckAllOtherEmployeeLookups(
-            string db, UserSession adminSess, string activeEmpId, string folderId, string sepId, string trashedEmpId, string tag)
+            string db, UserSession adminSess, string activeEmpId, string folderId, string sepId, string hiddenEmpId, string tag)
         {
             Func<IEnumerable<string>, bool> onlyValid = ids =>
             {
                 bool hasActive = false;
                 foreach (string id in ids)
                 {
-                    if (id == folderId || id == sepId || id == trashedEmpId)
+                    if (id == folderId || id == sepId || id == hiddenEmpId)
                         return false;
                     if (id == activeEmpId)
                         hasActive = true;
@@ -314,11 +263,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                 okValidateRefs = RewardPenaltyRepository.EmployeeExistsIn(conn, null, activeEmpId)
                     && !RewardPenaltyRepository.EmployeeExistsIn(conn, null, folderId)
                     && !RewardPenaltyRepository.EmployeeExistsIn(conn, null, sepId)
-                    && !RewardPenaltyRepository.EmployeeExistsIn(conn, null, trashedEmpId)
+                    && !RewardPenaltyRepository.EmployeeExistsIn(conn, null, hiddenEmpId)
                     && SalaryAdvanceRepository.LoadActiveEmployeeNameIn(conn, null, activeEmpId) != null
                     && SalaryAdvanceRepository.LoadActiveEmployeeNameIn(conn, null, folderId) == null
                     && SalaryAdvanceRepository.LoadActiveEmployeeNameIn(conn, null, sepId) == null
-                    && SalaryAdvanceRepository.LoadActiveEmployeeNameIn(conn, null, trashedEmpId) == null;
+                    && SalaryAdvanceRepository.LoadActiveEmployeeNameIn(conn, null, hiddenEmpId) == null;
                 return 0;
             });
 
