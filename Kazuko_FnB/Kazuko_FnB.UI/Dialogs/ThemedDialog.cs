@@ -30,6 +30,19 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly Label _title = new Label { AutoSize = false, Tag = "header", UseMnemonic = false };
         private readonly Label _subtitle = new Label { AutoSize = false, Tag = "header", UseMnemonic = false };
 
+        /// <summary>
+        /// Bắn sau mỗi lần lưu thành công khi hộp thoại vẫn mở (nút "Lưu"), để màn hình gốc làm mới ngay
+        /// thay vì đợi đóng hộp thoại. Lớp con gọi <see cref="RaiseSaved"/> khi đã ghi DB xong.
+        /// </summary>
+        public event EventHandler Saved;
+
+        protected void RaiseSaved()
+        {
+            EventHandler h = Saved;
+            if (h != null)
+                h(this, EventArgs.Empty);
+        }
+
         public ThemedDialog(string title, string subtitle, int widthAt96, int heightAt96)
         {
             float s = DeviceDpi / 96f;

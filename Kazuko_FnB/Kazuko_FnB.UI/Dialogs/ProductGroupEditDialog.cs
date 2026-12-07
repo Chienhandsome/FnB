@@ -234,6 +234,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle("NHÓM MẶT HÀNG - SỬA");
             _original = Snapshot();
             UpdateSaveButtons();
+            RaiseSaved();
             return true;
         }
 

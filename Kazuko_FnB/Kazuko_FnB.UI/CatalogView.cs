@@ -1915,10 +1915,17 @@ namespace Kazuko_FnB.UI
                     groupId = picker.SelectedGroupId;
                 }
             }
-            using (var dlg = new ProductEditDialog(AppSession.Current, null, groupId, ProductRowIds()))
+            ShowProductDialog(null, groupId);
+        }
+
+        // Làm mới danh sách ngay mỗi lần dialog lưu (nút "Lưu" giữ dialog mở); sau khi đóng chỉ làm mới thêm khi đã xóa.
+        private void ShowProductDialog(string id, string groupId)
+        {
+            using (var dlg = new ProductEditDialog(AppSession.Current, id, groupId, ProductRowIds()))
             {
+                dlg.Saved += delegate { RefreshProductAndSelect(dlg.SavedId); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     RefreshProductAndSelect(dlg.SavedId);
             }
         }
@@ -1930,12 +1937,7 @@ namespace Kazuko_FnB.UI
             string id = CurrentProductId();
             if (string.IsNullOrEmpty(id))
                 return;
-            using (var dlg = new ProductEditDialog(AppSession.Current, id, null, ProductRowIds()))
-            {
-                dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
-                    RefreshProductAndSelect(dlg.SavedId);
-            }
+            ShowProductDialog(id, null);
         }
 
         private void DeleteProduct()
@@ -2015,12 +2017,20 @@ namespace Kazuko_FnB.UI
                 return;
             if (parentId == UnsetTag)
                 parentId = null;
-            using (var dlg = new ProductGroupEditDialog(AppSession.Current, null, parentId))
+            ShowGroupDialog(null, parentId);
+        }
+
+        // Làm mới cây nhóm ngay mỗi lần dialog lưu (nút "Lưu"/"Lưu & Mới" giữ dialog mở, đóng bằng "Thoát" trả Cancel).
+        private void ShowGroupDialog(ProductGroupRow group, string parentId)
+        {
+            using (var dlg = new ProductGroupEditDialog(AppSession.Current, group, parentId))
             {
-                if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.SavedId))
-                    return;
-                Reload();
-                SelectTreeNode(dlg.SavedId);
+                dlg.Saved += delegate
+                {
+                    Reload();
+                    SelectTreeNode(dlg.SavedId);
+                };
+                dlg.ShowDialog(this);
             }
         }
 
@@ -2034,13 +2044,7 @@ namespace Kazuko_FnB.UI
             ProductGroupRow group = _groupRepo.Load(id);
             if (group == null)
                 return;
-            using (var dlg = new ProductGroupEditDialog(AppSession.Current, group, null))
-            {
-                if (dlg.ShowDialog(this) != DialogResult.OK)
-                    return;
-                Reload();
-                SelectTreeNode(id);
-            }
+            ShowGroupDialog(group, null);
         }
 
         private void DeleteGroup()

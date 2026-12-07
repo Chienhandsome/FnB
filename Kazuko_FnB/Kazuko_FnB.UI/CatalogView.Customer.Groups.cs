@@ -172,13 +172,18 @@ namespace Kazuko_FnB.UI
 
         private void TreeNodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            if ((!_customerMode && !_supplierMode && !_giftVoucherMode && !_wifiPasswordMode && !_prepaidCardMode && !_employeeMode) || e.Node == null)
+            if ((!_customerMode && !_supplierMode && !_giftVoucherMode && !_wifiPasswordMode && !_prepaidCardMode && !_employeeMode
+                 && !_productMode && !_roomMode) || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
             if (string.IsNullOrEmpty(id) || id == UnsetTag)
                 return;
             _tree.SelectedNode = e.Node;
-            if (_supplierMode)
+            if (_productMode)
+                EditGroup();
+            else if (_roomMode)
+                EditArea();
+            else if (_supplierMode)
                 OpenSupplierGroupFromTree();
             else if (_giftVoucherMode)
                 OpenGiftVoucherGroupFromTree();
