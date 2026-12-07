@@ -9,7 +9,9 @@
 #>
 param(
     [Parameter(Mandatory)][string]$Feature,
-    [Parameter(Mandatory)][int]$Round
+    [Parameter(Mandatory)][int]$Round,
+    # Chiến 07/12: không chạy selftest trừ khi bảo. Bỏ qua selftest và yêu cầu ca mới; build, cảnh báo, 500 dòng vẫn kiểm.
+    [switch]$SkipSelfTest
 )
 . (Join-Path $PSScriptRoot 'AgyCommon.ps1')
 $P = Get-FeaturePaths $Feature
@@ -41,7 +43,7 @@ foreach ($f in @($tracked + $untracked | Where-Object { $_ -like '*.cs' -and $_ 
 }
 
 $t = $null; $newFails = @(); $newPass = 0
-if ($b.ExitCode -eq 0) {
+if ($b.ExitCode -eq 0 -and -not $SkipSelfTest) {
     $t = Invoke-SelfTest -ExePath $b.Exe -OutDir (Join-Path $P.Tmp "selftest-r$Round")
     $newFails = @($t.Fails | Where-Object { @($baseline.fails) -notcontains $_ })
     $newPass = $t.Pass - [int]$baseline.pass
@@ -68,4 +70,4 @@ if ($problems.Count -gt 0) {
     foreach ($p in $problems) { Write-Output "  [LỖI] $p" }
     throw "Build/selftest KHÔNG ĐẠT."
 }
-Write-Output 'Build và selftest: ĐẠT.'
+if ($SkipSelfTest) { Write-Output 'Build: ĐẠT (KHÔNG chạy selftest theo lệnh của Chiến).' } else { Write-Output 'Build và selftest: ĐẠT.' }

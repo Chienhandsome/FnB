@@ -6,7 +6,9 @@
 #>
 param(
     [Parameter(Mandatory)][string]$Feature,
-    [Parameter(Mandatory)][string]$Spec
+    [Parameter(Mandatory)][string]$Spec,
+    # Chiến 07/12: không chạy selftest trừ khi bảo. Chỉ build mốc (lấy cảnh báo mốc), baseline chỉ ghi vào _tmp.
+    [switch]$SkipSelfTest
 )
 . (Join-Path $PSScriptRoot 'AgyCommon.ps1')
 $P = Get-FeaturePaths $Feature
@@ -39,7 +41,13 @@ Write-Json $P.BaseFile ([pscustomobject]@{ feature = $Feature; spec = (Get-RelPa
 # 3. Mốc build + selftest của base (lưu theo SHA để dùng lại).
 $cacheDir = Join-Path $P.Cache $base
 $baseJson = Join-Path $cacheDir 'baseline.json'
-if (-not (Test-Path $baseJson) -or -not (Read-Json $baseJson).PSObject.Properties['passNames']) {
+if ($SkipSelfTest) {
+    $b = Invoke-Build -Worktree $P.Worktree -OutDir (Join-Path $cacheDir 'build-only')
+    if ($b.ExitCode -ne 0) { throw "Build của base $base lỗi; xem $($b.Log)" }
+    Write-Json (Join-Path $P.Tmp 'baseline.json') ([pscustomobject]@{ base = $base; warnings = $b.Warnings
+        total = 'bỏ qua selftest'; pass = 0; fails = @(); passNames = @(); selftestSkipped = $true })
+}
+elseif (-not (Test-Path $baseJson) -or -not (Read-Json $baseJson).PSObject.Properties['passNames']) {
   $reuse = Find-ReusableBaseline -Repo $repo -CacheRoot $P.Cache -Base $base
   if ($reuse) {
     # Chỉ docs/ đổi từ mốc cũ: dùng lại số liệu, khỏi build và selftest lại (khoảng 15 phút).
@@ -57,7 +65,7 @@ if (-not (Test-Path $baseJson) -or -not (Read-Json $baseJson).PSObject.Propertie
         db = $script:SourceDb })
   }
 }
-Copy-Item $baseJson (Join-Path $P.Tmp 'baseline.json') -Force
+if (-not $SkipSelfTest) { Copy-Item $baseJson (Join-Path $P.Tmp 'baseline.json') -Force }
 
 # 4. File quyền cho agy (chỉ dùng cho phiên, qua --settings). Đường dẫn PHẢI có ký tự ổ đĩa (D:/...) hoặc tương đối
 #    theo thư mục làm việc; dạng bỏ ổ đĩa không có tác dụng (đã thử 25/11).
