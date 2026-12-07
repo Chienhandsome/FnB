@@ -195,6 +195,21 @@ namespace Kazuko_FnB.UI
             if (authSession == null)
                 return;
 
+            // App gốc (CoTheHuyHoaDon): kiểm đã thanh toán / bill nhóm / quá hạn TRƯỚC khi hỏi lý do.
+            // Service vẫn kiểm lại trong transaction (đây chỉ là chặn sớm ở giao diện).
+            string earlyBlock = null;
+            if (_currentBill.PaidFlag != 0)
+                earlyBlock = ServiceTransferConstants.TableAlreadyPaidBlocked;
+            else if (!string.IsNullOrEmpty(_currentBill.GroupGuid))
+                earlyBlock = ServiceTransferConstants.CancelBlockedInGroup;
+            else if (!TableTransferRules.IsWithinCancelWindow(_currentBill.BatDau, DateTime.Now, SystemConfig.ThoiGianChoPhepHuyBill))
+                earlyBlock = ServiceTransferConstants.CancelBlockedExpired(SystemConfig.ThoiGianChoPhepHuyBill);
+            if (earlyBlock != null)
+            {
+                ShowWarning(earlyBlock);
+                return;
+            }
+
             string reason = "";
             if (CancelReasonOverrideForTest != null)
             {
