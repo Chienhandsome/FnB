@@ -15,17 +15,16 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _allowMultipleRowsPerItem = SystemConfig.NhapMotMatHangNhieuLanTrongPhieu;
 
+            IList<LookupItem> whItems;
             try
             {
-                _warehouses = _service.LoadAllowedWarehouses();
+                whItems = LoadWarehouseLookupItems();
             }
             catch (DataAccessException)
             {
                 _warehouses = new List<WarehouseRow>();
+                whItems = new List<LookupItem>();
             }
-            var whItems = new List<LookupItem>();
-            foreach (WarehouseRow w in _warehouses)
-                whItems.Add(new LookupItem { Id = w.Id, Name = w.Name });
             _sourceWarehouse.SetItems(whItems);
             _destWarehouse.SetItems(new List<LookupItem>(whItems));
 

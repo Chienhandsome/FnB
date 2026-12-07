@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// - Chế độ chỉ đọc khi chỉ có quyền Xem (Q4): khóa mọi ô, ẩn các nút Lưu.
     /// - Gọn, không cuộn dọc ở 1366×768 (100–150% DPI), nhãn đo bằng chữ thật để không bị cắt.
     /// </summary>
-    internal sealed class WarehouseEditDialog : ThemedDialog
+    internal sealed partial class WarehouseEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 520;
         private const int BodyHeight96 = 232;
@@ -90,6 +90,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord();
@@ -167,15 +168,17 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
+            IList<LookupItem> stores;
             try
             {
-                _stores = _formRepo.LoadAll("DCUAHANG");
+                stores = LoadStoreLookupItems();
             }
             catch (Exception)
             {
                 _stores = new List<LookupItem>();
+                stores = _stores;
             }
-            _store.SetItems(_stores);
+            _store.SetItems(stores);
 
             try
             {

@@ -13,17 +13,16 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private void LoadLookups()
         {
+            IList<LookupItem> whItems;
             try
             {
-                _warehouses = _service.LoadAllowedWarehouses();
+                whItems = LoadWarehouseLookupItems();
             }
             catch (DataAccessException)
             {
                 _warehouses = new List<WarehouseRow>();
+                whItems = new List<LookupItem>();
             }
-            var whItems = new List<LookupItem>();
-            foreach (WarehouseRow w in _warehouses)
-                whItems.Add(new LookupItem { Id = w.Id, Name = w.Name });
             _warehouse.SetItems(whItems);
 
             try

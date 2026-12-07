@@ -7,7 +7,17 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private void AttachCatalogLinks()
         {
+            _room.CatalogLink = CatalogLinks.Rooms(_session, LoadRoomLookupItems);
             _employee.CatalogLink = CatalogLinks.Employees(_session, LoadEmployeeLookupItems);
+        }
+
+        private IList<LookupItem> LoadRoomLookupItems()
+        {
+            _rooms = _service.LoadActiveRooms();
+            var items = new List<LookupItem>(_rooms.Count);
+            foreach (RepairRoomLookup r in _rooms)
+                items.Add(new LookupItem { Id = r.Id, Name = r.Name });
+            return items;
         }
 
         private IList<LookupItem> LoadEmployeeLookupItems()

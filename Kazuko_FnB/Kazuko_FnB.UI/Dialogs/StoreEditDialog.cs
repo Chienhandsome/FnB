@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Không làm ô nhập Ảnh (SIMAGEID giữ nguyên giá trị cũ khi sửa). Chế độ chỉ đọc khi chỉ có quyền Xem (Q4).
     /// Gọn, không cuộn dọc ở 1366×768 (100–150% DPI), đo nhãn bằng chữ thật để không bị cắt.
     /// </summary>
-    internal sealed class StoreEditDialog : ThemedDialog
+    internal sealed partial class StoreEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 540;
         private const int BodyHeight96 = 324;
@@ -93,6 +93,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord();
@@ -182,15 +183,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            var warehouses = new List<LookupItem>();
-            warehouses.Add(new LookupItem { Id = null, Name = "(Không chọn)" });
+            IList<LookupItem> warehouses;
             try
             {
-                warehouses.AddRange(_service.LoadActiveWarehouses());
+                warehouses = LoadWarehouseLookupItems();
             }
             catch (Exception)
             {
                 // Bỏ qua nếu không tải được danh sách kho.
+                warehouses = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
             }
             _warehouse.SetItems(warehouses);
 

@@ -184,13 +184,10 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            _areas = _areaRepo.LoadAll();
+            IList<LookupItem> areaItems = LoadAreaLookupItems();
             _groups = _formRepo.LoadAll("DNHOMHIENTHI");
             _types = _formRepo.LoadAll("DLOAIPHONG");
             _priceLists = _formRepo.LoadAll("DBANGGIA");
-            var areaItems = new List<LookupItem>();
-            foreach (AreaRow a in _areas)
-                areaItems.Add(new LookupItem { Id = a.Id, Name = a.Name });
             _area.SetItems(areaItems);
             _group.SetItems(_groups);
             _type.SetItems(_types);

@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
         private const string UnsupportedText = "Chức năng chưa hỗ trợ trong phiên bản này.";
 
+        private readonly UserSession _session;
         private readonly string _databasePath;
         private int _infoHeight96;
         private readonly RoomRepository _repo;
@@ -111,7 +112,8 @@ namespace Kazuko_FnB.UI.Dialogs
         public RoomEditDialog(UserSession session, string roomId, string presetAreaId, List<string> rowIds)
             : base("BÀN - THÊM MỚI", ShortcutsHint, 560, 420)
         {
-            _databasePath = session.DatabasePath;
+            _session = session ?? AppSession.Current;
+            _databasePath = _session.DatabasePath;
             _repo = new RoomRepository(_databasePath);
             _areaRepo = new AreaRepository(_databasePath);
             _formRepo = new FormRepository(_databasePath);
@@ -143,6 +145,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tabs.BringToFront(); // dock sau thanh công cụ, không thì thanh đè lên dải tab
 
             LoadLookups();
+            AttachCatalogLinks();
             if (_isNew)
                 NewRecord(presetAreaId);
             else

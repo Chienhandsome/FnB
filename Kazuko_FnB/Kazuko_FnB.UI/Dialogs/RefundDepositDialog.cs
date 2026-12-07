@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// docs/specs/quy-tien.md §4.2 Q7 &amp; §7).
     /// Ghi thật xuống TTHUCHI (LOAI = 1, KHONGTHAYDOICONGNO = 30); đóng mà chưa lưu thì cảnh báo rõ và hỏi xác nhận.
     /// </summary>
-    internal sealed class RefundDepositDialog : ThemedDialog
+    internal sealed partial class RefundDepositDialog : ThemedDialog
     {
         private readonly TableService _service;
         private readonly PaymentExecutionResult _payment;
@@ -115,13 +115,12 @@ namespace Kazuko_FnB.UI.Dialogs
             _cboBank.SelectId("");
             _cboBank.Enabled = false;
 
-            List<LookupItem> reasons;
-            try { reasons = _service.LoadExpenseReasons(); }
-            catch { reasons = new List<LookupItem>(); }
-            var reasonItems = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
-            reasonItems.AddRange(reasons);
+            IList<LookupItem> reasonItems;
+            try { reasonItems = LoadReasonLookupItems(); }
+            catch { reasonItems = new List<LookupItem> { new LookupItem { Id = "", Name = "" } }; }
             _cboReason.SetItems(reasonItems);
-            _cboReason.SelectId(reasons.Count > 0 ? reasons[0].Id : "");
+            _cboReason.SelectId(reasonItems.Count > 1 ? reasonItems[1].Id : "");
+            AttachCatalogLinks();
 
             _chkTransfer.CheckedChanged += delegate
             {

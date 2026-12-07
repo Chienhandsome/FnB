@@ -7,9 +7,20 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private void AttachCatalogLinks()
         {
+            _sourceWarehouse.CatalogLink = CatalogLinks.Warehouses(_session, LoadWarehouseLookupItems);
+            _destWarehouse.CatalogLink = CatalogLinks.Warehouses(_session, LoadWarehouseLookupItems);
             _supplier.CatalogLink = CatalogLinks.Suppliers(_session, LoadSupplierLookupItems);
             _exportEmployee.CatalogLink = CatalogLinks.Employees(_session, LoadEmployeeLookupItems);
             _importEmployee.CatalogLink = CatalogLinks.Employees(_session, LoadEmployeeLookupItems);
+        }
+
+        private IList<LookupItem> LoadWarehouseLookupItems()
+        {
+            _warehouses = _service.LoadAllowedWarehouses();
+            var items = new List<LookupItem>(_warehouses.Count);
+            foreach (WarehouseRow w in _warehouses)
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
         }
 
         private IList<LookupItem> LoadSupplierLookupItems()

@@ -26,22 +26,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 _lastAutoNumber = _txtNumber.Text;
 
                 IList<LookupItem> stores;
-                try
-                {
-                    stores = _session.IsAdmin
-                        ? _formRepo.LoadAll("DCUAHANG")
-                        : _formRepo.LoadStoresOfUser(_session.UserId);
-                    if (!_session.IsAdmin && stores.Count == 0)
-                    {
-                        IList<LookupItem> all = _formRepo.LoadAll("DCUAHANG");
-                        if (all.Count == 1)
-                            stores = all;
-                    }
-                }
-                catch (DataAccessException)
-                {
-                    stores = new List<LookupItem>();
-                }
+                try { stores = LoadStoreLookupItems(); }
+                catch (DataAccessException) { stores = new List<LookupItem>(); }
                 _store.SetItems(stores);
                 if (_session.CurrentStore != null)
                     _store.SelectId(_session.CurrentStore.Id);
@@ -49,7 +35,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     _store.SelectedIndex = 0;
 
                 IList<LookupItem> reasons;
-                try { reasons = _formRepo.LoadIncomeReasons(); }
+                try { reasons = LoadReasonLookupItems(); }
                 catch (DataAccessException) { reasons = new List<LookupItem>(); }
                 _reason.SetItems(reasons);
                 try
@@ -61,7 +47,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 catch (DataAccessException) { }
 
                 IList<LookupItem> banks;
-                try { banks = _formRepo.LoadAll("DTAIKHOANNGANHANG"); }
+                try { banks = LoadBankAccountLookupItems(); }
                 catch (DataAccessException) { banks = new List<LookupItem>(); }
                 _bank.SetItems(banks);
 

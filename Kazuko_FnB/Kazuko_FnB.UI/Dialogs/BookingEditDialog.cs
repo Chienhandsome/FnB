@@ -610,7 +610,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             try
             {
-                _method.SetItems(_formRepo.LoadAll("DPHUONGTHUCDAT"));
+                _method.SetItems(LoadBookingMethodLookupItems());
             }
             catch (DataAccessException)
             {

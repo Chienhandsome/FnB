@@ -122,6 +122,7 @@ namespace Kazuko_FnB.UI.Dialogs
             WireHeaderEvents();
 
             LoadLookups();
+            AttachCatalogLinks();
             if (_isNew)
                 NewRecord();
             else

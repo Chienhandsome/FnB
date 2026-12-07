@@ -98,6 +98,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BuildFields();
             LoadLookups();
+            AttachCatalogLinks();
 
             if (_isNew)
                 InitNewRecord();
@@ -130,15 +131,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            var shifts = new List<LookupItem>();
-            shifts.Add(new LookupItem { Id = null, Name = "(Không chọn)" });
+            IList<LookupItem> shifts;
             try
             {
-                shifts.AddRange(_service.LoadActiveShifts());
+                shifts = LoadShiftLookupItems();
             }
             catch (Exception)
             {
                 // Bỏ qua nếu không tải được danh sách ca.
+                shifts = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
             }
             _shift.SetItems(shifts);
         }

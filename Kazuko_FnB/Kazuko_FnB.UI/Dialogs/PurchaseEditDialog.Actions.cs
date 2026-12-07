@@ -15,27 +15,26 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _allowMultipleRowsPerItem = SystemConfig.NhapMotMatHangNhieuLanTrongPhieu;
 
+            IList<LookupItem> whItems;
             try
             {
-                _warehouses = _service.LoadAllowedWarehouses();
+                whItems = LoadWarehouseLookupItems();
             }
             catch (DataAccessException)
             {
                 _warehouses = new List<WarehouseRow>();
+                whItems = new List<LookupItem>();
             }
-            var whItems = new List<LookupItem>();
-            foreach (WarehouseRow w in _warehouses)
-                whItems.Add(new LookupItem { Id = w.Id, Name = w.Name });
             _warehouse.SetItems(whItems);
 
             IList<LookupItem> suppliers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             IList<LookupItem> employees = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
-            var banks = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            IList<LookupItem> banks = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             try
             {
                 suppliers = LoadSupplierLookupItems();
                 employees = LoadEmployeeLookupItems();
-                banks.AddRange(_formRepo.LoadAll("DTAIKHOANNGANHANG"));
+                banks = LoadBankAccountLookupItems();
             }
             catch (DataAccessException)
             {

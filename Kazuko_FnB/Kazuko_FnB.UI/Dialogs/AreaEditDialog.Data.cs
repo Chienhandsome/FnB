@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void LoadLookups()
         {
             float s = Dpi;
-            _warehouses = _formRepo.LoadAll("DKHOHANG");
+            IList<LookupItem> warehouses = LoadWarehouseLookupItems();
             _priceLists = _formRepo.LoadAll("DBANGGIA");
             _hourlyPrices = _formRepo.LoadAll("DGIAMATHANG");
             _icons = _repo.LoadIcons();
@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI.Dialogs
             foreach (AreaIconRow i in _icons)
                 iconItems.Add(new LookupItem { Id = i.Id, Name = i.Name });
             _icon.SetItems(iconItems);
-            _warehouse.SetItems(_warehouses);
+            _warehouse.SetItems(warehouses);
             _priceList.SetItems(_priceLists);
             _hourlyPrice.SetItems(_hourlyPrices);
             _image.Load(new ImageRepository(_databasePath).LoadAll(), (int)(20 * s));

@@ -21,9 +21,12 @@ namespace Kazuko_FnB.UI.Dialogs
         private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
 
         private readonly CatalogView _view;
+        private readonly Control _contentView;
+        private readonly Action<ThemeTokens> _applyContentTheme;
         private readonly FlatButton _btnExit;
 
         internal CatalogView ViewForTest { get { return _view; } }
+        internal Control ContentViewForTest { get { return _contentView; } }
         internal FlatButton ExitButtonForTest { get { return _btnExit; } }
 
         public CatalogHostDialog(string databasePath, string stableDescId, string title, IWin32Window owner = null)
@@ -46,8 +49,39 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Dock = DockStyle.Fill
             };
+            _contentView = _view;
             Body.Controls.Add(_view);
             _view.BringToFront();
+
+            _btnExit = AddButton("Thoát", null, delegate
+            {
+                DialogResult = DialogResult.Cancel;
+                Close();
+            });
+            CancelButton = _btnExit;
+
+            ApplyDialogTheme();
+        }
+
+        public CatalogHostDialog(Control contentView, string title, Action<ThemeTokens> applyContentTheme = null, IWin32Window owner = null)
+            : base(FormatTitle(title), "", MinWidth96, MinHeight96)
+        {
+            if (contentView == null)
+                throw new ArgumentNullException("contentView");
+
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
+            MinimizeBox = true;
+
+            ApplySizingForOwner(owner);
+
+            float s = Dpi;
+            Body.Padding = new Padding((int)Math.Round(6 * s));
+            contentView.Dock = DockStyle.Fill;
+            _contentView = contentView;
+            _applyContentTheme = applyContentTheme;
+            Body.Controls.Add(contentView);
+            contentView.BringToFront();
 
             _btnExit = AddButton("Thoát", null, delegate
             {
@@ -83,6 +117,36 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
             using (var dlg = new CatalogHostDialog(databasePath, stableId, title, owner))
+                dlg.ShowDialog(owner);
+        }
+
+        /// <summary>
+        /// Mở màn danh mục tùy biến không đi qua <see cref="CatalogView"/> (ví dụ <see cref="BookingListView"/> cho Phương thức đặt phòng).
+        /// </summary>
+        public static void ShowForControl(
+            IWin32Window owner,
+            Func<Control> createView,
+            string title,
+            Action<Control, ThemeTokens> applyTheme = null)
+        {
+            if (createView == null)
+                return;
+            Control view;
+            try
+            {
+                view = createView();
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(owner, "Không mở được danh mục: " + ex.Message);
+                return;
+            }
+            if (view == null)
+                return;
+            Action<ThemeTokens> themeAction = applyTheme == null
+                ? (Action<ThemeTokens>)null
+                : delegate(ThemeTokens t) { applyTheme(view, t); };
+            using (var dlg = new CatalogHostDialog(view, title, themeAction, owner))
                 dlg.ShowDialog(owner);
         }
 
@@ -127,6 +191,8 @@ namespace Kazuko_FnB.UI.Dialogs
             base.ApplyDialogTheme();
             if (_view != null && !_view.IsDisposed)
                 _view.ApplyTheme(ThemeManager.Current, ThemeManager.Current.Background);
+            else if (_applyContentTheme != null && _contentView != null && !_contentView.IsDisposed)
+                _applyContentTheme(ThemeManager.Current);
         }
     }
 }

@@ -121,17 +121,16 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
+            IList<LookupItem> roomItems;
             try
             {
-                _rooms = _service.LoadActiveRooms();
+                roomItems = LoadRoomLookupItems();
             }
             catch (DataAccessException)
             {
                 _rooms = new List<RepairRoomLookup>();
+                roomItems = new List<LookupItem>();
             }
-            var roomItems = new List<LookupItem>(_rooms.Count);
-            foreach (RepairRoomLookup r in _rooms)
-                roomItems.Add(new LookupItem { Id = r.Id, Name = r.Name });
             _room.SetItems(roomItems);
 
             var roomTypes = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };

@@ -908,6 +908,8 @@
     <Compile Include="Diagnostics\SelfTest.ComboFooter.Actions.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB1.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB1.Live.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooterB2.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooterB2.Live.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
@@ -1030,6 +1032,30 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\WifiPasswordEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CustomerDebtCollectDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\EmployeeEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RefundDepositDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RoomEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StoreEditDialog.CatalogLink.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\WarehouseEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ChangePasswordDialog.cs">

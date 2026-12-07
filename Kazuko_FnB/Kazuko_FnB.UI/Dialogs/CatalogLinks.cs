@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -22,6 +23,14 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string GiftVoucherGroup = GiftVoucherText.GroupTableName;
         public const string PrepaidCardGroup = PrepaidCardText.GroupTableName;
         public const string WifiGroup = WifiPasswordText.GroupTableName;
+        public const string Warehouse = WarehouseText.TableName;
+        public const string Store = StoreText.TableName;
+        public const string Area = "DKHUVUC";
+        public const string Room = "DBAN";
+        public const string Shift = ShiftText.TableName;
+        public const string BankAccount = "DTAIKHOANNGANHANG";
+        public const string CashReason = "DLYDOTHUCHI";
+        public const string BookingMethod = "DPHUONGTHUCDAT";
     }
 
     /// <summary>
@@ -166,6 +175,150 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new WifiGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+        }
+
+        public static LookupCatalogLink Warehouses(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Kho hàng",
+                CatalogKeys.Warehouse,
+                WarehouseText.TableName,
+                WarehouseText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new WarehouseEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink Stores(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Cửa hàng",
+                CatalogKeys.Store,
+                StoreText.TableName,
+                StoreText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new StoreEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink Areas(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Khu vực",
+                CatalogKeys.Area,
+                CatalogKeys.Room,
+                RoomRules.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new AreaEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink Rooms(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Phòng/Bàn",
+                CatalogKeys.Room,
+                CatalogKeys.Room,
+                RoomRules.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new RoomEditDialog(ResolveSession(session), null, null, null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink Shifts(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Ca làm việc",
+                CatalogKeys.Shift,
+                ShiftText.TableName,
+                ShiftText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new ShiftEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink BankAccounts(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            LookupCatalogLink link = Build(
+                "Tài khoản ngân hàng",
+                CatalogKeys.BankAccount,
+                CatalogKeys.BankAccount,
+                VoucherConstants.FunctionBankAccountCatalog,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new BankAccountEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+            link.CanAdd = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add);
+            link.CanView = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.View);
+            link.CanAddEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add); };
+            link.CanViewEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.View); };
+            return link;
+        }
+
+        public static LookupCatalogLink CashReasons(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return Build(
+                "Lý do thu chi",
+                CatalogKeys.CashReason,
+                CatalogKeys.CashReason,
+                VoucherConstants.FunctionReasonCatalog,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new CashReasonEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                });
+        }
+
+        public static LookupCatalogLink BookingMethods(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return new LookupCatalogLink
+            {
+                CatalogName = "Phương thức đặt phòng",
+                CatalogKey = CatalogKeys.BookingMethod,
+                LoadItems = loadItems,
+                OpenAdd = delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new BookingMethodEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
+                },
+                OpenCatalog = delegate(IWin32Window owner)
+                {
+                    string dbPath = ResolveDatabasePath(session);
+                    if (string.IsNullOrEmpty(dbPath))
+                        return;
+                    CatalogHostDialog.ShowForControl(
+                        owner,
+                        delegate { return new BookingListView(dbPath); },
+                        BookingText.FunctionName,
+                        delegate(Control view, ThemeTokens theme)
+                        {
+                            var bookingView = view as BookingListView;
+                            if (bookingView != null)
+                                bookingView.ApplyTheme(theme);
+                        });
+                },
+                CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
+                CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
+                CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
+                CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
+            };
         }
 
         private static LookupCatalogLink Build(

@@ -641,6 +641,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             PrintVoucherStockTests(db);
             ComboFooterTests(db);
             ComboFooterB1Tests(db);
+            ComboFooterB2Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

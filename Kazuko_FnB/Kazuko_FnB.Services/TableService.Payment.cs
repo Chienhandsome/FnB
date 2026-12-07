@@ -55,6 +55,11 @@ namespace Kazuko_FnB.Services
             return PayRepo().LoadEmployees();
         }
 
+        public List<LookupItem> LoadBankAccounts()
+        {
+            return PayRepo().LoadBankAccounts();
+        }
+
         public string GenerateRefundVoucherNumber(DateTime? forDate = null)
         {
             return new PhieuThuRepository(_databasePath).GenerateExpenseNumber(forDate);

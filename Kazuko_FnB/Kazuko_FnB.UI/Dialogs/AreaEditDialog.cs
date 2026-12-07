@@ -30,6 +30,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private const int MinGridHeight96 = 260; // tab phụ là lưới, cần đủ cao khi có hiện
         private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
 
+        private readonly UserSession _session;
         private readonly string _databasePath;
         private int _mainHeight96;
         private readonly AreaRepository _repo;
@@ -146,7 +147,8 @@ namespace Kazuko_FnB.UI.Dialogs
         public AreaEditDialog(UserSession session, string areaId, List<string> rowIds)
             : base("KHU VỰC - THÊM MỚI", ShortcutsHint, 640, 470)
         {
-            _databasePath = session.DatabasePath;
+            _session = session ?? AppSession.Current;
+            _databasePath = _session.DatabasePath;
             _repo = new AreaRepository(_databasePath);
             _formRepo = new FormRepository(_databasePath);
             _productRepo = new ProductRepository(_databasePath);
@@ -184,6 +186,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tabs.BringToFront(); // dock sau thanh công cụ, không thì thanh đè lên dải tab
 
             LoadLookups();
+            AttachCatalogLinks();
             if (_isNew)
                 NewRecord();
             else

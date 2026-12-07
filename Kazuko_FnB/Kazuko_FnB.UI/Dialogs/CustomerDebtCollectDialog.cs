@@ -108,6 +108,7 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = _btnClose;
 
             LoadLookups();
+            AttachCatalogLinks();
             LoadOpenBills();
             ApplyModeState();
             ApplyDialogTheme();
