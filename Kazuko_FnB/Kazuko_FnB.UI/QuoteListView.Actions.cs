@@ -189,12 +189,7 @@ namespace Kazuko_FnB.UI
                 ShowWarning(QuoteText.NoPermission);
                 return;
             }
-            using (var dlg = new QuoteEditDialog(_session, null, RowIds()))
-            {
-                dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowQuoteDialog(null);
         }
 
         private void EditQuote()
@@ -207,10 +202,16 @@ namespace Kazuko_FnB.UI
             string id = CurrentQuoteId();
             if (string.IsNullOrEmpty(id))
                 return;
+            ShowQuoteDialog(id);
+        }
+
+        private void ShowQuoteDialog(string id)
+        {
             using (var dlg = new QuoteEditDialog(_session, id, RowIds()))
             {
+                dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     ReloadAndSelect(dlg.SavedId);
             }
         }

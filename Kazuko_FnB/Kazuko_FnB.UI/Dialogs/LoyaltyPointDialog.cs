@@ -414,6 +414,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (!SuppressPopup)
                     Msg.Info(this, res.UpgradeNotice);
             }
+            RaiseSaved();
             return true;
         }
 

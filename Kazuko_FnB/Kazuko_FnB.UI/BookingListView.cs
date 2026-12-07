@@ -857,12 +857,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_canAdd)
                 return;
-            using (var dlg = new BookingEditDialog(AppSession.Current, null, RowIds()))
-            {
-                dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowBookingDialog(null);
         }
 
         private void EditBooking()
@@ -872,10 +867,16 @@ namespace Kazuko_FnB.UI
             string id = CurrentBookingId();
             if (string.IsNullOrEmpty(id))
                 return;
+            ShowBookingDialog(id);
+        }
+
+        private void ShowBookingDialog(string id)
+        {
             using (var dlg = new BookingEditDialog(AppSession.Current, id, RowIds()))
             {
+                dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     ReloadAndSelect(dlg.SavedId);
             }
         }

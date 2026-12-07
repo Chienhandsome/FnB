@@ -350,6 +350,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

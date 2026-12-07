@@ -216,6 +216,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ApplyModeState();
             }
             CapturePrintSnapshot();
+            RaiseSaved();
             return true;
         }
 
@@ -301,6 +302,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _isNew = false;
             AnySaved = true;
             CapturePrintSnapshot();
+            RaiseSaved();
             return true;
         }
 

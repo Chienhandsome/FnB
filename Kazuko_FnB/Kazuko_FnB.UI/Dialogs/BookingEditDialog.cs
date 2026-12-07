@@ -1157,6 +1157,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _original = Snapshot();
             UpdateSaveButtons();
             UpdateNavButtons();
+            RaiseSaved();
             return true;
         }
 
@@ -1339,8 +1340,8 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             using (var dlg = new PhieuThuDialog(_session, preset))
             {
-                if (ShowDepositDialog(dlg) == DialogResult.OK || dlg.AnySaved)
-                    LoadDepositLabels();
+                dlg.Saved += delegate { if (!IsDisposed) LoadDepositLabels(); };
+                ShowDepositDialog(dlg);
             }
         }
 

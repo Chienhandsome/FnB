@@ -202,12 +202,7 @@ namespace Kazuko_FnB.UI
                 ShowWarning(VoucherConstants.NoPermission);
                 return;
             }
-            using (var dlg = new PhieuThuDialog(_session, _kind, null, false))
-            {
-                OpenVoucherDialog(dlg);
-                if (dlg.AnySaved)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowVoucherDialog(null, false);
         }
 
         private void OpenCurrentVoucher()
@@ -236,12 +231,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            using (var dlg = new PhieuThuDialog(_session, _kind, row.Id, false))
-            {
-                OpenVoucherDialog(dlg);
-                if (dlg.AnySaved)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowVoucherDialog(row.Id, false);
         }
 
         private void ViewVoucherReadOnly()
@@ -251,8 +241,17 @@ namespace Kazuko_FnB.UI
             VoucherRow row = CurrentVoucherRow();
             if (row == null || string.IsNullOrEmpty(row.Id))
                 return;
-            using (var dlg = new PhieuThuDialog(_session, _kind, row.Id, true))
+            ShowVoucherDialog(row.Id, true);
+        }
+
+        private void ShowVoucherDialog(string id, bool readOnly)
+        {
+            using (var dlg = new PhieuThuDialog(_session, _kind, id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 OpenVoucherDialog(dlg);
+            }
         }
 
         private DialogResult OpenVoucherDialog(PhieuThuDialog dlg)

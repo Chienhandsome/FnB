@@ -325,11 +325,11 @@ namespace Kazuko_FnB.UI
             {
                 if (SuppressPopup)
                     dlg.SuppressPopup = true;
-                DialogResult res = SupplierPayDialogOpenerForTest != null
-                    ? SupplierPayDialogOpenerForTest(dlg)
-                    : dlg.ShowDialog(this);
-                if (dlg.AnySaved || res == DialogResult.OK)
-                    ReloadDebtsAndSelect(supplier.Id);
+                dlg.Saved += delegate { if (!IsDisposed) ReloadDebtsAndSelect(supplier.Id); };
+                if (SupplierPayDialogOpenerForTest != null)
+                    SupplierPayDialogOpenerForTest(dlg);
+                else
+                    dlg.ShowDialog(this);
             }
         }
 

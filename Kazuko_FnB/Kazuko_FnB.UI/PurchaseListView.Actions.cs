@@ -277,11 +277,7 @@ namespace Kazuko_FnB.UI
         private void AddPurchase()
         {
             if (!_service.CanAdd) { ShowWarning(PurchaseConstants.NoPermission); return; }
-            using (var dlg = new PurchaseEditDialog(_session, null, false))
-            {
-                OpenPurchaseDialog(dlg);
-                if (dlg.AnySaved) ReloadAndSelect(dlg.SavedId);
-            }
+            ShowPurchaseDialog(null, false);
         }
 
         private void OpenCurrentPurchase()
@@ -295,11 +291,7 @@ namespace Kazuko_FnB.UI
             if (!_service.CanEdit) { ShowWarning(PurchaseConstants.NoPermission); return; }
             PurchaseRow row = CurrentPurchaseRow();
             if (row == null || string.IsNullOrEmpty(row.Id)) return;
-            using (var dlg = new PurchaseEditDialog(_session, row.Id, false))
-            {
-                OpenPurchaseDialog(dlg);
-                if (dlg.AnySaved || dlg.Deleted) ReloadAndSelect(dlg.SavedId);
-            }
+            ShowPurchaseDialog(row.Id, false);
         }
 
         private void ViewPurchaseReadOnly()
@@ -307,8 +299,19 @@ namespace Kazuko_FnB.UI
             if (!_service.CanView) return;
             PurchaseRow row = CurrentPurchaseRow();
             if (row == null || string.IsNullOrEmpty(row.Id)) return;
-            using (var dlg = new PurchaseEditDialog(_session, row.Id, true))
+            ShowPurchaseDialog(row.Id, true);
+        }
+
+        private void ShowPurchaseDialog(string id, bool readOnly)
+        {
+            using (var dlg = new PurchaseEditDialog(_session, id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 OpenPurchaseDialog(dlg);
+                if (!readOnly && dlg.Deleted)
+                    ReloadAndSelect(dlg.SavedId);
+            }
         }
 
         private DialogResult OpenPurchaseDialog(PurchaseEditDialog dlg)

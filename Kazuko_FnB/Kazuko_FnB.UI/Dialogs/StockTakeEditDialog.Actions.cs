@@ -216,6 +216,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ApplyPermissions();
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             return true;
         }
 

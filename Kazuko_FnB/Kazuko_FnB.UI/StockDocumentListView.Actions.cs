@@ -254,11 +254,7 @@ namespace Kazuko_FnB.UI
         private void AddDocument()
         {
             if (!_service.CanAdd) { ShowWarning(PurchaseConstants.NoPermission); return; }
-            using (var dlg = new StockDocumentEditDialog(_session, _kind, null, false))
-            {
-                OpenDialog(dlg);
-                if (dlg.AnySaved) ReloadAndSelect(dlg.SavedId);
-            }
+            ShowDocumentDialog(null, false);
         }
 
         private void OpenCurrentDocument()
@@ -272,11 +268,7 @@ namespace Kazuko_FnB.UI
             if (!_service.CanEdit) { ShowWarning(PurchaseConstants.NoPermission); return; }
             StockDocumentRow row = CurrentRow();
             if (row == null || string.IsNullOrEmpty(row.Id)) return;
-            using (var dlg = new StockDocumentEditDialog(_session, _kind, row.Id, false))
-            {
-                OpenDialog(dlg);
-                if (dlg.AnySaved || dlg.Deleted) ReloadAndSelect(dlg.SavedId);
-            }
+            ShowDocumentDialog(row.Id, false);
         }
 
         private void ViewDocumentReadOnly()
@@ -284,8 +276,19 @@ namespace Kazuko_FnB.UI
             if (!_service.CanView) return;
             StockDocumentRow row = CurrentRow();
             if (row == null || string.IsNullOrEmpty(row.Id)) return;
-            using (var dlg = new StockDocumentEditDialog(_session, _kind, row.Id, true))
+            ShowDocumentDialog(row.Id, true);
+        }
+
+        private void ShowDocumentDialog(string id, bool readOnly)
+        {
+            using (var dlg = new StockDocumentEditDialog(_session, _kind, id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 OpenDialog(dlg);
+                if (!readOnly && dlg.Deleted)
+                    ReloadAndSelect(dlg.SavedId);
+            }
         }
 
         private DialogResult OpenDialog(StockDocumentEditDialog dlg)

@@ -371,8 +371,9 @@ namespace Kazuko_FnB.UI
         {
             using (var dlg = new BookingEditDialog(AppSession.Current, bookingId, null, true, preset))
             {
+                dlg.Saved += delegate { if (!IsDisposed) Reload(); };
                 dlg.ShowDialog(this);
-                if (dlg.SavedId != null || dlg.Deleted)
+                if (dlg.Deleted)
                     Reload();
             }
         }

@@ -203,17 +203,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ReadOnly = false
             };
 
-            using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryPayout(_session, preset))
-            {
-                OpenVoucherDialog(dlg);
-                if (dlg.AnySaved)
-                {
-                    AnyChanged = true;
-                    ReloadData(row.EmployeeId);
-                    return true;
-                }
-            }
-            return false;
+            return ShowPayoutVoucherDialog(preset, row.EmployeeId);
         }
 
         internal bool ViewOrEditVoucher()
@@ -243,17 +233,25 @@ namespace Kazuko_FnB.UI.Dialogs
                 ReadOnly = !_service.CanPayOut
             };
 
+            return ShowPayoutVoucherDialog(preset, row.EmployeeId);
+        }
+
+        private bool ShowPayoutVoucherDialog(PayrollPayoutPreset preset, string employeeId)
+        {
             using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryPayout(_session, preset))
             {
-                OpenVoucherDialog(dlg);
-                if (dlg.AnySaved)
+                if (!preset.ReadOnly)
                 {
-                    AnyChanged = true;
-                    ReloadData(row.EmployeeId);
-                    return true;
+                    dlg.Saved += delegate
+                    {
+                        AnyChanged = true;
+                        if (!IsDisposed)
+                            ReloadData(employeeId);
+                    };
                 }
+                OpenVoucherDialog(dlg);
+                return dlg.AnySaved;
             }
-            return false;
         }
 
         internal bool DeleteVoucher()

@@ -250,6 +250,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SavedId = res.SavedId;
             SavedNumber = res.SavedNumber;
             AnySaved = true;
+            RaiseSaved();
 
             if (saveAndNew)
             {

@@ -352,6 +352,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _original = Snapshot();
             UpdateButtons();
+            RaiseSaved();
             if (!string.IsNullOrEmpty(res.Warning))
                 ShowWarning(res.Warning);
             return true;

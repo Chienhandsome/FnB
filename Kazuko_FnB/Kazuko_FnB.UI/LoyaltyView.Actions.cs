@@ -341,22 +341,7 @@ namespace Kazuko_FnB.UI
             if (cust == null || string.IsNullOrEmpty(cust.Id))
                 return;
 
-            using (var dlg = new LoyaltyPointDialog(_session, null, cust.Id, true, false))
-            {
-                if (SuppressPopup)
-                    dlg.SuppressPopup = true;
-                DialogResult res = PointDialogOpenerForTest != null
-                    ? PointDialogOpenerForTest(dlg)
-                    : dlg.ShowDialog(this);
-                if (dlg.AnySaved || res == DialogResult.OK)
-                {
-                    if (!string.IsNullOrEmpty(dlg.LastUpgradeNotice))
-                        LastInfoMessageForTest = dlg.LastUpgradeNotice;
-                    ReloadCustomers(cust.Id);
-                    if (!string.IsNullOrEmpty(dlg.SavedId))
-                        SelectVoucherByIdForTest(dlg.SavedId);
-                }
-            }
+            ShowPointDialog(null, cust.Id, false);
         }
 
         private void EditSelectedVoucher()
@@ -377,21 +362,32 @@ namespace Kazuko_FnB.UI
             if (voucher == null || string.IsNullOrEmpty(voucher.Id))
                 return;
             string customerId = CurrentCustomer() != null ? CurrentCustomer().Id : voucher.CustomerId;
-            using (var dlg = new LoyaltyPointDialog(_session, voucher.Id, customerId, true, readOnly))
+            ShowPointDialog(voucher.Id, customerId, readOnly);
+        }
+
+        private void ShowPointDialog(string voucherId, string customerId, bool readOnly)
+        {
+            using (var dlg = new LoyaltyPointDialog(_session, voucherId, customerId, true, readOnly))
             {
                 if (SuppressPopup)
                     dlg.SuppressPopup = true;
-                DialogResult res = PointDialogOpenerForTest != null
-                    ? PointDialogOpenerForTest(dlg)
-                    : dlg.ShowDialog(this);
-                if (!readOnly && (dlg.AnySaved || res == DialogResult.OK))
+                if (!readOnly)
                 {
-                    if (!string.IsNullOrEmpty(dlg.LastUpgradeNotice))
-                        LastInfoMessageForTest = dlg.LastUpgradeNotice;
-                    ReloadCustomers(customerId);
-                    if (!string.IsNullOrEmpty(dlg.SavedId))
-                        SelectVoucherByIdForTest(dlg.SavedId);
+                    dlg.Saved += delegate
+                    {
+                        if (IsDisposed)
+                            return;
+                        if (!string.IsNullOrEmpty(dlg.LastUpgradeNotice))
+                            LastInfoMessageForTest = dlg.LastUpgradeNotice;
+                        ReloadCustomers(customerId);
+                        if (!string.IsNullOrEmpty(dlg.SavedId))
+                            SelectVoucherByIdForTest(dlg.SavedId);
+                    };
                 }
+                if (PointDialogOpenerForTest != null)
+                    PointDialogOpenerForTest(dlg);
+                else
+                    dlg.ShowDialog(this);
             }
         }
 

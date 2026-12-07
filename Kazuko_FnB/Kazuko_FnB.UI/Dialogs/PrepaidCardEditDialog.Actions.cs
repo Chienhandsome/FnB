@@ -370,16 +370,19 @@ namespace Kazuko_FnB.UI.Dialogs
 
             using (PhieuThuDialog dlg = PhieuThuDialog.CreateForPrepaidCard(_session, preset))
             {
+                if (!readOnly)
+                {
+                    dlg.Saved += delegate
+                    {
+                        _anyVoucherChanged = true;
+                        if (!IsDisposed)
+                            ReloadBalanceAndHistory();
+                    };
+                }
                 if (VoucherDialogOpenerForTest != null)
                     VoucherDialogOpenerForTest(dlg);
                 else
                     dlg.ShowDialog(this);
-
-                if (dlg.AnySaved)
-                {
-                    _anyVoucherChanged = true;
-                    ReloadBalanceAndHistory();
-                }
             }
         }
 

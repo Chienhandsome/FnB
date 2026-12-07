@@ -267,12 +267,7 @@ namespace Kazuko_FnB.UI
                 ShowWarning(SalaryAdvanceText.NoPermission);
                 return;
             }
-            using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryAdvance(_session, null, false))
-            {
-                OpenAdvanceDialog(dlg);
-                if (dlg.AnySaved)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowAdvanceDialog(null, false);
         }
 
         private void OpenCurrentAdvance()
@@ -294,12 +289,7 @@ namespace Kazuko_FnB.UI
             if (row == null || string.IsNullOrEmpty(row.Id))
                 return;
 
-            using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryAdvance(_session, row.Id, false))
-            {
-                OpenAdvanceDialog(dlg);
-                if (dlg.AnySaved)
-                    ReloadAndSelect(dlg.SavedId);
-            }
+            ShowAdvanceDialog(row.Id, false);
         }
 
         private void ViewAdvanceReadOnly()
@@ -309,8 +299,17 @@ namespace Kazuko_FnB.UI
             VoucherRow row = CurrentAdvanceRow();
             if (row == null || string.IsNullOrEmpty(row.Id))
                 return;
-            using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryAdvance(_session, row.Id, true))
+            ShowAdvanceDialog(row.Id, true);
+        }
+
+        private void ShowAdvanceDialog(string id, bool readOnly)
+        {
+            using (PhieuThuDialog dlg = PhieuThuDialog.CreateForSalaryAdvance(_session, id, readOnly))
+            {
+                if (!readOnly)
+                    dlg.Saved += delegate { if (!IsDisposed) ReloadAndSelect(dlg.SavedId); };
                 OpenAdvanceDialog(dlg);
+            }
         }
 
         private DialogResult OpenAdvanceDialog(PhieuThuDialog dlg)
