@@ -63,16 +63,25 @@ if ($remote -ne $head) {
     throw "origin/main chỉ đổi trong docs/; worktree đã chuyển lên $($remote.Substring(0,7)). Chạy lại Test-AgyBuild.ps1 rồi Publish."
 }
 
+# selftestFile rỗng ở một lần build đạt nghĩa là đã chạy Test-AgyBuild.ps1 -SkipSelfTest.
+if ($build.selftestFile) {
+    $checked = "build: $($build.total) (mốc $($build.baseTotal)), ca mới $($build.newPass), ca lỗi mới 0"
+    $reviewed = 'đọc diff, build, selftest'
+} else {
+    $checked = 'build đạt, không chạy selftest'
+    $reviewed = 'đọc diff, build, không chạy selftest'
+}
+
 $msg = @"
 feat: $Title
 
 $Body
 
 Spec: $($baseInfo.spec)
-Base: $($head.Substring(0,7)); build: $($build.total) (mốc $($build.baseTotal)), ca mới $($build.newPass), ca lỗi mới 0
+Base: $($head.Substring(0,7)); $checked
 Generated-By: $generatedBy
 Agy-Conversation: $($agy.conversation)
-Reviewed-By: Claude (đọc diff, build, selftest theo docs/workflow-agy.md)
+Reviewed-By: Claude ($reviewed theo docs/workflow-agy.md)
 
 Co-Authored-By: $CoAuthor <noreply@anthropic.com>
 "@

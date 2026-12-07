@@ -11,8 +11,7 @@ Base `05f4314`. Commit: `docs: sua cho sai va mau thuan trong file huong dan`.
 ## Còn lại
 - Đã chốt 07/12: xóa cứng; hướng dẫn kiến trúc đã sửa. Giữ bộ lọc đọc `STATUS <> -30`.
 - Chiến chốt 07/12: bỏ luôn Thùng rác ở Danh mục nhân viên (spec `nhan-su-cay.md` §3). Đã làm (xem `bo-thung-rac-nhan-vien.md`).
-- `Publish-AgyFeature.ps1` vẫn ghi "selftest" vào commit khi đã bỏ qua selftest.
-- Sót: `CLAUDE.md` mục "Trong repo" còn "net48 x86".
+- Đã sửa (07/12): `Publish-AgyFeature.ps1` ghi "không chạy selftest" khi bỏ qua; `CLAUDE.md` bỏ chữ "x86". Chưa chạy cả script publish.
 
 ## Nhóm C (07/12, base `5c518c8`)
 - Xóa `docs/HUONG-DAN-CHO-CLAUDE.md`.
