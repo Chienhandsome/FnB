@@ -22,18 +22,9 @@ namespace Kazuko_FnB.UI
         internal Func<decimal?> TransferQtyOverrideForTest { get; set; }
         internal Func<string> CancelReasonOverrideForTest { get; set; }
 
+        // Chuyển món nằm ở menu chuột phải lưới hóa đơn, Hủy bill ở menu "Khác ▾" (như app gốc, không có nút riêng).
         private void InitTransferControls(float s)
         {
-            int btnH = Math.Max((int)(44 * s), 44);
-            SetupBarButton(_btnTransferItem, (int)(98 * s), btnH, s);
-            _lineBar.Controls.Add(_btnTransferItem);
-
-            FlowLayoutPanel actionFlow = _actionCol.Controls.Count > 0 ? _actionCol.Controls[0] as FlowLayoutPanel : null;
-            if (actionFlow != null)
-            {
-                int innerW = _actionCol.Width - (int)(12 * s);
-                AddActionBtn(actionFlow, _btnCancelBill, innerW, btnH, s);
-            }
             InitPrintControls(s);
         }
 
@@ -129,7 +120,8 @@ namespace Kazuko_FnB.UI
             RefreshAfterTableSwitch(target.Id, res.TargetBill);
         }
 
-        private void DoTransferItem()
+        /// <param name="wholeLine">true = "Chuyển tất cả sang hóa đơn khác": chuyển trọn dòng, bỏ qua số lượng nhập trong hộp.</param>
+        private void DoTransferItem(bool wholeLine = false)
         {
             if (_currentBill == null || _currentTable == null)
             {
@@ -158,6 +150,8 @@ namespace Kazuko_FnB.UI
             decimal? transferQty;
             if (!PickTargetForItemTransfer(line, out target, out transferQty))
                 return;
+            if (wholeLine)
+                transferQty = null;
 
             TableTransferResult res = _service.TransferItem(new TransferItemRequest
             {

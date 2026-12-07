@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Cột chọn món bên phải màn "Sử dụng dịch vụ" (docs/specs/su-dung-dich-vu.md §2.1, §2.3, §3.2, §3.4):
-    /// ô Tìm (F3), cây nhóm mặt hàng ("Tất cả" + nhóm, bỏ nguyên liệu), lưới mặt hàng (Tên hàng + Giá theo khu vực).
+    /// ô Tìm (F3), cây nhóm mặt hàng ("Tất cả" + nhóm, bỏ nguyên liệu), lưới mặt hàng (Tên hàng, ĐVT, Giá bán theo khu vực).
     /// Không chứa SQL; ẩn và không đổ giá khi thiếu quyền XemDonGiaTrongHoaDonBanHang (§4).
     /// </summary>
     internal sealed class MenuPickerView : Panel
@@ -31,6 +31,7 @@ namespace Kazuko_FnB.UI
         private string _selectedGroupId = "";
         private string _priceLevelId = "1";
         private bool _canViewPrice = true;
+        private bool _treePlaced;
 
         public event EventHandler<ServiceMenuItem> ItemActivated;
 
@@ -95,10 +96,14 @@ namespace Kazuko_FnB.UI
 
             _split.Panel1.Controls.Add(_groupTree);
             _split.Panel2.Controls.Add(_productGrid);
+            // Như app gốc: cây nhóm khoảng một phần ba chiều cao, phần còn lại cho lưới mặt hàng; đặt một lần rồi giữ cố định.
+            _split.FixedPanel = FixedPanel.Panel1;
             _split.SizeChanged += delegate
             {
-                if (_split.Height > 220 && _split.SplitterDistance < 90)
-                    _split.SplitterDistance = (int)(145 * DeviceDpi / 96f);
+                if (_treePlaced || _split.Height <= 300)
+                    return;
+                _split.SplitterDistance = Math.Max((int)(145 * DeviceDpi / 96f), (int)(_split.Height * 0.32));
+                _treePlaced = true;
             };
 
             Controls.Add(_split);
@@ -131,16 +136,24 @@ namespace Kazuko_FnB.UI
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
+            var colUnit = new DataGridViewTextBoxColumn
+            {
+                Name = "colProdUnit",
+                HeaderText = "ĐVT",
+                Width = (int)(56 * s),
+                SortMode = DataGridViewColumnSortMode.NotSortable
+            };
             var colPrice = new DataGridViewTextBoxColumn
             {
                 Name = "colProdPrice",
-                HeaderText = "Đơn giá",
+                HeaderText = "Giá bán",
                 Width = (int)(86 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
             _productGrid.Columns.Add(colName);
+            _productGrid.Columns.Add(colUnit);
             _productGrid.Columns.Add(colPrice);
         }
 
@@ -172,12 +185,16 @@ namespace Kazuko_FnB.UI
             RenderGrid();
         }
 
-        /// <summary>Màn hẹp: cột "Đơn giá" thu lại để tên món còn chỗ.</summary>
+        /// <summary>Màn hẹp: cột "Giá bán" và "ĐVT" thu lại để tên món còn chỗ.</summary>
         internal void SetCompact(bool compact)
         {
+            float s = DeviceDpi / 96f;
             DataGridViewColumn col = _productGrid.Columns["colProdPrice"];
             if (col != null)
-                col.Width = (int)((compact ? 70 : 86) * DeviceDpi / 96f);
+                col.Width = (int)((compact ? 70 : 86) * s);
+            DataGridViewColumn unit = _productGrid.Columns["colProdUnit"];
+            if (unit != null)
+                unit.Width = (int)((compact ? 44 : 56) * s);
         }
 
         public void FocusSearch()
@@ -323,7 +340,7 @@ namespace Kazuko_FnB.UI
                 object priceCell = _canViewPrice
                     ? (object)NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(item, _priceLevelId), 2, true)
                     : "";
-                int idx = _productGrid.Rows.Add(item.Name, priceCell);
+                int idx = _productGrid.Rows.Add(item.Name, item.UnitName ?? "", priceCell);
                 _productGrid.Rows[idx].Tag = item;
             }
             if (_productGrid.Rows.Count > 0)

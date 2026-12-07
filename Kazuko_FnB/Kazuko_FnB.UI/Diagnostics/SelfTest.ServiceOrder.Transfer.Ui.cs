@@ -160,7 +160,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                         // Bấm nút Hủy bill thật qua sự kiện Click: hủy uiBill1 trên TableB1 -> CurrentBill về null và TableB1 về Trống!
                         view.CancelReasonOverrideForTest = () => "Hủy từ UI selftest";
-                        view.CancelBillButtonForTest.PerformClick();
+                        view.CancelBillButtonForTest.RaiseClick();
                         Application.DoEvents();
                         TableTransferResult cancelRes = view.LastTransferResultForTest;
                         if (cancelRes != null && !string.IsNullOrEmpty(cancelRes.CancelledBillHuyId))

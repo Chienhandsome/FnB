@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && view.TempPrintButtonForTest.Enabled;
 
                         // Bấm In tạm tính.
-                        view.TempPrintButtonForTest.PerformClick();
+                        view.TempPrintButtonForTest.RaiseClick();
                         Application.DoEvents();
                         int tempCntAfter = DbHelper.Read(db, conn => DbHelper.Int(DbHelper.Scalar(conn, null,
                             "SELECT SOLANINTAMTINH FROM TDONHANG WHERE ID = @I", "@I", open.Bill.Id)));
@@ -143,7 +143,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         // Bấm In lại bill (dùng bill đã thanh toán trước đó trong fixture).
                         string paidBillId = fx.CreatedBillIds.Count > 0 ? fx.CreatedBillIds[0] : "";
                         view.LastPaidBillIdForTest = paidBillId;
-                        view.ReprintButtonForTest.PerformClick();
+                        view.ReprintButtonForTest.RaiseClick();
                         Application.DoEvents();
 
                         bool allPrintCallsOk = viewRec.PrintCalls.Count == 3

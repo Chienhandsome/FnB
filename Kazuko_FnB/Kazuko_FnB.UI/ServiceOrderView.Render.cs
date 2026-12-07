@@ -24,8 +24,7 @@ namespace Kazuko_FnB.UI
         private void InitPromotionUi()
         {
             _lblBillPromo.Font = _bodyFont;
-            _totalsGrid.Controls.Add(_lblBillPromo, 0, 2);
-            _totalsGrid.SetColumnSpan(_lblBillPromo, 2);
+            _totalsGrid.Controls.Add(_lblBillPromo, 0, 0);
         }
 
         private void ApplyPromotionTheme(ThemeTokens t)

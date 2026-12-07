@@ -1,0 +1,198 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
+
+namespace Kazuko_FnB.UI
+{
+    /// <summary>
+    /// Dựng bố cục như app gốc: bốn cột chạy hết chiều cao (sơ đồ bàn | hóa đơn | cột nút | chọn món).
+    /// Cột hóa đơn: đầu phiếu (giờ vào + Bắt đầu bên trái; Ngày, Số phiếu, Số khách xếp dọc bên phải; Khách hàng một dòng),
+    /// thanh nút dòng, lưới chi tiết, đáy có hai tab dọc TỔNG / GHI CHÚ; tổng tiền xếp dọc canh phải.
+    /// </summary>
+    internal sealed partial class ServiceOrderView
+    {
+        private readonly Panel _billHost = new Panel { Dock = DockStyle.Fill };
+        private readonly VerticalTabStrip _bottomTabs = new VerticalTabStrip { Dock = DockStyle.Left };
+        private readonly Panel _totalsPage = new Panel { Dock = DockStyle.Fill };
+        private readonly Panel _notePage = new Panel { Dock = DockStyle.Fill, Visible = false };
+        private Font _totalFont;
+
+        internal VerticalTabStrip BottomTabsForTest { get { return _bottomTabs; } }
+        internal TextBox BillNoteBoxForTest { get { return _txtBillNote; } }
+
+        private void ComposeLayout(float s)
+        {
+            var gridHost = new Panel { Dock = DockStyle.Fill };
+            gridHost.Controls.Add(_detailGrid);
+            gridHost.Controls.Add(_lineBar);
+
+            _billHost.Controls.Add(gridHost);
+            _billHost.Controls.Add(_headerPanel);
+            _billHost.Controls.Add(_bottomPanel);
+
+            _mainSplit.Panel1.Controls.Add(_tableMap);
+            _mainSplit.Panel2.Controls.Add(_billHost);
+            _mainSplit.Panel2.Controls.Add(_actionCol);
+            _mainSplit.Panel2.Controls.Add(_menuPicker);
+            _mainSplit.Panel2.SizeChanged += delegate { UpdatePickerWidth(); };
+            // Theo bề rộng khung chia (đã nhận kích thước mới), không theo sự kiện của màn: lúc đó khung còn cỡ cũ.
+            _mainSplit.SizeChanged += delegate { ApplyWidthMode(); PlaceMainSplit(); };
+            Controls.Add(_mainSplit);
+            UpdatePickerWidth();
+        }
+
+        /// <summary>Cột chọn món rộng theo tỉ lệ khung phải như app gốc (khoảng một phần ba), có chặn trên/dưới.</summary>
+        private void UpdatePickerWidth()
+        {
+            float s = DeviceDpi / 96f;
+            int panelW = _mainSplit.Panel2.ClientSize.Width;
+            if (panelW <= 0)
+                return;
+            double share = _compact ? 0.30 : 0.34;
+            int w = (int)Math.Max((_compact ? 200 : 240) * s, Math.Min(460 * s, panelW * share));
+            if (_menuPicker.Width != w)
+                _menuPicker.Width = w;
+        }
+
+        private void BuildHeader(float s)
+        {
+            _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
+
+            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 4 };
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150 * s));
+            float[] rows = { 44, 36, 36, 40 };
+            float total = 0;
+            foreach (float r in rows)
+            {
+                tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, r * s));
+                total += r * s;
+            }
+            _headerPanel.Height = (int)total + _headerPanel.Padding.Vertical;
+
+            _btnStart.Height = Math.Max((int)(44 * s), 44);
+            _btnStart.Dock = DockStyle.Fill;
+            _btnStart.Margin = new Padding((int)(4 * s), 0, 0, 0);
+            _btnStart.Font = _headingFont;
+
+            StyleHeaderBox(_txtStartTime);
+            StyleHeaderBox(_txtDate);
+            StyleHeaderBox(_txtBillNo);
+            StyleHeaderBox(_numGuests);
+            StyleHeaderBox(_cboCustomer);
+
+            tbl.Controls.Add(MakeLabel("Giờ vào"), 0, 0);
+            tbl.Controls.Add(_txtStartTime, 1, 0);
+            tbl.Controls.Add(_btnStart, 2, 0);
+            tbl.Controls.Add(MakeLabel("Ngày"), 4, 0);
+            tbl.Controls.Add(_txtDate, 5, 0);
+            tbl.Controls.Add(MakeLabel("Số phiếu"), 4, 1);
+            tbl.Controls.Add(_txtBillNo, 5, 1);
+            tbl.Controls.Add(MakeLabel("Số khách"), 4, 2);
+            tbl.Controls.Add(_numGuests, 5, 2);
+
+            var lblCustomer = MakeLabel("Khách hàng (F12)");
+            tbl.Controls.Add(lblCustomer, 0, 3);
+            tbl.SetColumnSpan(lblCustomer, 2);
+            tbl.Controls.Add(_cboCustomer, 2, 3);
+            tbl.SetColumnSpan(_cboCustomer, 4);
+
+            _headerPanel.Controls.Add(tbl);
+        }
+
+        private void BuildBottomPanel(float s)
+        {
+            _totalFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize * 1.5f, FontStyle.Bold);
+            _bottomPanel.Padding = new Padding((int)(4 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
+
+            _bottomTabs.Width = (int)(30 * s);
+            _bottomTabs.Font = _bodyFont;
+            _bottomTabs.AddTab("TỔNG");
+            _bottomTabs.AddTab("GHI CHÚ");
+            _bottomTabs.SelectedIndexChanged += delegate
+            {
+                _totalsPage.Visible = _bottomTabs.SelectedIndex == 0;
+                _notePage.Visible = _bottomTabs.SelectedIndex == 1;
+            };
+
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            int labelW = Math.Max((int)(110 * s), TextRenderer.MeasureText("Tổng cộng", _totalFont).Width + (int)(12 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, labelW));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 22 * s));
+            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170 * s));
+
+            StyleTotalBox(_numTienHang, false);
+            StyleTotalBox(_numTileGiam, false);
+            StyleTotalBox(_numTienGiam, false);
+            StyleTotalBox(_numTilePhi, false);
+            StyleTotalBox(_numPhiDichVu, false);
+            StyleTotalBox(_numTileThue, false);
+            StyleTotalBox(_numTienThue, false);
+            StyleTotalBox(_numTongCong, true);
+            _numTongCong.Font = _totalFont;
+
+            // App gốc (SetupViTriTongCong): dòng Phí DV, Thuế chỉ hiện khi bật CoPhiDichVu / CoThueSuat.
+            int row = 0;
+            float height = 0;
+            AddTotalRow(row++, "Tiền hàng", null, _numTienHang, 34 * s, ref height);
+            AddTotalRow(row++, "Giảm giá", _numTileGiam, _numTienGiam, 34 * s, ref height);
+            if (SystemConfig.CoPhiDichVu)
+                AddTotalRow(row++, "Phí DV", _numTilePhi, _numPhiDichVu, 34 * s, ref height);
+            if (SystemConfig.CoThueSuat)
+                AddTotalRow(row++, "Thuế", _numTileThue, _numTienThue, 34 * s, ref height);
+
+            var lblTotal = MakeLabel("Tổng cộng");
+            lblTotal.Font = _totalFont;
+            _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48 * s));
+            height += 48 * s;
+            _totalsGrid.Controls.Add(lblTotal, 1, row);
+            _totalsGrid.Controls.Add(_numTongCong, 2, row);
+            _totalsGrid.SetColumnSpan(_numTongCong, 3);
+            _totalsGrid.RowCount = row + 1;
+
+            InitPromotionUi();
+            _totalsGrid.SetRowSpan(_lblBillPromo, row + 1);
+
+            _totalsPage.Controls.Add(_totalsGrid);
+            _txtBillNote.Dock = DockStyle.Fill;
+            _txtBillNote.Font = _bodyFont;
+            _notePage.Padding = new Padding((int)(4 * s));
+            _notePage.Controls.Add(_txtBillNote);
+
+            _bottomPanel.Height = (int)height + _bottomPanel.Padding.Vertical;
+            _bottomPanel.Controls.Add(_totalsPage);
+            _bottomPanel.Controls.Add(_notePage);
+            _bottomPanel.Controls.Add(_bottomTabs);
+        }
+
+        private void AddTotalRow(int row, string label, NumberBox rate, NumberBox amount, float h, ref float height)
+        {
+            _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, h));
+            height += h;
+            _totalsGrid.Controls.Add(MakeLabel(label), 1, row);
+            if (rate != null)
+            {
+                _totalsGrid.Controls.Add(rate, 2, row);
+                var pct = MakeLabel("%");
+                pct.TextAlign = ContentAlignment.MiddleLeft;
+                pct.Padding = new Padding(0);
+                _totalsGrid.Controls.Add(pct, 3, row);
+            }
+            _totalsGrid.Controls.Add(amount, 4, row);
+        }
+
+        private void ApplyLayoutTheme(ThemeTokens t)
+        {
+            _bottomTabs.ApplyTheme(t);
+            _billHost.BackColor = t.Background;
+        }
+    }
+}

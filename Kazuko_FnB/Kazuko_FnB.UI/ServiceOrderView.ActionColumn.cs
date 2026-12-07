@@ -7,16 +7,23 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Cột nút giữa lưới và cây món: một cột; không đủ chiều cao thì xếp hai cột thay vì cuộn.
-    /// Không bao giờ để thanh cuộn ngang.
+    /// Cột nút giữa hóa đơn và cột chọn món, chạy hết chiều cao như app gốc: trên là Chuyển bàn, Gộp bàn, Số lượng,
+    /// Thêm, Giảm, Xóa; dồn xuống đáy là % theo nhóm, In chế biến, Khác ▾, Thanh toán, Thống kê.
+    /// Nút app gốc không có ở cột này (In tạm tính, In lại bill, TT chung, Hủy bill) gom vào menu "Khác ▾".
+    /// Không đủ chiều cao thì xếp hai cột thay vì cuộn; không bao giờ để thanh cuộn ngang.
     /// </summary>
     internal sealed partial class ServiceOrderView
     {
         private FlowLayoutPanel _actionFlow;
         private Label _lblAddQty;
+        private readonly Panel _actionSpacer = new Panel { Height = 0, Margin = new Padding(0) };
+        private readonly FlatButton _btnMore = new FlatButton { Text = "Khác ▾" };
+        private ThemedContextMenu _moreMenu;
         private bool _arrangingActions;
 
         internal FlowLayoutPanel ActionFlowForTest { get { return _actionFlow; } }
+        internal FlatButton MoreButtonForTest { get { return _btnMore; } }
+        internal ThemedContextMenu MoreMenuForTest { get { return _moreMenu; } }
 
         private void BuildActionColumn(float s)
         {
@@ -38,19 +45,55 @@ namespace Kazuko_FnB.UI
             _numAddQty.Size = new Size(innerW, (int)(32 * s));
             _numAddQty.Font = _bodyFont;
 
-            FlatButton[] topBtns = { _btnMoveTable, _btnMergeTable };
-            foreach (FlatButton b in topBtns)
-                AddActionBtn(flow, b, innerW, btnH, s);
-
+            AddActionBtn(flow, _btnMoveTable, innerW, btnH, s);
+            AddActionBtn(flow, _btnMergeTable, innerW, btnH, s);
             flow.Controls.Add(_lblAddQty);
             flow.Controls.Add(_numAddQty);
+            AddActionBtn(flow, _btnAdd, innerW, btnH, s);
+            AddActionBtn(flow, _btnReduce, innerW, btnH, s);
+            AddActionBtn(flow, _btnDelete, innerW, btnH, s);
 
-            FlatButton[] mainBtns = { _btnAdd, _btnReduce, _btnDelete, _btnGroupDiscount, _btnKitchenPrint };
-            foreach (FlatButton b in mainBtns)
-                AddActionBtn(flow, b, innerW, btnH, s);
+            _actionSpacer.Width = innerW;
+            flow.Controls.Add(_actionSpacer);
+
+            AddActionBtn(flow, _btnGroupDiscount, innerW, btnH, s);
+            AddActionBtn(flow, _btnKitchenPrint, innerW, btnH, s);
+            AddActionBtn(flow, _btnMore, innerW, btnH, s);
+            AddActionBtn(flow, _btnPay, innerW, Math.Max((int)(56 * s), btnH), s);
+            _btnPay.Font = _headingFont;
+            AddActionBtn(flow, _btnStats, innerW, btnH, s);
+
+            // Nút chỉ còn là lệnh của menu "Khác ▾": giữ kích thước chạm để dùng lại khi cần đặt lại lên màn.
+            foreach (FlatButton b in new[] { _btnTempPrint, _btnReprint, _btnGroupPay, _btnCancelBill, _btnTransferItem })
+            {
+                b.Size = new Size(innerW, btnH);
+                b.Font = _bodyFont;
+            }
+            BuildMoreMenu();
 
             _actionCol.Controls.Add(flow);
             _actionCol.SizeChanged += delegate { ArrangeActions(); };
+        }
+
+        private void BuildMoreMenu()
+        {
+            _moreMenu = new ThemedContextMenu();
+            ToolStripMenuItem temp = _moreMenu.AddItem("In tạm tính", delegate { _btnTempPrint.RaiseClick(); });
+            ToolStripMenuItem reprint = _moreMenu.AddItem("In lại bill (F8)", delegate { _btnReprint.RaiseClick(); });
+            ToolStripMenuItem groupPay = _moreMenu.AddItem("TT chung", delegate { _btnGroupPay.RaiseClick(); });
+            _moreMenu.AddSeparator();
+            ToolStripMenuItem cancel = _moreMenu.AddItem("Hủy bill", delegate { _btnCancelBill.RaiseClick(); });
+            _moreMenu.Opening += delegate
+            {
+                temp.Visible = _canViewPrice;
+                groupPay.Visible = _canViewPrice;
+                temp.Enabled = _btnTempPrint.Enabled;
+                reprint.Enabled = _btnReprint.Enabled;
+                groupPay.Enabled = _btnGroupPay.Enabled;
+                cancel.Enabled = _btnCancelBill.Enabled;
+            };
+            _btnMore.Click += delegate { _moreMenu.Show(_btnMore, new Point(0, _btnMore.Height)); };
+            Disposed += delegate { _moreMenu.Dispose(); };
         }
 
         private void AddActionBtn(FlowLayoutPanel flow, FlatButton btn, int w, int h, float s)
@@ -62,7 +105,10 @@ namespace Kazuko_FnB.UI
             flow.Controls.Add(btn);
         }
 
-        /// <summary>Chọn một hay hai cột theo chiều cao thật và các nút đang được phép hiện.</summary>
+        /// <summary>
+        /// Một cột: khoảng đệm giữa hai nhóm giãn để nhóm Thanh toán nằm sát đáy. Không đủ chiều cao thì hai cột
+        /// (khoảng đệm về 0); vẫn không đủ thì cuộn dọc.
+        /// </summary>
         private void ArrangeActions()
         {
             FlowLayoutPanel flow = _actionFlow;
@@ -76,7 +122,7 @@ namespace Kazuko_FnB.UI
                 int textW = 0;
                 foreach (Control c in flow.Controls)
                 {
-                    if (!c.Visible)
+                    if (c == _actionSpacer || !c.Visible)
                         continue;
                     shown.Add(c);
                     if (c is FlatButton)
@@ -97,15 +143,21 @@ namespace Kazuko_FnB.UI
                 flow.AutoScroll = false;
                 flow.FlowDirection = two ? FlowDirection.LeftToRight : FlowDirection.TopDown;
                 flow.WrapContents = two;
+                _actionSpacer.Width = rowW;
+                _actionSpacer.Height = two ? 0 : Math.Max(0, avail - oneColumn - (int)(2 * s));
+                flow.SetFlowBreak(_actionSpacer, two);
                 int needed = 0, inRow = 0;
                 for (int i = 0; i < shown.Count; i++)
                 {
                     Control c = shown[i];
                     bool full = !(c is FlatButton);
-                    bool nextFull = i + 1 < shown.Count && !(shown[i + 1] is FlatButton);
+                    Control next = i + 1 < shown.Count ? shown[i + 1] : null;
+                    bool nextFull = next != null && !(next is FlatButton);
+                    // Nhóm dưới bắt đầu hàng mới (khoảng đệm đứng giữa hai nhóm).
+                    bool groupEnd = c == _btnDelete;
                     c.Width = full ? rowW : btnW;
                     c.Margin = new Padding(0, c.Margin.Top, two && !full ? gap : 0, c.Margin.Bottom);
-                    bool breaks = two && (full || nextFull || inRow == 1);
+                    bool breaks = two && (full || nextFull || groupEnd || inRow == 1);
                     flow.SetFlowBreak(c, breaks);
                     if (!two || full || inRow == 0)
                         needed += c.Height + c.Margin.Vertical;

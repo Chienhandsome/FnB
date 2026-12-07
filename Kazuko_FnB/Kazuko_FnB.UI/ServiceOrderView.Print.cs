@@ -35,15 +35,9 @@ namespace Kazuko_FnB.UI
         internal IKitchenPrinterStore KitchenPrinterStoreForTest { get; set; }
         internal Func<PrintTemplateRecord> KitchenTemplateOverrideForTest { get; set; }
 
+        // In tạm tính nằm ở menu "Khác ▾" (ServiceOrderView.ActionColumn.cs); mục ẩn khi thiếu quyền xem giá.
         private void InitPrintControls(float s)
         {
-            int btnH = Math.Max((int)(44 * s), 44);
-            FlowLayoutPanel actionFlow = _actionCol.Controls.Count > 0 ? _actionCol.Controls[0] as FlowLayoutPanel : null;
-            if (actionFlow != null)
-            {
-                int innerW = _actionCol.Width - (int)(12 * s);
-                AddActionBtn(actionFlow, _btnTempPrint, innerW, btnH, s);
-            }
             _btnTempPrint.Visible = _canViewPrice;
         }
 

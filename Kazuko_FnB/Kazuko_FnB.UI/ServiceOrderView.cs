@@ -10,10 +10,9 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Màn "Sử dụng dịch vụ" (docs/specs/su-dung-dich-vu.md §2.1, §3.1–§3.6, §4, §6.4–§6.6):
-    /// Trái = sơ đồ bàn theo khu vực (TableMapView); Phải = đầu phiếu hóa đơn + lưới chi tiết 7 cột +
-    /// thanh nút dòng + cột nút thao tác + MenuPickerView + tổng cộng &amp; nút cuối.
-    /// Phần sự kiện và thao tác nghiệp vụ nằm ở ServiceOrderView.Actions.cs.
+    /// Màn "Sử dụng dịch vụ" (docs/specs/su-dung-dich-vu.md §2.1, §3.1–§3.6, §4, §6.4–§6.6), bố cục như app gốc,
+    /// bốn cột chạy hết chiều cao: sơ đồ bàn | hóa đơn (đầu phiếu, lưới, tổng cộng) | cột nút | chọn món.
+    /// Dựng bố cục ở ServiceOrderView.Layout.cs; sự kiện và thao tác nghiệp vụ ở ServiceOrderView.Actions.cs.
     /// Không chứa SQL; mọi màu và cỡ chữ lấy từ ThemeTokens/ThemeManager; nút cảm ứng ≥ 44px.
     /// </summary>
     internal sealed partial class ServiceOrderView : Panel
@@ -36,7 +35,7 @@ namespace Kazuko_FnB.UI
         private readonly TextBox _txtBillNo = new TextBox { ReadOnly = true };
         private readonly NumberBox _numGuests = new NumberBox { Minimum = 1m, Maximum = 999m, DecimalPlaces = 0, Value = 1m };
         private readonly LookupCombo _cboCustomer = new LookupCombo();
-        private readonly TextBox _txtBillNote = new TextBox();
+        private readonly TextBox _txtBillNote = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical };
 
         // ---- Thanh công cụ trên lưới chi tiết ----
         private readonly FlowLayoutPanel _lineBar = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = true, AutoSize = true };
@@ -63,7 +62,7 @@ namespace Kazuko_FnB.UI
 
         // ---- Phần dưới: Tổng cộng + nút thanh toán/thống kê/in lại ----
         private readonly Panel _bottomPanel = new Panel { Dock = DockStyle.Bottom };
-        private readonly TableLayoutPanel _totalsGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 3 };
+        private readonly TableLayoutPanel _totalsGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5 };
         private readonly NumberBox _numTienHang = new NumberBox { ReadOnly = true, Maximum = 9999999999m, DecimalPlaces = 2 };
         private readonly NumberBox _numTileGiam = new NumberBox { Minimum = 0m, Maximum = 100m, DecimalPlaces = 2 };
         private readonly NumberBox _numTienGiam = new NumberBox { Minimum = 0m, Maximum = 9999999999m, DecimalPlaces = 2 };
@@ -73,7 +72,6 @@ namespace Kazuko_FnB.UI
         private readonly NumberBox _numTienThue = new NumberBox { ReadOnly = true, Maximum = 9999999999m, DecimalPlaces = 2 };
         private readonly NumberBox _numTongCong = new NumberBox { ReadOnly = true, Maximum = 9999999999m, DecimalPlaces = 2 };
 
-        private readonly TableLayoutPanel _bottomButtons = new TableLayoutPanel { Dock = DockStyle.Right, ColumnCount = 2, RowCount = 2 };
         private readonly FlatButton _btnPay = new FlatButton { Text = "Thanh toán (F11)", Tag = "primary" };
         private readonly FlatButton _btnGroupPay = new FlatButton { Text = "TT chung" };
         private readonly FlatButton _btnStats = new FlatButton { Text = "Thống kê (F9)" };
@@ -134,24 +132,8 @@ namespace Kazuko_FnB.UI
             BuildActionColumn(s);
             InitTransferControls(s);
             BuildBottomPanel(s);
-
-            var centerRight = new Panel { Dock = DockStyle.Fill };
-            var gridHost = new Panel { Dock = DockStyle.Fill };
-            gridHost.Controls.Add(_detailGrid);
-            gridHost.Controls.Add(_lineBar);
-
-            _menuPicker.Width = (int)(260 * s);
-            centerRight.Controls.Add(gridHost);
-            centerRight.Controls.Add(_actionCol);
-            centerRight.Controls.Add(_menuPicker);
-
-            _mainSplit.Panel1.Controls.Add(_tableMap);
-            _mainSplit.Panel2.Controls.Add(centerRight);
-            _mainSplit.Panel2.Controls.Add(_headerPanel);
-            _mainSplit.Panel2.Controls.Add(_bottomPanel);
-            // Theo bề rộng khung chia (đã nhận kích thước mới), không theo sự kiện của màn: lúc đó khung còn cỡ cũ.
-            _mainSplit.SizeChanged += delegate { ApplyWidthMode(); PlaceMainSplit(); };
-            Controls.Add(_mainSplit);
+            ComposeLayout(s);
+            AttachDetailGridMenu();
 
             WireEvents();
 
@@ -191,62 +173,6 @@ namespace Kazuko_FnB.UI
                 _mainSplit.SplitterDistance = want;
                 _splitPlaced = true;
             }
-        }
-
-        private void BuildHeader(float s)
-        {
-            _headerPanel.Height = (int)(96 * s);
-            _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
-
-            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 2 };
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 48 * s));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
-            _btnStart.Height = Math.Max((int)(44 * s), 44);
-            _btnStart.Dock = DockStyle.Fill;
-            _btnStart.Margin = new Padding((int)(4 * s), (int)(2 * s), (int)(8 * s), (int)(2 * s));
-            _btnStart.Font = _headingFont;
-
-            StyleHeaderBox(_txtStartTime);
-            StyleHeaderBox(_txtDate);
-            StyleHeaderBox(_txtBillNo);
-            StyleHeaderBox(_numGuests);
-            StyleHeaderBox(_cboCustomer);
-            StyleHeaderBox(_txtBillNote);
-
-            tbl.Controls.Add(MakeLabel("Giờ vào"), 0, 0);
-            tbl.Controls.Add(_txtStartTime, 1, 0);
-            tbl.Controls.Add(_btnStart, 2, 0);
-            tbl.Controls.Add(MakeLabel("Ngày"), 3, 0);
-            tbl.Controls.Add(_txtDate, 4, 0);
-            tbl.Controls.Add(MakeLabel("Số phiếu"), 5, 0);
-            tbl.Controls.Add(_txtBillNo, 6, 0);
-
-            var guestHost = new Panel { Dock = DockStyle.Fill };
-            var lblGuests = MakeLabel("Số khách");
-            lblGuests.Dock = DockStyle.Left;
-            lblGuests.Width = (int)(66 * s);
-            _numGuests.Dock = DockStyle.Fill;
-            guestHost.Controls.Add(_numGuests);
-            guestHost.Controls.Add(lblGuests);
-            tbl.Controls.Add(guestHost, 7, 0);
-
-            tbl.Controls.Add(MakeLabel("Khách (F12)"), 0, 1);
-            tbl.Controls.Add(_cboCustomer, 1, 1);
-            tbl.SetColumnSpan(_cboCustomer, 4);
-            tbl.Controls.Add(MakeLabel("Ghi chú"), 5, 1);
-            tbl.Controls.Add(_txtBillNote, 6, 1);
-            tbl.SetColumnSpan(_txtBillNote, 2);
-
-            _headerPanel.Controls.Add(tbl);
         }
 
         private void BuildLineToolbar(float s)
@@ -321,82 +247,6 @@ namespace Kazuko_FnB.UI
             _detailGrid.Columns.Add(col);
         }
 
-        private void BuildBottomPanel(float s)
-        {
-            int btnH = Math.Max((int)(44 * s), 44);
-            _bottomPanel.Height = Math.Max((int)(148 * s), btnH * 3 + (int)(20 * s));
-            _bottomPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
-
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84 * s));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84 * s));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58 * s));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52f));
-            for (int r = 0; r < 3; r++)
-                _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
-
-            StyleTotalBox(_numTienHang, false);
-            StyleTotalBox(_numTileGiam, false);
-            StyleTotalBox(_numTienGiam, false);
-            StyleTotalBox(_numTilePhi, false);
-            StyleTotalBox(_numPhiDichVu, false);
-            StyleTotalBox(_numTileThue, false);
-            StyleTotalBox(_numTienThue, false);
-            StyleTotalBox(_numTongCong, true);
-
-            _totalsGrid.Controls.Add(MakeLabel("Tiền hàng"), 0, 0);
-            _totalsGrid.Controls.Add(_numTienHang, 1, 0);
-            _totalsGrid.Controls.Add(MakeLabel("Giảm giá (%)"), 2, 0);
-            _totalsGrid.Controls.Add(_numTileGiam, 3, 0);
-            _totalsGrid.Controls.Add(MakeLabel("Tiền"), 4, 0);
-            _totalsGrid.Controls.Add(_numTienGiam, 5, 0);
-
-            _totalsGrid.Controls.Add(MakeLabel("Phí DV (%)"), 0, 1);
-            _totalsGrid.Controls.Add(_numTilePhi, 1, 1);
-            _totalsGrid.Controls.Add(MakeLabel("Tiền phí"), 2, 1);
-            _totalsGrid.Controls.Add(_numPhiDichVu, 3, 1);
-            _totalsGrid.Controls.Add(MakeLabel("Thuế (%)"), 4, 1);
-            var taxHost = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
-            taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
-            taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
-            taxHost.Controls.Add(_numTileThue, 0, 0);
-            taxHost.Controls.Add(_numTienThue, 1, 0);
-            _totalsGrid.Controls.Add(taxHost, 5, 1);
-
-            var lblTotal = MakeLabel("TỔNG CỘNG");
-            lblTotal.Font = _headingFont;
-            InitPromotionUi();
-            _totalsGrid.Controls.Add(lblTotal, 2, 2);
-            _totalsGrid.Controls.Add(_numTongCong, 3, 2);
-            _totalsGrid.SetColumnSpan(_numTongCong, 3);
-
-            int btnW = (int)(136 * s);
-            _bottomButtons.Width = btnW * 2 + (int)(18 * s);
-            _bottomButtons.Padding = new Padding((int)(4 * s), 0, 0, 0);
-            _bottomButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            _bottomButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            _bottomButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-            _bottomButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-            PlaceBottomBtn(_btnPay, 0, 0, btnH, s);
-            PlaceBottomBtn(_btnGroupPay, 1, 0, btnH, s);
-            PlaceBottomBtn(_btnStats, 0, 1, btnH, s);
-            PlaceBottomBtn(_btnReprint, 1, 1, btnH, s);
-            _btnPay.Font = _headingFont;
-
-            _bottomPanel.Controls.Add(_totalsGrid);
-            _bottomPanel.Controls.Add(_bottomButtons);
-        }
-
-        private void PlaceBottomBtn(FlatButton btn, int col, int row, int minH, float s)
-        {
-            btn.Dock = DockStyle.Fill;
-            btn.MinimumSize = new Size(0, minH);
-            btn.Font = _bodyFont;
-            btn.Margin = new Padding((int)(3 * s));
-            _bottomButtons.Controls.Add(btn, col, row);
-        }
-
         private Label MakeLabel(string text)
         {
             return new Label
@@ -436,6 +286,7 @@ namespace Kazuko_FnB.UI
             _bottomPanel.BackColor = _theme.Surface;
             _numTongCong.ForeColor = _theme.Primary;
             ApplyPromotionTheme(_theme);
+            ApplyLayoutTheme(_theme);
             Invalidate(true);
         }
 
@@ -459,6 +310,8 @@ namespace Kazuko_FnB.UI
                 _bodyFont.Dispose();
                 DisposeCompactFonts();
                 _headingFont.Dispose();
+                if (_totalFont != null)
+                    _totalFont.Dispose();
             }
             base.Dispose(disposing);
         }

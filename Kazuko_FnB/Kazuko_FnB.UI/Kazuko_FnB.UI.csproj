@@ -525,6 +525,12 @@
     <Compile Include="ServiceOrderView.CatalogLink.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.Layout.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ServiceOrderView.GridMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -624,6 +630,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\DocumentTabs.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\VerticalTabStrip.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\FlatButton.cs">

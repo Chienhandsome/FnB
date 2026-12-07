@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI
                 return;
             _compact = compact;
             _menuPicker.SetCompact(compact);
-            _menuPicker.Width = (int)((compact ? 200 : 260) * s);
+            UpdatePickerWidth();
             CompactSalesColumns.Apply(_detailGrid, compact, s, WideColumns96);
             foreach (Control c in _actionFlow.Controls)
                 if (c is FlatButton)

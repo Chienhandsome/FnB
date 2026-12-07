@@ -43,6 +43,13 @@ namespace Kazuko_FnB.UI.Controls
             }
         }
 
+        /// <summary>Chạy sự kiện Click khi nút đang bật, kể cả khi nút không nằm trên màn (lệnh của menu thả xuống).</summary>
+        internal void RaiseClick()
+        {
+            if (Enabled)
+                OnClick(EventArgs.Empty);
+        }
+
         public FlatButton()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
