@@ -22,5 +22,12 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 - Nút thu nhỏ của dialog modal không hiện taskbar (agy ghi nhận).
 - Nút chưa có biểu tượng (+, mũi tên vòng) như app gốc.
 
+## Đợt B cụm 2 (commit 080d8e8)
+- 18 combo / 8 danh mục: Kho (Purchase, StockDocument x2 cùng key, StockTake, Area, Store), Cửa hàng (Warehouse, DebtCollect), Khu vực (Room), Phòng/Bàn (RepairNotice), Ca (Employee), Ngân hàng (Payment, DebtCollect, Refund, Purchase), Lý do thu chi (DebtCollect, Refund), Phương thức đặt (Booking).
+- `CatalogHostDialog` thêm ctor/`ShowForControl` để chứa `BookingListView`; `TableService.LoadBankAccounts`; quyền Ngân hàng qua `VoucherRules.CanBankAccountCatalog`; Khu vực dùng quyền Phòng/Bàn.
+- Không gắn: Icon/Template (Area, Store), Nhóm/Loại/Bảng giá (Room), RoomType (Repair), Purpose (Booking).
+- Selftest `SelfTest.ComboFooterB2*.cs` viết, chưa chạy. Build 0 lỗi.
+- Cần thử tay: Danh mục Phương thức đặt (mở BookingListView), 2 combo Kho trong Phiếu chuyển kho nạp lại cùng nhau, Ngân hàng ở Thanh toán/Hoàn cọc.
+
 ## Còn lại
-- Đợt B cụm 2 (Kho, Cửa hàng, Khu vực, Phòng/Bàn, Ca, Ngân hàng, Lý do thu chi, Phương thức đặt phòng) và cụm 3 nếu còn. Đợt C hoãn (Q2).
+- Cụm 3 nếu còn. Đợt C hoãn (Q2).
