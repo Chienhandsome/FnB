@@ -13,6 +13,8 @@
 | [`doi-chieu.md`](doi-chieu.md) | Bảng đối chiếu menu hiện tại với cây `SREPORT` thật: 108 báo cáo, mục nào đã có, nguồn, tham số lọc |
 | [`nghiep-vu.md`](nghiep-vu.md) | Công thức tiền/giá vốn/công nợ/quỹ đã đọc từ nguồn (file:dòng), bug của mã và mẫu gốc |
 | [`dot-giao.md`](dot-giao.md) | Kiến trúc tái dùng, chia đợt giao `agy`, tiêu chí nghiệm thu |
+| [`khung-man-bao-cao-goc.md`](khung-man-bao-cao-goc.md) | Khảo sát 07/12: tab "Báo cáo" của app gốc (Tất cả/Thường dùng/Tìm kiếm, tham số, mốc ngày, tab kết quả) và chỗ lệch với bản mới |
+| [`moc-ngay.md`](moc-ngay.md) | Spec 07/12 (đã duyệt): menu chọn ngày đầy đủ như app gốc, mục "Tất cả", sửa "N ngày gần nhất" và tuần bắt đầu Chủ nhật |
 | [`cau-hoi.md`](cau-hoi.md) | Câu hỏi cho Chiến (mỗi câu có ví dụ số và đề xuất), việc CHỜ bấm app gốc |
 
 ## Phát hiện chính (đã kiểm trên bản chép `POS TAP/Database/DATA.fdb`, 30/11)

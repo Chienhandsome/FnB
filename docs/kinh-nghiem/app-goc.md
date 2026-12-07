@@ -37,6 +37,10 @@
 
 ## Thêm
 
+- **Hộp con của màn Báo cáo app gốc** (07/12): bấm chuột vào Hủy/Thoát/Chấp nhận chỉ làm nút sáng lên, nhấn Space mới chạy; nút X đóng hộp không ghi. Chấp nhận ở "Thiết lập bộ lọc" ghi lại cả `NAME` (bỏ tiền tố bảng), nên đổi thử thì trả lại nguyên blob cũ bằng `UPDATE` (isql đổi CRLF thành LF, nội dung vẫn đúng). Ô "Tìm:" không bôi chọn bằng bấm ba lần: End rồi Backspace.
+- **Mốc ngày phải đo bằng app, không suy từ tên** (07/12): "N ngày gần nhất" của gốc là hôm nay − N, tuần bắt đầu Chủ nhật; bản mới đã viết khác cả hai. Đặt hóa đơn thử đúng ngày biên (hôm nay − N và − N − 1) để thấy bằng số.
+- **DB gốc trong `POS TAP` cũng gần rỗng** (07/12: 1 bill 0đ); đừng hứa "soi DB gốc" để có số, chèn hóa đơn thử vào bản chép.
+
 - **Hóa đơn thử cho app gốc:** chèn thẳng vào `TDONHANG` (`LOAI = 0`, `DATHANHTOAN = 30`, có `DCUAHANGID`) và `TDONHANGCHITIET` trên bản chép là đủ để Thống kê mặt hàng bán hiện số (26/11).
 - **Menu thả xuống và hộp con của app gốc không hiện trong ảnh chụp** (29/11): vẫn mở thật. Chụp riêng từng cửa sổ của tiến trình bằng `PrintWindow` (liệt kê bằng `EnumWindows`, lớp `WindowsForms10.Window.20808…` là menu thả xuống), lưu PNG rồi đọc: biết chắc mục nào đang sáng trước khi Enter. Mục "Cấu hình toàn hệ thống" nằm cuối menu Quản trị. Nút "…" của tab Số phiếu: click chỉ lấy focus, nhấn Space mới mở hộp. Số phiếu: định dạng ở cột `NOTEMPLATE` (`STABLEDESC`/`SFORM`), không có bộ đếm, số kế = MAX các số khớp mẫu + 1 (`DbUtils.GenSoHoaDon` trong `No1Lib.Sys.DLL`, giải mã bằng `ilspycmd`).
 - **Công thức cột ẩn của app gốc** (03/12): không thấy trong `code.cs`, `AELAYOUT`, `SCOLUMN.FORMULA` thì giải mã base64 `ViewConfig` của `GridMapper` trong `layout.xml` (lấy đúng `Object ... name="detail" children`, không phải thẻ `Reference`), tìm `<FORMULA>`. Số phiếu: `SFORM.NOTEMPLATE`.
