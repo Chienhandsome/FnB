@@ -12,8 +12,14 @@ Base `05f4314`. Commit: `docs: sua cho sai va mau thuan trong file huong dan`.
 - Đã chốt 07/12: xóa cứng; hướng dẫn kiến trúc đã sửa. Giữ bộ lọc đọc `STATUS <> -30`.
 - Chiến chốt 07/12: bỏ luôn Thùng rác ở Danh mục nhân viên (spec `nhan-su-cay.md` §3). Đã làm (xem `bo-thung-rac-nhan-vien.md`).
 - `Publish-AgyFeature.ps1` vẫn ghi "selftest" vào commit khi đã bỏ qua selftest.
-- Sót: `CLAUDE.md` mục "Trong repo" còn "net48 x86"; hướng dẫn kiến trúc §2 và §6 bước 4 còn nhắc x86 / "rồi mới viết code thanh toán".
-- Nhóm C (gọn bớt): chưa làm.
+- Sót: `CLAUDE.md` mục "Trong repo" còn "net48 x86".
+
+## Nhóm C (07/12, base `5c518c8`)
+- Xóa `docs/HUONG-DAN-CHO-CLAUDE.md`.
+- Hướng dẫn kiến trúc: bỏ lịch sử tách project, quy trình dựng UI 4 bước, câu Dapper, việc cũ ở §6.
+- `kinh-nghiem.md` thành mục lục; nội dung chuyển nguyên văn sang `docs/kinh-nghiem/` (`app-goc`, `build`, `winforms`, `agy`). Rút thêm kinh nghiệm thì ghi vào file con.
+- `tools/agy/prompt-template.md` trỏ thêm file con; `specs/menu-he-thong.md` bỏ trỏ theo số dòng.
+- Chưa thử vòng agy nào với prompt mới.
 
 ## Nhóm B (commit `chore: kiem tu dong cac luat repo`)
 - `.gitignore` chặn `.fdb`, `.fbk` ở mọi nơi.

@@ -37,18 +37,21 @@ DB — Firebird 2.5 Embedded, schema giữ nguyên
 - **Kiểm quyền trong Services, không chỉ ở UI.** App cũ kiểm quyền ở client nên MTB gọi thẳng là qua mặt được.
 - **Lưu vết chỉ ghi thêm, không được xóa.** `TLUUVET` append-only; bỏ hẳn nút xóa toàn bảng + mật khẩu cứng 9876. Bỏ mọi mật khẩu cứng (`6789`/`9876`/`4321`/`6666`).
 
-### Chia project (modular monolith, giữ đơn giản) — ĐÃ CHỐT tách 5 project (Chiến, 19/11)
-
-**Đã tách (19/11/2026, base `5822006`, đã commit tại `9313697`):** `Kazuko_FnB.Domain` (DTO/entity), `Kazuko_FnB.Data`, `Kazuko_FnB.Services`, `Kazuko_FnB.Infrastructure` (`AppSettings`), `Kazuko_FnB.UI` (exe: toàn bộ WinForms, `Theme/`, `Shell/` = `MainMenuBuilder`/`IconCatalog`/`BrandLogo`/`GlyphMap`, `Diagnostics/SelfTest`). Build MSBuild Debug sạch; selftest 210 đạt / 3 lỗi, **trùng hệt** bản trước khi tách (3 lỗi cũ: nhóm còn tài khoản ×2 và "đủ 81 chức năng" — DB thật có 86 nên kỳ vọng 81 trong selftest đã lỗi thời). Việc còn lại: `UI` vẫn tham chiếu `FirebirdSql.Data.FirebirdClient` chỉ để `catch (FbException)` ở 11 chỗ (nên bọc thành exception riêng trong `Data`/`Services`); `Services` có `DatabaseService` dùng `FbException`; các spec cũ vẫn ghi đường dẫn `Kazuko_FnB/Data/`, `Kazuko_FnB/UI/`, `Kazuko_FnB/Services/MainMenuBuilder.cs`… → đọc là `Kazuko_FnB.Data/`, `Kazuko_FnB.UI/`, `Kazuko_FnB.UI/Shell/MainMenuBuilder.cs`. Quy tắc tách ban đầu: mỗi project là `.csproj` classic, đều build **x86**, `TargetFramework v4.8`, thêm file bằng `Compile Include`; chuỗi tham chiếu một chiều `UI → Services → Data → Domain` (`Infrastructure` được `UI`/`Services`/`Data` dùng); `FirebirdSql.Data.FirebirdClient` + `fbembed.dll` chỉ ở `Data` và project khởi chạy; `lib\` dùng chung; selftest hiện có chuyển sang project test hoặc giữ ở `UI`.
+### Chia project (modular monolith, 5 project)
 
 ```
 Kazuko_FnB/
-  Kazuko_FnB.UI/            WinForms, form + binding
-  Kazuko_FnB.Services/      luật nghiệp vụ (Services)
-  Kazuko_FnB.Data/          repositories + Firebird
-  Kazuko_FnB.Domain/        entities / DTOs
-  Kazuko_FnB.Infrastructure/ config, log, in ấn (FastReport)
+  Kazuko_FnB.UI/             exe: WinForms, Theme/, Shell/, Diagnostics/ (selftest)
+  Kazuko_FnB.Services/       luật nghiệp vụ
+  Kazuko_FnB.Data/           repositories + Firebird
+  Kazuko_FnB.Domain/         entities / DTOs
+  Kazuko_FnB.Infrastructure/ cấu hình (AppSettings)
 ```
+
+- `.csproj` classic, .NET Framework 4.8, thêm file bằng `Compile Include`.
+- Tham chiếu một chiều `UI → Services → Data → Domain`; `Infrastructure` được `UI`/`Services`/`Data` dùng.
+- `FirebirdSql.Data.FirebirdClient` + `fbembed.dll` chỉ ở `Data` và project khởi chạy; `lib\` dùng chung. `UI` còn một chỗ `catch (FbException)` (`BookingCalendarView.cs`): nên bọc thành exception riêng.
+- Spec cũ ghi `Kazuko_FnB/Data/`, `Kazuko_FnB/UI/`, `Kazuko_FnB/Services/MainMenuBuilder.cs` → đọc là `Kazuko_FnB.Data/`, `Kazuko_FnB.UI/`, `Kazuko_FnB.UI/Shell/MainMenuBuilder.cs`.
 
 ### Vì sao chưa tách BE thành server riêng
 
@@ -60,11 +63,10 @@ Kazuko_FnB/
 
 Services **không dính gì tới WinForms** (không nhận `Form`, `DataGridView`, `Control` làm tham số; chỉ nhận DTO/entity, trả kết quả). Repositories nằm sau interface. Ngày nào cần đa chi nhánh/web/mobile, chỉ việc khoác một lớp ASP.NET Core API lên trên Services, không viết lại luật nghiệp vụ. Bản POS cảm ứng sau này là **đầu UI thứ hai** dùng chung Services/Data, không phải app riêng — khác cách app cũ làm MTB (server HTTP tự chế trong app desktop, 28/38 route không kiểm quyền).
 
-### 3 quyết định còn chờ Chiến chốt
+### Quyết định kỹ thuật
 
 1. **Một luật làm tròn duy nhất cho tiền — ĐÃ CHỐT (Chiến, 19/11):** dùng luật nhà hàng cho cả bán lẻ: `LamTron(tiền, LamTronTien)` làm tròn tới bội của `LamTronTien` (hiện 1000), `AwayFromZero`. App cũ có 2 luật (bán lẻ làm tròn thường) — bản clone chỉ giữ một.
-2. **Dapper hay ADO.NET thuần cho lớp Data.** Đề xuất Dapper: nhỏ, chạy tốt trên .NET Framework 4.8, tham số hóa mặc định. Nếu đã code theo hướng khác thì giữ hướng đó, đừng đổi giữa chừng.
-3. **Test cho công thức tiền/kho/nợ.** Bản rà soát cho sẵn "đáp án" (ví dụ: mua chịu 10M trả 4M thì nợ phải ra 6M, không phải 14M). Mỗi công thức viết xong phải có test khóa lại.
+2. **Test cho công thức tiền/kho/nợ.** Bản rà soát cho sẵn "đáp án" (ví dụ: mua chịu 10M trả 4M thì nợ phải ra 6M, không phải 14M). Mỗi công thức viết xong phải có test khóa lại.
 
 **Câu hỏi cho sếp — VẪN MỞ, sếp chưa trả lời (cập nhật 20/11):**
 - Giấy phép FastReport: chọn license thương mại hay Open Source (xem mục 3, Mẫu in).
@@ -74,7 +76,7 @@ Ghi lúc 20/11. Code thanh toán/công nợ đã có; quyết định hiện hà
 
 ## 3. Dựng lại UI y hệt nhưng restyle — nguồn dữ liệu trong DB
 
-App gốc metadata-driven: UI + logic nằm trong DB. Việc dựng lại dựa vào đó là **khả thi (~90%)**, đã chứng minh bằng script parse thử: form Hóa đơn bán hàng trích được **82 control + 34 event wiring** trong vài giây.
+App gốc metadata-driven: UI + logic nằm trong DB.
 
 | Cần gì để dựng lại | Lấy ở đâu trong DB |
 |---|---|
@@ -88,12 +90,9 @@ App gốc metadata-driven: UI + logic nằm trong DB. Việc dựng lại dựa 
 | Cột lưới | `AELAYOUT` FieldMap + `SGRID` (chỉ 2 dòng: Mặt hàng, Khách hàng; 14 danh mục còn lại dùng thứ tự `SCOLUMN`) |
 | Metadata UI khác | `SFORM` còn có `FILTERCONFIG`, `REFCONFIG`, `CLIENTCODE`/`SERVERCODE` (2 form), `TSLAYOUT` |
 
-### Quy trình 4 bước
+### Bảng map control
 
-1. **Trích spec UI tự động theo form.** Script parse `AELAYOUT` + `CODE` + `DESIGNCODE` ra 1 file spec cho mỗi form: cây control, event wiring, handler làm gì, binding dữ liệu, cột lưới, luồng thao tác (mở → nhập → lưu → điều hướng), context menu. Cách này đã được chứng minh: bản thử Phiếu thu dựng từ `AELAYOUT` đạt 211/211.
-2. **Bảng map control (làm 1 lần).** `AELAYOUT` dùng control của `No1Lib` + `Krypton` mà bản clone không dùng `No1Lib` nữa, nên map sang WinForms chuẩn: `DataSearch` → `DataGridView`, `No1NumericUpDown` → `NumericUpDown`, `KryptonSplitContainer` → `SplitContainer`, `KryptonNavigator` → `TabControl`... Chốt bảng này một lần, dùng cho cả 112 form.
-3. **Dựng lại từng form theo spec**, áp theme mới qua một lớp style chung (mục 4), không hard-code màu từng control. Cấu trúc + luồng giữ y hệt, chỉ khác skin.
-4. **Kiểm chứng:** script đối chiếu cây control (bản dựng vs spec) + Chiến test tay theo luồng trong spec.
+`AELAYOUT` dùng control của `No1Lib` + `Krypton` mà bản clone không dùng `No1Lib` nữa, nên map sang WinForms chuẩn: `DataSearch` → `DataGridView`, `No1NumericUpDown` → `NumericUpDown`, `KryptonSplitContainer` → `SplitContainer`, `KryptonNavigator` → `TabControl`... Dùng chung cho mọi form.
 
 ### Quick menu (menu chuột phải) — toàn bộ chỉ có 4 cái
 
@@ -173,10 +172,8 @@ Spec UI trích ra chỉ cần ghi **loại control** (nút, ô nhập, lưới, 
 
 ## 6. Thứ tự làm việc
 
-1. Viết lại spec **Danh mục khách hàng theo schema POS TAP** — số liệu đã sửa theo DB thật trong `docs/specs/danh-muc-khach-hang.md` (15 trường, dialog 466×383); còn câu hỏi A1–A3, Q2–Q12 chờ Chiến. Bảng E1–E20 ở `deep/khach-hang.md` chỉ tham khảo (một phần dựa DEMO 26 cột).
-2. Làm theo thứ tự menu gốc: Hoạt động (danh mục trước, luồng tiền/giá/kho sau) → Khách hàng → Kho → Công nợ → Quỹ → Nhân sự → Báo cáo.
-3. Chiến chốt các nghi vấn giống bug (giữ hay sửa) theo từng nhóm — danh sách trong mục (e) mỗi file `deep/*.md` + §12 của `quan-tri.md`.
-4. Chạy app gốc POS TAP trên DB mẫu để trả lời 7 câu chặn (mục 5) rồi mới viết code thanh toán/công nợ.
+1. Làm theo thứ tự menu gốc: Hoạt động (danh mục trước, luồng tiền/giá/kho sau) → Khách hàng → Kho → Công nợ → Quỹ → Nhân sự → Báo cáo.
+2. Chiến chốt các nghi vấn giống bug (giữ hay sửa) theo từng nhóm — danh sách trong mục (e) mỗi file `deep/*.md` + §12 của `quan-tri.md`.
 
 ## 7. Phạm vi giai đoạn 2 (làm SAU khi clone xong app cũ, không phải v1)
 

@@ -8,7 +8,7 @@ Cách dùng công cụ:
 
 Đọc trước, theo thứ tự:
 1. CLAUDE.md
-2. docs/kinh-nghiem.md
+2. docs/kinh-nghiem.md, docs/kinh-nghiem/agy.md, docs/kinh-nghiem/build.md; có giao diện thì thêm docs/kinh-nghiem/winforms.md
 3. {SPEC} (spec ĐÃ DUYỆT, là yêu cầu chính; là index.md thì đọc tiếp các file phần nó liệt kê) và các tài liệu spec đó trỏ tới nếu cần
 4. docs/workflow-agy.md §8 (quy ước nghiệp vụ)
 5. Code hiện có để theo đúng cách làm (màn, repository, service tương tự đã có; Dialogs/ScreenFactory.cs; Diagnostics/SelfTest.cs; ThemeManager và ThemeTokens).

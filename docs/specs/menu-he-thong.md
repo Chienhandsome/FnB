@@ -89,7 +89,7 @@ Kết luận quan trọng: dòng đỏ chỉ là lời nhắc; sao lưu và ph�
 
 - **Đã bấm thử app gốc 29/11 (§3a)**: Tạo mới, Sao lưu, Phục hồi, Đăng xuất. **Còn chưa kiểm:** thông báo khi lỗi (file không phải `.gbk`, đích không ghi được); "Công cụ nhà phát triển" có thật sự nằm trong menu Quản trị của app gốc không (không có trong `SMENU`; chưa mở menu Quản trị khi bấm thử); Thoát (chưa bấm thử riêng, có thể cùng hộp hỏi với Đăng xuất).
 - `FbBackup`/`FbRestore` trong **bản mới** chưa thử (app gốc chạy được trên Firebird embedded thì khả thi, nhưng dùng `FirebirdSql.Data.FirebirdClient` của bản mới hay `gbak.exe` cần thử trước khi viết prompt cho agy).
-- Luật giữ `SoFileSaoLuu` và thời điểm chạy tự động nằm trong `No1Lib`, chưa giải mã (`ilspycmd` theo `kinh-nghiem.md:123`).
+- Luật giữ `SoFileSaoLuu` và thời điểm chạy tự động nằm trong `No1Lib`, chưa giải mã (`ilspycmd` theo `kinh-nghiem/app-goc.md`).
 - Phục hồi là thao tác phá dữ liệu nếu đích sai: đề xuất E đã chặn đích = CSDL đang mở.
 - Mật khẩu Admin rỗng, mật khẩu chữ thường: giữ như `he-thong.md`.
 
