@@ -468,10 +468,16 @@
     <Compile Include="ReportSqlView.Templates.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ReportSqlView.DateMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="AutoReportView.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="AutoReportView.Filters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="AutoReportView.DateMenu.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="AutoReportView.Grid.cs">
@@ -633,6 +639,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Controls\DateBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\DateRangeMenuButton.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\FilterGroup.cs" />
@@ -911,6 +920,8 @@
     <Compile Include="Diagnostics\SelfTest.ComboFooterB2.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB2.Live.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB3.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportDateMenu.cs" />
+    <Compile Include="Diagnostics\SelfTest.ReportDateMenu.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />

@@ -369,7 +369,10 @@ namespace Kazuko_FnB.Domain
         Last30Days = 6,
         Last45Days = 7,
         Last90Days = 8,
-        Custom = 9
+        Custom = 9,
+        BeforeToday = 10, Yesterday = 11, LastWeek = 12,
+        LastMonth = 13, SpecificMonth = 14, ThisQuarter = 15, LastQuarter = 16,
+        SpecificQuarter = 17, LastYear = 18, All = 19
     }
 
     /// <summary>Ô lọc đã phân giải xong sang bảng, alias và kiểu điều khiển.</summary>

@@ -124,7 +124,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     DateTime? initF, initT;
                     bool hasInit = view.GetDateRangeForTest(out initF, out initT)
                         && initF.HasValue && initT.HasValue
-                        && initF.Value == today.AddDays(-29) && initT.Value == today;
+                        && initF.Value == today.AddDays(-30) && initT.Value == today;
 
                     view.SelectDatePresetForTest(AutoReportDatePreset.Today);
                     Application.DoEvents();

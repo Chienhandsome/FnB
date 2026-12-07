@@ -40,14 +40,14 @@ namespace Kazuko_FnB.UI.Diagnostics
             AutoReportDatePresets.ComputeRange(AutoReportDatePreset.Last90Days, refDay, out f90, out t90);
 
             bool presetsOk = fToday == refDay && tToday == refDay
-                && fWeek == new DateTime(2026, 6, 15) && tWeek == new DateTime(2026, 6, 21)
+                && fWeek == new DateTime(2026, 6, 14) && tWeek == new DateTime(2026, 6, 20)
                 && fMonth == new DateTime(2026, 6, 1) && tMonth == new DateTime(2026, 6, 30)
                 && fYear == new DateTime(2026, 1, 1) && tYear == new DateTime(2026, 12, 31)
-                && f7 == refDay.AddDays(-6) && t7 == refDay
-                && f15 == refDay.AddDays(-14) && t15 == refDay
-                && f30 == refDay.AddDays(-29) && t30 == refDay
-                && f45 == refDay.AddDays(-44) && t45 == refDay
-                && f90 == refDay.AddDays(-89) && t90 == refDay;
+                && f7 == refDay.AddDays(-7) && t7 == refDay
+                && f15 == refDay.AddDays(-15) && t15 == refDay
+                && f30 == refDay.AddDays(-30) && t30 == refDay
+                && f45 == refDay.AddDays(-45) && t45 == refDay
+                && f90 == refDay.AddDays(-90) && t90 == refDay;
 
             AutoReportFilterField e618Date = FindDateFilter(ctxSum);
             AutoReportContext ctxFe3d = svc.LoadContext(svc.FindReportIdByPrefix(AutoReportRegistry.ItemSummaryByDayPrefix));

@@ -149,6 +149,7 @@ namespace Kazuko_FnB.UI
                     AddFilterField(_metadata.Parameters[i], s);
             }
 
+            AttachDateRangeMenuIfApplicable(s);
             BuildTemplateSelector(s);
 
             ConfigureActionButton(_btnLoad, 128, s, delegate { ReloadAll(); });
@@ -316,6 +317,7 @@ namespace Kazuko_FnB.UI
             try
             {
                 DateTime dbToday = _service.GetServerDate();
+                SetServerDateForDateMenu(dbToday);
                 DateTime firstOfMonth = new DateTime(dbToday.Year, dbToday.Month, 1);
                 InitializeFilterFieldDefaults(dbToday, firstOfMonth);
                 LoadTemplateSelector();

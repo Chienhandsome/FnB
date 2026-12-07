@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Phần dựng và thu thập các ô lọc động từ SREPORT.FILTERCONFIG cho <see cref="AutoReportView"/>:
-    /// khoảng ngày (kèm nút chọn nhanh Hôm nay / Tuần này / Tháng này / Năm nay / 7..90 ngày gần nhất),
+    /// khoảng ngày (kèm nút mũi tên mở menu chọn mốc ngày ở <c>AutoReportView.DateMenu.cs</c>),
     /// khóa ngoại (ID/NAME), cột chữ (DISTINCT NAME) và ô bị tắt khi không tìm thấy bảng trong câu SQL.
     /// </summary>
     internal sealed partial class AutoReportView
@@ -20,14 +20,12 @@ namespace Kazuko_FnB.UI
         private sealed class FilterUiEntry
         {
             public AutoReportFilterField Field;
-            public ComboBox PresetCombo;
-            public FieldFrame PresetFrame;
+            public DateRangeMenuButton DateMenuButton;
             public DateBox FromBox;
             public DateBox ToBox;
             public ComboBox ChoiceCombo;
             public FieldFrame ChoiceFrame;
             public InputBox TextBox;
-            public bool SuppressDateSync;
         }
 
         private readonly List<FilterUiEntry> _filterEntries = new List<FilterUiEntry>();
@@ -65,81 +63,7 @@ namespace Kazuko_FnB.UI
 
         private void AddDateRangeFilter(FilterUiEntry entry, float s)
         {
-            string caption = string.IsNullOrWhiteSpace(entry.Field.Label) ? "Ngày" : entry.Field.Label.Trim();
-            Label captionLabel = MakeFlowLabel(caption, s);
-
-            var cboPreset = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                FlatStyle = FlatStyle.Flat,
-                Font = _bodyFont
-            };
-            IList<AutoReportDatePresetOption> options = AutoReportDatePresets.AllOptions;
-            for (int i = 0; i < options.Count; i++)
-                cboPreset.Items.Add(options[i]);
-
-            var presetFrame = new FieldFrame(cboPreset, 0);
-            presetFrame.Size = new Size((int)(148 * s), (int)(32 * s));
-            presetFrame.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(6 * s), (int)(3 * s));
-
-            var fromBox = new DateBox(true);
-            fromBox.Inner.Font = _bodyFont;
-            fromBox.Size = new Size((int)(126 * s), (int)(32 * s));
-            fromBox.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(6 * s), (int)(3 * s));
-
-            var toBox = new DateBox(true);
-            toBox.Inner.Font = _bodyFont;
-            toBox.Size = new Size((int)(126 * s), (int)(32 * s));
-            toBox.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s));
-
-            cboPreset.SelectedIndexChanged += delegate
-            {
-                if (entry.SuppressDateSync)
-                    return;
-                var opt = cboPreset.SelectedItem as AutoReportDatePresetOption;
-                if (opt == null || opt.Preset == AutoReportDatePreset.Custom)
-                    return;
-
-                DateTime refDate = _context != null ? _context.ServerDate : DateTime.Today;
-                DateTime fromD, toD;
-                AutoReportDatePresets.ComputeRange(opt.Preset, refDate, out fromD, out toD);
-                entry.SuppressDateSync = true;
-                try
-                {
-                    fromBox.NullableValue = fromD;
-                    toBox.NullableValue = toD;
-                }
-                finally
-                {
-                    entry.SuppressDateSync = false;
-                }
-            };
-
-            EventHandler onManualDate = delegate
-            {
-                if (entry.SuppressDateSync)
-                    return;
-                entry.SuppressDateSync = true;
-                try
-                {
-                    SelectPresetOption(cboPreset, AutoReportDatePreset.Custom);
-                }
-                finally
-                {
-                    entry.SuppressDateSync = false;
-                }
-            };
-            fromBox.ValueChanged += onManualDate;
-            toBox.ValueChanged += onManualDate;
-
-            entry.PresetCombo = cboPreset;
-            entry.PresetFrame = presetFrame;
-            entry.FromBox = fromBox;
-            entry.ToBox = toBox;
-
-            FilterGroup.Add(_topBar, captionLabel, presetFrame);
-            FilterGroup.Add(_topBar, MakeFlowLabel("Từ", s), fromBox);
-            FilterGroup.Add(_topBar, MakeFlowLabel("Đến", s), toBox);
+            BuildDateRangeFilterControls(entry, s);
         }
 
         private void AddChoiceFilter(FilterUiEntry entry, float s)
@@ -210,22 +134,9 @@ namespace Kazuko_FnB.UI
                 if (!entry.Field.IsResolved)
                     continue;
 
-                if (entry.Field.Kind == AutoReportFilterKind.DateRange && entry.PresetCombo != null)
+                if (entry.Field.Kind == AutoReportFilterKind.DateRange && entry.FromBox != null && entry.ToBox != null)
                 {
-                    AutoReportDatePreset defPreset = AutoReportDatePresets.ParseOrDefault(entry.Field.DefaultValue);
-                    DateTime fromD, toD;
-                    AutoReportDatePresets.ComputeRange(defPreset, serverDate, out fromD, out toD);
-                    entry.SuppressDateSync = true;
-                    try
-                    {
-                        SelectPresetOption(entry.PresetCombo, defPreset);
-                        entry.FromBox.NullableValue = fromD;
-                        entry.ToBox.NullableValue = toD;
-                    }
-                    finally
-                    {
-                        entry.SuppressDateSync = false;
-                    }
+                    ApplyDateRangeDefault(entry, serverDate);
                 }
                 else if (entry.ChoiceCombo != null)
                 {
@@ -290,9 +201,11 @@ namespace Kazuko_FnB.UI
                         ColId = entry.Field.ColId,
                         DateFrom = from,
                         DateTo = to,
-                        DisplayText = (from.HasValue ? from.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "")
-                            + " - "
-                            + (to.HasValue ? to.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "")
+                        DisplayText = (from.HasValue || to.HasValue)
+                            ? ((from.HasValue ? from.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "")
+                                + " - "
+                                + (to.HasValue ? to.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : ""))
+                            : ""
                     };
                 }
                 else if (entry.Field.Kind == AutoReportFilterKind.TextInput && entry.TextBox != null)
@@ -326,7 +239,7 @@ namespace Kazuko_FnB.UI
             for (int i = 0; i < _filterEntries.Count; i++)
             {
                 FilterUiEntry e = _filterEntries[i];
-                if (e.PresetFrame != null) e.PresetFrame.ApplyTheme(t, t.Background);
+                if (e.DateMenuButton != null) ThemeApplier.ApplyButton(e.DateMenuButton, t, null);
                 if (e.FromBox != null) e.FromBox.ApplyTheme(t, t.Background);
                 if (e.ToBox != null) e.ToBox.ApplyTheme(t, t.Background);
                 if (e.ChoiceFrame != null) e.ChoiceFrame.ApplyTheme(t, t.Background);
@@ -334,36 +247,7 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private static void SelectPresetOption(ComboBox combo, AutoReportDatePreset preset)
-        {
-            if (combo == null)
-                return;
-            for (int i = 0; i < combo.Items.Count; i++)
-            {
-                var opt = combo.Items[i] as AutoReportDatePresetOption;
-                if (opt != null && opt.Preset == preset)
-                {
-                    combo.SelectedIndex = i;
-                    return;
-                }
-            }
-        }
-
         // ------------------------------------------------------------------ Hỗ trợ selftest bộ lọc
-
-        internal bool SelectDatePresetForTest(AutoReportDatePreset preset)
-        {
-            for (int i = 0; i < _filterEntries.Count; i++)
-            {
-                FilterUiEntry e = _filterEntries[i];
-                if (e.Field.Kind == AutoReportFilterKind.DateRange && e.PresetCombo != null)
-                {
-                    SelectPresetOption(e.PresetCombo, preset);
-                    return true;
-                }
-            }
-            return false;
-        }
 
         internal bool SetDateRangeForTest(DateTime? from, DateTime? to)
         {

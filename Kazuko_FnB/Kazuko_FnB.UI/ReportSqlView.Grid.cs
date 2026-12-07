@@ -421,6 +421,7 @@ namespace Kazuko_FnB.UI
                 else if (f.InputControl is InputBox)
                     ThemeApplier.ApplyInput((InputBox)f.InputControl, t, t.Background, Draw.StrongBorder(t));
             }
+            ApplyDateRangeMenuTheme(t);
             ApplyTemplateSelectorTheme(t);
 
             ThemeApplier.ApplyButton(_btnLoad, t, "primary");
