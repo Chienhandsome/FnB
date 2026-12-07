@@ -1,0 +1,132 @@
+using System;
+using System.Drawing;
+using System.Globalization;
+using System.Windows.Forms;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
+
+namespace Kazuko_FnB.UI.Dialogs
+{
+    /// <summary>
+    /// Dialog Danh mục dùng chung (mở từ nút "Danh mục" của thanh chân <see cref="LookupCombo"/>):
+    /// bọc một <see cref="CatalogView"/> Dock=Fill, tiêu đề chữ hoa đúng tên màn danh mục,
+    /// cỡ khoảng 90% vùng làm việc của form chủ (tối thiểu 900×560 ở 96 DPI, nhân theo DPI),
+    /// có thu nhỏ/phóng to/đóng, co giãn được, nút Thoát ở góc dưới phải và Esc để đóng.
+    /// </summary>
+    internal sealed class CatalogHostDialog : ThemedDialog
+    {
+        private const int MinWidth96 = 900;
+        private const int MinHeight96 = 560;
+        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+
+        private readonly CatalogView _view;
+        private readonly FlatButton _btnExit;
+
+        internal CatalogView ViewForTest { get { return _view; } }
+        internal FlatButton ExitButtonForTest { get { return _btnExit; } }
+
+        public CatalogHostDialog(string databasePath, string stableDescId, string title, IWin32Window owner = null)
+            : base(FormatTitle(title), "", MinWidth96, MinHeight96)
+        {
+            if (string.IsNullOrEmpty(databasePath))
+                throw new ArgumentException("Chưa có đường dẫn cơ sở dữ liệu.", "databasePath");
+            if (string.IsNullOrEmpty(stableDescId))
+                throw new ArgumentException("Chưa có mã định nghĩa danh mục (STABLEDESCID).", "stableDescId");
+
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
+            MinimizeBox = true;
+
+            ApplySizingForOwner(owner);
+
+            float s = Dpi;
+            Body.Padding = new Padding((int)Math.Round(6 * s));
+            _view = new CatalogView(databasePath, stableDescId, string.IsNullOrWhiteSpace(title) ? "Danh mục" : title.Trim())
+            {
+                Dock = DockStyle.Fill
+            };
+            Body.Controls.Add(_view);
+            _view.BringToFront();
+
+            _btnExit = AddButton("Thoát", null, delegate
+            {
+                DialogResult = DialogResult.Cancel;
+                Close();
+            });
+            CancelButton = _btnExit;
+
+            ApplyDialogTheme();
+        }
+
+        /// <summary>
+        /// Tìm STABLEDESCID theo tên bảng bằng <see cref="CatalogRepository.FindIdByTable"/> (cùng cách ScreenFactory)
+        /// và mở dialog danh mục dạng modal.
+        /// </summary>
+        public static void ShowForTable(IWin32Window owner, string databasePath, string tableName, string title)
+        {
+            if (string.IsNullOrEmpty(databasePath) || string.IsNullOrEmpty(tableName))
+                return;
+            string stableId;
+            try
+            {
+                stableId = new CatalogRepository(databasePath).FindIdByTable(tableName);
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(owner, "Không mở được danh mục: " + ex.Message);
+                return;
+            }
+            if (string.IsNullOrEmpty(stableId))
+            {
+                Msg.Error(owner, "Không tìm thấy màn danh mục cho bảng " + tableName + ".");
+                return;
+            }
+            using (var dlg = new CatalogHostDialog(databasePath, stableId, title, owner))
+                dlg.ShowDialog(owner);
+        }
+
+        private static string FormatTitle(string title)
+        {
+            string clean = string.IsNullOrWhiteSpace(title) ? "Danh mục" : title.Trim();
+            return clean.ToUpper(ViCulture);
+        }
+
+        private void ApplySizingForOwner(IWin32Window owner)
+        {
+            float s = Dpi;
+            int minW = (int)Math.Ceiling(MinWidth96 * s);
+            int minH = (int)Math.Ceiling(MinHeight96 * s);
+
+            Rectangle wa = ResolveWorkingArea(owner);
+            int targetW = Math.Max(minW, (int)Math.Round(wa.Width * 0.90));
+            int targetH = Math.Max(minH, (int)Math.Round(wa.Height * 0.90));
+            if (wa.Width > 0)
+                targetW = Math.Min(targetW, wa.Width);
+            if (wa.Height > 0)
+                targetH = Math.Min(targetH, wa.Height);
+
+            MinimumSize = new Size(
+                wa.Width > 0 ? Math.Min(minW, wa.Width) : minW,
+                wa.Height > 0 ? Math.Min(minH, wa.Height) : minH);
+            Size = new Size(targetW, targetH);
+        }
+
+        private static Rectangle ResolveWorkingArea(IWin32Window owner)
+        {
+            var ctl = owner as Control;
+            if (ctl != null && !ctl.IsDisposed)
+                return Screen.FromControl(ctl).WorkingArea;
+            if (owner != null && owner.Handle != IntPtr.Zero)
+                return Screen.FromHandle(owner.Handle).WorkingArea;
+            return Screen.PrimaryScreen.WorkingArea;
+        }
+
+        protected override void ApplyDialogTheme()
+        {
+            base.ApplyDialogTheme();
+            if (_view != null && !_view.IsDisposed)
+                _view.ApplyTheme(ThemeManager.Current, ThemeManager.Current.Background);
+        }
+    }
+}

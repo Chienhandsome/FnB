@@ -22,12 +22,13 @@ namespace Kazuko_FnB.UI.Dialogs
     /// ô bắt buộc đánh dấu " *" theo quy ước của clone (DynamicForm), không nền vàng nhạt.
     /// Giá nhập/giá vốn + link lịch sử nhập bị ẨN khi không có quyền "Xem giá nhập" (mục 4/Q13).
     /// </summary>
-    internal sealed class ProductEditDialog : ThemedDialog
+    internal sealed partial class ProductEditDialog : ThemedDialog
     {
         private const int ContentWidth96 = 636;
         private const int ContentHeight96 = 387;
         private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
 
+        private readonly UserSession _session;
         private readonly string _databasePath;
         private readonly ProductRepository _repo;
         private readonly ProductGroupRepository _groupRepo;
@@ -152,6 +153,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public ProductEditDialog(UserSession session, string productId, string presetGroupId, List<string> rowIds)
             : base("MẶT HÀNG - THÊM MỚI", ShortcutsHint, 652, 555)
         {
+            _session = session;
             _databasePath = session.DatabasePath;
             _repo = new ProductRepository(_databasePath);
             _groupRepo = new ProductGroupRepository(_databasePath);
@@ -186,6 +188,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_tabs);
 
             LoadLookups();
+            AttachGroupCatalogLink();
             if (_isNew)
                 NewRecord(presetGroupId);
             else
@@ -501,13 +504,9 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _types = _repo.LoadTypes();
             _units = _formRepo.LoadAll("DDONVITINH");
-            _groups = _groupRepo.LoadAll();
             _unit.SetItems(_units);
             _bigUnit.SetItems(_units);
-            var groupItems = new List<LookupItem>();
-            foreach (ProductGroupRow g in _groups)
-                groupItems.Add(new LookupItem { Id = g.Id, Name = g.Name });
-            _group.SetItems(groupItems);
+            _group.SetItems(LoadGroupLookupItems());
         }
 
         private void NewRecord(string presetGroupId)

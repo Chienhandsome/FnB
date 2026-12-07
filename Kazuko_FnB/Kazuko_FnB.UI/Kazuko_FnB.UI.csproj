@@ -662,6 +662,13 @@
     <Compile Include="Controls\ImageCombo.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\LookupCatalogLink.cs" />
+    <Compile Include="Controls\LookupFooterPopup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\LookupCombo.Footer.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\InputBox.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -891,6 +898,8 @@
     <Compile Include="Diagnostics\SelfTest.Dem0412.EF.cs" />
     <Compile Include="Diagnostics\SelfTest.Dem0412.F.cs" />
     <Compile Include="Diagnostics\SelfTest.Dem0412.F2.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooter.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooter.Actions.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
@@ -970,6 +979,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogPreviewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogHostDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ChangePasswordDialog.cs">
@@ -1248,6 +1260,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ProductEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />

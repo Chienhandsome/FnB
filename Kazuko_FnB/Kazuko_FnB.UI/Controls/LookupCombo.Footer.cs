@@ -1,0 +1,393 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.Controls;
+
+namespace Kazuko_FnB.UI
+{
+    /// <summary>
+    /// Phần mở rộng thanh chân (Thêm / Tải / Danh mục) của <see cref="LookupCombo"/>.
+    /// Khi <see cref="CatalogLink"/> là null, combo chạy hoàn toàn theo hành vi mặc định, không tạo popup tùy biến.
+    /// </summary>
+    internal sealed partial class LookupCombo
+    {
+        private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDBLCLK = 0x0203;
+        private const int CB_SHOWDROPDOWN = 0x014F;
+
+        private LookupCatalogLink _catalogLink;
+        private LookupFooterPopup _popup;
+        private bool _readOnly;
+        private bool _suppressSelectionEvents;
+        private int _lastDeactivateCloseTick;
+        private bool _closedByDeactivate;
+
+        /// <summary>Liên kết danh mục; null = không có thanh chân, giữ nguyên combo mặc định.</summary>
+        public LookupCatalogLink CatalogLink
+        {
+            get { return _catalogLink; }
+            set
+            {
+                _catalogLink = value;
+                if (_catalogLink == null && _popup != null)
+                {
+                    _popup.ClosePopup(false);
+                    _popup.Dispose();
+                    _popup = null;
+                }
+            }
+        }
+
+        /// <summary>Chế độ chỉ đọc: không xổ danh sách, không nhận gõ phím thay đổi.</summary>
+        public bool ReadOnly
+        {
+            get { return _readOnly; }
+            set
+            {
+                _readOnly = value;
+                if (_readOnly && IsPopupOpen)
+                    ClosePopup(false);
+            }
+        }
+
+        internal LookupFooterPopup PopupForTest
+        {
+            get { return _popup; }
+        }
+
+        private bool HasFooter
+        {
+            get { return _catalogLink != null && Enabled && !_readOnly; }
+        }
+
+        private bool IsPopupOpen
+        {
+            get { return _popup != null && !_popup.IsDisposed && _popup.Visible; }
+        }
+
+        internal void OpenPopup()
+        {
+            if (!HasFooter)
+                return;
+            EnsurePopup();
+            _popup.SyncFromCombo(_catalogLink);
+            _popup.ShowForOwner(FindForm());
+        }
+
+        internal void ClosePopup()
+        {
+            ClosePopup(false);
+        }
+
+        private void ClosePopup(bool returnFocus)
+        {
+            if (_popup != null && !_popup.IsDisposed && _popup.Visible)
+                _popup.ClosePopup(false);
+            if (returnFocus && !IsDisposed && CanFocus)
+                Focus();
+        }
+
+        private void EnsurePopup()
+        {
+            if (_popup != null && !_popup.IsDisposed)
+                return;
+            _popup = new LookupFooterPopup(this);
+            _popup.ItemPicked += OnPopupItemPicked;
+            _popup.AddClicked += delegate { HandleAddAction(); };
+            _popup.ReloadClicked += delegate { HandleReloadAction(); };
+            _popup.CatalogClicked += delegate { HandleCatalogAction(); };
+            _popup.PopupClosed += OnPopupClosed;
+        }
+
+        private void OnPopupClosed(bool byDeactivate)
+        {
+            _closedByDeactivate = byDeactivate;
+            if (byDeactivate)
+                _lastDeactivateCloseTick = Environment.TickCount;
+            if (byDeactivate && !Focused)
+                ClearUnmatchedText();
+        }
+
+        private void OnPopupItemPicked(int index)
+        {
+            if (index >= 0 && index < Items.Count)
+                SelectedIndex = index;
+            if (!IsDisposed && CanFocus)
+                Focus();
+        }
+
+        private bool WasJustClosedByDeactivate()
+        {
+            if (!_closedByDeactivate)
+                return false;
+            int elapsed = unchecked(Environment.TickCount - _lastDeactivateCloseTick);
+            return elapsed >= 0 && elapsed < 250;
+        }
+
+        private void TogglePopupFromArrow()
+        {
+            if (IsPopupOpen)
+            {
+                ClosePopup(true);
+                return;
+            }
+            if (WasJustClosedByDeactivate())
+            {
+                _closedByDeactivate = false;
+                if (CanFocus)
+                    Focus();
+                return;
+            }
+            Focus();
+            OpenPopup();
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_LBUTTONDOWN || m.Msg == WM_LBUTTONDBLCLK)
+            {
+                if (_readOnly)
+                    return;
+                if (HasFooter)
+                {
+                    TogglePopupFromArrow();
+                    return;
+                }
+            }
+            else if (m.Msg == CB_SHOWDROPDOWN)
+            {
+                if (_readOnly)
+                    return;
+                if (HasFooter)
+                {
+                    if (m.WParam != IntPtr.Zero)
+                        OpenPopup();
+                    else
+                        ClosePopup(false);
+                    return;
+                }
+            }
+            base.WndProc(ref m);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (_readOnly)
+            {
+                if (keyData == Keys.F4 || keyData == (Keys.Alt | Keys.Down) || keyData == (Keys.Alt | Keys.Up)
+                    || keyData == Keys.Up || keyData == Keys.Down || keyData == Keys.PageUp || keyData == Keys.PageDown
+                    || keyData == Keys.Delete || keyData == Keys.Back)
+                    return true;
+                return base.ProcessCmdKey(ref msg, keyData);
+            }
+
+            if (HasFooter)
+            {
+                if (keyData == Keys.F4 || keyData == (Keys.Alt | Keys.Down))
+                {
+                    if (IsPopupOpen)
+                        ClosePopup(true);
+                    else
+                        OpenPopup();
+                    return true;
+                }
+                if (keyData == (Keys.Alt | Keys.Up) && IsPopupOpen)
+                {
+                    ClosePopup(true);
+                    return true;
+                }
+                if (keyData == Keys.Escape && IsPopupOpen)
+                {
+                    ClosePopup(true);
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            if (_readOnly)
+            {
+                e.Handled = true;
+                return;
+            }
+            base.OnKeyPress(e);
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e)
+        {
+            if (_suppressSelectionEvents)
+                return;
+            base.OnSelectedIndexChanged(e);
+        }
+
+        private void ClearUnmatchedText()
+        {
+            if (Selected == null && !string.IsNullOrEmpty(Text))
+            {
+                Text = "";
+                SelectedIndex = -1;
+            }
+        }
+
+        // ------------------------------------------------------------------ Hành vi 3 nút
+
+        private void HandleAddAction()
+        {
+            LookupCatalogLink link = _catalogLink;
+            if (link == null || !link.ResolveCanAdd())
+                return;
+            ClosePopup(false);
+            if (link.OpenAdd == null)
+                return;
+
+            string addedId = link.OpenAdd(FindForm());
+            if (!string.IsNullOrEmpty(addedId))
+            {
+                IList<LookupItem> items = TryLoadItems(link);
+                if (items != null)
+                {
+                    ReplaceItemsAndSelect(items, addedId);
+                    ReloadSiblingsWithSameCatalog(link.CatalogKey, items);
+                }
+            }
+            if (!IsDisposed && CanFocus)
+                Focus();
+        }
+
+        private void HandleReloadAction()
+        {
+            LookupCatalogLink link = _catalogLink;
+            if (link == null)
+                return;
+            string previousId = SelectedId;
+            IList<LookupItem> items = TryLoadItems(link);
+            if (items == null)
+            {
+                ClosePopup(false);
+                return;
+            }
+            ReplaceItemsAndSelect(items, previousId);
+            if (IsPopupOpen)
+                _popup.SyncFromCombo(link);
+        }
+
+        private void HandleCatalogAction()
+        {
+            LookupCatalogLink link = _catalogLink;
+            if (link == null || !link.ResolveCanView())
+                return;
+            ClosePopup(false);
+            if (link.OpenCatalog == null)
+                return;
+
+            string previousId = SelectedId;
+            link.OpenCatalog(FindForm());
+
+            IList<LookupItem> items = TryLoadItems(link);
+            if (items != null)
+            {
+                ReplaceItemsAndSelect(items, previousId);
+                ReloadSiblingsWithSameCatalog(link.CatalogKey, items);
+            }
+            if (!IsDisposed && CanFocus)
+                Focus();
+        }
+
+        private IList<LookupItem> TryLoadItems(LookupCatalogLink link)
+        {
+            if (link == null || link.LoadItems == null)
+                return null;
+            try
+            {
+                IList<LookupItem> loaded = link.LoadItems();
+                return loaded ?? new List<LookupItem>();
+            }
+            catch (Exception ex)
+            {
+                ClosePopup(false);
+                Msg.Error(FindForm(), "Không tải được danh sách: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Thay danh sách mục và chọn lại <paramref name="targetId"/>; chỉ bắn SelectedIndexChanged/ValueChanged
+        /// khi Id đang chọn thực sự thay đổi (tránh đánh dấu sai trạng thái "có thay đổi" của dialog).
+        /// </summary>
+        private void ReplaceItemsAndSelect(IList<LookupItem> items, string targetId)
+        {
+            string oldId = SelectedId;
+            int foundIndex = -1;
+            _suppressSelectionEvents = true;
+            try
+            {
+                BeginUpdate();
+                Items.Clear();
+                for (int i = 0; i < items.Count; i++)
+                {
+                    LookupItem item = items[i];
+                    Items.Add(item);
+                    if (foundIndex < 0 && targetId != null && string.Equals(item.Id, targetId, StringComparison.Ordinal))
+                        foundIndex = i;
+                }
+                EndUpdate();
+
+                if (foundIndex >= 0)
+                {
+                    SelectedIndex = foundIndex;
+                }
+                else
+                {
+                    SelectedIndex = -1;
+                    Text = "";
+                }
+            }
+            finally
+            {
+                _suppressSelectionEvents = false;
+            }
+
+            string newId = SelectedId;
+            if (!string.Equals(oldId, newId, StringComparison.Ordinal))
+                OnSelectedIndexChanged(EventArgs.Empty);
+        }
+
+        private void ReloadSiblingsWithSameCatalog(string catalogKey, IList<LookupItem> items)
+        {
+            if (string.IsNullOrEmpty(catalogKey) || items == null)
+                return;
+            Form form = FindForm();
+            if (form == null)
+                return;
+            ReloadSiblingsRecursive(form, catalogKey, items);
+        }
+
+        private void ReloadSiblingsRecursive(Control parent, string catalogKey, IList<LookupItem> items)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                var other = child as LookupCombo;
+                if (other != null && other != this && other._catalogLink != null
+                    && string.Equals(other._catalogLink.CatalogKey, catalogKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    other.ReplaceItemsAndSelect(items, other.SelectedId);
+                }
+                if (child.HasChildren)
+                    ReloadSiblingsRecursive(child, catalogKey, items);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && _popup != null)
+            {
+                _popup.Dispose();
+                _popup = null;
+            }
+            base.Dispose(disposing);
+        }
+    }
+}

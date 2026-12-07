@@ -13,7 +13,7 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>Ô chọn có gõ tìm (autocomplete) trên một danh sách <see cref="LookupItem"/>; gõ chữ không có trong danh sách thì bỏ chọn.</summary>
-    internal sealed class LookupCombo : ComboBox
+    internal sealed partial class LookupCombo : ComboBox
     {
         public event EventHandler ValueChanged;
 
@@ -61,12 +61,10 @@ namespace Kazuko_FnB.UI
         protected override void OnLeave(EventArgs e)
         {
             base.OnLeave(e);
+            if (IsPopupOpen)
+                return;
             // Chữ gõ dở không khớp mục nào thì xóa, để không hiểu nhầm là đã chọn.
-            if (Selected == null && !string.IsNullOrEmpty(Text))
-            {
-                Text = "";
-                SelectedIndex = -1;
-            }
+            ClearUnmatchedText();
         }
 
         private void Raise()

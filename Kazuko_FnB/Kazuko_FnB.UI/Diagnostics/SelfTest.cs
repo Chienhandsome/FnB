@@ -639,6 +639,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Dem0412GhiChuVaNutTests(db);
             Dem0412ImportVaCapNhatNhanhTests(db);
             PrintVoucherStockTests(db);
+            ComboFooterTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)
