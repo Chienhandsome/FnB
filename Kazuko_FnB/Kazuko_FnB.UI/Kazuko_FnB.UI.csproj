@@ -920,6 +920,7 @@
     <Compile Include="Diagnostics\SelfTest.ComboFooterB2.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB2.Live.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB3.cs" />
+    <Compile Include="Diagnostics\SelfTest.ComboFooterB4.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportDateMenu.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportDateMenu.Ui.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />

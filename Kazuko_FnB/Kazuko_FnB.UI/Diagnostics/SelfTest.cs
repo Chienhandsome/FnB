@@ -643,6 +643,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ComboFooterB1Tests(db);
             ComboFooterB2Tests(db);
             ComboFooterB3Tests(db);
+            ComboFooterB4Tests(db);
             ReportDateMenuTests(db);
         }
 

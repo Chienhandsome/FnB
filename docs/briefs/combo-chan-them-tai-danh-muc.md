@@ -39,3 +39,6 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 - Bảng ánh xạ bỏ sót `PhieuThuDialog` (phiếu thu/chi, 6 ô khai báo không có `= new`). Gắn thanh chân cho `_employee`, `_customer`, `_supplier`, `_bank`, `_store`, `_reason` qua `CatalogLinks`; Tải dùng chung hàm nạp với lúc mở hộp (lý do thu/chi lọc theo loại phiếu, cửa hàng theo quyền người dùng). Đã thêm vào `anh-xa-combo.md`.
 - Patch `patches/phieuthu-combo-chan.patch`, apply trên `5679ff57e46c0a06484ad5c355b99792194aeb79` (`git apply --check` đạt trên bản sạch và cả thư mục chính). MSBuild 0 lỗi, Test-Rules ĐẠT. Làm tay, không qua agy.
 - Chưa kiểm: chưa có selftest, chưa bấm tay (Thêm lý do ở phiếu chi rồi Tải; ô Ngân hàng khi tắt Chuyển khoản; các chế độ tạm ứng/lương/thẻ trả trước).
+
+## Selftest (07/12, Chiến bảo chạy)
+- Nhóm ComboFooter, B1, B2, B3 chạy trên `55c8e99`, bản chép DB: 16/16 đạt (gồm 2 ca live bấm Tải thật). Ca selftest PhieuThuDialog: `SelfTest.ComboFooterB4.cs` (4 ca: thu/chi admin, thu chỉ xem, ô Lý do Tải theo loại phiếu), patch `patches/phieuthu-combo-selftest.patch` trên `55c8e99`; chạy riêng 4/4 đạt, thử làm hỏng hàm nạp thì ca bắt được.
