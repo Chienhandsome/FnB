@@ -489,6 +489,12 @@
     <Compile Include="OrderControlView.Render.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="TableTileButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="TableMapView.Legend.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="TableMapView.cs">
       <SubType>Component</SubType>
     </Compile>

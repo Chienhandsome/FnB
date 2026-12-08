@@ -70,6 +70,7 @@ namespace Kazuko_FnB.UI
             _split.Panel1.Controls.Add(_topTabs);
             _split.Panel2.Controls.Add(_bottomTabs);
             Controls.Add(_split);
+            BuildLegend();
 
             BuildContextMenus();
 
@@ -179,6 +180,7 @@ namespace Kazuko_FnB.UI
             _split.Panel2.BackColor = _theme.Background;
             _topTabs.Invalidate(true);
             _bottomTabs.Invalidate(true);
+            _legend.Invalidate();
             foreach (TableTileButton tile in _tilesById.Values)
                 tile.ApplyTheme(_theme);
         }
@@ -262,6 +264,7 @@ namespace Kazuko_FnB.UI
                     BackColor = _theme.Background,
                     Padding = new Padding((int)(4 * s))
                 };
+                flow.SizeChanged += delegate { FitTiles(flow, tileSize); };
 
                 List<ServiceTableInfo> areaTables = _tables.FindAll(tb => string.Equals(tb.AreaId, area.Id, StringComparison.Ordinal));
                 areaTables.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
@@ -299,10 +302,31 @@ namespace Kazuko_FnB.UI
 
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
+                FitTiles(flow, tileSize);
             }
 
             if (tabs.TabPages.Count > 0)
                 tabs.SelectedIndex = Math.Min(selectedIndex, tabs.TabPages.Count - 1);
+        }
+
+        /// <summary>
+        /// Giãn đều ô bàn cho kín bề rộng: tính số ô vừa một hàng theo cỡ cấu hình rồi chia đều phần thừa.
+        /// Luôn chừa chỗ thanh cuộn dọc để bề rộng không nhảy qua lại khi thanh cuộn hiện/ẩn.
+        /// </summary>
+        private static void FitTiles(FlowLayoutPanel flow, Size baseSize)
+        {
+            if (flow.Controls.Count == 0 || flow.ClientSize.Width <= 0)
+                return;
+            int margin = flow.Controls[0].Margin.Horizontal;
+            int avail = flow.Width - flow.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - 2;
+            int cols = Math.Max(1, avail / (baseSize.Width + margin));
+            int w = Math.Max(baseSize.Width, avail / cols - margin);
+            if (flow.Controls[0].Width == w)
+                return;
+            flow.SuspendLayout();
+            foreach (Control c in flow.Controls)
+                c.Width = w;
+            flow.ResumeLayout(true);
         }
 
         private static string SelectedAreaId(TabControl tabs)
@@ -322,40 +346,37 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        /// <summary>Ánh xạ trạng thái bàn sang bộ màu (nền, viền, chữ) hoàn toàn từ ThemeTokens (§3.1, §7).</summary>
+        /// <summary>
+        /// Ánh xạ trạng thái bàn sang bộ màu (nền, viền, chữ) hoàn toàn từ ThemeTokens (§3.1, §7).
+        /// Nền pha đậm để đứng xa quầy vẫn phân biệt được; bàn trống để nền trắng cho bàn có khách nổi lên.
+        /// </summary>
         internal static void ResolveTileColors(TableStatus status, ThemeTokens t, out Color fill, out Color border, out Color fore)
         {
-            fore = t.Text;
+            Color tone = StatusTone(status, t);
+            if (status == TableStatus.Empty)
+            {
+                fill = t.Surface;
+                border = Draw.StrongBorder(t);
+                fore = t.Text;
+                return;
+            }
+            fill = Draw.Mix(t.Surface, tone, 0.42f);
+            border = tone;
+            fore = Draw.Mix(t.Text, tone, 0.25f);
+        }
+
+        /// <summary>Màu đại diện từng trạng thái (dùng cho viền, nhãn góc và dòng chú thích).</summary>
+        internal static Color StatusTone(TableStatus status, ThemeTokens t)
+        {
             switch (status)
             {
-                case TableStatus.TempPrinted:
-                    fill = Draw.Mix(t.Surface, t.Info, 0.28f);
-                    border = t.Info;
-                    break;
-                case TableStatus.InUse:
-                    fill = Draw.Mix(t.Surface, t.Primary, 0.24f);
-                    border = t.Primary;
-                    break;
+                case TableStatus.InUse: return t.Primary;
+                case TableStatus.TempPrinted: return t.Info;
+                case TableStatus.Reserved: return t.Accent;
                 case TableStatus.NeedCleaning:
-                    fill = Draw.Mix(t.Surface, t.Accent, 0.30f);
-                    border = t.Accent;
-                    break;
-                case TableStatus.Cleaning:
-                    fill = Draw.Mix(t.Surface, t.Success, 0.24f);
-                    border = t.Success;
-                    break;
-                case TableStatus.UnderRepair:
-                    fill = Draw.Mix(t.Surface, t.Danger, 0.24f);
-                    border = t.Danger;
-                    break;
-                case TableStatus.Reserved:
-                    fill = Draw.Mix(t.Surface, t.Info, 0.14f);
-                    border = t.Accent;
-                    break;
-                default:
-                    fill = t.Surface;
-                    border = Draw.StrongBorder(t);
-                    break;
+                case TableStatus.Cleaning: return t.Success;
+                case TableStatus.UnderRepair: return t.Danger;
+                default: return Draw.StrongBorder(t);
             }
         }
 
@@ -368,124 +389,6 @@ namespace Kazuko_FnB.UI
                 ThemeManager.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);
-        }
-    }
-
-    /// <summary>Ô bàn tự vẽ theo ThemeTokens, hỗ trợ cảm ứng (tối thiểu ≥ 44px) và hiển thị đủ thông tin trạng thái.</summary>
-    internal sealed class TableTileButton : Control
-    {
-        private readonly ServiceTableInfo _table;
-        private readonly bool _showBillNote;
-        private ThemeTokens _theme;
-        private bool _selected;
-        private bool _hover;
-        private Color _borderColor;
-
-        public ServiceTableInfo TableInfo { get { return _table; } }
-        internal Color BorderColorForTest { get { return _borderColor; } }
-        internal void PerformClick() { OnClick(EventArgs.Empty); }
-
-        public TableTileButton(ServiceTableInfo table, bool showBillNote, Size size, ThemeTokens theme)
-        {
-            _table = table;
-            _showBillNote = showBillNote;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.StandardDoubleClick, true);
-            Size = size;
-            Margin = new Padding((int)(5 * DeviceDpi / 96f));
-            Cursor = Cursors.Hand;
-            Text = table.Name ?? "";
-            ApplyTheme(theme);
-        }
-
-        public void SetSelected(bool selected)
-        {
-            if (_selected == selected)
-                return;
-            _selected = selected;
-            Invalidate();
-        }
-
-        public void ApplyTheme(ThemeTokens t)
-        {
-            _theme = t ?? ThemeManager.Current;
-            Color fill;
-            Color border;
-            Color fore;
-            TableMapView.ResolveTileColors(_table.Status, _theme, out fill, out border, out fore);
-            BackColor = fill;
-            ForeColor = fore;
-            _borderColor = border;
-            Invalidate();
-        }
-
-        protected override void OnMouseEnter(EventArgs e)
-        {
-            _hover = true;
-            Invalidate();
-            base.OnMouseEnter(e);
-        }
-
-        protected override void OnMouseLeave(EventArgs e)
-        {
-            _hover = false;
-            Invalidate();
-            base.OnMouseLeave(e);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            ThemeTokens t = _theme ?? ThemeManager.Current;
-            float s = DeviceDpi / 96f;
-
-            g.Clear(Parent != null ? Parent.BackColor : t.Background);
-
-            Color fill = _hover ? Draw.Mix(BackColor, t.Primary, 0.10f) : BackColor;
-            float penWidth = _selected ? 2.6f * s : 1.4f * s;
-            Color border = _selected ? t.Primary : _borderColor;
-
-            var rect = new RectangleF(1.5f * s, 1.5f * s, Width - 3.5f * s, Height - 3.5f * s);
-            using (GraphicsPath path = Draw.Rounded(rect, (int)(8 * s)))
-            {
-                using (var brush = new SolidBrush(fill))
-                    g.FillPath(brush, path);
-                using (var pen = new Pen(border, penWidth))
-                    g.DrawPath(pen, path);
-            }
-
-            int pad = (int)(6 * s);
-            int y = pad;
-            using (var titleFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize, FontStyle.Bold))
-            using (var subFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize - 0.5f))
-            {
-                var nameRect = new Rectangle(pad, y, Width - pad * 2, (int)(20 * s));
-                TextRenderer.DrawText(g, _table.Name ?? "", titleFont, nameRect, ForeColor,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                y += nameRect.Height;
-
-                string statusLine = ServiceOrderConstants.TableStatusLabel(_table.Status);
-                if (_table.BillStartTime.HasValue && (_table.Status == TableStatus.InUse || _table.Status == TableStatus.TempPrinted))
-                    statusLine = _table.BillStartTime.Value.ToString("HH:mm") + " • " + statusLine;
-                var statusRect = new Rectangle(pad, y, Width - pad * 2, (int)(18 * s));
-                TextRenderer.DrawText(g, statusLine, subFont, statusRect, Draw.Mix(ForeColor, t.TextMuted, 0.35f),
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                y += statusRect.Height;
-
-                string extra = "";
-                if (_table.Status == TableStatus.Reserved && !string.IsNullOrEmpty(_table.ReservationText))
-                    extra = _table.ReservationText;
-                else if (_showBillNote && !string.IsNullOrEmpty(_table.BillNote))
-                    extra = _table.BillNote;
-
-                if (!string.IsNullOrEmpty(extra) && Height - y >= (int)(14 * s))
-                {
-                    var extraRect = new Rectangle(pad, y, Width - pad * 2, Height - y - pad / 2);
-                    TextRenderer.DrawText(g, extra, subFont, extraRect, t.TextMuted,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                }
-            }
         }
     }
 }
