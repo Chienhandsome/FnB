@@ -5,7 +5,7 @@ Xem [index.md](index.md) cho phạm vi và các quyết định C1–C7.
 ## 1. Phạm vi chung
 
 - **Hôm nay** = ngày của `CURRENT_TIMESTAMP` trên máy chủ CSDL (không dùng giờ máy trạm), khoảng `[00:00 hôm nay, 00:00 ngày mai)` trên cột `TDONHANG.NGAY`. Đây là ngày giao dịch đã chốt khi thanh toán (theo cấu hình "Cách chọn ngày giao dịch"), giống mọi báo cáo bán hàng.
-- **Cửa hàng** = cửa hàng đang đăng nhập (`UserSession.CurrentStore`). Không có cửa hàng đang đăng nhập: các ô theo cửa hàng hiện "—".
+- **Cửa hàng** = cửa hàng đang đăng nhập (`UserSession.CurrentStore`). Không có cửa hàng đang đăng nhập: các ô theo cửa hàng hiện "—". Áp dụng cả cho Admin: tài khoản không có dòng nào trong `TNGUOIDUNGTHEOCUAHANG` thì không có cửa hàng đang đăng nhập, nên Doanh thu, Số đơn, Tồn kho sắp hết hiện "—"; muốn có số thì gắn tài khoản vào cửa hàng (Chiến chốt 08/12, C8).
 - **Quyền:** dùng `BillReportScope` với `StoreId` = cửa hàng đang đăng nhập, `UserId`, `IsAdmin` của phiên. User thường không thuộc cửa hàng đó (`TNGUOIDUNGTHEOCUAHANG`) thì doanh thu và số đơn ra 0, giống báo cáo.
 - Chỉ đọc, mọi giá trị qua tham số SQL. Tính tiền bằng `decimal`.
 

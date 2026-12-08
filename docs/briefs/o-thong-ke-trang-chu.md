@@ -11,3 +11,10 @@
 - Thêm `HomeStatsModels.cs` (Domain), `HomeStatsRepository.cs` (Data), `HomeStatsService.cs` (Services), `QuickAccessStatsLoader.cs` (UI). Sửa `QuickAccessView.cs` (bỏ Món bán chạy, 5 ô, gán số), `StatTile.cs` (co chữ giá trị).
 - Đã kiểm: build MSBuild ĐẠT, Test-Rules ĐẠT, `git apply --check` trên main sạch.
 - Chưa kiểm: chạy app với dữ liệu (AC2–AC13 test tay). Không chạy selftest.
+
+## Kiểm lại 08/12 (Chiến báo ô vẫn hiện "—")
+
+- Chạy exe thật (tự đăng nhập Admin, `Database/DATA.fdb`): Bàn 8 / 33 và Công nợ 0 có số; Doanh thu, Số đơn, Tồn sắp hết "—".
+- Nguyên nhân: Admin không có dòng `TNGUOIDUNGTHEOCUAHANG` nên `CurrentStore = null` (LoginService); spec §1 cho ra "—". Code đúng spec, không sửa.
+- Chiến chốt C8: giữ "—". Muốn có số: gắn Admin vào cửa hàng. Tồn sắp hết sẽ ra 0 trên DB dev vì chưa mặt hàng nào đặt tồn tối thiểu.
+

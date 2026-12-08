@@ -42,3 +42,4 @@ Không làm:
 | C5 | Tồn kho sắp hết | Đếm mặt hàng có tồn tối thiểu > 0 và tồn ≤ tồn tối thiểu |
 | C6 | Bàn đang phục vụ | Dạng "7 / 20" |
 | C7 | Cập nhật | Khi mở/quay lại màn và mỗi 60 giây khi đang hiện |
+| C8 | Tài khoản không gắn cửa hàng (vd Admin) | Giữ "—" ở Doanh thu, Số đơn, Tồn kho sắp hết; không tự cộng mọi cửa hàng |
