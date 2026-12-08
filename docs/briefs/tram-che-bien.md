@@ -24,9 +24,10 @@ Spec: `docs/specs/tram-che-bien/` (duyệt 08/12/2026), giao agy tách 2 đợt.
 - Build ĐẠT, Test-Rules ĐẠT, Claude đọc hết diff.
 
 ## Chưa kiểm (đợt 2)
-- Selftest không chạy: 9 ca thuần + 1 ca DB viết sẵn (nghiệm thu 10–15d Chưa kiểm).
+- Selftest không chạy: 8 ca thuần + 1 ca DB viết sẵn (nghiệm thu 10–15d Chưa kiểm).
 - Chưa thử tay: bill 2 thuế suất, đổi thuế suất khi bàn đang mở, Điều chỉnh hóa đơn, trả hàng.
 - HĐĐT nhiều thuế suất chưa xuất thử trên môi trường test của nhà cung cấp.
+
 ## Ghi chú quy trình
 - Test-AgyScope báo nhầm cảnh báo git "LF will be replaced by CRLF" là file ngoài phạm vi; tạm chữa bằng đổi file về CRLF (tree không đổi). Sửa script cần Chiến "go".
 - Publish tự thêm "feat:" vào tiêu đề: không truyền "feat:" trong -Title.
