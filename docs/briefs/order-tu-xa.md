@@ -7,7 +7,13 @@
   Thêm `BillTotal` vào `ServiceTableInfo` (cột `TONGCONG` trong `LoadTables`).
 - Kiểm: đọc đủ diff, build đạt, Test-Rules đạt. Không chạy selftest. QR đối chiếu chuẩn, **chưa quét thử bằng điện thoại**.
 - Chưa kiểm (cần Chiến bấm thử trên bản sao DB): Cài đặt mạng, quét QR thật, đăng nhập từ điện thoại, bố cục tab ở 125/150% DPI.
-- Còn: đợt 2 (mở bàn, gọi món, Gửi bếp, chuyển/gộp/chuyển món, khóa bàn, làm tươi desktop, In QR, thu xuống khay),
-  đợt 3 (thanh toán tiền mặt/chuyển khoản, VietQR).
+- **Đợt 2a đã push `afb0a5b`** (agy, 1 vòng, issue #92): mở/giữ/gia hạn/nhả bàn, thực đơn (tìm không dấu, ảnh nhóm),
+  thêm/sửa/xóa dòng, ghi chú nhanh, mật khẩu giảm đồ, Gửi bếp in ở máy quầy (`RemoteOrderHost` → `Control.Invoke`),
+  nhãn "Chưa gửi bếp" (`TableService.LoadKitchenPendingItems`), máy quầy tự nạp lại bàn (`RemoteOrderHost.TableChanged`),
+  lưu vết máy "Từ xa: <IP>" (`ActivityLogger.DefaultDevice`). Bảng lệnh API ↔ hàm service: issue #92 / `_tmp/order-tu-xa-d2a/AGY-NOTES-r1.md`.
+  Claude sửa: Gửi bếp kiểm `billId` đúng bill đang mở của bàn.
+- Cần biết: khóa bàn chỉ có khi bật `HeThongChayNhieuMayTram`; chưa có ảnh món (chỉ ảnh nhóm).
+- Chưa kiểm (Chiến bấm thử): gọi món/Gửi bếp từ điện thoại thật, in bếp thật, nhiều máy cùng ghi (R1).
+- Còn: đợt 2b (chuyển/gộp bàn, chuyển món, In QR, thu xuống khay), đợt 3 (thanh toán tiền mặt/chuyển khoản, VietQR).
 - Điểm yếu ghi trong issue #91: CSS dự phòng màu cứng; làm tươi 5 s giữ phiên sống mãi; khóa sai mật khẩu theo IP chung NAT.
-- R1 (Firebird nhiều kết nối đồng thời) chưa đo — đo khi đợt 2 có lệnh ghi.
+- R1: lệnh ghi điện thoại đã tuần tự qua một khóa; chưa đo thật với nhiều máy.
