@@ -53,6 +53,7 @@ namespace Kazuko_FnB.Services
                     {
                         GroupKey = key,
                         ProductId = line.ProductId ?? "",
+                        ProductGroupId = line.ProductGroupId ?? "",
                         ProductTypeId = line.ProductTypeId ?? "0",
                         DrinkTypeId = line.DrinkTypeId ?? "1",
                         ItemName = line.ItemName ?? "",
@@ -134,6 +135,7 @@ namespace Kazuko_FnB.Services
                 Id = newLineId,
                 OrderId = orderId ?? "",
                 ProductId = group.ProductId ?? "",
+                ProductGroupId = group.ProductGroupId ?? "",
                 ProductTypeId = group.ProductTypeId ?? "0",
                 DrinkTypeId = group.DrinkTypeId ?? "1",
                 ItemName = group.ItemName ?? "",

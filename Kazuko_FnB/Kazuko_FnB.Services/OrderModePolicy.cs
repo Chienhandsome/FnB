@@ -106,6 +106,17 @@ namespace Kazuko_FnB.Services
             bool gopChungGiamGia,
             decimal roundStep)
         {
+            ApplyCustomerGroupDiscount(bill, group, gopChungGiamGia, roundStep, null);
+        }
+
+        /// <summary>Áp lại giảm giá theo nhóm khách hàng lên bill trong bộ nhớ, tính lại thuế có xét thuế suất theo nhóm.</summary>
+        public static void ApplyCustomerGroupDiscount(
+            ServiceOrderHeader bill,
+            CustomerGroupRow group,
+            bool gopChungGiamGia,
+            decimal roundStep,
+            Func<ServiceOrderLine, decimal?> lineTaxRate)
+        {
             if (bill == null)
                 return;
 
@@ -152,11 +163,20 @@ namespace Kazuko_FnB.Services
             bill.TileGiamGia = billRate;
             bill.TienGiamGia = 0m;
 
-            RecalcBillTotalsInPlace(bill, roundStep);
+            RecalcBillTotalsInPlace(bill, roundStep, lineTaxRate);
         }
 
         /// <summary>Tính lại toàn bộ các dòng và tổng đầu phiếu của bill trong bộ nhớ bằng OrderCalculator.</summary>
         public static void RecalcBillTotalsInPlace(ServiceOrderHeader bill, decimal roundStep)
+        {
+            RecalcBillTotalsInPlace(bill, roundStep, null);
+        }
+
+        /// <summary>Tính lại toàn bộ các dòng và tổng đầu phiếu của bill trong bộ nhớ có xét thuế suất theo nhóm.</summary>
+        public static void RecalcBillTotalsInPlace(
+            ServiceOrderHeader bill,
+            decimal roundStep,
+            Func<ServiceOrderLine, decimal?> lineTaxRate)
         {
             if (bill == null)
                 return;
@@ -179,7 +199,8 @@ namespace Kazuko_FnB.Services
                 bill.PhiDichVuTheoTien,
                 bill.TileThue,
                 bill.BillKhac,
-                roundStep);
+                roundStep,
+                lineTaxRate);
 
             bill.TienHang = totals.TienHang;
             bill.TienHangChuaGiam = totals.TienHangChuaGiam;

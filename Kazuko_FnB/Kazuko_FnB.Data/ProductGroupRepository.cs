@@ -55,6 +55,67 @@ namespace Kazuko_FnB.Data
             return map;
         }
 
+        /// <summary>
+        /// Tra lô DMATHANG.ID -> DNHOMMATHANGID bằng truy vấn SQL tham số hóa (dùng cho bộ tra thuế suất theo nhóm
+        /// khi dòng hóa đơn trong bộ nhớ chưa gán sẵn ProductGroupId).
+        /// </summary>
+        public static Dictionary<string, string> LoadProductGroupIdsByProductIds(string databasePath, ICollection<string> productIds)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath) || productIds == null || productIds.Count == 0)
+                return new Dictionary<string, string>(StringComparer.Ordinal);
+            return DbHelper.Read(databasePath, conn => LoadProductGroupIdsByProductIdsIn(conn, null, productIds));
+        }
+
+        /// <summary>Phiên bản dùng lại kết nối/transaction đang mở của <see cref="LoadProductGroupIdsByProductIds"/>.</summary>
+        public static Dictionary<string, string> LoadProductGroupIdsByProductIdsIn(
+            FbConnection conn,
+            FbTransaction tx,
+            ICollection<string> productIds)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (conn == null || productIds == null || productIds.Count == 0)
+                return map;
+
+            var distinct = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string rawId in productIds)
+            {
+                if (string.IsNullOrWhiteSpace(rawId))
+                    continue;
+                string id = rawId.Trim();
+                if (seen.Add(id))
+                    distinct.Add(id);
+            }
+            if (distinct.Count == 0)
+                return map;
+
+            // Firebird 2.5 hỗ trợ tối đa 1.500 phần tử trong mệnh đề IN; tách lô 500 để một hóa đơn thông thường chỉ chạy 1 câu SQL.
+            const int batchSize = 500;
+            for (int offset = 0; offset < distinct.Count; offset += batchSize)
+            {
+                int count = Math.Min(batchSize, distinct.Count - offset);
+                var paramNames = new string[count];
+                var args = new object[count * 2];
+                for (int i = 0; i < count; i++)
+                {
+                    string name = "@P" + i;
+                    paramNames[i] = name;
+                    args[i * 2] = name;
+                    args[i * 2 + 1] = distinct[offset + i];
+                }
+                string sql = "SELECT ID, COALESCE(DNHOMMATHANGID, '') AS GID FROM DMATHANG WHERE ID IN ("
+                    + string.Join(", ", paramNames) + ")";
+                DataTable dt = DbHelper.Table(conn, tx, sql, args);
+                foreach (DataRow r in dt.Rows)
+                {
+                    string pid = DbHelper.Str(r["ID"]) ?? "";
+                    if (pid.Length > 0)
+                        map[pid] = (DbHelper.Str(r["GID"]) ?? "").Trim();
+                }
+            }
+            return map;
+        }
+
         /// <summary>Một nhóm (mọi STATUS); null nếu không có.</summary>
         public ProductGroupRow Load(string id)
         {

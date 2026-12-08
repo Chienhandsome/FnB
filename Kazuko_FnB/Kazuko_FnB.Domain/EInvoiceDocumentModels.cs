@@ -49,6 +49,12 @@ namespace Kazuko_FnB.Domain
         public decimal UnitPrice { get; set; }
         /// <summary>THANHTIEN (đã trừ giảm giá dòng).</summary>
         public decimal Amount { get; set; }
+        /// <summary>ID nhóm mặt hàng (DMATHANG.DNHOMMATHANGID) để tra thuế suất theo nhóm.</summary>
+        public string GroupId { get; set; }
+        /// <summary>Tên nhóm mặt hàng (DNHOMMATHANG.NAME) để báo lỗi rõ khi thuế suất nhóm không hợp lệ.</summary>
+        public string GroupName { get; set; }
+        /// <summary>Thuế suất riêng theo nhóm đã phân giải kế thừa nhóm cha; null = nhóm chưa đặt thuế suất.</summary>
+        public decimal? GroupTaxRate { get; set; }
     }
 
     /// <summary>Bill trong danh sách HĐĐT (chưa xuất hoặc đã xuất).</summary>
@@ -97,6 +103,8 @@ namespace Kazuko_FnB.Domain
         public string TaxCode { get; set; }
         /// <summary>true khi bill đã cộng thuế (TILETHUE &gt; 0); false = giá đã gồm thuế, thuế được tách ra.</summary>
         public bool TaxFromBill { get; set; }
+        /// <summary>true khi hóa đơn có từ 2 mã thuế suất khác nhau trở lên trên các dòng (hddt-nhieu-thue-suat.md §6).</summary>
+        public bool HasMultipleTaxRates { get; set; }
         public string Currency { get; set; }
         public List<EInvoiceLine> Lines { get; private set; }
         public decimal Subtotal { get; set; }

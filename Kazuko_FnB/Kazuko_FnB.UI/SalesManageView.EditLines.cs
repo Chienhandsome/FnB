@@ -95,6 +95,7 @@ namespace Kazuko_FnB.UI
                     Id = DbHelper.NewId(),
                     OrderId = _workingBill.Id,
                     ProductId = item.Id,
+                    ProductGroupId = item.GroupId,
                     ProductTypeId = item.ProductTypeId,
                     DrinkTypeId = item.DrinkTypeId,
                     ItemName = itemName,

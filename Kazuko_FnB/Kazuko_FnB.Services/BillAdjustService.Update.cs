@@ -42,8 +42,9 @@ namespace Kazuko_FnB.Services
                 return PaymentExecutionResult.Fail(ServicePaymentConstants.EmptyBillError);
 
             decimal roundStep = SystemConfig.LamTronTien;
-            OrderModePolicy.RecalcBillTotalsInPlace(working, roundStep);
-            ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(working, working.Lines, roundStep);
+            Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBill(_databasePath, working.Lines);
+            OrderModePolicy.RecalcBillTotalsInPlace(working, roundStep, lineTaxRate);
+            ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(working, working.Lines, roundStep, lineTaxRate);
             if (!val.IsValid)
                 return PaymentExecutionResult.Fail(val.ErrorMessage);
 

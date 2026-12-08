@@ -267,7 +267,7 @@ namespace Kazuko_FnB.UI
         {
             if (_workingBill == null)
                 return;
-            OrderModePolicy.RecalcBillTotalsInPlace(_workingBill, SystemConfig.LamTronTien);
+            _adjustService.RecalcWorkingBillInMemory(_workingBill);
             _isDirty = true;
             RenderWorkingBill(keepLineId);
         }

@@ -121,9 +121,11 @@ namespace Kazuko_FnB.Data
                 DataTable d = DbHelper.Table(conn, null,
                     "SELECT COALESCE(M.CODE, '') AS CODE, COALESCE(D.TENHANG, M.NAME, '') AS TENHANG, " +
                     "COALESCE(U.NAME, '') AS DVT, COALESCE(D.SLXUAT, 0) - COALESCE(D.SLNHAP, 0) AS SL, " +
-                    "COALESCE(D.DONGIA, 0) AS DONGIA, COALESCE(D.THANHTIEN, 0) AS THANHTIEN " +
+                    "COALESCE(D.DONGIA, 0) AS DONGIA, COALESCE(D.THANHTIEN, 0) AS THANHTIEN, " +
+                    "COALESCE(M.DNHOMMATHANGID, '') AS GROUPID, COALESCE(G.NAME, '') AS GROUPNAME " +
                     "FROM TDONHANGCHITIET D " +
                     "LEFT JOIN DMATHANG M ON M.ID = D.DMATHANGID " +
+                    "LEFT JOIN DNHOMMATHANG G ON G.ID = M.DNHOMMATHANGID " +
                     "LEFT JOIN DDONVITINH U ON U.ID = D.DDONVITINHID " +
                     "WHERE D.TDONHANGID = @B AND COALESCE(D.XUATVATTU, 0) = 0 " +
                     "AND (D.COMBOPARENTID IS NULL OR TRIM(D.COMBOPARENTID) = '') " +
@@ -138,7 +140,9 @@ namespace Kazuko_FnB.Data
                         Unit = DbHelper.Str(x["DVT"]) ?? "",
                         Quantity = DbHelper.Dec(x["SL"]),
                         UnitPrice = DbHelper.Dec(x["DONGIA"]),
-                        Amount = DbHelper.Dec(x["THANHTIEN"])
+                        Amount = DbHelper.Dec(x["THANHTIEN"]),
+                        GroupId = (DbHelper.Str(x["GROUPID"]) ?? "").Trim(),
+                        GroupName = (DbHelper.Str(x["GROUPNAME"]) ?? "").Trim()
                     });
                 }
                 return bill;

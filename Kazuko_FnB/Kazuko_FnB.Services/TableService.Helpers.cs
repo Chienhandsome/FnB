@@ -116,6 +116,8 @@ namespace Kazuko_FnB.Services
 
         private void RecalcAndSaveHeaderIn(FbConnection conn, FbTransaction tx, ServiceOrderHeader header, decimal roundStep, DateTime now)
         {
+            Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBillIn(
+                conn, tx, _databasePath, header.Lines);
             ServiceOrderTotals totals = OrderCalculator.CalcTotals(
                 header.Lines,
                 header.TileGiamGia,
@@ -126,7 +128,8 @@ namespace Kazuko_FnB.Services
                 header.PhiDichVuTheoTien,
                 header.TileThue,
                 header.BillKhac,
-                roundStep);
+                roundStep,
+                lineTaxRate);
 
             header.TienHang = totals.TienHang;
             header.TienHangChuaGiam = totals.TienHangChuaGiam;

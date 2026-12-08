@@ -58,6 +58,7 @@ namespace Kazuko_FnB.Services
             }
             try
             {
+                GroupTaxRateResolver.PopulateEInvoiceLineTaxRates(_databasePath, bill);
                 prep.Preview = EInvoiceCalculator.Build(bill, prep.Connection.DefaultTaxCode, prep.DefaultBuyer, storeName, null);
             }
             catch (EInvoiceException ex)
@@ -95,6 +96,7 @@ namespace Kazuko_FnB.Services
 
             int attempt = _repo.MaxAttempt(billId) + 1;
             string key = billId + "-" + attempt;
+            GroupTaxRateResolver.PopulateEInvoiceLineTaxRates(_databasePath, prep.Bill);
             EInvoiceDocument doc = EInvoiceCalculator.Build(prep.Bill, prep.Connection.DefaultTaxCode, buyer, storeName, key);
             doc.IssueDate = DateTime.Today;
 

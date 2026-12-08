@@ -160,6 +160,7 @@ namespace Kazuko_FnB.Services
                         Id = l.Id,
                         OrderId = l.OrderId,
                         ProductId = l.ProductId,
+                        ProductGroupId = l.ProductGroupId,
                         ProductTypeId = l.ProductTypeId,
                         DrinkTypeId = l.DrinkTypeId,
                         ItemName = l.ItemName,
@@ -195,11 +196,22 @@ namespace Kazuko_FnB.Services
             CustomerGroupRow group = !string.IsNullOrEmpty(workingBill.CustomerId)
                 ? LoadCustomerGroup(workingBill.CustomerId)
                 : null;
+            Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBill(_databasePath, workingBill.Lines);
             OrderModePolicy.ApplyCustomerGroupDiscount(
                 workingBill,
                 group,
                 SystemConfig.GopChungGiamGiaTienGioVaTienHang,
-                SystemConfig.LamTronTien);
+                SystemConfig.LamTronTien,
+                lineTaxRate);
+        }
+
+        /// <summary>Tính lại dòng và tổng bill trong bộ nhớ kèm thuế suất theo nhóm (gọi từ màn Quản lý bán hàng).</summary>
+        public void RecalcWorkingBillInMemory(ServiceOrderHeader workingBill)
+        {
+            if (workingBill == null)
+                return;
+            Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBill(_databasePath, workingBill.Lines);
+            OrderModePolicy.RecalcBillTotalsInPlace(workingBill, SystemConfig.LamTronTien, lineTaxRate);
         }
 
         // ------------------------------------------------------------------ Trả đồ (§2.3)
@@ -271,8 +283,9 @@ namespace Kazuko_FnB.Services
             }
 
             decimal roundStep = SystemConfig.LamTronTien;
-            OrderModePolicy.RecalcBillTotalsInPlace(workingBill, roundStep);
-            ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(workingBill, workingBill.Lines, roundStep);
+            Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBill(_databasePath, workingBill.Lines);
+            OrderModePolicy.RecalcBillTotalsInPlace(workingBill, roundStep, lineTaxRate);
+            ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(workingBill, workingBill.Lines, roundStep, lineTaxRate);
             if (!val.IsValid)
             {
                 ctx.ErrorMessage = val.ErrorMessage;

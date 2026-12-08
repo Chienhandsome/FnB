@@ -183,6 +183,7 @@ namespace Kazuko_FnB.Domain
     {
         public string GroupKey { get; set; }
         public string ProductId { get; set; }
+        public string ProductGroupId { get; set; }
         public string ProductTypeId { get; set; }
         public string DrinkTypeId { get; set; }
         public string ItemName { get; set; }

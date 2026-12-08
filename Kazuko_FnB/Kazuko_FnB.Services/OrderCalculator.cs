@@ -79,12 +79,74 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
+        /// Tính trọng số thuế theo nhóm cho danh sách dòng bill (docs/specs/tram-che-bien/nghiep-vu.md §5):
+        /// bỏ dòng con combo và dòng xuất vật tư; a_i = CalcLineAmount (chưa làm tròn);
+        /// r_i = thuế suất nhóm của dòng (null = nhóm chưa đặt) hoặc <paramref name="billTileThue"/>.
+        /// </summary>
+        public static void ComputeLineTaxWeights(
+            IEnumerable<ServiceOrderLine> lines,
+            decimal billTileThue,
+            Func<ServiceOrderLine, decimal?> lineTaxRate,
+            out decimal sumAmountA,
+            out decimal sumWeightedRateS,
+            out bool anyGroupRate)
+        {
+            sumAmountA = 0m;
+            sumWeightedRateS = 0m;
+            anyGroupRate = false;
+            if (lines == null)
+                return;
+
+            foreach (ServiceOrderLine line in lines)
+            {
+                if (line == null || line.IsComboChild || line.IsMaterialExport)
+                    continue;
+                decimal outRate;
+                decimal outDisc;
+                decimal amt = CalcLineAmount(
+                    line.Quantity,
+                    line.UnitPrice,
+                    line.DiscountRate,
+                    line.DiscountAmount,
+                    line.DiscountByMoney,
+                    out outRate,
+                    out outDisc);
+                decimal? groupRate = lineTaxRate != null ? lineTaxRate(line) : null;
+                if (groupRate.HasValue)
+                    anyGroupRate = true;
+                decimal effectiveRate = groupRate.HasValue ? groupRate.Value : billTileThue;
+                sumAmountA += amt;
+                sumWeightedRateS += amt * effectiveRate;
+            }
+        }
+
+        /// <summary>
+        /// Tính TIENTHUE theo đúng quy tắc §5 nghiep-vu.md:
+        /// không dùng thuế nhóm → LamTron(baseAmount * tileThue / 100);
+        /// có nhóm đặt thuế riêng → A == 0 ? 0 : LamTron(baseAmount * S / A / 100) (không làm tròn thuế suất bình quân).
+        /// </summary>
+        public static decimal CalcTaxAmount(
+            decimal baseAmount,
+            decimal tileThue,
+            decimal roundStep,
+            bool useGroupTax,
+            decimal sumAmountA,
+            decimal sumWeightedRateS)
+        {
+            if (!useGroupTax)
+                return LamTron(baseAmount * tileThue / 100m, roundStep);
+            if (sumAmountA == 0m)
+                return 0m;
+            return LamTron(baseAmount * sumWeightedRateS / sumAmountA / 100m, roundStep);
+        }
+
+        /// <summary>
         /// Tính tổng hóa đơn nhà hàng từ danh sách dòng (spec §3.6, v1 bỏ nhánh tiền giờ nên TIENGIO = 0):
         /// TIENHANG = LamTron(Σ THANHTIEN); TIENHANGCHUAGIAM = LamTron(Σ SL * DONGIA); GIAMGIAMATHANG = TIENHANGCHUAGIAM - TIENHANG.
         /// Giảm giá tổng: theo tiền -> TILE = Round(tien * 100 / TIENHANG, 2, AwayFromZero); theo % -> TIEN = LamTron(% * TIENHANG / 100).
         /// sauGiam = TIENHANG - TIENGIAMGIA.
         /// Phí dịch vụ: theo tiền -> TILE = Round(phi * 100 / sauGiam, 2, AwayFromZero); theo % -> PHI = LamTron(% * sauGiam / 100).
-        /// TIENTHUE = LamTron((sauGiam + PHIDICHVU) * TILETHUE / 100).
+        /// TIENTHUE = LamTron((sauGiam + PHIDICHVU) * TILETHUE / 100) hoặc theo trọng số thuế nhóm (§5 tram-che-bien).
         /// TONGCONG = LamTron(sauGiam + PHIDICHVU + TIENTHUE); TIENPHAITRA = TONGCONG + BILLKHAC.
         /// </summary>
         public static ServiceOrderTotals CalcTotals(
@@ -99,30 +161,55 @@ namespace Kazuko_FnB.Services
             decimal billKhac,
             decimal roundStep)
         {
-            decimal sumAmount = 0m;
+            return CalcTotals(
+                lines,
+                tileGiamGia,
+                tienGiamGia,
+                giamTheoTien,
+                tilePhiDichVu,
+                phiDichVu,
+                phiDichVuTheoTien,
+                tileThue,
+                billKhac,
+                roundStep,
+                null);
+        }
+
+        /// <summary>Tính tổng hóa đơn nhà hàng có hỗ trợ thuế suất riêng theo nhóm qua <paramref name="lineTaxRate"/>.</summary>
+        public static ServiceOrderTotals CalcTotals(
+            IEnumerable<ServiceOrderLine> lines,
+            decimal tileGiamGia,
+            decimal tienGiamGia,
+            bool giamTheoTien,
+            decimal tilePhiDichVu,
+            decimal phiDichVu,
+            bool phiDichVuTheoTien,
+            decimal tileThue,
+            decimal billKhac,
+            decimal roundStep,
+            Func<ServiceOrderLine, decimal?> lineTaxRate)
+        {
+            IList<ServiceOrderLine> lineList = lines as IList<ServiceOrderLine>
+                ?? (lines != null ? new List<ServiceOrderLine>(lines) : null);
+
+            decimal sumAmountA;
+            decimal sumWeightedRateS;
+            bool anyGroupRate;
+            ComputeLineTaxWeights(lineList, tileThue, lineTaxRate, out sumAmountA, out sumWeightedRateS, out anyGroupRate);
+
             decimal sumGross = 0m;
-            if (lines != null)
+            if (lineList != null)
             {
-                foreach (ServiceOrderLine line in lines)
+                for (int i = 0; i < lineList.Count; i++)
                 {
+                    ServiceOrderLine line = lineList[i];
                     if (line == null || line.IsComboChild || line.IsMaterialExport)
                         continue;
-                    decimal outRate;
-                    decimal outDisc;
-                    decimal amt = CalcLineAmount(
-                        line.Quantity,
-                        line.UnitPrice,
-                        line.DiscountRate,
-                        line.DiscountAmount,
-                        line.DiscountByMoney,
-                        out outRate,
-                        out outDisc);
-                    sumAmount += amt;
                     sumGross += line.Quantity * line.UnitPrice;
                 }
             }
 
-            decimal tienHang = LamTron(sumAmount, roundStep);
+            decimal tienHang = LamTron(sumAmountA, roundStep);
             decimal tienHangChuaGiam = LamTron(sumGross, roundStep);
             return CalcTotalsFromSubtotals(
                 tienHang,
@@ -135,10 +222,13 @@ namespace Kazuko_FnB.Services
                 phiDichVuTheoTien,
                 tileThue,
                 billKhac,
-                roundStep);
+                roundStep,
+                lineTaxRate != null && anyGroupRate,
+                sumAmountA,
+                sumWeightedRateS);
         }
 
-        /// <summary>Tính tổng hóa đơn từ TIENHANG và TIENHANGCHUAGIAM đã làm tròn.</summary>
+        /// <summary>Tính tổng hóa đơn từ TIENHANG và TIENHANGCHUAGIAM đã làm tròn (thuế chung theo TILETHUE).</summary>
         public static ServiceOrderTotals CalcTotalsFromSubtotals(
             decimal tienHang,
             decimal tienHangChuaGiam,
@@ -151,6 +241,40 @@ namespace Kazuko_FnB.Services
             decimal tileThue,
             decimal billKhac,
             decimal roundStep)
+        {
+            return CalcTotalsFromSubtotals(
+                tienHang,
+                tienHangChuaGiam,
+                tileGiamGia,
+                tienGiamGia,
+                giamTheoTien,
+                tilePhiDichVu,
+                phiDichVu,
+                phiDichVuTheoTien,
+                tileThue,
+                billKhac,
+                roundStep,
+                false,
+                0m,
+                0m);
+        }
+
+        /// <summary>Tính tổng hóa đơn từ TIENHANG và TIENHANGCHUAGIAM đã làm tròn kèm trọng số thuế nhóm (A, S).</summary>
+        public static ServiceOrderTotals CalcTotalsFromSubtotals(
+            decimal tienHang,
+            decimal tienHangChuaGiam,
+            decimal tileGiamGia,
+            decimal tienGiamGia,
+            bool giamTheoTien,
+            decimal tilePhiDichVu,
+            decimal phiDichVu,
+            bool phiDichVuTheoTien,
+            decimal tileThue,
+            decimal billKhac,
+            decimal roundStep,
+            bool useGroupTax,
+            decimal sumAmountA,
+            decimal sumWeightedRateS)
         {
             decimal giamGiaMatHang = tienHangChuaGiam - tienHang;
 
@@ -186,7 +310,7 @@ namespace Kazuko_FnB.Services
                 outPhi = LamTron(tilePhiDichVu * sauGiam / 100m, roundStep);
             }
 
-            decimal tienThue = LamTron((sauGiam + outPhi) * tileThue / 100m, roundStep);
+            decimal tienThue = CalcTaxAmount(sauGiam + outPhi, tileThue, roundStep, useGroupTax, sumAmountA, sumWeightedRateS);
             decimal tongCong = LamTron(sauGiam + outPhi + tienThue, roundStep);
 
             return new ServiceOrderTotals
@@ -217,14 +341,28 @@ namespace Kazuko_FnB.Services
             IEnumerable<ServiceOrderLine> lines,
             decimal roundStep)
         {
+            return ValidateInvoice(header, lines, roundStep, null);
+        }
+
+        /// <summary>Kiểm tra tính nhất quán hóa đơn có xét thuế suất riêng theo nhóm qua <paramref name="lineTaxRate"/>.</summary>
+        public static ServiceOrderValidationResult ValidateInvoice(
+            ServiceOrderHeader header,
+            IEnumerable<ServiceOrderLine> lines,
+            decimal roundStep,
+            Func<ServiceOrderLine, decimal?> lineTaxRate)
+        {
             if (header == null)
                 return ServiceOrderValidationResult.Invalid(ServiceOrderConstants.InvoiceDataErrorBase);
 
+            IList<ServiceOrderLine> lineList = lines as IList<ServiceOrderLine>
+                ?? (lines != null ? new List<ServiceOrderLine>(lines) : null);
+
             decimal recalcLineSum = 0m;
-            if (lines != null)
+            if (lineList != null)
             {
-                foreach (ServiceOrderLine line in lines)
+                for (int i = 0; i < lineList.Count; i++)
                 {
+                    ServiceOrderLine line = lineList[i];
                     if (line == null || line.IsComboChild || line.IsMaterialExport)
                         continue;
                     decimal outRate;
@@ -252,7 +390,18 @@ namespace Kazuko_FnB.Services
             decimal expectedPhi = header.PhiDichVuTheoTien
                 ? header.PhiDichVu
                 : LamTron(header.TilePhiDichVu * sauGiam / 100m, roundStep);
-            decimal expectedThue = LamTron((sauGiam + expectedPhi) * header.TileThue / 100m, roundStep);
+
+            decimal sumAmountA;
+            decimal sumWeightedRateS;
+            bool anyGroupRate;
+            ComputeLineTaxWeights(lineList, header.TileThue, lineTaxRate, out sumAmountA, out sumWeightedRateS, out anyGroupRate);
+            decimal expectedThue = CalcTaxAmount(
+                sauGiam + expectedPhi,
+                header.TileThue,
+                roundStep,
+                lineTaxRate != null && anyGroupRate,
+                sumAmountA,
+                sumWeightedRateS);
 
             if (Math.Abs(expectedTienHang - header.TienHang) > LineAndComponentTolerance
                 || Math.Abs(expectedGiamGia - header.TienGiamGia) > LineAndComponentTolerance

@@ -58,13 +58,15 @@ namespace Kazuko_FnB.Services
             int pointMode = SystemConfig.CachTinhDiem;
             int revPerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
 
+            RefreshSingleOpenBillTaxInTransaction(billId, roundStep);
             return PrintRepo().Read(conn =>
             {
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, null, billId);
                 if (bill == null)
                     return TempPrintPrepareResult.Fail(ServicePrintConstants.BillNotFoundForPrint);
 
-                ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(bill, bill.Lines, roundStep);
+                Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBillIn(conn, null, _databasePath, bill.Lines);
+                ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(bill, bill.Lines, roundStep, lineTaxRate);
                 if (!val.IsValid)
                     return TempPrintPrepareResult.Fail(val.ErrorMessage);
 
@@ -129,7 +131,11 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
-                ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(bill, bill.Lines, roundStep);
+                DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
+                RefreshOpenBillTaxIn(conn, tx, bill, roundStep, serverNow, tableId);
+
+                Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBillIn(conn, tx, _databasePath, bill.Lines);
+                ServiceOrderValidationResult val = OrderCalculator.ValidateInvoice(bill, bill.Lines, roundStep, lineTaxRate);
                 if (!val.IsValid)
                 {
                     outcome = TempPrintPrepareResult.Fail(val.ErrorMessage);
@@ -142,7 +148,6 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
-                DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 int updated = ServicePrintRepository.IncrementTempPrintIn(conn, tx, billId, actor.UserId, serverNow);
                 if (updated != 1)
                 {

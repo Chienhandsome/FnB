@@ -17,7 +17,7 @@ namespace Kazuko_FnB.Services
     /// Tính tiền, thuế hóa đơn điện tử từ bill (docs/specs/hoa-don-dien-tu/nghiep-vu.md §5). Hàm thuần, không I/O.
     /// Bất biến: tổng thanh toán hóa đơn = TDONHANG.TONGCONG.
     /// </summary>
-    public static class EInvoiceCalculator
+    public static partial class EInvoiceCalculator
     {
         public const string DiscountLineName = "Chiết khấu thương mại";
         public const string ServiceFeeLineName = "Phí dịch vụ";
@@ -38,6 +38,9 @@ namespace Kazuko_FnB.Services
                 throw new EInvoiceException("Không tìm thấy bill.");
             if (bill.TongCong <= 0m)
                 throw new EInvoiceException("Bill có tổng tiền bằng 0, không xuất hóa đơn điện tử.");
+
+            if (HasAnyGroupTaxRate(bill))
+                return BuildMultiRate(bill, defaultTaxCode, buyer, storeName, dedupKey);
 
             bool taxFromBill = bill.TileThue > 0m;
             string taxCode;

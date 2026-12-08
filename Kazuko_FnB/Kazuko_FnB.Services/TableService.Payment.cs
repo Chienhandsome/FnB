@@ -122,6 +122,7 @@ namespace Kazuko_FnB.Services
             int revPerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
 
             ServicePaymentRepository payRepo = PayRepo();
+            RefreshTargetBillsTaxInTransaction(primaryBillId, primaryTableId, null, roundStep);
             payRepo.Read(conn =>
             {
                 List<ServiceOrderHeader> bills;
@@ -230,7 +231,7 @@ namespace Kazuko_FnB.Services
 
         // ------------------------------------------------------------------ Nội bộ dùng chung
 
-        private static string LoadAndValidateTargetBillsIn(
+        private string LoadAndValidateTargetBillsIn(
             FbConnection conn,
             FbTransaction tx,
             string primaryBillId,
@@ -256,6 +257,7 @@ namespace Kazuko_FnB.Services
                 bills.Add(primary);
             }
 
+            DateTime? refreshNow = tx != null ? (DateTime?)InvoiceNumberRepository.GetServerTimestamp(conn, tx) : null;
             foreach (ServiceOrderHeader b in bills)
             {
                 int tmpPrint;
@@ -269,7 +271,11 @@ namespace Kazuko_FnB.Services
                 if (!hasItem)
                     return ServicePaymentConstants.EmptyBillError;
 
-                ServiceOrderValidationResult v = OrderCalculator.ValidateInvoice(b, b.Lines, roundStep);
+                if (tx != null && refreshNow.HasValue)
+                    RefreshOpenBillTaxIn(conn, tx, b, roundStep, refreshNow.Value, tblId);
+
+                Func<ServiceOrderLine, decimal?> lineTaxRate = GroupTaxRateResolver.CreateForBillIn(conn, tx, _databasePath, b.Lines);
+                ServiceOrderValidationResult v = OrderCalculator.ValidateInvoice(b, b.Lines, roundStep, lineTaxRate);
                 if (!v.IsValid)
                     return v.ErrorMessage;
             }

@@ -968,6 +968,8 @@
     <Compile Include="Diagnostics\SelfTest.ComboFooterB4.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportDateMenu.cs" />
     <Compile Include="Diagnostics\SelfTest.ReportDateMenu.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.GroupTax.cs" />
+    <Compile Include="Diagnostics\SelfTest.GroupTax.Db.cs" />
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
