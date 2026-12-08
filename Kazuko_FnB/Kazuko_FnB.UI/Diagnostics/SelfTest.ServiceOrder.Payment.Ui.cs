@@ -40,10 +40,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                             tile.PerformClick();
                             Application.DoEvents();
                         }
-                        bool btnSizesOk = view.PayButtonForTest.Height >= 44 && view.GroupPayButtonForTest.Height >= 44;
+                        bool btnSizesOk = view.PayButtonForTest.Height >= 28 && view.GroupPayButtonForTest.Height >= 28;
                         view.PayButtonForTest.PerformClick();
                         Application.DoEvents();
-                        Check("SDDV ThanhToan UI §3.7: Bấm Thanh toán (F11) chuẩn bị PaymentDialogContext thật (không báo chưa hỗ trợ) và nút TT chung >= 44px",
+                        Check("SDDV ThanhToan UI §3.7: Bấm Thanh toán (F11) chuẩn bị PaymentDialogContext thật (không báo chưa hỗ trợ) và nút TT chung >= 28px",
                             btnSizesOk && view.LastPreparedPaymentForTest != null && view.LastPreparedPaymentForTest.Ok
                             && view.LastPreparedPaymentForTest.PrimaryBillId == uiBill1.Id
                             && view.LastInfoForTest != ServiceOrderConstants.NotSupportedYet);

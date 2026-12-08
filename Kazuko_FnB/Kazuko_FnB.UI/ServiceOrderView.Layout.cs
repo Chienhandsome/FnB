@@ -23,6 +23,21 @@ namespace Kazuko_FnB.UI
         internal VerticalTabStrip BottomTabsForTest { get { return _bottomTabs; } }
         internal TextBox BillNoteBoxForTest { get { return _txtBillNote; } }
 
+        /// <summary>
+        /// Chiều cao nút trên màn bán hàng, gọn như app gốc: 30 theo DPI (125% là 37px).
+        /// Chiến chốt 08/12: bỏ sàn 44px cảm ứng ở màn này.
+        /// </summary>
+        private static int TouchHeight(float s)
+        {
+            return (int)(30 * s);
+        }
+
+        /// <summary>Thanh nút dòng trên lưới thấp hơn nữa (gốc là thanh công cụ mỏng): 28 theo DPI.</summary>
+        private static int BarHeight(float s)
+        {
+            return (int)(28 * s);
+        }
+
         private void ComposeLayout(float s)
         {
             var gridHost = new Panel { Dock = DockStyle.Fill };
@@ -68,41 +83,42 @@ namespace Kazuko_FnB.UI
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150 * s));
-            float[] rows = { 44, 36, 36, 40 };
+            float[] rows = { 34 * s, 32 * s, 32 * s, 36 * s };
             float total = 0;
             foreach (float r in rows)
             {
-                tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, r * s));
-                total += r * s;
+                tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, r));
+                total += r;
             }
             _headerPanel.Height = (int)total + _headerPanel.Padding.Vertical;
 
-            _btnStart.Height = Math.Max((int)(44 * s), 44);
+            _btnStart.Height = TouchHeight(s);
             _btnStart.Dock = DockStyle.Fill;
             _btnStart.Margin = new Padding((int)(4 * s), 0, 0, 0);
             _btnStart.Font = _headingFont;
 
-            StyleHeaderBox(_txtStartTime);
-            StyleHeaderBox(_txtDate);
-            StyleHeaderBox(_txtBillNo);
-            StyleHeaderBox(_numGuests);
-            StyleHeaderBox(_cboCustomer);
+            // Ô đầu phiếu bọc khung bo góc (Chiến 08/12): đặt khung vào bảng, không đặt ô trần.
+            Control startTime = StyleHeaderBox(_txtStartTime);
+            Control date = StyleHeaderBox(_txtDate);
+            Control billNo = StyleHeaderBox(_txtBillNo);
+            Control guests = StyleHeaderBox(_numGuests);
+            Control customer = StyleHeaderBox(_cboCustomer);
 
             tbl.Controls.Add(MakeLabel("Giờ vào"), 0, 0);
-            tbl.Controls.Add(_txtStartTime, 1, 0);
+            tbl.Controls.Add(startTime, 1, 0);
             tbl.Controls.Add(_btnStart, 2, 0);
             tbl.Controls.Add(MakeLabel("Ngày"), 4, 0);
-            tbl.Controls.Add(_txtDate, 5, 0);
+            tbl.Controls.Add(date, 5, 0);
             tbl.Controls.Add(MakeLabel("Số phiếu"), 4, 1);
-            tbl.Controls.Add(_txtBillNo, 5, 1);
+            tbl.Controls.Add(billNo, 5, 1);
             tbl.Controls.Add(MakeLabel("Số khách"), 4, 2);
-            tbl.Controls.Add(_numGuests, 5, 2);
+            tbl.Controls.Add(guests, 5, 2);
 
             var lblCustomer = MakeLabel("Khách hàng (F12)");
             tbl.Controls.Add(lblCustomer, 0, 3);
             tbl.SetColumnSpan(lblCustomer, 2);
-            tbl.Controls.Add(_cboCustomer, 2, 3);
-            tbl.SetColumnSpan(_cboCustomer, 4);
+            tbl.Controls.Add(customer, 2, 3);
+            tbl.SetColumnSpan(customer, 4);
 
             _headerPanel.Controls.Add(tbl);
         }
@@ -136,7 +152,7 @@ namespace Kazuko_FnB.UI
             StyleTotalBox(_numPhiDichVu, false);
             StyleTotalBox(_numTileThue, false);
             StyleTotalBox(_numTienThue, false);
-            StyleTotalBox(_numTongCong, true);
+            Control tongCong = StyleTotalBox(_numTongCong, true);
             _numTongCong.Font = _totalFont;
 
             // App gốc (SetupViTriTongCong): dòng Phí DV, Thuế chỉ hiện khi bật CoPhiDichVu / CoThueSuat.
@@ -154,8 +170,8 @@ namespace Kazuko_FnB.UI
             _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48 * s));
             height += 48 * s;
             _totalsGrid.Controls.Add(lblTotal, 1, row);
-            _totalsGrid.Controls.Add(_numTongCong, 2, row);
-            _totalsGrid.SetColumnSpan(_numTongCong, 3);
+            _totalsGrid.Controls.Add(tongCong, 2, row);
+            _totalsGrid.SetColumnSpan(tongCong, 3);
             _totalsGrid.RowCount = row + 1;
 
             InitPromotionUi();
@@ -180,13 +196,13 @@ namespace Kazuko_FnB.UI
             _totalsGrid.Controls.Add(MakeLabel(label), 1, row);
             if (rate != null)
             {
-                _totalsGrid.Controls.Add(rate, 2, row);
+                _totalsGrid.Controls.Add(rate.Parent, 2, row); // khung bo góc bọc ô
                 var pct = MakeLabel("%");
                 pct.TextAlign = ContentAlignment.MiddleLeft;
                 pct.Padding = new Padding(0);
                 _totalsGrid.Controls.Add(pct, 3, row);
             }
-            _totalsGrid.Controls.Add(amount, 4, row);
+            _totalsGrid.Controls.Add(amount.Parent, 4, row);
         }
 
         private void ApplyLayoutTheme(ThemeTokens t)

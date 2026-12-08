@@ -71,13 +71,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Check("SDDV UI §7 Màu thật ô bàn (Đang sử dụng / In tạm tính / Sửa chữa) lấy từ ThemeTokens và đổi theo theme",
                             tileColorsOk && view.BackColor == ocean.Background);
 
-                        // Kiểm nút đủ lớn cảm ứng (>= 44px) và nút chưa làm (patch b/c/d) báo "chưa hỗ trợ".
-                        bool touchOk = view.StartButtonForTest.Height >= 44
-                            && view.AddButtonForTest.Height >= 44
-                            && view.PlusButtonForTest.Height >= 44
-                            && view.MinusButtonForTest.Height >= 44
-                            && view.PayButtonForTest.Height >= 44
-                            && view.KitchenPrintButtonForTest.Height >= 44;
+                        // Kiểm nút không quá nhỏ (>= 28px; Chiến bỏ sàn 44px 08/12) và nút chưa làm (patch b/c/d) báo "chưa hỗ trợ".
+                        bool touchOk = view.StartButtonForTest.Height >= 28
+                            && view.AddButtonForTest.Height >= 28
+                            && view.PlusButtonForTest.Height >= 28
+                            && view.MinusButtonForTest.Height >= 28
+                            && view.PayButtonForTest.Height >= 28
+                            && view.KitchenPrintButtonForTest.Height >= 28;
 
                         // Thao tác thật qua UI: chọn bàn đang mở -> thêm món bằng nút << Thêm -> kiểm lưới & tổng cập nhật.
                         TableTileButton emptyBillTile = map.FindTileForTest(fx.TableEmptyId);
@@ -85,7 +85,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
                         view.StatsButtonForTest.PerformClick();
                         string infoStats = view.LastInfoForTest;
-                        Check("SDDV UI §7 Lưới nút cảm ứng >= 44px và các nút patch sau (In chế biến / Thanh toán) báo chưa hỗ trợ",
+                        Check("SDDV UI §7 Nút >= 28px và các nút patch sau (In chế biến / Thanh toán) báo chưa hỗ trợ",
                             touchOk && infoStats == ServiceOrderConstants.NotSupportedYet,
                             "touch=" + touchOk + ", msg=" + infoStats);
                         int beforeRows = view.DetailGridForTest.Rows.Count;

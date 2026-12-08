@@ -16,6 +16,8 @@ namespace Kazuko_FnB.UI.Controls
         private readonly Control _child;
         private readonly int _hide;
         private bool _focused;
+        // ComboBox bị khóa do Windows tự vẽ (nền xám, viền riêng, bỏ qua BackColor): phủ nhãn cùng nền lên trên.
+        private readonly Label _disabledCover;
 
         /// <summary>Chừa bên phải cho lớp dẫn xuất tự vẽ (vd. nút lịch của DateBox), px ở 96 DPI.</summary>
         protected int RightReserve { get; set; }
@@ -27,6 +29,7 @@ namespace Kazuko_FnB.UI.Controls
         public Color BorderColor { get; set; }
         public Color FocusColor { get; set; }
         public Color SurfaceColor { get; set; }
+        public Color MutedColor { get; set; }
 
         /// <param name="child">Control được bọc.</param>
         /// <param name="hideChildBorder">Số pixel con lấn ra ngoài để che viền gốc (0 với ComboBox phẳng).</param>
@@ -40,9 +43,19 @@ namespace Kazuko_FnB.UI.Controls
             BorderColor = Color.Gainsboro;
             FocusColor = Color.OrangeRed;
             SurfaceColor = Color.White;
+            MutedColor = Color.Gray;
             Controls.Add(child);
+            if (child is ComboBox)
+            {
+                _disabledCover = new Label { AutoSize = false, Visible = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
+                Controls.Add(_disabledCover);
+                _disabledCover.BringToFront();
+                child.TextChanged += delegate { SyncCover(); };
+            }
             child.Enter += delegate { _focused = true; Invalidate(); };
             child.Leave += delegate { _focused = false; Invalidate(); };
+            // Code khóa riêng ô con (không khóa khung) thì khung cũng pha xám theo.
+            child.EnabledChanged += delegate { _child.BackColor = EffectiveFill; SyncCover(); Invalidate(); };
         }
 
         public void ApplyTheme(ThemeTokens t, Color surface)
@@ -51,22 +64,39 @@ namespace Kazuko_FnB.UI.Controls
             FieldColor = Color.White;
             BorderColor = Draw.StrongBorder(t);
             FocusColor = t.Primary;
+            MutedColor = t.TextMuted;
             _child.BackColor = EffectiveFill;
             _child.ForeColor = t.Text;
+            SyncCover();
             Invalidate();
         }
 
-        /// <summary>Nền ô: bị khóa thì pha xám để thấy là không sửa được.</summary>
+        /// <summary>Nền ô: khung hoặc ô con bị khóa thì pha xám để thấy là không sửa được.</summary>
         protected Color EffectiveFill
         {
-            get { return Enabled ? FieldColor : Draw.Mix(FieldColor, BorderColor, 0.45f); }
+            get { return Enabled && _child.Enabled ? FieldColor : Draw.Mix(FieldColor, BorderColor, 0.45f); }
         }
 
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
             _child.BackColor = EffectiveFill;
+            SyncCover();
             Invalidate();
+        }
+
+        /// <summary>Hiện nhãn phủ (chữ mờ, nền như ô khóa) khi combo bị khóa; combo mở lại thì ẩn.</summary>
+        private void SyncCover()
+        {
+            if (_disabledCover == null)
+                return;
+            bool show = !(Enabled && _child.Enabled);
+            _disabledCover.Bounds = _child.Bounds;
+            _disabledCover.Font = _child.Font;
+            _disabledCover.Text = _child.Text;
+            _disabledCover.BackColor = EffectiveFill;
+            _disabledCover.ForeColor = MutedColor;
+            _disabledCover.Visible = show;
         }
 
         protected override void OnLayout(LayoutEventArgs e)
@@ -78,6 +108,7 @@ namespace Kazuko_FnB.UI.Controls
             int y = Math.Max(-_hide, (Height - h) / 2);
             int left = (int)(LeftReserve * s);
             _child.SetBounds(pad + left - _hide, y, Math.Max(10, Width - pad - left - (int)(4 * s) - (int)(RightReserve * s) + _hide * 2), h);
+            SyncCover();
         }
 
         protected override void OnPaint(PaintEventArgs e)

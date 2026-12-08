@@ -123,9 +123,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                             Application.DoEvents();
                         }
 
-                        bool btnHeightsOk = view.TempPrintButtonForTest.Height >= 44
-                            && view.KitchenPrintButtonForTest.Height >= 44
-                            && view.ReprintButtonForTest.Height >= 44
+                        bool btnHeightsOk = view.TempPrintButtonForTest.Height >= 28
+                            && view.KitchenPrintButtonForTest.Height >= 28
+                            && view.ReprintButtonForTest.Height >= 28
                             && view.TempPrintButtonForTest.Enabled;
 
                         // Bấm In tạm tính.
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && PageTextsContain(viewRec.PrintCalls[1].PageTexts, "Pho Bo PRT " + fx.Tag)
                             && PageTextsContain(viewRec.PrintCalls[2].PageTexts, ServicePrintConstants.InvoiceTitleOfficial);
 
-                        Check("SDDV In UI §3 ServiceOrderView thật: nút In tạm tính/In chế biến/In lại bill >= 44px, thao tác thật cập nhật TempPrinted, TINCHEBIEN và in đúng tiêu đề",
+                        Check("SDDV In UI §3 ServiceOrderView thật: nút In tạm tính/In chế biến/In lại bill >= 28px, thao tác thật cập nhật TempPrinted, TINCHEBIEN và in đúng tiêu đề",
                             btnHeightsOk && tempCntAfter == 1
                             && card3 != null && card3.Status == TableStatus.TempPrinted
                             && kRowsAfterView == 3 && allPrintCallsOk,

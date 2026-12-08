@@ -35,6 +35,7 @@ namespace Kazuko_FnB.UI
         private readonly TextBox _txtBillNo = new TextBox { ReadOnly = true };
         private readonly NumberBox _numGuests = new NumberBox { Minimum = 1m, Maximum = 999m, DecimalPlaces = 0, Value = 1m };
         private readonly LookupCombo _cboCustomer = new LookupCombo();
+        private readonly List<FieldFrame> _fieldFrames = new List<FieldFrame>();
         private readonly TextBox _txtBillNote = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical };
 
         // ---- Thanh công cụ trên lưới chi tiết ----
@@ -178,14 +179,12 @@ namespace Kazuko_FnB.UI
 
         private void BuildLineToolbar(float s)
         {
-            _lineBar.Padding = new Padding((int)(4 * s), (int)(4 * s), (int)(4 * s), (int)(4 * s));
-            int h = Math.Max((int)(44 * s), 44);
-            SetupBarButton(_btnPlus, (int)(48 * s), h, s);
-            SetupBarButton(_btnMinus, (int)(48 * s), h, s);
-            SetupBarButton(_btnSetQty, (int)(74 * s), h, s);
-            SetupBarButton(_btnPrice, (int)(78 * s), h, s);
-            SetupBarButton(_btnNote, Math.Max((int)(78 * s), TextRenderer.MeasureText(_btnNote.Text, _bodyFont).Width + (int)(28 * s)), h, s);
-            SetupBarButton(_btnLineDiscount, (int)(62 * s), h, s);
+            _lineBar.Padding = new Padding((int)(4 * s), (int)(3 * s), (int)(4 * s), (int)(3 * s));
+            int h = BarHeight(s);
+            SetupBarButton(_btnPlus, h, h, s);
+            SetupBarButton(_btnMinus, h, h, s);
+            foreach (FlatButton b in new[] { _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
+                SetupBarButton(b, Math.Max(h, TextRenderer.MeasureText(b.Text, _bodyFont).Width + (int)(20 * s)), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });
         }
 
@@ -261,19 +260,40 @@ namespace Kazuko_FnB.UI
             };
         }
 
-        private void StyleHeaderBox(Control c)
+        /// <summary>Ô đầu phiếu bọc khung bo góc (FieldFrame); trả về khung để đặt vào bảng.</summary>
+        private Control StyleHeaderBox(Control c)
         {
-            c.Dock = DockStyle.Fill;
             c.Font = _bodyFont;
-            c.Margin = new Padding(2, 6, 4, 4);
+            Control f = Framed(c);
+            f.Margin = new Padding(2, 3, 4, 3);
+            return f;
         }
 
-        private void StyleTotalBox(NumberBox box, bool bold)
+        /// <summary>Ô số phần tổng bọc khung bo góc; trả về khung để đặt vào bảng.</summary>
+        private Control StyleTotalBox(NumberBox box, bool bold)
         {
-            box.Dock = DockStyle.Fill;
             box.Font = bold ? _headingFont : _bodyFont;
-            box.Margin = new Padding(2, 4, 4, 4);
             box.TextAlign = HorizontalAlignment.Right;
+            Control f = Framed(box);
+            f.Margin = new Padding(2, 3, 4, 3);
+            return f;
+        }
+
+        /// <summary>Bỏ viền gốc của ô, bọc khung bo góc cùng kiểu InputBox; khung đi theo theme ở ApplyTheme.</summary>
+        private Control Framed(Control c)
+        {
+            var text = c as TextBoxBase;
+            if (text != null)
+                text.BorderStyle = BorderStyle.None;
+            var num = c as UpDownBase;
+            if (num != null)
+                num.BorderStyle = BorderStyle.None;
+            var combo = c as ComboBox;
+            if (combo != null)
+                combo.FlatStyle = FlatStyle.Flat; // ThemeApplier không tô vào trong FieldFrame
+            var frame = new FieldFrame(c, 0) { Dock = DockStyle.Fill };
+            _fieldFrames.Add(frame);
+            return frame;
         }
 
         public void ApplyTheme(ThemeTokens t)
@@ -286,6 +306,8 @@ namespace Kazuko_FnB.UI
             _headerPanel.BackColor = _theme.Surface;
             _bottomPanel.BackColor = _theme.Surface;
             _numTongCong.ForeColor = _theme.Primary;
+            foreach (FieldFrame f in _fieldFrames)
+                f.ApplyTheme(_theme, _theme.Surface);
             ApplyPromotionTheme(_theme);
             ApplyLayoutTheme(_theme);
             Invalidate(true);

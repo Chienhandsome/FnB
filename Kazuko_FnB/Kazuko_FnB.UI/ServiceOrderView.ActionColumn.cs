@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI
         private void BuildActionColumn(float s)
         {
             int colW = (int)(116 * s);
-            int btnH = Math.Max((int)(44 * s), 44);
+            int btnH = TouchHeight(s);
             _actionCol.Width = colW;
             _actionCol.Padding = new Padding((int)(4 * s));
 
@@ -42,13 +42,15 @@ namespace Kazuko_FnB.UI
             _actionFlow = flow;
             int innerW = colW - (int)(12 * s);
             _lblAddQty = new Label { Text = "Số lượng", Size = new Size(innerW, (int)(22 * s)), Font = _bodyFont, TextAlign = ContentAlignment.BottomLeft };
-            _numAddQty.Size = new Size(innerW, (int)(32 * s));
             _numAddQty.Font = _bodyFont;
+            Control addQty = Framed(_numAddQty);
+            addQty.Dock = DockStyle.None;
+            addQty.Size = new Size(innerW, (int)(30 * s));
 
             AddActionBtn(flow, _btnMoveTable, innerW, btnH, s);
             AddActionBtn(flow, _btnMergeTable, innerW, btnH, s);
             flow.Controls.Add(_lblAddQty);
-            flow.Controls.Add(_numAddQty);
+            flow.Controls.Add(addQty);
             AddActionBtn(flow, _btnAdd, innerW, btnH, s);
             AddActionBtn(flow, _btnReduce, innerW, btnH, s);
             AddActionBtn(flow, _btnDelete, innerW, btnH, s);
@@ -59,7 +61,7 @@ namespace Kazuko_FnB.UI
             AddActionBtn(flow, _btnGroupDiscount, innerW, btnH, s);
             AddActionBtn(flow, _btnKitchenPrint, innerW, btnH, s);
             AddActionBtn(flow, _btnMore, innerW, btnH, s);
-            AddActionBtn(flow, _btnPay, innerW, Math.Max((int)(56 * s), btnH), s);
+            AddActionBtn(flow, _btnPay, innerW, Math.Max((int)(36 * s), btnH), s);
             _btnPay.Font = _headingFont;
             AddActionBtn(flow, _btnStats, innerW, btnH, s);
 

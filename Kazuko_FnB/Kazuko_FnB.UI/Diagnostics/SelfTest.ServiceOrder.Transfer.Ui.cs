@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     finally { if (!dlg.IsDisposed) dlg.Close(); }
                 }
 
-                // 4. ServiceOrderView thật: chọn bàn -> 4 nút patch (c) bật & >= 44px -> bấm Chuyển bàn thật -> bấm Hủy bill thật -> bàn về trống!
+                // 4. ServiceOrderView thật: chọn bàn -> 4 nút patch (c) bật & >= 28px -> bấm Chuyển bàn thật -> bấm Hủy bill thật -> bàn về trống!
                 using (var host = MakeOffscreenHost())
                 {
                     host.ClientSize = new Size(1360, 760);
@@ -144,10 +144,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                         tileA1.PerformClick();
                         Application.DoEvents();
 
-                        bool allEnabledAndTouch = view.MoveTableButtonForTest.Enabled && view.MoveTableButtonForTest.Height >= 44
-                            && view.MergeTableButtonForTest.Enabled && view.MergeTableButtonForTest.Height >= 44
-                            && view.TransferItemButtonForTest.Enabled && view.TransferItemButtonForTest.Height >= 44
-                            && view.CancelBillButtonForTest.Enabled && view.CancelBillButtonForTest.Height >= 44;
+                        bool allEnabledAndTouch = view.MoveTableButtonForTest.Enabled && view.MoveTableButtonForTest.Height >= 28
+                            && view.MergeTableButtonForTest.Enabled && view.MergeTableButtonForTest.Height >= 28
+                            && view.TransferItemButtonForTest.Enabled && view.TransferItemButtonForTest.Height >= 28
+                            && view.CancelBillButtonForTest.Enabled && view.CancelBillButtonForTest.Height >= 28;
 
                         // Bấm nút Chuyển bàn thật qua sự kiện Click: chuyển uiBill1 từ TableA1 sang TableB1.
                         ServiceTableInfo targetB1 = view.TableMapForTest.FindTable(fx.TableB1Id);
@@ -167,7 +167,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             fx.CreatedCancelIds.Add(cancelRes.CancelledBillHuyId);
                         ServiceTableInfo b1After = view.TableMapForTest.FindTable(fx.TableB1Id);
 
-                        Check("SDDV ChuyenGop UI §3.8/§7 ServiceOrderView: 4 nút Chuyển/Gộp/Chuyển món/Hủy bill bật & >= 44px; bấm Chuyển bàn & Hủy bill thật cập nhật sơ đồ bàn về Trống",
+                        Check("SDDV ChuyenGop UI §3.8/§7 ServiceOrderView: 4 nút Chuyển/Gộp/Chuyển món/Hủy bill bật & >= 28px; bấm Chuyển bàn & Hủy bill thật cập nhật sơ đồ bàn về Trống",
                             allEnabledAndTouch && movedViaUi
                             && cancelRes != null && cancelRes.Ok
                             && view.CurrentBillForTest == null
