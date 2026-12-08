@@ -8,7 +8,7 @@
 
 | # | Quyết định |
 |---|---|
-| T1 | Bỏ nút "Báo cáo" khỏi thanh. Menu "Báo cáo" giữ nguyên. |
+| T1 | ~~Bỏ nút "Báo cáo" khỏi thanh.~~ **Đảo ngày 08/12/2026** ([tab-bao-cao](tab-bao-cao/index.md) Q1): nút "Báo cáo" cố định như app gốc, giữa Ghi chú và Thoát. Menu "Báo cáo" giữ nguyên. |
 | T2 | Các nút khác đổi được; "Ghi chú" và "Thoát" cố định. Thêm nút "Tùy chỉnh" ở cuối thanh. |
 | T3 | Lưu riêng theo tài khoản đăng nhập, trong file cấu hình trên máy. |
 | T4 | Chọn được mọi mục cuối của thanh menu, kể cả từng báo cáo. |
@@ -19,7 +19,7 @@
 
 Ghi chú, Thoát, Tùy chỉnh nằm sát mép phải (Chiến dặn 03/12).
 
-`[nút người dùng chọn, có vạch ngăn] | Ghi chú · Thoát · Tùy chỉnh`
+`[nút người dùng chọn, có vạch ngăn] | Ghi chú · Báo cáo · Thoát · Tùy chỉnh` (Báo cáo thêm lại 08/12, cố định)
 
 Bộ mặc định = các nút đang có hôm nay trừ "Báo cáo": Dịch vụ, Quản lý, Doanh thu, Mặt hàng, Hoạt động, KQKD, Tồn kho (giữ vạch ngăn như hiện tại).
 
@@ -48,10 +48,10 @@ Giữ nhãn rút gọn hiện có; mục khác dùng tên đầy đủ, dài qu�
 
 ## Nghiệm thu
 
-1. Không còn nút "Báo cáo"; cuối thanh là Ghi chú, Thoát, Tùy chỉnh.
+1. Cuối thanh là Ghi chú, Báo cáo, Thoát, Tùy chỉnh (sửa 08/12 theo [tab-bao-cao](tab-bao-cao/nghiem-thu.md) mục 1).
 2. Thêm "Danh mục khách hàng", đổi lên đầu, Lưu: thanh đổi ngay và bấm mở đúng màn.
 3. Tắt app, mở lại cùng tài khoản: giữ nguyên. Tài khoản khác: vẫn mặc định.
-4. Bỏ hết nút rồi Lưu: chỉ còn Ghi chú, Thoát, Tùy chỉnh.
+4. Bỏ hết nút rồi Lưu: chỉ còn Ghi chú, Báo cáo, Thoát, Tùy chỉnh.
 5. Không thêm được nút thứ 13.
 6. Chọn một báo cáo: bấm nút mở đúng báo cáo đó.
 7. Tài khoản thiếu quyền không thấy chức năng đó trong cây và trên thanh.

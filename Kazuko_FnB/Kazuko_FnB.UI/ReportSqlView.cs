@@ -68,8 +68,9 @@ namespace Kazuko_FnB.UI
         internal IGridExportOutput GridExportOutputForTest { get; set; }
         internal Action<Report> PrintActionForTest { get; set; }
 
-        public ReportSqlView(UserSession session, string reportId, string reportTitle)
+        public ReportSqlView(UserSession session, string reportId, string reportTitle, bool autoLoad = true)
         {
+            _autoLoad = autoLoad;
             if (session == null)
                 throw new ArgumentNullException("session");
 
@@ -335,12 +336,14 @@ namespace Kazuko_FnB.UI
             Dictionary<string, string> displays;
             CollectParamValues(out values, out displays);
             string missingErr;
-            if (SqlReportService.ValidateRequiredParams(_metadata.Parameters, values, out missingErr))
+            if (_autoLoad && SqlReportService.ValidateRequiredParams(_metadata.Parameters, values, out missingErr))
                 LoadReportDataCore(values, displays);
         }
 
         public void ReloadAll()
         {
+            if (_parametersOnly || _holdReload)
+                return;
             if (_accessDenied)
             {
                 ApplyAccessDeniedState(true);

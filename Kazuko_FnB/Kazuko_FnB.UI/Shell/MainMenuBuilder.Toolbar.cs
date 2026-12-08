@@ -73,11 +73,12 @@ namespace Kazuko_FnB.UI
         }
 
         // Nút cố định trong mã của app đích, nằm sau các nút lấy từ DB: "|" là dải kẻ ngăn nhóm.
-        // "@note", "@exit" là nút không có mục trong SMENU. Tên khác = mục menu có sẵn (theo phân quyền).
+        // "@note", "@report", "@exit" là nút không có mục trong SMENU. Tên khác = mục menu có sẵn (theo phân quyền).
+        // "@report" cố định như app gốc, mở tab Báo cáo (docs/specs/tab-bao-cao, đảo T1 của thanh-cong-cu.md).
         private static readonly string[] ExtraToolbar =
         {
             "|",
-            "@note", "@exit"
+            "@note", "@report", "@exit"
         };
 
         private static void AddExtraToolbarButtons(MenuModel model, List<MenuNode> dbRoots, FunctionPermissions perms, Dictionary<string, int> configById, int? prepaidCardConfigVal)
@@ -93,6 +94,11 @@ namespace Kazuko_FnB.UI
                 if (key == "@note")
                 {
                     model.Toolbar.Add(new MenuNode { Id = "tb.note", Title = "Ghi chú", FullTitle = "Ghi chú", Action = MenuAction.OpenTab });
+                    continue;
+                }
+                if (key == "@report")
+                {
+                    model.Toolbar.Add(new MenuNode { Id = ReportBrowserView.MenuId, Title = "Báo cáo", FullTitle = "Báo cáo", Action = MenuAction.OpenTab });
                     continue;
                 }
                 if (key == "@exit")

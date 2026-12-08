@@ -10,7 +10,8 @@ using Kazuko_FnB.UI.Dialogs;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Thanh công cụ tùy chỉnh (docs/specs/thanh-cong-cu.md): phần người dùng chọn + Ghi chú, Thoát, Tùy chỉnh.
+    /// Thanh công cụ tùy chỉnh (docs/specs/thanh-cong-cu.md): phần người dùng chọn + Ghi chú, Báo cáo, Thoát, Tùy chỉnh
+    /// (Báo cáo cố định theo docs/specs/tab-bao-cao).
     /// Bộ mặc định là các nút do <see cref="MainMenuBuilder"/> dựng.
     /// </summary>
     internal sealed class ToolbarLayout
@@ -18,6 +19,7 @@ namespace Kazuko_FnB.UI
         public const string CustomizeId = "tb.customize";
         private const string NoteId = "tb.note";
         private const string ExitId = "tb.exit";
+        private const string ReportId = ReportBrowserView.MenuId;
 
         private readonly MenuModel _model;
         private readonly UserSession _session;
@@ -31,7 +33,7 @@ namespace Kazuko_FnB.UI
             _session = session;
             foreach (MenuNode n in model.Toolbar)
             {
-                if (n.Id == NoteId || n.Id == ExitId)
+                if (IsFixed(n))
                     continue;
                 _defaults.Add(n);
                 if (!n.IsSeparator)
@@ -67,7 +69,7 @@ namespace Kazuko_FnB.UI
             if (items.Count > 0)
                 items.Add(Separator());
             foreach (MenuNode n in _model.Toolbar)
-                if (n.Id == NoteId || n.Id == ExitId)
+                if (IsFixed(n))
                     items.Add(n);
             items.Add(new MenuNode { Id = CustomizeId, Title = "Tùy chỉnh", FullTitle = "Tùy chỉnh thanh công cụ" });
             return items;
@@ -134,6 +136,12 @@ namespace Kazuko_FnB.UI
                 else if (!string.IsNullOrEmpty(c.Id) && !_known.ContainsKey(c.Id))
                     _known[c.Id] = c;
             }
+        }
+
+        /// <summary>Nút cố định sát mép phải, không đổi được qua Tùy chỉnh.</summary>
+        private static bool IsFixed(MenuNode n)
+        {
+            return n.Id == NoteId || n.Id == ReportId || n.Id == ExitId;
         }
 
         internal static MenuNode Separator()

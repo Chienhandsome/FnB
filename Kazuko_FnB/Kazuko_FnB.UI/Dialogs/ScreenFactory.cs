@@ -83,17 +83,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 return null;
             // Mục lá của cây menu Báo cáo (SREPORT): nối KQKD / Chi tiết HĐ ngày / các báo cáo SQL đã làm; mục chưa làm mở panel thông báo.
             if (!string.IsNullOrEmpty(node.ReportId) && node.IsLeaf)
-            {
-                if (ReportMenuConstants.IsBusinessResultReport(node.ReportId))
-                    return new BusinessResultView(session);
-                if (ReportMenuConstants.IsDailyActivityReport(node.ReportId))
-                    return new DailyActivityView(session);
-                if (SqlReportRegistry.IsImplemented(node.ReportId))
-                    return new ReportSqlView(session, node.ReportId, node.Title);
-                if (AutoReportRegistry.IsImplemented(node.ReportId))
-                    return new AutoReportView(session, node.ReportId, node.Title);
-                return new ReportNotImplementedView(node.Title);
-            }
+                return CreateReportView(node, session, true);
             // Màn lịch "Theo dõi đặt phòng": form tự viết, không gắn bảng chuẩn
             // (STABLEDESCID = NULL, OPERATION = 4) nên không đi qua CatalogView.
             if (string.Equals(node.Id, BookingCalendarView.MenuId, StringComparison.Ordinal))

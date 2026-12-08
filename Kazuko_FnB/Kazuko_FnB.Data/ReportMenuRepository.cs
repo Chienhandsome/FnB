@@ -132,6 +132,36 @@ namespace Kazuko_FnB.Data
             return allowed;
         }
 
+        /// <summary>ID các báo cáo "thường dùng" (SREPORT.THUONGDUNG = 30, đang hoạt động) cho tab Báo cáo.</summary>
+        public HashSet<string> LoadFavoriteReportIds()
+        {
+            return DbHelper.Guard(LoadFavoriteReportIdsCore);
+        }
+
+        private HashSet<string> LoadFavoriteReportIdsCore()
+        {
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (FbConnection conn = KazukoConnection.Open(_databasePath))
+            using (FbCommand cmd = conn.CreateCommand())
+            {
+                cmd.CommandText =
+                    "SELECT ID FROM SREPORT " +
+                    "WHERE STATUS = @Status AND COALESCE(THUONGDUNG, 0) = @Favorite";
+                cmd.Parameters.Add("@Status", FbDbType.Integer).Value = ReportMenuConstants.ActiveStatus;
+                cmd.Parameters.Add("@Favorite", FbDbType.Integer).Value = ReportMenuConstants.FavoriteFlag;
+                using (FbDataReader r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        string id = Str(r[0]).Trim();
+                        if (id.Length > 0)
+                            ids.Add(id);
+                    }
+                }
+            }
+            return ids;
+        }
+
         private sealed class RootEntry
         {
             public readonly ReportMenuNode Node;

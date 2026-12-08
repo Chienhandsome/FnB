@@ -69,8 +69,9 @@ namespace Kazuko_FnB.UI
         internal IGridExportOutput GridExportOutputForTest { get; set; }
         internal Action<Report> PrintActionForTest { get; set; }
 
-        public AutoReportView(UserSession session, string reportId, string reportTitle)
+        public AutoReportView(UserSession session, string reportId, string reportTitle, bool autoLoad = true)
         {
+            _autoLoad = autoLoad;
             if (session == null)
                 throw new ArgumentNullException("session");
 
@@ -285,11 +286,14 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            ReloadAll();
+            if (_autoLoad)
+                ReloadAll();
         }
 
         public void ReloadAll()
         {
+            if (_parametersOnly || _holdReload)
+                return;
             if (_accessDenied)
             {
                 ApplyAccessDeniedState(true);

@@ -48,8 +48,9 @@ namespace Kazuko_FnB.UI
         /// <summary>Số lượt tải dữ liệu báo cáo thành công.</summary>
         internal int LoadCountForTest { get; private set; }
 
-        public DailyActivityView(UserSession session)
+        public DailyActivityView(UserSession session, bool autoLoad = true)
         {
+            _autoLoad = autoLoad;
             if (session == null)
                 throw new ArgumentNullException("session");
             _session = session;
@@ -157,12 +158,15 @@ namespace Kazuko_FnB.UI
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
-            LoadReportData();
+            if (_autoLoad)
+                LoadReportData();
         }
 
         /// <summary>Làm mới danh mục lọc (giữ lựa chọn hiện tại) và tải lại báo cáo.</summary>
         public void ReloadAll()
         {
+            if (_parametersOnly || _holdReload)
+                return;
             if (_reportController.IsBusy)
                 return;
 

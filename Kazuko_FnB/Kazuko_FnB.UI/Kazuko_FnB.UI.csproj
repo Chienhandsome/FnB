@@ -483,6 +483,30 @@
     <Compile Include="AutoReportView.Grid.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="AutoReportView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ReportSqlView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BusinessResultView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="DailyActivityView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MainForm.ReportBrowser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ScreenFactory.Reports.cs" />
+    <Compile Include="ReportBrowser\ReportParameterSnapshot.cs" />
+    <Compile Include="ReportBrowser\ReportBrowserIndex.cs" />
+    <Compile Include="ReportBrowser\ReportBrowserView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ReportBrowser\ReportBrowserView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OrderControlView.cs">
       <SubType>Component</SubType>
     </Compile>

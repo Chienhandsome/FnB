@@ -240,7 +240,7 @@ namespace Kazuko_FnB.UI
             if (_tabs.Find(key) == null)
             {
                 // Mục có màn thật (danh mục dựa vào bảng nhập liệu) thì dựng màn đó; không thì tab tạm.
-                Control view = Dialogs.ScreenFactory.CreateView(node, _session) ?? new PlaceholderView(node.Title);
+                Control view = CreateTabView(node) ?? new PlaceholderView(node.Title);
                 view.Dock = DockStyle.Fill;
                 view.Visible = false;
                 _views[key] = view;

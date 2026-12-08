@@ -11,6 +11,8 @@ namespace Kazuko_FnB.Domain
         public const int ReportItemType = 0;
         public const int FolderItemType = 1;
         public const int ReportRoleAllowedMode = 30;
+        /// <summary>SREPORT.THUONGDUNG = 30: báo cáo nằm trong tab con "Thường dùng".</summary>
+        public const int FavoriteFlag = 30;
 
         /// <summary>Tiền tố SREPORT.ID của Báo cáo kết quả kinh doanh (mở BusinessResultView).</summary>
         public const string BusinessResultReportIdPrefix = "9c30f012";

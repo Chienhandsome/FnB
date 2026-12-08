@@ -64,7 +64,7 @@ Hôm nay, Hôm qua | Tuần này, Tuần trước | Tháng này, Tháng trước
 
 ## 5. Lệch với bản mới (chờ Chiến quyết)
 
-1. Bản mới không có tab Báo cáo (Tất cả / Thường dùng / Tìm kiếm), không có lối vào từ nút "Báo cáo" trên thanh nút.
+1. ~~Bản mới không có tab Báo cáo, không có nút "Báo cáo".~~ Đã làm 08/12: [`../tab-bao-cao/`](../tab-bao-cao/index.md).
 2. **"N ngày gần nhất"**: gốc = hôm nay − N (đo N = 7 và 30), bản mới `AutoReportDatePresets.ComputeRange` = hôm nay − (N−1). Mặc định "30 ngày" của 4 báo cáo tổng hợp bán hàng sẽ thiếu đúng một ngày đầu.
 3. **"Tuần này"**: gốc bắt đầu Chủ nhật; giá trị ban đầu ra CN → CN tuần sau (8 ngày), menu mũi tên ra CN → T7. Bản mới Thứ Hai → Chủ nhật. Không báo cáo nào đang dùng "Tuần này" làm mặc định.
 4. Bản mới thiếu mục "Tất cả" trong giá trị ban đầu, và thiếu menu nhanh Hôm qua / Tuần trước / Tháng trước / Tháng 1–12 / Quý / Năm ngoái.
