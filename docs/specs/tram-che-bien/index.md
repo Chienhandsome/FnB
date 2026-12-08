@@ -1,6 +1,6 @@
 # Spec: Trạm chế biến, thuế suất theo nhóm, ảnh nhóm ở cây chọn món
 
-- Trạng thái: **ĐÃ DUYỆT 08/12/2026** (Chiến duyệt kèm 6 mặc định [mặc định Claude]); giao agy, tách 2 đợt (xem dưới)
+- Trạng thái: **ĐÃ DUYỆT 08/12/2026** (Chiến duyệt kèm 6 mặc định [mặc định Claude]); giao agy, tách 2 đợt (xem dưới). Đợt 1 đã push 833d7f1. Bổ sung HĐĐT nhiều thuế suất: đã duyệt 08/12
 - Base: `origin/main` @ `646f8b7`
 - Loại: **nặng** (đụng tiền: thuế của bill và hóa đơn điện tử). Thêm file CSDL phụ, không đổi cấu trúc `DATA.FDB`.
 - Nguồn: yêu cầu của sếp (ảnh hộp "Thêm nhóm dịch vụ" của sản phẩm khác), Chiến trả lời 14 câu ngày 08/12/2026.
@@ -62,5 +62,6 @@ không đổi mẫu phiếu chế biến ngoài dòng tên trạm; không sửa 
 | File | Nội dung |
 |---|---|
 | [nghiep-vu.md](nghiep-vu.md) | Lưu trữ, trạm, gán nhóm, F10 theo trạm, công thức thuế, HĐĐT, ảnh nhóm |
+| [hddt-nhieu-thue-suat.md](hddt-nhieu-thue-suat.md) | HĐĐT bill nhiều thuế suất: nhóm thuế, tách phí/chiết khấu, chia thuế (bổ sung, duyệt 08/12) |
 | [giao-dien.md](giao-dien.md) | Trang Trạm chế biến trong Cấu hình, hộp sửa nhóm, hộp F10, cây chọn món |
 | [nghiem-thu.md](nghiem-thu.md) | Acceptance criteria, kế hoạch implement, rủi ro / câu hỏi mở |

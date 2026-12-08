@@ -22,6 +22,11 @@ Thuế
 13. Thanh toán lưu `TILETHUE`, `TIENTHUE`, `TONGCONG` khớp màn hình; Quản lý bán hàng mở lại đúng số.
 14. Điều chỉnh hóa đơn: sửa bill tính lại theo thuế suất hiện tại.
 15. HĐĐT (môi trường thử): bill hai thuế suất ra hai thuế suất trên dòng, tổng khớp bill.
+15a. Bộ tính HĐĐT ví dụ [hddt-nhieu-thue-suat.md](hddt-nhieu-thue-suat.md) §5: hai dòng chiết khấu −10.000 (8%, 10%),
+    thuế 7.200 và 9.000, tổng 196.200. Có phí dịch vụ: hai dòng phí theo tỉ lệ, tổng phí khớp bill.
+15b. Bill không có nhóm thuế suất riêng: HĐĐT y hệt bản cũ (cả chế độ cộng thuế và gồm thuế).
+15c. Bill `TILETHUE = 0` có một nhóm 8%: dòng nhóm 8% cộng thuế, dòng khác gồm thuế theo mã mặc định, tổng khớp.
+15d. Nhóm đặt thuế suất 7%: chặn xuất HĐĐT, báo tên nhóm.
 
 Ảnh và chung
 16. Nhóm có ảnh hiện ảnh ở cây chọn món của Sử dụng dịch vụ và Quản lý bán hàng; nhóm không ảnh chữ thẳng hàng.

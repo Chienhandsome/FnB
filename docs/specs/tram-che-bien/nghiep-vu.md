@@ -55,6 +55,9 @@ Ký hiệu cho một bill:
 - `B = TienHang − TienGiam + Phi` (như hiện nay: sau giảm giá bill, cộng phí dịch vụ).
 
 Công thức: `TienThue = LamTron(B × Σ(a_i × r_i) / A / 100)`; `A = 0` thì `TienThue = 0`.
+Không dòng nào thuộc nhóm có thuế suất riêng thì dùng đúng công thức cũ `LamTron(B × TileThue / 100)` (kể cả khi
+`A = 0`), để bill cũ không lệch một đồng. Tính `B × Σ(a_i r_i) / A` theo đúng thứ tự đó, không làm tròn thuế suất
+bình quân.
 Tức là phân bổ `B` cho từng dòng theo tỉ lệ `a_i / A` rồi nhân thuế suất của dòng. `TongCong = LamTron(B + TienThue)`
 như hiện nay.
 
@@ -70,11 +73,10 @@ như hiện nay.
 
 ## 6. Hóa đơn điện tử
 
-- Mỗi dòng HĐĐT mang thuế suất của dòng (§5) thay vì một thuế suất chung **[mặc định Claude]**:
-  - Chế độ thuế từ bill: chia `TienThue` của bill cho các dòng theo `b_i × r_i` (b_i = phần B phân bổ), dòng cuối
-    nhận phần lệch làm tròn để tổng khớp bill.
-  - Chế độ giá đã gồm thuế: tách thuế từng dòng theo `r_i` của dòng.
-- Bill mọi dòng cùng thuế suất: HĐĐT y như hiện nay.
+- Mỗi dòng HĐĐT mang thuế suất của dòng (§5) thay vì một thuế suất chung **[mặc định Claude]**.
+- Bill không có dòng nào thuộc nhóm có thuế suất riêng: HĐĐT y như hiện nay.
+- Chi tiết (nhóm thuế, tách phí dịch vụ và chiết khấu theo thuế suất, chia tiền thuế, mã thuế chung):
+  [hddt-nhieu-thue-suat.md](hddt-nhieu-thue-suat.md).
 
 ## 7. Ảnh nhóm ở cây chọn món (Q12)
 
