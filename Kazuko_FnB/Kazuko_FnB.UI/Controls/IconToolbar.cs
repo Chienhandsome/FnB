@@ -44,7 +44,7 @@ namespace Kazuko_FnB.UI.Controls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            _iconFont = new Font(Draw.IconFont, 18f);
+            _iconFont = new Font(Draw.IconFont, 16f);
             _textFont = new Font("Segoe UI Semibold", 9f);
             BarColor = Color.White;
             ButtonColor = Color.White;
@@ -63,14 +63,14 @@ namespace Kazuko_FnB.UI.Controls
 
         public int PreferredBarHeight
         {
-            get { return (int)(92 * DpiScale); }
+            get { return (int)(84 * DpiScale); }
         }
 
         public void SetItems(IEnumerable<MenuNode> nodes)
         {
             _entries.Clear();
             foreach (MenuNode n in nodes)
-                _entries.Add(new Entry { Node = n, Glyph = n.IsSeparator ? null : GlyphMap.ForItem(n.FullTitle ?? n.Title),
+                _entries.Add(new Entry { Node = n, Label = n.IsSeparator ? "" : ToolbarShortTitles.Get(n.Title), Glyph = n.IsSeparator ? null : GlyphMap.ForItem(n.FullTitle ?? n.Title),
                     Icon = n.IsSeparator ? null : IconCatalog.ForItem(n.FullTitle ?? n.Title) });
             _hover = _down = -1;
             ComputeLayout();
@@ -102,7 +102,7 @@ namespace Kazuko_FnB.UI.Controls
             }
 
             // Mọi nút cùng một chiều rộng; cửa sổ hẹp thì thu nhỏ đều tất cả (không nhỏ hơn mức tối thiểu).
-            int nominal = (int)(128 * s), min = (int)(64 * s);
+            int nominal = (int)(112 * s), min = (int)(60 * s);
             int fixedSpace = left * 2 + seps * (sepW + gap * 2) + Math.Max(0, buttons - 1) * gap;
             int w = buttons == 0 ? nominal : Math.Max(min, Math.Min(nominal, (Width - fixedSpace) / buttons));
 
@@ -125,7 +125,6 @@ namespace Kazuko_FnB.UI.Controls
                     x += gap;
                 first = false;
                 en.Bounds = new Rectangle(x, top, w, h);
-                en.Label = en.Node.Title;
                 x += w;
             }
 
@@ -160,7 +159,7 @@ namespace Kazuko_FnB.UI.Controls
                 using (var f = new Font("Segoe UI Semibold", size))
                     foreach (Entry en in _entries)
                         if (!en.Node.IsSeparator)
-                            widest = Math.Max(widest, TextRenderer.MeasureText(en.Node.Title ?? "", f, none,
+                            widest = Math.Max(widest, TextRenderer.MeasureText(en.Label ?? "", f, none,
                                 TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
                 if (widest <= maxWidth)
                 {
@@ -195,8 +194,8 @@ namespace Kazuko_FnB.UI.Controls
                 string tip = h >= 0 ? _entries[h].Node.FullTitle : null;
                 if (h >= 0 && string.IsNullOrEmpty(tip))
                     tip = _entries[h].Node.Title;
-                bool cut = h >= 0 && TextRenderer.MeasureText(_entries[h].Node.Title ?? "", _textFont).Width > _entries[h].Bounds.Width;
-                _tip.SetToolTip(this, h >= 0 && (cut || tip != _entries[h].Node.Title) ? tip : null);
+                bool cut = h >= 0 && TextRenderer.MeasureText(_entries[h].Label ?? "", _textFont).Width > _entries[h].Bounds.Width;
+                _tip.SetToolTip(this, h >= 0 && (cut || tip != _entries[h].Label) ? tip : null);
                 Invalidate();
             }
         }
@@ -262,11 +261,11 @@ namespace Kazuko_FnB.UI.Controls
                         g.DrawPath(pen, p);
                 }
 
-                var iconRect = new Rectangle(en.Bounds.X, en.Bounds.Y + (int)(6 * s), en.Bounds.Width, (int)(30 * s));
+                var iconRect = new Rectangle(en.Bounds.X, en.Bounds.Y + (int)(6 * s), en.Bounds.Width, (int)(26 * s));
                 if (en.Icon != null)
                 {
-                    // Icon màu (PNG 96px) thu về ~28px theo DPI.
-                    int sz = (int)(28 * s);
+                    // Icon màu (PNG 96px) thu về ~25px theo DPI.
+                    int sz = (int)(25 * s);
                     var ir = new Rectangle(iconRect.X + (iconRect.Width - sz) / 2, iconRect.Y + (iconRect.Height - sz) / 2, sz, sz);
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
@@ -279,8 +278,8 @@ namespace Kazuko_FnB.UI.Controls
                 }
 
                 // Vùng chữ rộng hơn ngưỡng đo (Bounds.Width - 6s) để DrawText không tự ngắt thêm dòng.
-                var textRect = new Rectangle(en.Bounds.X + (int)(1 * s), en.Bounds.Y + (int)(38 * s),
-                    en.Bounds.Width - (int)(2 * s), en.Bounds.Height - (int)(40 * s));
+                var textRect = new Rectangle(en.Bounds.X + (int)(1 * s), en.Bounds.Y + (int)(33 * s),
+                    en.Bounds.Width - (int)(2 * s), en.Bounds.Height - (int)(35 * s));
                 // Nhãn luôn một dòng (cỡ chữ đã chọn ở FitTextFont); căn giữa dọc trong vùng chữ.
                 TextRenderer.DrawText(g, en.Label ?? en.Node.Title, _textFont, textRect, TextColor,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |

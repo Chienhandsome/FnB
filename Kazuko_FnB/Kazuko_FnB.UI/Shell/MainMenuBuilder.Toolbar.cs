@@ -55,21 +55,9 @@ namespace Kazuko_FnB.UI
             "Theo dõi đặt phòng"
         };
 
-        // Nhãn rút gọn cho nút thanh công cụ (chỉ hiển thị; tên đầy đủ vẫn ở tooltip và FullTitle, DB không đổi).
-        private static readonly Dictionary<string, string> ToolbarShortTitles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "Sử dụng dịch vụ", "Dịch vụ" },
-            { "Quản lý bán hàng", "Quản lý" },
-            { "Thống kê doanh thu", "Doanh thu" },
-            { "Thống kê mặt hàng bán", "Mặt hàng" },
-            { "Chi tiết hoạt động", "Hoạt động" },
-            { "Tổng hợp KQKD", "KQKD" }
-        };
-
         private static string ShortToolbarTitle(string full)
         {
-            string shortTitle;
-            return ToolbarShortTitles.TryGetValue(full ?? "", out shortTitle) ? shortTitle : full;
+            return ToolbarShortTitles.Get(full);
         }
 
         // Nút cố định trong mã của app đích, nằm sau các nút lấy từ DB: "|" là dải kẻ ngăn nhóm.

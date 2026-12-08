@@ -44,7 +44,7 @@ Bộ mặc định = các nút đang có hôm nay trừ "Báo cáo": Dịch vụ
 
 ## Nhãn và biểu tượng
 
-Giữ nhãn rút gọn hiện có; mục khác dùng tên đầy đủ, dài quá thì cắt "…" và hiện tooltip. Biểu tượng lấy theo `IconCatalog`; bổ sung ánh xạ cứng cho mục đang rơi về biểu tượng mặc định nếu có hình phù hợp trong `Assets`.
+Mọi nút (mặc định và nút thêm qua Tùy chỉnh) dùng nhãn rút gọn theo bảng `Shell/ToolbarShortTitles.cs` (Chiến yêu cầu 08/12); mục không có trong bảng dùng tên đầy đủ, dài quá thì cắt "…". Nhãn khác tên đầy đủ thì tooltip hiện tên đầy đủ. Nút cao 84 px, rộng tối đa 112 px (× DPI; 08/12, trước là 92 và 128). Biểu tượng lấy theo `IconCatalog`; bổ sung ánh xạ cứng cho mục đang rơi về biểu tượng mặc định nếu có hình phù hợp trong `Assets`.
 
 ## Nghiệm thu
 
