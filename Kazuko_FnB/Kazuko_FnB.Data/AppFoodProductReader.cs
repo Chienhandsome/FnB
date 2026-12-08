@@ -20,7 +20,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT M.ID, M.CODE, M.NAME, M.DDONVITINHID, U.NAME AS UNITNAME, COALESCE(M.GIABAN, 0) AS GIABAN, " +
+                    "SELECT M.ID, M.CODE, M.NAME, M.DNHOMMATHANGID, M.DDONVITINHID, U.NAME AS UNITNAME, COALESCE(M.GIABAN, 0) AS GIABAN, " +
                     "COALESCE(G.DLOAIDOID, '1') AS DRINKTYPE " +
                     "FROM DMATHANG M " +
                     "LEFT JOIN DNHOMMATHANG G ON G.ID = M.DNHOMMATHANGID " +
@@ -38,7 +38,8 @@ namespace Kazuko_FnB.Data
                         Price = DbHelper.Dec(r["GIABAN"]),
                         UnitId = DbHelper.Str(r["DDONVITINHID"]) ?? "",
                         UnitName = DbHelper.Str(r["UNITNAME"]) ?? "",
-                        DrinkTypeId = DbHelper.Str(r["DRINKTYPE"]) ?? "1"
+                        DrinkTypeId = DbHelper.Str(r["DRINKTYPE"]) ?? "1",
+                        GroupId = DbHelper.Str(r["DNHOMMATHANGID"]) ?? ""
                     });
                 }
                 return list;

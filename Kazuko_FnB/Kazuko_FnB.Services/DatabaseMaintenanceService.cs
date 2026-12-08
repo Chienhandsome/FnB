@@ -273,8 +273,10 @@ namespace Kazuko_FnB.Services
             {
                 _backupRepo.Restore(fullBackup, fullTarget, targetExistedBefore);
                 string note = AppFoodBackupCompanion.Join(
-                    EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
-                    AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
+                    AppFoodBackupCompanion.Join(
+                        EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                        AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)),
+                    KitchenStationBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
                 return DatabaseOperationResult.Ok(WithNote(RestoreSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
@@ -286,12 +288,14 @@ namespace Kazuko_FnB.Services
             }
         }
 
-        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
+        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood, Trạm chế biến) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
         public string BackupEInvoiceCompanion(string sourceDatabasePath, string mainBackupPath)
         {
             return AppFoodBackupCompanion.Join(
-                EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
-                AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
+                AppFoodBackupCompanion.Join(
+                    EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                    AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)),
+                KitchenStationBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
         }
 
         private static string WithNote(string message, string note)

@@ -384,14 +384,15 @@ namespace Kazuko_FnB.UI
             if (_current == null)
                 return;
             string message;
+            Dictionary<string, string> groupMap = _service.LoadProductGroupMap();
             bool ok = KitchenPrintCoordinator.PrintExternal(this, _session.DatabasePath, _session,
                 AppFoodText.Platform(_current.Platform), AppFoodText.Platform(_current.Platform) + " " + _current.ShortCode,
-                AppFoodRules.KitchenItems(_current), out message);
-            _service.LogPrint(_current, ok ? "In xong" : (message ?? "Không in được"));
+                AppFoodRules.KitchenItems(_current, groupMap), out message);
+            _service.LogPrint(_current, ok ? (string.IsNullOrEmpty(message) ? "In xong" : "In xong (" + message + ")") : (message ?? "Không in được"));
             if (!ok && !string.IsNullOrEmpty(message))
-                Msg.Warning(FindForm(), message + (auto ? "\r\nĐơn vẫn được nhận; dùng nút \"In lại\" sau khi cấu hình máy in." : ""));
-            if (_current.Lines.Any(l => !l.IsMapped) && ok)
-                Msg.Info(FindForm(), "Có món chưa ánh xạ nên in vào máy in mặc định của đồ uống. Vào tab Ánh xạ món để gán.");
+                Msg.Warning(FindForm(), message + (auto ? "\r\nĐơn vẫn được nhận; dùng nút \"In lại\" sau khi cấu hình trạm chế biến." : ""));
+            else if (ok && !string.IsNullOrEmpty(message))
+                Msg.Info(FindForm(), message + "\r\nVào tab Ánh xạ món hoặc Cấu hình ▸ Trạm chế biến để kiểm tra.");
         }
 
         private void DoLog()

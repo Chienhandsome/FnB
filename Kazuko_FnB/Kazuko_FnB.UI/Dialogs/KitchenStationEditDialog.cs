@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Printing;
+
+namespace Kazuko_FnB.UI.Dialogs
+{
+    /// <summary>
+    /// Hộp thoại Thêm / Sửa một Trạm chế biến (docs/specs/tram-che-bien/giao-dien.md §1).
+    /// Lưu ghi ngay vào file phụ &lt;CSDL&gt;_TRAM.FDB qua <see cref="KitchenStationService"/>.
+    /// </summary>
+    internal sealed class KitchenStationEditDialog : ThemedDialog
+    {
+        private readonly KitchenStationService _service;
+        private readonly KitchenStation _station;
+        private readonly List<FieldFrame> _frames = new List<FieldFrame>();
+
+        private readonly InputBox _txtName = new InputBox { Placeholder = "VD: Quầy trà sữa, Bếp mì..." };
+        private readonly ComboBox _cboPrinter = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            FlatStyle = FlatStyle.Flat
+        };
+        private readonly NumberBox _numCopies = new NumberBox
+        {
+            Minimum = 1,
+            Maximum = 5,
+            DecimalPlaces = 0,
+            ThousandsSeparator = false,
+            BorderStyle = BorderStyle.None
+        };
+        private readonly ThemedCheckBox _chkActive = new ThemedCheckBox { Text = "Đang dùng", AutoSize = false };
+
+        private readonly FlatButton _btnSave;
+        private readonly FlatButton _btnClose;
+
+        public string SavedId { get; private set; }
+
+        internal InputBox NameBoxForTest { get { return _txtName; } }
+        internal ComboBox PrinterComboForTest { get { return _cboPrinter; } }
+        internal NumberBox CopiesBoxForTest { get { return _numCopies; } }
+        internal ThemedCheckBox ActiveCheckForTest { get { return _chkActive; } }
+        internal FlatButton SaveButtonForTest { get { return _btnSave; } }
+
+        public KitchenStationEditDialog(UserSession session, KitchenStation existing, IList<string> installedPrinters = null)
+            : base(
+                existing == null ? "TRẠM CHẾ BIẾN - THÊM MỚI" : "TRẠM CHẾ BIẾN - SỬA",
+                "Lưu ghi ngay vào dữ liệu trạm chế biến",
+                460,
+                300)
+        {
+            if (session == null)
+                throw new ArgumentNullException("session");
+            _service = new KitchenStationService(session.DatabasePath);
+            _station = existing != null
+                ? new KitchenStation
+                {
+                    Id = existing.Id,
+                    Name = existing.Name,
+                    PrinterName = existing.PrinterName,
+                    Copies = existing.Copies,
+                    Active = existing.Active,
+                    SortOrder = existing.SortOrder
+                }
+                : new KitchenStation
+                {
+                    Copies = Math.Max(1, Math.Min(5, SystemConfig.SoLienInCheBien)),
+                    Active = true
+                };
+
+            FitBody(440, 184);
+            Body.AutoScroll = false;
+
+            _btnClose = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            _btnSave = AddButton("Lưu", "primary", delegate { DoSave(); });
+            CancelButton = _btnClose;
+            AcceptButton = _btnSave;
+
+            BuildFields(installedPrinters ?? KitchenPrintCoordinator.LoadInstalledPrinters());
+            BindValues();
+            ApplyDialogTheme();
+
+            Shown += delegate
+            {
+                _txtName.Inner.Focus();
+                _txtName.Inner.SelectAll();
+            };
+        }
+
+        private void BuildFields(IList<string> installedPrinters)
+        {
+            float s = Dpi;
+            int leftPad = (int)(14 * s);
+            int labelW = (int)(110 * s);
+            int gap = (int)(8 * s);
+            int editX = leftPad + labelW + gap;
+            int editW = Math.Max((int)(200 * s), Body.ClientSize.Width - editX - leftPad);
+            int rowH = (int)(32 * s);
+            int step = (int)(40 * s);
+            int y = (int)(12 * s);
+
+            // 1. Tên trạm
+            AddLabel("Tên trạm *", leftPad, y, labelW, rowH);
+            _txtName.SetBounds(editX, y, editW, rowH);
+            _txtName.Inner.MaxLength = 200;
+            _txtName.TabIndex = 0;
+            Body.Controls.Add(_txtName);
+            y += step;
+
+            // 2. Máy in
+            AddLabel("Máy in", leftPad, y, labelW, rowH);
+            _cboPrinter.Items.Add("");
+            if (installedPrinters != null)
+            {
+                for (int i = 0; i < installedPrinters.Count; i++)
+                {
+                    string p = (installedPrinters[i] ?? "").Trim();
+                    if (p.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, p))
+                        _cboPrinter.Items.Add(p);
+                }
+            }
+            string existingPrinter = (_station.PrinterName ?? "").Trim();
+            if (existingPrinter.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, existingPrinter))
+                _cboPrinter.Items.Add(existingPrinter);
+
+            var printerFrame = new FieldFrame(_cboPrinter, 0);
+            printerFrame.SetBounds(editX, y, editW, rowH);
+            printerFrame.TabIndex = 1;
+            _frames.Add(printerFrame);
+            Body.Controls.Add(printerFrame);
+            y += step;
+
+            // 3. Số liên (1-5)
+            AddLabel("Số liên", leftPad, y, labelW, rowH);
+            var copiesFrame = new FieldFrame(_numCopies, 0);
+            copiesFrame.SetBounds(editX, y, (int)(110 * s), rowH);
+            copiesFrame.TabIndex = 2;
+            _frames.Add(copiesFrame);
+            Body.Controls.Add(copiesFrame);
+
+            var lblRange = new Label
+            {
+                Text = "(1 – 5 liên)",
+                AutoSize = false,
+                Tag = "muted",
+                UseMnemonic = false,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            lblRange.SetBounds(copiesFrame.Right + (int)(10 * s), y, (int)(120 * s), rowH);
+            Body.Controls.Add(lblRange);
+            y += step;
+
+            // 4. Đang dùng
+            _chkActive.SetBounds(editX, y, editW, (int)(28 * s));
+            _chkActive.CheckAlign = ContentAlignment.MiddleLeft;
+            _chkActive.TextAlign = ContentAlignment.MiddleLeft;
+            _chkActive.TabIndex = 3;
+            Body.Controls.Add(_chkActive);
+        }
+
+        private void AddLabel(string text, int x, int y, int w, int h)
+        {
+            var lbl = new Label
+            {
+                Text = text,
+                AutoSize = false,
+                AutoEllipsis = true,
+                UseMnemonic = false,
+                TextAlign = ContentAlignment.MiddleLeft,
+                TabStop = false
+            };
+            lbl.SetBounds(x, y, w, h);
+            Body.Controls.Add(lbl);
+        }
+
+        private void BindValues()
+        {
+            _txtName.Text = _station.Name ?? "";
+            string prn = (_station.PrinterName ?? "").Trim();
+            int selIdx = 0;
+            for (int i = 0; i < _cboPrinter.Items.Count; i++)
+            {
+                if (string.Equals(Convert.ToString(_cboPrinter.Items[i]), prn, StringComparison.OrdinalIgnoreCase))
+                {
+                    selIdx = i;
+                    break;
+                }
+            }
+            _cboPrinter.SelectedIndex = selIdx;
+            _numCopies.Value = Math.Max(1, Math.Min(5, _station.Copies));
+            _chkActive.Checked = _station.Active;
+        }
+
+        private void DoSave()
+        {
+            _station.Name = (_txtName.Text ?? "").Trim();
+            _station.PrinterName = (Convert.ToString(_cboPrinter.SelectedItem) ?? "").Trim();
+            _station.Copies = Convert.ToInt32(_numCopies.Value);
+            _station.Active = _chkActive.Checked;
+
+            string error;
+            string savedId;
+            try
+            {
+                savedId = _service.SaveStation(_station, out error);
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(this, "Không lưu được trạm chế biến: " + ex.Message);
+                return;
+            }
+
+            if (error != null)
+            {
+                Msg.Warning(this, error);
+                _txtName.Inner.Focus();
+                _txtName.Inner.SelectAll();
+                return;
+            }
+
+            SavedId = savedId;
+            RaiseSaved();
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private static bool ContainsIgnoreCase(ComboBox.ObjectCollection items, string value)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (string.Equals(Convert.ToString(items[i]), value, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        protected override void ApplyDialogTheme()
+        {
+            base.ApplyDialogTheme();
+            ThemeTokens t = ThemeManager.Current;
+            for (int i = 0; i < _frames.Count; i++)
+                _frames[i].ApplyTheme(t, Body.BackColor);
+        }
+    }
+}

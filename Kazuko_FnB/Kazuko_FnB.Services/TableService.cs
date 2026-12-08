@@ -108,6 +108,33 @@ namespace Kazuko_FnB.Services
             return _repo.LoadMenuGroups();
         }
 
+        public List<ImageRecord> LoadMenuImages()
+        {
+            return LoadMenuImages(LoadMenuGroups());
+        }
+
+        public List<ImageRecord> LoadMenuImages(IEnumerable<ProductGroupRow> groups)
+        {
+            if (groups == null)
+                return new List<ImageRecord>();
+            var ids = new List<string>();
+            foreach (ProductGroupRow g in groups)
+            {
+                if (g != null && !string.IsNullOrEmpty(g.ImageId))
+                    ids.Add(g.ImageId);
+            }
+            if (ids.Count == 0)
+                return new List<ImageRecord>();
+            try
+            {
+                return new ImageRepository(_databasePath).LoadByIds(ids);
+            }
+            catch (DataAccessException)
+            {
+                return new List<ImageRecord>();
+            }
+        }
+
         public List<ServiceMenuItem> LoadMenuItems()
         {
             return _repo.LoadMenuItems(SystemConfig.SapXepThuTuTheo == 1);

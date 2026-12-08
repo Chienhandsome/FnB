@@ -175,24 +175,20 @@ namespace Kazuko_FnB.UI
             if (_kitchenPrintCoordinator.IsBusy)
                 return;
 
-            IKitchenPrinterStore store = KitchenPrinterStoreForTest ?? KitchenPrintCoordinator.CreateDefaultPrinterStore();
-            KitchenPrintPlan plan = _service.BuildKitchenPrintPlan(_currentBill.Id, store);
+            List<string> installedPrinters = KitchenPrinterStoreForTest != null
+                ? KitchenPrinterStoreForTest.GetInstalledPrinters()
+                : KitchenPrintCoordinator.LoadInstalledPrinters();
+            KitchenPrintPlan plan = _service.BuildKitchenPrintPlan(_currentBill.Id, installedPrinters);
 
-            if (!plan.Ok && !plan.NeedsPrinterSetup)
+            if (!plan.Ok)
             {
-                if (!autoPrint)
+                if (!autoPrint && !string.IsNullOrEmpty(plan.ErrorMessage))
                     ShowWarning(plan.ErrorMessage);
                 return;
             }
 
             if (autoPrint || SuppressPopup)
             {
-                if (plan.NeedsPrinterSetup)
-                {
-                    if (!autoPrint)
-                        ShowWarning(plan.ErrorMessage);
-                    return;
-                }
                 _kitchenPrintCoordinator.ExecuteBatches(
                     this,
                     _btnKitchenPrint,
@@ -207,7 +203,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, store))
+            using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, installedPrinters))
             {
                 dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                 dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;

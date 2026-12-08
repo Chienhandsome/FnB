@@ -119,7 +119,8 @@ namespace Kazuko_FnB.UI
 
         private void LoadLookups()
         {
-            _menuPicker.SetData(_tableService.LoadMenuGroups(), _tableService.LoadMenuItems());
+            List<ProductGroupRow> menuGroups = _tableService.LoadMenuGroups();
+            _menuPicker.SetData(menuGroups, _tableService.LoadMenuItems(), _tableService.LoadMenuImages(menuGroups));
             IList<LookupItem> items = LoadCustomerLookupItems();
             _updatingUi = true;
             try { _cboCustomer.SetItems(items); }

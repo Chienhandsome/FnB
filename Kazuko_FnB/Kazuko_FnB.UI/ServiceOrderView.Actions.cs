@@ -127,7 +127,8 @@ namespace Kazuko_FnB.UI
         public void ReloadAll()
         {
             _tableMap.ReloadAll();
-            _menuPicker.SetData(_service.LoadMenuGroups(), _service.LoadMenuItems());
+            List<ProductGroupRow> menuGroups = _service.LoadMenuGroups();
+            _menuPicker.SetData(menuGroups, _service.LoadMenuItems(), _service.LoadMenuImages(menuGroups));
 
             IList<LookupItem> customers = LoadCustomerLookupItems();
             _updatingUi = true;

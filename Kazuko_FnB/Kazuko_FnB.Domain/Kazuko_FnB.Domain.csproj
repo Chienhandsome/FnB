@@ -80,6 +80,7 @@
     <Compile Include="ServiceOrderModels.cs" />
     <Compile Include="ServicePaymentModels.cs" />
     <Compile Include="ServicePrintModels.cs" />
+    <Compile Include="KitchenStationModels.cs" />
     <Compile Include="ServiceTransferModels.cs" />
     <Compile Include="SalesManageModels.cs" />
     <Compile Include="VoucherModels.cs" />

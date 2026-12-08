@@ -153,6 +153,9 @@
     <Compile Include="TableService.ReducePassword.cs" />
     <Compile Include="TableService.Cancel.cs" />
     <Compile Include="KitchenPrintRules.cs" />
+    <Compile Include="KitchenStationBackupCompanion.cs" />
+    <Compile Include="KitchenStationCache.cs" />
+    <Compile Include="KitchenStationService.cs" />
     <Compile Include="TableService.Print.cs" />
     <Compile Include="OrderModePolicy.cs" />
     <Compile Include="ReturnItemRules.cs" />

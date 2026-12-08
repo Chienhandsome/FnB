@@ -71,6 +71,8 @@ namespace Kazuko_FnB.UI.Printing
             job.Parameters["KHU VỰC"] = areaName ?? "";
             job.Parameters["LẦN IN"] = printSeq;
             job.Parameters["LOAIDO"] = drinkTypeCaption ?? "";
+            job.Parameters["TENTRAM"] = drinkTypeCaption ?? "";
+            job.Parameters["TRAM"] = drinkTypeCaption ?? "";
             job.Parameters["TENBAN"] = tableName ?? "";
             job.Parameters["DBAN_NAME"] = tableName ?? "";
             job.Parameters["TENKHUVUC"] = areaName ?? "";
@@ -85,6 +87,31 @@ namespace Kazuko_FnB.UI.Printing
             job.Parameters[PrintConstants.ConfigCompanyAddress] = company.CompanyAddress ?? "";
             job.Parameters[PrintConstants.ConfigCompanyPhone] = company.CompanyPhone ?? "";
 
+            return job;
+        }
+
+        /// <summary>Dựng phiếu in thử "IN THỬ — &lt;tên trạm&gt;" cho màn Cấu hình ▸ Trạm chế biến (giao-dien.md §1).</summary>
+        public static PrintJobData BuildTestTicket(
+            string stationName,
+            CompanyPrintInfo companyInfo,
+            string printedBy,
+            DateTime printedAt)
+        {
+            string name = (stationName ?? "").Trim();
+            string title = "IN THỬ — " + name;
+            var items = new List<KitchenPendingItem>
+            {
+                new KitchenPendingItem
+                {
+                    ItemName = title,
+                    UnitName = "Phần",
+                    Quantity = 1m,
+                    Note = "Kiểm tra kết nối máy in trạm chế biến"
+                }
+            };
+            PrintJobData job = Build("IN-THU", "Kiểm tra máy in", name, name, 1, items, companyInfo, printedBy, printedAt);
+            job.PreviewTitle = title;
+            job.Parameters["Tiêu đề"] = title;
             return job;
         }
 

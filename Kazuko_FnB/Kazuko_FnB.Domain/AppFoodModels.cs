@@ -185,6 +185,7 @@ namespace Kazuko_FnB.Domain
         public string UnitId { get; set; }
         public string UnitName { get; set; }
         public string DrinkTypeId { get; set; }
+        public string GroupId { get; set; }
 
         public override string ToString()
         {

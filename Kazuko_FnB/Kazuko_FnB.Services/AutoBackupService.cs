@@ -400,6 +400,7 @@ namespace Kazuko_FnB.Services
                         deleted++;
                         EInvoiceBackupCompanion.DeleteFor(obsolete[i]);
                         AppFoodBackupCompanion.DeleteFor(obsolete[i]);
+                        KitchenStationBackupCompanion.DeleteFor(obsolete[i]);
                     }
                 }
             }

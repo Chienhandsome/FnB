@@ -27,6 +27,9 @@ namespace Kazuko_FnB.UI
         private readonly List<ProductGroupRow> _groups = new List<ProductGroupRow>();
         private readonly List<ServiceMenuItem> _allItems = new List<ServiceMenuItem>();
         private readonly List<ServiceMenuItem> _filtered = new List<ServiceMenuItem>();
+        private readonly Dictionary<string, byte[]> _imageBytesById = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        private ImageList _groupImages;
+        private List<Image> _groupBitmaps;
 
         private string _selectedGroupId = "";
         private string _priceLevelId = "1";
@@ -188,7 +191,7 @@ namespace Kazuko_FnB.UI
             _productGrid.Columns.Add(colPrice);
         }
 
-        public void SetData(List<ProductGroupRow> groups, List<ServiceMenuItem> items)
+        public void SetData(List<ProductGroupRow> groups, List<ServiceMenuItem> items, IList<ImageRecord> images = null)
         {
             _groups.Clear();
             if (groups != null)
@@ -196,6 +199,16 @@ namespace Kazuko_FnB.UI
             _allItems.Clear();
             if (items != null)
                 _allItems.AddRange(items);
+            _imageBytesById.Clear();
+            if (images != null)
+            {
+                for (int i = 0; i < images.Count; i++)
+                {
+                    ImageRecord rec = images[i];
+                    if (rec != null && !string.IsNullOrEmpty(rec.Id) && rec.Data != null && rec.Data.Length > 0)
+                        _imageBytesById[rec.Id] = rec.Data;
+                }
+            }
 
             BuildGroupTree();
             ApplyFilter();
@@ -284,7 +297,9 @@ namespace Kazuko_FnB.UI
             try
             {
                 _groupTree.Nodes.Clear();
-                var root = new TreeNode("Tất cả") { Tag = "" };
+                Dictionary<string, int> imageIndexById = RebuildGroupImageList();
+
+                var root = new TreeNode("Tất cả", 0, 0) { Tag = "" };
                 var byParent = new Dictionary<string, List<ProductGroupRow>>(StringComparer.Ordinal);
                 foreach (ProductGroupRow g in _groups)
                 {
@@ -297,7 +312,7 @@ namespace Kazuko_FnB.UI
                     }
                     list.Add(g);
                 }
-                AddGroupNodes(root.Nodes, "", byParent);
+                AddGroupNodes(root.Nodes, "", byParent, imageIndexById);
                 _groupTree.Nodes.Add(root);
                 root.Expand();
                 _groupTree.SelectedNode = root;
@@ -309,15 +324,78 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private static void AddGroupNodes(TreeNodeCollection target, string parentId, Dictionary<string, List<ProductGroupRow>> byParent)
+        private Dictionary<string, int> RebuildGroupImageList()
+        {
+            float s = DeviceDpi / 96f;
+            int imgSize = Math.Max(16, (int)Math.Round(20 * s));
+            _groupTree.ItemHeight = Math.Max((int)Math.Ceiling(24 * s), imgSize + 4);
+
+            ImageList oldList = _groupImages;
+            List<Image> oldBitmaps = _groupBitmaps;
+            var bitmaps = new List<Image>();
+            var imgList = new ImageList
+            {
+                ColorDepth = ColorDepth.Depth32Bit,
+                ImageSize = new Size(imgSize, imgSize)
+            };
+            // Chỉ số 0: ô vuông trong suốt để nhóm không có ảnh vẫn thẳng hàng chữ (giao-dien.md §4).
+            // Không Dispose Bitmap ngay: ImageList chỉ đọc ảnh gốc khi tạo handle lúc vẽ cây.
+            var blank = new Bitmap(imgSize, imgSize);
+            bitmaps.Add(blank);
+            imgList.Images.Add(blank);
+
+            var indexMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                string imgId = _groups[i].ImageId;
+                if (string.IsNullOrEmpty(imgId) || indexMap.ContainsKey(imgId))
+                    continue;
+                byte[] bytes;
+                if (!_imageBytesById.TryGetValue(imgId, out bytes) || bytes == null || bytes.Length == 0)
+                    continue;
+                Bitmap thumb = ImageUtil.Thumb(bytes, imgSize);
+                bitmaps.Add(thumb);
+                indexMap[imgId] = imgList.Images.Count;
+                imgList.Images.Add(thumb);
+            }
+
+            _groupTree.ImageList = imgList;
+            _groupImages = imgList;
+            _groupBitmaps = bitmaps;
+            if (oldList != null)
+                oldList.Dispose();
+            DisposeBitmaps(oldBitmaps);
+            return indexMap;
+        }
+
+        private static void DisposeBitmaps(List<Image> bitmaps)
+        {
+            if (bitmaps == null)
+                return;
+            for (int i = 0; i < bitmaps.Count; i++)
+                bitmaps[i].Dispose();
+        }
+
+        private static void AddGroupNodes(
+            TreeNodeCollection target,
+            string parentId,
+            Dictionary<string, List<ProductGroupRow>> byParent,
+            Dictionary<string, int> imageIndexById)
         {
             List<ProductGroupRow> list;
             if (!byParent.TryGetValue(parentId, out list))
                 return;
             foreach (ProductGroupRow g in list)
             {
-                var node = new TreeNode(g.Name) { Tag = g.Id };
-                AddGroupNodes(node.Nodes, g.Id, byParent);
+                int imgIdx = 0;
+                if (!string.IsNullOrEmpty(g.ImageId))
+                {
+                    int mapped;
+                    if (imageIndexById.TryGetValue(g.ImageId, out mapped))
+                        imgIdx = mapped;
+                }
+                var node = new TreeNode(g.Name, imgIdx, imgIdx) { Tag = g.Id };
+                AddGroupNodes(node.Nodes, g.Id, byParent, imageIndexById);
                 target.Add(node);
             }
         }
@@ -381,7 +459,17 @@ namespace Kazuko_FnB.UI
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                if (_groupImages != null)
+                {
+                    _groupTree.ImageList = null;
+                    _groupImages.Dispose();
+                    _groupImages = null;
+                }
+                DisposeBitmaps(_groupBitmaps);
+                _groupBitmaps = null;
+            }
             base.Dispose(disposing);
         }
     }

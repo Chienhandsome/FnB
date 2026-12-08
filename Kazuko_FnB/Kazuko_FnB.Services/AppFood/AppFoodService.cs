@@ -300,5 +300,17 @@ namespace Kazuko_FnB.Services
             _repo.DeleteMapping(id);
             return new AppFoodResult { Ok = true };
         }
+
+        /// <summary>Bản đồ DMATHANG.ID -> DNHOMMATHANGID phục vụ phân tuyến trạm chế biến cho đơn AppFood.</summary>
+        public Dictionary<string, string> LoadProductGroupMap()
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (AppFoodProduct p in Products())
+            {
+                if (!string.IsNullOrEmpty(p.Id))
+                    map[p.Id] = p.GroupId ?? "";
+            }
+            return map;
+        }
     }
 }

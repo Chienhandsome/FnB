@@ -30,6 +30,48 @@ namespace Kazuko_FnB.Data
             return list;
         }
 
+        /// <summary>Chỉ đọc các ảnh theo danh sách ID (tham số hóa theo lô, không nạp thừa toàn bộ thư viện ảnh).</summary>
+        public List<ImageRecord> LoadByIds(IEnumerable<string> ids)
+        {
+            var result = new List<ImageRecord>();
+            if (ids == null)
+                return result;
+
+            var unique = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string raw in ids)
+            {
+                string id = (raw ?? "").Trim();
+                if (id.Length > 0 && seen.Add(id))
+                    unique.Add(id);
+            }
+            if (unique.Count == 0)
+                return result;
+
+            const int chunkSize = 100;
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                for (int offset = 0; offset < unique.Count; offset += chunkSize)
+                {
+                    int count = Math.Min(chunkSize, unique.Count - offset);
+                    var placeholders = new string[count];
+                    var args = new object[count * 2];
+                    for (int i = 0; i < count; i++)
+                    {
+                        string paramName = "@I" + i;
+                        placeholders[i] = paramName;
+                        args[i * 2] = paramName;
+                        args[i * 2 + 1] = unique[offset + i];
+                    }
+                    string sql = "SELECT ID, NAME, IMAGE FROM SIMAGE WHERE STATUS = 30 AND ID IN (" + string.Join(", ", placeholders) + ")";
+                    DataTable dt = DbHelper.Table(conn, null, sql, args);
+                    foreach (DataRow r in dt.Rows)
+                        result.Add(new ImageRecord { Id = DbHelper.Str(r[0]), Name = DbHelper.Str(r[1]) ?? "", Data = r[2] as byte[] });
+                }
+                return result;
+            });
+        }
+
         public byte[] Get(string id)
         {
             if (string.IsNullOrEmpty(id))

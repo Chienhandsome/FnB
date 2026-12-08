@@ -208,41 +208,44 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void ServicePrintPureRuleTests()
         {
-            // 1. KitchenPrintRules.ComputePendingItems: chênh lệch dương/âm, ngưỡng |100*SUM| > 1.
+            // 1. KitchenPrintRules.ComputePendingItems: chênh lệch dương/âm, ngưỡng |100*SUM| > 1, ưu tiên GroupId từ dòng bill.
             var billLines = new List<KitchenRawLine>
             {
-                new KitchenRawLine { ItemName = "Phở", UnitId = "U1", UnitName = "Tô", DrinkTypeId = "0", Quantity = 3m, UnitPrice = 50000m, Note = "Ít hành" },
-                new KitchenRawLine { ItemName = "Trà", UnitId = "U2", UnitName = "Ly", DrinkTypeId = "1", Quantity = 2m, UnitPrice = 20000m, Note = "" },
-                new KitchenRawLine { ItemName = "Khăn", UnitId = "U2", UnitName = "Cái", DrinkTypeId = "1", Quantity = 1.005m, UnitPrice = 5000m, Note = "" }
+                new KitchenRawLine { ItemName = "Phở", UnitId = "U1", UnitName = "Tô", DrinkTypeId = "0", GroupId = "G-FOOD", Quantity = 3m, UnitPrice = 50000m, Note = "Ít hành" },
+                new KitchenRawLine { ItemName = "Trà", UnitId = "U2", UnitName = "Ly", DrinkTypeId = "1", GroupId = "G-DRINK", Quantity = 2m, UnitPrice = 20000m, Note = "" },
+                new KitchenRawLine { ItemName = "Khăn", UnitId = "U2", UnitName = "Cái", DrinkTypeId = "1", GroupId = "G-NONE", Quantity = 1.005m, UnitPrice = 5000m, Note = "" }
             };
             var printed = new List<KitchenRawLine>
             {
-                new KitchenRawLine { ItemName = "Phở", UnitId = "U1", UnitName = "Tô", DrinkTypeId = "0", Quantity = 1m, UnitPrice = 50000m, Note = "Ít hành" },
-                new KitchenRawLine { ItemName = "Trà", UnitId = "U2", UnitName = "Ly", DrinkTypeId = "1", Quantity = 3m, UnitPrice = 20000m, Note = "" },
-                new KitchenRawLine { ItemName = "Khăn", UnitId = "U2", UnitName = "Cái", DrinkTypeId = "1", Quantity = 1.00m, UnitPrice = 5000m, Note = "" }
+                new KitchenRawLine { ItemName = "Phở", UnitId = "U1", UnitName = "Tô", DrinkTypeId = "0", GroupId = "", Quantity = 1m, UnitPrice = 50000m, Note = "Ít hành" },
+                new KitchenRawLine { ItemName = "Trà", UnitId = "U2", UnitName = "Ly", DrinkTypeId = "1", GroupId = "G-DRINK", Quantity = 3m, UnitPrice = 20000m, Note = "" },
+                new KitchenRawLine { ItemName = "Khăn", UnitId = "U2", UnitName = "Cái", DrinkTypeId = "1", GroupId = "G-NONE", Quantity = 1.00m, UnitPrice = 5000m, Note = "" }
             };
             List<KitchenPendingItem> diff = KitchenPrintRules.ComputePendingItems(billLines, printed, true);
             bool diffOk = diff.Count == 2
-                && diff[0].ItemName == "Phở" && diff[0].Quantity == 2m
-                && diff[1].ItemName == "Trà" && diff[1].Quantity == -1m;
+                && diff[0].ItemName == "Phở" && diff[0].Quantity == 2m && diff[0].GroupId == "G-FOOD"
+                && diff[1].ItemName == "Trà" && diff[1].Quantity == -1m && diff[1].GroupId == "G-DRINK";
             Check("SDDV In §5 KitchenPrintRules.ComputePendingItems: tính chênh lệch dương/âm và bỏ sai số <= 0.01",
                 diffOk, "count=" + diff.Count);
 
-            // 2. BuildBatches: SeparateFoodAndDrink=true tách 2 phiếu; =false cùng máy in gộp 1 phiếu.
-            var settingsSplit = new KitchenPrintSettings { Enabled = true, PrintFood = true, PrintDrink = true, SeparateFoodAndDrink = true };
-            var store = new MemoryKitchenPrinterStore("BEP-PRN", "BAR-PRN");
-            store.SetConfiguredPrinter(ServicePrintConstants.KeyPrinterFood, "BEP-PRN");
-            store.SetConfiguredPrinter(ServicePrintConstants.KeyPrinterDrink, "BAR-PRN");
-            bool missingSplit;
-            List<KitchenPrintBatch> splitBatches = KitchenPrintRules.BuildBatches(settingsSplit, "", diff, store, out missingSplit);
-
-            var settingsMerge = new KitchenPrintSettings { Enabled = true, PrintFood = true, PrintDrink = true, SeparateFoodAndDrink = false };
-            store.SetConfiguredPrinter(ServicePrintConstants.KeyPrinterDrink, "BEP-PRN");
-            bool missingMerge;
-            List<KitchenPrintBatch> mergeBatches = KitchenPrintRules.BuildBatches(settingsMerge, "", diff, store, out missingMerge);
-            Check("SDDV In §5 KitchenPrintRules.BuildBatches: tách riêng Đồ ăn/Đồ uống và gộp chung khi cùng máy in",
-                !missingSplit && splitBatches.Count == 2 && !missingMerge && mergeBatches.Count == 1 && mergeBatches[0].Items.Count == 2,
-                "split=" + splitBatches.Count + ", merge=" + mergeBatches.Count);
+            // 2. BuildBatches theo trạm chế biến: phân tuyến theo trạm đang dùng, bỏ món không trạm/ngừng dùng, đánh dấu thiếu máy in.
+            var settingsStation = new KitchenPrintSettings { Enabled = true };
+            var stations = new List<KitchenStation>
+            {
+                new KitchenStation { Id = "ST-BEP", Name = "Bếp", PrinterName = "BEP-PRN", Copies = 2, Active = true, SortOrder = 1 },
+                new KitchenStation { Id = "ST-BAR", Name = "Bar", PrinterName = "BAR-PRN", Copies = 1, Active = true, SortOrder = 2 }
+            };
+            var diffWithSkip = new List<KitchenPendingItem>(diff);
+            diffWithSkip.Add(new KitchenPendingItem { ItemName = "Nước suối", GroupId = "G-NONE", Quantity = 1m });
+            Func<string, string> mapGroup = g => g == "G-FOOD" ? "ST-BEP" : (g == "G-DRINK" ? "ST-BAR" : null);
+            int skipped;
+            List<KitchenPrintBatch> stationBatches = KitchenPrintRules.BuildBatches(
+                settingsStation, diffWithSkip, stations, mapGroup, new[] { "BEP-PRN" }, out skipped);
+            Check("SDDV In §5 KitchenPrintRules.BuildBatches: phân tuyến theo trạm, đếm món bỏ qua và đánh dấu trạm thiếu máy in",
+                stationBatches.Count == 2 && skipped == 1
+                && stationBatches[0].Caption == "Bếp" && stationBatches[0].Copies == 2 && !stationBatches[0].PrinterMissing
+                && stationBatches[1].Caption == "Bar" && stationBatches[1].PrinterMissing,
+                "batches=" + stationBatches.Count + ", skipped=" + skipped);
 
             // 3. ResolveInvoicePrinter cho đủ 4 kiểu InHoaDonTheoKhuVuc.
             string second0, second1, second2, second3, secondReprint;

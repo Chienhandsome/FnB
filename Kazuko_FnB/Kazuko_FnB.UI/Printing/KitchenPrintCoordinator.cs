@@ -22,6 +22,8 @@ namespace Kazuko_FnB.UI.Printing
             get { return _isBusy; }
         }
 
+        public int LastPrintedBatchCount { get; private set; }
+
         public static IKitchenPrinterStore CreateDefaultPrinterStore()
         {
             return new FileKitchenPrinterStore(LoadInstalledPrinters);
@@ -99,11 +101,23 @@ namespace Kazuko_FnB.UI.Printing
                 string counterPrinter = ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter();
 
                 bool allOk = true;
+                LastPrintedBatchCount = 0;
+                var failedMessages = new List<string>();
                 for (int b = 0; b < plan.Batches.Count; b++)
                 {
                     KitchenPrintBatch batch = plan.Batches[b];
                     if (batch == null || batch.Items == null || batch.Items.Count == 0)
                         continue;
+
+                    if (batch.PrinterMissing)
+                    {
+                        allOk = false;
+                        string missMsg = !string.IsNullOrEmpty(batch.ErrorMessage)
+                            ? batch.ErrorMessage
+                            : ("Trạm \"" + (batch.Caption ?? "") + "\": không tìm thấy máy in \"" + (batch.PrinterName ?? "") + "\".");
+                        failedMessages.Add(missMsg);
+                        continue;
+                    }
 
                     bool batchPrinted = PrintSingleBatch(
                         owner,
@@ -122,6 +136,7 @@ namespace Kazuko_FnB.UI.Printing
                     if (!batchPrinted)
                     {
                         allOk = false;
+                        failedMessages.Add("In trạm \"" + (batch.Caption ?? "") + "\" không thành công.");
                         continue;
                     }
 
@@ -133,7 +148,20 @@ namespace Kazuko_FnB.UI.Printing
                         output.ShowError(owner, recErr);
                         allOk = false;
                     }
+                    else
+                    {
+                        LastPrintedBatchCount++;
+                    }
                     printSeq++;
+                }
+
+                if (failedMessages.Count > 0)
+                {
+                    string summary = string.Join(Environment.NewLine, failedMessages.ToArray());
+                    if (recordMessage != null)
+                        recordMessage(summary);
+                    if (!autoPrint)
+                        output.ShowError(owner, summary);
                 }
 
                 return allOk;
@@ -157,8 +185,8 @@ namespace Kazuko_FnB.UI.Printing
         }
 
         /// <summary>
-        /// In phiếu chế biến cho đơn ngoài bàn (AppFood): dùng chung cấu hình và mẫu in bếp, nhưng KHÔNG ghi TINCHEBIEN
-        /// và không đụng bill nào. Trả true nếu mọi phiếu in xong; <paramref name="message"/> là lý do khi không in được.
+        /// In phiếu chế biến cho đơn ngoài bàn (AppFood) theo Trạm chế biến: dùng chung mẫu in bếp, KHÔNG ghi TINCHEBIEN.
+        /// Món không biết nhóm hoặc không thuộc trạm đang dùng sẽ không in và được báo lại qua <paramref name="message"/>.
         /// </summary>
         public static bool PrintExternal(
             Control host,
@@ -173,15 +201,29 @@ namespace Kazuko_FnB.UI.Printing
             try
             {
                 KitchenPrintSettings settings = TableService.ReadKitchenSettings();
-                bool needsSetup;
-                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(settings, "", items, CreateDefaultPrinterStore(), out needsSetup);
+                if (!settings.Enabled)
+                {
+                    message = ServicePrintConstants.KitchenFeatureDisabled;
+                    return false;
+                }
+                KitchenStationSnapshot snap = KitchenStationCache.GetSnapshot(databasePath);
+                if (snap.HasError)
+                {
+                    message = snap.LoadError;
+                    return false;
+                }
+
+                int skippedCount;
+                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(
+                    settings, items, snap.Stations, snap.ResolveStationId, LoadInstalledPrinters(), out skippedCount);
                 if (batches.Count == 0)
                 {
-                    message = needsSetup || !settings.Enabled
-                        ? "Chưa bật hoặc chưa cấu hình máy in chế biến (Cấu hình in bếp)."
+                    message = skippedCount > 0
+                        ? ServicePrintConstants.KitchenNoStationItems
                         : "Không có món để in.";
                     return false;
                 }
+
                 PrintTemplateRecord template = ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, null);
                 Dictionary<string, bool> flags = new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template);
                 CompanyPrintInfo company = FormPrintCoordinator.LoadCompanyInfoSafe(databasePath);
@@ -191,11 +233,100 @@ namespace Kazuko_FnB.UI.Printing
                 IPrintOutputHandler output = new WinFormsPrintOutputHandler();
                 DateTime now = DateTime.Now;
                 string counterPrinter = ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter();
+
+                var errors = new List<string>();
+                int printedCount = 0;
                 for (int i = 0; i < batches.Count; i++)
                 {
-                    if (!PrintSingleBatch(owner, plan, batches[i], 1, template, flags, company, printedBy, now, settings, counterPrinter, output))
+                    KitchenPrintBatch batch = batches[i];
+                    if (batch.PrinterMissing)
                     {
-                        message = "In phiếu \"" + batches[i].Caption + "\" không thành công.";
+                        errors.Add(batch.ErrorMessage ?? ("Trạm \"" + batch.Caption + "\": thiếu máy in."));
+                        continue;
+                    }
+                    if (!PrintSingleBatch(owner, plan, batch, 1, template, flags, company, printedBy, now, settings, counterPrinter, output))
+                    {
+                        errors.Add("In phiếu \"" + batch.Caption + "\" không thành công.");
+                        continue;
+                    }
+                    printedCount++;
+                }
+
+                if (skippedCount > 0)
+                    errors.Add(skippedCount + " món chưa có nhóm hoặc không thuộc trạm chế biến nên không in.");
+
+                if (errors.Count > 0)
+                    message = string.Join(Environment.NewLine, errors.ToArray());
+
+                return printedCount > 0 && errors.Count == (skippedCount > 0 ? 1 : 0);
+            }
+            catch (Exception ex)
+            {
+                message = "Không thể in chế biến: " + ex.Message;
+                return false;
+            }
+        }
+
+        /// <summary>In thử một phiếu mẫu "IN THỬ — &lt;tên trạm&gt;" ra máy in của trạm (Cấu hình ▸ Trạm chế biến).</summary>
+        public static bool PrintTestStation(
+            Control host,
+            string databasePath,
+            UserSession session,
+            KitchenStation station,
+            out string errorMessage,
+            IPrintOutputHandler outputOverride = null)
+        {
+            errorMessage = null;
+            if (station == null)
+            {
+                errorMessage = "Chưa chọn trạm chế biến.";
+                return false;
+            }
+            string printer = (station.PrinterName ?? "").Trim();
+            if (printer.Length == 0)
+            {
+                errorMessage = "Trạm \"" + station.Name + "\" chưa chọn máy in.";
+                return false;
+            }
+
+            if (outputOverride == null)
+            {
+                List<string> installed = LoadInstalledPrinters();
+                bool found = false;
+                for (int i = 0; i < installed.Count; i++)
+                {
+                    if (string.Equals(installed[i], printer, StringComparison.OrdinalIgnoreCase))
+                    {
+                        printer = installed[i];
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                {
+                    errorMessage = "Không tìm thấy máy in \"" + printer + "\" trên máy này.";
+                    return false;
+                }
+            }
+
+            try
+            {
+                CompanyPrintInfo company = FormPrintCoordinator.LoadCompanyInfoSafe(databasePath);
+                string printedBy = DocumentPrintCoordinator.ResolvePrintedBy(session);
+                PrintTemplateRecord template = KitchenTicketPrintDataBuilder.CreateBuiltInTemplate(false);
+                IWin32Window owner = host == null ? null : host.FindForm();
+                IPrintOutputHandler output = outputOverride ?? new WinFormsPrintOutputHandler();
+                using (PrintJobData job = KitchenTicketPrintDataBuilder.BuildTestTicket(station.Name, company, printedBy, DateTime.Now))
+                {
+                    var sel = new PrintSelectionResult
+                    {
+                        Template = template,
+                        Action = PrintActionKind.Print,
+                        PrinterName = printer
+                    };
+                    if (!PrintWorkflowService.Execute(owner, sel, job, output))
+                    {
+                        errorMessage = "Không in thử được ra máy in \"" + printer + "\".";
                         return false;
                     }
                 }
@@ -203,7 +334,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                message = "Không thể in chế biến: " + ex.Message;
+                errorMessage = "Không in thử được: " + ex.Message;
                 return false;
             }
         }
@@ -233,7 +364,8 @@ namespace Kazuko_FnB.UI.Printing
                 slips.Add(batch.Items);
             }
 
-            int copies = Math.Max(1, Math.Min(5, settings.Copies));
+            int rawCopies = batch.Copies > 0 ? batch.Copies : settings.Copies;
+            int copies = Math.Max(1, Math.Min(5, rawCopies));
             for (int s = 0; s < slips.Count; s++)
             {
                 using (PrintJobData job = KitchenTicketPrintDataBuilder.Build(

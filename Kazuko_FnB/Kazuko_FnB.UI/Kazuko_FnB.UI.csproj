@@ -1129,6 +1129,12 @@
     <Compile Include="Dialogs\ConfigDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ConfigDialog.Stations.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\KitchenStationEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\NumberTemplateDialog.cs">
       <SubType>Form</SubType>
     </Compile>

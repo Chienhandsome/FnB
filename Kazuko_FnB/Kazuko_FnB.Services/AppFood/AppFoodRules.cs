@@ -87,12 +87,22 @@ namespace Kazuko_FnB.Services
             return null;
         }
 
-        /// <summary>Dòng của đơn thành mục phiếu bếp. Dòng chưa ánh xạ không có loại đồ: in như đồ uống, vào máy in mặc định của loại đó.</summary>
-        public static List<KitchenPendingItem> KitchenItems(AppFoodOrder o)
+        /// <summary>
+        /// Dòng của đơn thành mục phiếu bếp theo trạm chế biến. Dòng đã ánh xạ lấy GroupId từ mặt hàng POS;
+        /// dòng chưa ánh xạ có GroupId rỗng (sẽ không in vì chưa rõ trạm).
+        /// </summary>
+        public static List<KitchenPendingItem> KitchenItems(AppFoodOrder o, IDictionary<string, string> productGroupMap = null)
         {
             var list = new List<KitchenPendingItem>();
             foreach (AppFoodOrderLine l in o.Lines)
             {
+                string groupId = "";
+                if (productGroupMap != null && !string.IsNullOrEmpty(l.ProductId))
+                {
+                    string g;
+                    if (productGroupMap.TryGetValue(l.ProductId, out g))
+                        groupId = g ?? "";
+                }
                 list.Add(new KitchenPendingItem
                 {
                     ItemName = l.PlatformItemName,
@@ -100,6 +110,7 @@ namespace Kazuko_FnB.Services
                     UnitId = l.UnitId ?? "",
                     UnitName = l.UnitName ?? "",
                     DrinkTypeId = string.IsNullOrEmpty(l.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : l.DrinkTypeId,
+                    GroupId = groupId,
                     UnitPrice = 0m,
                     Quantity = l.Quantity
                 });

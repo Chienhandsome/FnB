@@ -130,8 +130,8 @@ namespace Kazuko_FnB.Services
     }
 
     /// <summary>
-    /// Luật nghiệp vụ thuần (không SQL, không WinForms) cho in bếp/chế biến (theo goc-InCheBien-code.cs.txt &amp;
-    /// pos-tap-nghiep-vu-dat-phong-in-bep.md §3) và phân tuyến máy in hóa đơn theo khu vực (goc-PrintInvoice).
+    /// Luật nghiệp vụ thuần (không SQL, không WinForms) cho in bếp/chế biến theo trạm chế biến
+    /// (docs/specs/tram-che-bien/nghiep-vu.md §4) và phân tuyến máy in hóa đơn theo khu vực (goc-PrintInvoice).
     /// </summary>
     public static class KitchenPrintRules
     {
@@ -140,34 +140,11 @@ namespace Kazuko_FnB.Services
             return "IN_HD_KV_" + (areaId ?? "");
         }
 
-        public static string ResolveKey(bool byArea, string areaId, string drinkTypeId)
-        {
-            if (byArea)
-            {
-                string prefix = (areaId ?? "") + "_";
-                switch (drinkTypeId)
-                {
-                    case ServicePrintConstants.DrinkTypeFood: return prefix + "AN";
-                    case ServicePrintConstants.DrinkTypeDrink: return prefix + "UONG";
-                    case ServicePrintConstants.DrinkTypeOther: return prefix + "KHAC";
-                    case ServicePrintConstants.DrinkTypeService: return prefix + "DICHVU";
-                    default: return prefix + "UONG";
-                }
-            }
-            switch (drinkTypeId)
-            {
-                case ServicePrintConstants.DrinkTypeFood: return ServicePrintConstants.KeyPrinterFood;
-                case ServicePrintConstants.DrinkTypeDrink: return ServicePrintConstants.KeyPrinterDrink;
-                case ServicePrintConstants.DrinkTypeOther: return ServicePrintConstants.KeyPrinterOther;
-                case ServicePrintConstants.DrinkTypeService: return ServicePrintConstants.KeyPrinterService;
-                default: return ServicePrintConstants.KeyPrinterDrink;
-            }
-        }
-
         /// <summary>
         /// Tính chênh lệch số lượng cần in xuống bếp (InCheBienTs.GetSqlInCheBien):
         /// cộng SL trên bill trừ SL đã ghi trong TINCHEBIEN, nhóm theo (Note, TenHang, LoaiDo, DonVi [, DonGia]),
         /// chỉ giữ các nhóm có |100 * SUM| > 1 (lệch hơn 0.01). SL dương = gọi thêm, SL âm = giảm/hủy.
+        /// Khi gom, ưu tiên GroupId lấy từ dòng bill; dòng chỉ còn trong TINCHEBIEN (đã xóa khỏi bill) lấy GroupId tra theo tên hàng.
         /// </summary>
         public static List<KitchenPendingItem> ComputePendingItems(
             IList<KitchenRawLine> billLines,
@@ -177,8 +154,8 @@ namespace Kazuko_FnB.Services
             var map = new Dictionary<string, KitchenPendingItem>(StringComparer.Ordinal);
             var order = new List<string>();
 
-            Accumulate(map, order, billLines, 1m, includeUnitPrice);
-            Accumulate(map, order, printedLines, -1m, includeUnitPrice);
+            Accumulate(map, order, billLines, 1m, includeUnitPrice, true);
+            Accumulate(map, order, printedLines, -1m, includeUnitPrice, false);
 
             var result = new List<KitchenPendingItem>();
             for (int i = 0; i < order.Count; i++)
@@ -195,7 +172,8 @@ namespace Kazuko_FnB.Services
             List<string> order,
             IList<KitchenRawLine> lines,
             decimal sign,
-            bool includeUnitPrice)
+            bool includeUnitPrice,
+            bool isBillLine)
         {
             if (lines == null)
                 return;
@@ -209,6 +187,7 @@ namespace Kazuko_FnB.Services
                 string name = (r.ItemName ?? "").Trim();
                 string drinkType = string.IsNullOrEmpty(r.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : r.DrinkTypeId.Trim();
                 string unitId = (r.UnitId ?? "").Trim();
+                string groupId = (r.GroupId ?? "").Trim();
                 decimal price = includeUnitPrice ? r.UnitPrice : 0m;
                 string key = note + "\u001F" + name + "\u001F" + drinkType + "\u001F" + unitId
                     + (includeUnitPrice ? ("\u001F" + price.ToString(CultureInfo.InvariantCulture)) : "");
@@ -223,161 +202,125 @@ namespace Kazuko_FnB.Services
                         UnitId = unitId,
                         UnitName = r.UnitName ?? "",
                         DrinkTypeId = drinkType,
+                        GroupId = groupId,
                         UnitPrice = price,
                         Quantity = 0m
                     };
                     map[key] = acc;
                     order.Add(key);
                 }
-                else if (string.IsNullOrEmpty(acc.UnitName) && !string.IsNullOrEmpty(r.UnitName))
+                else
                 {
-                    acc.UnitName = r.UnitName;
+                    if (string.IsNullOrEmpty(acc.UnitName) && !string.IsNullOrEmpty(r.UnitName))
+                        acc.UnitName = r.UnitName;
+                    if (groupId.Length > 0 && (isBillLine || string.IsNullOrEmpty(acc.GroupId)))
+                        acc.GroupId = groupId;
                 }
                 acc.Quantity += sign * r.Quantity;
             }
         }
 
         /// <summary>
-        /// Phân nhóm các dòng cần in thành danh sách phiếu bếp theo máy in &amp; cấu hình InDoAn/InDoUong/InDoKhac/InDichVu,
-        /// InRiengDoAnUong, InPhaCheTheoKhuVuc (theo đúng goc-InCheBien-code.cs.txt dòng 106–226).
+        /// Phân nhóm các dòng cần in thành danh sách phiếu theo Trạm chế biến (nghiep-vu.md §4):
+        /// - Mỗi trạm đang dùng có ít nhất 1 món → một <see cref="KitchenPrintBatch"/> (theo thứ tự trạm).
+        /// - Món thuộc nhóm không gán trạm hoặc gán trạm ngừng dùng → bỏ qua, đếm vào <paramref name="skippedItemCount"/>.
+        /// - Trạm có máy in chưa chọn hoặc không tồn tại trong <paramref name="installedPrinters"/> → đánh dấu
+        ///   <see cref="KitchenPrintBatch.PrinterMissing"/> = true để UI tô cảnh báo và bỏ qua khi in, các trạm khác vẫn in.
         /// </summary>
         public static List<KitchenPrintBatch> BuildBatches(
             KitchenPrintSettings settings,
-            string areaId,
             IList<KitchenPendingItem> pendingItems,
-            IKitchenPrinterStore store,
-            out bool needsPrinterSetup)
+            IList<KitchenStation> stations,
+            Func<string, string> resolveStationIdForGroup,
+            IList<string> installedPrinters,
+            out int skippedItemCount)
         {
-            needsPrinterSetup = false;
+            skippedItemCount = 0;
             var batches = new List<KitchenPrintBatch>();
-            if (settings == null || !settings.Enabled)
+            if (settings == null || !settings.Enabled || pendingItems == null || pendingItems.Count == 0)
                 return batches;
 
-            var enabledTypes = new List<TypeSlot>();
-            if (settings.PrintFood)
-                enabledTypes.Add(new TypeSlot(ServicePrintConstants.DrinkTypeFood, "đồ ăn", ReadPrinter(store, settings.ByArea, areaId, ServicePrintConstants.DrinkTypeFood)));
-            if (settings.PrintDrink)
-                enabledTypes.Add(new TypeSlot(ServicePrintConstants.DrinkTypeDrink, "đồ uống", ReadPrinter(store, settings.ByArea, areaId, ServicePrintConstants.DrinkTypeDrink)));
-            if (settings.PrintOther)
-                enabledTypes.Add(new TypeSlot(ServicePrintConstants.DrinkTypeOther, "đồ khác", ReadPrinter(store, settings.ByArea, areaId, ServicePrintConstants.DrinkTypeOther)));
-            if (settings.PrintService)
-                enabledTypes.Add(new TypeSlot(ServicePrintConstants.DrinkTypeService, "dịch vụ", ReadPrinter(store, settings.ByArea, areaId, ServicePrintConstants.DrinkTypeService)));
-
-            if (enabledTypes.Count == 0)
+            var activeStations = new List<KitchenStation>();
+            var activeById = new Dictionary<string, KitchenStation>(StringComparer.Ordinal);
+            if (stations != null)
             {
-                needsPrinterSetup = true;
-                return batches;
-            }
-
-            var merged = new List<MergedSlot>();
-            if (!settings.SeparateFoodAndDrink)
-            {
-                var byPrinter = new Dictionary<string, MergedSlot>(StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < enabledTypes.Count; i++)
+                for (int i = 0; i < stations.Count; i++)
                 {
-                    TypeSlot slot = enabledTypes[i];
-                    string key = (slot.PrinterName ?? "").Trim();
-                    MergedSlot existing;
-                    if (byPrinter.TryGetValue(key, out existing))
+                    KitchenStation st = stations[i];
+                    if (st == null || !st.Active || string.IsNullOrEmpty(st.Id))
+                        continue;
+                    if (!activeById.ContainsKey(st.Id))
                     {
-                        existing.Caption += ", " + slot.Caption;
-                        existing.DrinkTypeIds.Add(slot.DrinkTypeId);
-                    }
-                    else
-                    {
-                        var created = new MergedSlot
-                        {
-                            PrinterName = key,
-                            Caption = slot.Caption
-                        };
-                        created.DrinkTypeIds.Add(slot.DrinkTypeId);
-                        byPrinter[key] = created;
-                        merged.Add(created);
+                        activeById[st.Id] = st;
+                        activeStations.Add(st);
                     }
                 }
-                needsPrinterSetup = byPrinter.Count == 0 || (byPrinter.Count == 1 && byPrinter.ContainsKey(""));
-            }
-            else
-            {
-                for (int i = 0; i < enabledTypes.Count; i++)
-                {
-                    TypeSlot slot = enabledTypes[i];
-                    if (string.IsNullOrWhiteSpace(slot.PrinterName))
-                        needsPrinterSetup = true;
-                    var created = new MergedSlot
-                    {
-                        PrinterName = (slot.PrinterName ?? "").Trim(),
-                        Caption = slot.Caption
-                    };
-                    created.DrinkTypeIds.Add(slot.DrinkTypeId);
-                    merged.Add(created);
-                }
             }
 
-            if (needsPrinterSetup || pendingItems == null || pendingItems.Count == 0)
-                return batches;
-
-            for (int i = 0; i < merged.Count; i++)
+            var buckets = new Dictionary<string, List<KitchenPendingItem>>(StringComparer.Ordinal);
+            for (int i = 0; i < pendingItems.Count; i++)
             {
-                MergedSlot m = merged[i];
-                var items = new List<KitchenPendingItem>();
-                for (int j = 0; j < pendingItems.Count; j++)
-                {
-                    KitchenPendingItem it = pendingItems[j];
-                    if (it != null && m.DrinkTypeIds.Contains(it.DrinkTypeId))
-                        items.Add(it);
-                }
-                if (items.Count == 0)
+                KitchenPendingItem item = pendingItems[i];
+                if (item == null)
                     continue;
+                string stationId = resolveStationIdForGroup != null ? resolveStationIdForGroup(item.GroupId) : null;
+                if (string.IsNullOrEmpty(stationId) || !activeById.ContainsKey(stationId))
+                {
+                    skippedItemCount++;
+                    continue;
+                }
+                List<KitchenPendingItem> list;
+                if (!buckets.TryGetValue(stationId, out list))
+                {
+                    list = new List<KitchenPendingItem>();
+                    buckets[stationId] = list;
+                }
+                list.Add(item);
+            }
+
+            var installedMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (installedPrinters != null)
+            {
+                for (int i = 0; i < installedPrinters.Count; i++)
+                {
+                    string p = (installedPrinters[i] ?? "").Trim();
+                    if (p.Length > 0 && !installedMap.ContainsKey(p))
+                        installedMap[p] = p;
+                }
+            }
+
+            for (int i = 0; i < activeStations.Count; i++)
+            {
+                KitchenStation st = activeStations[i];
+                List<KitchenPendingItem> items;
+                if (!buckets.TryGetValue(st.Id, out items) || items.Count == 0)
+                    continue;
+
+                string rawPrinter = (st.PrinterName ?? "").Trim();
+                string matchedPrinter = null;
+                bool hasPrinter = rawPrinter.Length > 0 && installedMap.TryGetValue(rawPrinter, out matchedPrinter);
+
+                string err = null;
+                if (!hasPrinter)
+                {
+                    err = rawPrinter.Length == 0
+                        ? "Trạm \"" + st.Name + "\" chưa chọn máy in."
+                        : "Trạm \"" + st.Name + "\": không tìm thấy máy in \"" + rawPrinter + "\" trên máy này.";
+                }
 
                 batches.Add(new KitchenPrintBatch
                 {
-                    PrinterName = m.PrinterName,
-                    Caption = CapitalizeFirst(m.Caption),
-                    DrinkTypeIds = new List<string>(m.DrinkTypeIds),
+                    StationId = st.Id,
+                    Caption = st.Name ?? "",
+                    PrinterName = hasPrinter ? matchedPrinter : rawPrinter,
+                    Copies = Math.Max(1, Math.Min(5, st.Copies)),
+                    PrinterMissing = !hasPrinter,
+                    ErrorMessage = err,
                     Items = items
                 });
             }
 
             return batches;
-        }
-
-        /// <summary>Dựng bảng cấu hình máy in bếp cho màn thiết lập (theo goc-InCheBien-code.cs.txt LoadSetup).</summary>
-        public static List<KitchenPrinterSetupRow> BuildSetupRows(
-            KitchenPrintSettings settings,
-            IList<ServiceAreaInfo> areas,
-            IKitchenPrinterStore store)
-        {
-            var rows = new List<KitchenPrinterSetupRow>();
-            if (settings == null)
-                return rows;
-
-            if (settings.ByArea)
-            {
-                if (areas == null)
-                    return rows;
-                for (int i = 0; i < areas.Count; i++)
-                {
-                    ServiceAreaInfo area = areas[i];
-                    if (area == null)
-                        continue;
-                    string areaLabel = area.Name ?? "";
-                    AddSetupRowIf(rows, settings.PrintFood, ref areaLabel, "Đồ ăn", ResolveKey(true, area.Id, ServicePrintConstants.DrinkTypeFood), store);
-                    AddSetupRowIf(rows, settings.PrintDrink, ref areaLabel, "Đồ uống", ResolveKey(true, area.Id, ServicePrintConstants.DrinkTypeDrink), store);
-                    AddSetupRowIf(rows, settings.PrintOther, ref areaLabel, "Đồ khác", ResolveKey(true, area.Id, ServicePrintConstants.DrinkTypeOther), store);
-                    AddSetupRowIf(rows, settings.PrintService, ref areaLabel, "Dịch vụ", ResolveKey(true, area.Id, ServicePrintConstants.DrinkTypeService), store);
-                }
-            }
-            else
-            {
-                string emptyArea = "";
-                AddSetupRowIf(rows, settings.PrintFood, ref emptyArea, "Đồ ăn", ServicePrintConstants.KeyPrinterFood, store);
-                AddSetupRowIf(rows, settings.PrintDrink, ref emptyArea, "Đồ uống", ServicePrintConstants.KeyPrinterDrink, store);
-                AddSetupRowIf(rows, settings.PrintOther, ref emptyArea, "Đồ khác", ServicePrintConstants.KeyPrinterOther, store);
-                AddSetupRowIf(rows, settings.PrintService, ref emptyArea, "Dịch vụ", ServicePrintConstants.KeyPrinterService, store);
-            }
-
-            return rows;
         }
 
         /// <summary>
@@ -402,62 +345,6 @@ namespace Kazuko_FnB.Services
             if (mode == InvoiceAreaPrintMode.OneAtCounterOneByArea && !isReprint && !string.IsNullOrWhiteSpace(areaPrinter))
                 secondCopyPrinter = area;
             return def;
-        }
-
-        private static void AddSetupRowIf(
-            List<KitchenPrinterSetupRow> rows,
-            bool enabled,
-            ref string areaName,
-            string drinkLabel,
-            string key,
-            IKitchenPrinterStore store)
-        {
-            if (!enabled)
-                return;
-            rows.Add(new KitchenPrinterSetupRow
-            {
-                AreaName = areaName,
-                DrinkTypeLabel = drinkLabel,
-                ConfigKey = key,
-                PrinterName = store != null ? (store.GetConfiguredPrinter(key) ?? "") : ""
-            });
-            areaName = "";
-        }
-
-        private static string ReadPrinter(IKitchenPrinterStore store, bool byArea, string areaId, string drinkTypeId)
-        {
-            if (store == null)
-                return "";
-            return store.GetConfiguredPrinter(ResolveKey(byArea, areaId, drinkTypeId)) ?? "";
-        }
-
-        private static string CapitalizeFirst(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return "";
-            string s = text.Trim();
-            return s.Substring(0, 1).ToUpper(CultureInfo.CurrentCulture) + s.Substring(1);
-        }
-
-        private sealed class TypeSlot
-        {
-            public readonly string DrinkTypeId;
-            public readonly string Caption;
-            public readonly string PrinterName;
-
-            public TypeSlot(string drinkTypeId, string caption, string printerName)
-            {
-                DrinkTypeId = drinkTypeId;
-                Caption = caption;
-                PrinterName = printerName ?? "";
-            }
-        }
-
-        private sealed class MergedSlot
-        {
-            public string PrinterName;
-            public string Caption;
-            public readonly List<string> DrinkTypeIds = new List<string>();
         }
     }
 }

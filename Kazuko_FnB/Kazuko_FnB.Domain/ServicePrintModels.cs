@@ -28,6 +28,8 @@ namespace Kazuko_FnB.Domain
         public const string KitchenBillAlreadyPaid = "Hóa đơn đã thanh toán, không thể in";
         public const string KitchenSelectPrinterPrompt = "Mời bạn chọn máy in";
         public const string KitchenFeatureDisabled = "Chức năng in xuống bếp chưa được kích hoạt.";
+        public const string KitchenNoStationItems =
+            "Chưa có món nào thuộc trạm chế biến. Vào Cấu hình toàn hệ thống ▸ Trạm chế biến để tạo trạm và gán cho nhóm mặt hàng.";
 
         // Khóa lưu máy in bếp (giống goc-InCheBien-code.cs.txt)
         public const string KeyPrinterFood = "MAY_IN_DO_AN";
@@ -210,6 +212,7 @@ namespace Kazuko_FnB.Domain
         public string UnitId { get; set; }
         public string UnitName { get; set; }
         public string DrinkTypeId { get; set; }
+        public string GroupId { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Quantity { get; set; }
     }
@@ -222,20 +225,26 @@ namespace Kazuko_FnB.Domain
         public string UnitId { get; set; }
         public string UnitName { get; set; }
         public string DrinkTypeId { get; set; }
+        public string GroupId { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Quantity { get; set; }
     }
 
-    /// <summary>Một phiếu bếp nhóm theo máy in và loại đồ (tương ứng một tab InXuongBepControl trong app gốc).</summary>
+    /// <summary>Một phiếu bếp nhóm theo trạm chế biến (mỗi trạm đang dùng có món thành một batch).</summary>
     public sealed class KitchenPrintBatch
     {
+        public string StationId { get; set; }
         public string PrinterName { get; set; }
         public string Caption { get; set; }
+        public int Copies { get; set; }
+        public bool PrinterMissing { get; set; }
+        public string ErrorMessage { get; set; }
         public List<string> DrinkTypeIds { get; set; }
         public List<KitchenPendingItem> Items { get; set; }
 
         public KitchenPrintBatch()
         {
+            Copies = 1;
             DrinkTypeIds = new List<string>();
             Items = new List<KitchenPendingItem>();
         }
@@ -271,8 +280,9 @@ namespace Kazuko_FnB.Domain
     public sealed class KitchenPrintPlan
     {
         public bool Ok { get; set; }
-        public bool NeedsPrinterSetup { get; set; }
+        public bool NoStationItems { get; set; }
         public bool NoItemsToPrint { get; set; }
+        public int SkippedItemCount { get; set; }
         public string ErrorMessage { get; set; }
         public string BillId { get; set; }
         public string BillName { get; set; }

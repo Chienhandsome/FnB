@@ -350,7 +350,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, PARENTID, DLOAIDOID, SORTORDER FROM DNHOMMATHANG " +
+                    "SELECT ID, NAME, PARENTID, DLOAIDOID, SIMAGEID, SORTORDER FROM DNHOMMATHANG " +
                     "WHERE STATUS = @S AND COALESCE(DLOAIDOID, '') <> '4' ORDER BY SORTORDER, NAME",
                     "@S", ActiveStatus);
                 var list = new List<ProductGroupRow>(dt.Rows.Count);
@@ -362,6 +362,7 @@ namespace Kazuko_FnB.Data
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
                         DrinkTypeId = DbHelper.Str(r["DLOAIDOID"]) ?? "",
+                        ImageId = DbHelper.Str(r["SIMAGEID"]),
                         SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
                     });
                 }

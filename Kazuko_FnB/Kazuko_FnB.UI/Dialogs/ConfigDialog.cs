@@ -107,7 +107,9 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_groups.SelectedIndex >= 0 && _groups.SelectedIndex < _vm.Groups.Count)
             {
                 ConfigGroup selected = _vm.Groups[_groups.SelectedIndex];
-                if (_vm.IsTemplateBrowserGroup(selected))
+                if (_vm.IsKitchenStationsGroup(selected))
+                    BuildStationsPage();
+                else if (_vm.IsTemplateBrowserGroup(selected))
                     BuildTemplatesPage();
                 else if (_vm.IsNumberTemplatesGroup(selected))
                     BuildNumberTemplatesPage();

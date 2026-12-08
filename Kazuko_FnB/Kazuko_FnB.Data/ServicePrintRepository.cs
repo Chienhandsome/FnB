@@ -327,6 +327,7 @@ namespace Kazuko_FnB.Data
                 "COALESCE(D.DDONVITINHID, '') AS DDONVITINHID, " +
                 "COALESCE(U.NAME, '') AS UNITNAME, " +
                 "COALESCE(NULLIF(G.DLOAIDOID, ''), '1') AS DLOAIDOID, " +
+                "COALESCE(M.DNHOMMATHANGID, '') AS GROUPID, " +
                 "COALESCE(D.DONGIA, 0) AS DONGIA, " +
                 "COALESCE(D.SLXUATCHUAQUYDOI, COALESCE(D.SLXUAT, 0)) AS QTY " +
                 "FROM TDONHANGCHITIET D " +
@@ -351,6 +352,7 @@ namespace Kazuko_FnB.Data
                 "COALESCE(T.DDONVITINHID, '') AS DDONVITINHID, " +
                 "COALESCE(U.NAME, '') AS UNITNAME, " +
                 "COALESCE(NULLIF(T.DLOAIDOID, ''), '1') AS DLOAIDOID, " +
+                "COALESCE((SELECT FIRST 1 M.DNHOMMATHANGID FROM DMATHANG M WHERE M.NAME = T.TENHANG), '') AS GROUPID, " +
                 "COALESCE(T.DONGIA, 0) AS DONGIA, " +
                 "COALESCE(T.SOLUONG, 0) AS QTY " +
                 "FROM TINCHEBIEN T " +
@@ -419,6 +421,7 @@ namespace Kazuko_FnB.Data
                     UnitId = DbHelper.Str(r["DDONVITINHID"]) ?? "",
                     UnitName = DbHelper.Str(r["UNITNAME"]) ?? "",
                     DrinkTypeId = DbHelper.Str(r["DLOAIDOID"]) ?? ServicePrintConstants.DrinkTypeDrink,
+                    GroupId = DbHelper.Str(r["GROUPID"]) ?? "",
                     UnitPrice = DbHelper.Dec(r["DONGIA"]),
                     Quantity = DbHelper.Dec(r["QTY"])
                 });

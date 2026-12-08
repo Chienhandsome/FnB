@@ -226,10 +226,17 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Lập kế hoạch in bếp cho một bill đang mở: kiểm tra trạng thái bill, cấu hình in bếp, máy in đã thiết lập
-        /// và tính danh sách món chênh lệch chưa in so với bảng TINCHEBIEN.
+        /// Lập kế hoạch in bếp cho một bill đang mở theo Trạm chế biến (docs/specs/tram-che-bien/nghiep-vu.md §4):
+        /// kiểm tra trạng thái bill, cấu hình in bếp, file trạm chế biến, tính chênh lệch chưa in so với TINCHEBIEN
+        /// và gom thành phiếu theo từng trạm đang dùng.
         /// </summary>
         public KitchenPrintPlan BuildKitchenPrintPlan(string billId, IKitchenPrinterStore printerStore)
+        {
+            IList<string> installed = printerStore != null ? printerStore.GetInstalledPrinters() : null;
+            return BuildKitchenPrintPlan(billId, installed);
+        }
+
+        public KitchenPrintPlan BuildKitchenPrintPlan(string billId, IList<string> installedPrinters)
         {
             var plan = new KitchenPrintPlan { BillId = billId };
             if (string.IsNullOrEmpty(billId))
@@ -242,6 +249,13 @@ namespace Kazuko_FnB.Services
             if (!settings.Enabled)
             {
                 plan.ErrorMessage = ServicePrintConstants.KitchenFeatureDisabled;
+                return plan;
+            }
+
+            KitchenStationSnapshot stationSnap = KitchenStationCache.GetSnapshot(_databasePath);
+            if (stationSnap.HasError)
+            {
+                plan.ErrorMessage = stationSnap.LoadError;
                 return plan;
             }
 
@@ -269,21 +283,28 @@ namespace Kazuko_FnB.Services
                 List<KitchenPendingItem> pending = KitchenPrintRules.ComputePendingItems(
                     billLines, printedLines, settings.IncludeUnitPrice);
 
-                bool needsSetup;
-                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(
-                    settings, plan.AreaId, pending, printerStore, out needsSetup);
-
-                if (needsSetup)
-                {
-                    plan.NeedsPrinterSetup = true;
-                    plan.ErrorMessage = ServicePrintConstants.KitchenPrinterNotConfigured;
-                    return plan;
-                }
-
-                if (pending.Count == 0 || batches.Count == 0)
+                if (pending.Count == 0)
                 {
                     plan.NoItemsToPrint = true;
                     plan.ErrorMessage = ServicePrintConstants.KitchenNoItemToPrint;
+                    return plan;
+                }
+
+                int skipped;
+                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(
+                    settings,
+                    pending,
+                    stationSnap.Stations,
+                    stationSnap.ResolveStationId,
+                    installedPrinters,
+                    out skipped);
+
+                plan.SkippedItemCount = skipped;
+                if (batches.Count == 0)
+                {
+                    plan.NoStationItems = true;
+                    plan.NoItemsToPrint = true;
+                    plan.ErrorMessage = ServicePrintConstants.KitchenNoStationItems;
                     return plan;
                 }
 

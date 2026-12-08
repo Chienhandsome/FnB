@@ -15,6 +15,9 @@ namespace Kazuko_FnB.UI.Diagnostics
         private static void ServicePrintUiTests(string db, ConfigRepository cfgRepo, UserSession admin, ServicePrintFixture fx)
         {
             ThemeTokens savedTheme = ThemeManager.Current;
+            var stationSvc = new KitchenStationService(db);
+            string stationBepId = null;
+            string stationBarId = null;
             try
             {
                 var svc = new TableService(admin);
@@ -24,57 +27,76 @@ namespace Kazuko_FnB.UI.Diagnostics
                 SetPrintConfigInt(db, cfgRepo, fx, "SoLanIn", 1);
                 SetPrintConfigInt(db, cfgRepo, fx, "InHoaDonTheoKhuVuc", 0);
                 SetPrintConfigInt(db, cfgRepo, fx, "SuDungChucNangInXuongBep", 30);
-                SetPrintConfigInt(db, cfgRepo, fx, "InDoAn", 30);
-                SetPrintConfigInt(db, cfgRepo, fx, "InDoUong", 30);
-                SetPrintConfigInt(db, cfgRepo, fx, "InRiengDoAnUong", 30);
                 SetPrintConfigInt(db, cfgRepo, fx, "InMoiDoRa1To", 0);
                 SetPrintConfigInt(db, cfgRepo, fx, "InThem1LienTaiQuay", 0);
 
-                // Tạo bill đang mở trên Table3 cho kiểm thử giao diện thật.
+                string err;
+                stationBepId = stationSvc.SaveStation(new KitchenStation { Name = "Bếp UI " + fx.Tag, PrinterName = "MAY-IN-BEP", Copies = 1, Active = true }, out err);
+                stationBarId = stationSvc.SaveStation(new KitchenStation { Name = "Bar UI " + fx.Tag, PrinterName = "MAY-IN-BAR", Copies = 1, Active = true }, out err);
+                stationSvc.SaveGroupSetting(fx.GroupFoodId, stationBepId, null);
+                stationSvc.SaveGroupSetting(fx.GroupDrinkId, stationBarId, null);
+
+                // Tạo bill đang mở trên Table3 cho kiểm thử giao diện thật (có cả món dịch vụ không thuộc trạm).
                 ServiceOpResult open = svc.OpenTable(fx.Table3Id, true, null);
                 fx.CreatedBillIds.Add(open.Bill.Id);
                 svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdFoodId, 1m, 120000m);
                 svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdDrinkId, 1m, 40000m);
+                svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdServiceId, 1m, 10000m);
 
-                // 1. KitchenPrintDialog thật: mở ở chế độ thiết lập khi chưa gán máy in -> bắt chọn máy in -> lưu thiết lập -> sang tab phiếu -> bấm In chế biến.
-                var emptyStore = new MemoryKitchenPrinterStore("MAY-IN-BEP", "MAY-IN-BAR");
-                var kitchenDlgRec = new ServicePrintOutputRecorder();
-                using (var kDlg = new KitchenPrintDialog(svc, admin, open.Bill.Id, emptyStore, true))
+                // 1. KitchenPrintDialog thật: khi thiếu MAY-IN-BAR thì dòng Bar tô màu cảnh báo, hiện dòng bỏ qua món không trạm,
+                //    in phần Bếp thành công (ghi TINCHEBIEN cho Bếp); sau đó có đủ máy in thì in tiếp phần Bar.
+                var partialRec = new ServicePrintOutputRecorder();
+                bool partialWarnColorOk = false;
+                bool skippedLabelOk = false;
+                int rowsAfterPartial = 0;
+                using (var kDlg = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP" }, true))
                 {
-                    kDlg.PrintOutputHandlerForTest = kitchenDlgRec;
+                    kDlg.PrintOutputHandlerForTest = partialRec;
                     kDlg.StartPosition = FormStartPosition.Manual;
                     kDlg.Location = new Point(-3000, -3000);
                     kDlg.Show();
                     Application.DoEvents();
                     try
                     {
-                        bool startedInSetup = kDlg.InSetupModeForTest && kDlg.SetupGridForTest.Rows.Count == 2;
-                        kDlg.SaveSetupButtonForTest.PerformClick();
-                        Application.DoEvents();
-                        string missingMsg = kDlg.LastWarningForTest;
-
-                        kDlg.SetupGridForTest.Rows[0].Cells["colPrinter"].Value = "MAY-IN-BEP";
-                        kDlg.SetupGridForTest.Rows[1].Cells["colPrinter"].Value = "MAY-IN-BAR";
-                        kDlg.SaveSetupButtonForTest.PerformClick();
-                        Application.DoEvents();
-                        bool switchedToTabs = !kDlg.InSetupModeForTest && kDlg.TabsForTest.TabPages.Count == 2;
-
-                        ThemeManager.Apply(BuiltInThemes.Ocean);
-                        Application.DoEvents();
-                        bool themeOk = kDlg.BackColor == BuiltInThemes.Ocean.Background && kDlg.PrintButtonForTest.Height >= 44;
+                        partialWarnColorOk = kDlg.StationGridForTest.Rows.Count == 2
+                            && kDlg.StationGridForTest.Rows[1].DefaultCellStyle.ForeColor == ThemeManager.Current.Danger;
+                        skippedLabelOk = kDlg.SkippedLabelForTest.Visible
+                            && kDlg.SkippedLabelForTest.Text.Contains("1 món không thuộc trạm");
 
                         kDlg.PrintButtonForTest.PerformClick();
                         Application.DoEvents();
-                        int kRows = CountKitchenRows(db, open.Bill.Id);
-
-                        Check("SDDV In UI §1 KitchenPrintDialog thật: chưa gán máy in vào thiết lập, chặn trống máy in, lưu sang tab phiếu, đổi theme và bấm In chế biến ghi TINCHEBIEN",
-                            startedInSetup && missingMsg == ServicePrintConstants.KitchenSelectPrinterPrompt
-                            && switchedToTabs && themeOk && kDlg.PrintedSuccessfully
-                            && kitchenDlgRec.PrintCalls.Count == 2 && kRows == 2,
-                            "setup=" + startedInSetup + ", warn=" + SingleLineDetail(missingMsg) + ", tabs=" + kDlg.TabsForTest.TabPages.Count + ", rows=" + kRows);
+                        rowsAfterPartial = CountKitchenRows(db, open.Bill.Id);
                     }
                     finally { if (!kDlg.IsDisposed) kDlg.Close(); }
                 }
+
+                var fullRec = new ServicePrintOutputRecorder();
+                bool themeOk = false;
+                int rowsAfterFull = 0;
+                using (var kDlg2 = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP", "MAY-IN-BAR" }, true))
+                {
+                    kDlg2.PrintOutputHandlerForTest = fullRec;
+                    kDlg2.StartPosition = FormStartPosition.Manual;
+                    kDlg2.Location = new Point(-3000, -3000);
+                    kDlg2.Show();
+                    Application.DoEvents();
+                    try
+                    {
+                        ThemeManager.Apply(BuiltInThemes.Ocean);
+                        Application.DoEvents();
+                        themeOk = kDlg2.BackColor == BuiltInThemes.Ocean.Background && kDlg2.PrintButtonForTest.Height >= 44;
+
+                        kDlg2.PrintButtonForTest.PerformClick();
+                        Application.DoEvents();
+                        rowsAfterFull = CountKitchenRows(db, open.Bill.Id);
+                    }
+                    finally { if (!kDlg2.IsDisposed) kDlg2.Close(); }
+                }
+
+                Check("SDDV In UI §1 KitchenPrintDialog thật: tô cảnh báo trạm thiếu máy in, hiện số món bỏ qua, chỉ ghi TINCHEBIEN cho trạm in được và in bù phần còn lại",
+                    partialWarnColorOk && skippedLabelOk && partialRec.PrintCalls.Count == 1 && rowsAfterPartial == 1
+                    && themeOk && fullRec.PrintCalls.Count == 1 && rowsAfterFull == 2,
+                    "warn=" + partialWarnColorOk + ", skip=" + skippedLabelOk + ", p1=" + rowsAfterPartial + ", p2=" + rowsAfterFull);
 
                 // 2. PaymentDialog thật: bấm "In thử bill (F8)" gọi ShowPreview, dialog giữ nguyên mở và KHÔNG đổi SOLANINTAMTINH / DATHANHTOAN.
                 var previewRec = new ServicePrintOutputRecorder();
@@ -103,6 +125,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 // 3. ServiceOrderView thật: chọn bàn đang mở -> bấm In tạm tính (đổi trạng thái TempPrinted), thêm món -> bấm In chế biến, và bấm In lại bill (F8).
                 svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdFoodId, 1m, 120000m);
+                var printerStore = new MemoryKitchenPrinterStore("MAY-IN-BEP", "MAY-IN-BAR");
                 var viewRec = new ServicePrintOutputRecorder();
                 using (var host = MakeOffscreenHost())
                 {
@@ -110,7 +133,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     var view = new ServiceOrderView(admin) { Dock = DockStyle.Fill, SuppressPopup = true };
                     view.TableMapForTest.StopAutoRefresh();
                     view.PrintOutputHandlerForTest = viewRec;
-                    view.KitchenPrinterStoreForTest = emptyStore;
+                    view.KitchenPrinterStoreForTest = printerStore;
                     host.Controls.Add(view);
                     host.Show();
                     Application.DoEvents();
@@ -162,6 +185,13 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
             finally
             {
+                try { stationSvc.SaveGroupSetting(fx.GroupFoodId, null, null); } catch { }
+                try { stationSvc.SaveGroupSetting(fx.GroupDrinkId, null, null); } catch { }
+                if (!string.IsNullOrEmpty(stationBepId))
+                    try { stationSvc.DeleteStation(stationBepId); } catch { }
+                if (!string.IsNullOrEmpty(stationBarId))
+                    try { stationSvc.DeleteStation(stationBarId); } catch { }
+                KitchenStationCache.Invalidate();
                 ThemeManager.Apply(savedTheme);
             }
         }
