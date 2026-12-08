@@ -208,6 +208,7 @@
     <Compile Include="InventoryService.cs" />
     <Compile Include="DebtRules.cs" />
     <Compile Include="DebtService.cs" />
+    <Compile Include="HomeStatsService.cs" />
     <Compile Include="LoyaltyRules.cs" />
     <Compile Include="LoyaltyService.cs" />
     <Compile Include="OpeningStockRules.cs" />

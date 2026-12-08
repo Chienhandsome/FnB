@@ -102,6 +102,7 @@
     <Compile Include="StockTakeModels.cs" />
     <Compile Include="InventoryModels.cs" />
     <Compile Include="DebtModels.cs" />
+    <Compile Include="HomeStatsModels.cs" />
     <Compile Include="LoyaltyModels.cs" />
     <Compile Include="OpeningStockModels.cs" />
     <Compile Include="OpeningDebtModels.cs" />

@@ -27,7 +27,7 @@ namespace Kazuko_FnB.UI.Controls
         public Color AccentFrom { get; set; }
         public Color AccentTo { get; set; }
 
-        /// <summary>Giá trị hiển thị; để trống/null thì hiện "—". Số liệu thật sẽ gán sau.</summary>
+        /// <summary>Giá trị hiển thị; để trống/null thì hiện "—". Chữ dài hơn ô thì co cỡ chữ cho vừa, không cắt số.</summary>
         public string Value
         {
             get { return _value; }
@@ -87,7 +87,19 @@ namespace Kazuko_FnB.UI.Controls
             int valH = (int)(26 * s);
             int top = (Height - capH - valH - (int)(2 * s)) / 2;
             TextRenderer.DrawText(g, Caption ?? "", _captionFont, new Rectangle(tx, top, tw, capH), CaptionColor, f | TextFormatFlags.VerticalCenter);
-            TextRenderer.DrawText(g, _value, _valueFont, new Rectangle(tx, top + capH + (int)(2 * s), tw, valH), ValueColor, f | TextFormatFlags.VerticalCenter);
+            var valueRect = new Rectangle(tx, top + capH + (int)(2 * s), tw, valH);
+            int need = TextRenderer.MeasureText(g, _value, _valueFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
+            if (need > tw && tw > 0)
+            {
+                // Co chữ theo tỉ lệ để thấy đủ chữ số; nhỏ nhất 55% cỡ gốc (dưới mức đó mới cắt bằng "…").
+                float size = Math.Max(_valueFont.Size * 0.55f, _valueFont.Size * tw / (float)need);
+                using (var fit = new Font(_valueFont.FontFamily, size, _valueFont.Style))
+                    TextRenderer.DrawText(g, _value, fit, valueRect, ValueColor, f | TextFormatFlags.VerticalCenter);
+            }
+            else
+            {
+                TextRenderer.DrawText(g, _value, _valueFont, valueRect, ValueColor, f | TextFormatFlags.VerticalCenter);
+            }
         }
 
         protected override void Dispose(bool disposing)

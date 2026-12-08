@@ -15,6 +15,7 @@ namespace Kazuko_FnB.UI
     internal sealed class QuickAccessView : Panel
     {
         private readonly List<QuickAccessCard> _cards = new List<QuickAccessCard>();
+        private readonly QuickAccessStatsLoader _statsLoader;
         private readonly Image _banner = BrandLogo.Banner;
         private Bitmap _bannerCache;
         private Rectangle _bannerBase;      // vị trí banner (chưa cộng độ lệch cuộn)
@@ -41,7 +42,7 @@ namespace Kazuko_FnB.UI
                 _cards.Add(card);
                 Controls.Add(card);
             }
-            // Ô thống kê cuối trang (chỉ tiêu cho quán FnB). Số liệu để trống ("—"), sẽ bổ sung sau khi có spec.
+            // Ô thống kê cuối trang (docs/specs/o-thong-ke-trang-chu/): "—" tới khi tải xong lần đầu.
             foreach (string[] def in StatDefs)
             {
                 var tile = new StatTile { Caption = def[0], Icon = IconCatalog.Named(def[1]) };
@@ -49,19 +50,37 @@ namespace Kazuko_FnB.UI
                 Controls.Add(tile);
             }
             ApplyTheme(ThemeManager.Current);
+            _statsLoader = new QuickAccessStatsLoader(this, ShowStats);
         }
+
+        private const int TileRevenue = 0, TileOrders = 1, TileTables = 2, TileLowStock = 3, TileDebt = 4;
 
         private static readonly string[][] StatDefs =
         {
             new[] { "Doanh thu hôm nay", "bar_chart" },
             new[] { "Số đơn hôm nay", "todo_list" },
             new[] { "Bàn đang phục vụ", "grid" },
-            new[] { "Món bán chạy", "rating" },
             new[] { "Tồn kho sắp hết", "package" },
             new[] { "Công nợ phải thu", "debt" }
         };
 
         private readonly List<StatTile> _tiles = new List<StatTile>();
+
+        /// <summary>Gán số liệu vào 5 ô (giao-dien.md); giá trị null hiện "—".</summary>
+        internal void ShowStats(HomeStats stats)
+        {
+            if (stats == null)
+                return;
+            _tiles[TileRevenue].Value = stats.Revenue.HasValue ? BusinessResultCalculator.FormatMoney(stats.Revenue.Value) : null;
+            _tiles[TileOrders].Value = stats.OrderCount.HasValue ? stats.OrderCount.Value.ToString("n0", ViCulture) : null;
+            _tiles[TileTables].Value = stats.ServingTables.HasValue && stats.TotalTables.HasValue
+                ? stats.ServingTables.Value.ToString("n0", ViCulture) + " / " + stats.TotalTables.Value.ToString("n0", ViCulture)
+                : null;
+            _tiles[TileLowStock].Value = stats.LowStockCount.HasValue ? stats.LowStockCount.Value.ToString("n0", ViCulture) + " mặt hàng" : null;
+            _tiles[TileDebt].Value = stats.CustomerDebt.HasValue ? BusinessResultCalculator.FormatMoney(stats.CustomerDebt.Value) : null;
+        }
+
+        private static readonly System.Globalization.CultureInfo ViCulture = new System.Globalization.CultureInfo("vi-VN");
 
         private float S
         {
@@ -254,9 +273,9 @@ namespace Kazuko_FnB.UI
                 i += n;
             }
 
-            // Hàng ô thống kê nhỏ ở cuối: 6 ô một hàng; màn hẹp thì 3 ô x 2 hàng.
+            // Hàng ô thống kê nhỏ ở cuối: 5 ô một hàng; màn hẹp thì 3 ô hàng trên, 2 ô hàng dưới (căn trái).
             int avail = cardW * cols + gap * (cols - 1);
-            int tileCols = avail >= (int)(900 * s) ? 6 : 3;
+            int tileCols = avail >= (int)(900 * s) ? _tiles.Count : 3;
             int tileRows = (_tiles.Count + tileCols - 1) / tileCols;
             int tileGap = (int)(12 * s);
             int tileH = (int)(76 * s * tileScale);
@@ -278,6 +297,7 @@ namespace Kazuko_FnB.UI
             {
                 if (_bannerCache != null)
                     _bannerCache.Dispose();
+                _statsLoader.Dispose();
             }
             base.Dispose(disposing);
         }

@@ -1558,6 +1558,7 @@
     </Compile>
     <Compile Include="Msg.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="QuickAccessStatsLoader.cs" />
     <Compile Include="QuickAccessView.cs">
       <SubType>Component</SubType>
     </Compile>
