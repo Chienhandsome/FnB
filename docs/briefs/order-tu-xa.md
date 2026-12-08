@@ -14,6 +14,10 @@
   Claude sửa: Gửi bếp kiểm `billId` đúng bill đang mở của bàn.
 - Cần biết: khóa bàn chỉ có khi bật `HeThongChayNhieuMayTram`; chưa có ảnh món (chỉ ảnh nhóm).
 - Chưa kiểm (Chiến bấm thử): gọi món/Gửi bếp từ điện thoại thật, in bếp thật, nhiều máy cùng ghi (R1).
-- Còn: đợt 2b (chuyển/gộp bàn, chuyển món, In QR, thu xuống khay), đợt 3 (thanh toán tiền mặt/chuyển khoản, VietQR).
+- **Đợt 2b đã push `2d0e15b`** (agy, 1 vòng có 1 lần dừng vì lệnh shell bị chặn, issue #93): chuyển bàn, gộp bàn, chuyển món
+  từ điện thoại (`/api/table/move|merge`, `/api/line/transfer`, câu xác nhận qua `/api/transfer/confirm`), nút In QR
+  (80 mm/A4, `RemoteQrPrinter`), đóng app khi server chạy hỏi Thu xuống khay/Thoát hẳn/Hủy (`MainForm.Remote.cs`).
+- Chưa kiểm (đợt 2b): thao tác chuyển/gộp trên điện thoại thật, in QR thật, thu xuống khay rồi Gửi bếp.
+- Còn: đợt 3 (thanh toán tiền mặt/chuyển khoản, VietQR).
 - Điểm yếu ghi trong issue #91: CSS dự phòng màu cứng; làm tươi 5 s giữ phiên sống mãi; khóa sai mật khẩu theo IP chung NAT.
 - R1: lệnh ghi điện thoại đã tuần tự qua một khóa; chưa đo thật với nhiều máy.
