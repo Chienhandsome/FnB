@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI
 
         private void BuildRightHeader(float s)
         {
-            _headerPanel.Height = (int)(94 * s);
+            _headerPanel.Height = (int)(76 * s);
             _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
             // Cột nhãn và ô ngày đo theo chữ thật (font + DPI), không đặt cứng: tránh nhãn bị cắt ("Ng", "Số"…) và ngày cụt.
@@ -171,46 +171,47 @@ namespace Kazuko_FnB.UI
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Số khách")));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 42 * s));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 42 * s));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
 
-            StyleHeaderBox(_txtStartTime);
-            StyleHeaderBox(_dtBillDate);
+            // Ô đầu phiếu bọc khung bo góc như màn Sử dụng dịch vụ (Chiến 08/12): đặt khung vào bảng, không đặt ô trần.
+            Control startTime = StyleHeaderBox(_txtStartTime);
+            _dtBillDate.Dock = DockStyle.Fill; // DateBox đã là khung bo góc
+            _dtBillDate.Margin = new Padding(2, 3, 4, 3);
             _dtBillDate.Inner.Font = _bodyFont;
-            StyleHeaderBox(_txtBillNo);
-            StyleHeaderBox(_numGuests);
-            StyleHeaderBox(_cboCustomer);
-            StyleHeaderBox(_txtBillNote);
+            Control billNo = StyleHeaderBox(_txtBillNo);
+            Control guests = StyleHeaderBox(_numGuests);
+            Control customer = StyleHeaderBox(_cboCustomer);
+            Control billNote = StyleHeaderBox(_txtBillNote);
 
             tbl.Controls.Add(MakeLabel("Giờ vào"), 0, 0);
-            tbl.Controls.Add(_txtStartTime, 1, 0);
+            tbl.Controls.Add(startTime, 1, 0);
             tbl.Controls.Add(MakeLabel("Ngày"), 2, 0);
             tbl.Controls.Add(_dtBillDate, 3, 0);
             tbl.Controls.Add(MakeLabel("Số phiếu"), 4, 0);
-            tbl.Controls.Add(_txtBillNo, 5, 0);
+            tbl.Controls.Add(billNo, 5, 0);
             tbl.Controls.Add(MakeLabel("Số khách"), 6, 0);
-            tbl.Controls.Add(_numGuests, 7, 0);
+            tbl.Controls.Add(guests, 7, 0);
 
             tbl.Controls.Add(MakeLabel("Khách (F12)"), 0, 1);
-            tbl.Controls.Add(_cboCustomer, 1, 1);
-            tbl.SetColumnSpan(_cboCustomer, 3);
+            tbl.Controls.Add(customer, 1, 1);
+            tbl.SetColumnSpan(customer, 3);
             tbl.Controls.Add(MakeLabel("Ghi chú"), 4, 1);
-            tbl.Controls.Add(_txtBillNote, 5, 1);
-            tbl.SetColumnSpan(_txtBillNote, 3);
+            tbl.Controls.Add(billNote, 5, 1);
+            tbl.SetColumnSpan(billNote, 3);
 
             _headerPanel.Controls.Add(tbl);
         }
 
         private void BuildLineToolbar(float s)
         {
-            _lineBar.Padding = new Padding((int)(4 * s), (int)(4 * s), (int)(4 * s), (int)(4 * s));
-            int h = Math.Max((int)(44 * s), 44);
-            SetupBarButton(_btnPlus, (int)(46 * s), h, s);
-            SetupBarButton(_btnMinus, (int)(46 * s), h, s);
-            SetupBarButton(_btnSetQty, (int)(72 * s), h, s);
-            SetupBarButton(_btnPrice, (int)(76 * s), h, s);
-            SetupBarButton(_btnNote, Math.Max((int)(76 * s), TextRenderer.MeasureText(_btnNote.Text, _bodyFont).Width + (int)(28 * s)), h, s);
-            SetupBarButton(_btnLineDiscount, (int)(60 * s), h, s);
+            // Gọn như màn Sử dụng dịch vụ (35798fd): thanh nút dòng 28 theo DPI, rộng theo chữ.
+            _lineBar.Padding = new Padding((int)(4 * s), (int)(3 * s), (int)(4 * s), (int)(3 * s));
+            int h = BarHeight(s);
+            SetupBarButton(_btnPlus, h, h, s);
+            SetupBarButton(_btnMinus, h, h, s);
+            foreach (FlatButton b in new[] { _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
+                SetupBarButton(b, Math.Max(h, TextRenderer.MeasureText(b.Text, _bodyFont).Width + (int)(20 * s)), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });
         }
 
@@ -263,7 +264,7 @@ namespace Kazuko_FnB.UI
         private void BuildActionColumn(float s)
         {
             int colW = (int)(112 * s);
-            int btnH = Math.Max((int)(44 * s), 44);
+            int btnH = TouchHeight(s);
             _actionCol.Width = colW;
             _actionCol.Padding = new Padding((int)(4 * s));
 
@@ -277,14 +278,16 @@ namespace Kazuko_FnB.UI
             int innerW = colW - (int)(12 * s);
             _lblAddQty.Size = new Size(innerW, (int)(22 * s));
             _lblAddQty.Font = _bodyFont;
-            _numAddQty.Size = new Size(innerW, (int)(32 * s));
             _numAddQty.Font = _bodyFont;
+            Control addQty = Framed(_numAddQty);
+            addQty.Dock = DockStyle.None;
+            addQty.Size = new Size(innerW, (int)(30 * s));
             // Lề ngang 0: lề mặc định làm ô rộng hơn cột và sinh thanh cuộn ngang.
             _lblAddQty.Margin = new Padding(0, (int)(3 * s), 0, 0);
-            _numAddQty.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
+            addQty.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
 
             flow.Controls.Add(_lblAddQty);
-            flow.Controls.Add(_numAddQty);
+            flow.Controls.Add(addQty);
             foreach (FlatButton b in new[] { _btnAdd, _btnReduce, _btnDelete, _btnGroupDiscount, _btnReturn })
             {
                 b.Size = new Size(innerW, btnH);
@@ -297,8 +300,8 @@ namespace Kazuko_FnB.UI
 
         private void BuildBottomPanel(float s)
         {
-            int btnH = Math.Max((int)(44 * s), 44);
-            _bottomPanel.Height = Math.Max((int)(136 * s), btnH * 2 + (int)(28 * s));
+            int btnH = (int)(36 * s);
+            _bottomPanel.Height = (int)(116 * s);
             _bottomPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
             _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Tiền hàng", "Phí DV (%)")));
@@ -311,39 +314,31 @@ namespace Kazuko_FnB.UI
             for (int r = 0; r < 3; r++)
                 _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
 
-            StyleTotalBox(_numTienHang, false);
-            StyleTotalBox(_numTileGiam, false);
-            StyleTotalBox(_numTienGiam, false);
-            StyleTotalBox(_numTilePhi, false);
-            StyleTotalBox(_numPhiDichVu, false);
-            StyleTotalBox(_numTileThue, false);
-            StyleTotalBox(_numTienThue, false);
-            StyleTotalBox(_numTongCong, true);
-
             _totalsGrid.Controls.Add(MakeLabel("Tiền hàng"), 0, 0);
-            _totalsGrid.Controls.Add(_numTienHang, 1, 0);
+            _totalsGrid.Controls.Add(StyleTotalBox(_numTienHang, false), 1, 0);
             _totalsGrid.Controls.Add(MakeLabel("Giảm giá (%)"), 2, 0);
-            _totalsGrid.Controls.Add(_numTileGiam, 3, 0);
+            _totalsGrid.Controls.Add(StyleTotalBox(_numTileGiam, false), 3, 0);
             _totalsGrid.Controls.Add(MakeLabel("Tiền"), 4, 0);
-            _totalsGrid.Controls.Add(_numTienGiam, 5, 0);
+            _totalsGrid.Controls.Add(StyleTotalBox(_numTienGiam, false), 5, 0);
 
             _totalsGrid.Controls.Add(MakeLabel("Phí DV (%)"), 0, 1);
-            _totalsGrid.Controls.Add(_numTilePhi, 1, 1);
+            _totalsGrid.Controls.Add(StyleTotalBox(_numTilePhi, false), 1, 1);
             _totalsGrid.Controls.Add(MakeLabel("Tiền phí"), 2, 1);
-            _totalsGrid.Controls.Add(_numPhiDichVu, 3, 1);
+            _totalsGrid.Controls.Add(StyleTotalBox(_numPhiDichVu, false), 3, 1);
             _totalsGrid.Controls.Add(MakeLabel("Thuế (%)"), 4, 1);
             var taxHost = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
             taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
             taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
-            taxHost.Controls.Add(_numTileThue, 0, 0);
-            taxHost.Controls.Add(_numTienThue, 1, 0);
+            taxHost.Controls.Add(StyleTotalBox(_numTileThue, false), 0, 0);
+            taxHost.Controls.Add(StyleTotalBox(_numTienThue, false), 1, 0);
             _totalsGrid.Controls.Add(taxHost, 5, 1);
 
             var lblTotal = MakeLabel("TỔNG CỘNG");
             lblTotal.Font = _headingFont;
             _totalsGrid.Controls.Add(lblTotal, 2, 2);
-            _totalsGrid.Controls.Add(_numTongCong, 3, 2);
-            _totalsGrid.SetColumnSpan(_numTongCong, 3);
+            Control tongCong = StyleTotalBox(_numTongCong, true);
+            _totalsGrid.Controls.Add(tongCong, 3, 2);
+            _totalsGrid.SetColumnSpan(tongCong, 3);
             _totalsGrid.Visible = _canViewPrice;
 
             int btnW = (int)(164 * s);
@@ -410,19 +405,52 @@ namespace Kazuko_FnB.UI
             btn.Margin = new Padding(0, 0, (int)(4 * s), 0);
         }
 
-        private void StyleHeaderBox(Control c)
+        /// <summary>Nút cột thao tác: 30 theo DPI như màn Sử dụng dịch vụ (Chiến 08/12 bỏ sàn 44px).</summary>
+        private static int TouchHeight(float s)
         {
-            c.Dock = DockStyle.Fill;
-            c.Font = _bodyFont;
-            c.Margin = new Padding(2, 5, 4, 4);
+            return (int)(30 * s);
         }
 
-        private void StyleTotalBox(NumberBox box, bool bold)
+        /// <summary>Thanh nút dòng trên lưới: 28 theo DPI.</summary>
+        private static int BarHeight(float s)
         {
-            box.Dock = DockStyle.Fill;
+            return (int)(28 * s);
+        }
+
+        /// <summary>Ô đầu phiếu bọc khung bo góc (FieldFrame); trả về khung để đặt vào bảng.</summary>
+        private Control StyleHeaderBox(Control c)
+        {
+            c.Font = _bodyFont;
+            Control f = Framed(c);
+            f.Margin = new Padding(2, 3, 4, 3);
+            return f;
+        }
+
+        /// <summary>Ô số phần tổng bọc khung bo góc; trả về khung để đặt vào bảng.</summary>
+        private Control StyleTotalBox(NumberBox box, bool bold)
+        {
             box.Font = bold ? _headingFont : _bodyFont;
-            box.Margin = new Padding(2, 4, 4, 4);
             box.TextAlign = HorizontalAlignment.Right;
+            Control f = Framed(box);
+            f.Margin = new Padding(2, 3, 4, 3);
+            return f;
+        }
+
+        /// <summary>Bỏ viền gốc của ô, bọc khung bo góc cùng kiểu InputBox; khung đi theo theme ở ApplyTheme.</summary>
+        private Control Framed(Control c)
+        {
+            var text = c as TextBoxBase;
+            if (text != null)
+                text.BorderStyle = BorderStyle.None;
+            var num = c as UpDownBase;
+            if (num != null)
+                num.BorderStyle = BorderStyle.None;
+            var combo = c as ComboBox;
+            if (combo != null)
+                combo.FlatStyle = FlatStyle.Flat; // ThemeApplier không tô vào trong FieldFrame
+            var frame = new FieldFrame(c, 0) { Dock = DockStyle.Fill };
+            _fieldFrames.Add(frame);
+            return frame;
         }
     }
 }

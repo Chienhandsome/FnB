@@ -211,7 +211,7 @@ namespace Kazuko_FnB.UI
             _lineBar.Visible = caps.ShowLineEditButtons;
             _menuPicker.Visible = caps.ShowMenuPicker;
             _lblAddQty.Visible = caps.ShowLineEditButtons;
-            _numAddQty.Visible = caps.ShowLineEditButtons;
+            _numAddQty.Parent.Visible = caps.ShowLineEditButtons; // khung bo góc bọc ô
             _btnAdd.Visible = caps.ShowLineEditButtons;
             _btnReduce.Visible = caps.ShowLineEditButtons;
             _btnDelete.Visible = caps.ShowLineEditButtons;
@@ -314,6 +314,8 @@ namespace Kazuko_FnB.UI
             _dtFrom.ApplyTheme(_theme, _theme.Background);
             _dtTo.ApplyTheme(_theme, _theme.Background);
             _dtBillDate.ApplyTheme(_theme, _theme.Surface);
+            foreach (FieldFrame f in _fieldFrames)
+                f.ApplyTheme(_theme, _theme.Surface);
             ThemeApplier.ApplyInput(_txtFilter, _theme, _theme.Background, Draw.StrongBorder(_theme));
 
             ThemeApplier.ApplyGrid(_billGrid, _theme);

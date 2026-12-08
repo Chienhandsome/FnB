@@ -63,6 +63,7 @@ namespace Kazuko_FnB.UI
         private readonly NumberBox _numGuests = new NumberBox { Minimum = 1m, Maximum = 999m, DecimalPlaces = 0, Value = 1m };
         private readonly LookupCombo _cboCustomer = new LookupCombo();
         private readonly TextBox _txtBillNote = new TextBox();
+        private readonly List<FieldFrame> _fieldFrames = new List<FieldFrame>();
 
         private readonly FlowLayoutPanel _lineBar = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = true, AutoSize = true };
         private readonly FlatButton _btnPlus = new FlatButton { Text = "+" };
