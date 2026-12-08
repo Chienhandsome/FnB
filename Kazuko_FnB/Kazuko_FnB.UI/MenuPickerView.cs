@@ -38,6 +38,37 @@ namespace Kazuko_FnB.UI
         internal InputBox SearchBoxForTest { get { return _txtSearch; } }
         internal TreeView GroupTreeForTest { get { return _groupTree; } }
         internal DataGridView ProductGridForTest { get { return _productGrid; } }
+        internal TreeView GroupTree { get { return _groupTree; } }
+        internal DataGridView ProductGrid { get { return _productGrid; } }
+
+        /// <summary>Id nhóm đang chọn trên cây; rỗng = "Tất cả".</summary>
+        public string SelectedGroupId { get { return _selectedGroupId ?? ""; } }
+
+        /// <summary>Chọn lại nhóm theo id (sau khi tải lại dữ liệu); không thấy thì giữ "Tất cả".</summary>
+        public void SelectGroup(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId) || _groupTree.Nodes.Count == 0)
+                return;
+            TreeNode node = FindGroupNode(_groupTree.Nodes, groupId);
+            if (node != null)
+            {
+                node.EnsureVisible();
+                _groupTree.SelectedNode = node;
+            }
+        }
+
+        private static TreeNode FindGroupNode(TreeNodeCollection nodes, string groupId)
+        {
+            foreach (TreeNode n in nodes)
+            {
+                if (string.Equals(n.Tag as string, groupId, StringComparison.Ordinal))
+                    return n;
+                TreeNode child = FindGroupNode(n.Nodes, groupId);
+                if (child != null)
+                    return child;
+            }
+            return null;
+        }
 
         public ServiceMenuItem SelectedItem
         {

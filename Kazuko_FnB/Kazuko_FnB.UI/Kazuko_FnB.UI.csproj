@@ -534,6 +534,9 @@
     <Compile Include="ServiceOrderView.Layout.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.PickerMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ServiceOrderView.GridMenu.cs">
       <SubType>Component</SubType>
     </Compile>

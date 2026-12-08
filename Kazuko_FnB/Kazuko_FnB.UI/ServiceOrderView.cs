@@ -134,6 +134,7 @@ namespace Kazuko_FnB.UI
             BuildBottomPanel(s);
             ComposeLayout(s);
             AttachDetailGridMenu();
+            AttachPickerMenus();
 
             WireEvents();
 
