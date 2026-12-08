@@ -24,8 +24,6 @@ namespace Kazuko_FnB.UI
         };
         private readonly ThemedTabControl _topTabs = new ThemedTabControl { Dock = DockStyle.Fill };
         private readonly ThemedTabControl _bottomTabs = new ThemedTabControl { Dock = DockStyle.Fill };
-        private readonly ThemedContextMenu _emptyMenu = new ThemedContextMenu();
-        private readonly ThemedContextMenu _busyMenu = new ThemedContextMenu();
         private readonly Timer _refreshTimer = new Timer();
 
         private readonly Dictionary<string, TableTileButton> _tilesById = new Dictionary<string, TableTileButton>(StringComparer.Ordinal);
@@ -191,46 +189,6 @@ namespace Kazuko_FnB.UI
                 ApplyTheme(ThemeManager.Current);
         }
 
-        private void BuildContextMenus()
-        {
-            _emptyMenu.AddItem("Mở bàn", delegate
-            {
-                if (_contextTable != null && OpenTableRequested != null)
-                    OpenTableRequested(this, _contextTable);
-            });
-            _busyMenu.AddItem("Thanh toán (F11)", delegate
-            {
-                if (_contextTable != null && PayRequested != null)
-                    PayRequested(this, _contextTable);
-            });
-            _busyMenu.AddItem("Thanh toán chung", delegate
-            {
-                if (_contextTable != null && GroupPayRequested != null)
-                    GroupPayRequested(this, _contextTable);
-            });
-            _busyMenu.AddItem("In tạm tính", delegate
-            {
-                if (_contextTable != null && TempPrintRequested != null)
-                    TempPrintRequested(this, _contextTable);
-            });
-            _busyMenu.AddItem("Chuyển bàn", delegate
-            {
-                if (_contextTable != null && MoveTableRequested != null)
-                    MoveTableRequested(this, _contextTable);
-            });
-            _busyMenu.AddItem("Gộp bàn", delegate
-            {
-                if (_contextTable != null && MergeTableRequested != null)
-                    MergeTableRequested(this, _contextTable);
-            });
-            _busyMenu.AddSeparator();
-            _busyMenu.AddItem("Hủy hóa đơn", delegate
-            {
-                if (_contextTable != null && CancelBillRequested != null)
-                    CancelBillRequested(this, _contextTable);
-            });
-        }
-
         private void RaiseUnsupported(string name)
         {
             if (UnsupportedActionRequested != null)
@@ -290,11 +248,8 @@ namespace Kazuko_FnB.UI
                     {
                         if (e.Button != MouseButtons.Right || PickerMode)
                             return;
-                        _contextTable = captured;
                         SelectTableVisual(captured.Id);
-                        bool busy = captured.Status == TableStatus.InUse || captured.Status == TableStatus.TempPrinted;
-                        ThemedContextMenu menu = busy ? _busyMenu : _emptyMenu;
-                        menu.Show(tile, e.Location);
+                        ShowTableMenu(tile, captured, e.Location);
                     };
                     _tilesById[table.Id] = tile;
                     flow.Controls.Add(tile);
