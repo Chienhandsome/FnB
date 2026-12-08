@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI
             _remoteServerStarted = true;
             try
             {
+                RemoteOrderHost.Instance.AttachUiHost(this);
                 RemoteOrderHost.Instance.StartIfEnabled(_session);
             }
             catch
@@ -34,6 +35,7 @@ namespace Kazuko_FnB.UI
         {
             try
             {
+                RemoteOrderHost.Instance.DetachUiHost(this);
                 RemoteOrderHost.Instance.StopForSessionEnd();
             }
             catch

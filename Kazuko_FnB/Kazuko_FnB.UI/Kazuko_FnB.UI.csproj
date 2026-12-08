@@ -567,6 +567,9 @@
     <Compile Include="ServiceOrderView.GridMenu.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.Remote.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.cs">
       <SubType>Component</SubType>
     </Compile>

@@ -156,6 +156,7 @@ namespace Kazuko_FnB.UI
 
             ReloadAll();
             AttachCatalogLinks();
+            AttachRemoteSync();
             _tableMap.StartAutoRefresh();
             UpdateControlStates();
         }
@@ -330,6 +331,7 @@ namespace Kazuko_FnB.UI
                     try { _service.UnlockTable(_currentTable.Id); } catch { }
                 }
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                DetachRemoteSync();
                 _bodyFont.Dispose();
                 DisposeCompactFonts();
                 _headingFont.Dispose();

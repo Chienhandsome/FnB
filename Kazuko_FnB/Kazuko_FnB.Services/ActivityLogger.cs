@@ -30,6 +30,9 @@ namespace Kazuko_FnB.Services
             _repository = new ActivityLogRepository(databasePath);
         }
 
+        /// <summary>Tên máy mặc định khi req.Device rỗng (rỗng = Environment.MachineName như desktop).</summary>
+        public string DefaultDevice { get; set; }
+
         /// <summary>Hợp đồng gọi dùng chung cho các màn nghiệp vụ (spec §2.5), dùng phiên AppSession.Current.</summary>
         public static bool Track(
             string chucNang,
@@ -118,7 +121,7 @@ namespace Kazuko_FnB.Services
         {
             if (requests == null || !IsEnabled())
                 return 0;
-            List<ActivityLogEntry> entries = BuildEntries(requests, ResolveDefaultUserName(), ResolveDefaultUserId());
+            List<ActivityLogEntry> entries = BuildEntries(requests, ResolveDefaultUserName(), ResolveDefaultUserId(), DefaultDevice);
             if (entries.Count == 0)
                 return 0;
             return _repository.InsertBatch(entries);
@@ -129,7 +132,7 @@ namespace Kazuko_FnB.Services
         {
             if (requests == null || !IsEnabled())
                 return 0;
-            List<ActivityLogEntry> entries = BuildEntries(requests, ResolveDefaultUserName(), ResolveDefaultUserId());
+            List<ActivityLogEntry> entries = BuildEntries(requests, ResolveDefaultUserName(), ResolveDefaultUserId(), DefaultDevice);
             if (entries.Count == 0)
                 return 0;
             return ActivityLogRepository.InsertBatch(conn, tx, entries);
@@ -265,7 +268,7 @@ namespace Kazuko_FnB.Services
         }
 
         private static List<ActivityLogEntry> BuildEntries(IEnumerable<ActivityLogRequest> requests,
-            string defaultUserName, string defaultUserId)
+            string defaultUserName, string defaultUserId, string defaultDevice = null)
         {
             var result = new List<ActivityLogEntry>();
             foreach (ActivityLogRequest req in requests)
@@ -274,7 +277,9 @@ namespace Kazuko_FnB.Services
                     continue;
                 string rawAccount = req.Account ?? defaultUserName ?? "";
                 string rawFunc = req.FunctionName ?? "";
-                string device = string.IsNullOrEmpty(req.Device) ? Environment.MachineName : req.Device;
+                string device = !string.IsNullOrEmpty(req.Device)
+                    ? req.Device
+                    : (!string.IsNullOrEmpty(defaultDevice) ? defaultDevice : Environment.MachineName);
 
                 result.Add(new ActivityLogEntry
                 {

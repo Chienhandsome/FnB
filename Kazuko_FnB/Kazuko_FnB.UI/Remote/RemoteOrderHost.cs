@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Forms;
+using FastReport;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Services.Remote;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
 {
@@ -22,6 +26,7 @@ namespace Kazuko_FnB.UI
         private readonly RemoteOrderServer _server = new RemoteOrderServer();
 
         private RemoteOrderSettings _settings;
+        private Control _uiHost;
         private string _databasePath = "";
         private string _storeName = "";
         private string _lastError = "";
@@ -29,12 +34,31 @@ namespace Kazuko_FnB.UI
 
         public event EventHandler StateChanged;
         public event EventHandler DevicesChanged;
+        public static event Action<string> TableChanged;
 
         private RemoteOrderHost()
         {
             _settings = _store.Load();
             _server.DevicesChanged += delegate { Raise(DevicesChanged); };
             _server.StateChanged += delegate { Raise(StateChanged); };
+            _server.TableChanged += OnServerTableChanged;
+        }
+
+        public void AttachUiHost(Control host)
+        {
+            lock (_sync)
+            {
+                _uiHost = host;
+            }
+        }
+
+        public void DetachUiHost(Control host)
+        {
+            lock (_sync)
+            {
+                if (host == null || ReferenceEquals(_uiHost, host))
+                    _uiHost = null;
+            }
         }
 
         public bool IsRunning
@@ -104,6 +128,7 @@ namespace Kazuko_FnB.UI
                     cfg.Port,
                     cfg.AccessKey,
                     ProvideThemeCss,
+                    HandleKitchenPrintOnUi,
                     out err,
                     out denied);
 
@@ -165,7 +190,7 @@ namespace Kazuko_FnB.UI
                 return true;
             }
 
-            bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, out errorMessage, out isAccessDenied);
+            bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, out errorMessage, out isAccessDenied);
             if (!ok)
             {
                 // Giữ cấu hình khác nhưng trả Enabled về false để trạng thái công tắc khớp thực tế.
@@ -251,12 +276,165 @@ namespace Kazuko_FnB.UI
             return "KAZUKO F&B";
         }
 
+        private RemoteKitchenResult HandleKitchenPrintOnUi(
+            UserSession phoneUser,
+            string billId,
+            string tableId,
+            string activityDevice)
+        {
+            Control host;
+            string dbPath;
+            lock (_sync)
+            {
+                host = _uiHost;
+                dbPath = _databasePath;
+            }
+
+            if (host == null || host.IsDisposed || host.Disposing || !host.IsHandleCreated
+                || phoneUser == null || string.IsNullOrEmpty(dbPath))
+            {
+                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
+            }
+
+            Func<RemoteKitchenResult> work = delegate
+            {
+                if (host.IsDisposed || host.Disposing)
+                    return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
+
+                var svc = new TableService(phoneUser);
+                svc.ActivityDevice = activityDevice;
+
+                KitchenPrintPlan plan = svc.BuildKitchenPrintPlan(billId, KitchenPrintCoordinator.LoadInstalledPrinters());
+                if (!plan.Ok)
+                {
+                    string errMsg = !string.IsNullOrEmpty(plan.ErrorMessage)
+                        ? plan.ErrorMessage
+                        : ServicePrintConstants.KitchenNoItemToPrint;
+                    return new RemoteKitchenResult { Ok = false, Message = errMsg };
+                }
+
+                var messages = new List<string>();
+                Action<string> capture = delegate (string msg)
+                {
+                    if (!string.IsNullOrWhiteSpace(msg) && !messages.Contains(msg))
+                        messages.Add(msg);
+                };
+
+                var output = new SilentRemotePrintOutputHandler(capture);
+                var coordinator = new KitchenPrintCoordinator();
+                bool ok = coordinator.ExecuteBatches(
+                    host,
+                    null,
+                    svc,
+                    dbPath,
+                    phoneUser,
+                    plan,
+                    true,
+                    output,
+                    null,
+                    capture);
+
+                string finalMsg;
+                if (messages.Count > 0)
+                {
+                    finalMsg = string.Join("\n", messages.ToArray());
+                }
+                else if (ok)
+                {
+                    finalMsg = plan.SkippedItemCount > 0
+                        ? ("Đã gửi bếp (" + plan.SkippedItemCount + " món không thuộc trạm chế biến nên không in).")
+                        : "Đã gửi bếp.";
+                }
+                else
+                {
+                    finalMsg = "Không thể in chế biến.";
+                }
+
+                return new RemoteKitchenResult
+                {
+                    Ok = ok,
+                    Message = finalMsg,
+                    PrintedBatchCount = coordinator.LastPrintedBatchCount,
+                    SkippedItemCount = plan.SkippedItemCount
+                };
+            };
+
+            try
+            {
+                if (host.InvokeRequired)
+                    return (RemoteKitchenResult)host.Invoke(work);
+                return work();
+            }
+            catch (ObjectDisposedException)
+            {
+                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
+            }
+            catch (InvalidOperationException)
+            {
+                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
+            }
+            catch (Exception ex)
+            {
+                return new RemoteKitchenResult { Ok = false, Message = "Không thể in chế biến: " + ex.Message };
+            }
+        }
+
+        private static void OnServerTableChanged(string tableId)
+        {
+            Action<string> h = TableChanged;
+            if (h != null && !string.IsNullOrEmpty(tableId))
+            {
+                try { h(tableId); }
+                catch { }
+            }
+        }
+
         private void Raise(EventHandler h)
         {
             if (h != null)
             {
                 try { h(this, EventArgs.Empty); }
                 catch { }
+            }
+        }
+
+        /// <summary>
+        /// In thật ra máy in nối với máy quầy qua WinFormsPrintOutputHandler nhưng gom thông báo lỗi về điện thoại
+        /// thay vì bật hộp thoại modal chặn luồng UI máy quầy.
+        /// </summary>
+        private sealed class SilentRemotePrintOutputHandler : IPrintOutputHandler
+        {
+            private readonly WinFormsPrintOutputHandler _inner = new WinFormsPrintOutputHandler();
+            private readonly Action<string> _capture;
+
+            public SilentRemotePrintOutputHandler(Action<string> capture)
+            {
+                _capture = capture;
+            }
+
+            public void ShowPreview(IWin32Window owner, Report preparedReport, PrintTemplateRecord template, string title) { }
+
+            public void PrintToPrinter(Report preparedReport, PrintTemplateRecord template, string printerName)
+            {
+                _inner.PrintToPrinter(preparedReport, template, printerName);
+            }
+
+            public string PromptSaveFile(IWin32Window owner, PrintActionKind exportKind, string defaultFileName) { return null; }
+            public void ExportExcel(Report preparedReport, PrintTemplateRecord template, string filePath) { }
+            public void ExportPdf(Report preparedReport, PrintTemplateRecord template, string filePath) { }
+            public bool ConfirmOpenFile(IWin32Window owner, string filePath) { return false; }
+            public void OpenFile(string filePath) { }
+
+            public void ShowError(IWin32Window owner, string message)
+            {
+                if (_capture != null)
+                    _capture(message);
+            }
+
+            public void ShowInfo(IWin32Window owner, string message)
+            {
+                if (_capture != null)
+                    _capture(message);
             }
         }
     }

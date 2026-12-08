@@ -2,9 +2,26 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Remote
 {
+    /// <summary>Kết quả thực thi lệnh Gửi bếp từ điện thoại (chạy trên luồng UI máy quầy qua callback).</summary>
+    public sealed class RemoteKitchenResult
+    {
+        public bool Ok { get; set; }
+        public string Message { get; set; }
+        public int PrintedBatchCount { get; set; }
+        public int SkippedItemCount { get; set; }
+    }
+
+    /// <summary>Callback in chế biến do lớp UI cung cấp (chạy đồng bộ trên MainForm, không tham chiếu UI từ Services).</summary>
+    public delegate RemoteKitchenResult RemoteKitchenPrintHandler(
+        UserSession phoneUser,
+        string billId,
+        string tableId,
+        string activityDevice);
+
     /// <summary>
     /// Server HTTP nhúng cho Order từ xa (System.Net.HttpListener, nghe http://+:<cổng>/).
     /// Chạy hoàn toàn trên luồng nền (accept loop + ThreadPool), không chạm control WinForms.
@@ -28,10 +45,12 @@ namespace Kazuko_FnB.Services.Remote
 
         public event EventHandler DevicesChanged;
         public event EventHandler StateChanged;
+        public event Action<string> TableChanged;
 
         public RemoteOrderServer()
         {
             _sessions.DevicesChanged += delegate { RaiseEvent(DevicesChanged); };
+            _sessions.SessionRemoved += OnSessionRemoved;
         }
 
         public bool IsRunning
@@ -55,6 +74,19 @@ namespace Kazuko_FnB.Services.Remote
             int port,
             string accessKey,
             Func<string> themeCssProvider,
+            out string errorMessage,
+            out bool isAccessDenied)
+        {
+            return Start(databasePath, storeName, port, accessKey, themeCssProvider, null, out errorMessage, out isAccessDenied);
+        }
+
+        public bool Start(
+            string databasePath,
+            string storeName,
+            int port,
+            string accessKey,
+            Func<string> themeCssProvider,
+            RemoteKitchenPrintHandler kitchenPrintHandler,
             out string errorMessage,
             out bool isAccessDenied)
         {
@@ -122,7 +154,9 @@ namespace Kazuko_FnB.Services.Remote
                     () => _accessKey,
                     themeCssProvider,
                     _sessions,
-                    _lockout);
+                    _lockout,
+                    kitchenPrintHandler,
+                    RaiseTableChanged);
                 _listener = listener;
                 _lastError = "";
                 _running = true;
@@ -242,6 +276,33 @@ namespace Kazuko_FnB.Services.Remote
             catch
             {
                 try { item.Context.Response.Abort(); } catch { }
+            }
+        }
+
+        private void OnSessionRemoved(RemoteSession session)
+        {
+            if (session == null || session.User == null)
+                return;
+            string heldTableId = session.HeldTableId;
+            if (string.IsNullOrEmpty(heldTableId))
+                return;
+            try
+            {
+                new TableService(session.User).UnlockTable(heldTableId);
+            }
+            catch
+            {
+            }
+            RaiseTableChanged(heldTableId);
+        }
+
+        private void RaiseTableChanged(string tableId)
+        {
+            Action<string> h = TableChanged;
+            if (h != null && !string.IsNullOrEmpty(tableId))
+            {
+                try { h(tableId); }
+                catch { }
             }
         }
 

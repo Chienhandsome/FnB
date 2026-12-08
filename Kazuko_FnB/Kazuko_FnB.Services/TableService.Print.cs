@@ -319,6 +319,25 @@ namespace Kazuko_FnB.Services
             });
         }
 
+        /// <summary>
+        /// Đọc danh sách các món chưa gửi bếp của bill (so sánh TDONHANGCHITIET với TINCHEBIEN) mà không cần kiểm máy in.
+        /// Trả rỗng nếu chức năng in xuống bếp đang tắt. Không đổi luật ComputePendingItems.
+        /// </summary>
+        public List<KitchenPendingItem> LoadKitchenPendingItems(string billId)
+        {
+            if (string.IsNullOrEmpty(billId))
+                return new List<KitchenPendingItem>();
+            KitchenPrintSettings settings = ReadKitchenSettings();
+            if (!settings.Enabled)
+                return new List<KitchenPendingItem>();
+            return PrintRepo().Read(conn =>
+            {
+                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId);
+                List<KitchenRawLine> printedLines = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, null, billId);
+                return KitchenPrintRules.ComputePendingItems(billLines, printedLines, settings.IncludeUnitPrice);
+            });
+        }
+
         public int GetNextKitchenPrintSeq(string billId)
         {
             if (string.IsNullOrEmpty(billId))

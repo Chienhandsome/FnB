@@ -49,6 +49,15 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   function newReqId() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var arr = new Uint8Array(12);
+      window.crypto.getRandomValues(arr);
+      var out = '';
+      for (var i = 0; i < arr.length; i++) {
+        out += (arr[i] < 16 ? '0' : '') + arr[i].toString(16);
+      }
+      return out;
+    }
     var t = Date.now().toString(36);
     var r = Math.random().toString(36).substring(2, 10);
     return t + '-' + r;
@@ -70,9 +79,12 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   function showView(name) {
+    state.currentView = name;
     el('view-invalid').classList.toggle('hidden', name !== 'invalid');
     el('view-login').classList.toggle('hidden', name !== 'login');
     el('view-map').classList.toggle('hidden', name !== 'map');
+    var ov = el('view-order');
+    if (ov) ov.classList.toggle('hidden', name !== 'order');
     if (name !== 'map') stopMapRefresh();
   }
 
@@ -95,9 +107,12 @@ namespace Kazuko_FnB.Services.Remote.Web
       startPingLoop();
     } else {
       stopPingLoop();
-      if (state.user) {
+      if (state.user && state.currentView === 'map') {
         loadAreasAndTables();
       }
+    }
+    if (window.__kazukoOrder && window.__kazukoOrder.onOfflineChange) {
+      window.__kazukoOrder.onOfflineChange(isOff);
     }
   }
 
@@ -163,12 +178,14 @@ namespace Kazuko_FnB.Services.Remote.Web
 
     if (resp.status === 403 && json && json.data && json.data.invalidKey) {
       state.user = null;
+      if (window.__kazukoOrder && window.__kazukoOrder.onSessionEnded) window.__kazukoOrder.onSessionEnded();
       showView('invalid');
       return { handled: true, status: resp.status, json: json };
     }
     if (resp.status === 401 && url !== '/api/login') {
       var wasLoggedIn = state.user !== null;
       state.user = null;
+      if (window.__kazukoOrder && window.__kazukoOrder.onSessionEnded) window.__kazukoOrder.onSessionEnded();
       showLogin(wasLoggedIn ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' : '');
       return { handled: true, status: resp.status, json: json };
     }
@@ -218,6 +235,7 @@ namespace Kazuko_FnB.Services.Remote.Web
 
   async function doLogout() {
     if (state.offline) return;
+    if (window.__kazukoOrder && window.__kazukoOrder.onSessionEnded) window.__kazukoOrder.onSessionEnded();
     try {
       await apiFetch('/api/logout', { method: 'POST', body: '{}' });
     } catch (e) {}
@@ -363,9 +381,13 @@ namespace Kazuko_FnB.Services.Remote.Web
         tile.appendChild(lk);
       }
 
-      tile.addEventListener('click', function () {
-        showModal('Sẽ có ở bản sau');
-      });
+      (function (captured) {
+        tile.addEventListener('click', function () {
+          if (window.__kazukoOrder && window.__kazukoOrder.onTableClick) {
+            window.__kazukoOrder.onTableClick(captured);
+          }
+        });
+      })(t);
       grid.appendChild(tile);
     }
 
@@ -413,6 +435,21 @@ namespace Kazuko_FnB.Services.Remote.Web
     } catch (e) {}
     showLogin('');
   }
+
+  window.__kazukoCore = {
+    state: state,
+    el: el,
+    apiFetch: apiFetch,
+    newReqId: newReqId,
+    formatMoney: formatMoney,
+    formatMinutes: formatMinutes,
+    showView: showView,
+    showModal: showModal,
+    hideModal: hideModal,
+    enterMap: enterMap,
+    loadTablesOnly: loadTablesOnly,
+    startMapRefresh: startMapRefresh
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

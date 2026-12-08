@@ -31,6 +31,7 @@ namespace Kazuko_FnB.Services.Remote
         public string Token { get; set; }
         public UserSession User { get; set; }
         public string ClientIp { get; set; }
+        public string HeldTableId { get; set; }
         public string HeldTable { get; set; }
         public string AccessKeySnapshot { get; set; }
         public string CredentialDigest { get; set; }
@@ -66,6 +67,7 @@ namespace Kazuko_FnB.Services.Remote
             new HashSet<string>(StringComparer.Ordinal);
 
         public event EventHandler DevicesChanged;
+        public event Action<RemoteSession> SessionRemoved;
 
         public RemoteSessionStore(Func<DateTime> clock = null)
         {
@@ -84,6 +86,7 @@ namespace Kazuko_FnB.Services.Remote
                 Token = GenerateTokenHex(),
                 User = user,
                 ClientIp = (clientIp ?? "").Trim(),
+                HeldTableId = "",
                 HeldTable = "",
                 AccessKeySnapshot = accessKey ?? "",
                 CredentialDigest = credentialDigest ?? "",
@@ -92,14 +95,44 @@ namespace Kazuko_FnB.Services.Remote
                 LastAccountCheckAt = now
             };
 
+            List<RemoteSession> expired = null;
             lock (_sync)
             {
-                PruneExpiredLocked(now);
+                expired = PruneExpiredLocked(now);
                 _byToken[session.Token] = session;
                 _byId[session.Id] = session;
             }
+            RaiseSessionsRemoved(expired);
             RaiseDevicesChanged();
             return session;
+        }
+
+        public void SetHeldTable(RemoteSession session, string tableId, string tableName)
+        {
+            if (session == null)
+                return;
+            string tid = (tableId ?? "").Trim();
+            string tname = (tableName ?? "").Trim();
+            bool changed;
+            lock (_sync)
+            {
+                changed = !string.Equals(session.HeldTableId ?? "", tid, StringComparison.Ordinal)
+                    || !string.Equals(session.HeldTable ?? "", tname, StringComparison.Ordinal);
+                session.HeldTableId = tid;
+                session.HeldTable = tname;
+            }
+            if (changed)
+                RaiseDevicesChanged();
+        }
+
+        public string GetHeldTableId(RemoteSession session)
+        {
+            if (session == null)
+                return "";
+            lock (_sync)
+            {
+                return session.HeldTableId ?? "";
+            }
         }
 
         /// <summary>
@@ -115,6 +148,7 @@ namespace Kazuko_FnB.Services.Remote
             DateTime now = _clock();
             bool changed = false;
             RemoteSession found = null;
+            RemoteSession removed = null;
 
             lock (_sync)
             {
@@ -124,12 +158,14 @@ namespace Kazuko_FnB.Services.Remote
                     if (!ConstantTimeEquals(s.AccessKeySnapshot, currentAccessKey))
                     {
                         RemoveLocked(s);
+                        removed = s;
                         changed = true;
                         keyMismatch = true;
                     }
                     else if (now - s.LastActivityAt > IdleTimeout)
                     {
                         RemoveLocked(s);
+                        removed = s;
                         changed = true;
                     }
                     else
@@ -148,6 +184,8 @@ namespace Kazuko_FnB.Services.Remote
                 }
             }
 
+            if (removed != null)
+                RaiseSessionRemoved(removed);
             if (changed)
                 RaiseDevicesChanged();
             return found;
@@ -207,7 +245,10 @@ namespace Kazuko_FnB.Services.Remote
                 }
             }
             if (removed != null)
+            {
+                RaiseSessionRemoved(removed);
                 RaiseDevicesChanged();
+            }
             return removed;
         }
 
@@ -226,16 +267,20 @@ namespace Kazuko_FnB.Services.Remote
                 }
             }
             if (removed != null)
+            {
+                RaiseSessionRemoved(removed);
                 RaiseDevicesChanged();
+            }
             return removed;
         }
 
         public void ClearAll(bool markAsKeyRotated = false)
         {
-            bool hadAny;
+            List<RemoteSession> removed = null;
             lock (_sync)
             {
-                hadAny = _byToken.Count > 0;
+                if (_byId.Count > 0)
+                    removed = new List<RemoteSession>(_byId.Values);
                 if (markAsKeyRotated)
                 {
                     if (_rotatedTokens.Count > 500)
@@ -250,19 +295,22 @@ namespace Kazuko_FnB.Services.Remote
                 _byToken.Clear();
                 _byId.Clear();
             }
-            if (hadAny)
+            if (removed != null && removed.Count > 0)
+            {
+                RaiseSessionsRemoved(removed);
                 RaiseDevicesChanged();
+            }
         }
 
         public List<RemoteDeviceInfo> ListDevices()
         {
             DateTime now = _clock();
-            bool pruned;
+            List<RemoteSession> expired;
             var result = new List<RemoteDeviceInfo>();
 
             lock (_sync)
             {
-                pruned = PruneExpiredLocked(now);
+                expired = PruneExpiredLocked(now);
                 foreach (RemoteSession s in _byId.Values)
                 {
                     result.Add(new RemoteDeviceInfo
@@ -278,8 +326,11 @@ namespace Kazuko_FnB.Services.Remote
             }
 
             result.Sort((a, b) => b.LastActivityAt.CompareTo(a.LastActivityAt));
-            if (pruned)
+            if (expired != null && expired.Count > 0)
+            {
+                RaiseSessionsRemoved(expired);
                 RaiseDevicesChanged();
+            }
             return result;
         }
 
@@ -304,7 +355,7 @@ namespace Kazuko_FnB.Services.Remote
             }
         }
 
-        private bool PruneExpiredLocked(DateTime now)
+        private List<RemoteSession> PruneExpiredLocked(DateTime now)
         {
             List<RemoteSession> expired = null;
             foreach (RemoteSession s in _byId.Values)
@@ -317,10 +368,28 @@ namespace Kazuko_FnB.Services.Remote
                 }
             }
             if (expired == null)
-                return false;
+                return null;
             for (int i = 0; i < expired.Count; i++)
                 RemoveLocked(expired[i]);
-            return true;
+            return expired;
+        }
+
+        private void RaiseSessionsRemoved(List<RemoteSession> sessions)
+        {
+            if (sessions == null || sessions.Count == 0)
+                return;
+            for (int i = 0; i < sessions.Count; i++)
+                RaiseSessionRemoved(sessions[i]);
+        }
+
+        private void RaiseSessionRemoved(RemoteSession session)
+        {
+            Action<RemoteSession> h = SessionRemoved;
+            if (h != null && session != null)
+            {
+                try { h(session); }
+                catch { }
+            }
         }
 
         private void RemoveLocked(RemoteSession s)

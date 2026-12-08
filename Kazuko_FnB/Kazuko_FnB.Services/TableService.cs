@@ -37,6 +37,13 @@ namespace Kazuko_FnB.Services
             get { return _session; }
         }
 
+        /// <summary>Tên máy ghi vào lưu vết hoạt động (rỗng = tên máy desktop; order từ xa gán "Từ xa: &lt;IP&gt;").</summary>
+        public string ActivityDevice
+        {
+            get { return _activityLogger.DefaultDevice; }
+            set { _activityLogger.DefaultDevice = value; }
+        }
+
         // ------------------------------------------------------------------ Phân quyền (§4, §6.4 Q5)
 
         /// <summary>Kiểm quyền theo SFUNCTION.ID. Admin toàn quyền; tài khoản khác chưa cấu hình = không cấp (§6.4 Q5).</summary>

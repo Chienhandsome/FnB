@@ -106,11 +106,191 @@ namespace Kazuko_FnB.Services.Remote
         private static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(body ?? "");
+            WriteBytes(res, statusCode, contentType, bytes, "no-store, no-cache");
+        }
+
+        private static void WriteBytes(HttpListenerResponse res, int statusCode, string contentType, byte[] bytes, string cacheControl)
+        {
+            byte[] data = bytes ?? new byte[0];
             res.StatusCode = statusCode;
             res.ContentType = contentType;
-            res.Headers["Cache-Control"] = "no-store, no-cache";
-            res.ContentLength64 = bytes.Length;
-            res.OutputStream.Write(bytes, 0, bytes.Length);
+            res.Headers["Cache-Control"] = string.IsNullOrEmpty(cacheControl) ? "no-store, no-cache" : cacheControl;
+            res.ContentLength64 = data.Length;
+            if (data.Length > 0)
+                res.OutputStream.Write(data, 0, data.Length);
+        }
+
+        private sealed class ApiResponse
+        {
+            public int StatusCode;
+            public bool Ok;
+            public object Data;
+            public string Message;
+
+            public static ApiResponse Success(object data = null, string message = "")
+            {
+                return new ApiResponse { StatusCode = 200, Ok = true, Data = data, Message = message ?? "" };
+            }
+
+            public static ApiResponse Fail(string message, int statusCode = 200, object data = null)
+            {
+                return new ApiResponse { StatusCode = statusCode, Ok = false, Data = data, Message = message ?? "" };
+            }
+        }
+
+        /// <summary>
+        /// Tuần tự hóa mọi lệnh GHI qua một khóa chung (tránh tranh chấp Firebird Embedded — rủi ro R1)
+        /// và lưu kết quả vào bộ nhớ chống gửi trùng X-Req-Id cả khi thất bại nghiệp vụ.
+        /// </summary>
+        private void ExecuteIdempotentWrite(
+            RemoteSession session,
+            string reqId,
+            HttpListenerResponse res,
+            Func<ApiResponse> action)
+        {
+            int statusCode;
+            string json;
+            lock (_writeLock)
+            {
+                RemoteIdempotencyEntry cached;
+                if (!string.IsNullOrEmpty(reqId) && _sessions.TryGetIdempotent(session, reqId, out cached))
+                {
+                    statusCode = cached.StatusCode;
+                    json = cached.JsonBody;
+                }
+                else
+                {
+                    ApiResponse r = action() ?? ApiResponse.Fail("Lỗi xử lý yêu cầu.");
+                    statusCode = r.StatusCode;
+                    json = SerializeApi(r.Ok, r.Data, r.Message);
+                    if (!string.IsNullOrEmpty(reqId))
+                        _sessions.StoreIdempotent(session, reqId, statusCode, json);
+                }
+            }
+            WriteRawJson(res, statusCode, json);
+        }
+
+        private static TableService CreateTableService(RemoteSession session, string clientIp)
+        {
+            var svc = new TableService(session.User);
+            svc.ActivityDevice = FormatRemoteDevice(clientIp);
+            return svc;
+        }
+
+        private static string FormatRemoteDevice(string clientIp)
+        {
+            string ip = (clientIp ?? "").Trim();
+            return ip.Length > 0 ? ("Từ xa: " + ip) : "Từ xa";
+        }
+
+        private void NotifyTableChanged(string tableId)
+        {
+            if (_onTableChanged != null && !string.IsNullOrEmpty(tableId))
+            {
+                try { _onTableChanged(tableId); }
+                catch { }
+            }
+        }
+
+        private static string ReadStr(JObject body, string key)
+        {
+            if (body == null)
+                return "";
+            JToken tok = body[key];
+            if (tok == null || tok.Type == JTokenType.Null)
+                return "";
+            return (tok.ToString() ?? "").Trim();
+        }
+
+        private static string ReadNullableRawStr(JObject body, string key)
+        {
+            if (body == null)
+                return null;
+            JToken tok = body[key];
+            if (tok == null || tok.Type == JTokenType.Null)
+                return null;
+            return tok.Type == JTokenType.String ? (string)tok : tok.ToString();
+        }
+
+        private static decimal ReadDec(JObject body, string key, decimal defaultValue)
+        {
+            decimal? v = ReadNullableDec(body, key);
+            return v.HasValue ? v.Value : defaultValue;
+        }
+
+        private static decimal? ReadNullableDec(JObject body, string key)
+        {
+            if (body == null)
+                return null;
+            JToken tok = body[key];
+            if (tok == null || tok.Type == JTokenType.Null)
+                return null;
+            if (tok.Type == JTokenType.Integer || tok.Type == JTokenType.Float)
+                return (decimal)tok;
+            decimal parsed;
+            if (decimal.TryParse((tok.ToString() ?? "").Trim(), System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture, out parsed))
+                return parsed;
+            return null;
+        }
+
+        private static int ReadInt(JObject body, string key, int defaultValue)
+        {
+            decimal? v = ReadNullableDec(body, key);
+            return v.HasValue ? (int)Math.Round(v.Value, MidpointRounding.AwayFromZero) : defaultValue;
+        }
+
+        private static bool ReadBool(JObject body, string key)
+        {
+            if (body == null)
+                return false;
+            JToken tok = body[key];
+            if (tok == null || tok.Type == JTokenType.Null)
+                return false;
+            if (tok.Type == JTokenType.Boolean)
+                return (bool)tok;
+            bool parsed;
+            return bool.TryParse(tok.ToString(), out parsed) && parsed;
+        }
+
+        private static string MapFunctionDisplayName(string functionId)
+        {
+            switch (functionId ?? "")
+            {
+                case ServiceOrderConstants.FuncXoaGiamMon: return "Xóa giảm món";
+                case ServiceOrderConstants.FuncSuaDonGia: return "Sửa đơn giá";
+                case ServiceOrderConstants.FuncChuyenBan: return "Chuyển bàn";
+                case ServiceOrderConstants.FuncGopBan: return "Gộp bàn";
+                case ServiceOrderConstants.FuncChuyenMatHang: return "Chuyển mặt hàng";
+                case ServiceOrderConstants.FuncThanhToan: return "Thanh toán";
+                case ServiceOrderConstants.FuncInTamTinh: return "In tạm tính";
+                default: return "thực hiện thao tác này";
+            }
+        }
+
+        private static string FormatNoPermission(string functionId)
+        {
+            return "Tài khoản của bạn không có quyền " + MapFunctionDisplayName(functionId) + ".";
+        }
+
+        private static string DetectImageContentType(byte[] data)
+        {
+            if (data == null || data.Length < 4)
+                return "image/png";
+            if (data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47)
+                return "image/png";
+            if (data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF)
+                return "image/jpeg";
+            if (data[0] == 0x47 && data[1] == 0x49 && data[2] == 0x46 && data[3] == 0x38)
+                return "image/gif";
+            if (data[0] == 0x42 && data[1] == 0x4D)
+                return "image/bmp";
+            if (data.Length >= 12 && data[0] == 0x52 && data[1] == 0x49 && data[2] == 0x46 && data[3] == 0x46
+                && data[8] == 0x57 && data[9] == 0x45 && data[10] == 0x42 && data[11] == 0x50)
+                return "image/webp";
+            if (data[0] == 0x00 && data[1] == 0x00 && data[2] == 0x01 && data[3] == 0x00)
+                return "image/x-icon";
+            return "image/png";
         }
     }
 }

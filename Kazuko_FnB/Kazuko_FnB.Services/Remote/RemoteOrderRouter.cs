@@ -16,15 +16,18 @@ namespace Kazuko_FnB.Services.Remote
     internal sealed partial class RemoteOrderRouter
     {
         public const string SessionCookieName = "kazuko_remote_sid";
-        private const string FallbackThemeCss = ":root{--bg:#fff3eb;--surface:#fefcfb;--text:#2e1f14;--text-muted:#766356;--primary:#bd5205;--on-primary:#ffffff;--accent:#b4962d;--border:#fbd3b6;--border-strong:#e0b494;--danger:#b02016;--success:#16742c;--info:#105fbe;--warn-bg:#fff4cc;--warn-border:#b4962d;--warn-text:#2e1f14;--overlay-bg:rgba(0,0,0,0.45);--tile-inuse-bg:#f8dec9;--tile-inuse-border:#bd5205;--tile-temp-bg:#dce9f8;--tile-temp-border:#105fbe;--tile-reserved-bg:#f6edd4;--tile-reserved-border:#b4962d;--tile-clean-bg:#dceee0;--tile-clean-border:#16742c;--tile-repair-bg:#f6d9d7;--tile-repair-border:#b02016;}";
+        private const string FallbackThemeCss = ":root{--bg:#fff3eb;--surface:#fefcfb;--text:#2e1f14;--text-muted:#766356;--primary:#bd5205;--on-primary:#ffffff;--primary-soft:#f8e2d2;--accent:#b4962d;--border:#fbd3b6;--border-strong:#e0b494;--danger:#b02016;--danger-bg:#f7dfdd;--success:#16742c;--success-bg:#dff0e3;--info:#105fbe;--warn-bg:#fff4cc;--warn-border:#b4962d;--warn-text:#2e1f14;--overlay-bg:rgba(0,0,0,0.45);--tile-inuse-bg:#f8dec9;--tile-inuse-border:#bd5205;--tile-temp-bg:#dce9f8;--tile-temp-border:#105fbe;--tile-reserved-bg:#f6edd4;--tile-reserved-border:#b4962d;--tile-clean-bg:#dceee0;--tile-clean-border:#16742c;--tile-repair-bg:#f6d9d7;--tile-repair-border:#b02016;}";
         private static readonly TimeSpan AccountRecheckInterval = TimeSpan.FromMinutes(5);
 
+        private readonly object _writeLock = new object();
         private readonly string _databasePath;
         private readonly string _storeName;
         private readonly Func<string> _getAccessKey;
         private readonly Func<string> _themeCssProvider;
         private readonly RemoteSessionStore _sessions;
         private readonly RemoteIpLockout _lockout;
+        private readonly RemoteKitchenPrintHandler _kitchenPrintHandler;
+        private readonly Action<string> _onTableChanged;
 
         public RemoteOrderRouter(
             string databasePath,
@@ -32,7 +35,9 @@ namespace Kazuko_FnB.Services.Remote
             Func<string> getAccessKey,
             Func<string> themeCssProvider,
             RemoteSessionStore sessions,
-            RemoteIpLockout lockout)
+            RemoteIpLockout lockout,
+            RemoteKitchenPrintHandler kitchenPrintHandler = null,
+            Action<string> onTableChanged = null)
         {
             _databasePath = databasePath;
             _storeName = storeName ?? "";
@@ -40,6 +45,8 @@ namespace Kazuko_FnB.Services.Remote
             _themeCssProvider = themeCssProvider;
             _sessions = sessions;
             _lockout = lockout;
+            _kitchenPrintHandler = kitchenPrintHandler;
+            _onTableChanged = onTableChanged;
         }
 
         public void Handle(HttpListenerContext ctx)
@@ -270,6 +277,10 @@ namespace Kazuko_FnB.Services.Remote
             if (method == "GET" && path == "/api/tables")
             {
                 HandleGetTables(session, req, res);
+                return;
+            }
+            if (TryHandleOrderApi(method, path, session, reqId, req, res))
+            {
                 return;
             }
 

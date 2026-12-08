@@ -88,6 +88,9 @@ namespace Kazuko_FnB.UI
         {
             ThemeTokens tk = t ?? ThemeManager.Current ?? BuiltInThemes.Default;
             Color strong = Draw.StrongBorder(tk);
+            Color primarySoft = Draw.Mix(tk.Surface, tk.Primary, 0.14f);
+            Color dangerBg = Draw.Mix(tk.Surface, tk.Danger, 0.15f);
+            Color successBg = Draw.Mix(tk.Surface, tk.Success, 0.15f);
             Color warnBg = Draw.Mix(tk.Surface, tk.Accent, 0.28f);
             Color inUseBg = Draw.Mix(tk.Surface, tk.Primary, 0.24f);
             Color tempBg = Draw.Mix(tk.Surface, tk.Info, 0.24f);
@@ -103,11 +106,14 @@ namespace Kazuko_FnB.UI
             AppendVar(sb, "--text-muted", tk.TextMuted);
             AppendVar(sb, "--primary", tk.Primary);
             AppendVar(sb, "--on-primary", tk.OnPrimary);
+            AppendVar(sb, "--primary-soft", primarySoft);
             AppendVar(sb, "--accent", tk.Accent);
             AppendVar(sb, "--border", tk.Border);
             AppendVar(sb, "--border-strong", strong);
             AppendVar(sb, "--danger", tk.Danger);
+            AppendVar(sb, "--danger-bg", dangerBg);
             AppendVar(sb, "--success", tk.Success);
+            AppendVar(sb, "--success-bg", successBg);
             AppendVar(sb, "--info", tk.Info);
             AppendVar(sb, "--warn-bg", warnBg);
             AppendVar(sb, "--warn-border", tk.Accent);
