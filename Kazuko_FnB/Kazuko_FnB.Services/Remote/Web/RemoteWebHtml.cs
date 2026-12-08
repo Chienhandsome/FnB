@@ -90,6 +90,7 @@ namespace Kazuko_FnB.Services.Remote.Web
                 "</div>\r\n" +
                 "<button id=\"btn-order-guests\" type=\"button\" class=\"btn-guests\">1 khách</button>\r\n" +
                 "<div id=\"order-head-total\" class=\"order-head-total\">—</div>\r\n" +
+                "<button id=\"btn-order-more\" type=\"button\" class=\"btn-more hidden\" aria-label=\"Thao tác bàn\">⋯</button>\r\n" +
                 "</header>\r\n" +
                 "<div class=\"order-body\">\r\n" +
                 "<section id=\"pane-menu\" class=\"order-pane pane-hidden-mobile\">\r\n" +
@@ -132,7 +133,7 @@ namespace Kazuko_FnB.Services.Remote.Web
                 "</div>\r\n" +
                 "</div>\r\n" +
 
-                "<script>" + RemoteWebJs.Script + "\r\n" + RemoteWebJsOrderDialogs.Script + "\r\n" + RemoteWebJsOrderUi.Script + "\r\n" + RemoteWebJsOrderActions.Script + "\r\n" + RemoteWebJsOrder.Script + "</script>\r\n" +
+                "<script>" + RemoteWebJs.Script + "\r\n" + RemoteWebJsOrderDialogs.Script + "\r\n" + RemoteWebJsOrderUi.Script + "\r\n" + RemoteWebJsOrderActions.Script + "\r\n" + RemoteWebJsOrder.Script + "\r\n" + RemoteWebJsTransfer.Script + "</script>\r\n" +
                 "</body>\r\n" +
                 "</html>";
         }

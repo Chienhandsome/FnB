@@ -34,7 +34,9 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   function closeDialog() {
-    el('dialog-backdrop').classList.add('hidden');
+    var bd = el('dialog-backdrop');
+    bd.classList.add('hidden');
+    if (bd.firstElementChild) bd.firstElementChild.classList.remove('dialog-wide');
     el('dialog-body').innerHTML = '';
     el('dialog-actions').innerHTML = '';
     el('dialog-err').textContent = '';
@@ -48,6 +50,8 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   function openDialog(opts) {
+    var bd = el('dialog-backdrop');
+    if (bd.firstElementChild) bd.firstElementChild.classList.toggle('dialog-wide', !!(opts && opts.wide));
     el('dialog-title').textContent = opts.title || '';
     var msgEl = el('dialog-msg');
     if (opts.message) {
@@ -247,6 +251,7 @@ namespace Kazuko_FnB.Services.Remote.Web
 
   function showLineActionsDialog(line, perms, handlers) {
     var canReduce = !!(perms && perms.canReduceOrDelete);
+    var canTransfer = !!(perms && perms.canTransferItem && handlers.onTransfer);
     var sub = 'SL hiện tại: ' + formatQty(line.qty) + (line.unitName ? (' ' + line.unitName) : '');
     if (line.note) sub += '\nGhi chú: ' + line.note;
 
@@ -268,6 +273,7 @@ namespace Kazuko_FnB.Services.Remote.Web
         if (canReduce) addBtn('− Giảm 1', '', function () { handlers.onReduce(line); });
         addBtn('Đặt số lượng', '', function () { handlers.onSetQty(line); });
         addBtn('Ghi chú', '', function () { handlers.onNote(line); });
+        if (canTransfer) addBtn('Chuyển món', '', function () { handlers.onTransfer(line); });
         if (canReduce) addBtn('Xóa món', 'btn-danger-outline', function () { handlers.onDelete(line); });
         box.appendChild(grid);
       },
@@ -423,6 +429,8 @@ namespace Kazuko_FnB.Services.Remote.Web
   window.__kazukoOrderDialogs = {
     formatQty: formatQty,
     showToast: showToast,
+    openDialog: openDialog,
+    setDialogError: setDialogError,
     closeDialog: closeDialog,
     showConfirm: showConfirm,
     showGuestsDialog: showGuestsDialog,

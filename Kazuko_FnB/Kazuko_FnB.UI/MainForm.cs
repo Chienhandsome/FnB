@@ -307,7 +307,7 @@ namespace Kazuko_FnB.UI
 
         private void DoExit()
         {
-            if (!Confirm(BuildExitConfirmSpec()))
+            if (!ConfirmExitOrMinimizeToTray())
                 return;
             _closingConfirmed = true;
             Close();
@@ -327,7 +327,7 @@ namespace Kazuko_FnB.UI
             // Đóng bằng nút ✕ hoặc Alt+F4 cũng hỏi xác nhận, giống app gốc.
             if (!_closingConfirmed && e.CloseReason == CloseReason.UserClosing)
             {
-                if (!Confirm(BuildExitConfirmSpec()))
+                if (!ConfirmExitOrMinimizeToTray())
                 {
                     e.Cancel = true;
                     return;

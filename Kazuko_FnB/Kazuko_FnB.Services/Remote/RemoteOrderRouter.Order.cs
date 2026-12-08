@@ -26,6 +26,7 @@ namespace Kazuko_FnB.Services.Remote
                 if (path == "/api/img") { HandleGetImage(session, req, res); return true; }
                 if (path == "/api/notes") { HandleGetNotes(res); return true; }
                 if (path == "/api/bill") { HandleGetBill(session, req, res); return true; }
+                if (path == "/api/transfer/confirm") { HandleTransferConfirm(session, req, res); return true; }
                 return false;
             }
 
@@ -43,6 +44,9 @@ namespace Kazuko_FnB.Services.Remote
                 if (path == "/api/line/setqty") { HandleLineSetQty(session, reqId, req, res); return true; }
                 if (path == "/api/line/delete") { HandleLineDelete(session, reqId, req, res); return true; }
                 if (path == "/api/line/note") { HandleLineNote(session, reqId, req, res); return true; }
+                if (path == "/api/table/move") { HandleTableMove(session, reqId, req, res); return true; }
+                if (path == "/api/table/merge") { HandleTableMerge(session, reqId, req, res); return true; }
+                if (path == "/api/line/transfer") { HandleLineTransfer(session, reqId, req, res); return true; }
             }
 
             return false;

@@ -105,6 +105,26 @@ namespace Kazuko_FnB.Services.Remote.Web
 .note-chip { min-height: 44px; padding: 6px 12px; border-radius: 20px; border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; }
 .guests-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .guests-row .dialog-input { width: 110px; text-align: center; font-size: 20px; font-weight: 700; }
+
+/* Nút ⋯ và sơ đồ bàn thu nhỏ chọn bàn đích (đợt 2b) */
+.btn-more { min-width: 44px; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--on-primary); background: transparent; color: var(--on-primary); font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; flex-shrink: 0; }
+.btn-more:disabled { opacity: 0.5; cursor: not-allowed; }
+.sheet-stack { display: flex; flex-direction: column; gap: 10px; }
+.dialog-box.dialog-wide { max-width: 560px; }
+.picker-areas { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 48vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px; }
+.picker-tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 70px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--text); text-align: left; font-family: inherit; font-size: 16px; cursor: pointer; }
+.picker-tile.st-in_use { background: var(--tile-inuse-bg); border-color: var(--tile-inuse-border); }
+.picker-tile.st-temp_printed { background: var(--tile-temp-bg); border-color: var(--tile-temp-border); }
+.picker-tile.st-reserved { background: var(--tile-reserved-bg); border-color: var(--tile-reserved-border); }
+.picker-tile.st-cleaning { background: var(--tile-clean-bg); border-color: var(--tile-clean-border); }
+.picker-tile.st-repair { background: var(--tile-repair-bg); border-color: var(--tile-repair-border); }
+.picker-tile.picker-dim { opacity: 0.42; cursor: not-allowed; }
+.picker-name { font-size: 16px; font-weight: 700; word-break: break-word; }
+.picker-sub { margin-top: 4px; font-size: 14px; color: var(--text-muted); }
+.picker-lock { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--danger); }
+.transfer-qty-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.transfer-qty-row .dialog-input { flex: 1 1 90px; min-width: 80px; text-align: center; font-size: 18px; font-weight: 700; }
 ";
     }
 }

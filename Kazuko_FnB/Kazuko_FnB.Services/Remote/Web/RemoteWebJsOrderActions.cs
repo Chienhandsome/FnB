@@ -76,6 +76,7 @@ namespace Kazuko_FnB.Services.Remote.Web
       onReduce: function (ln) { startReduceLine(ln); },
       onSetQty: onLineSetQty,
       onNote: onLineNote,
+      onTransfer: function (ln) { if (window.__kazukoTransfer) window.__kazukoTransfer.startTransferItem(ln); },
       onDelete: function (ln) { startDeleteLine(ln); }
     });
   }

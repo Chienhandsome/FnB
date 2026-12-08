@@ -179,6 +179,11 @@ namespace Kazuko_FnB.UI
                 RemoteOrderUi.BuildGuideText(port));
         }
 
+        private void OnPrintQrClick()
+        {
+            RemoteQrPrinter.PrintInteractive(FindForm(), _session, _txtUrl.Text);
+        }
+
         private void OnCopyUrlClick()
         {
             string url = _txtUrl.Text;
@@ -291,6 +296,7 @@ namespace Kazuko_FnB.UI
             _loading = false;
 
             _txtUrl.Text = qrUrl;
+            _btnPrintQr.Enabled = !string.IsNullOrWhiteSpace(qrUrl);
             UpdateQrImage(qrUrl);
         }
 

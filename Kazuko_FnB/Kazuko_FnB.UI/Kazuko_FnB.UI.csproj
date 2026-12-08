@@ -1561,6 +1561,10 @@
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.Remote.cs" />
     <Compile Include="Remote\QrBitmapRenderer.cs" />
+    <Compile Include="Remote\RemoteQrPrinter.cs" />
+    <Compile Include="Remote\RemoteExitConfirmDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Remote\RemoteOrderUi.cs" />
     <Compile Include="Remote\RemoteNetworkHelper.cs" />
     <Compile Include="Remote\RemoteOrderHost.cs" />

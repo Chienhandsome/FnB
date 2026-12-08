@@ -341,6 +341,8 @@ namespace Kazuko_FnB.Services.Remote.Web
   function bindOrderEvents() {
     el('btn-order-back').addEventListener('click', requestBackToMap);
     el('btn-order-guests').addEventListener('click', function () { act().onGuestsClick(); });
+    var moreBtn = el('btn-order-more');
+    if (moreBtn) moreBtn.addEventListener('click', function () { if (window.__kazukoTransfer) window.__kazukoTransfer.openMoreMenu(); });
     el('tab-bill').addEventListener('click', function () { setMobileTab('bill'); });
     el('tab-menu').addEventListener('click', function () { setMobileTab('menu'); });
     el('btn-send-kitchen').addEventListener('click', function () { act().doSendKitchen(false); });
@@ -375,7 +377,10 @@ namespace Kazuko_FnB.Services.Remote.Web
     handleClosedOrLocked: handleClosedOrLocked,
     applyBillPayload: applyBillPayload,
     ensureQuickNotes: ensureQuickNotes,
-    leaveAndReturnToMap: leaveAndReturnToMap
+    leaveAndReturnToMap: leaveAndReturnToMap,
+    loadMenuForTable: loadMenuForTable,
+    startRenewTimer: startRenewTimer,
+    updateAllUi: updateAllUi
   };
 
   window.__kazukoOrder = {

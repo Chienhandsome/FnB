@@ -160,6 +160,13 @@ namespace Kazuko_FnB.Services.Remote.Web
 
     el('order-head-total').textContent = (bill && canViewPrice) ? core().formatMoney(bill.tongCong) : '—';
 
+    var moreBtn = el('btn-order-more');
+    if (moreBtn) {
+      var hasMore = !!(bill && perms && (perms.canMoveTable || perms.canMergeTable));
+      moreBtn.classList.toggle('hidden', !hasMore);
+      moreBtn.disabled = !!disabled || !hasMore;
+    }
+
     var banner = el('bill-banner');
     if (bill && bill.billPromotionName && canViewPrice) {
       banner.textContent = 'KM: ' + bill.billPromotionName;
@@ -308,7 +315,10 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   window.__kazukoOrderUi = {
+    formatQty: function (v) { return dlgs().formatQty(v); },
     showToast: function (m) { dlgs().showToast(m); },
+    openDialog: function (o) { dlgs().openDialog(o); },
+    setDialogError: function (e, t) { dlgs().setDialogError(e, t); },
     closeDialog: function () { dlgs().closeDialog(); },
     showConfirm: function (t, m, b) { dlgs().showConfirm(t, m, b); },
     showGuestsDialog: function (g, s) { dlgs().showGuestsDialog(g, s); },

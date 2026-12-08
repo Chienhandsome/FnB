@@ -254,6 +254,7 @@
     <Compile Include="Remote\Web\RemoteWebJsOrderUi.cs" />
     <Compile Include="Remote\Web\RemoteWebJsOrderActions.cs" />
     <Compile Include="Remote\Web\RemoteWebJsOrder.cs" />
+    <Compile Include="Remote\Web\RemoteWebJsTransfer.cs" />
     <Compile Include="Remote\Web\RemoteWebHtml.cs" />
     <Compile Include="Remote\RemoteOrderRouter.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Helpers.cs" />
@@ -261,6 +262,7 @@
     <Compile Include="Remote\RemoteOrderRouter.Order.cs" />
     <Compile Include="Remote\RemoteOrderRouter.BillDto.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Lines.cs" />
+    <Compile Include="Remote\RemoteOrderRouter.Transfer.cs" />
     <Compile Include="Remote\RemoteOrderServer.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

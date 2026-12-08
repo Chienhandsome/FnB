@@ -52,7 +52,8 @@ namespace Kazuko_FnB.UI
 
         // ---- Cột giữa: QR lớn + địa chỉ dạng chữ ----
         private readonly Panel _midCard = new Panel { Dock = DockStyle.Fill, Tag = "surface" };
-        private readonly Label _lblMidTitle = new Label { Text = "Mã QR kết nối", Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
+        private readonly Label _lblMidTitle = new Label { Text = "Mã QR kết nối", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
+        private readonly FlatButton _btnPrintQr;
         private readonly PictureBox _picQr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
         private readonly TextBox _txtUrl = new TextBox { ReadOnly = true };
         private readonly FlatButton _btnCopyUrl;
@@ -92,6 +93,7 @@ namespace Kazuko_FnB.UI
             _btnPing = MakeButton(s, "Kiểm tra", null, delegate { OnPingClick(); });
             _btnRotateKey = MakeButton(s, "Đổi mã kết nối", null, delegate { OnRotateKeyClick(); });
             _btnGuide = MakeButton(s, "Hướng dẫn", null, delegate { OnGuideClick(); });
+            _btnPrintQr = MakeButton(s, "In QR", null, delegate { OnPrintQrClick(); });
             _btnCopyUrl = MakeButton(s, "Sao chép", null, delegate { OnCopyUrlClick(); });
             _btnDisconnect = MakeButton(s, "Ngắt", "danger", delegate { OnDisconnectClick(); });
             _btnRefresh = MakeButton(s, "Làm mới", null, delegate { RefreshDevices(); });
@@ -233,8 +235,16 @@ namespace Kazuko_FnB.UI
         {
             int pad = (int)(8 * s);
             _midCard.Padding = new Padding(pad);
+
+            var topBar = new TableLayoutPanel { Dock = DockStyle.Top, Height = (int)(34 * s), ColumnCount = 2, RowCount = 1, Tag = "surface" };
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(78 * s)));
             _lblMidTitle.Font = _headerFont;
-            _lblMidTitle.Height = (int)(24 * s);
+            _lblMidTitle.Dock = DockStyle.Fill;
+            _btnPrintQr.Dock = DockStyle.Fill;
+            _btnPrintQr.Margin = new Padding((int)(4 * s), (int)(2 * s), 0, (int)(2 * s));
+            topBar.Controls.Add(_lblMidTitle, 0, 0);
+            topBar.Controls.Add(_btnPrintQr, 1, 0);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = (int)(60 * s), Tag = "surface" };
             var urlRow = new TableLayoutPanel { Dock = DockStyle.Top, Height = (int)(30 * s), ColumnCount = 2, RowCount = 1, Tag = "surface" };
@@ -262,7 +272,7 @@ namespace Kazuko_FnB.UI
 
             _midCard.Controls.Add(_picQr);
             _midCard.Controls.Add(bottom);
-            _midCard.Controls.Add(_lblMidTitle);
+            _midCard.Controls.Add(topBar);
             _picQr.BringToFront();
         }
 
