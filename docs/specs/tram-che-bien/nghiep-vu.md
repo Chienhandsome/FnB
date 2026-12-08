@@ -70,6 +70,9 @@ như hiện nay.
   (tắt chỉ ẩn/khóa ô Thuế % chung = 0).
 - Thuế suất lấy tại thời điểm tính lại tổng. Bill đã thanh toán không tự tính lại; chỉ tính lại khi được sửa
   (Điều chỉnh hóa đơn), theo thuế suất hiện tại.
+- Bill **đang mở** tính từ trước khi đổi thuế suất nhóm: khi Thanh toán / In tạm, nếu chỉ lệch ở tiền thuế (tiền hàng,
+  giảm giá, phí khớp) thì tự tính lại thuế theo thuế suất hiện tại và lưu rồi mới kiểm; lệch chỗ khác vẫn chặn như cũ
+  (Chiến chốt 08/12/2026).
 
 ## 6. Hóa đơn điện tử
 

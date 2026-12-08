@@ -36,7 +36,7 @@ Thứ tự nhóm: theo `A_g` giảm dần; nhóm lớn nhất là `g*`.
 
 - Nhóm gồm thuế: từng dòng (hàng, phí, chiết khấu) tách thuế theo mã thuế mặc định như hiện nay.
 - Nhóm cộng thuế: `b_g = A_g + Phí_g + D_g`. Tổng thuế `T = TIENTHUE` của bill chia cho các nhóm cộng thuế theo
-  trọng số `b_g × r_g`: `T_g = Làm tròn(T × b_g r_g / Σ b r)`, nhóm cộng thuế lớn nhất nhận phần lệch
+  trọng số `b_g × r_g`: `T_g = Làm tròn(T × b_g r_g / Σ b r)`, nhóm cộng thuế có thuế suất > 0 và `b_g` lớn nhất nhận phần lệch (Chiến chốt 08/12/2026)
   (Σ `b r` = 0 thì toàn bộ `T` vào nhóm đó). Trong nhóm, chia `T_g` cho các dòng theo tiền dòng, phần lẻ vào dòng
   có tiền lớn nhất (như `AllocateBillTax` hiện nay).
 - Bất biến giữ nguyên: tổng thanh toán HĐĐT = `TONGCONG`; lệch thì chặn xuất như hiện nay.
