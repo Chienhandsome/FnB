@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI
             int at = IndexBefore(model);
             model.Roots.Insert(at, Leaf(AppFoodUi.MenuId, AppFoodUi.Title));
             model.Roots.Insert(at + 1, invoice);
-            model.Roots.Insert(at + 2, Leaf("ext.remote", "Từ xa"));
+            model.Roots.Insert(at + 2, Leaf(RemoteOrderUi.MenuId, RemoteOrderUi.Title));
             model.QuickGroups.Add(group);
         }
 

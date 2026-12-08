@@ -231,6 +231,7 @@ namespace Kazuko_FnB.Domain
         /// <summary>Cột DBAN.TRANGTHAI (1 = Báo dọn, 2 = Dọn dẹp).</summary>
         public int TableFlag { get; set; }
         public string ActiveBillId { get; set; }
+        public decimal BillTotal { get; set; }
         public string BillNote { get; set; }
         public DateTime? BillStartTime { get; set; }
         public int TempPrintCount { get; set; }

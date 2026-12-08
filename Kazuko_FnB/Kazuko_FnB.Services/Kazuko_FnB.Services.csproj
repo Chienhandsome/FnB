@@ -242,6 +242,17 @@
     <Compile Include="QuickNoteRules.cs" />
     <Compile Include="QuickNoteService.cs" />
     <Compile Include="LineNoteService.cs" />
+    <Compile Include="Remote\RemoteOrderSettings.cs" />
+    <Compile Include="Remote\RemoteSessionStore.cs" />
+    <Compile Include="Remote\RemoteIpLockout.cs" />
+    <Compile Include="Remote\QrEncoder.Tables.cs" />
+    <Compile Include="Remote\QrEncoder.cs" />
+    <Compile Include="Remote\Web\RemoteWebCss.cs" />
+    <Compile Include="Remote\Web\RemoteWebJs.cs" />
+    <Compile Include="Remote\Web\RemoteWebHtml.cs" />
+    <Compile Include="Remote\RemoteOrderRouter.cs" />
+    <Compile Include="Remote\RemoteOrderRouter.Helpers.cs" />
+    <Compile Include="Remote\RemoteOrderServer.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

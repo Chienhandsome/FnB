@@ -104,7 +104,7 @@ namespace Kazuko_FnB.Data
                     "COALESCE(B.TRANGTHAI, 0) AS TRANGTHAI, B.TAIKHOANGIU, B.GIULUC, " +
                     "CASE WHEN B.TAIKHOANGIU IS NOT NULL AND TRIM(B.TAIKHOANGIU) <> '' " +
                     "AND B.GIULUC > DATEADD(@ExpireSec SECOND TO CURRENT_TIMESTAMP) THEN 1 ELSE 0 END AS LOCKACTIVE, " +
-                    "H.ID AS BILLID, H.NOTE AS BILLNOTE, H.BATDAU AS BILLSTART, COALESCE(H.SOLANINTAMTINH, 0) AS SOLANIN, " +
+                    "H.ID AS BILLID, COALESCE(H.TONGCONG, 0) AS BILLTOTAL, H.NOTE AS BILLNOTE, H.BATDAU AS BILLSTART, COALESCE(H.SOLANINTAMTINH, 0) AS SOLANIN, " +
                     "(SELECT COUNT(*) FROM TSUACHUA SC WHERE SC.DBANID = B.ID AND COALESCE(SC.DASUAXONG, 0) = 0) AS SUACHUACNT, " +
                     "(SELECT FIRST 1 D.ID FROM TDATHANG D WHERE D.DBANID = B.ID AND D.STATUS = @S " +
                     "AND NOT EXISTS (SELECT 1 FROM TDONHANG H2 WHERE H2.TDATHANGID = D.ID) " +
@@ -163,6 +163,7 @@ namespace Kazuko_FnB.Data
                         DisplayGroupName = DbHelper.Str(r["GROUPNAME"]) ?? "",
                         TableFlag = DbHelper.Int(r["TRANGTHAI"]),
                         ActiveBillId = DbHelper.Str(r["BILLID"]),
+                        BillTotal = DbHelper.Dec(r["BILLTOTAL"]),
                         BillNote = DbHelper.Str(r["BILLNOTE"]) ?? "",
                         BillStartTime = ReadDateTime(r["BILLSTART"]),
                         TempPrintCount = DbHelper.Int(r["SOLANIN"]),

@@ -333,7 +333,7 @@ namespace Kazuko_FnB.UI
                     return;
                 }
             }
-            WaitForAutoBackupOnClosing();
+            WaitForAutoBackupOnClosing(); StopRemoteServerOnClosing();
             base.OnFormClosing(e);
         }
 
@@ -440,7 +440,7 @@ namespace Kazuko_FnB.UI
         {
             base.OnShown(e);
             UpdateMaximizedBounds();
-            StartAutoBackupIfEligible();
+            StartAutoBackupIfEligible(); StartRemoteServerIfEligible();
         }
 
         protected override void OnLocationChanged(EventArgs e)
@@ -491,7 +491,7 @@ namespace Kazuko_FnB.UI
             if (disposing)
             {
                 _clock.Stop();
-                _clock.Dispose();
+                _clock.Dispose(); StopRemoteServerOnClosing();
             }
             base.Dispose(disposing);
         }

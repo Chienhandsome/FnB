@@ -98,6 +98,7 @@ namespace Kazuko_FnB
                     main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(
                         settings.UseServer, settings.ServerHost, session.DatabasePath);
                     main.EnableAutoBackupOnShown = true;
+                    main.EnableRemoteServerOnShown = true;
                     Application.Run(main);
                     if (!main.LogoutRequested)
                         return 0;
