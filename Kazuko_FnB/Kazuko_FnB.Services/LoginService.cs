@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -20,21 +21,27 @@ namespace Kazuko_FnB.Services
             try
             {
                 var repo = new UserRepository(databasePath);
+                string typedUser = (userName ?? "").Trim();
                 List<UserRecord> users = repo.FindByUserName(userName ?? "");
                 if (users.Count != 1 ||
                     !string.Equals(users[0].Password ?? "", password ?? "", StringComparison.Ordinal))
                 {
+                    string failedUserId = users.Count == 1 ? (users[0].Id ?? "") : "";
+                    TryLogLogin(databasePath, typedUser, failedUserId, AuditText.LoginWrongPassword(typedUser));
                     return Fail(LoginResultCode.WrongCredentials, "Sai tên tài khoản hoặc mật khẩu.");
                 }
 
                 UserRecord u = users[0];
+                string account = !string.IsNullOrEmpty(u.UserName) ? u.UserName : typedUser;
                 if (!u.IsAdmin && repo.GetFunctionMode(u.Id, LoginFunctionId) == RoleModes.Locked)
                 {
+                    TryLogLogin(databasePath, account, u.Id, AuditText.LoginRejected(account, "tài khoản bị khóa quyền đăng nhập"));
                     return Fail(LoginResultCode.NoLoginPermission, "Bạn không có quyền đăng nhập.");
                 }
 
                 List<StoreRecord> stores = repo.GetStores(u.Id);
                 string groupName = repo.GetGroupName(u.GroupId);
+                TryLogLogin(databasePath, account, u.Id, AuditText.LoginSucceeded());
                 return new LoginResult
                 {
                     Code = LoginResultCode.Ok,
@@ -63,6 +70,38 @@ namespace Kazuko_FnB.Services
         private static LoginResult Fail(LoginResultCode code, string message)
         {
             return new LoginResult { Code = code, Message = message };
+        }
+
+        // Lưu vết riêng: đăng nhập chỉ đọc DB (không có transaction ghi nghiệp vụ);
+        // lỗi khi ghi lưu vết không được làm hỏng đăng nhập (Q2, nghiep-vu.md §3).
+        private static void TryLogLogin(string databasePath, string account, string userId, string note)
+        {
+            if (string.IsNullOrEmpty(databasePath))
+                return;
+            try
+            {
+                string acc = account ?? "";
+                string uid = userId ?? "";
+                var logger = new ActivityLogger(databasePath, acc, uid);
+                logger.WriteBatch(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = AuditText.FuncLogin,
+                        Kind = ActivityKind.Khac,
+                        BillId = uid,
+                        TableName = AuditText.Clip(acc),
+                        Note = AuditText.Clip(note),
+                        Account = acc,
+                        UserId = uid,
+                        Device = Environment.MachineName
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("Không ghi được lưu vết đăng nhập: " + ex.Message);
+            }
         }
     }
 }

@@ -102,6 +102,7 @@
     <Compile Include="EInvoice\Vnpt\VnptResponse.cs" />
     <Compile Include="ActivityLogger.cs" />
     <Compile Include="ActivityRiskRules.cs" />
+    <Compile Include="AuditText.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />
     <Compile Include="DeveloperGate.cs" />

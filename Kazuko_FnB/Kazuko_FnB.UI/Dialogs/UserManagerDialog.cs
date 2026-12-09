@@ -302,7 +302,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 if (!Msg.Confirm(this, "Bạn có chắc chắn muốn xóa tài khoản '" + u.UserName + "' không?"))
                     return;
-                _users.Delete(u.Id);
+                _users.Delete(u.Id, AuditText.UserDeletedEntries(_session, u.Id, u.UserName));
             }
             catch (DataAccessException ex)
             {

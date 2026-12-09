@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
@@ -59,6 +60,18 @@ namespace Kazuko_FnB.Data
             string actorId,
             int faultAfterProductIndexForTest = -1)
         {
+            return SaveGroups(groups, actorId, faultAfterProductIndexForTest, null);
+        }
+
+        /// <summary>
+        /// Ghi tất cả mặt hàng định lượng và gọi callback ghi lưu vết trong CÙNG một giao dịch.
+        /// </summary>
+        public RecipeImportSaveResult SaveGroups(
+            IList<RecipeImportProductGroup> groups,
+            string actorId,
+            int faultAfterProductIndexForTest,
+            Action<FbConnection, FbTransaction> afterSaveInTx)
+        {
             if (groups == null || groups.Count == 0)
                 return RecipeImportSaveResult.Fail("Không có dữ liệu định lượng để lưu.");
 
@@ -104,6 +117,9 @@ namespace Kazuko_FnB.Data
                     if (faultAfterProductIndexForTest >= 0 && i == faultAfterProductIndexForTest)
                         throw new InvalidOperationException("Giả lập lỗi ghi định lượng giữa chừng.");
                 }
+
+                if (updatedProducts > 0 && afterSaveInTx != null)
+                    afterSaveInTx(conn, tx);
             });
 
             return new RecipeImportSaveResult

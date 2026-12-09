@@ -83,6 +83,20 @@ namespace Kazuko_FnB.Data
             Func<string, Func<string, bool>, string> codeGenerator,
             Action<int> faultAfterProductIndexForTest = null)
         {
+            return SaveBatch(items, actorId, options, codeGenerator, faultAfterProductIndexForTest, null);
+        }
+
+        /// <summary>
+        /// Ghi nhóm mới, đơn vị mới, toàn bộ mặt hàng và gọi callback ghi lưu vết trong CÙNG một transaction.
+        /// </summary>
+        public ProductQuickAddSaveResult SaveBatch(
+            IList<ProductQuickAddBatchItem> items,
+            string actorId,
+            ProductSaveOptions options,
+            Func<string, Func<string, bool>, string> codeGenerator,
+            Action<int> faultAfterProductIndexForTest,
+            Action<FbConnection, FbTransaction> afterSaveInTx)
+        {
             var result = new ProductQuickAddSaveResult();
             if (items == null || items.Count == 0)
             {
@@ -202,6 +216,9 @@ namespace Kazuko_FnB.Data
                         if (faultAfterProductIndexForTest != null)
                             faultAfterProductIndexForTest(i);
                     }
+
+                    if (savedProductIds.Count > 0 && afterSaveInTx != null)
+                        afterSaveInTx(conn, tx);
                 });
 
                 result.Ok = true;

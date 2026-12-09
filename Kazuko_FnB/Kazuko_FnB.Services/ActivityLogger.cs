@@ -138,6 +138,17 @@ namespace Kazuko_FnB.Services
             return ActivityLogRepository.InsertBatch(conn, tx, entries);
         }
 
+        /// <summary>
+        /// Dựng danh sách ActivityLogEntry đã kiểm cờ KichHoatLuuVetHoatDong và cắt trường theo giới hạn cột
+        /// để truyền cho repository ghi kèm trong cùng transaction; trả danh sách rỗng nếu cờ lưu vết tắt.
+        /// </summary>
+        public List<ActivityLogEntry> PrepareEntries(IEnumerable<ActivityLogRequest> requests)
+        {
+            if (requests == null || !IsEnabled())
+                return new List<ActivityLogEntry>();
+            return BuildEntries(requests, ResolveDefaultUserName(), ResolveDefaultUserId(), DefaultDevice);
+        }
+
         public DateTime GetServerDate()
         {
             return _repository.GetServerTime().Date;

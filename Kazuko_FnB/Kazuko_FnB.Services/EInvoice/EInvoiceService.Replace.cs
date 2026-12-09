@@ -136,6 +136,8 @@ namespace Kazuko_FnB.Services
             Apply(rec, r, true);
             Save(rec, user);
             Log(rec.Id, "Lập thay thế cho " + (original.Symbol ?? "") + " số " + (original.InvoiceNumber ?? ""), r);
+            if (rec.Status == EInvoiceStatus.Succeeded)
+                TryAuditIssuedOrReplaced(rec, original, actor);
             return rec;
         }
     }

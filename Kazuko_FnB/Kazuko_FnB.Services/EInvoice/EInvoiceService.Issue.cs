@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -138,6 +139,8 @@ namespace Kazuko_FnB.Services
             Apply(rec, r, true);
             Save(rec, user);
             Log(rec.Id, "Xuất hóa đơn", r);
+            if (rec.Status == EInvoiceStatus.Succeeded)
+                TryAuditIssuedOrReplaced(rec, null, actor);
             return rec;
         }
 
@@ -149,6 +152,7 @@ namespace Kazuko_FnB.Services
                 throw new EInvoiceException("Dòng ở trạng thái " + EInvoiceStatusText.Of(rec.Status) + " không kiểm tra lại được.");
             IEInvoiceProvider p;
             EInvoiceConnection c = ConnectionFor(rec, out p);
+            EInvoiceStatus prevStatus = rec.Status;
             EInvoiceCallResult r = Call(() => p.Lookup(c, rec));
             if (r.Kind == EInvoiceCallKind.NotFound)
             {
@@ -168,6 +172,8 @@ namespace Kazuko_FnB.Services
             }
             Save(rec, actor == null ? null : actor.UserName);
             Log(rec.Id, "Kiểm tra lại", r);
+            if (prevStatus != EInvoiceStatus.Succeeded && rec.Status == EInvoiceStatus.Succeeded)
+                TryAuditIssuedOrReplaced(rec, null, actor);
             return rec;
         }
 
@@ -179,6 +185,7 @@ namespace Kazuko_FnB.Services
                 throw new EInvoiceException("Chỉ gửi tiếp được hóa đơn ở trạng thái Đã tạo.");
             IEInvoiceProvider p;
             EInvoiceConnection c = ConnectionFor(rec, out p);
+            EInvoiceStatus prevStatus = rec.Status;
             EInvoiceCallResult r = Call(() => p.SendPending(c, rec));
             rec.SendCount++;
             if (r.Kind == EInvoiceCallKind.Failed)
@@ -187,6 +194,8 @@ namespace Kazuko_FnB.Services
                 Apply(rec, r, false);
             Save(rec, actor == null ? null : actor.UserName);
             Log(rec.Id, "Gửi tiếp", r);
+            if (prevStatus != EInvoiceStatus.Succeeded && rec.Status == EInvoiceStatus.Succeeded)
+                TryAuditIssuedOrReplaced(rec, null, actor);
             return rec;
         }
 
@@ -204,6 +213,11 @@ namespace Kazuko_FnB.Services
             rec.AbandonReason = reason.Trim();
             Save(rec, actor.UserName);
             Log(rec.Id, "Đánh dấu bỏ", new EInvoiceCallResult { Kind = EInvoiceCallKind.Success, Message = rec.AbandonReason });
+            TryAuditEInvoice(
+                actor,
+                rec.BillId,
+                AuditText.EInvoiceObjectName(rec.BillNumber, rec.Symbol, rec.InvoiceNumber),
+                AuditText.EInvoiceCancelled(rec.BillNumber, rec.Symbol, rec.InvoiceNumber, rec.AbandonReason));
             return rec;
         }
 
@@ -305,6 +319,59 @@ namespace Kazuko_FnB.Services
                 }
             }
             _repo.UpdateRecord(rec);
+        }
+
+        private void TryAuditIssuedOrReplaced(EInvoiceRecord rec, EInvoiceRecord original, UserSession actor)
+        {
+            if (rec == null)
+                return;
+            string objName = AuditText.EInvoiceObjectName(rec.BillNumber, rec.Symbol, rec.InvoiceNumber);
+            string note;
+            if (rec.IsReplacement)
+            {
+                EInvoiceRecord orig = original ?? _repo.GetRecord(rec.ReplacesId);
+                note = AuditText.EInvoiceReplaced(
+                    rec.BillNumber,
+                    orig == null ? null : orig.Symbol,
+                    orig == null ? null : orig.InvoiceNumber,
+                    rec.Symbol,
+                    rec.InvoiceNumber);
+            }
+            else
+            {
+                note = AuditText.EInvoiceIssued(rec.BillNumber, rec.Symbol, rec.InvoiceNumber);
+            }
+            TryAuditEInvoice(actor, rec.BillId, objName, note);
+        }
+
+        // Lưu vết sau khi lưu: không cùng transaction vì dữ liệu HĐĐT nằm ở file CSDL riêng (_repo.FilePath) khác DATA.FDB (_databasePath).
+        private void TryAuditEInvoice(UserSession actor, string billId, string objectName, string note)
+        {
+            if (string.IsNullOrEmpty(_databasePath))
+                return;
+            try
+            {
+                string account = AuditText.ResolveAccount(actor);
+                string userId = AuditText.ResolveUserId(actor);
+                var logger = new ActivityLogger(_databasePath, account, userId);
+                logger.WriteBatch(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = AuditText.FuncEInvoice,
+                        Kind = ActivityKind.Khac,
+                        BillId = billId ?? "",
+                        TableName = AuditText.Clip(objectName),
+                        Note = AuditText.Clip(note),
+                        Account = account,
+                        UserId = userId
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("Không ghi được lưu vết hóa đơn điện tử: " + ex.Message);
+            }
         }
     }
 }

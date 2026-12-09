@@ -292,7 +292,11 @@ namespace Kazuko_FnB.UI
             ProductDeleteResult result;
             try
             {
-                result = new ProductRepository(_session.DatabasePath).DeleteProduct(item.Id);
+                result = new ProductRepository(_session.DatabasePath).DeleteProduct(item.Id,
+                    delegate (string deletedName)
+                    {
+                        return AuditText.ProductDeletedEntries(_session, item.Id, deletedName);
+                    });
             }
             catch (DataAccessException ex)
             {

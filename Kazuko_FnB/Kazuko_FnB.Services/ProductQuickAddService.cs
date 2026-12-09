@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -273,7 +274,37 @@ namespace Kazuko_FnB.Services
                     ProductRules.GenerateUniqueCode(prefix, barcodeLength, isTaken, random))
                 : null;
 
-            return repo.SaveBatch(items, actorId, options, codeGen, faultAfterProductIndexForTest);
+            return repo.SaveBatch(items, actorId, options, codeGen, faultAfterProductIndexForTest,
+                delegate (FbConnection conn, FbTransaction tx)
+                {
+                    var requests = new List<ActivityLogRequest>(items.Count);
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        ProductQuickAddBatchItem item = items[i];
+                        if (item == null || item.Product == null || string.IsNullOrEmpty(item.Product.Id))
+                            continue;
+                        string name = item.Product.Name ?? "";
+                        string clipped = AuditText.Clip(name);
+                        requests.Add(new ActivityLogRequest
+                        {
+                            FunctionName = AuditText.FuncProduct,
+                            Kind = ActivityKind.Khac,
+                            BillId = item.Product.Id,
+                            TableName = clipped,
+                            Note = AuditText.ProductSaved(true, name),
+                            ItemName = clipped,
+                            UnitPrice = item.Product.SellPrice
+                        });
+                    }
+                    if (requests.Count > 0)
+                    {
+                        var logger = new ActivityLogger(
+                            databasePath,
+                            AuditText.ResolveAccount(AppSession.Current),
+                            string.IsNullOrEmpty(actorId) ? AuditText.ResolveUserId(AppSession.Current) : actorId);
+                        logger.WriteBatch(conn, tx, requests);
+                    }
+                });
         }
     }
 }

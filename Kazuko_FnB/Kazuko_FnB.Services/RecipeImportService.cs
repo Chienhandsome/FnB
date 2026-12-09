@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -11,10 +12,12 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public sealed class RecipeImportService
     {
+        private readonly string _databasePath;
         private readonly RecipeImportRepository _repo;
 
         public RecipeImportService(string databasePath)
         {
+            _databasePath = databasePath;
             _repo = new RecipeImportRepository(databasePath);
         }
 
@@ -279,7 +282,33 @@ namespace Kazuko_FnB.Services
             List<RecipeImportProductGroup> groups = BuildGroups(lines);
             if (groups.Count == 0)
                 return RecipeImportSaveResult.Fail("Không có dòng định lượng hợp lệ để ghi.");
-            return _repo.SaveGroups(groups, actor.UserId, faultAfterProductIndexForTest);
+            return _repo.SaveGroups(groups, actor.UserId, faultAfterProductIndexForTest,
+                delegate (FbConnection conn, FbTransaction tx)
+                {
+                    var requests = new List<ActivityLogRequest>(groups.Count);
+                    for (int i = 0; i < groups.Count; i++)
+                    {
+                        RecipeImportProductGroup grp = groups[i];
+                        if (grp == null || string.IsNullOrEmpty(grp.ProductId) || grp.Lines == null || grp.Lines.Count == 0)
+                            continue;
+                        string name = grp.ProductName ?? "";
+                        string clipped = AuditText.Clip(name);
+                        requests.Add(new ActivityLogRequest
+                        {
+                            FunctionName = AuditText.FuncProduct,
+                            Kind = ActivityKind.Khac,
+                            BillId = grp.ProductId,
+                            TableName = clipped,
+                            Note = AuditText.ProductRecipeImported(name, grp.Lines.Count),
+                            ItemName = clipped
+                        });
+                    }
+                    if (requests.Count > 0)
+                    {
+                        var logger = new ActivityLogger(_databasePath, AuditText.ResolveAccount(actor), actor.UserId);
+                        logger.WriteBatch(conn, tx, requests);
+                    }
+                });
         }
 
         private static RecipeImportProductInfo ResolveProduct(

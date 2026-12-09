@@ -57,6 +57,12 @@ namespace Kazuko_FnB.Data
         /// <summary>Ghi cờ quyền của nhóm cho các chức năng (cập nhật dòng có sẵn, chưa có thì thêm). Một transaction.</summary>
         public void SaveModes(string groupId, IDictionary<string, int> modes, string actorId)
         {
+            SaveModes(groupId, modes, actorId, null);
+        }
+
+        /// <summary>Ghi cờ quyền chức năng của nhóm và ghi lưu vết kèm trong CÙNG một transaction.</summary>
+        public void SaveModes(string groupId, IDictionary<string, int> modes, string actorId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
                 DateTime now = DbHelper.Now();
@@ -72,6 +78,8 @@ namespace Kazuko_FnB.Data
                             "@I", DbHelper.NewId(), "@A", actorId, "@T", now, "@G", groupId, "@F", kv.Key, "@M", kv.Value);
                     }
                 }
+                if (auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
         }
 
@@ -113,6 +121,12 @@ namespace Kazuko_FnB.Data
         /// <summary>Cho/không cho nhóm xem các báo cáo. Cho xem = có dòng MODE 30; không cho = xóa dòng.</summary>
         public void SetReportsAllowed(string groupId, IEnumerable<string> reportIds, bool allowed, string actorId)
         {
+            SetReportsAllowed(groupId, reportIds, allowed, actorId, null);
+        }
+
+        /// <summary>Cập nhật quyền xem báo cáo của nhóm và ghi lưu vết kèm trong CÙNG một transaction.</summary>
+        public void SetReportsAllowed(string groupId, IEnumerable<string> reportIds, bool allowed, string actorId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
                 DateTime now = DbHelper.Now();
@@ -126,6 +140,8 @@ namespace Kazuko_FnB.Data
                             "@I", DbHelper.NewId(), "@M", ReportAllowed, "@A", actorId, "@T", now, "@G", groupId, "@R", rid);
                     }
                 }
+                if (auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
         }
     }

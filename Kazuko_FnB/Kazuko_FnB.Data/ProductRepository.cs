@@ -255,6 +255,19 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public ProductSaveResult SaveProduct(ProductRow row, List<RecipeLine> lines, string actorId, ProductSaveOptions options)
         {
+            return SaveProduct(row, lines, actorId, options, null);
+        }
+
+        /// <summary>
+        /// Lưu mặt hàng + định lượng + ghi lưu vết kèm trong CÙNG một transaction (chỉ ghi lưu vết khi lưu thành công).
+        /// </summary>
+        public ProductSaveResult SaveProduct(
+            ProductRow row,
+            List<RecipeLine> lines,
+            string actorId,
+            ProductSaveOptions options,
+            Func<string, string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             var result = new ProductSaveResult();
             if (row == null)
             {
@@ -268,6 +281,12 @@ namespace Kazuko_FnB.Data
                 DbHelper.InTransaction(_databasePath, (conn, tx) =>
                 {
                     result = SaveProductIn(conn, tx, row, lines, actorId, options);
+                    if (result.Ok && auditEntriesFactory != null)
+                    {
+                        IEnumerable<ActivityLogEntry> auditEntries = auditEntriesFactory(result.SavedId, row.Name);
+                        if (auditEntries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
+                    }
                 });
             }
             catch
@@ -584,6 +603,14 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public ProductDeleteResult DeleteProduct(string id)
         {
+            return DeleteProduct(id, null);
+        }
+
+        /// <summary>
+        /// Xóa mặt hàng và ghi lưu vết kèm trong CÙNG một transaction (chỉ ghi lưu vết khi xóa thành công).
+        /// </summary>
+        public ProductDeleteResult DeleteProduct(string id, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             var result = new ProductDeleteResult { Blocks = new List<ReferenceBlock>() };
             if (string.IsNullOrEmpty(id))
             {
@@ -619,6 +646,12 @@ namespace Kazuko_FnB.Data
                 {
                     result.ErrorMessage = "Mặt hàng không còn tồn tại.";
                     return;
+                }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> auditEntries = auditEntriesFactory(name);
+                    if (auditEntries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
                 }
                 result.Ok = true;
             });

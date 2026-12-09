@@ -80,7 +80,8 @@ namespace Kazuko_FnB.UI.Dialogs
                             return;
                         break;
                 }
-                _repo.SetPassword(_session.UserId, _new.Text, AppSession.UserId);
+                _repo.SetPassword(_session.UserId, _new.Text, AppSession.UserId,
+                    AuditText.PasswordChangedEntries(_session, _session.UserId, _session.UserName));
             }
             catch (DataAccessException ex)
             {

@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
             public int Mode;
         }
 
+        private readonly string _databasePath;
         private readonly RoleRepository _repo;
         private GroupRow _group;
         private bool _loading;
@@ -50,6 +51,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public RolesPanel(string databasePath)
         {
+            _databasePath = databasePath;
             _repo = new RoleRepository(databasePath);
             float s = DeviceDpi / 96f;
             Dock = DockStyle.Fill;
@@ -313,7 +315,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             try
             {
-                _repo.SaveModes(_group.Id, toSave, AppSession.UserId);
+                _repo.SaveModes(_group.Id, toSave, AppSession.UserId,
+                    AuditText.RoleModesChangedEntries(_databasePath, AppSession.Current, _group.Id, _group.Name, toSave.Count));
             }
             catch (DataAccessException ex)
             {
@@ -395,9 +398,16 @@ namespace Kazuko_FnB.UI.Dialogs
         private void ApplyReports(IEnumerable<ReportRow> reports, bool allow)
         {
             List<ReportRow> list = reports.ToList();
+            int changedCount = 0;
+            foreach (ReportRow r in list)
+                if (allow ? !_allowed.Contains(r.Id) : _allowed.Contains(r.Id))
+                    changedCount++;
+            List<ActivityLogEntry> auditEntries = changedCount > 0
+                ? AuditText.RoleReportsChangedEntries(_databasePath, AppSession.Current, _group.Id, _group.Name, changedCount)
+                : null;
             try
             {
-                _repo.SetReportsAllowed(_group.Id, list.Select(x => x.Id), allow, AppSession.UserId);
+                _repo.SetReportsAllowed(_group.Id, list.Select(x => x.Id), allow, AppSession.UserId, auditEntries);
             }
             catch (DataAccessException ex)
             {

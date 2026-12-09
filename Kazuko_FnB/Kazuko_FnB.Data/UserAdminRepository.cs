@@ -117,6 +117,12 @@ namespace Kazuko_FnB.Data
         /// <summary>Thêm hoặc sửa tài khoản + ghi lại quyền cửa hàng trong MỘT transaction. Trả về ID.</summary>
         public string Save(UserRow u, IEnumerable<string> storeIds, string actorId)
         {
+            return Save(u, storeIds, actorId, null);
+        }
+
+        /// <summary>Thêm hoặc sửa tài khoản + quyền cửa hàng + ghi lưu vết kèm trong CÙNG một transaction.</summary>
+        public string Save(UserRow u, IEnumerable<string> storeIds, string actorId, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             bool isNew = string.IsNullOrEmpty(u.Id);
             string id = isNew ? DbHelper.NewId() : u.Id;
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
@@ -149,6 +155,13 @@ namespace Kazuko_FnB.Data
                         "INSERT INTO TNGUOIDUNGTHEOCUAHANG (ID, STATUS, USERCREATEDID, TIMECREATED, SUSERID, DCUAHANGID) VALUES (@I, 30, @A, @T, @U, @C)",
                         "@I", DbHelper.NewId(), "@A", actorId, "@T", now, "@U", id, "@C", storeId);
                 }
+
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> auditEntries = auditEntriesFactory(id);
+                    if (auditEntries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
+                }
             });
             return id;
         }
@@ -163,11 +176,19 @@ namespace Kazuko_FnB.Data
         /// <summary>Xóa tài khoản (kèm quyền cửa hàng/khu vực của nó). Người gọi kiểm tra CountReferences trước.</summary>
         public void Delete(string userId)
         {
+            Delete(userId, null);
+        }
+
+        /// <summary>Xóa tài khoản và ghi lưu vết kèm trong CÙNG một transaction (chỉ ghi lưu vết khi có dòng SUSER bị xóa).</summary>
+        public void Delete(string userId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
                 DbHelper.Exec(conn, tx, "DELETE FROM TNGUOIDUNGTHEOCUAHANG WHERE SUSERID = @U", "@U", userId);
                 DbHelper.Exec(conn, tx, "DELETE FROM DTKTHEOKHUVUC WHERE SUSERID = @U", "@U", userId);
-                DbHelper.Exec(conn, tx, "DELETE FROM SUSER WHERE ID = @U AND COALESCE(ISADMIN, 0) <> 1", "@U", userId);
+                int deleted = DbHelper.Exec(conn, tx, "DELETE FROM SUSER WHERE ID = @U AND COALESCE(ISADMIN, 0) <> 1", "@U", userId);
+                if (deleted > 0 && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
         }
 
@@ -180,11 +201,19 @@ namespace Kazuko_FnB.Data
 
         public void SetPassword(string userId, string newPassword, string actorId)
         {
+            SetPassword(userId, newPassword, actorId, null);
+        }
+
+        /// <summary>Đổi mật khẩu tài khoản và ghi lưu vết kèm trong CÙNG một transaction.</summary>
+        public void SetPassword(string userId, string newPassword, string actorId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
-                DbHelper.Exec(conn, tx,
+                int updated = DbHelper.Exec(conn, tx,
                     "UPDATE SUSER SET \"PASSWORD\" = @P, USERMODIFIEDID = @A, TIMEMODIFIED = @T WHERE ID = @I",
                     "@P", newPassword ?? "", "@A", actorId, "@T", DbHelper.Now(), "@I", userId);
+                if (updated > 0 && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
         }
 

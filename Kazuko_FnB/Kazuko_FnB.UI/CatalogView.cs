@@ -1948,7 +1948,11 @@ namespace Kazuko_FnB.UI
             ProductDeleteResult result;
             try
             {
-                result = _productRepo.DeleteProduct(row.Id);
+                result = _productRepo.DeleteProduct(row.Id,
+                    delegate (string deletedName)
+                    {
+                        return AuditText.ProductDeletedEntries(_databasePath, AppSession.Current, row.Id, deletedName);
+                    });
             }
             catch (DataAccessException ex)
             {

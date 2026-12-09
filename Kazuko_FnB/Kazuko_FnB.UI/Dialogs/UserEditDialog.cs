@@ -18,6 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class UserEditDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly UserAdminRepository _repo;
         private readonly List<UserRow> _nav;
         private int _navIndex;
@@ -44,6 +45,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public UserEditDialog(UserSession session, UserRow existing, string defaultGroupId, IList<UserRow> navigation)
             : base("TÀI KHOẢN NGƯỜI DÙNG", "Tài khoản người dùng", 580, 640)
         {
+            _session = session;
             _repo = new UserAdminRepository(session.DatabasePath);
             _defaultGroupId = defaultGroupId;
             _nav = navigation == null ? new List<UserRow>() : new List<UserRow>(navigation);
@@ -291,7 +293,13 @@ namespace Kazuko_FnB.UI.Dialogs
                     GroupId = SelectedKey(_group),
                     EmployeeId = SelectedKey(_emp)
                 };
-                string id = _repo.Save(row, storeIds, AppSession.UserId);
+                bool isNew = _current == null;
+                bool passwordChanged = !isNew && !string.Equals(_current.Password ?? "", row.Password ?? "", StringComparison.Ordinal);
+                string id = _repo.Save(row, storeIds, AppSession.UserId,
+                    delegate (string savedId)
+                    {
+                        return AuditText.UserSavedEntries(_session, isNew, savedId, row.UserName, passwordChanged);
+                    });
                 LastSavedId = id;
                 Changed = true;
                 UserRow saved = _repo.Get(id);

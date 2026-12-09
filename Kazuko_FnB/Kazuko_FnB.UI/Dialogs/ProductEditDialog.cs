@@ -44,6 +44,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private List<MaterialInfo> _materials = new List<MaterialInfo>();
 
         private ProductRow _row;
+        private decimal _loadedSellPrice;
         private bool _isNew;
         private bool _readOnly;
         private bool _loadFailed;
@@ -465,6 +466,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void NewRecord(string presetGroupId)
         {
             _row = ProductRow.NewDefault();
+            _loadedSellPrice = _row.SellPrice;
             _isNew = true;
             _materials = _repo.LoadMaterials(null);
             _row.GroupId = presetGroupId;
@@ -485,6 +487,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _row = ProductRow.NewDefault();
                 return;
             }
+            _loadedSellPrice = _row.SellPrice;
             _isNew = false;
             _materials = _repo.LoadMaterials(_row.Id);
             SetTitle("MẶT HÀNG - SỬA");
@@ -1249,10 +1252,17 @@ namespace Kazuko_FnB.UI.Dialogs
                 AutoUpdateBuyPrice = SystemConfig.TuDongCapNhatGiaNhapDinhLuong,
                 AutoUpdateCostPrice = SystemConfig.TuDongCapNhatGiaVonDinhLuong
             };
+            bool wasNew = _isNew;
+            decimal oldSellPrice = _loadedSellPrice;
+            decimal newSellPrice = _row.SellPrice;
             ProductSaveResult result;
             try
             {
-                result = _repo.SaveProduct(_row, lines, AppSession.UserId, options);
+                result = _repo.SaveProduct(_row, lines, AppSession.UserId, options,
+                    delegate (string savedId, string savedName)
+                    {
+                        return AuditText.ProductSavedEntries(_session, wasNew, savedId, savedName, oldSellPrice, newSellPrice);
+                    });
             }
             catch (DataAccessException ex)
             {
@@ -1279,7 +1289,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             SavedId = result.SavedId;
             _row.Id = result.SavedId;
-            bool wasNew = _isNew;
+            _loadedSellPrice = _row.SellPrice;
             _isNew = false;
             if (wasNew)
             {
@@ -1338,7 +1348,11 @@ namespace Kazuko_FnB.UI.Dialogs
             ProductDeleteResult result;
             try
             {
-                result = _repo.DeleteProduct(_row.Id);
+                result = _repo.DeleteProduct(_row.Id,
+                    delegate (string deletedName)
+                    {
+                        return AuditText.ProductDeletedEntries(_session, _row.Id, deletedName);
+                    });
             }
             catch (DataAccessException ex)
             {
