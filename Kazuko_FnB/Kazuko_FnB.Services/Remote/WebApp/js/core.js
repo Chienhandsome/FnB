@@ -1,12 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// JavaScript thuần (ES2017, tương thích Safari iOS 13+) cho web app Order từ xa đợt 1:
-    /// Đăng nhập, Sơ đồ bàn chỉ xem (tự làm tươi 5 giây), thanh mất kết nối, xử lý hết phiên / đổi mã kết nối.
-    /// </summary>
-    internal static class RemoteWebJs
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -461,6 +453,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     init();
   }
 })();
-";
-    }
-}

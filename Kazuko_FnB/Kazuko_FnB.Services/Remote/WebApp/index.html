@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{STORE_NAME}} — Order từ xa</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/app/css/base.css">
+<link rel="stylesheet" href="/app/css/order.css">
+</head>
+<body>
+<div id="offline-bar" class="offline-bar hidden">Mất kết nối với máy quầy. Đang thử lại…</div>
+<div id="view-invalid" class="center-page hidden"><div class="card">
+<h1 class="store-title">{{STORE_NAME}}</h1>
+<p class="invalid-msg">{{INVALID_MSG}}</p>
+</div></div>
+<div id="view-login" class="center-page hidden"><div class="card">
+<h1 class="store-title">{{STORE_NAME}}</h1>
+<p class="subtitle">Đăng nhập order từ xa</p>
+<form id="login-form" autocomplete="on">
+<div class="field"><label for="inp-user">Tên đăng nhập</label><input id="inp-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off"></div>
+<div class="field"><label for="inp-pass">Mật khẩu</label><input id="inp-pass" type="password" autocomplete="current-password"></div>
+<button id="btn-login" type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+<div id="login-error" class="error-text"></div>
+</form>
+</div></div>
+<div id="view-map" class="hidden">
+<header class="topbar">
+<div class="topbar-title">{{STORE_NAME}}</div>
+<div class="topbar-user">
+<span id="topbar-user-name" class="user-name"></span>
+<button id="btn-logout" type="button" class="btn-logout">Đăng xuất</button>
+</div>
+</header>
+<nav id="area-tabs" class="area-tabs"></nav>
+<div class="filter-bar">
+<button id="flt-all" type="button" class="filter-btn active">Tất cả</button>
+<button id="flt-empty" type="button" class="filter-btn">Trống</button>
+<button id="flt-busy" type="button" class="filter-btn">Có khách</button>
+</div>
+<main id="tables-grid" class="tables-grid"></main>
+</div>
+<div id="view-order" class="order-shell hidden">
+<header class="order-topbar">
+<button id="btn-order-back" type="button" class="btn-back">← Bàn</button>
+<div class="order-head-info">
+<div id="order-table-name" class="order-table-name"></div>
+<div id="order-meta" class="order-meta-row"></div>
+</div>
+<button id="btn-order-guests" type="button" class="btn-guests">1 khách</button>
+<div id="order-head-total" class="order-head-total">—</div>
+<button id="btn-order-more" type="button" class="btn-more hidden" aria-label="Thao tác bàn">⋯</button>
+</header>
+<div class="order-body">
+<section id="pane-menu" class="order-pane pane-hidden-mobile">
+<div class="menu-search-bar">
+<input id="menu-search" type="search" class="menu-search-input" placeholder="Tìm món (tên / mã, không dấu)…" autocomplete="off">
+<button id="btn-menu-clear" type="button" class="btn-clear-search hidden" aria-label="Xóa tìm kiếm">×</button>
+</div>
+<div id="menu-groups" class="menu-groups"></div>
+<div id="menu-items" class="menu-grid"></div>
+</section>
+<section id="pane-bill" class="order-pane">
+<div id="bill-banner" class="bill-banner hidden"></div>
+<div id="bill-lines" class="bill-lines"></div>
+<div id="bill-totals" class="bill-totals"></div>
+</section>
+</div>
+<footer class="order-bottombar">
+<button id="tab-bill" type="button" class="mobile-tab-btn active">Món đã gọi</button>
+<button id="tab-menu" type="button" class="mobile-tab-btn">+ Gọi món</button>
+<button id="btn-send-kitchen" type="button" class="btn-kitchen">Gửi bếp</button>
+</footer>
+</div>
+<div id="view-pay" class="pay-shell hidden">
+<header class="order-topbar">
+<button id="btn-pay-back" type="button" class="btn-back">← Bill</button>
+<div class="order-head-info">
+<div id="pay-table-name" class="order-table-name"></div>
+<div id="pay-meta" class="order-meta-row"></div>
+</div>
+</header>
+<main class="pay-body">
+<div class="pay-col-main">
+<div class="pay-card">
+<div class="pay-row"><span>Tổng cộng</span><strong id="pay-total-bills">0</strong></div>
+<div id="pay-deposit-row" class="pay-row hidden"><span>Đặt trước / tạm ứng</span><strong id="pay-deposit">0</strong></div>
+<div id="pay-customer-row" class="pay-row hidden"><span>Khách hàng</span><strong id="pay-customer"></strong></div>
+<div class="pay-row pay-row-due"><span>Số phải trả</span><strong id="pay-amount-due">0</strong></div>
+</div>
+<div class="pay-card">
+<label class="pay-field-label" for="pay-cash">Khách đưa tiền mặt</label>
+<div class="pay-money-row">
+<input id="pay-cash" type="text" inputmode="numeric" class="pay-money-input" autocomplete="off" placeholder="0">
+<button id="btn-pay-cash-clear" type="button" class="btn-clear-search" aria-label="Xóa tiền mặt">×</button>
+</div>
+<div id="pay-cash-quick" class="pay-quick-row"></div>
+</div>
+<div id="pay-transfer-card" class="pay-card hidden">
+<div class="pay-head-row">
+<label class="pay-field-label" for="pay-transfer">Chuyển khoản</label>
+<button id="btn-pay-transfer-full" type="button" class="btn btn-sm">Chuyển khoản đủ</button>
+</div>
+<div class="pay-money-row">
+<input id="pay-transfer" type="text" inputmode="numeric" class="pay-money-input" autocomplete="off" placeholder="0">
+<button id="btn-pay-transfer-clear" type="button" class="btn-clear-search" aria-label="Xóa chuyển khoản">×</button>
+</div>
+<label class="dialog-label" for="pay-account">Tài khoản nhận</label>
+<select id="pay-account" class="dialog-select"></select>
+</div>
+<div class="pay-card">
+<div class="pay-row pay-row-change"><span>Trả lại</span><strong id="pay-change">0</strong></div>
+<div id="pay-shortfall" class="pay-warn hidden"></div>
+</div>
+<div id="pay-emp-card" class="pay-card hidden">
+<label class="pay-field-label" for="pay-employee">Nhân viên bán hàng</label>
+<select id="pay-employee" class="dialog-select"></select>
+</div>
+<div class="pay-card">
+<label class="pay-check-row"><input id="pay-print" type="checkbox"><span>In hóa đơn tại quầy</span></label>
+</div>
+</div>
+<div id="pay-qr-card" class="pay-card pay-qr-card hidden">
+<div class="vietqr-title">Thông tin chuyển khoản</div>
+<div id="pay-qr-img-wrap" class="vietqr-wrap hidden"><img id="pay-qr-img" class="vietqr-img" alt="Mã VietQR"></div>
+<div id="pay-qr-info" class="vietqr-info"></div>
+<div class="vietqr-note">Nhân viên kiểm tra tiền đã về rồi mới bấm Thanh toán</div>
+</div>
+</main>
+<footer class="pay-footer">
+<button id="btn-pay-submit" type="button" class="btn btn-primary btn-full btn-pay-submit" disabled>Thanh toán</button>
+</footer>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div id="dialog-backdrop" class="modal-backdrop hidden">
+<div class="dialog-box">
+<h2 id="dialog-title" class="dialog-title"></h2>
+<p id="dialog-msg" class="dialog-msg hidden"></p>
+<div id="dialog-body" class="dialog-body hidden"></div>
+<div id="dialog-err" class="error-text hidden"></div>
+<div id="dialog-actions" class="dialog-actions"></div>
+</div>
+</div>
+<div id="modal-backdrop" class="modal-backdrop hidden">
+<div class="modal-box">
+<p id="modal-msg" class="modal-msg"></p>
+<button id="modal-close" type="button" class="btn btn-primary btn-full">Đóng</button>
+</div>
+</div>
+<script src="/app/js/core.js"></script>
+<script src="/app/js/order-dialogs.js"></script>
+<script src="/app/js/order-ui.js"></script>
+<script src="/app/js/order-actions.js"></script>
+<script src="/app/js/order.js"></script>
+<script src="/app/js/transfer.js"></script>
+<script src="/app/js/pay.js"></script>
+</body>
+</html>

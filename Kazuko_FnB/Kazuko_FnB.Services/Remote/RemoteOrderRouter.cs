@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Net;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
-using Kazuko_FnB.Services.Remote.Web;
 using Newtonsoft.Json.Linq;
 
 namespace Kazuko_FnB.Services.Remote
@@ -76,6 +75,11 @@ namespace Kazuko_FnB.Services.Remote
                     HandleThemeCss(res);
                     return;
                 }
+                if (method == "GET" && path.StartsWith("/app/", StringComparison.Ordinal))
+                {
+                    HandleStaticAsset(path, res);
+                    return;
+                }
                 if (method == "POST" && path == "/api/login")
                 {
                     HandleLogin(req, res);
@@ -107,10 +111,28 @@ namespace Kazuko_FnB.Services.Remote
             string currentKey = _getAccessKey() ?? "";
             if (!RemoteSessionStore.ConstantTimeEquals(k, currentKey))
             {
-                WriteText(res, 200, "text/html; charset=utf-8", RemoteWebHtml.BuildInvalidKeyHtml());
+                WriteText(res, 200, "text/html; charset=utf-8", RemoteWebAssets.BuildInvalidKeyHtml());
                 return;
             }
-            WriteText(res, 200, "text/html; charset=utf-8", RemoteWebHtml.BuildAppHtml(_storeName));
+            WriteText(res, 200, "text/html; charset=utf-8", RemoteWebAssets.BuildAppHtml(_storeName));
+        }
+
+        private static void HandleStaticAsset(string path, HttpListenerResponse res)
+        {
+            string rel = path.Substring("/app/".Length);
+            int queryIndex = rel.IndexOf('?');
+            if (queryIndex >= 0)
+                rel = rel.Substring(0, queryIndex);
+
+            string text;
+            string contentType;
+            if (!RemoteWebAssets.TryGet(rel, out text, out contentType))
+            {
+                WriteJson(res, 404, false, null, "Không tìm thấy đường dẫn yêu cầu.");
+                return;
+            }
+
+            WriteText(res, 200, contentType, text, "no-cache");
         }
 
         private void HandleThemeCss(HttpListenerResponse res)
@@ -157,7 +179,7 @@ namespace Kazuko_FnB.Services.Remote
 
             if (!RemoteSessionStore.ConstantTimeEquals(key, currentKey))
             {
-                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebHtml.InvalidKeyMessage);
+                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebAssets.InvalidKeyMessage);
                 return;
             }
             if (user.Length == 0)
@@ -210,7 +232,7 @@ namespace Kazuko_FnB.Services.Remote
                 if (!string.IsNullOrEmpty(token))
                     _sessions.RevokeByToken(token);
                 SetSessionCookie(res, "", true);
-                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebHtml.InvalidKeyMessage);
+                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebAssets.InvalidKeyMessage);
                 return;
             }
             bool keyMismatch;
@@ -219,7 +241,7 @@ namespace Kazuko_FnB.Services.Remote
             if (keyMismatch)
             {
                 SetSessionCookie(res, "", true);
-                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebHtml.InvalidKeyMessage);
+                WriteJson(res, 403, false, new { invalidKey = true }, RemoteWebAssets.InvalidKeyMessage);
                 return;
             }
             if (session == null)

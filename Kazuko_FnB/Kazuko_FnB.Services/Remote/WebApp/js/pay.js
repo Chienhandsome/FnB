@@ -1,14 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Màn hình Thanh toán trên web app Order từ xa đợt 3 (ES2017, Safari iOS 13+):
-    /// kiểm món chưa gửi bếp, gọi /api/pay/prepare, nhập tiền mặt (nút nhanh Đủ tiền và mệnh giá làm tròn lên),
-    /// chuyển khoản + chọn tài khoản nhận (nhớ localStorage), hiển thị ảnh VietQR từ /api/pay/vietqr.png,
-    /// chọn nhân viên khi bắt buộc, chọn in hóa đơn, gửi POST /api/pay/execute qua postWrite (X-Req-Id).
-    /// </summary>
-    internal static class RemoteWebJsPay
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -444,6 +434,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     bindPayEvents();
   }
 })();
-";
-    }
-}

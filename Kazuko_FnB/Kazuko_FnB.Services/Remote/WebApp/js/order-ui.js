@@ -1,11 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Phần dựng giao diện Thực đơn (nhóm, tìm không dấu, ảnh lazy-load) và danh sách dòng Bill (ES2017, Safari iOS 13+).
-    /// </summary>
-    internal static class RemoteWebJsOrderUi
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -350,6 +343,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     renderBill: renderBill
   };
 })();
-";
-    }
-}

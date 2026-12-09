@@ -254,16 +254,7 @@
     <Compile Include="Remote\QrPngEncoder.cs" />
     <Compile Include="Remote\VietQrAccountStore.cs" />
     <Compile Include="Remote\VietQrPayload.cs" />
-    <Compile Include="Remote\Web\RemoteWebCss.cs" />
-    <Compile Include="Remote\Web\RemoteWebCssOrder.cs" />
-    <Compile Include="Remote\Web\RemoteWebJs.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsOrderDialogs.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsOrderUi.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsOrderActions.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsOrder.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsTransfer.cs" />
-    <Compile Include="Remote\Web\RemoteWebJsPay.cs" />
-    <Compile Include="Remote\Web\RemoteWebHtml.cs" />
+    <Compile Include="Remote\RemoteWebAssets.cs" />
     <Compile Include="Remote\RemoteOrderRouter.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Helpers.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Menu.cs" />
@@ -273,6 +264,41 @@
     <Compile Include="Remote\RemoteOrderRouter.Transfer.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Payment.cs" />
     <Compile Include="Remote\RemoteOrderServer.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Remote\WebApp\index.html">
+      <LogicalName>KazukoWeb/index.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\invalid.html">
+      <LogicalName>KazukoWeb/invalid.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\css\base.css">
+      <LogicalName>KazukoWeb/css/base.css</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\css\order.css">
+      <LogicalName>KazukoWeb/css/order.css</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\core.js">
+      <LogicalName>KazukoWeb/js/core.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\order-dialogs.js">
+      <LogicalName>KazukoWeb/js/order-dialogs.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\order-ui.js">
+      <LogicalName>KazukoWeb/js/order-ui.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\order-actions.js">
+      <LogicalName>KazukoWeb/js/order-actions.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\order.js">
+      <LogicalName>KazukoWeb/js/order.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\transfer.js">
+      <LogicalName>KazukoWeb/js/transfer.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\js\pay.js">
+      <LogicalName>KazukoWeb/js/pay.js</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

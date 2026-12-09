@@ -1,12 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Các thao tác gọi món, tăng/giảm/đặt SL/xóa/ghi chú dòng, sửa số khách và gửi bếp (ES2017, Safari iOS 13+).
-    /// Chạy qua cầu nối window.__kazukoOrderCtx do RemoteWebJsOrder cung cấp.
-    /// </summary>
-    internal static class RemoteWebJsOrderActions
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -277,6 +269,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     doSendKitchen: doSendKitchen
   };
 })();
-";
-    }
-}

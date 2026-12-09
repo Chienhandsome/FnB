@@ -1,13 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Điều phối trạng thái Order từ xa đợt 2a (ES2017, Safari iOS 13+):
-    /// chọn/mở/gia hạn 30s/rời bàn, visibilitychange, tải thực đơn + ghi chú nhanh,
-    /// khóa nút tránh bấm đúp và gửi lại đúng X-Req-Id khi mất mạng rồi nối lại.
-    /// </summary>
-    internal static class RemoteWebJsOrder
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -419,6 +410,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     bindOrderEvents();
   }
 })();
-";
-    }
-}

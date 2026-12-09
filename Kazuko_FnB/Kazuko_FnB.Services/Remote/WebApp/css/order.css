@@ -1,12 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// CSS cho màn hình Bill, Thực đơn, Gửi bếp và các hộp thao tác đợt 2a (giao-dien.md §2.3–§2.6).
-    /// Toàn bộ màu đi qua biến CSS /theme.css từ ThemeTokens; cảm ứng nút >= 44px, chữ >= 16px.
-    /// </summary>
-    internal static class RemoteWebCssOrder
-    {
-        public const string Styles = @"
+
 /* Màn hình Order / Bill */
 .order-shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--bg); }
 .order-topbar { flex: 0 0 auto; background: var(--primary); color: var(--on-primary); padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
@@ -164,7 +156,4 @@ namespace Kazuko_FnB.Services.Remote.Web
   .pay-body { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 16px; }
   .pay-col-main { flex: 1 1 56%; }
   .pay-qr-card { flex: 1 1 44%; position: sticky; top: 0; }
-}
-";
-    }
 }

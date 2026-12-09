@@ -1,12 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// CSS cho web app Order từ xa (giao-dien.md §2): cảm ứng (nút >= 44px, chữ >= 16px),
-    /// toàn bộ màu lấy từ biến CSS do /theme.css sinh ra từ ThemeTokens (không hard-code màu).
-    /// </summary>
-    internal static class RemoteWebCss
-    {
-        public const string Styles = @"
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0;
@@ -317,7 +309,4 @@ html, body {
   font-size: 17px;
   margin: 0 0 18px 0;
   color: var(--text);
-}
-";
-    }
 }

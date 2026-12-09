@@ -1,16 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Luồng Chuyển bàn, Gộp bàn, Chuyển món trên web app Order từ xa đợt 2b (ES2017, Safari iOS 13+):
-    /// - Menu "⋯" ở thanh đầu bill (Chuyển bàn, Gộp bàn theo quyền CanMoveTable / CanMergeTable).
-    /// - Sơ đồ bàn thu nhỏ dùng lại /api/areas và /api/tables: chuyển bàn chỉ bật bàn trống; gộp và chuyển món chỉ bật bàn có khách;
-    ///   làm mờ bàn nguồn và bàn đang bị người khác giữ.
-    /// - Xác nhận bằng câu desktop lấy từ GET /api/transfer/confirm; chuyển món hỏi SL (mặc định cả dòng, nút "Tất cả") và mật khẩu giảm đồ.
-    /// - Thành công chuyển/gộp bàn: màn bill chuyển sang bàn đích, nạp lại thực đơn theo mức giá bàn đích và gia hạn khóa bàn đích.
-    /// </summary>
-    internal static class RemoteWebJsTransfer
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -451,6 +439,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     startTransferItem: startTransferItem
   };
 })();
-";
-    }
-}

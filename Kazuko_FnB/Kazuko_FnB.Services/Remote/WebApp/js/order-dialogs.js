@@ -1,12 +1,4 @@
-namespace Kazuko_FnB.Services.Remote.Web
-{
-    /// <summary>
-    /// Hộp thoại tương tác và bảng thao tác dòng cho web app Order từ xa đợt 2a (ES2017, Safari iOS 13+).
-    /// Toàn bộ chuỗi hiển thị gán qua textContent, không ghép HTML.
-    /// </summary>
-    internal static class RemoteWebJsOrderDialogs
-    {
-        public const string Script = @"
+
 (function () {
   'use strict';
 
@@ -443,6 +435,3 @@ namespace Kazuko_FnB.Services.Remote.Web
     showReasonDialog: showReasonDialog
   };
 })();
-";
-    }
-}

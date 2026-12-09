@@ -105,8 +105,13 @@ namespace Kazuko_FnB.Services.Remote
 
         private static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body)
         {
+            WriteText(res, statusCode, contentType, body, "no-store, no-cache");
+        }
+
+        private static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body, string cacheControl)
+        {
             byte[] bytes = Encoding.UTF8.GetBytes(body ?? "");
-            WriteBytes(res, statusCode, contentType, bytes, "no-store, no-cache");
+            WriteBytes(res, statusCode, contentType, bytes, cacheControl);
         }
 
         private static void WriteBytes(HttpListenerResponse res, int statusCode, string contentType, byte[] bytes, string cacheControl)
