@@ -72,3 +72,14 @@ Báo cáo SQL chỉ đọc nên không cần ghi. Lượt đầu agy dừng vì 
 - **Kiểm tay cả 3 đợt trên màn Lưu vết:** mức độ và màu từng thao tác, đăng nhập sai mật khẩu, xóa toàn bộ lưu vết.
 - **Khi bật lại selftest:** cập nhật các ca đã nêu ở đợt 1.
 - **Tách file đã quá 500 dòng nay dài thêm,** khi có dịp chạm tới: ProductEditDialog, CatalogView, BookingEditDialog, BookingListView, BookingCalendarView.
+
+## Chỉnh màu sau khi Chiến xem: `1854bf5`
+
+Màu theo mức độ:
+- Nghiêm trọng: đỏ (Danger).
+- Cảnh báo: cam. Dùng token mới `ThemeTokens.Warning` (178,92,0), có ở cả 4 bảng màu và đã đưa vào ContrastChecker.
+- Lưu ý: xanh dương (Info).
+
+Các dòng thêm mới hoặc đăng nhập thành công tô chữ xanh lá (Success), xác định bằng `ActivityRiskRules.IsPositive`. Mức độ của các dòng này không đổi.
+
+Chưa xem trên màn có dòng Cảnh báo và Lưu ý thật.
