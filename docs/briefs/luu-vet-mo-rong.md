@@ -34,6 +34,29 @@ Spec: `docs/specs/luu-vet-mo-rong/`. Chiến duyệt ngày 09/12, Q1–Q6 theo �
 - Xóa toàn bộ lưu vết còn đúng 1 dòng.
 - Tốc độ tải khi bảng lớn.
 
+## Đợt 2a: đã push `8a5806d` (agy 1 vòng, issue #96)
+
+Làm phần ưu tiên 1 ở nghiep-vu.md §4, tức thêm ghi lưu vết cho:
+- tài khoản người dùng và đổi mật khẩu;
+- phân quyền;
+- đăng nhập, ghi cả thành công lẫn thất bại;
+- hóa đơn điện tử;
+- mặt hàng và đổi giá bán.
+
+Cách ghi:
+- Các thao tác trên ghi trong cùng transaction qua overload mới của repository.
+- Riêng đăng nhập và HĐĐT ghi sau khi xong. HĐĐT ghi riêng vì dữ liệu nằm ở file CSDL riêng.
+- Câu ghi chú dựng trong `Services/AuditText.cs`.
+
+Claude chỉ đọc diff, không sửa gì. `ProductEditDialog.cs` dài thêm 14 dòng, chưa tách file.
+
+**Chưa kiểm tay:** từng thao tác hiện đúng mức độ trên màn Lưu vết.
+
 ## Còn lại
 
-- Đợt 2: ghi lưu vết cho các thao tác còn thiếu (nghiep-vu.md §4). Ưu tiên 1 gồm tài khoản, phân quyền, đăng nhập, HĐĐT, mặt hàng.
+- Đợt 2b, gồm ưu tiên 2 và 3 ở nghiep-vu.md §4:
+  - khách hàng;
+  - tài khoản ngân hàng, lý do thu chi;
+  - khu vực, bàn, nhóm hàng;
+  - AppFood;
+  - đặt bàn, trạm bếp, ghi chú, ảnh, báo cáo SQL.
