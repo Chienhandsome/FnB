@@ -55,6 +55,9 @@ namespace Kazuko_FnB.Services
             {
                 return ActivityRiskLevel.Warning;
             }
+            // Đổi giá bán mặt hàng trong danh mục ảnh hưởng mọi bill sau (Chiến chốt 09/12): Cảnh báo, xét trước luật "Khác + đổi…".
+            if (phanLoai == (int)ActivityKind.Khac && noteNorm.StartsWith("đổi giá bán", StringComparison.Ordinal))
+                return ActivityRiskLevel.Warning;
 
             // 3. Lưu ý (Notice)
             if (phanLoai == (int)ActivityKind.ChuyenBan
