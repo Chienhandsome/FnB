@@ -173,7 +173,7 @@ namespace Kazuko_FnB.UI
             { "Công nợ", new[] { "Công nợ khách hàng", "Công nợ nhà cung cấp" } },
             { "Quỹ", new[] { "Tạo phiếu thu", "Tạo phiếu chi", "Tồn quỹ", "Danh mục lý do thu chi" } },
             { "Nhân sự", new[] { "Danh mục nhân viên", "Chấm công", "Tính lương", "Tạm ứng lương" } },
-            { "Quản trị", new[] { "Cấu hình máy in hóa đơn theo khu vực", "Nhập dữ liệu từ hệ thống cũ", "Tồn kho ban đầu" } }
+            { "Quản trị", new[] { "Cấu hình máy in", "Nhập dữ liệu từ hệ thống cũ", "Tồn kho ban đầu" } }
         };
 
         // Mục không đưa vào "Truy cập nhanh" (vẫn có trong menu thả xuống như trước).

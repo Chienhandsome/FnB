@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// - Trên: danh sách phiếu sẽ in (mỗi dòng một trạm: tên trạm, máy in, số liên, số món, trạng thái); trạm thiếu máy in tô màu cảnh báo.
     /// - Giữa: tab chi tiết các món của từng trạm.
     /// - Dưới: dòng chữ mờ "N món không thuộc trạm nào, không in." nếu có món bị bỏ qua.
-    /// Không còn chế độ thiết lập máy in theo loại đồ; chưa có món thuộc trạm thì hiện hướng dẫn vào Cấu hình ▸ Trạm chế biến.
+    /// Không còn chế độ thiết lập máy in theo loại đồ; chưa có món thuộc trạm thì hiện hướng dẫn vào Quản trị ▸ Cấu hình máy in.
     /// </summary>
     internal sealed class KitchenPrintDialog : ThemedDialog
     {

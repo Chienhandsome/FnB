@@ -15,8 +15,7 @@ namespace Kazuko_FnB.Services
         public const string NumberTemplatesGroupName = "Số phiếu";
         public const string TemplateBrowserGroupId = "__TEMPLATE_BROWSER__";
         public const string TemplateBrowserGroupName = "Mẫu hóa đơn";
-        public const string KitchenStationsGroupId = "__KITCHEN_STATIONS__";
-        public const string KitchenStationsGroupName = "Trạm chế biến";
+        public const string InvoicePrintGroupName = "In HĐ và in chế biến";
 
         // Hai khóa thuộc giao diện cũ (Office Blue/Silver/Black, độ to chữ): bản mới dùng ThemeManager + DPI.
         private static readonly HashSet<string> NotShown = new HashSet<string>(StringComparer.Ordinal)
@@ -76,12 +75,9 @@ namespace Kazuko_FnB.Services
             Groups.Add(new ConfigGroup { Id = NumberTemplatesGroupId, Name = NumberTemplatesGroupName, SortOrder = "ZZZ" });
             _byGroup[NumberTemplatesGroupId] = new List<ConfigItem>();
             // Nhóm "Mẫu hóa đơn" (khóa mật khẩu nhà phát triển, docs/specs/mau-hoa-don.md): đặt ngay sau "In HĐ và in chế biến" như app gốc.
-            int afterIdx = Groups.FindIndex(g => string.Equals(g.Name, "In HĐ và in chế biến", StringComparison.OrdinalIgnoreCase));
+            int afterIdx = Groups.FindIndex(g => IsInvoicePrintGroup(g));
             int insertIdx = afterIdx >= 0 ? afterIdx + 1 : Groups.Count - 1;
             Groups.Insert(insertIdx,
-                new ConfigGroup { Id = KitchenStationsGroupId, Name = KitchenStationsGroupName, SortOrder = "" });
-            _byGroup[KitchenStationsGroupId] = new List<ConfigItem>();
-            Groups.Insert(insertIdx + 1,
                 new ConfigGroup { Id = TemplateBrowserGroupId, Name = TemplateBrowserGroupName, SortOrder = "" });
             _byGroup[TemplateBrowserGroupId] = new List<ConfigItem>();
             NumberTemplates = _numberRepo.LoadTabItems();
@@ -92,9 +88,9 @@ namespace Kazuko_FnB.Services
             return group != null && string.Equals(group.Id, TemplateBrowserGroupId, StringComparison.Ordinal);
         }
 
-        public bool IsKitchenStationsGroup(ConfigGroup group)
+        public bool IsInvoicePrintGroup(ConfigGroup group)
         {
-            return group != null && string.Equals(group.Id, KitchenStationsGroupId, StringComparison.Ordinal);
+            return group != null && string.Equals(group.Name, InvoicePrintGroupName, StringComparison.OrdinalIgnoreCase);
         }
 
         public bool IsNumberTemplatesGroup(ConfigGroup group)

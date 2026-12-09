@@ -41,8 +41,10 @@ namespace Kazuko_FnB.UI.Dialogs
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
         private bool _building;
         private int _pageWidth;
+        private FlatButton _btnPrinterSetup;
 
         internal ListBox GroupsListForTest { get { return _groups; } }
+        internal FlatButton PrinterSetupButtonForTest { get { return _btnPrinterSetup; } }
         internal Func<NumberTemplateDialog, DialogResult> NumberDialogOpenerForTest { get; set; }
         internal Dictionary<DocumentNumberKind, TextBox> NumberTemplateBoxesForTest { get { return _numBoxes; } }
         internal Dictionary<DocumentNumberKind, FlatButton> NumberTemplateButtonsForTest { get { return _numButtons; } }
@@ -72,7 +74,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _groups.IntegralHeight = false;
             foreach (ConfigGroup g in _vm.Groups)
                 _groups.Items.Add(g.Name);
-            _groups.SelectedIndexChanged += delegate { if (!_building) ShowGroupPage(); };
+            _groups.SelectedIndexChanged += delegate { if (!_building) ShowCurrent(); };
 
             Body.Controls.Add(right);
             Body.Controls.Add(_groups);
@@ -90,13 +92,20 @@ namespace Kazuko_FnB.UI.Dialogs
 
         // ------------------------------------------------------------------ trang
 
-        private void ShowGroupPage()
+        /// <summary>Chọn trực tiếp một nhóm cấu hình theo tên (không phân biệt hoa thường).</summary>
+        internal bool SelectGroupByName(string groupName)
         {
-            ShowCurrent();
+            if (string.IsNullOrWhiteSpace(groupName)) return false;
+            int idx = _vm.Groups.FindIndex(g => string.Equals(g.Name, groupName.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (idx < 0 || idx >= _groups.Items.Count) return false;
+            _search.Text = "";
+            _groups.SelectedIndex = idx;
+            return true;
         }
 
         private void ShowCurrent()
         {
+            _btnPrinterSetup = null;
             if (!string.IsNullOrWhiteSpace(_search.Text))
             {
                 SubtitleText = "Kết quả tìm \"" + _search.Text.Trim() + "\" trong mọi nhóm";
@@ -107,14 +116,12 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_groups.SelectedIndex >= 0 && _groups.SelectedIndex < _vm.Groups.Count)
             {
                 ConfigGroup selected = _vm.Groups[_groups.SelectedIndex];
-                if (_vm.IsKitchenStationsGroup(selected))
-                    BuildStationsPage();
-                else if (_vm.IsTemplateBrowserGroup(selected))
+                if (_vm.IsTemplateBrowserGroup(selected))
                     BuildTemplatesPage();
                 else if (_vm.IsNumberTemplatesGroup(selected))
                     BuildNumberTemplatesPage();
                 else
-                    BuildPage(_vm.ItemsOf(selected));
+                    BuildPage(_vm.ItemsOf(selected), _vm.IsInvoicePrintGroup(selected));
             }
             else
                 BuildPage(new List<ConfigItem>());
@@ -206,7 +213,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _building = false;
         }
 
-        private void BuildPage(List<ConfigItem> items)
+        private void BuildPage(List<ConfigItem> items, bool showPrinterSetup = false)
         {
             _building = true;
             _flow.SuspendLayout();
@@ -218,11 +225,24 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
             int full = _pageWidth - (int)(8 * s);
             int half = full / 2 - (int)(4 * s);
+            if (showPrinterSetup)
+                _flow.Controls.Add(BuildPrinterSetupRow(full, s));
             foreach (ConfigItem it in items)
                 _flow.Controls.Add(BuildRow(it, full, half, s));
             _flow.ResumeLayout(true);
             ApplyDialogTheme();
             _building = false;
+        }
+
+        private Control BuildPrinterSetupRow(int full, float s)
+        {
+            var row = new Panel { Width = full, Height = (int)(42 * s), Margin = new Padding(0, 0, 4, (int)(6 * s)), Tag = "surface" };
+            int w = Math.Max((int)(150 * s), TextRenderer.MeasureText("Cấu hình máy in…", Font).Width + (int)(28 * s));
+            _btnPrinterSetup = new FlatButton { Text = "Cấu hình máy in…", Left = 0, Top = (int)(4 * s), Width = w, Height = (int)(34 * s), Radius = (int)(7 * s) };
+            _btnPrinterSetup.Click += delegate { using (var dlg = new PrinterSetupDialog(_session)) dlg.ShowDialog(this); };
+            row.Controls.Add(_btnPrinterSetup);
+            row.Controls.Add(new Label { Text = "Chọn máy in hóa đơn theo khu vực và phiếu chế biến theo trạm", AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Tag = "muted", Left = w + (int)(10 * s), Top = 0, Width = Math.Max(0, full - w - (int)(12 * s)), Height = row.Height, TextAlign = ContentAlignment.MiddleLeft });
+            return row;
         }
 
         private Control BuildRow(ConfigItem it, int full, int half, float s)

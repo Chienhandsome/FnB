@@ -30,9 +30,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             bool loadOk, saveOk;
             string loadDetail, saveDetail;
-            using (var dlg = new AreaInvoicePrinterDialog(session, store, areas))
+            using (var dlg = new PrinterSetupDialog(session, PrinterSetupTab.InvoiceByArea, store, areas))
             {
-                DataGridView g = dlg.GridForTest;
+                DataGridView g = dlg.AreaGridForTest;
                 var combo = (DataGridViewComboBoxColumn)g.Columns["colPrinter"];
                 string r0 = Convert.ToString(g.Rows[0].Cells["colPrinter"].Value);
                 string r1 = Convert.ToString(g.Rows[1].Cells["colPrinter"].Value);
@@ -45,13 +45,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     && r0 == "" && r1 == "Máy A" && r2 == "";
                 loadDetail = "rows=" + g.Rows.Count + ", items=" + combo.Items.Count + ", r=" + r0 + "|" + r1 + "|" + r2;
 
-                // Đổi: khu vực 1 -> Máy B, khu vực 2 -> trống (mặc định Windows), khu vực 3 -> Máy A; Lưu.
+                // Q3(a): đổi máy in của một dòng là ghi ngay vào kho cục bộ (khu vực 1 -> Máy B, khu vực 2 -> trống, khu vực 3 -> Máy A).
                 g.Rows[0].Cells["colPrinter"].Value = "Máy B";
                 g.Rows[1].Cells["colPrinter"].Value = "";
                 g.Rows[2].Cells["colPrinter"].Value = "Máy A";
-                dlg.SaveConfig();
-                saveOk = dlg.DialogResult == DialogResult.OK
-                    && store.GetConfiguredPrinter(k1) == "Máy B"
+                saveOk = store.GetConfiguredPrinter(k1) == "Máy B"
                     && store.GetConfiguredPrinter(k2) == ""
                     && store.GetConfiguredPrinter(k3) == "Máy A";
                 saveDetail = store.GetConfiguredPrinter(k1) + "|" + store.GetConfiguredPrinter(k2) + "|" + store.GetConfiguredPrinter(k3);
@@ -59,9 +57,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             // Mở lại: hiện đúng cấu hình đã lưu. Khóa dùng cho in hóa đơn trùng khóa của luồng in (IN_HD_KV_ + id).
             bool reopenOk;
-            using (var dlg2 = new AreaInvoicePrinterDialog(session, store, areas))
+            using (var dlg2 = new PrinterSetupDialog(session, PrinterSetupTab.InvoiceByArea, store, areas))
             {
-                DataGridView g2 = dlg2.GridForTest;
+                DataGridView g2 = dlg2.AreaGridForTest;
                 reopenOk = Convert.ToString(g2.Rows[0].Cells["colPrinter"].Value) == "Máy B"
                     && Convert.ToString(g2.Rows[1].Cells["colPrinter"].Value) == ""
                     && Convert.ToString(g2.Rows[2].Cells["colPrinter"].Value) == "Máy A"

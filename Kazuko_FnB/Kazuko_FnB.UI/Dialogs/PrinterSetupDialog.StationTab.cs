@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
@@ -12,12 +11,50 @@ using Kazuko_FnB.UI.Printing;
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Trang "Trạm chế biến" trong hộp Cấu hình toàn hệ thống (docs/specs/tram-che-bien/giao-dien.md §1).
-    /// Mọi thao tác Thêm / Sửa / Xóa / Lên / Xuống ghi thẳng vào file phụ &lt;CSDL&gt;_TRAM.FDB.
+    /// Tab 2 của <see cref="PrinterSetupDialog"/>: Phiếu chế biến — theo trạm.
+    /// Dời nguyên danh sách và các thao tác Thêm / Sửa / Xóa / Lên / Xuống / In thử từ ConfigDialog.Stations.cs.
+    /// Mọi thao tác ghi ngay vào file phụ &lt;CSDL&gt;_TRAM.FDB (lưu vết giữ nguyên chức năng "Trạm chế biến").
     /// </summary>
-    internal sealed partial class ConfigDialog
+    internal sealed partial class PrinterSetupDialog
     {
-        private DataGridView _stationsGrid;
+        private const string StationIntroText =
+            "Món thuộc nhóm hàng gán cho trạm nào thì phiếu làm món in ra máy in của trạm đó. Dùng chung cho mọi máy; các máy order phải có máy in cùng tên.";
+        private const string StationAssignHintText =
+            "Gán trạm cho nhóm hàng ở Danh mục nhóm mặt hàng ▸ Sửa nhóm.";
+        private const string StationPrinterHintText =
+            "Máy in lưu theo tên; các máy order phải có máy in cùng tên.";
+
+        private readonly Label _lblStationIntro = new Label
+        {
+            Dock = DockStyle.Top,
+            AutoSize = false,
+            UseMnemonic = false,
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        private readonly DataGridView _stationsGrid = new DataGridView { Dock = DockStyle.Fill };
+        private readonly FlowLayoutPanel _stationBar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false
+        };
+        private readonly Label _lblStationAssignHint = new Label
+        {
+            Dock = DockStyle.Bottom,
+            AutoSize = false,
+            Tag = "muted",
+            UseMnemonic = false,
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        private readonly Label _lblStationPrinterHint = new Label
+        {
+            Dock = DockStyle.Bottom,
+            AutoSize = false,
+            Tag = "muted",
+            UseMnemonic = false,
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
         private List<KitchenStation> _stationsData = new List<KitchenStation>();
         private FlatButton _btnStationAdd;
         private FlatButton _btnStationEdit;
@@ -26,56 +63,25 @@ namespace Kazuko_FnB.UI.Dialogs
         private FlatButton _btnStationDown;
         private FlatButton _btnStationTest;
 
-        internal DataGridView StationsGridForTest { get { return _stationsGrid; } }
-
-        /// <summary>Chọn trực tiếp trang "Trạm chế biến" (dùng khi mở từ nút Danh mục của combo Trạm ở hộp sửa nhóm).</summary>
-        internal void SelectKitchenStationsGroup()
+        private void BuildStationTab(float s)
         {
-            int idx = _vm.Groups.FindIndex(g => _vm.IsKitchenStationsGroup(g));
-            if (idx >= 0 && idx < _groups.Items.Count)
-                _groups.SelectedIndex = idx;
-        }
+            _tabStations.Padding = new Padding((int)(10 * s), (int)(8 * s), (int)(10 * s), (int)(8 * s));
 
-        private void BuildStationsPage()
-        {
-            _building = true;
-            _flow.SuspendLayout();
-            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
-            {
-                _flow.Controls.Remove(c);
-                c.Dispose();
-            }
+            _lblStationIntro.Font = _bodyFont;
+            _lblStationIntro.Height = (int)(44 * s);
+            _lblStationIntro.Padding = new Padding(0, 0, 0, (int)(4 * s));
+            _lblStationIntro.Text = StationIntroText;
 
-            float s = Dpi;
-            int full = _pageWidth - (int)(8 * s);
-            int h = Math.Max((int)(340 * s), _flow.ClientSize.Height - (int)(8 * s));
+            _lblStationAssignHint.Font = _smallFont;
+            _lblStationAssignHint.Height = (int)(20 * s);
+            _lblStationAssignHint.Text = StationAssignHintText;
 
-            var host = new Panel
-            {
-                Size = new Size(full, h),
-                Margin = new Padding(0),
-                Tag = "surface"
-            };
+            _lblStationPrinterHint.Font = _smallFont;
+            _lblStationPrinterHint.Height = (int)(20 * s);
+            _lblStationPrinterHint.Text = StationPrinterHintText;
 
-            var lblHint = new Label
-            {
-                Dock = DockStyle.Bottom,
-                Height = (int)(24 * s),
-                Text = "Máy in lưu theo tên; các máy order phải có máy in cùng tên.",
-                Tag = "muted",
-                UseMnemonic = false,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-
-            var bar = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Bottom,
-                Height = (int)(46 * s),
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                Padding = new Padding(0, (int)(6 * s), 0, (int)(4 * s)),
-                Tag = "surface"
-            };
+            _stationBar.Height = (int)(44 * s);
+            _stationBar.Padding = new Padding(0, (int)(6 * s), 0, (int)(4 * s));
 
             _btnStationAdd = MakeStationButton("Thêm", "primary", s, delegate { AddStation(); });
             _btnStationEdit = MakeStationButton("Sửa", null, s, delegate { EditSelectedStation(); });
@@ -84,27 +90,24 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnStationDown = MakeStationButton("Xuống", null, s, delegate { MoveSelectedStation(1); });
             _btnStationTest = MakeStationButton("In thử", null, s, delegate { TestPrintSelectedStation(); });
 
-            bar.Controls.AddRange(new Control[]
+            _stationBar.Controls.AddRange(new Control[]
             {
                 _btnStationAdd, _btnStationEdit, _btnStationDelete,
                 _btnStationUp, _btnStationDown, _btnStationTest
             });
 
-            _stationsGrid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                RowHeadersVisible = false,
-                AutoGenerateColumns = false,
-                ColumnHeadersHeight = (int)(30 * s),
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-            };
+            _stationsGrid.ReadOnly = true;
+            _stationsGrid.AllowUserToAddRows = false;
+            _stationsGrid.AllowUserToDeleteRows = false;
+            _stationsGrid.AllowUserToResizeRows = false;
+            _stationsGrid.MultiSelect = false;
+            _stationsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            _stationsGrid.RowHeadersVisible = false;
+            _stationsGrid.AutoGenerateColumns = false;
+            _stationsGrid.Font = _bodyFont;
             _stationsGrid.RowTemplate.Height = Math.Max((int)(32 * s), 30);
+            _stationsGrid.ColumnHeadersHeight = (int)(30 * s);
+            _stationsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _stationsGrid.DataError += delegate (object sender, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             _stationsGrid.SelectionChanged += delegate { UpdateStationButtons(); };
             _stationsGrid.CellDoubleClick += delegate (object sender, DataGridViewCellEventArgs e)
@@ -124,14 +127,14 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colStationPrinter",
                 HeaderText = "Máy in",
-                Width = (int)(185 * s),
+                Width = (int)(195 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
             var colCopies = new DataGridViewTextBoxColumn
             {
                 Name = "colStationCopies",
                 HeaderText = "Số liên",
-                Width = (int)(62 * s),
+                Width = (int)(64 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colCopies.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -141,28 +144,24 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colStationActive",
                 HeaderText = "Đang dùng",
-                Width = (int)(86 * s),
+                Width = (int)(88 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colActive.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             _stationsGrid.Columns.Add(colActive);
 
-            // Thứ tự Dock: Bottom trước, Fill sau cùng và BringToFront để không bị che.
-            host.Controls.Add(lblHint);
-            host.Controls.Add(bar);
-            host.Controls.Add(_stationsGrid);
+            // Thứ tự Dock: Fill ở chỉ số 0 (BringToFront); Bottom thêm từ gần lưới ra sát đáy; Top trên cùng.
+            _tabStations.Controls.Add(_stationsGrid);
+            _tabStations.Controls.Add(_stationBar);
+            _tabStations.Controls.Add(_lblStationAssignHint);
+            _tabStations.Controls.Add(_lblStationPrinterHint);
+            _tabStations.Controls.Add(_lblStationIntro);
             _stationsGrid.BringToFront();
-
-            _flow.Controls.Add(host);
-            _flow.ResumeLayout(true);
-            ApplyDialogTheme();
-            ReloadStationsGrid(null);
-            _building = false;
         }
 
         private FlatButton MakeStationButton(string text, string tag, float s, EventHandler onClick)
         {
-            int w = Math.Max((int)(64 * s), TextRenderer.MeasureText(text, Font).Width + (int)(24 * s));
+            int w = Math.Max((int)(64 * s), TextRenderer.MeasureText(text, _bodyFont).Width + (int)(24 * s));
             var btn = new FlatButton
             {
                 Text = text,
@@ -179,14 +178,21 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (_stationsGrid == null || _stationsGrid.IsDisposed)
                 return;
-            try
-            {
-                _stationsData = new KitchenStationService(_session.DatabasePath).LoadStations();
-            }
-            catch (Exception ex)
+            if (string.IsNullOrWhiteSpace(_session.DatabasePath))
             {
                 _stationsData = new List<KitchenStation>();
-                Msg.Error(this, "Không đọc được danh sách trạm chế biến: " + ex.Message);
+            }
+            else
+            {
+                try
+                {
+                    _stationsData = new KitchenStationService(_session.DatabasePath).LoadStations();
+                }
+                catch (Exception ex)
+                {
+                    _stationsData = new List<KitchenStation>();
+                    Msg.Error(this, "Không đọc được danh sách trạm chế biến: " + ex.Message);
+                }
             }
 
             _stationsGrid.Rows.Clear();
@@ -313,6 +319,31 @@ namespace Kazuko_FnB.UI.Dialogs
                 Msg.Warning(this, err);
             else
                 Msg.Info(this, "Đã gửi phiếu in thử tới máy in \"" + st.PrinterName + "\".");
+        }
+
+        private void ApplyStationTabTheme(ThemeTokens t)
+        {
+            _tabStations.BackColor = t.Background;
+            _tabStations.ForeColor = t.Text;
+            _lblStationIntro.ForeColor = t.Text;
+            _lblStationAssignHint.ForeColor = t.TextMuted;
+            _lblStationPrinterHint.ForeColor = t.TextMuted;
+            _stationBar.BackColor = t.Background;
+            foreach (Control c in _stationBar.Controls)
+            {
+                var fb = c as FlatButton;
+                if (fb != null)
+                {
+                    fb.SurfaceColor = _stationBar.BackColor;
+                    fb.Invalidate();
+                }
+            }
+            ThemeApplier.ApplyGrid(_stationsGrid, t);
+            for (int i = 0; i < _stationsGrid.Rows.Count; i++)
+            {
+                var st = _stationsGrid.Rows[i].Tag as KitchenStation;
+                _stationsGrid.Rows[i].DefaultCellStyle.ForeColor = (st != null && !st.Active) ? t.TextMuted : Color.Empty;
+            }
         }
     }
 }

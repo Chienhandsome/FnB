@@ -392,7 +392,7 @@ namespace Kazuko_FnB.UI
             if (!ok && !string.IsNullOrEmpty(message))
                 Msg.Warning(FindForm(), message + (auto ? "\r\nĐơn vẫn được nhận; dùng nút \"In lại\" sau khi cấu hình trạm chế biến." : ""));
             else if (ok && !string.IsNullOrEmpty(message))
-                Msg.Info(FindForm(), message + "\r\nVào tab Ánh xạ món hoặc Cấu hình ▸ Trạm chế biến để kiểm tra.");
+                Msg.Info(FindForm(), message + "\r\nVào tab Ánh xạ món hoặc Quản trị ▸ Cấu hình máy in để kiểm tra.");
         }
 
         private void DoLog()

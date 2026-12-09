@@ -29,7 +29,7 @@ namespace Kazuko_FnB.Domain
         public const string KitchenSelectPrinterPrompt = "Mời bạn chọn máy in";
         public const string KitchenFeatureDisabled = "Chức năng in xuống bếp chưa được kích hoạt.";
         public const string KitchenNoStationItems =
-            "Chưa có món nào thuộc trạm chế biến. Vào Cấu hình toàn hệ thống ▸ Trạm chế biến để tạo trạm và gán cho nhóm mặt hàng.";
+            "Chưa có món nào thuộc trạm chế biến. Vào Quản trị ▸ Cấu hình máy in để tạo trạm và gán cho nhóm mặt hàng.";
 
         // Khóa lưu máy in bếp (giống goc-InCheBien-code.cs.txt)
         public const string KeyPrinterFood = "MAY_IN_DO_AN";

@@ -263,11 +263,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate (IWin32Window owner)
                 {
-                    using (var dlg = new ConfigDialog(_session))
-                    {
-                        dlg.SelectKitchenStationsGroup();
+                    using (var dlg = new PrinterSetupDialog(_session, PrinterSetupTab.KitchenStations))
                         dlg.ShowDialog(owner);
-                    }
                 },
                 CanAdd = canConfig(),
                 CanView = canConfig(),

@@ -71,6 +71,7 @@ namespace Kazuko_FnB.UI
             { "Tạm ứng lương", "Tạm ứng" },
 
             // Quản trị
+            { "Cấu hình máy in", "Máy in" },
             { "Cấu hình máy in hóa đơn theo khu vực", "Máy in" },
             { "Thiết kế giao diện màn cảm ứng", "Màn cảm ứng" },
             { "Nhập dữ liệu từ hệ thống cũ", "Nhập dữ liệu" },

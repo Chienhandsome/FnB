@@ -1146,9 +1146,6 @@
     <Compile Include="Dialogs\ConfigDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\ConfigDialog.Stations.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Dialogs\KitchenStationEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1539,7 +1536,13 @@
     <Compile Include="Dialogs\ThemeChooserDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\AreaInvoicePrinterDialog.cs">
+    <Compile Include="Dialogs\PrinterSetupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrinterSetupDialog.AreaTab.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PrinterSetupDialog.StationTab.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ThemedDialog.cs">
