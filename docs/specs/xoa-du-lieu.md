@@ -42,4 +42,4 @@ Trên bản chép app gốc: tạo dữ liệu mẫu cho từng mục (có bản
 - Tồn kho, quỹ, công nợ đổi theo việc xóa: **như gốc, có cảnh báo**; trước khi xóa hiện số bản ghi và cảnh báo, bắt buộc sao lưu (câu 2, 3).
 - Hóa đơn chưa thanh toán, đơn lưu tạm rơi vào mốc: **theo đúng app gốc** (câu 5).
 - Còn lại (câu 4 mốc ngày, câu 6 số hóa đơn, bảng bị xóa từng ô): lấy bằng cách thử trên bản chép app gốc (§3).
-- 10/12: mở bản chép app gốc để thử thì **hết hạn dùng thử** (hộp báo ngay lúc đăng nhập). Chờ Chiến xin gia hạn. Dịch ngược `No1Lib.Sys.DLL` không thấy nhãn các ô của hộp. Bản chép dùng để thử: `D:\Workingnb-agy-work\_tmp\pos-tap-xoa` (cần gia hạn trên chính máy này hoặc chép lại sau khi gia hạn).
+- 10/12: mở bản chép app gốc để thử thì **hết hạn dùng thử** (hộp báo ngay lúc đăng nhập). Chờ Chiến xin gia hạn. Dịch ngược `No1Lib.Sys.DLL` không thấy nhãn các ô của hộp. Bản chép dùng để thử: `D:\Working\fnb-agy-work\_tmp\pos-tap-xoa` (cần gia hạn trên chính máy này hoặc chép lại sau khi gia hạn).
