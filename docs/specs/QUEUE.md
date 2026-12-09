@@ -118,3 +118,6 @@ Làm theo thứ tự; "chưa có spec" thì viết spec nháp và tự duyệt t
 - 26/11: `danh-muc-loai-phong/index.md` tạm bỏ (menu chỉ hiện ở bản HOTEL); "Thông báo sửa chữa" bỏ cùng lý do.
 - Review cũ của Muse (issue #1–#5) đã đóng. Quyết định chốt áp cho mọi spec: xóa cứng cả app, LamTron 1000, tiền decimal, F&B thuần COFFEE + POS, bán lẻ tự phục vụ.
 - Sử dụng dịch vụ (Chiến chốt 23/11): Q1 = chỉ VNĐ + LamTron 1000; P3 = giữ trigger gốc (thân trigger đã đọc 25/11).
+
+## 10/12 đêm (vòng lặp)
+- Không còn việc tự động làm được; xem issue #107. Spec nháp mới: ket-noi-may-chu-firebird.md (chờ Chiến).
