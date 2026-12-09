@@ -249,7 +249,7 @@ namespace Kazuko_FnB.Services
                 {
                     OpeningStockRepository.UpdateHeaderIn(
                         conn, tx, orderId, saveDate, targetWh.Id, targetWh.StoreId, remainingTotal, actorId, serverNow);
-                    string verb = createdNewHeader ? "Tạo mới" : "Cập nhật";
+                    string verb = createdNewHeader ? "Thêm mới" : "Cập nhật";
                     logNote = string.Format(
                         "{0} tồn kho ban đầu kho: {1} ({2} mặt hàng, tổng {3})",
                         verb,

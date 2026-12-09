@@ -224,7 +224,7 @@ namespace Kazuko_FnB.Services
                     }
 
                     string tableName = LoyaltyConstants.ClipText(row.Number);
-                    string actionVerb = isNew ? "Thêm" : "Sửa";
+                    string actionVerb = isNew ? "Thêm mới" : "Sửa";
                     string logNote = LoyaltyConstants.ClipText(string.Format(
                         "{0} phiếu điểm {1} - KH: {2} (+{3}/-{4}) - Lý do: {5}",
                         actionVerb,

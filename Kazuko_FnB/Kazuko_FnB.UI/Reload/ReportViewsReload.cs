@@ -73,7 +73,7 @@ namespace Kazuko_FnB.UI
             {
                 _loading = was;
             }
-            ReloadBills();
+            ReloadCurrentMode();
         }
     }
 

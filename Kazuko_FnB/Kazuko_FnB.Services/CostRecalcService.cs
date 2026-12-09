@@ -99,7 +99,7 @@ namespace Kazuko_FnB.Services
                             Kind = ActivityKind.Khac,
                             BillId = "",
                             TableName = "",
-                            Note = Clip(CostRecalcConstants.Done(plan.ProductUpdates.Count, plan.LineUpdates.Count)),
+                            Note = Clip("Cập nhật giá vốn: " + CostRecalcConstants.Done(plan.ProductUpdates.Count, plan.LineUpdates.Count)),
                             Account = _session.UserName,
                             UserId = _session.UserId,
                             Time = serverNow

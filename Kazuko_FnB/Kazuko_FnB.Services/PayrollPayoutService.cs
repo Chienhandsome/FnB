@@ -193,7 +193,7 @@ namespace Kazuko_FnB.Services
                     }
 
                     string note = string.Format("{0} phiếu chi lương {1} ({2}) cho {3} (Số tiền: {4})",
-                        isNew ? "Tạo" : "Sửa",
+                        isNew ? "Thêm mới" : "Sửa",
                         row.Name ?? "",
                         period.Name ?? "",
                         empName,

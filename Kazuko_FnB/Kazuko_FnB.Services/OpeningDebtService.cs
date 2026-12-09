@@ -237,7 +237,7 @@ namespace Kazuko_FnB.Services
                         created++;
                         totalSaved += ch.NewAmount;
                         note = string.Format(
-                            "Tạo công nợ ban đầu {0}: {1} ({2})",
+                            "Thêm mới công nợ ban đầu {0}: {1} ({2})",
                             kindLabel,
                             ch.PartnerName,
                             DebtConstants.FormatMoneyVi(ch.NewAmount));

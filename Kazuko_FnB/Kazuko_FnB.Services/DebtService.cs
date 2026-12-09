@@ -188,7 +188,7 @@ namespace Kazuko_FnB.Services
 
                 string tableName = DebtConstants.ClipText(request.VoucherNumber);
                 string logNote = DebtConstants.ClipText(string.Format(
-                    "Thu nợ theo đơn số {0} - Khách: {1} ({2} đơn, tổng: {3})",
+                    "Thêm mới phiếu thu nợ theo đơn số {0} - Khách: {1} ({2} đơn, tổng: {3})",
                     request.VoucherNumber,
                     request.CustomerName,
                     positiveLines.Count,

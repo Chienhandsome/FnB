@@ -183,7 +183,7 @@ namespace Kazuko_FnB.Services
                         Kind = ActivityKind.Khac,
                         BillId = row.Id,
                         TableName = EmployeeText.SeparatorName,
-                        Note = "Thêm phân cách danh mục nhân viên",
+                        Note = "Thêm mới phân cách danh mục nhân viên",
                         Account = ResolveAccount(),
                         UserId = _session.UserId ?? "",
                         Time = serverNow

@@ -167,7 +167,7 @@ namespace Kazuko_FnB.Services
 
                     string kindLabel = row.Kind == VoucherKind.Expense ? "chi trả tiền" : "nạp tiền";
                     string note = string.Format("{0} phiếu {1} thẻ {2} số {3} (Số tiền: {4})",
-                        isNew ? "Tạo" : "Sửa",
+                        isNew ? "Thêm mới" : "Sửa",
                         kindLabel,
                         card.Code ?? "",
                         row.Name ?? "",

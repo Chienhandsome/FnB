@@ -150,7 +150,32 @@ namespace Kazuko_FnB.Services
 
         public List<ActivityLogEntry> LoadLogs(string billId, string accountName)
         {
-            return _repository.LoadLogs(billId, accountName);
+            List<ActivityLogEntry> list = _repository.LoadLogs(billId, accountName);
+            ApplyRiskLevels(list);
+            return list;
+        }
+
+        /// <summary>
+        /// Chế độ "Tất cả thao tác" (docs/specs/luu-vet-mo-rong/nghiep-vu.md §1.1):
+        /// nạp lưu vết trong khoảng ngày (giới hạn <paramref name="limit"/> dòng mới nhất) và gán RiskLevel cho từng dòng.
+        /// </summary>
+        public List<ActivityLogEntry> LoadAllLogs(
+            DateTime from,
+            DateTime to,
+            string account,
+            string functionName,
+            int limit,
+            out bool truncated)
+        {
+            List<ActivityLogEntry> list = _repository.LoadAllLogs(from, to, account, functionName, limit, out truncated);
+            ApplyRiskLevels(list);
+            return list;
+        }
+
+        /// <summary>Danh sách tên chức năng xuất hiện trong TLUUVET thuộc khoảng ngày Từ–Đến.</summary>
+        public List<string> LoadFunctionNames(DateTime from, DateTime to)
+        {
+            return _repository.LoadFunctionNames(from, to);
         }
 
         public List<ActivityAccountItem> LoadAccounts()
@@ -159,7 +184,9 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Xóa toàn bộ lưu vết (spec §3.4). Kiểm tra quyền admin và mật khẩu tại lớp Services (không chỉ ở UI).
+        /// Xóa toàn bộ lưu vết (spec gốc §3.4 &amp; mở rộng nghiep-vu.md §5).
+        /// Kiểm tra quyền admin và mật khẩu tại lớp Services; xóa và ghi lại 1 dòng mức Nghiêm trọng
+        /// trong CÙNG transaction (luôn ghi kể cả khi KichHoatLuuVetHoatDong tắt). Trả về số dòng đã xóa.
         /// </summary>
         public int DeleteAll(UserSession session, string password)
         {
@@ -167,7 +194,31 @@ namespace Kazuko_FnB.Services
                 throw new UnauthorizedAccessException("Chỉ tài khoản quản trị mới được xóa lưu vết hoạt động.");
             if (!IsDeletePasswordValid(password))
                 throw new InvalidOperationException("Mật khẩu xác nhận xóa lưu vết không đúng.");
-            return _repository.DeleteAll();
+
+            string rawAccount = !string.IsNullOrEmpty(session.UserName)
+                ? session.UserName
+                : (session.DisplayName ?? "");
+            string account = TruncateField(rawAccount, ActivityConstants.MaxAccountLength, "TAIKHOAN");
+            string device = !string.IsNullOrEmpty(DefaultDevice) ? DefaultDevice : Environment.MachineName;
+            string userId = session.UserId ?? "";
+
+            return _repository.DeleteAll(deletedCount => new ActivityLogEntry
+            {
+                Time = DateTime.MinValue,
+                Date = DateTime.MinValue,
+                BillId = "",
+                TableName = "",
+                FunctionName = TruncateField(ActivityConstants.FunctionName, ActivityConstants.MaxFunctionLength, "CHUCNANG"),
+                KindValue = (int)ActivityKind.Khac,
+                Note = string.Format(CultureInfo.InvariantCulture, "{0}: {1} dòng", ActivityConstants.DeleteAllNotePrefix, deletedCount),
+                Account = account,
+                Device = device ?? "",
+                ItemName = "",
+                Quantity = 0m,
+                UnitPrice = 0m,
+                Amount = 0m,
+                CreatedById = userId
+            });
         }
 
         // ------------------------------------------------------------------ Luật thuần (dễ kiểm bằng selftest)
@@ -217,6 +268,7 @@ namespace Kazuko_FnB.Services
 
             string[] fields =
             {
+                ActivityRiskRules.DisplayName(entry.RiskLevel),
                 entry.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
                 entry.Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
                 entry.BillNumber ?? "",
@@ -236,6 +288,18 @@ namespace Kazuko_FnB.Services
         }
 
         // ------------------------------------------------------------------ Nội bộ
+
+        private static void ApplyRiskLevels(List<ActivityLogEntry> entries)
+        {
+            if (entries == null)
+                return;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                ActivityLogEntry entry = entries[i];
+                if (entry != null)
+                    entry.RiskLevel = ActivityRiskRules.Classify(entry.KindValue, entry.FunctionName, entry.Note);
+            }
+        }
 
         private static bool IsEnabledFor(string databasePath)
         {

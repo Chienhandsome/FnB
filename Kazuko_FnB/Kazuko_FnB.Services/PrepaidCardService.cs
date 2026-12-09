@@ -134,7 +134,7 @@ namespace Kazuko_FnB.Services
                     if (isNew)
                         actionPrefix = row.Locked ? "Thêm mới và khóa thẻ trả trước: " : "Thêm mới thẻ trả trước: ";
                     else if (existing != null && existing.Locked != row.Locked)
-                        actionPrefix = row.Locked ? "Khóa thẻ trả trước: " : "Mở khóa thẻ trả trước: ";
+                        actionPrefix = row.Locked ? "Cập nhật khóa thẻ trả trước: " : "Cập nhật mở khóa thẻ trả trước: ";
                     else
                         actionPrefix = "Cập nhật thẻ trả trước: ";
 

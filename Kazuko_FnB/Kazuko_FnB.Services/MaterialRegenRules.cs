@@ -56,7 +56,7 @@ namespace Kazuko_FnB.Services
             int negativeStockCount)
         {
             var sb = new StringBuilder();
-            sb.Append("Xuất lại định lượng ");
+            sb.Append("Cập nhật xuất lại định lượng ");
             sb.Append(fromDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
             sb.Append(" - ");
             sb.Append(toDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));

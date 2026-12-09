@@ -441,6 +441,18 @@
     <Compile Include="ActivityLogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ActivityLogView.Filters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ActivityLogView.BillMode.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ActivityLogView.LogGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ActivityLogView.Footer.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CancelledBillView.cs">
       <SubType>Component</SubType>
     </Compile>

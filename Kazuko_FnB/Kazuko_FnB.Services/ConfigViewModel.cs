@@ -128,7 +128,7 @@ namespace Kazuko_FnB.Services
                 affected = DocumentNumberRepository.SaveTemplateIn(conn, tx, kind, template, userId);
 
                 DocumentNumberEntry entry = DocumentNumberCatalog.Get(kind);
-                string note = "Đổi mẫu số " + entry.Label + ": " + oldTemplate + " -> " + template;
+                string note = "Cập nhật mẫu số " + entry.Label + ": " + oldTemplate + " -> " + template;
                 if (note.Length > 255)
                     note = note.Substring(0, 255);
                 var logger = new ActivityLogger(_databasePath, userName, userId);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Text;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
@@ -148,31 +149,106 @@ namespace Kazuko_FnB.Data
 
                 var list = new List<ActivityLogEntry>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
-                {
-                    DateTime? gio = ReadTime(r["GIO"]);
-                    DateTime? ngay = ReadTime(r["NGAY"]);
-                    DateTime timeVal = gio ?? ngay ?? DateTime.MinValue;
-                    DateTime dateVal = ngay.HasValue ? ngay.Value.Date : timeVal.Date;
+                    list.Add(MapLogEntry(r));
+                return list;
+            });
+        }
 
-                    list.Add(new ActivityLogEntry
-                    {
-                        Id = DbHelper.Str(r["ID"]) ?? "",
-                        Date = dateVal,
-                        Time = timeVal,
-                        BillId = DbHelper.Str(r["SODONHANG"]) ?? "",
-                        BillNumber = DbHelper.Str(r["BILLNAME"]) ?? "",
-                        Note = DbHelper.Str(r["NOTE"]) ?? "",
-                        Account = DbHelper.Str(r["TAIKHOAN"]) ?? "",
-                        Device = DbHelper.Str(r["THIETBI"]) ?? "",
-                        TableName = DbHelper.Str(r["BAN"]) ?? "",
-                        FunctionName = DbHelper.Str(r["CHUCNANG"]) ?? "",
-                        KindValue = DbHelper.Int(r["PHANLOAI"]),
-                        ItemName = DbHelper.Str(r["TENHANG"]) ?? "",
-                        Quantity = DbHelper.Dec(r["SOLUONG"]),
-                        UnitPrice = DbHelper.Dec(r["DONGIA"]),
-                        Amount = DbHelper.Dec(r["THANHTIEN"]),
-                        CreatedById = DbHelper.Str(r["USERCREATEDID"]) ?? ""
-                    });
+        /// <summary>
+        /// Chế độ "Tất cả thao tác" (docs/specs/luu-vet-mo-rong/nghiep-vu.md §1.1):
+        /// lấy TLUUVET trong khoảng Từ–Đến (Đến tính trọn ngày), lọc Tài khoản &amp; Chức năng (nếu có),
+        /// sắp mới nhất lên trên (NGAY DESC, GIO DESC), đọc FIRST (@limit + 1) để phát hiện bị cắt.
+        /// </summary>
+        public List<ActivityLogEntry> LoadAllLogs(
+            DateTime fromDate,
+            DateTime toDate,
+            string accountName,
+            string functionName,
+            int limit,
+            out bool truncated)
+        {
+            DateTime from = fromDate.Date;
+            DateTime toExclusive = toDate.Date.AddDays(1);
+            string account = (accountName ?? "").Trim();
+            bool filterAccount = account.Length > 0;
+            string func = (functionName ?? "").Trim();
+            bool filterFunc = func.Length > 0;
+            int effectiveLimit = limit > 0 ? limit : ActivityConstants.DefaultAllLogsLimit;
+            int fetchLimit = effectiveLimit + 1;
+
+            bool isTruncated = false;
+            List<ActivityLogEntry> result = DbHelper.Read(_databasePath, conn =>
+            {
+                var sql = new StringBuilder();
+                sql.Append("SELECT FIRST (CAST(@LimitPlusOne AS INTEGER)) ");
+                sql.Append("L.ID, L.NGAY, L.GIO, L.SODONHANG, ");
+                sql.Append("COALESCE(");
+                sql.Append("(SELECT FIRST 1 H.NAME FROM TDONHANG H WHERE H.ID = L.SODONHANG), ");
+                sql.Append("(SELECT FIRST 1 Y.NAME FROM TDONHANGHUY Y WHERE Y.TDONHANGID = L.SODONHANG), ");
+                sql.Append("'') AS BILLNAME, ");
+                sql.Append("L.NOTE, L.TAIKHOAN, L.THIETBI, L.BAN, L.CHUCNANG, L.PHANLOAI, ");
+                sql.Append("L.TENHANG, L.SOLUONG, L.DONGIA, L.THANHTIEN, L.USERCREATEDID ");
+                sql.Append("FROM TLUUVET L ");
+                sql.Append("WHERE L.NGAY >= @From AND L.NGAY < @To");
+
+                var args = new List<object>
+                {
+                    "@LimitPlusOne", fetchLimit,
+                    "@From", from,
+                    "@To", toExclusive
+                };
+                if (filterAccount)
+                {
+                    sql.Append(" AND L.TAIKHOAN = @Account");
+                    args.Add("@Account");
+                    args.Add(account);
+                }
+                if (filterFunc)
+                {
+                    sql.Append(" AND L.CHUCNANG = @Func");
+                    args.Add("@Func");
+                    args.Add(func);
+                }
+                sql.Append(" ORDER BY L.NGAY DESC, L.GIO DESC");
+
+                DataTable dt = DbHelper.Table(conn, null, sql.ToString(), args.ToArray());
+                isTruncated = dt.Rows.Count > effectiveLimit;
+                int take = isTruncated ? effectiveLimit : dt.Rows.Count;
+                var list = new List<ActivityLogEntry>(take);
+                for (int i = 0; i < take; i++)
+                    list.Add(MapLogEntry(dt.Rows[i]));
+                return list;
+            });
+
+            truncated = isTruncated;
+            return result;
+        }
+
+        /// <summary>
+        /// Danh sách giá trị CHUCNANG xuất hiện trong khoảng Từ–Đến (Đến tính trọn ngày), bỏ rỗng, sắp tăng dần.
+        /// </summary>
+        public List<string> LoadFunctionNames(DateTime fromDate, DateTime toDate)
+        {
+            DateTime from = fromDate.Date;
+            DateTime toExclusive = toDate.Date.AddDays(1);
+
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                const string sql =
+                    "SELECT DISTINCT L.CHUCNANG " +
+                    "FROM TLUUVET L " +
+                    "WHERE L.NGAY >= @From AND L.NGAY < @To " +
+                    "AND L.CHUCNANG IS NOT NULL AND TRIM(L.CHUCNANG) <> '' " +
+                    "ORDER BY L.CHUCNANG";
+
+                DataTable dt = DbHelper.Table(conn, null, sql, "@From", from, "@To", toExclusive);
+                var list = new List<string>(dt.Rows.Count);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (DataRow r in dt.Rows)
+                {
+                    string name = (DbHelper.Str(r["CHUCNANG"]) ?? "").Trim();
+                    if (name.Length > 0 && seen.Add(name))
+                        list.Add(name);
                 }
                 return list;
             });
@@ -308,12 +384,56 @@ namespace Kazuko_FnB.Data
         /// <summary>Xóa toàn bộ bảng TLUUVET không điều kiện (spec §3.4).</summary>
         public int DeleteAll()
         {
+            return DeleteAll(null);
+        }
+
+        /// <summary>
+        /// Xóa toàn bộ bảng TLUUVET và (nếu có <paramref name="auditEntryFactory"/>) chèn ngay 1 dòng lưu vết
+        /// trong CÙNG transaction (docs/specs/luu-vet-mo-rong/nghiep-vu.md §5).
+        /// Trả về số dòng đã xóa (không tính dòng mới ghi).
+        /// </summary>
+        public int DeleteAll(Func<int, ActivityLogEntry> auditEntryFactory)
+        {
             int affected = 0;
             DbHelper.InTransaction(_databasePath, delegate(FbConnection conn, FbTransaction tx)
             {
                 affected = DbHelper.Exec(conn, tx, "DELETE FROM TLUUVET");
+                if (auditEntryFactory != null)
+                {
+                    ActivityLogEntry auditEntry = auditEntryFactory(affected);
+                    if (auditEntry != null)
+                        InsertBatch(conn, tx, new[] { auditEntry });
+                }
             });
             return affected;
+        }
+
+        private static ActivityLogEntry MapLogEntry(DataRow r)
+        {
+            DateTime? gio = ReadTime(r["GIO"]);
+            DateTime? ngay = ReadTime(r["NGAY"]);
+            DateTime timeVal = gio ?? ngay ?? DateTime.MinValue;
+            DateTime dateVal = ngay.HasValue ? ngay.Value.Date : timeVal.Date;
+
+            return new ActivityLogEntry
+            {
+                Id = DbHelper.Str(r["ID"]) ?? "",
+                Date = dateVal,
+                Time = timeVal,
+                BillId = DbHelper.Str(r["SODONHANG"]) ?? "",
+                BillNumber = DbHelper.Str(r["BILLNAME"]) ?? "",
+                Note = DbHelper.Str(r["NOTE"]) ?? "",
+                Account = DbHelper.Str(r["TAIKHOAN"]) ?? "",
+                Device = DbHelper.Str(r["THIETBI"]) ?? "",
+                TableName = DbHelper.Str(r["BAN"]) ?? "",
+                FunctionName = DbHelper.Str(r["CHUCNANG"]) ?? "",
+                KindValue = DbHelper.Int(r["PHANLOAI"]),
+                ItemName = DbHelper.Str(r["TENHANG"]) ?? "",
+                Quantity = DbHelper.Dec(r["SOLUONG"]),
+                UnitPrice = DbHelper.Dec(r["DONGIA"]),
+                Amount = DbHelper.Dec(r["THANHTIEN"]),
+                CreatedById = DbHelper.Str(r["USERCREATEDID"]) ?? ""
+            };
         }
 
         private static DateTime? ReadTime(object v)

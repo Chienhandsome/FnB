@@ -38,14 +38,27 @@ namespace Kazuko_FnB.Domain
         InUse = 2
     }
 
-    /// <summary>Mức nhấn mạnh màu/đậm của một dòng lưu vết theo bảng §2.3 (UI ánh xạ sang ThemeTokens).</summary>
+    /// <summary>
+    /// Mức độ rủi ro của một dòng lưu vết (docs/specs/luu-vet-mo-rong/nghiep-vu.md §2.1).
+    /// Tính động ở lớp Services (không lưu DB).
+    /// </summary>
+    public enum ActivityRiskLevel
+    {
+        Normal = 0,
+        Notice = 1,
+        Warning = 2,
+        Critical = 3
+    }
+
+    /// <summary>Mức nhấn mạnh màu/đậm của một dòng lưu vết (UI mới dùng trực tiếp <see cref="ActivityRiskLevel"/>).</summary>
     public enum ActivityRowTone
     {
         Default = 0,
         Danger = 1,
         DangerBold = 2,
         Info = 3,
-        SuccessBold = 4
+        SuccessBold = 4,
+        Accent = 5
     }
 
     /// <summary>Ánh xạ số PHANLOAI (0–16) sang tên hiển thị (§2.5, Q9) và tông màu (§2.3).</summary>
@@ -87,22 +100,39 @@ namespace Kazuko_FnB.Domain
             return DisplayName((int)kind);
         }
 
-        /// <summary>Tông màu/đậm theo bảng §2.3; số ngoài 0–16 trả về mặc định (không màu).</summary>
+        /// <summary>Tông màu/đậm quy đổi từ mức độ rủi ro mới (nghiep-vu.md §2.1).</summary>
+        public static ActivityRowTone ToneOf(ActivityRiskLevel level)
+        {
+            switch (level)
+            {
+                case ActivityRiskLevel.Critical:
+                    return ActivityRowTone.DangerBold;
+                case ActivityRiskLevel.Warning:
+                    return ActivityRowTone.Danger;
+                case ActivityRiskLevel.Notice:
+                    return ActivityRowTone.Accent;
+                default:
+                    return ActivityRowTone.Default;
+            }
+        }
+
+        /// <summary>Tông màu/đậm theo PHANLOAI dựa trên quy tắc mức độ mới; số ngoài 0–16 trả về mặc định.</summary>
         public static ActivityRowTone ToneOf(int phanLoai)
         {
             switch (phanLoai)
             {
                 case (int)ActivityKind.HuyBill:
                     return ActivityRowTone.DangerBold;
-                case (int)ActivityKind.ChuyenBan:
-                    return ActivityRowTone.Info;
-                case (int)ActivityKind.GopBan:
-                    return ActivityRowTone.SuccessBold;
                 case (int)ActivityKind.XoaMon:
                 case (int)ActivityKind.GiamMon:
                 case (int)ActivityKind.DoiGiaBan:
                 case (int)ActivityKind.DatGiamGiaMatHang:
                     return ActivityRowTone.Danger;
+                case (int)ActivityKind.ChuyenBan:
+                case (int)ActivityKind.GopBan:
+                case (int)ActivityKind.ChuyenMatHang:
+                case (int)ActivityKind.TraDo:
+                    return ActivityRowTone.Accent;
                 default:
                     return ActivityRowTone.Default;
             }
@@ -119,12 +149,15 @@ namespace Kazuko_FnB.Domain
         public const int ConfigEnabledValue = 30;
         public const int MaxAccountLength = 36;
         public const int MaxFunctionLength = 36;
+        public const int DefaultAllLogsLimit = 5000;
         public const string DeletePassword = "9876";
+        public const string DeleteAllNotePrefix = "Xóa toàn bộ lưu vết";
 
         public const string FuncSuDungDichVu = "Sử dụng dịch vụ";
         public const string FuncQuanLyBanHang = "Quản lý bán hàng";
         public const string FuncDieuChinhHoaDon = "Điều chỉnh hóa đơn";
         public const string FuncPosCamUng = "POS cảm ứng";
+        public const string FuncConfigSystem = "Cấu hình toàn hệ thống";
 
         public const string DisabledWarningLine1 = "Chức năng lưu vết hoạt động hiện không được kích hoạt";
         public const string DisabledWarningLine2 = "Bạn có thể kích hoạt trong menu 'Quản trị | Cấu hình toàn hệ thống'";
@@ -163,6 +196,8 @@ namespace Kazuko_FnB.Domain
         public decimal UnitPrice { get; set; }
         public decimal Amount { get; set; }
         public string CreatedById { get; set; }
+        /// <summary>Mức độ rủi ro được tính ở lớp Services theo ActivityRiskRules.Classify.</summary>
+        public ActivityRiskLevel RiskLevel { get; set; }
 
         public string KindDisplayName
         {
@@ -171,7 +206,7 @@ namespace Kazuko_FnB.Domain
 
         public ActivityRowTone Tone
         {
-            get { return ActivityKindInfo.ToneOf(KindValue); }
+            get { return ActivityKindInfo.ToneOf(RiskLevel); }
         }
     }
 
