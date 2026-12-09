@@ -1661,6 +1661,41 @@
     <Compile Include="Remote\RemoteOrderPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ScreenFactory.Tv.cs" />
+    <Compile Include="MainForm.Tv.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Tv\TvUiHelpers.cs" />
+    <Compile Include="Tv\TvDeviceEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Tv\TvScheduleDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Tv\TvMediaPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Thumbnails.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Devices.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Library.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Playlists.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Playlists.Actions.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminPreviewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="MainForm.TemplateEditor.cs">
       <SubType>Form</SubType>
     </Compile>

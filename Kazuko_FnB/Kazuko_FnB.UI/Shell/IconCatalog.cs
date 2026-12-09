@@ -50,7 +50,7 @@ namespace Kazuko_FnB.UI
             P("thư viện ảnh", "gallery"), P("thiết kế giao diện", "touchscreen_smartphone"),
             P("xóa dữ liệu", "delete_database"),
             P("lịch sử tương tác", "timeline"), P("người dùng", "manager"), P("cấu hình toàn", "settings"),
-            P("máy in", "print"), P("nhập dữ liệu", "import"),
+            P("máy in", "print"), P("tv quảng cáo", "advertising"), P("nhập dữ liệu", "import"),
 
             // Hoạt động
             P("dịch vụ mtb", "tablet_android"), P("mtb", "tablet_android"), P("sử dụng dịch vụ", "services"),

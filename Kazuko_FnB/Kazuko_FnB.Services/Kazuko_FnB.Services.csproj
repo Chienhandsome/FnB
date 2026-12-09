@@ -295,6 +295,13 @@
     <Compile Include="Remote\CustomerDisplayWebAssets.cs" />
     <Compile Include="Remote\CustomerDisplayRouter.cs" />
     <Compile Include="Remote\RemoteOrderServer.CustomerDisplay.cs" />
+    <Compile Include="Tv\TvModels.cs" />
+    <Compile Include="Tv\TvScheduleRules.cs" />
+    <Compile Include="Tv\TvConfigStore.cs" />
+    <Compile Include="Tv\TvMediaRules.cs" />
+    <Compile Include="Tv\TvMp4DurationReader.cs" />
+    <Compile Include="Tv\TvMediaLibrary.cs" />
+    <Compile Include="Tv\TvService.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">
