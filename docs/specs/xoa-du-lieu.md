@@ -1,6 +1,6 @@
 # Spec: Xóa dữ liệu (Quản trị)
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT §7** (10/12/2026). Chưa code.
+- Trạng thái: **ĐÃ DUYỆT** 10/12/2026 (Chiến: "Duyệt, code đi"), theo §7.
 
 ## 1. Hộp ở app gốc (đã mở xem 04/12, bấm Hủy bỏ, không thực hiện)
 
