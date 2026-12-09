@@ -10,7 +10,7 @@ Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, 
 ## 2. Chức năng đã có nhưng thiếu phần (theo docs)
 | Mảng | Còn thiếu |
 |---|---|
-| TV quảng cáo | Đợt 1 xong (`0cecf7a`, #105). Còn **tv-d2**: trang `/tv/`, ghép QR, thu hồi, trạng thái, cảnh báo đổi IP, màn hình phụ chiếu danh sách phát lúc rảnh (`briefs/tv-quang-cao.md`) |
+| TV quảng cáo | Xong 2 đợt (`0cecf7a` #105, `7a03b68` #106). Còn: cảnh báo đổi IP chưa hiện ở tab Từ xa; chưa thử trên TV thật (`briefs/tv-quang-cao.md`) |
 | AppFood | Chưa nối API thật của hãng nào (4 bên trong enum: GrabFood, ShopeeFood, Xanh SM Ngon, beFood). Hiện có nhập tay và giả lập (`--appfood-gia-lap`). Spec P2a ShopeeFood đã duyệt, chưa code |
 | HĐĐT | Chưa làm MISA, FPT. Các bên khác đã code nhưng chưa gọi máy chủ thật hoặc máy thử (`briefs/hddt-4-ncc.md`, `hddt-vnpt.md`) |
 | In | P3b-3: bấm thử app gốc bằng tài khoản không có quyền, rồi code. P5 nhập Excel làm theo spec riêng. P6 đóng. Còn bấm tay in danh sách, phiếu thu/chi, phiếu kho; chưa so bản in với app gốc; chưa thử máy in thật (`briefs/in-xuat-excel.md`) |
@@ -33,7 +33,7 @@ Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, 
 - **Làm 08–09/12, chỉ mới build, chưa F5, chưa bấm tay:**
   - KDS (`f32e9b9`, `f23c66a`)
   - Màn hình phụ + cây giá COM (`1f3aa28`)
-  - TV quảng cáo đợt 1 (`0cecf7a`)
+  - TV quảng cáo 2 đợt (`0cecf7a`, `7a03b68`)
   - AppFood polling (`723ae17`)
   - HĐĐT tự động (`942bdb1`)
   - Cấu hình máy in (`58fdcd2`)
