@@ -83,3 +83,9 @@ Màu theo mức độ:
 Các dòng thêm mới hoặc đăng nhập thành công tô chữ xanh lá (Success), xác định bằng `ActivityRiskRules.IsPositive`. Mức độ của các dòng này không đổi.
 
 Chưa xem trên màn có dòng Cảnh báo và Lưu ý thật.
+
+## Việc chờ làm (Chiến dặn note 09/12)
+
+- **Đưa dòng "Đổi giá bán mặt hàng" trong danh mục lên mức Cảnh báo.** Dòng này ghi loại Khác, câu bắt đầu bằng "Đổi giá bán mặt hàng: …", nên hiện đang rơi vào mức Lưu ý vì luật "Khác + đổi…".
+  - Cách sửa: thêm vào `ActivityRiskRules.Classify` điều kiện "Khác + câu bắt đầu bằng 'đổi giá bán'" thì trả Warning. Điều kiện này phải đặt trước luật Lưu ý.
+  - Chưa làm.
