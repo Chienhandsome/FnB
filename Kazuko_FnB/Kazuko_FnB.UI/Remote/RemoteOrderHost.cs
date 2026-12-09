@@ -42,6 +42,7 @@ namespace Kazuko_FnB.UI
             _server.SetKdsAccessKey(_settings.KdsAccessKey);
             _server.DevicesChanged += delegate { Raise(DevicesChanged); };
             _server.KdsDevicesChanged += delegate { Raise(KdsDevicesChanged); };
+            _server.CustomerDisplayDevicesChanged += delegate { Raise(CustomerDisplayDevicesChanged); };
             _server.StateChanged += delegate { Raise(StateChanged); };
             _server.TableChanged += OnServerTableChanged;
         }
@@ -113,6 +114,7 @@ namespace Kazuko_FnB.UI
                     cfg = _settings.Clone();
                 }
 
+                SyncCustomerDisplayBeforeStart(_databasePath);
                 if (!cfg.Enabled)
                 {
                     _server.Stop();
@@ -195,6 +197,7 @@ namespace Kazuko_FnB.UI
             }
 
             _server.SetKdsAccessKey(cfg.KdsAccessKey);
+            SyncCustomerDisplayBeforeStart(dbPath);
             bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out errorMessage, out isAccessDenied);
             if (!ok)
             {

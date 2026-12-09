@@ -7,8 +7,39 @@ using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
+    /// <summary>Thông số hiển thị hiện hành trên hộp thanh toán để đồng bộ màn hình phụ (VietQR + số phải trả).</summary>
+    internal sealed class PaymentDisplayState : EventArgs
+    {
+        public decimal NetDue { get; set; }
+        public decimal OldDebt { get; set; }
+        public decimal TransferAmount { get; set; }
+        public string BankAccountId { get; set; }
+    }
+
     internal sealed partial class PaymentDialog
     {
+        internal event EventHandler<PaymentDisplayState> DisplayStateChanged;
+
+        internal PaymentDisplayState GetCurrentDisplayState()
+        {
+            return new PaymentDisplayState
+            {
+                NetDue = CurrentNetDue(),
+                OldDebt = _customerState != null ? _customerState.OldDebt : 0m,
+                TransferAmount = _showTransferRow ? _numTransfer.Value : 0m,
+                BankAccountId = _showBankRow ? (_cboBank.SelectedId ?? "") : ""
+            };
+        }
+
+        private void RaiseDisplayStateChanged()
+        {
+            EventHandler<PaymentDisplayState> h = DisplayStateChanged;
+            if (h != null)
+            {
+                try { h(this, GetCurrentDisplayState()); }
+                catch { }
+            }
+        }
         private void WireEvents()
         {
             _cboCustomer.ValueChanged += delegate
@@ -172,6 +203,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _lblStatus.Text = res.Error ?? "";
             _lblStatus.ForeColor = ThemeManager.Current.Danger;
+            RaiseDisplayStateChanged();
         }
 
         private void PickVoucher()

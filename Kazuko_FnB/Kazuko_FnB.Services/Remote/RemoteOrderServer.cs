@@ -65,6 +65,7 @@ namespace Kazuko_FnB.Services.Remote
             _sessions.DevicesChanged += delegate { RaiseEvent(DevicesChanged); };
             _sessions.SessionRemoved += OnSessionRemoved;
             InitKds();
+            InitCustomerDisplay();
         }
 
         public bool IsRunning
@@ -177,6 +178,7 @@ namespace Kazuko_FnB.Services.Remote
                 }
 
                 _kdsRouter = CreateKdsRouter(databasePath, storeName);
+                _cdRouter = CreateCustomerDisplayRouter(databasePath, storeName);
                 _router = new RemoteOrderRouter(
                     databasePath,
                     storeName,
@@ -187,7 +189,8 @@ namespace Kazuko_FnB.Services.Remote
                     kitchenPrintHandler,
                     RaiseTableChanged,
                     invoicePrintHandler,
-                    _kdsRouter);
+                    _kdsRouter,
+                    _cdRouter);
                 _listener = listener;
                 _lastError = "";
                 _running = true;
@@ -218,6 +221,7 @@ namespace Kazuko_FnB.Services.Remote
                 _listener = null;
                 _router = null;
                 _kdsRouter = null;
+                _cdRouter = null;
             }
 
             if (toClose != null)

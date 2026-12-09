@@ -283,6 +283,18 @@
     <Compile Include="Remote\KdsJson.cs" />
     <Compile Include="Remote\KdsWebAssets.cs" />
     <Compile Include="Remote\KdsRouter.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplaySettings.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplaySettingsStore.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayState.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayHub.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplaySnapshotBuilder.cs" />
+    <Compile Include="CustomerDisplay\PoleDisplayText.cs" />
+    <Compile Include="CustomerDisplay\PoleDisplayWriter.cs" />
+    <Compile Include="Remote\CustomerDisplayDeviceStore.cs" />
+    <Compile Include="Remote\CustomerDisplayJson.cs" />
+    <Compile Include="Remote\CustomerDisplayWebAssets.cs" />
+    <Compile Include="Remote\CustomerDisplayRouter.cs" />
+    <Compile Include="Remote\RemoteOrderServer.CustomerDisplay.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">
@@ -335,6 +347,15 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Remote\WebApp\kds\kds.js">
       <LogicalName>KazukoWeb/kds/kds.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\cd\cd.html">
+      <LogicalName>KazukoWeb/cd/cd.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\cd\cd.css">
+      <LogicalName>KazukoWeb/cd/cd.css</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\cd\cd.js">
+      <LogicalName>KazukoWeb/cd/cd.js</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

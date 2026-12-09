@@ -242,6 +242,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnPrinterSetup.Click += delegate { using (var dlg = new PrinterSetupDialog(_session)) dlg.ShowDialog(this); };
             row.Controls.Add(_btnPrinterSetup);
             row.Controls.Add(new Label { Text = "Chọn máy in hóa đơn theo khu vực và phiếu chế biến theo trạm", AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Tag = "muted", Left = w + (int)(10 * s), Top = 0, Width = Math.Max(0, full - w - (int)(12 * s)), Height = row.Height, TextAlign = ContentAlignment.MiddleLeft });
+            AttachCustomerDisplayButton(row, full, s);
             return row;
         }
 
@@ -450,6 +451,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
             UpdateSaveButton();
+            NotifyCustomerDisplayConfigSaved();
             ShowCurrent();
             SubtitleText = "Đã ghi dữ liệu lúc " + DateTime.Now.ToString("HH:mm:ss");
         }

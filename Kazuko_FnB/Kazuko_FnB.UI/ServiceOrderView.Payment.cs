@@ -32,11 +32,16 @@ namespace Kazuko_FnB.UI
                 return;
 
             using (var dlg = new PaymentDialog(_service, _session, ctx))
+            using (CustomerDisplay.CustomerDisplayPaymentBinder cd = BindPaymentCustomerDisplay(dlg, ctx, _currentBill))
             {
                 dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                 dlg.PrintTemplateLoaderForTest = PrintTemplateLoaderForTest;
                 if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
+                {
+                    if (cd != null)
+                        cd.MarkPaid(dlg.ExecutionResult);
                     HandlePaymentCompleted(dlg.ExecutionResult, ctx.BankAccounts);
+                }
             }
         }
 
@@ -88,11 +93,14 @@ namespace Kazuko_FnB.UI
             }
 
             using (var dlg = new PaymentDialog(_service, _session, ctx))
+            using (CustomerDisplay.CustomerDisplayPaymentBinder cd = BindPaymentCustomerDisplay(dlg, ctx, _currentBill))
             {
                 dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                 dlg.PrintTemplateLoaderForTest = PrintTemplateLoaderForTest;
                 if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
                 {
+                    if (cd != null)
+                        cd.MarkPaid(dlg.ExecutionResult);
                     HandlePaymentCompleted(dlg.ExecutionResult, ctx.BankAccounts);
                 }
                 else

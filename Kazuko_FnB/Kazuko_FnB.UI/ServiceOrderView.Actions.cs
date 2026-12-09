@@ -270,6 +270,7 @@ namespace Kazuko_FnB.UI
 
             _currentBill = res.Bill;
             RenderCurrentBill();
+            NotifyPoleDisplayItemAdded(item, qty, customPrice, customName);
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
             _menuPicker.FocusSearch();
@@ -433,6 +434,7 @@ namespace Kazuko_FnB.UI
             }
             _currentBill = res.Bill;
             RenderCurrentBill();
+            NotifyPoleDisplayBillTotal();
         }
 
         private void CommitBillMeta()
@@ -474,6 +476,7 @@ namespace Kazuko_FnB.UI
             }
             _currentBill = res.Bill;
             RenderCurrentBill(keepSelectedLineId);
+            NotifyPoleDisplayBillTotal();
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
         }

@@ -166,9 +166,15 @@ namespace Kazuko_FnB.UI
                 };
                 return _adjustService.UpdatePaidBill(updateReq, overrideUser);
             }))
+            using (CustomerDisplay.CustomerDisplayPaymentBinder cd = CustomerDisplay.CustomerDisplayPaymentBinder.Bind(
+                dlg, ctx, new[] { _workingBill }, _tableService, _session.DatabasePath))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
+                {
+                    if (cd != null)
+                        cd.MarkPaid(dlg.ExecutionResult);
                     HandleUpdateCompleted(dlg.ExecutionResult, ctx.BankAccounts);
+                }
             }
         }
 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{STORE_NAME}} — Màn hình phụ</title>
+<link rel="stylesheet" href="/cd/app/cd.css">
+</head>
+<body>
+
+<div id="cd-offline" class="cd-offline hidden">Mất kết nối</div>
+
+<!-- Màn chờ ghép / cần ghép lại -->
+<div id="view-pair" class="cd-center hidden">
+  <div class="cd-panel">
+    <h1 class="cd-panel-title">{{STORE_NAME}}</h1>
+    <p id="pair-status" class="cd-panel-msg">Đang kết nối tới máy quầy…</p>
+  </div>
+</div>
+
+<!-- Màn chính hiển thị 3 trạng thái -->
+<div id="view-main" class="cd-main hidden">
+
+  <!-- Trạng thái Chờ -->
+  <section id="mode-idle" class="cd-idle hidden">
+    <img id="idle-logo" class="cd-idle-logo hidden" alt="">
+    <h1 id="idle-store" class="cd-idle-store"></h1>
+    <p id="idle-contact" class="cd-idle-contact hidden"></p>
+    <div id="idle-greeting" class="cd-idle-greeting"></div>
+  </section>
+
+  <!-- Trạng thái Bill -->
+  <section id="mode-bill" class="cd-bill hidden">
+    <div class="cd-bill-left">
+      <header class="cd-bill-header">
+        <div class="cd-bill-brand">
+          <img id="bill-logo" class="cd-bill-logo hidden" alt="">
+          <div class="cd-bill-brand-text">
+            <div id="bill-store" class="cd-bill-store"></div>
+            <div id="bill-contact" class="cd-bill-contact hidden"></div>
+          </div>
+        </div>
+        <div id="bill-table" class="cd-bill-table"></div>
+      </header>
+
+      <div class="cd-cols-head">
+        <span class="col-name">Món</span>
+        <span class="col-qty">SL</span>
+        <span class="col-price">Đơn giá</span>
+        <span class="col-amt">Thành tiền</span>
+      </div>
+
+      <div id="bill-scroll" class="cd-bill-scroll">
+        <div id="bill-items" class="cd-bill-items"></div>
+      </div>
+    </div>
+
+    <aside id="bill-right" class="cd-bill-right">
+      <div class="cd-totals-card">
+        <div id="totals-rows" class="cd-totals-rows"></div>
+        <div class="cd-grand-box">
+          <div class="cd-grand-label">TỔNG CỘNG</div>
+          <div id="bill-grand" class="cd-grand-value">0</div>
+        </div>
+      </div>
+
+      <div id="qr-card" class="cd-qr-card hidden">
+        <div class="cd-qr-wrap">
+          <img id="qr-img" class="cd-qr-img" alt="VietQR">
+        </div>
+        <div class="cd-qr-meta">
+          <div id="qr-bank" class="cd-qr-bank"></div>
+          <div id="qr-acc" class="cd-qr-acc"></div>
+          <div id="qr-amt" class="cd-qr-amt"></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Trạng thái Cảm ơn -->
+  <section id="mode-thanks" class="cd-thanks hidden">
+    <img id="thanks-logo" class="cd-thanks-logo hidden" alt="">
+    <div id="thanks-msg" class="cd-thanks-msg"></div>
+    <div id="thanks-paid" class="cd-thanks-paid"></div>
+  </section>
+
+</div>
+
+<script src="/cd/app/cd.js"></script>
+</body>
+</html>

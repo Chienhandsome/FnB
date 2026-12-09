@@ -582,6 +582,9 @@
     <Compile Include="ServiceOrderView.Remote.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.CustomerDisplay.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1593,6 +1596,12 @@
     <Compile Include="MainForm.Kds.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="MainForm.CustomerDisplay.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ConfigDialog.CustomerDisplay.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ScreenFactory.Remote.cs" />
     <Compile Include="Remote\QrBitmapRenderer.cs" />
     <Compile Include="Remote\RemoteQrPrinter.cs" />
@@ -1603,7 +1612,29 @@
     <Compile Include="Remote\RemoteNetworkHelper.cs" />
     <Compile Include="Remote\RemoteOrderHost.cs" />
     <Compile Include="Remote\RemoteOrderHost.Kds.cs" />
+    <Compile Include="Remote\RemoteOrderHost.CustomerDisplay.cs" />
     <Compile Include="Remote\RemoteOrderHost.Print.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayThemeHelper.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayForm.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayForm.Render.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayScreenManager.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayPaymentBinder.cs" />
+    <Compile Include="CustomerDisplay\CustomerDisplayDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayDialog.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayDialog.Web.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Remote\KdsScreenDialog.cs">
       <SubType>Form</SubType>
     </Compile>

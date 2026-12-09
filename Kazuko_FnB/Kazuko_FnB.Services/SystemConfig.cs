@@ -217,5 +217,15 @@ namespace Kazuko_FnB.Services
         public static bool LuuVetInCheBien { get { return GetBool("LuuVetInCheBien"); } }
         public static bool TuDongInPhaCheSauKhiGoiMon { get { return GetBool("TuDongInPhaCheSauKhiGoiMon"); } }
         public static int ThoiGianTuDongIn { get { return GetInt("ThoiGianTuDongIn", 10); } }
+
+        // ---- Khóa phần Màn hình phụ & Cây hiển thị giá (docs/specs/man-hinh-phu/nghiep-vu.md §1.1) ----
+
+        public static bool CoManHinhPhu { get { return GetBool("CoManHinhPhu"); } }
+        public static bool CoCayHienThiGia { get { return GetBool("CoCayHienThiGia"); } }
+        public static string CongSuDung { get { return GetText("CongSuDung", ""); } }
+        public static bool CayHienThiGia1Dong { get { return GetBool("CayHienThiGia1Dong"); } }
+        public static string CompanyName { get { return GetText("CompanyName", ""); } }
+        public static string CompanyAddress { get { return GetText("CompanyAddress", ""); } }
+        public static string CompanyPhone { get { return GetText("CompanyPhone", ""); } }
     }
 }
