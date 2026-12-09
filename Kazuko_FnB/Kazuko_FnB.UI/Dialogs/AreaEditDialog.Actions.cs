@@ -64,10 +64,16 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             AreaSaveResult result;
+            bool isNew = _isNew;
             try
             {
-                result = _repo.Save(_row, CollectPriceAssignments(), CollectAccessUserIds(),
-                    CollectDefaultItems(), AppSession.UserId);
+                result = _repo.Save(
+                    _row,
+                    CollectPriceAssignments(),
+                    CollectAccessUserIds(),
+                    CollectDefaultItems(),
+                    AppSession.UserId,
+                    id => AuditText.AreaSavedEntries(_databasePath, _session, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {
@@ -175,7 +181,9 @@ namespace Kazuko_FnB.UI.Dialogs
             string error;
             try
             {
-                error = _repo.Delete(_row.Id);
+                error = _repo.Delete(
+                    _row.Id,
+                    name => AuditText.AreaDeletedEntries(_databasePath, _session, _row.Id, name));
             }
             catch (DataAccessException ex)
             {

@@ -184,7 +184,9 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                error = new ProductGroupRepository(_session.DatabasePath).Delete(id);
+                error = new ProductGroupRepository(_session.DatabasePath).Delete(
+                    id,
+                    name => AuditText.ProductGroupDeletedEntries(_session.DatabasePath, _session, id, name));
             }
             catch (DataAccessException ex)
             {
@@ -219,7 +221,11 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                repo.Save(group, _session.UserId, out error);
+                repo.Save(
+                    group,
+                    _session.UserId,
+                    out error,
+                    savedId => AuditText.ProductGroupSavedEntries(_session.DatabasePath, _session, false, savedId, group.Name));
             }
             catch (DataAccessException ex)
             {

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Data;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
@@ -150,19 +152,29 @@ namespace Kazuko_FnB.Data
         public BookingCalendarMoveResult ApplyDragMove(string bookingId, string newRoomId,
             DateTime newTuNgay, DateTime newDenNgay, string userId)
         {
+            return ApplyDragMove(bookingId, newRoomId, newTuNgay, newDenNgay, userId, null);
+        }
+
+        /// <summary>Áp dụng kéo thả lịch đặt phòng kèm ghi lưu vết trong cùng transaction.</summary>
+        public BookingCalendarMoveResult ApplyDragMove(string bookingId, string newRoomId,
+            DateTime newTuNgay, DateTime newDenNgay, string userId,
+            Func<string, string, string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             BookingCalendarMoveResult result = null;
             try
             {
                 DbHelper.InTransaction(_databasePath, (conn, tx) =>
                 {
-                    object g = DbHelper.Scalar(conn, tx,
-                        "SELECT \"GUID\" FROM \"TDATHANG\" WHERE \"ID\" = @id", "@id", bookingId);
-                    if (g == null)
+                    DataTable head = DbHelper.Table(conn, tx,
+                        "SELECT \"GUID\", \"NAME\", \"TENKHACH\" FROM \"TDATHANG\" WHERE \"ID\" = @id", "@id", bookingId);
+                    if (head.Rows.Count == 0)
                     {
                         result = BookingCalendarMoveResult.Fail("Phiếu đặt phòng không còn tồn tại.");
                         return;
                     }
-                    string guid = DbHelper.Str(g);
+                    string guid = DbHelper.Str(head.Rows[0]["GUID"]);
+                    string bookingNumber = DbHelper.Str(head.Rows[0]["NAME"]) ?? "";
+                    string customerName = DbHelper.Str(head.Rows[0]["TENKHACH"]) ?? "";
                     int affected = DbHelper.Exec(conn, tx,
                         "UPDATE \"TDATHANG\" SET \"DBANID\" = @room, \"TUNGAY\" = @tu, \"DENNGAY\" = @den, " +
                         "\"USERMODIFIEDID\" = @user, \"TIMEMODIFIED\" = @now WHERE \"ID\" = @id",
@@ -179,6 +191,14 @@ namespace Kazuko_FnB.Data
                         "\"USERMODIFIEDID\" = @user, \"TIMEMODIFIED\" = @now WHERE \"GUID\" = @guid AND \"ID\" <> @id",
                         "@tu", newTuNgay, "@den", newDenNgay,
                         "@user", userId ?? "", "@now", DbHelper.Now(), "@guid", guid, "@id", bookingId);
+                    if (auditEntriesFactory != null)
+                    {
+                        string targetRoomName = DbHelper.Str(DbHelper.Scalar(conn, tx,
+                            "SELECT \"NAME\" FROM \"DBAN\" WHERE \"ID\" = @r", "@r", newRoomId)) ?? "";
+                        IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(bookingNumber, customerName, targetRoomName);
+                        if (entries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, entries);
+                    }
                     result = BookingCalendarMoveResult.OkResult();
                 });
             }

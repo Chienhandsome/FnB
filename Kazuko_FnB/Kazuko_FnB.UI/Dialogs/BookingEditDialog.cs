@@ -1128,9 +1128,15 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             BookingSaveResult result;
+            bool isNew = _isNew;
             try
             {
-                result = _repo.SaveBooking(_row, _lines, _roomIds, AppSession.UserId);
+                result = _repo.SaveBooking(
+                    _row,
+                    _lines,
+                    _roomIds,
+                    AppSession.UserId,
+                    id => AuditText.BookingSavedEntries(_databasePath, _session, isNew, id, _row.Name, _row.TenKhach, _roomIds.Count));
             }
             catch (DataAccessException ex)
             {
@@ -1198,7 +1204,9 @@ namespace Kazuko_FnB.UI.Dialogs
             BookingDeleteResult result;
             try
             {
-                result = _repo.DeleteBooking(_row.Id);
+                result = _repo.DeleteBooking(
+                    _row.Id,
+                    (number, custName) => AuditText.BookingCancelledEntries(_databasePath, _session, _row.Id, number, custName));
             }
             catch (DataAccessException ex)
             {

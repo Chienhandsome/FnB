@@ -85,6 +85,15 @@ namespace Kazuko_FnB.Data
         /// <summary>Lưu nhóm khách hàng (thêm mới/sửa) trong một transaction.</summary>
         public CustomerGroupSaveResult Save(CustomerGroupRow row, string actorId)
         {
+            return Save(row, actorId, null);
+        }
+
+        /// <summary>Lưu nhóm khách hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public CustomerGroupSaveResult Save(
+            CustomerGroupRow row,
+            string actorId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             var result = new CustomerGroupSaveResult();
             if (row == null)
             {
@@ -141,6 +150,13 @@ namespace Kazuko_FnB.Data
                         }
                     }
 
+                    if (auditEntriesFactory != null)
+                    {
+                        IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(row.Id);
+                        if (entries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, entries);
+                    }
+
                     result.Ok = true;
                     result.SavedId = row.Id;
                 });
@@ -161,6 +177,14 @@ namespace Kazuko_FnB.Data
         /// Kiểm và xóa trong cùng transaction.
         /// </summary>
         public CustomerGroupDeleteResult Delete(string groupId)
+        {
+            return Delete(groupId, null);
+        }
+
+        /// <summary>Xóa cứng nhóm khách hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public CustomerGroupDeleteResult Delete(
+            string groupId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
         {
             var result = new CustomerGroupDeleteResult();
             if (string.IsNullOrEmpty(groupId))
@@ -199,6 +223,12 @@ namespace Kazuko_FnB.Data
                 {
                     result.ErrorMessage = "Nhóm khách hàng không còn tồn tại.";
                     return;
+                }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
                 }
                 result.Ok = true;
             });

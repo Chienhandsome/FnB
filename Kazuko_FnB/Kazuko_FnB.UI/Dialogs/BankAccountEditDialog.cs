@@ -181,9 +181,13 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.Note = (_note.Text ?? "").Trim();
 
             SimpleCatalogSaveResult res;
+            bool isNew = _isNew;
             try
             {
-                res = _repo.Save(_row, _session.UserId ?? "admin");
+                res = _repo.Save(
+                    _row,
+                    _session.UserId ?? "admin",
+                    id => AuditText.BankAccountSavedEntries(_session.DatabasePath, _session, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {

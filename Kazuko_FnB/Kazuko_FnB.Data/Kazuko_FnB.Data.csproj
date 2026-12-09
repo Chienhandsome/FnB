@@ -67,6 +67,7 @@
     <Compile Include="ConfigRepository.cs" />
     <Compile Include="CustomerGroupRepository.cs" />
     <Compile Include="CustomerRepository.cs" />
+    <Compile Include="CustomerRepository.Write.cs" />
     <Compile Include="DbHelper.cs" />
     <Compile Include="DbSmokeTest.cs" />
     <Compile Include="DocumentNumberRepository.cs" />
@@ -104,7 +105,9 @@
     <Compile Include="RecordAuditRepository.cs" />
     <Compile Include="ListFilterSql.cs" />
     <Compile Include="RoomRepository.cs" />
+    <Compile Include="RoomRepository.Write.cs" />
     <Compile Include="AreaRepository.cs" />
+    <Compile Include="AreaRepository.Write.cs" />
     <Compile Include="ReferenceChecker.cs" />
     <Compile Include="RoleRepository.cs" />
     <Compile Include="ScreenLayout.cs" />

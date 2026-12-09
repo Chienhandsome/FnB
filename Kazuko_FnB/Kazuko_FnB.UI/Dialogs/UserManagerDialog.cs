@@ -213,7 +213,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 if (!Msg.Confirm(this, "Bạn có chắc chắn muốn xóa nhóm người dùng '" + g.Name + "' không?"))
                     return;
-                _groups.Delete(g.Id);
+                _groups.Delete(
+                    g.Id,
+                    name => AuditText.UserGroupDeletedEntries(_session.DatabasePath, _session, g.Id, name));
             }
             catch (DataAccessException ex)
             {

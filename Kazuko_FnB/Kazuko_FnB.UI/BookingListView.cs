@@ -465,7 +465,9 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                error = _methodRepo.Delete(id);
+                error = _methodRepo.Delete(
+                    id,
+                    deletedName => AuditText.BookingMethodDeletedEntries(_databasePath, AppSession.Current, id, deletedName));
             }
             catch (DataAccessException ex)
             {
@@ -893,7 +895,9 @@ namespace Kazuko_FnB.UI
             BookingDeleteResult result;
             try
             {
-                result = _repo.DeleteBooking(id);
+                result = _repo.DeleteBooking(
+                    id,
+                    (number, custName) => AuditText.BookingCancelledEntries(_databasePath, AppSession.Current, id, number, custName));
             }
             catch (DataAccessException ex)
             {

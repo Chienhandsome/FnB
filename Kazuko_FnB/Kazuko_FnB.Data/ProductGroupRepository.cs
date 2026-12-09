@@ -168,6 +168,16 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public string Save(ProductGroupRow row, string actorId, out string errorMessage)
         {
+            return Save(row, actorId, out errorMessage, null);
+        }
+
+        /// <summary>Lưu nhóm hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Save(
+            ProductGroupRow row,
+            string actorId,
+            out string errorMessage,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             errorMessage = null;
             if (row == null)
             {
@@ -182,6 +192,12 @@ namespace Kazuko_FnB.Data
                 DbHelper.InTransaction(_databasePath, (conn, tx) =>
                 {
                     savedId = SaveIn(conn, tx, row, actorId, out error);
+                    if (error == null && savedId != null && auditEntriesFactory != null)
+                    {
+                        IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(savedId);
+                        if (entries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, entries);
+                    }
                 });
             }
             catch
@@ -284,6 +300,12 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public string Delete(string groupId)
         {
+            return Delete(groupId, null);
+        }
+
+        /// <summary>Xóa hẳn nhóm hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Delete(string groupId, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             if (string.IsNullOrEmpty(groupId))
                 return "Không có nhóm để xóa.";
             ProductGroupRow row = Load(groupId);
@@ -310,7 +332,16 @@ namespace Kazuko_FnB.Data
                     return;
                 }
                 if (DbHelper.Exec(conn, tx, "DELETE FROM DNHOMMATHANG WHERE ID = @I", "@I", groupId) == 0)
+                {
                     error = "Nhóm không còn tồn tại.";
+                    return;
+                }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(row.Name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
             return error;
         }

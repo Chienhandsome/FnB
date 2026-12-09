@@ -399,10 +399,15 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.Note = _note.Text ?? "";
 
             CustomerSaveResult res;
+            bool isNew = _isNew;
             try
             {
                 var opts = new CustomerSaveOptions { AllowDuplicateName = SystemConfig.ChoPhepTrungTenKhachHang };
-                res = _repo.SaveCustomer(_row, AppSession.UserId ?? "admin", opts);
+                res = _repo.SaveCustomer(
+                    _row,
+                    AppSession.UserId ?? "admin",
+                    opts,
+                    id => AuditText.CustomerSavedEntries(_databasePath, _session, isNew, id, _row.Name, _row.Code));
             }
             catch (DataAccessException ex)
             {

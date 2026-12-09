@@ -265,6 +265,7 @@ namespace Kazuko_FnB.UI
         {
             CommitGridEdit();
             var toSave = new List<VietQrAccountConfig>(_grid.Rows.Count);
+            var maskedSummaries = new List<string>(_grid.Rows.Count);
 
             for (int i = 0; i < _grid.Rows.Count; i++)
             {
@@ -296,11 +297,15 @@ namespace Kazuko_FnB.UI
                     Bin = bin,
                     AccountNo = accNo
                 });
+                string maskedName = AuditText.MaskBankAccountText(accName);
+                string maskedNo = AuditText.MaskAccountNumber(accNo);
+                maskedSummaries.Add(maskedName.Length > 0 ? maskedName + " " + maskedNo : maskedNo);
             }
 
             try
             {
                 _store.Save(toSave);
+                TryAuditVietQrSaved(toSave.Count, maskedSummaries);
                 Msg.Info(this, "Đã lưu cấu hình tài khoản VietQR.");
                 DialogResult = DialogResult.OK;
                 Close();
@@ -308,6 +313,30 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 Msg.Error(this, "Không lưu được file cấu hình VietQR: " + ex.Message);
+            }
+        }
+
+        private void TryAuditVietQrSaved(int count, List<string> maskedSummaries)
+        {
+            // Lưu vết sau khi lưu: không cùng transaction vì cấu hình VietQR lưu ở file vietqr-accounts.dat ngoài DATA.FDB.
+            try
+            {
+                if (_session == null || string.IsNullOrEmpty(_session.DatabasePath))
+                    return;
+                var logger = new ActivityLogger(
+                    _session.DatabasePath,
+                    AuditText.ResolveAccount(_session),
+                    AuditText.ResolveUserId(_session));
+                logger.Write(
+                    AuditText.FuncBankAccount,
+                    ActivityKind.Khac,
+                    "",
+                    "VietQR",
+                    AuditText.VietQrAccountsSaved(count, maskedSummaries));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("VietQR audit log failed: " + ex.Message);
             }
         }
 

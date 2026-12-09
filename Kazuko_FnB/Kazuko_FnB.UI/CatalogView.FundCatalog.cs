@@ -382,7 +382,9 @@ namespace Kazuko_FnB.UI
             SimpleCatalogDeleteResult res;
             try
             {
-                res = _reasonMode ? _reasonRepo.Delete(id) : _bankRepo.Delete(id);
+                res = _reasonMode
+                    ? _reasonRepo.Delete(id, name => AuditText.CashReasonDeletedEntries(_databasePath, AppSession.Current, id, name))
+                    : _bankRepo.Delete(id, name => AuditText.BankAccountDeletedEntries(_databasePath, AppSession.Current, id, name));
             }
             catch (DataAccessException ex)
             {

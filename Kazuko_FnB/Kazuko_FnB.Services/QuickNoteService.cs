@@ -10,12 +10,14 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public sealed class QuickNoteService
     {
+        private readonly string _databasePath;
         private readonly QuickNoteRepository _repository;
 
         public QuickNoteService(string databasePath)
         {
             if (string.IsNullOrEmpty(databasePath))
                 throw new ArgumentException("Thiếu đường dẫn cơ sở dữ liệu.", "databasePath");
+            _databasePath = databasePath;
             _repository = new QuickNoteRepository(databasePath);
         }
 
@@ -57,17 +59,44 @@ namespace Kazuko_FnB.Services
 
         public QuickNoteRecord Create(string userId, byte[] rtfBytes)
         {
-            return _repository.Create(userId, rtfBytes);
+            return Create(userId, rtfBytes, null);
+        }
+
+        /// <summary>Tạo mới một ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public QuickNoteRecord Create(string userId, byte[] rtfBytes, string titleHint)
+        {
+            return _repository.Create(
+                userId,
+                rtfBytes,
+                id => AuditText.QuickNoteCreatedEntries(_databasePath, AppSession.Current, id, titleHint));
         }
 
         public bool Save(string id, byte[] rtfBytes, string userId)
         {
-            return _repository.Update(id, rtfBytes, userId);
+            return Save(id, rtfBytes, userId, null);
+        }
+
+        /// <summary>Cập nhật ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public bool Save(string id, byte[] rtfBytes, string userId, string titleHint)
+        {
+            return _repository.Update(
+                id,
+                rtfBytes,
+                userId,
+                AuditText.QuickNoteUpdatedEntries(_databasePath, AppSession.Current, id, titleHint));
         }
 
         public bool Delete(string id)
         {
-            return _repository.Delete(id);
+            return Delete(id, null);
+        }
+
+        /// <summary>Xóa ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public bool Delete(string id, string titleHint)
+        {
+            return _repository.Delete(
+                id,
+                AuditText.QuickNoteDeletedEntries(_databasePath, AppSession.Current, id, titleHint));
         }
     }
 }

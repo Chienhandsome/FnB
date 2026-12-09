@@ -17,6 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class ImageLibraryDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly ImageRepository _repo;
         private readonly ListView _list = new ListView
         {
@@ -33,6 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public ImageLibraryDialog(UserSession session)
             : base("QUẢN LÝ THƯ VIỆN ẢNH", "Ảnh dùng chung cho nhóm, mặt hàng, logo…", 820, 600)
         {
+            _session = session;
             _repo = new ImageRepository(session.DatabasePath);
             float s = Dpi;
             int px = (int)(40 * s);
@@ -116,7 +118,11 @@ namespace Kazuko_FnB.UI.Dialogs
                             Msg.Warning(this, ImageUtil.LoadError);
                             continue;
                         }
-                        _repo.Add(name, data, AppSession.UserId);
+                        _repo.Add(
+                            name,
+                            data,
+                            AppSession.UserId,
+                            id => AuditText.ImageAddedEntries(_session.DatabasePath, _session, id, name));
                     }
                 }
                 catch (DataAccessException ex)
@@ -137,7 +143,11 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             try
             {
-                _repo.Replace(r.Id, data, AppSession.UserId);
+                _repo.Replace(
+                    r.Id,
+                    data,
+                    AppSession.UserId,
+                    imgName => AuditText.ImageReplacedEntries(_session.DatabasePath, _session, r.Id, imgName));
             }
             catch (DataAccessException ex)
             {
@@ -163,7 +173,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             try
             {
-                _repo.Delete(r.Id);
+                _repo.Delete(
+                    r.Id,
+                    imgName => AuditText.ImageDeletedEntries(_session.DatabasePath, _session, r.Id, imgName));
             }
             catch (DataAccessException ex)
             {

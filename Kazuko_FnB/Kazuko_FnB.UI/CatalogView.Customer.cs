@@ -390,7 +390,9 @@ namespace Kazuko_FnB.UI
             CustomerDeleteResult res;
             try
             {
-                res = _customerRepo.DeleteCustomer(row.Id);
+                res = _customerRepo.DeleteCustomer(
+                    row.Id,
+                    (name, code) => AuditText.CustomerDeletedEntries(_databasePath, AppSession.Current, row.Id, name, code));
             }
             catch (DataAccessException ex)
             {

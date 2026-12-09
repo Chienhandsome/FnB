@@ -310,9 +310,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 _row.ParentId = _parentId ?? "";
 
             CustomerGroupSaveResult res;
+            bool isNew = _isNew;
             try
             {
-                res = _repo.Save(_row, AppSession.UserId ?? "admin");
+                res = _repo.Save(
+                    _row,
+                    AppSession.UserId ?? "admin",
+                    id => AuditText.CustomerGroupSavedEntries(_databasePath, AppSession.Current, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {

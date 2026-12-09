@@ -350,7 +350,9 @@ namespace Kazuko_FnB.UI
             if (!Msg.Confirm(this, CalendarText.DeleteConfirm))
                 return;
             // Xóa cứng cả đoàn, chặn khi đã đặt tiền hoặc đã tạo hóa đơn (giống Khách đặt hàng).
-            BookingDeleteResult result = _bookingRepo.DeleteBooking(bar.Id);
+            BookingDeleteResult result = _bookingRepo.DeleteBooking(
+                bar.Id,
+                (number, custName) => AuditText.BookingCancelledEntries(_databasePath, AppSession.Current, bar.Id, number, custName));
             if (!result.Ok)
             {
                 // Thông báo của repo dùng chữ "đặt hàng"; màn lịch dùng chữ "đặt phòng" (§5.6).
@@ -400,7 +402,9 @@ namespace Kazuko_FnB.UI
                 return;
             }
             BookingCalendarMoveResult result = _repo.ApplyDragMove(
-                bar.Id, newRoomId, newTuNgay.Date, newDenNgay.Date, AppSession.UserId ?? "");
+                bar.Id, newRoomId, newTuNgay.Date, newDenNgay.Date, AppSession.UserId ?? "",
+                (number, custName, targetRoom) => AuditText.BookingDragMovedEntries(
+                    _databasePath, AppSession.Current, bar.Id, number, custName, targetRoom));
             if (!result.Ok)
             {
                 Msg.Error(this, result.ErrorMessage);

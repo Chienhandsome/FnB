@@ -61,6 +61,15 @@ namespace Kazuko_FnB.Data
 
         public SimpleCatalogSaveResult Save(BankAccountRow row, string actorId)
         {
+            return Save(row, actorId, null);
+        }
+
+        /// <summary>Lưu tài khoản ngân hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public SimpleCatalogSaveResult Save(
+            BankAccountRow row,
+            string actorId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             var result = new SimpleCatalogSaveResult();
             if (row == null)
             {
@@ -139,6 +148,13 @@ namespace Kazuko_FnB.Data
                         }
                     }
 
+                    if (auditEntriesFactory != null)
+                    {
+                        IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(row.Id);
+                        if (entries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, entries);
+                    }
+
                     result.Ok = true;
                     result.SavedId = row.Id;
                 });
@@ -155,6 +171,14 @@ namespace Kazuko_FnB.Data
         }
 
         public SimpleCatalogDeleteResult Delete(string id)
+        {
+            return Delete(id, null);
+        }
+
+        /// <summary>Xóa tài khoản ngân hàng kèm ghi lưu vết trong cùng transaction.</summary>
+        public SimpleCatalogDeleteResult Delete(
+            string id,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
         {
             var result = new SimpleCatalogDeleteResult();
             if (string.IsNullOrEmpty(id))
@@ -185,6 +209,12 @@ namespace Kazuko_FnB.Data
                 {
                     result.ErrorMessage = VoucherConstants.BankNotFound;
                     return;
+                }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
                 }
                 result.Ok = true;
             });

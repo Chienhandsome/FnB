@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -64,27 +65,41 @@ namespace Kazuko_FnB.Services
                 return null;
             }
 
+            bool isNew = string.IsNullOrEmpty(station.Id);
             string savedId = _repo.SaveStation(station, out errorMessage);
             if (errorMessage == null)
+            {
                 KitchenStationCache.Invalidate();
+                TryAudit(savedId ?? "", name, AuditText.KitchenStationSaved(isNew, name));
+            }
             return savedId;
         }
 
         /// <summary>Xóa trạm; chặn nếu còn nhóm đang dùng ở DATA.FDB gán vào trạm này.</summary>
         public string DeleteStation(string stationId)
         {
+            KitchenStation existing = _repo.LoadStation(stationId);
             Dictionary<string, string> activeGroups = DbHelper.Read(_databasePath, conn => ProductGroupRepository.LoadParentMapIn(conn, null));
             string err = _repo.DeleteStation(stationId, activeGroups.Keys);
             if (err == null)
+            {
                 KitchenStationCache.Invalidate();
+                string stationName = existing != null && !string.IsNullOrWhiteSpace(existing.Name) ? existing.Name : (stationId ?? "");
+                TryAudit(stationId ?? "", stationName, AuditText.KitchenStationDeleted(stationName));
+            }
             return err;
         }
 
         public bool MoveStation(string stationId, int delta)
         {
+            KitchenStation existing = _repo.LoadStation(stationId);
             bool moved = _repo.MoveStation(stationId, delta);
             if (moved)
+            {
                 KitchenStationCache.Invalidate();
+                string stationName = existing != null && !string.IsNullOrWhiteSpace(existing.Name) ? existing.Name : (stationId ?? "");
+                TryAudit(stationId ?? "", stationName, AuditText.KitchenStationMoved(stationName));
+            }
             return moved;
         }
 
@@ -115,11 +130,53 @@ namespace Kazuko_FnB.Services
                         : null
                 });
                 KitchenStationCache.Invalidate();
+                string groupLabel = ResolveGroupLabel(groupId);
+                TryAudit(groupId, groupLabel, AuditText.KitchenStationGroupSettingSaved(groupLabel));
                 return null;
             }
             catch (Exception ex)
             {
                 return DatabaseMaintenanceService.ShortErrorMessage("Không ghi được file trạm chế biến", ex);
+            }
+        }
+
+        private string ResolveGroupLabel(string groupId)
+        {
+            try
+            {
+                ProductGroupRow group = new ProductGroupRepository(_databasePath).Load(groupId);
+                if (group != null && !string.IsNullOrWhiteSpace(group.Name))
+                    return group.Name.Trim();
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("KitchenStation ResolveGroupLabel failed: " + ex.Message);
+            }
+            return (groupId ?? "").Trim();
+        }
+
+        private void TryAudit(string targetId, string targetName, string note)
+        {
+            // Lưu vết sau khi lưu: không cùng transaction vì dữ liệu trạm bếp nằm ở file CSDL phụ (_TRAM.FDB) khác DATA.FDB.
+            try
+            {
+                if (string.IsNullOrEmpty(_databasePath))
+                    return;
+                UserSession session = AppSession.Current;
+                var logger = new ActivityLogger(
+                    _databasePath,
+                    AuditText.ResolveAccount(session),
+                    AuditText.ResolveUserId(session));
+                logger.Write(
+                    AuditText.FuncKitchenStation,
+                    ActivityKind.Khac,
+                    targetId ?? "",
+                    AuditText.Clip((targetName ?? "").Trim()),
+                    AuditText.Clip(note));
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("KitchenStation audit log failed: " + ex.Message);
             }
         }
     }

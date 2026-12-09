@@ -82,6 +82,16 @@ namespace Kazuko_FnB.Data
 
         public string Add(string name, byte[] data, string userId)
         {
+            return Add(name, data, userId, null);
+        }
+
+        /// <summary>Thêm ảnh vào thư viện kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Add(
+            string name,
+            byte[] data,
+            string userId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             string id = DbHelper.NewId();
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
@@ -89,27 +99,58 @@ namespace Kazuko_FnB.Data
                     "INSERT INTO SIMAGE (ID, NAME, STATUS, USERCREATEDID, TIMECREATED, IMAGE) " +
                     "VALUES (@I, @N, 30, @U, @T, @D)",
                     "@I", id, "@N", name, "@U", userId, "@T", DbHelper.Now(), "@D", data);
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(id);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
             return id;
         }
 
         public void Replace(string id, byte[] data, string userId)
         {
+            Replace(id, data, userId, null);
+        }
+
+        /// <summary>Thay dữ liệu ảnh trong thư viện kèm ghi lưu vết trong cùng transaction.</summary>
+        public void Replace(
+            string id,
+            byte[] data,
+            string userId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
-                DbHelper.Exec(conn, tx,
+                string name = DbHelper.Str(DbHelper.Scalar(conn, tx, "SELECT NAME FROM SIMAGE WHERE ID = @I", "@I", id)) ?? "";
+                int updated = DbHelper.Exec(conn, tx,
                     "UPDATE SIMAGE SET IMAGE = @D, USERMODIFIEDID = @U, TIMEMODIFIED = @T WHERE ID = @I",
                     "@D", data, "@U", userId, "@T", DbHelper.Now(), "@I", id);
+                if (updated > 0 && auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
         }
 
         public void Rename(string id, string name, string userId)
         {
+            Rename(id, name, userId, null);
+        }
+
+        /// <summary>Đổi tên ảnh trong thư viện kèm ghi lưu vết trong cùng transaction.</summary>
+        public void Rename(string id, string name, string userId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
-                DbHelper.Exec(conn, tx,
+                int updated = DbHelper.Exec(conn, tx,
                     "UPDATE SIMAGE SET NAME = @N, USERMODIFIEDID = @U, TIMEMODIFIED = @T WHERE ID = @I",
                     "@N", name, "@U", userId, "@T", DbHelper.Now(), "@I", id);
+                if (updated > 0 && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
         }
 
@@ -123,9 +164,22 @@ namespace Kazuko_FnB.Data
         /// <summary>Xóa hẳn dòng ảnh. Người gọi phải kiểm tra CountUsage trước.</summary>
         public void Delete(string id)
         {
+            Delete(id, null);
+        }
+
+        /// <summary>Xóa hẳn ảnh trong thư viện kèm ghi lưu vết trong cùng transaction.</summary>
+        public void Delete(string id, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
-                DbHelper.Exec(conn, tx, "DELETE FROM SIMAGE WHERE ID = @I", "@I", id);
+                string name = DbHelper.Str(DbHelper.Scalar(conn, tx, "SELECT NAME FROM SIMAGE WHERE ID = @I", "@I", id)) ?? "";
+                int deleted = DbHelper.Exec(conn, tx, "DELETE FROM SIMAGE WHERE ID = @I", "@I", id);
+                if (deleted > 0 && auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
         }
     }

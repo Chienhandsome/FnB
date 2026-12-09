@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Data
     /// trong cùng transaction lưu; xóa cứng khi chưa có phát sinh ở 7 bảng §4.4, chặn khi có phát sinh (§9.0).
     /// Mọi câu SQL tham số hóa; không DDL.
     /// </summary>
-    public sealed class CustomerRepository
+    public sealed partial class CustomerRepository
     {
         private const int ActiveStatus = 30;
 
@@ -139,119 +139,12 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>
-        /// Lưu khách hàng (thêm mới hoặc sửa) trong MỘT transaction; kiểm bắt buộc, độ dài, điểm &gt;= 0,
-        /// loại giá bán 0..4, và trùng Tên/Mã (lỗi Tên trước, gộp chung một thông báo khi trùng cả hai — §9.0.2).
-        /// </summary>
-        public CustomerSaveResult SaveCustomer(CustomerRow row, string actorId, CustomerSaveOptions options)
-        {
-            var result = new CustomerSaveResult();
-            if (row == null)
-            {
-                result.ErrorMessage = "Không có dữ liệu khách hàng.";
-                return result;
-            }
-            if (options == null)
-                options = new CustomerSaveOptions();
-
-            bool isNew = string.IsNullOrEmpty(row.Id);
-            try
-            {
-                DbHelper.InTransaction(_databasePath, (conn, tx) =>
-                {
-                    string excludeId = isNew ? "" : row.Id;
-                    List<string> errors = ValidateInTransaction(conn, tx, row, excludeId, options, result);
-                    if (errors.Count > 0)
-                    {
-                        result.ErrorMessage = string.Join(Environment.NewLine, errors.ToArray());
-                        return;
-                    }
-
-                    if (isNew)
-                    {
-                        row.Id = DbHelper.NewId();
-                        row.Status = ActiveStatus;
-                        row.CreatedById = actorId;
-                        row.CreatedAt = DbHelper.Now();
-                        row.ModifiedById = null;
-                        row.ModifiedAt = null;
-                        InsertCustomer(conn, tx, row);
-                    }
-                    else
-                    {
-                        row.ModifiedById = actorId;
-                        row.ModifiedAt = DbHelper.Now();
-                        if (UpdateCustomer(conn, tx, row) == 0)
-                        {
-                            result.ErrorMessage = "Khách hàng không còn tồn tại.";
-                            return;
-                        }
-                    }
-
-                    result.Ok = true;
-                    result.SavedId = row.Id;
-                });
-            }
-            catch
-            {
-                if (isNew)
-                    ResetNew(row);
-                throw;
-            }
-            if (!result.Ok && isNew)
-                ResetNew(row);
-            return result;
-        }
-
-        /// <summary>
         /// Đếm tham chiếu ở 7 bảng §4.4 (TDONHANG, TDATHANG, TBAOGIA, TTHUCHI, TTANGGIAMDIEM, TLUUTAM, DVOUCHER).
         /// Trả đủ 7 mục (kể cả bảng có 0 dòng).
         /// </summary>
         public List<ReferenceBlock> CheckReferences(string id)
         {
             return DbHelper.Read(_databasePath, conn => CheckReferencesIn(conn, null, id));
-        }
-
-        /// <summary>
-        /// Xóa cứng khách hàng (Q2, §9.0): chặn nếu còn phát sinh ở bất kỳ bảng nào trong 7 bảng §4.4;
-        /// kiểm và xóa trong cùng transaction.
-        /// </summary>
-        public CustomerDeleteResult DeleteCustomer(string id)
-        {
-            var result = new CustomerDeleteResult { Blocks = new List<ReferenceBlock>() };
-            if (string.IsNullOrEmpty(id))
-            {
-                result.ErrorMessage = "Không có khách hàng để xóa.";
-                return result;
-            }
-
-            DbHelper.InTransaction(_databasePath, (conn, tx) =>
-            {
-                string name = DbHelper.Str(DbHelper.Scalar(conn, tx,
-                    "SELECT NAME FROM DKHACHHANG WHERE ID = @I", "@I", id));
-                if (name == null)
-                {
-                    result.ErrorMessage = "Khách hàng không còn tồn tại.";
-                    return;
-                }
-
-                result.Blocks = CheckReferencesIn(conn, tx, id);
-                int totalRefs = 0;
-                foreach (ReferenceBlock b in result.Blocks)
-                    totalRefs += b.Count;
-                if (totalRefs > 0)
-                {
-                    result.ErrorMessage = ReferenceChecker.BlockedMessage("khách hàng", name, totalRefs);
-                    return;
-                }
-
-                if (DbHelper.Exec(conn, tx, "DELETE FROM DKHACHHANG WHERE ID = @I", "@I", id) == 0)
-                {
-                    result.ErrorMessage = "Khách hàng không còn tồn tại.";
-                    return;
-                }
-                result.Ok = true;
-            });
-            return result;
         }
 
         // ------------------------------------------------------------------ Nội bộ trong transaction

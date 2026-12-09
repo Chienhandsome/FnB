@@ -12,6 +12,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// <summary>Thêm mới / sửa nhóm người dùng: tên (bắt buộc, không trùng), ảnh (từ thư viện), ghi chú.</summary>
     internal sealed class GroupEditDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly GroupRepository _repo;
         private readonly GroupRow _row;
         private readonly TextBox _name = new TextBox();
@@ -26,6 +27,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public GroupEditDialog(UserSession session, GroupRow existing)
             : base(existing == null ? "Thêm mới nhóm người dùng" : "Sửa nhóm người dùng", "Nhóm người dùng", 640, 380)
         {
+            _session = session;
             _repo = new GroupRepository(session.DatabasePath);
             _row = existing ?? new GroupRow();
             float s = Dpi;
@@ -96,7 +98,11 @@ namespace Kazuko_FnB.UI.Dialogs
                     Msg.Warning(this, "Tên nhóm người dùng '" + _row.Name + "' đã tồn tại.");
                     return;
                 }
-                SavedId = _repo.Save(_row, AppSession.UserId);
+                bool isNew = string.IsNullOrEmpty(_row.Id);
+                SavedId = _repo.Save(
+                    _row,
+                    AppSession.UserId,
+                    id => AuditText.UserGroupSavedEntries(_session.DatabasePath, _session, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {

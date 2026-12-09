@@ -360,13 +360,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     if (IsCurrentNoteEmpty())
                         return;
-                    _currentNote = _service.Create(_userId, bytes);
+                    _currentNote = _service.Create(_userId, bytes, AuditText.ExtractQuickNoteTitle(_editor.Text));
                     _totalCount = _service.Count(_userId);
                     _currentIndex = _totalCount - 1;
                 }
                 else
                 {
-                    _service.Save(_currentNote.Id, bytes, _userId);
+                    _service.Save(_currentNote.Id, bytes, _userId, AuditText.ExtractQuickNoteTitle(_editor.Text));
                     _currentNote.NoteData = bytes;
                 }
                 _loadedRtf = _editor.Rtf;
@@ -438,7 +438,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             try
             {
-                _service.Delete(_currentNote.Id);
+                _service.Delete(_currentNote.Id, AuditText.ExtractQuickNoteTitle(_editor.Text));
                 _isDirty = false;
                 _editor.Modified = false;
                 _totalCount = _service.Count(_userId);

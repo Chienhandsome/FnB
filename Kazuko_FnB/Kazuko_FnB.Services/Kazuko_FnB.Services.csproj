@@ -103,6 +103,8 @@
     <Compile Include="ActivityLogger.cs" />
     <Compile Include="ActivityRiskRules.cs" />
     <Compile Include="AuditText.cs" />
+    <Compile Include="AuditText.Catalog.cs" />
+    <Compile Include="AuditText.Ops.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />
     <Compile Include="DeveloperGate.cs" />

@@ -66,6 +66,16 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public string Save(BookingMethodRow row, string actorId, out string error)
         {
+            return Save(row, actorId, out error, null);
+        }
+
+        /// <summary>Lưu cách đặt bàn kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Save(
+            BookingMethodRow row,
+            string actorId,
+            out string error,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             error = null;
             if (row == null)
             {
@@ -142,6 +152,12 @@ namespace Kazuko_FnB.Data
                             return;
                         }
                     }
+                    if (auditEntriesFactory != null)
+                    {
+                        IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(row.Id);
+                        if (entries != null)
+                            ActivityLogRepository.InsertBatch(conn, tx, entries);
+                    }
                     savedId = row.Id;
                 });
             }
@@ -159,6 +175,12 @@ namespace Kazuko_FnB.Data
 
         /// <summary>Xóa cứng một thư mục. Trả null khi xóa được, ngược lại trả thông báo chặn/lỗi.</summary>
         public string Delete(string id)
+        {
+            return Delete(id, null);
+        }
+
+        /// <summary>Xóa cứng cách đặt bàn kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Delete(string id, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
         {
             if (string.IsNullOrEmpty(id))
                 return "Không có thư mục để xóa.";
@@ -181,7 +203,16 @@ namespace Kazuko_FnB.Data
                     return;
                 }
                 if (DbHelper.Exec(conn, tx, "DELETE FROM DPHUONGTHUCDAT WHERE ID = @I", "@I", id) == 0)
+                {
                     error = Gone;
+                    return;
+                }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
             return error;
         }

@@ -48,6 +48,16 @@ namespace Kazuko_FnB.Data
         /// <summary>Thêm nút gốc (parentId rỗng) hoặc nút con vào DGHICHUPHACHE. Trả về ID mới hoặc null nếu cha không tồn tại.</summary>
         public string Add(string name, string parentId, string actorId)
         {
+            return Add(name, parentId, actorId, null);
+        }
+
+        /// <summary>Thêm ghi chú món kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Add(
+            string name,
+            string parentId,
+            string actorId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             string savedId = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
@@ -82,6 +92,12 @@ namespace Kazuko_FnB.Data
                     "@SO", sortOrder,
                     "@P", cleanParentId,
                     "@PD", parentDir);
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(id);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
                 savedId = id;
             });
             return savedId;
@@ -89,6 +105,12 @@ namespace Kazuko_FnB.Data
 
         /// <summary>Đổi tên nút đang hoạt động; cập nhật USERMODIFIEDID và TIMEMODIFIED.</summary>
         public bool Rename(string id, string newName, string actorId)
+        {
+            return Rename(id, newName, actorId, null);
+        }
+
+        /// <summary>Đổi tên ghi chú món kèm ghi lưu vết trong cùng transaction.</summary>
+        public bool Rename(string id, string newName, string actorId, IEnumerable<ActivityLogEntry> auditEntries)
         {
             if (string.IsNullOrEmpty(id))
                 return false;
@@ -104,6 +126,8 @@ namespace Kazuko_FnB.Data
                     "@I", id,
                     "@S", ActiveStatus);
                 ok = n > 0;
+                if (ok && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
             return ok;
         }
@@ -123,17 +147,31 @@ namespace Kazuko_FnB.Data
         /// <summary>Xóa cứng nút id cùng toàn bộ nhánh con bên dưới trong một transaction duy nhất.</summary>
         public int DeleteSubtree(string id)
         {
+            return DeleteSubtree(id, null);
+        }
+
+        /// <summary>Xóa cứng nhánh ghi chú món kèm ghi lưu vết trong cùng transaction.</summary>
+        public int DeleteSubtree(string id, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             if (string.IsNullOrEmpty(id))
                 return 0;
             int deleted = 0;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                string rootName = DbHelper.Str(DbHelper.Scalar(conn, tx,
+                    "SELECT NAME FROM DGHICHUPHACHE WHERE ID = @I", "@I", id)) ?? "";
                 List<string> ids = CollectSubtreeIds(conn, tx, id, false);
                 for (int i = ids.Count - 1; i >= 0; i--)
                 {
                     deleted += DbHelper.Exec(conn, tx,
                         "DELETE FROM DGHICHUPHACHE WHERE ID = @I",
                         "@I", ids[i]);
+                }
+                if (deleted > 0 && auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(rootName);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
                 }
             });
             return deleted;

@@ -63,9 +63,14 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             RoomSaveResult result;
+            bool isNew = _isNew;
             try
             {
-                result = _repo.SaveRoom(_row, CollectPriceAssignments(), AppSession.UserId);
+                result = _repo.SaveRoom(
+                    _row,
+                    CollectPriceAssignments(),
+                    AppSession.UserId,
+                    id => AuditText.RoomSavedEntries(_databasePath, _session, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {
@@ -141,7 +146,9 @@ namespace Kazuko_FnB.UI.Dialogs
             RoomDeleteResult result;
             try
             {
-                result = _repo.DeleteRoom(_row.Id);
+                result = _repo.DeleteRoom(
+                    _row.Id,
+                    name => AuditText.RoomDeletedEntries(_databasePath, _session, _row.Id, name));
             }
             catch (DataAccessException ex)
             {

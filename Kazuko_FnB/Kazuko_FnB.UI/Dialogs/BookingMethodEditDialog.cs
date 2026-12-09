@@ -14,6 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class BookingMethodEditDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly BookingMethodRepository _repo;
         private readonly BookingMethodRow _row;
         private readonly InputBox _name = new InputBox();
@@ -29,6 +30,7 @@ namespace Kazuko_FnB.UI.Dialogs
                    existing != null ? "Phương thức đặt" : (parent == null ? "Phương thức đặt (thư mục gốc)" : "Thư mục con của: " + parent.Name),
                    440, 260)
         {
+            _session = session;
             _repo = new BookingMethodRepository(session.DatabasePath);
             _row = existing ?? new BookingMethodRow { ParentId = parent == null ? "" : parent.Id };
             float s = Dpi;
@@ -70,11 +72,16 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _row.Name = _name.Text;
             _row.Note = _note.Text;
+            bool isNew = string.IsNullOrEmpty(_row.Id);
             string error;
             string id;
             try
             {
-                id = _repo.Save(_row, AppSession.UserId, out error);
+                id = _repo.Save(
+                    _row,
+                    AppSession.UserId,
+                    out error,
+                    savedId => AuditText.BookingMethodSavedEntries(_session.DatabasePath, _session, isNew, savedId, _row.Name));
             }
             catch (DataAccessException ex)
             {

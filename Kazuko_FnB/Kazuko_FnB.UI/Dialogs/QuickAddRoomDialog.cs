@@ -20,6 +20,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class QuickAddRoomDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly RoomRepository _roomRepo;
         private readonly List<AreaRow> _areas = new List<AreaRow>();
 
@@ -35,6 +36,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public QuickAddRoomDialog(UserSession session)
             : base("THÊM NHANH BÀN VÀ KHU VỰC", "Thêm nhanh bàn theo khoảng số cho nhiều khu vực", 640, 420)
         {
+            _session = session;
             _roomRepo = new RoomRepository(session.DatabasePath);
             _areas.AddRange(new AreaRepository(session.DatabasePath).LoadAll());
 
@@ -244,7 +246,10 @@ namespace Kazuko_FnB.UI.Dialogs
             QuickAddResult result;
             try
             {
-                result = _roomRepo.QuickAddRooms(requests, AppSession.UserId);
+                result = _roomRepo.QuickAddRooms(
+                    requests,
+                    AppSession.UserId,
+                    createdNames => AuditText.RoomsQuickAddedEntries(_session.DatabasePath, _session, null, createdNames));
             }
             catch (DataAccessException ex)
             {

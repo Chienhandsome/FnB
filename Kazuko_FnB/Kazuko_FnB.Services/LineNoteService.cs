@@ -12,10 +12,12 @@ namespace Kazuko_FnB.Services
     public sealed class LineNoteService
     {
         public const int MaxNameLength = 255;
+        private readonly string _databasePath;
         private readonly LineNoteRepository _repo;
 
         public LineNoteService(string databasePath)
         {
+            _databasePath = databasePath;
             _repo = new LineNoteRepository(databasePath);
         }
 
@@ -47,7 +49,11 @@ namespace Kazuko_FnB.Services
             string err = ValidateName(rawName, out trimmed);
             if (err != null)
                 return LineNoteOpResult.Fail(err);
-            string savedId = _repo.Add(trimmed, parentId, actor.UserId);
+            string savedId = _repo.Add(
+                trimmed,
+                parentId,
+                actor.UserId,
+                id => AuditText.LineNoteAddedEntries(_databasePath, actor, id, trimmed));
             if (string.IsNullOrEmpty(savedId))
                 return LineNoteOpResult.Fail("Không tìm thấy ghi chú cha để thêm nút con.");
             return new LineNoteOpResult { Ok = true, SavedId = savedId };
@@ -63,7 +69,7 @@ namespace Kazuko_FnB.Services
             string err = ValidateName(rawName, out trimmed);
             if (err != null)
                 return LineNoteOpResult.Fail(err);
-            if (!_repo.Rename(id, trimmed, actor.UserId))
+            if (!_repo.Rename(id, trimmed, actor.UserId, AuditText.LineNoteRenamedEntries(_databasePath, actor, id, trimmed)))
                 return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
             return new LineNoteOpResult { Ok = true, SavedId = id };
         }
@@ -79,7 +85,9 @@ namespace Kazuko_FnB.Services
                 return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
             if (string.IsNullOrEmpty(id))
                 return LineNoteOpResult.Fail("Chưa chọn ghi chú cần xóa.");
-            int deleted = _repo.DeleteSubtree(id);
+            int deleted = _repo.DeleteSubtree(
+                id,
+                rootName => AuditText.LineNoteDeletedEntries(_databasePath, actor, id, rootName));
             if (deleted <= 0)
                 return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
             return new LineNoteOpResult { Ok = true, DeletedCount = deleted };

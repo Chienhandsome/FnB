@@ -43,6 +43,12 @@ namespace Kazuko_FnB.Data
 
         public string Save(GroupRow g, string actorId)
         {
+            return Save(g, actorId, null);
+        }
+
+        /// <summary>Thêm/sửa nhóm người dùng kèm ghi lưu vết trong cùng transaction.</summary>
+        public string Save(GroupRow g, string actorId, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             bool isNew = string.IsNullOrEmpty(g.Id);
             string id = isNew ? DbHelper.NewId() : g.Id;
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
@@ -73,6 +79,12 @@ namespace Kazuko_FnB.Data
                         "@N", g.Name.Trim(), "@NO", g.Note ?? "", "@IM", string.IsNullOrEmpty(g.ImageId) ? null : g.ImageId,
                         "@A", actorId, "@T", now, "@I", id);
                 }
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(id);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
             return id;
         }
@@ -87,11 +99,24 @@ namespace Kazuko_FnB.Data
         /// <summary>Xóa nhóm cùng toàn bộ dòng quyền của nó. Người gọi kiểm tra CountReferences trước.</summary>
         public void Delete(string groupId)
         {
+            Delete(groupId, null);
+        }
+
+        /// <summary>Xóa nhóm người dùng kèm ghi lưu vết trong cùng transaction.</summary>
+        public void Delete(string groupId, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
+                string name = DbHelper.Str(DbHelper.Scalar(conn, tx, "SELECT NAME FROM SGROUPUSER WHERE ID = @G", "@G", groupId)) ?? "";
                 DbHelper.Exec(conn, tx, "DELETE FROM SGROUPROLE WHERE SGROUPUSERID = @G", "@G", groupId);
                 DbHelper.Exec(conn, tx, "DELETE FROM SREPORTROLE WHERE SGROUPUSERID = @G", "@G", groupId);
-                DbHelper.Exec(conn, tx, "DELETE FROM SGROUPUSER WHERE ID = @G", "@G", groupId);
+                int deleted = DbHelper.Exec(conn, tx, "DELETE FROM SGROUPUSER WHERE ID = @G", "@G", groupId);
+                if (deleted > 0 && auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
         }
     }

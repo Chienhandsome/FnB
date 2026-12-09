@@ -98,7 +98,9 @@ namespace Kazuko_FnB.UI
             CustomerGroupDeleteResult res;
             try
             {
-                res = _customerGroupRepo.Delete(id);
+                res = _customerGroupRepo.Delete(
+                    id,
+                    name => AuditText.CustomerGroupDeletedEntries(_databasePath, AppSession.Current, id, name));
             }
             catch (DataAccessException ex)
             {
@@ -151,7 +153,10 @@ namespace Kazuko_FnB.UI
             CustomerGroupSaveResult res;
             try
             {
-                res = _customerGroupRepo.Save(group, AppSession.UserId ?? "admin");
+                res = _customerGroupRepo.Save(
+                    group,
+                    AppSession.UserId ?? "admin",
+                    savedId => AuditText.CustomerGroupSavedEntries(_databasePath, AppSession.Current, false, savedId, group.Name));
             }
             catch (DataAccessException ex)
             {

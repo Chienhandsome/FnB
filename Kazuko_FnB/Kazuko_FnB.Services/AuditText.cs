@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Services
     /// của docs/specs/luu-vet-mo-rong/nghiep-vu.md §3.
     /// Tuyệt đối không đưa mật khẩu, mã bí mật, token hay số tài khoản ngân hàng vào câu lưu vết.
     /// </summary>
-    public static class AuditText
+    public static partial class AuditText
     {
         public const int MaxTextLength = 255;
 

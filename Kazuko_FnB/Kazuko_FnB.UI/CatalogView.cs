@@ -1531,7 +1531,9 @@ namespace Kazuko_FnB.UI
             RoomDeleteResult result;
             try
             {
-                result = _roomRepo.DeleteRoom(row.Id);
+                result = _roomRepo.DeleteRoom(
+                    row.Id,
+                    name => AuditText.RoomDeletedEntries(_databasePath, AppSession.Current, row.Id, name));
             }
             catch (DataAccessException ex)
             {
@@ -1613,7 +1615,9 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                error = _areaRepo.Delete(areaId);
+                error = _areaRepo.Delete(
+                    areaId,
+                    name => AuditText.AreaDeletedEntries(_databasePath, AppSession.Current, areaId, name));
             }
             catch (DataAccessException ex)
             {
@@ -1670,7 +1674,8 @@ namespace Kazuko_FnB.UI
             try
             {
                 saved = _areaRepo.Save(area, _areaRepo.LoadPriceAssignments(id), _areaRepo.LoadAccessUserIds(id),
-                    _areaRepo.LoadDefaultItems(id), AppSession.UserId);
+                    _areaRepo.LoadDefaultItems(id), AppSession.UserId,
+                    savedId => AuditText.AreaSavedEntries(_databasePath, AppSession.Current, false, savedId, area.Name));
             }
             catch (DataAccessException ex)
             {
@@ -2062,7 +2067,9 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                error = _groupRepo.Delete(id);
+                error = _groupRepo.Delete(
+                    id,
+                    name => AuditText.ProductGroupDeletedEntries(_databasePath, AppSession.Current, id, name));
             }
             catch (DataAccessException ex)
             {
@@ -2149,7 +2156,11 @@ namespace Kazuko_FnB.UI
             string error;
             try
             {
-                _groupRepo.Save(group, AppSession.UserId, out error);
+                _groupRepo.Save(
+                    group,
+                    AppSession.UserId,
+                    out error,
+                    savedId => AuditText.ProductGroupSavedEntries(_databasePath, AppSession.Current, false, savedId, group.Name));
             }
             catch (DataAccessException ex)
             {

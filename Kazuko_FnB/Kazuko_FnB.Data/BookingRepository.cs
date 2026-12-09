@@ -260,6 +260,17 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public BookingSaveResult SaveBooking(BookingRow row, List<BookingLine> lines, List<string> roomIds, string userId)
         {
+            return SaveBooking(row, lines, roomIds, userId, null);
+        }
+
+        /// <summary>Lưu phiếu đặt bàn kèm ghi lưu vết trong cùng transaction.</summary>
+        public BookingSaveResult SaveBooking(
+            BookingRow row,
+            List<BookingLine> lines,
+            List<string> roomIds,
+            string userId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             if (row == null || roomIds == null || roomIds.Count == 0)
                 throw new ArgumentException("Phiếu đặt phải có ít nhất một bàn.");
             if (lines == null)
@@ -361,6 +372,13 @@ namespace Kazuko_FnB.Data
                         InsertLine(conn, tx, id, line, userId, now);
                 }
 
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(row.Id);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
+
                 result = new BookingSaveResult { Ok = true, SavedId = row.Id, GroupIds = groupIds };
             });
             return result ?? BookingSaveResult.Fail("Không ghi được dữ liệu.");
@@ -374,17 +392,28 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public BookingDeleteResult DeleteBooking(string bookingId)
         {
+            return DeleteBooking(bookingId, null);
+        }
+
+        /// <summary>Xóa hẳn phiếu đặt bàn kèm ghi lưu vết trong cùng transaction.</summary>
+        public BookingDeleteResult DeleteBooking(
+            string bookingId,
+            Func<string, string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             BookingDeleteResult result = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
-                object g = DbHelper.Scalar(conn, tx,
-                    "SELECT \"GUID\" FROM \"TDATHANG\" WHERE \"ID\" = @id", "@id", bookingId);
-                if (g == null)
+                DataTable head = DbHelper.Table(conn, tx,
+                    "SELECT \"GUID\", \"NAME\", \"TENKHACH\" FROM \"TDATHANG\" WHERE \"ID\" = @id", "@id", bookingId);
+                if (head.Rows.Count == 0)
                 {
                     result = new BookingDeleteResult { Ok = true };
                     return;
                 }
-                List<GroupRowRef> group = LoadGroupRows(conn, tx, DbHelper.Str(g));
+                string guid = DbHelper.Str(head.Rows[0]["GUID"]);
+                string bookingNumber = DbHelper.Str(head.Rows[0]["NAME"]) ?? "";
+                string customerName = DbHelper.Str(head.Rows[0]["TENKHACH"]) ?? "";
+                List<GroupRowRef> group = LoadGroupRows(conn, tx, guid);
                 if (group.Count == 0)
                 {
                     result = new BookingDeleteResult { Ok = true };
@@ -413,6 +442,12 @@ namespace Kazuko_FnB.Data
                     "DELETE FROM \"TDATHANGCHITIET\" WHERE \"TDATHANGID\" IN (" + inList + ")", args.ToArray());
                 DbHelper.Exec(conn, tx,
                     "DELETE FROM \"TDATHANG\" WHERE \"ID\" IN (" + inList + ")", args.ToArray());
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(bookingNumber, customerName);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
                 result = new BookingDeleteResult { Ok = true };
             });
             return result ?? BookingDeleteResult.Fail("Không xóa được dữ liệu.");

@@ -78,6 +78,15 @@ namespace Kazuko_FnB.Data
         /// <summary>Tạo mới một ghi chú (STATUS = 30, TIMECREATED tăng nghiêm ngặt nếu tạo nhiều trong cùng giây).</summary>
         public QuickNoteRecord Create(string userId, byte[] noteData)
         {
+            return Create(userId, noteData, null);
+        }
+
+        /// <summary>Tạo mới một ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public QuickNoteRecord Create(
+            string userId,
+            byte[] noteData,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
             if (string.IsNullOrEmpty(userId))
                 throw new ArgumentException("Thiếu mã người dùng.", "userId");
             string id = DbHelper.NewId();
@@ -98,6 +107,12 @@ namespace Kazuko_FnB.Data
                     "INSERT INTO SQUICKNOTE (ID, STATUS, USERCREATEDID, TIMECREATED, NOTEDATA) " +
                     "VALUES (@I, 30, @U, @T, @D)",
                     "@I", id, "@U", userId, "@T", createdAt, "@D", payload);
+                if (auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(id);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
             });
             return new QuickNoteRecord
             {
@@ -113,6 +128,12 @@ namespace Kazuko_FnB.Data
         /// <summary>Cập nhật nội dung RTF, USERMODIFIEDID và TIMEMODIFIED của ghi chú.</summary>
         public bool Update(string id, byte[] noteData, string userId)
         {
+            return Update(id, noteData, userId, null);
+        }
+
+        /// <summary>Cập nhật ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public bool Update(string id, byte[] noteData, string userId, IEnumerable<ActivityLogEntry> auditEntries)
+        {
             if (string.IsNullOrEmpty(id))
                 return false;
             byte[] payload = noteData ?? new byte[0];
@@ -122,12 +143,20 @@ namespace Kazuko_FnB.Data
                 affected = DbHelper.Exec(conn, tx,
                     "UPDATE SQUICKNOTE SET NOTEDATA = @D, USERMODIFIEDID = @U, TIMEMODIFIED = @T WHERE ID = @I",
                     "@D", payload, "@U", userId ?? "", "@T", DbHelper.Now(), "@I", id);
+                if (affected == 1 && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
             return affected == 1;
         }
 
         /// <summary>Xóa hẳn một ghi chú theo ID (không đặt STATUS).</summary>
         public bool Delete(string id)
+        {
+            return Delete(id, null);
+        }
+
+        /// <summary>Xóa hẳn một ghi chú nhanh kèm ghi lưu vết trong cùng transaction.</summary>
+        public bool Delete(string id, IEnumerable<ActivityLogEntry> auditEntries)
         {
             if (string.IsNullOrEmpty(id))
                 return false;
@@ -137,6 +166,8 @@ namespace Kazuko_FnB.Data
                 affected = DbHelper.Exec(conn, tx,
                     "DELETE FROM SQUICKNOTE WHERE ID = @I",
                     "@I", id);
+                if (affected == 1 && auditEntries != null)
+                    ActivityLogRepository.InsertBatch(conn, tx, auditEntries);
             });
             return affected == 1;
         }

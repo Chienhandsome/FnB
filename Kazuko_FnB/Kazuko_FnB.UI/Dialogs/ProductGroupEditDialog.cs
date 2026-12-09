@@ -380,11 +380,16 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.ImageId = _image.SelectedId;
             if (string.IsNullOrEmpty(_row.Id))
                 _row.ParentId = _parentId;
+            bool isNew = string.IsNullOrEmpty(_row.Id);
             string error;
             string savedId;
             try
             {
-                savedId = _repo.Save(_row, AppSession.UserId, out error);
+                savedId = _repo.Save(
+                    _row,
+                    AppSession.UserId,
+                    out error,
+                    id => AuditText.ProductGroupSavedEntries(_session.DatabasePath, _session, isNew, id, _row.Name));
             }
             catch (DataAccessException ex)
             {
