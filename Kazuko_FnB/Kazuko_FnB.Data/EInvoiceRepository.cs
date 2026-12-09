@@ -64,7 +64,7 @@ namespace Kazuko_FnB.Data
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT ID, DCUAHANGID, NHACUNGCAP, CAUHINH, BIMAT, KYHIEUID, KYHIEU, MAUSO, " +
-                    "THUESUAT, DANGDUNG, NGUOISUA, GIOSUA FROM HDDT_KETNOI");
+                    "THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, NGUOISUA, GIOSUA FROM HDDT_KETNOI");
                 var list = new List<EInvoiceConnectionRow>();
                 foreach (DataRow r in dt.Rows)
                 {
@@ -78,6 +78,10 @@ namespace Kazuko_FnB.Data
                         TemplateCode = DbHelper.Str(r["MAUSO"]),
                         DefaultTaxCode = DbHelper.Str(r["THUESUAT"]) ?? "8",
                         IsActive = DbHelper.Int(r["DANGDUNG"]) == 1,
+                        Mode = r["CHEDO"] is DBNull
+                            ? EInvoiceIssueMode.Manual
+                            : (DbHelper.Int(r["CHEDO"]) == (int)EInvoiceIssueMode.Auto ? EInvoiceIssueMode.Auto : EInvoiceIssueMode.Manual),
+                        AutoSince = r["MOCTUDONG"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["MOCTUDONG"]),
                         ModifiedBy = DbHelper.Str(r["NGUOISUA"]),
                         ModifiedAt = r["GIOSUA"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOSUA"])
                     };
@@ -100,6 +104,7 @@ namespace Kazuko_FnB.Data
                 string storeId = c.StoreId ?? "";
                 object existing = DbHelper.Scalar(conn, tx, "SELECT ID FROM HDDT_KETNOI WHERE DCUAHANGID = @S", "@S", storeId);
                 string id = DbHelper.Str(existing);
+                string finalId = id ?? DbHelper.NewId();
                 object[] args =
                 {
                     "@S", storeId,
@@ -112,26 +117,29 @@ namespace Kazuko_FnB.Data
                     "@MS", c.TemplateCode,
                     "@T", c.DefaultTaxCode,
                     "@D", c.IsActive ? 1 : 0,
+                    "@CD", (int)c.Mode,
+                    "@MT", c.AutoSince.HasValue ? (object)c.AutoSince.Value : null,
                     "@U", Cut(c.ModifiedBy, 100),
                     "@G", DbHelper.Now(),
-                    "@I", id ?? DbHelper.NewId()
+                    "@I", finalId
                 };
                 if (id == null)
                 {
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO HDDT_KETNOI (ID, DCUAHANGID, NHACUNGCAP, MOITRUONG, CAUHINH, BIMAT, KYHIEUID, KYHIEU, " +
-                        "MAUSO, THUESUAT, DANGDUNG, NGUOISUA, GIOSUA) VALUES (@I, @S, @P, @M, @C, @B, @KI, @K, @MS, @T, @D, @U, @G)",
+                        "MAUSO, THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, NGUOISUA, GIOSUA) " +
+                        "VALUES (@I, @S, @P, @M, @C, @B, @KI, @K, @MS, @T, @D, @CD, @MT, @U, @G)",
                         args);
                 }
                 else
                 {
                     DbHelper.Exec(conn, tx,
                         "UPDATE HDDT_KETNOI SET NHACUNGCAP = @P, MOITRUONG = @M, CAUHINH = @C, BIMAT = @B, KYHIEUID = @KI, " +
-                        "KYHIEU = @K, MAUSO = @MS, THUESUAT = @T, DANGDUNG = @D, NGUOISUA = @U, GIOSUA = @G " +
+                        "KYHIEU = @K, MAUSO = @MS, THUESUAT = @T, DANGDUNG = @D, CHEDO = @CD, MOCTUDONG = @MT, NGUOISUA = @U, GIOSUA = @G " +
                         "WHERE ID = @I AND DCUAHANGID = @S",
                         args);
                 }
-                c.Id = DbHelper.Str(args[args.Length - 1]);
+                c.Id = finalId;
             });
         }
 

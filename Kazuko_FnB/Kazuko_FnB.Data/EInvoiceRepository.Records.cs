@@ -66,6 +66,24 @@ namespace Kazuko_FnB.Data
             return list.Count > 0 ? list[0] : null;
         }
 
+        /// <summary>Đọc toàn bộ TDONHANGID đang có dòng giữ bill (KHOAHIEULUC IS NOT NULL) trong một kết nối.</summary>
+        public HashSet<string> LoadHoldingBillIds()
+        {
+            return DbHelper.Read(_path, conn =>
+            {
+                var set = new HashSet<string>(StringComparer.Ordinal);
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT KHOAHIEULUC FROM HDDT_HOADON WHERE KHOAHIEULUC IS NOT NULL");
+                foreach (DataRow r in dt.Rows)
+                {
+                    string id = DbHelper.Str(r["KHOAHIEULUC"]);
+                    if (!string.IsNullOrEmpty(id))
+                        set.Add(id);
+                }
+                return set;
+            });
+        }
+
         /// <summary>Mọi dòng của một bill, mới nhất trước.</summary>
         public List<EInvoiceRecord> GetRecordsForBill(string billId)
         {

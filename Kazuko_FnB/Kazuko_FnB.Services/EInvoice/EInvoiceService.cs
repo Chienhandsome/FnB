@@ -50,6 +50,17 @@ namespace Kazuko_FnB.Services
             return new EInvoiceRepository(path).GetHoldingRecord(billId);
         }
 
+        /// <summary>Đếm số bill Cần xuất tay mà không tạo file _HDDT.FDB nếu chưa có.</summary>
+        public static int CountNeedsManualIfExists(string databasePath)
+        {
+            if (string.IsNullOrEmpty(databasePath))
+                return 0;
+            string path = EInvoiceStore.PathFor(databasePath);
+            if (!File.Exists(path))
+                return 0;
+            return new EInvoiceAutoRepository(path).CountNeedsManualSafe();
+        }
+
         // ------------------------------------------------------------------ Kết nối
 
         public List<EInvoiceConnection> LoadConnections()
@@ -73,11 +84,8 @@ namespace Kazuko_FnB.Services
             return c ?? all.FirstOrDefault(x => x.IsActive && string.IsNullOrEmpty(x.StoreId));
         }
 
-        /// <summary>
-        /// Lưu kết nối (chỉ admin, nghiep-vu §7). Đang dùng thì bắt buộc: nhà cung cấp đã hỗ trợ, đủ ô bắt buộc,
-        /// đã kiểm tra kết nối thành công sau lần sửa cuối, đã chọn dải ký hiệu. Trả thông báo lỗi hoặc null.
-        /// </summary>
-        public string SaveConnection(EInvoiceConnection c, UserSession actor, bool testedOk)
+        /// <summary>Kiểm dữ liệu kết nối trước khi lưu (dùng chung cho SaveConnection và UI xác nhận bật Tự động).</summary>
+        public string ValidateConnection(EInvoiceConnection c, UserSession actor, bool testedOk)
         {
             if (actor == null || !actor.IsAdmin)
                 return "Chỉ quản trị viên được cấu hình kết nối hóa đơn điện tử.";
@@ -99,7 +107,35 @@ namespace Kazuko_FnB.Services
                     return "Bấm Kiểm tra kết nối thành công trước khi lưu ở trạng thái Đang dùng.";
                 if (string.IsNullOrEmpty(c.SymbolId))
                     return "Chưa chọn dải ký hiệu.";
+                if (c.Mode == EInvoiceIssueMode.Auto)
+                {
+                    string autoErr = EInvoiceAutoRules.CheckAutoAllowed(true, p);
+                    if (autoErr != null)
+                        return autoErr;
+                }
             }
+            return null;
+        }
+
+        /// <summary>
+        /// Lưu kết nối (chỉ admin, nghiep-vu §7). Đang dùng thì bắt buộc: nhà cung cấp đã hỗ trợ, đủ ô bắt buộc,
+        /// đã kiểm tra kết nối thành công sau lần sửa cuối, đã chọn dải ký hiệu. Áp luật chế độ phát hành (hddt-tu-dong §1).
+        /// Trả thông báo lỗi hoặc null.
+        /// </summary>
+        public string SaveConnection(EInvoiceConnection c, UserSession actor, bool testedOk)
+        {
+            string err = ValidateConnection(c, actor, testedOk);
+            if (err != null)
+                return err;
+
+            IEInvoiceProvider p = EInvoiceProviderRegistry.Find(c.ProviderCode);
+            string storeId = c.StoreId ?? "";
+            EInvoiceConnection existing = LoadConnections()
+                .FirstOrDefault(x => string.Equals(x.StoreId ?? "", storeId, StringComparison.OrdinalIgnoreCase));
+            bool modeChanged;
+            string modeErr = EInvoiceAutoRules.ApplyModeRules(existing, c, p, DbHelper.Now(), out modeChanged);
+            if (modeErr != null)
+                return modeErr;
 
             var pub = new Dictionary<string, string>(StringComparer.Ordinal);
             var secret = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -115,6 +151,17 @@ namespace Kazuko_FnB.Services
             }
             c.ModifiedBy = actor.UserName;
             _repo.SaveConnection(c, EInvoiceSettingsCodec.Encode(pub), EInvoiceSecretProtector.Protect(EInvoiceSettingsCodec.Encode(secret)));
+            if (modeChanged)
+            {
+                string storeLabel = string.IsNullOrEmpty(storeId) ? "(dùng chung)" : storeId;
+                string modeText = c.Mode == EInvoiceIssueMode.Auto ? "Tự động" : "Thủ công";
+                Log(null, "Đổi chế độ", new EInvoiceCallResult
+                {
+                    Kind = EInvoiceCallKind.Success,
+                    Message = actor.UserName + ": cửa hàng " + storeLabel + " chuyển sang " + modeText
+                });
+            }
+            EInvoiceAutoSignal.ConfigChanged();
             return null;
         }
 
@@ -190,7 +237,49 @@ namespace Kazuko_FnB.Services
                     ReplacesText = ReplacesText(rec)
                 });
             }
+            Dictionary<string, EInvoiceAutoItem> autoMap =
+                new EInvoiceAutoRepository(_repo.FilePath).LoadByBillIds(rows.Select(r => r.Bill.Id).ToList());
+            foreach (EInvoiceListRow row in rows)
+            {
+                EInvoiceAutoItem autoItem;
+                if (autoMap.TryGetValue(row.Bill.Id, out autoItem))
+                    row.AutoItem = autoItem;
+            }
             return rows.OrderByDescending(r => r.Bill.Ngay).ThenByDescending(r => r.Bill.BillNumber).ToList();
+        }
+
+        /// <summary>Đưa dòng Cần xuất tay về Chờ và đặt lại số lần thử = 0 (hddt-tu-dong §7).</summary>
+        public void RetryAuto(string billId, UserSession actor)
+        {
+            if (string.IsNullOrEmpty(billId))
+                throw new EInvoiceException("Thiếu mã bill.");
+            var autoRepo = new EInvoiceAutoRepository(_repo.FilePath);
+            EInvoiceAutoItem item = autoRepo.GetByBillId(billId);
+            if (item == null || item.State != EInvoiceAutoState.NeedsManual)
+                throw new EInvoiceException("Chỉ thử tự động lại được dòng đang ở trạng thái Cần xuất tay.");
+
+            EInvoiceRecord holding = _repo.GetHoldingRecord(billId);
+            EInvoiceRecord latest = holding ?? (string.IsNullOrEmpty(item.RecordId) ? null : _repo.GetRecord(item.RecordId));
+            if (latest != null && latest.Status == EInvoiceStatus.Unknown)
+                throw new EInvoiceException("Hóa đơn đang ở trạng thái Chưa rõ. Bấm Kiểm tra lại trước khi thử tự động lại.");
+            if (!EInvoiceAutoRules.CanRetryAuto(item, latest))
+                throw new EInvoiceException("Không thử tự động lại được dòng ở trạng thái hiện tại.");
+
+            DateTime now = DbHelper.Now();
+            item.State = EInvoiceAutoState.Waiting;
+            item.Attempts = 0;
+            item.NextRetryAt = now;
+            item.Reason = null;
+            item.LastStep = null;
+            item.RecordId = holding != null && holding.Status == EInvoiceStatus.Created ? holding.Id : null;
+            item.ModifiedAt = now;
+            autoRepo.Update(item);
+            EInvoiceAutoSignal.Wake();
+        }
+
+        public DateTime? GetOldestNeedsManualDate()
+        {
+            return new EInvoiceAutoRepository(_repo.FilePath).GetOldestNeedsManualCreatedAt();
         }
 
         public List<EInvoiceLogEntry> GetLogs(string recordId)
@@ -238,17 +327,25 @@ namespace Kazuko_FnB.Services
             }
         }
 
-        private void Log(string recordId, string operation, EInvoiceCallResult r)
+        private void Log(string recordId, string operation, EInvoiceCallResult r, UserSession actor = null)
         {
             try
             {
+                string op = operation ?? "";
+                string msg = r == null ? "" : (r.Message ?? "");
+                if (EInvoiceAutoRules.IsAutoActor(actor))
+                {
+                    if (!op.EndsWith(EInvoiceAutoRules.AutoActorSuffix, StringComparison.Ordinal))
+                        op += EInvoiceAutoRules.AutoActorSuffix;
+                    msg = string.IsNullOrEmpty(msg) ? actor.UserName : "[" + actor.UserName + "] " + msg;
+                }
                 _repo.AddLog(new EInvoiceLogEntry
                 {
                     RecordId = recordId,
-                    Operation = operation,
+                    Operation = op,
                     HttpStatus = r == null ? 0 : r.HttpStatus,
                     Result = r == null ? "" : r.Kind.ToString(),
-                    Message = r == null ? "" : r.Message
+                    Message = msg
                 });
             }
             catch (DataAccessException)

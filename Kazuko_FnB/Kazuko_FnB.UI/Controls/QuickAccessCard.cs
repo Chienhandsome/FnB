@@ -47,6 +47,11 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Số cột của các hàng chức năng (mặc định 1).</summary>
         public int Columns { get; set; }
 
+        /// <summary>Huy hiệu số ở góc phải tiêu đề thẻ (0 = ẩn).</summary>
+        public int BadgeCount { get; set; }
+        public Color BadgeBackColor { get; set; }
+        public Color BadgeForeColor { get; set; }
+
         private int ColumnCount
         {
             get { return Math.Max(1, Columns); }
@@ -70,6 +75,8 @@ namespace Kazuko_FnB.UI.Controls
             AccentColor = Color.OrangeRed;
             GradientFrom = Color.OrangeRed;
             GradientTo = Color.DeepPink;
+            BadgeBackColor = Color.Firebrick;
+            BadgeForeColor = Color.White;
             Density = 1f;
         }
 
@@ -219,7 +226,22 @@ namespace Kazuko_FnB.UI.Controls
                 TextRenderer.DrawText(g, Glyph ?? "", _iconFont, circle, Color.White,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
-            var titleRect = new Rectangle(x + iconW, 0, Math.Max(0, Width - x - iconW - (int)(10 * s)), hdr);
+            int badgeReserve = 0;
+            if (BadgeCount > 0)
+            {
+                string badgeText = BadgeCount > 99 ? "99+" : BadgeCount.ToString();
+                Size bsz = TextRenderer.MeasureText(badgeText, _rowFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
+                int bh = (int)(22 * s);
+                int bw = Math.Max(bh, bsz.Width + (int)(12 * s));
+                var br = new Rectangle(Width - bw - (int)(10 * s), (hdr - bh) / 2, bw, bh);
+                using (GraphicsPath bp = Draw.Rounded(new RectangleF(br.X, br.Y, br.Width, br.Height), bh / 2f))
+                using (var bb = new SolidBrush(BadgeBackColor))
+                    g.FillPath(bb, bp);
+                TextRenderer.DrawText(g, badgeText, _rowFont, br, BadgeForeColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                badgeReserve = bw + (int)(10 * s);
+            }
+            var titleRect = new Rectangle(x + iconW, 0, Math.Max(0, Width - x - iconW - (int)(10 * s) - badgeReserve), hdr);
             TextRenderer.DrawText(g, title, _titleFont, titleRect, TextColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);

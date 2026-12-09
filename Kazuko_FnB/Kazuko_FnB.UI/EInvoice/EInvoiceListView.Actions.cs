@@ -21,6 +21,7 @@ namespace Kazuko_FnB.UI
             _btnPdf.Enabled = free && (st == EInvoiceStatus.Succeeded || st == EInvoiceStatus.Replaced);
             _btnReplace.Enabled = free && st == EInvoiceStatus.Succeeded && r.BillChanged && r.Bill.TongCong > 0m;
             _btnAbandon.Enabled = free && st == EInvoiceStatus.Rejected && _session.IsAdmin;
+            _btnRetryAuto.Enabled = free && r != null && EInvoiceAutoRules.CanRetryAuto(r.AutoItem, r.Record);
             _btnLog.Enabled = free && r != null && r.Record != null;
             _reload.Enabled = free;
         }
@@ -100,6 +101,73 @@ namespace Kazuko_FnB.UI
                 else
                     EInvoiceUi.SavePdf(FindForm(), rec, pdf);
             });
+        }
+
+        private void DoRetryAuto()
+        {
+            EInvoiceListRow r = Selected();
+            if (r == null || _busy)
+                return;
+            try
+            {
+                Service.RetryAuto(r.Bill.Id, _session);
+            }
+            catch (EInvoiceException ex)
+            {
+                Msg.Warning(FindForm(), ex.Message);
+                return;
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(FindForm(), "Không đưa được bill vào hàng đợi tự động: " + ex.Message);
+                return;
+            }
+            Reload();
+        }
+
+        /// <summary>Lọc sẵn "Cần xuất tay" và mở rộng Từ ngày nếu có bill Cần xuất tay từ ngày trước.</summary>
+        internal void ShowNeedsManual()
+        {
+            if (_busy)
+                return;
+            _loading = true;
+            try
+            {
+                try
+                {
+                    DateTime? oldest = Service.GetOldestNeedsManualDate();
+                    if (oldest.HasValue && oldest.Value.Date < _from.Value.Date)
+                        _from.Value = oldest.Value.Date;
+                }
+                catch
+                {
+                }
+                if (_store.Items.Count > 0)
+                    _store.SelectedIndex = 0;
+                _search.Text = "";
+                for (int i = 0; i < _status.Items.Count; i++)
+                {
+                    var opt = _status.Items[i] as StatusOption;
+                    if (opt != null && opt.NeedsManualOnly)
+                    {
+                        _status.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            finally
+            {
+                _loading = false;
+            }
+            Reload();
+        }
+
+        /// <summary>Cập nhật lưới khi luồng nền HĐĐT tự động báo có thay đổi (chỉ chạy khi không bận).</summary>
+        internal void RefreshFromAutoQueue()
+        {
+            if (_busy || IsDisposed)
+                return;
+            Reload();
         }
 
         private void DoLog()

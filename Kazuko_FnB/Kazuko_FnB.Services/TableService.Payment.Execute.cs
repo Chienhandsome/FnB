@@ -330,6 +330,12 @@ namespace Kazuko_FnB.Services
                 return PaymentExecutionResult.Fail(ex.Message);
             }
 
+            if (outcome != null && outcome.Ok)
+            {
+                try { EInvoiceAutoSignal.PaymentCompleted(); }
+                catch { }
+            }
+
             return outcome ?? PaymentExecutionResult.Fail("Không thể thanh toán hóa đơn.");
         }
     }

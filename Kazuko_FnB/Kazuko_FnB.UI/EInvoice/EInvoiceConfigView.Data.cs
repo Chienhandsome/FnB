@@ -40,11 +40,22 @@ namespace Kazuko_FnB.UI
                     return;
                 ShowFields(CurrentProvider(), null);
                 _symbol.Items.Clear();
+                UpdateModeControls();
                 Touch();
             };
             _symbol.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
             _tax.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
-            _active.CheckedChanged += delegate { if (!_filling) _dirty = true; };
+            _active.CheckedChanged += delegate
+            {
+                if (_filling)
+                    return;
+                _dirty = true;
+                if (!_active.Checked)
+                    _modeManual.Checked = true;
+                UpdateModeControls();
+            };
+            _modeManual.CheckedChanged += delegate { OnModeChanged(); };
+            _modeAuto.CheckedChanged += delegate { OnModeChanged(); };
             foreach (FieldRow f in _fields)
                 f.Box.TextChanged += delegate { if (!_filling) Touch(); };
             _test.Click += delegate { DoTest(); };
@@ -100,7 +111,10 @@ namespace Kazuko_FnB.UI
                 Name = name,
                 Connection = c,
                 Active = c != null && c.IsActive,
-                State = c == null ? "Chưa cấu hình" : EInvoiceProviderRegistry.NameOf(c.ProviderCode) + (c.IsActive ? "" : " (tắt)")
+                State = c == null
+                    ? "Chưa cấu hình"
+                    : EInvoiceProviderRegistry.NameOf(c.ProviderCode)
+                        + (!c.IsActive ? " (tắt)" : c.Mode == EInvoiceIssueMode.Auto ? " · Tự động" : "")
             };
         }
 
@@ -140,8 +154,12 @@ namespace Kazuko_FnB.UI
             string tax = c == null ? "8" : c.DefaultTaxCode;
             _tax.SelectedItem = _tax.Items.Cast<Item>().FirstOrDefault(x => (string)x.Value == tax);
             _active.Checked = c != null && c.IsActive;
+            bool isAuto = c != null && c.IsActive && c.Mode == EInvoiceIssueMode.Auto;
+            _modeAuto.Checked = isAuto;
+            _modeManual.Checked = !isAuto;
             _filling = false;
             _dirty = false;
+            UpdateModeControls();
             // Kết nối đã lưu ở trạng thái Đang dùng thì đã từng kiểm tra thành công.
             _testOk = c != null && c.IsActive ? (bool?)true : null;
             _testResult.Text = _testOk == true ? "Đã kiểm tra khi lưu." : "";
@@ -189,7 +207,9 @@ namespace Kazuko_FnB.UI
                 StoreId = store == null ? "" : store.Id,
                 ProviderCode = p == null ? null : p.Code,
                 DefaultTaxCode = _tax.SelectedItem is Item ? (string)((Item)_tax.SelectedItem).Value : null,
-                IsActive = _active.Checked
+                IsActive = _active.Checked,
+                Mode = _modeAuto.Checked ? EInvoiceIssueMode.Auto : EInvoiceIssueMode.Manual,
+                AutoSince = store != null && store.Connection != null ? store.Connection.AutoSince : null
             };
             var sym = _symbol.SelectedItem as EInvoiceSymbol;
             if (sym != null)
@@ -256,10 +276,24 @@ namespace Kazuko_FnB.UI
         {
             if (_service == null)
                 return;
+            var store = _stores.SelectedItem as StoreItem;
+            EInvoiceConnection old = store == null ? null : store.Connection;
+            EInvoiceConnection c = ReadForm();
             string err;
             try
             {
-                err = _service.SaveConnection(ReadForm(), _session, _testOk == true);
+                err = _service.ValidateConnection(c, _session, _testOk == true);
+                if (err == null
+                    && c.IsActive
+                    && c.Mode == EInvoiceIssueMode.Auto
+                    && (old == null || old.Mode != EInvoiceIssueMode.Auto))
+                {
+                    string storeName = store == null ? "" : store.Name;
+                    if (!EInvoiceTextDialog.ConfirmAutoMode(FindForm(), storeName))
+                        return;
+                }
+                if (err == null)
+                    err = _service.SaveConnection(c, _session, _testOk == true);
             }
             catch (Exception ex)
             {
@@ -273,6 +307,33 @@ namespace Kazuko_FnB.UI
             _dirty = false;
             LoadAll();
             Msg.Info(FindForm(), "Đã lưu cấu hình kết nối hóa đơn điện tử.");
+        }
+
+        private void OnModeChanged()
+        {
+            if (_filling)
+                return;
+            _dirty = true;
+            UpdateModeControls();
+        }
+
+        private void UpdateModeControls()
+        {
+            string denyReason = EInvoiceAutoRules.CheckAutoAllowed(_active.Checked, CurrentProvider());
+            bool allowAuto = denyReason == null;
+            _modeAuto.Enabled = allowAuto;
+            if (!allowAuto && _modeAuto.Checked)
+            {
+                bool was = _filling;
+                _filling = true;
+                _modeManual.Checked = true;
+                _filling = was;
+            }
+            _modeNote.Text = _modeAuto.Checked
+                ? "Bill thanh toán xong tự xuất hóa đơn với người mua mặc định của bill. Chỉ áp dụng cho bill thanh toán từ lúc bật."
+                : "Thu ngân bấm Xuất HĐĐT cho từng bill.";
+            _toolTip.SetToolTip(_modeAuto, denyReason ?? "");
+            _toolTip.SetToolTip(_modePanel, denyReason ?? "");
         }
 
         private void SetBusy(bool busy, string text)

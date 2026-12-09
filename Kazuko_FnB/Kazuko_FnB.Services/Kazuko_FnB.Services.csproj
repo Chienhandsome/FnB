@@ -74,6 +74,10 @@
     <Compile Include="AppFood\AppFoodProviders.cs" />
     <Compile Include="AppFood\AppFoodRules.cs" />
     <Compile Include="AppFood\AppFoodService.cs" />
+    <Compile Include="EInvoice\EInvoiceAutoQueue.cs" />
+    <Compile Include="EInvoice\EInvoiceAutoQueue.Process.cs" />
+    <Compile Include="EInvoice\EInvoiceAutoRules.cs" />
+    <Compile Include="EInvoice\EInvoiceAutoSignal.cs" />
     <Compile Include="EInvoice\EInvoiceBackupCompanion.cs" />
     <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.cs" />

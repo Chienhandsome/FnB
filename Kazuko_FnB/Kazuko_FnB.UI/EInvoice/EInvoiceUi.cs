@@ -13,6 +13,9 @@ namespace Kazuko_FnB.UI
     /// <summary>Phần dùng chung của các màn hóa đơn điện tử (docs/specs/hoa-don-dien-tu/giao-dien.md).</summary>
     internal static class EInvoiceUi
     {
+        public const string MenuRootId = "ext.einvoice";
+        public const string MenuRootTitle = "HĐĐT";
+        public const string QuickGroupTitle = "Hóa đơn điện tử";
         public const string ListMenuId = "ext.einvoice.list";
         public const string ConfigMenuId = "ext.einvoice.config";
         public const string ListTitle = "Danh sách HĐĐT";

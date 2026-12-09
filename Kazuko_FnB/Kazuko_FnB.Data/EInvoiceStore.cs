@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class EInvoiceStore
     {
         public const string Suffix = "_HDDT";
-        public const int SchemaVersion = 2;
+        public const int SchemaVersion = 3;
 
         private static readonly object CreateLock = new object();
 
@@ -96,6 +96,28 @@ namespace Kazuko_FnB.Data
             "UPDATE HDDT_PHIENBAN SET PHIENBAN = 2"
         };
 
+        /// <summary>
+        /// Phiên bản 3 (docs/specs/hddt-tu-dong): chế độ phát hành tự động (CHEDO, MOCTUDONG) và bảng hàng đợi HDDT_TUDONG.
+        /// </summary>
+        private static readonly string[] UpgradeTo3 =
+        {
+            "ALTER TABLE HDDT_KETNOI ADD CHEDO SMALLINT",
+            "ALTER TABLE HDDT_KETNOI ADD MOCTUDONG TIMESTAMP",
+            "CREATE TABLE HDDT_TUDONG (" +
+                "TDONHANGID VARCHAR(40)" + Utf + " NOT NULL PRIMARY KEY, " +
+                "DCUAHANGID VARCHAR(40)" + Utf + ", " +
+                "TRANGTHAI SMALLINT, " +
+                "SOLANTHU INTEGER, " +
+                "LANTHUKE TIMESTAMP, " +
+                "HDDT_HOADONID VARCHAR(40)" + Utf + ", " +
+                "LYDO VARCHAR(1000)" + Utf + ", " +
+                "BUOCCUOI VARCHAR(20)" + Utf + ", " +
+                "GIOTAO TIMESTAMP, " +
+                "GIOSUA TIMESTAMP)",
+            "CREATE INDEX HDDT_TUDONG_TT ON HDDT_TUDONG (TRANGTHAI, LANTHUKE)",
+            "UPDATE HDDT_PHIENBAN SET PHIENBAN = 3"
+        };
+
         /// <summary>Đường dẫn file HĐĐT đi kèm một CSDL: cùng thư mục, tên + "_HDDT.FDB".</summary>
         public static string PathFor(string databasePath)
         {
@@ -136,6 +158,8 @@ namespace Kazuko_FnB.Data
                         int version = DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT MAX(PHIENBAN) FROM HDDT_PHIENBAN"));
                         if (version < 2)
                             RunAll(conn, UpgradeTo2);
+                        if (version < 3)
+                            RunAll(conn, UpgradeTo3);
                     }
                 }
                 catch (FbException ex)

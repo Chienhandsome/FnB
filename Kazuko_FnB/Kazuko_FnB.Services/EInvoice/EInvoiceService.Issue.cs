@@ -138,9 +138,12 @@ namespace Kazuko_FnB.Services
             rec.SendCount = 1;
             Apply(rec, r, true);
             Save(rec, user);
-            Log(rec.Id, "Xuất hóa đơn", r);
+            Log(rec.Id, "Xuất hóa đơn", r, actor);
             if (rec.Status == EInvoiceStatus.Succeeded)
+            {
+                TrySyncAutoDone(rec);
                 TryAuditIssuedOrReplaced(rec, null, actor);
+            }
             return rec;
         }
 
@@ -171,9 +174,12 @@ namespace Kazuko_FnB.Services
                 Apply(rec, r, false);
             }
             Save(rec, actor == null ? null : actor.UserName);
-            Log(rec.Id, "Kiểm tra lại", r);
+            Log(rec.Id, "Kiểm tra lại", r, actor);
             if (prevStatus != EInvoiceStatus.Succeeded && rec.Status == EInvoiceStatus.Succeeded)
+            {
+                TrySyncAutoDone(rec);
                 TryAuditIssuedOrReplaced(rec, null, actor);
+            }
             return rec;
         }
 
@@ -193,9 +199,12 @@ namespace Kazuko_FnB.Services
             else
                 Apply(rec, r, false);
             Save(rec, actor == null ? null : actor.UserName);
-            Log(rec.Id, "Gửi tiếp", r);
+            Log(rec.Id, "Gửi tiếp", r, actor);
             if (prevStatus != EInvoiceStatus.Succeeded && rec.Status == EInvoiceStatus.Succeeded)
+            {
+                TrySyncAutoDone(rec);
                 TryAuditIssuedOrReplaced(rec, null, actor);
+            }
             return rec;
         }
 
@@ -319,6 +328,30 @@ namespace Kazuko_FnB.Services
                 }
             }
             _repo.UpdateRecord(rec);
+        }
+
+        private void TrySyncAutoDone(EInvoiceRecord rec)
+        {
+            if (rec == null || string.IsNullOrEmpty(rec.BillId))
+                return;
+            try
+            {
+                var autoRepo = new EInvoiceAutoRepository(_repo.FilePath);
+                EInvoiceAutoItem item = autoRepo.GetByBillId(rec.BillId);
+                if (item != null && item.State != EInvoiceAutoState.Done)
+                {
+                    item.State = EInvoiceAutoState.Done;
+                    item.RecordId = rec.Id;
+                    item.NextRetryAt = null;
+                    item.Reason = null;
+                    item.ModifiedAt = DbHelper.Now();
+                    autoRepo.Update(item);
+                    EInvoiceAutoSignal.Wake();
+                }
+            }
+            catch
+            {
+            }
         }
 
         private void TryAuditIssuedOrReplaced(EInvoiceRecord rec, EInvoiceRecord original, UserSession actor)

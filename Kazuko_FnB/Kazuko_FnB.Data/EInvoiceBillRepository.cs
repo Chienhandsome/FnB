@@ -46,6 +46,65 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        /// <summary>
+        /// Dò bill bán hàng đã thanh toán đủ điều kiện tự xuất (docs/specs/hddt-tu-dong/nghiep-vu.md §2):
+        /// LOAI = 0, DATHANHTOAN = 30, STATUS = 30, TONGCONG &gt; 0, GIOTHANHTOAN &gt;= since.
+        /// storeId rỗng = kết nối dùng chung (không chia cửa hàng), bỏ qua các cửa hàng trong excludedStoreIds.
+        /// </summary>
+        public List<EInvoiceBillSummary> ListEligiblePaidBillsSince(
+            DateTime since,
+            string storeId,
+            ICollection<string> excludedStoreIds = null)
+        {
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                var args = new List<object>
+                {
+                    "@P", PaidFlag,
+                    "@S", ActiveStatus,
+                    "@SINCE", since
+                };
+                string sql =
+                    "SELECT H.ID, H.DCUAHANGID " +
+                    "FROM TDONHANG H " +
+                    "WHERE H.LOAI = 0 AND H.DATHANHTOAN = @P AND H.STATUS = @S AND H.TONGCONG > 0 AND H.GIOTHANHTOAN >= @SINCE";
+                if (!string.IsNullOrEmpty(storeId))
+                {
+                    sql += " AND H.DCUAHANGID = @ST";
+                    args.Add("@ST");
+                    args.Add(storeId);
+                }
+                else if (excludedStoreIds != null && excludedStoreIds.Count > 0)
+                {
+                    var placeholders = new List<string>();
+                    int idx = 0;
+                    foreach (string ex in excludedStoreIds)
+                    {
+                        if (string.IsNullOrEmpty(ex))
+                            continue;
+                        string p = "@EX" + idx++;
+                        placeholders.Add(p);
+                        args.Add(p);
+                        args.Add(ex);
+                    }
+                    if (placeholders.Count > 0)
+                        sql += " AND (H.DCUAHANGID IS NULL OR H.DCUAHANGID NOT IN (" + string.Join(", ", placeholders.ToArray()) + "))";
+                }
+                sql += " ORDER BY H.GIOTHANHTOAN ASC, H.ID ASC";
+                DataTable dt = DbHelper.Table(conn, null, sql, args.ToArray());
+                var list = new List<EInvoiceBillSummary>(dt.Rows.Count);
+                foreach (DataRow r in dt.Rows)
+                {
+                    list.Add(new EInvoiceBillSummary
+                    {
+                        Id = DbHelper.Str(r["ID"]),
+                        StoreId = DbHelper.Str(r["DCUAHANGID"]) ?? ""
+                    });
+                }
+                return list;
+            });
+        }
+
         /// <summary>Tóm tắt các bill theo ID bất kể trạng thái (để nhận ra bill đã hủy/đổi tiền). Bill không còn thì không có trong kết quả.</summary>
         public Dictionary<string, EInvoiceBillSummary> LoadSummaries(ICollection<string> billIds)
         {

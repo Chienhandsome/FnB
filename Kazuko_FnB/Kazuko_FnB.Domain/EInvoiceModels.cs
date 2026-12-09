@@ -115,6 +115,21 @@ namespace Kazuko_FnB.Domain
         }
     }
 
+    /// <summary>Chế độ phát hành HĐĐT của một cửa hàng (docs/specs/hddt-tu-dong/nghiep-vu.md §1).</summary>
+    public enum EInvoiceIssueMode
+    {
+        Manual = 0,
+        Auto = 1
+    }
+
+    /// <summary>Trạng thái một bill trong hàng đợi tự động HDDT_TUDONG (docs/specs/hddt-tu-dong/nghiep-vu.md §5).</summary>
+    public enum EInvoiceAutoState
+    {
+        Waiting = 0,
+        Done = 1,
+        NeedsManual = 2
+    }
+
     /// <summary>Kết nối HĐĐT của một cửa hàng (bảng HDDT_KETNOI). Settings giữ cả ô bí mật ở dạng chữ thường trong bộ nhớ.</summary>
     public sealed class EInvoiceConnection
     {
@@ -134,6 +149,8 @@ namespace Kazuko_FnB.Domain
         public string TemplateCode { get; set; }
         public string DefaultTaxCode { get; set; }
         public bool IsActive { get; set; }
+        public EInvoiceIssueMode Mode { get; set; }
+        public DateTime? AutoSince { get; set; }
         public string ModifiedBy { get; set; }
         public DateTime? ModifiedAt { get; set; }
 
@@ -142,6 +159,22 @@ namespace Kazuko_FnB.Domain
             string v;
             return key != null && Settings.TryGetValue(key, out v) ? v : null;
         }
+    }
+
+    /// <summary>Một dòng trong bảng hàng đợi tự động HDDT_TUDONG (một dòng mỗi bill).</summary>
+    public sealed class EInvoiceAutoItem
+    {
+        public string BillId { get; set; }
+        public string StoreId { get; set; }
+        public EInvoiceAutoState State { get; set; }
+        public int Attempts { get; set; }
+        public DateTime? NextRetryAt { get; set; }
+        public string RecordId { get; set; }
+        public string Reason { get; set; }
+        /// <summary>Bước vừa gọi: Issue / CheckAgain / SendPending (để phân biệt Lỗi từ Issue và Lỗi từ CheckAgain).</summary>
+        public string LastStep { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ModifiedAt { get; set; }
     }
 
     public sealed class EInvoiceBuyer

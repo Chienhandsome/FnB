@@ -99,6 +99,7 @@ namespace Kazuko_FnB
                         settings.UseServer, settings.ServerHost, session.DatabasePath);
                     main.EnableAutoBackupOnShown = true;
                     main.EnableRemoteServerOnShown = true;
+                    main.EnableEInvoiceAutoOnShown = true;
                     Application.Run(main);
                     if (!main.LogoutRequested)
                         return 0;

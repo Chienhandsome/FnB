@@ -21,6 +21,7 @@ namespace Kazuko_FnB.UI
         {
             public string Text;
             public EInvoiceStatus? Status;
+            public bool NeedsManualOnly;
             public override string ToString() { return Text; }
         }
 
@@ -45,6 +46,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnPdf;
         private readonly FlatButton _btnReplace;
         private readonly FlatButton _btnAbandon;
+        private readonly FlatButton _btnRetryAuto;
         private readonly FlatButton _btnLog;
 
         private List<EInvoiceListRow> _rows = new List<EInvoiceListRow>();
@@ -65,6 +67,7 @@ namespace Kazuko_FnB.UI
             _btnPdf = AddAction(s, font, "Tải PDF", null, delegate { DoPdf(); });
             _btnReplace = AddAction(s, font, "Lập HĐ thay thế", null, delegate { DoReplace(); });
             _btnAbandon = AddAction(s, font, "Đánh dấu bỏ", "danger", delegate { DoAbandon(); });
+            _btnRetryAuto = AddAction(s, font, "Thử tự động lại", null, delegate { DoRetryAuto(); });
             _btnLog = AddAction(s, font, "Nhật ký", null, delegate { DoLog(); });
             _btnAbandon.Visible = session.IsAdmin;
             _actions.Padding = new Padding((int)(8 * s), 0, (int)(8 * s), (int)(4 * s));
@@ -108,6 +111,7 @@ namespace Kazuko_FnB.UI
             _store.DisplayMember = "Name";
             _store.SelectedIndex = 0;
             _status.Items.Add(new StatusOption { Text = "Tất cả" });
+            _status.Items.Add(new StatusOption { Text = "Cần xuất tay", NeedsManualOnly = true });
             foreach (EInvoiceStatus st in Enum.GetValues(typeof(EInvoiceStatus)))
                 _status.Items.Add(new StatusOption { Text = EInvoiceStatusText.Of(st), Status = st });
             _status.SelectedIndex = 0;
@@ -194,6 +198,7 @@ namespace Kazuko_FnB.UI
             AddColumn(s, "Bàn", 90, false);
             AddColumn(s, "Tổng tiền", 110, true);
             AddColumn(s, "Trạng thái", 130, false);
+            AddColumn(s, "Tự động", 125, false);
             AddColumn(s, "Loại", 75, false);
             AddColumn(s, "Ký hiệu", 85, false);
             AddColumn(s, "Số HĐ", 75, false);
@@ -269,8 +274,15 @@ namespace Kazuko_FnB.UI
             string q = (_search.Text ?? "").Trim();
             foreach (EInvoiceListRow r in _rows)
             {
-                if (opt != null && opt.Status.HasValue && r.Status != opt.Status.Value)
+                if (opt != null && opt.NeedsManualOnly)
+                {
+                    if (r.AutoItem == null || r.AutoItem.State != EInvoiceAutoState.NeedsManual)
+                        continue;
+                }
+                else if (opt != null && opt.Status.HasValue && r.Status != opt.Status.Value)
+                {
                     continue;
+                }
                 if (q.Length > 0 && !Matches(r, q))
                     continue;
                 yield return r;
@@ -291,34 +303,42 @@ namespace Kazuko_FnB.UI
         {
             string keep = Selected() == null ? null : Selected().Bill.Id;
             _grid.Rows.Clear();
-            int count = 0, ok = 0;
+            int count = 0, ok = 0, needsManual = 0;
             decimal issued = 0m;
             foreach (EInvoiceListRow r in Filtered())
             {
                 EInvoiceRecord rec = r.Record;
                 string status = EInvoiceStatusText.Of(r.Status) + (r.BillChanged ? " · Bill đã đổi" : "");
+                string autoText = EInvoiceAutoRules.FormatAutoStateText(r.AutoItem);
+                string errorText = rec != null
+                    ? (string.IsNullOrEmpty(rec.LastError) ? r.ReplacesText : rec.LastError)
+                    : (r.AutoItem != null ? (r.AutoItem.Reason ?? "") : "");
                 int i = _grid.Rows.Add(
                     r.Bill.Ngay.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
                     r.Bill.BillNumber,
                     r.Bill.TableName,
                     EInvoiceUi.Money(r.Bill.TongCong),
                     status,
+                    autoText,
                     rec == null ? "" : rec.IsReplacement ? "Thay thế" : "Gốc",
                     rec == null ? "" : rec.Symbol,
                     rec == null ? "" : rec.InvoiceNumber,
                     rec == null ? "" : rec.TaxAuthorityCode,
                     rec == null ? "" : (rec.Buyer == null ? "Khách lẻ" : rec.Buyer.DisplayName),
                     rec == null ? "" : EInvoiceProviderRegistry.NameOf(rec.ProviderCode),
-                    rec == null ? "" : (string.IsNullOrEmpty(rec.LastError) ? r.ReplacesText : rec.LastError));
+                    errorText);
                 DataGridViewRow row = _grid.Rows[i];
                 row.Tag = r;
-                row.Cells[ErrorColumn].ToolTipText = rec == null ? "" : rec.LastError;
+                row.Cells[AutoColumn].ToolTipText = EInvoiceAutoRules.FormatAutoTooltip(r.AutoItem);
+                row.Cells[ErrorColumn].ToolTipText = rec != null ? rec.LastError : (r.AutoItem != null ? r.AutoItem.Reason : "");
                 count++;
                 if (r.Status == EInvoiceStatus.Succeeded)
                 {
                     ok++;
                     issued += rec.Total;
                 }
+                if (r.AutoItem != null && r.AutoItem.State == EInvoiceAutoState.NeedsManual)
+                    needsManual++;
                 if (keep != null && r.Bill.Id == keep)
                 {
                     _grid.ClearSelection();
@@ -326,12 +346,16 @@ namespace Kazuko_FnB.UI
                     _grid.CurrentCell = row.Cells[0];
                 }
             }
-            _footer.Text = "Số bill: " + count + "     Đã xuất thành công: " + ok + "     Tổng tiền đã xuất: " + EInvoiceUi.Money(issued);
+            _footer.Text = "Số bill: " + count + "     Đã xuất thành công: " + ok
+                + "     Tổng tiền đã xuất: " + EInvoiceUi.Money(issued)
+                + "     Cần xuất tay: " + needsManual;
             PaintRows(ThemeManager.Current);
             UpdateButtons();
         }
 
-        private const int ErrorColumn = 11;
+        private const int StatusColumn = 4;
+        private const int AutoColumn = 5;
+        private const int ErrorColumn = 12;
 
         private EInvoiceListRow Selected()
         {
@@ -374,7 +398,12 @@ namespace Kazuko_FnB.UI
                     continue;
                 row.DefaultCellStyle.BackColor = r.BillChanged ? warn : Color.Empty;
                 bool bad = r.Status == EInvoiceStatus.Failed || r.Status == EInvoiceStatus.Rejected || r.Status == EInvoiceStatus.Unknown;
-                row.Cells[4].Style.ForeColor = bad ? t.Danger : r.Status == EInvoiceStatus.Succeeded ? t.Success : Color.Empty;
+                row.Cells[StatusColumn].Style.ForeColor = bad ? t.Danger : r.Status == EInvoiceStatus.Succeeded ? t.Success : Color.Empty;
+                EInvoiceAutoItem ai = r.AutoItem;
+                row.Cells[AutoColumn].Style.ForeColor = ai == null ? Color.Empty
+                    : ai.State == EInvoiceAutoState.NeedsManual ? t.Danger
+                    : ai.State == EInvoiceAutoState.Done ? t.Success
+                    : Color.Empty;
             }
         }
 

@@ -48,6 +48,11 @@ namespace Kazuko_FnB.UI
         private readonly ComboBox _tax = Combo();
         private readonly Label _taxNote = new Label { AutoSize = false, UseMnemonic = false, Tag = "muted", Text = "Dùng khi bill không cộng thuế; giá bán coi là đã gồm thuế." };
         private readonly ThemedCheckBox _active = new ThemedCheckBox { Text = "Đang dùng", AutoSize = true };
+        private readonly Panel _modePanel = new Panel();
+        private readonly ThemedRadioButton _modeManual = new ThemedRadioButton { Text = "Thủ công", AutoSize = true, Checked = true };
+        private readonly ThemedRadioButton _modeAuto = new ThemedRadioButton { Text = "Tự động sau thanh toán", AutoSize = true };
+        private readonly Label _modeNote = new Label { AutoSize = false, UseMnemonic = false, Tag = "muted" };
+        private readonly ToolTip _toolTip = new ToolTip();
         private readonly FlatButton _save = new FlatButton { Text = "Lưu", Tag = "primary" };
         private readonly FlatButton _revert = new FlatButton { Text = "Hủy thay đổi" };
         private readonly Label _denied = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "Chỉ quản trị viên được cấu hình kết nối hóa đơn điện tử." };
@@ -73,6 +78,7 @@ namespace Kazuko_FnB.UI
             _stores.Font = font;
             _stores.ItemHeight = (int)(32 * s);
             _right.Padding = new Padding((int)(16 * s), (int)(10 * s), (int)(16 * s), 0);
+            _right.AutoScroll = true;
             _stores.Width = (int)(300 * s);
             BuildRight(s, font);
             Controls.Add(_right);
@@ -116,13 +122,28 @@ namespace Kazuko_FnB.UI
             _taxNote.Font = EInvoiceUi.Font(9.5f);
             AddRow(s, font, "Thuế suất mặc định", Frame(_tax), 220, _taxNote, 420);
             _active.Font = font;
-            _active.Location = new Point(Left0(s) + (int)(175 * s), Y(s) + (int)(6 * s));
+            _active.Location = new Point(Left0(s) + (int)(175 * s), Y(s) + (int)(4 * s));
             _right.Controls.Add(_active);
-            _row++;
+            int modeTop = Y(s) + (int)(34 * s);
+            var modeCap = new Label { Text = "Chế độ phát hành", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            modeCap.SetBounds(Left0(s), modeTop, (int)(170 * s), (int)(30 * s));
+            _modeManual.Font = font;
+            _modeAuto.Font = font;
+            _modePanel.SetBounds(Left0(s) + (int)(175 * s), modeTop, (int)(460 * s), (int)(30 * s));
+            _modeManual.Location = new Point(0, (int)(3 * s));
+            _modeAuto.Location = new Point((int)(130 * s), (int)(3 * s));
+            _modePanel.Controls.Add(_modeManual);
+            _modePanel.Controls.Add(_modeAuto);
+            _modeNote.Font = EInvoiceUi.Font(9.5f);
+            _modeNote.SetBounds(Left0(s) + (int)(175 * s), modeTop + (int)(30 * s), (int)(560 * s), (int)(36 * s));
+            _right.Controls.Add(modeCap);
+            _right.Controls.Add(_modePanel);
+            _right.Controls.Add(_modeNote);
+            int btnTop = modeTop + (int)(72 * s);
             _save.Font = font;
             _revert.Font = font;
-            _save.SetBounds(Left0(s) + (int)(175 * s), Y(s) + (int)(8 * s), (int)(120 * s), (int)(38 * s));
-            _revert.SetBounds(Left0(s) + (int)(305 * s), Y(s) + (int)(8 * s), (int)(140 * s), (int)(38 * s));
+            _save.SetBounds(Left0(s) + (int)(175 * s), btnTop, (int)(120 * s), (int)(38 * s));
+            _revert.SetBounds(Left0(s) + (int)(305 * s), btnTop, (int)(140 * s), (int)(38 * s));
             _right.Controls.Add(_save);
             _right.Controls.Add(_revert);
             _buttons.AddRange(new[] { _test, _getSymbols, _save, _revert });
@@ -205,7 +226,10 @@ namespace Kazuko_FnB.UI
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                _toolTip.Dispose();
+            }
             base.Dispose(disposing);
         }
     }

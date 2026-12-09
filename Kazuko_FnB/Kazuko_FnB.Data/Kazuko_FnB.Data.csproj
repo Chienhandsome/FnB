@@ -59,6 +59,7 @@
     <Compile Include="EInvoiceRepository.cs" />
     <Compile Include="EInvoiceRepository.Records.cs" />
     <Compile Include="EInvoiceBillRepository.cs" />
+    <Compile Include="EInvoiceAutoRepository.cs" />
     <Compile Include="ActivityLogRepository.cs" />
     <Compile Include="BillReportScopeSql.cs" />
     <Compile Include="CancelledBillRepository.cs" />

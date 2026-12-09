@@ -73,6 +73,8 @@ namespace Kazuko_FnB.Domain
         public EInvoiceBillSummary Bill { get; set; }
         /// <summary>Dòng HĐĐT mới nhất của bill; null = chưa xuất.</summary>
         public EInvoiceRecord Record { get; set; }
+        /// <summary>Dòng hàng đợi tự động (HDDT_TUDONG); null = bill không qua hàng đợi.</summary>
+        public EInvoiceAutoItem AutoItem { get; set; }
         /// <summary>Bill đã hủy hoặc tổng tiền khác lúc xuất (nghiep-vu §6).</summary>
         public bool BillChanged { get; set; }
         /// <summary>Dòng thay thế: "Thay thế cho &lt;ký hiệu&gt; số &lt;số&gt;" (sửa đổi 1); rỗng với hóa đơn gốc.</summary>

@@ -87,6 +87,23 @@ namespace Kazuko_FnB.UI
             get { return DeviceDpi / 96f; }
         }
 
+        /// <summary>Gán số huy hiệu đỏ trên tiêu đề thẻ có tên khớp (0 để ẩn).</summary>
+        internal void SetCardBadge(string groupTitle, int count)
+        {
+            foreach (QuickAccessCard c in _cards)
+            {
+                if (string.Equals(c.Title, groupTitle, StringComparison.Ordinal))
+                {
+                    if (c.BadgeCount != count)
+                    {
+                        c.BadgeCount = count;
+                        c.Invalidate();
+                    }
+                    break;
+                }
+            }
+        }
+
         public void ApplyTheme(ThemeTokens t)
         {
             ApplyTheme(t, t.Background);
@@ -108,6 +125,8 @@ namespace Kazuko_FnB.UI
                 c.AccentColor = t.Primary;
                 c.GradientFrom = Draw.GradFrom(t);
                 c.GradientTo = Draw.GradTo(t);
+                c.BadgeBackColor = t.Danger;
+                c.BadgeForeColor = t.OnPrimary;
                 c.Invalidate();
             }
             foreach (StatTile st in _tiles)

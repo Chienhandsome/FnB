@@ -69,6 +69,38 @@ namespace Kazuko_FnB.UI
                 dlg.ShowDialog(owner);
         }
 
+        /// <summary>Hộp xác nhận lần đầu bật Tự động (docs/specs/hddt-tu-dong/giao-dien.md §1): nút Bật tự động (cam) / Thôi.</summary>
+        public static bool ConfirmAutoMode(IWin32Window owner, string storeName)
+        {
+            string label = string.IsNullOrWhiteSpace(storeName) ? "(dùng chung)" : storeName.Trim();
+            string message = "Từ bây giờ mọi bill thanh toán ở cửa hàng " + label
+                + " sẽ tự phát hành hóa đơn thật, gửi cơ quan thuế. Tiếp tục?";
+            Msg.CallsForTest++;
+            Msg.LastTextForTest = message;
+            if (Msg.SilentForTest)
+                return false;
+            using (var dlg = new EInvoiceAutoConfirmDialog(message))
+                return dlg.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        private sealed class EInvoiceAutoConfirmDialog : ThemedDialog
+        {
+            public EInvoiceAutoConfirmDialog(string message)
+                : base("Bật tự động phát hành HĐĐT", "", 480, 210)
+            {
+                var lbl = new Label
+                {
+                    Dock = DockStyle.Fill,
+                    Text = message,
+                    Font = EInvoiceUi.Font(10.5f),
+                    UseMnemonic = false
+                };
+                Body.Controls.Add(lbl);
+                AddButton("Bật tự động", "primary", delegate { DialogResult = DialogResult.OK; });
+                AddButton("Thôi", null, delegate { DialogResult = DialogResult.Cancel; });
+            }
+        }
+
         /// <summary>Chỉ cho --render-screen.</summary>
         internal static EInvoiceTextDialog CreateForPreview()
         {

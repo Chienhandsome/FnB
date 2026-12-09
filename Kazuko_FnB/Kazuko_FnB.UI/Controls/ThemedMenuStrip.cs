@@ -448,7 +448,7 @@ namespace Kazuko_FnB.UI.Controls
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? _t.Text : _t.TextMuted;
+            e.TextColor = !e.Item.Enabled ? _t.TextMuted : (e.Item.ForeColor == _t.Danger ? _t.Danger : _t.Text);
             if (!(e.Item.Owner is ToolStripDropDown) && (e.Item.Selected || e.Item.Pressed))
                 e.TextColor = Color.White;
             base.OnRenderItemText(e);
