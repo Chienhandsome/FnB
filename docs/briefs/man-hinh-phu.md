@@ -1,15 +1,20 @@
 # Brief: Màn hình phụ cho khách + cây hiển thị giá (09/12/2026)
 
-Spec: [`docs/specs/man-hinh-phu/`](../specs/man-hinh-phu/index.md). Base `50f1ae7`. Chỉ viết spec, chưa code, chưa commit.
+Spec: [`docs/specs/man-hinh-phu/`](../specs/man-hinh-phu/index.md) (duyệt 09/12, Q1–Q4 theo đề xuất). Code: commit `1f3aa28` (base `807b95a`), issue #104.
 
 ## Đã làm
-- Đọc app gốc: form `Màn hình phụ` (bản cảm ứng, đẩy bill khi bấm Thanh toán, xóa khi Thoát; logo/tên/địa chỉ/điện thoại) và cây hiển thị giá COM trong `Hóa đơn nhà hàng` (2 dòng 9600 baud theo từng món + THANH TOAN; 1 dòng 2400 baud tổng tiền).
-- Tra bản copy `DATA.fdb`: 5 khóa `CoManHinhPhu` (=30), `LogoManHinhPhu`, `CoCayHienThiGia`, `CongSuDung`, `CayHienThiGia1Dong` đã có trong `SCONFIG` và đã hiện ở Cấu hình toàn hệ thống; chưa có code đọc.
-- Chiến chốt trước khi viết: cả cửa sổ màn 2 lẫn trang web LAN; cập nhật như app gốc; thêm VietQR + câu chào/cảm ơn; làm luôn cây giá.
-- Viết 4 file spec: cài đặt mới để ở `customer-display.dat` (không thêm khóa SCONFIG), trang web `/cd/` ghép thiết bị như KDS, VietQR dùng lại cấu hình Order từ xa.
+- Spec: đọc app gốc (form Màn hình phụ bản cảm ứng; cây giá COM trong Hóa đơn nhà hàng: 2 dòng 9600 baud, 1 dòng 2400 baud); 5 khóa SCONFIG có sẵn; cài đặt mới ở `customer-display.dat`.
+- agy 1 vòng (neon-high), 40 file +6967 −2:
+  - Services `CustomerDisplay/`: hub trạng thái Chờ/Bill/Cảm ơn, dựng bill, cài đặt, chữ + ghi nền cây giá.
+  - Services `Remote/`: trang web `/cd/` trên máy chủ LAN, ghép thiết bị bằng QR (token băm, lockout riêng, tách với KDS/Order).
+  - UI `CustomerDisplay/`: cửa sổ màn 2 không lấy focus, theo dõi cắm/rút màn; hộp cấu hình mở từ Cấu hình toàn hệ thống.
+  - Nối vào hộp thanh toán (F11 → Bill, VietQR khi có chuyển khoản, trả xong → Cảm ơn N giây, hủy → Chờ) và quầy (cây giá theo món/tổng).
+- Kiểm: đọc hết diff, build đạt (0 cảnh báo mới), Test-AgyScope + Test-Rules ĐẠT. Không chạy selftest. Claude sửa 0.
 
-## Việc tiếp
-- Chiến duyệt 09/12 (Q1–Q4 theo đề xuất), dặn **chưa code**. Khi Chiến bảo làm: giao agy 1 đợt `man-hinh-phu`.
+## Chưa kiểm (cần kiểm tay)
+- Máy 2 màn hình (A1–A4), luồng bill/cảm ơn/thanh toán chung (B), quét VietQR bằng app ngân hàng (C), tablet trang web (D), cây giá thật hoặc COM ảo (E), 125% DPI.
 
-## Chưa kiểm
-- Chưa có cây hiển thị giá thật để đối chiếu byte; chưa chạy app gốc bản cảm ứng xem bố cục thật.
+## Ghi nhận
+- Có thêm dòng "Nợ cũ" khi ≠ 0 (ngoài spec, chỉ hiển thị). Cây giá 2 dòng: tiền = SL × giá như app gốc.
+- `cd.js` 529 dòng; CSS dùng `var()` (TV Android rất cũ có thể sai màu). Xem trước trong hộp cấu hình chỉ có trạng thái Chờ.
+- CSDL mẫu `CoManHinhPhu` = 30: quán có 2 màn sẽ thấy cửa sổ ngay sau cập nhật (ghi vào ghi chú phát hành).
