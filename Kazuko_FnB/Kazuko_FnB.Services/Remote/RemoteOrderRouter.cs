@@ -30,6 +30,7 @@ namespace Kazuko_FnB.Services.Remote
         private readonly RemoteInvoicePrintHandler _invoicePrintHandler;
         private readonly KdsRouter _kdsRouter;
         private readonly CustomerDisplayRouter _cdRouter;
+        private readonly TvRouter _tvRouter;
 
         public RemoteOrderRouter(
             string databasePath,
@@ -42,7 +43,8 @@ namespace Kazuko_FnB.Services.Remote
             Action<string> onTableChanged = null,
             RemoteInvoicePrintHandler invoicePrintHandler = null,
             KdsRouter kdsRouter = null,
-            CustomerDisplayRouter cdRouter = null)
+            CustomerDisplayRouter cdRouter = null,
+            TvRouter tvRouter = null)
         {
             _databasePath = databasePath;
             _storeName = storeName ?? "";
@@ -55,6 +57,7 @@ namespace Kazuko_FnB.Services.Remote
             _invoicePrintHandler = invoicePrintHandler;
             _kdsRouter = kdsRouter;
             _cdRouter = cdRouter;
+            _tvRouter = tvRouter;
         }
 
         public void Handle(HttpListenerContext ctx)
@@ -74,6 +77,11 @@ namespace Kazuko_FnB.Services.Remote
                 if (_cdRouter != null && CustomerDisplayRouter.IsCustomerDisplayPath(path))
                 {
                     _cdRouter.Handle(method, path, req, res);
+                    return;
+                }
+                if (_tvRouter != null && TvRouter.IsTvPath(path))
+                {
+                    _tvRouter.Handle(method, path, req, res);
                     return;
                 }
 

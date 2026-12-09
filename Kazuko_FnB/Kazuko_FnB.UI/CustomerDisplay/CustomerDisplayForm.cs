@@ -141,6 +141,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                 _scrollOffset = 0f;
             }
 
+            SyncIdleSlideshow();
             Invalidate();
         }
 
@@ -266,6 +267,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                 }
                 DisposeLogo();
                 DisposeQr();
+                DisposeIdleSlideshow();
             }
             base.Dispose(disposing);
         }

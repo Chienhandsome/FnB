@@ -13,8 +13,7 @@ namespace Kazuko_FnB.UI.Tv
 {
     /// <summary>
     /// Màn Quản trị ▸ TV quảng cáo (mở dạng tab, docs/specs/tv-quang-cao/giao-dien.md §1):
-    /// dải trạng thái máy chủ LAN đầu màn, 3 tab (TV | Thư viện media | Danh sách phát) và thanh nút Ghi / Thoát.
-    /// Đợt 1 (tv-d1): quản trị dữ liệu &amp; thư viện; phần ghép TV / phát web /tv/ sẽ có ở đợt 2.
+    /// dải trạng thái máy chủ LAN + cảnh báo đổi IP đầu màn, 3 tab (TV | Thư viện media | Danh sách phát) và thanh nút Ghi / Thoát.
     /// </summary>
     internal sealed partial class TvAdminView : UserControl, IConfirmCloseView, IScreenPreview
     {
@@ -30,14 +29,6 @@ namespace Kazuko_FnB.UI.Tv
 
         private readonly Panel _topBar = new Panel { Dock = DockStyle.Top };
         private readonly RemoteStatusPill _serverPill = new RemoteStatusPill();
-        private readonly Label _lblPhaseNote = new Label
-        {
-            AutoSize = false,
-            UseMnemonic = false,
-            Tag = "muted",
-            TextAlign = ContentAlignment.MiddleRight,
-            Text = "Trang chiếu cho TV sẽ có ở đợt sau"
-        };
 
         private readonly ThemedTabControl _tabs = new ThemedTabControl { Dock = DockStyle.Fill };
         private readonly TabPage _tabDevices = new TabPage("TV") { UseVisualStyleBackColor = false };
@@ -88,6 +79,7 @@ namespace Kazuko_FnB.UI.Tv
             _btnExit = RegisterButton(TvUiHelpers.MakeButton(_scale, _font, "Thoát", null, delegate { OnExitClick(); }));
             _btnSave = RegisterButton(TvUiHelpers.MakeButton(_scale, _font, "Ghi", "primary", delegate { SaveConfig(); }));
 
+            InitTvServerIntegration(_scale);
             BuildShellLayout(_scale);
             BuildDevicesTab(_scale);
             BuildLibraryTab(_scale);
@@ -123,24 +115,12 @@ namespace Kazuko_FnB.UI.Tv
             _topBar.Height = (int)Math.Round(42 * s);
             _topBar.Padding = new Padding(0, 0, 0, (int)Math.Round(6 * s));
 
-            var topLayout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                RowCount = 1,
-                Margin = new Padding(0)
-            };
-            topLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
-            topLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
-            topLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
             _serverPill.Font = _boldFont;
-            _serverPill.Dock = DockStyle.Fill;
-            _lblPhaseNote.Font = _smallFont;
-            _lblPhaseNote.Dock = DockStyle.Fill;
-            topLayout.Controls.Add(_serverPill, 0, 0);
-            topLayout.Controls.Add(_lblPhaseNote, 1, 0);
-            _topBar.Controls.Add(topLayout);
+            _serverPill.Dock = DockStyle.Top;
+            _serverPill.Height = (int)Math.Round(36 * s);
+
+            _topBar.Controls.Add(_ipWarningBox);
+            _topBar.Controls.Add(_serverPill);
 
             _footer.Height = (int)Math.Round(50 * s);
             _footer.Padding = new Padding((int)Math.Round(10 * s), (int)Math.Round(7 * s), (int)Math.Round(10 * s), (int)Math.Round(7 * s));
@@ -156,15 +136,7 @@ namespace Kazuko_FnB.UI.Tv
 
         private void LoadAllData()
         {
-            try
-            {
-                List<NetworkIpOption> ipOptions = RemoteNetworkHelper.GetLocalIpv4Options();
-                _autoIp = RemoteNetworkHelper.GetDefaultIpv4(ipOptions);
-            }
-            catch
-            {
-                _autoIp = "";
-            }
+            ReloadAutoIp();
 
             _config = _service.LoadConfig();
             _areas = _service.LoadAreas();
@@ -196,7 +168,12 @@ namespace Kazuko_FnB.UI.Tv
 
         private void OnRemoteStateChanged(object sender, EventArgs e)
         {
-            PostToUi(RefreshServerStatusBanner);
+            PostToUi(delegate
+            {
+                ReloadAutoIp();
+                RefreshServerStatusBanner();
+                UpdateDeviceActionButtons();
+            });
         }
 
         private void RefreshServerStatusBanner()
@@ -205,34 +182,45 @@ namespace Kazuko_FnB.UI.Tv
             string hostIp = "";
             int port = RemoteOrderSettings.DefaultPort;
             bool running = false;
-            bool hasHostInfo = false;
+            string lastErr = "";
+            bool accessDenied = false;
 
             try
             {
                 RemoteOrderHost host = RemoteOrderHost.Instance;
                 RemoteOrderSettings cfg = host.GetSettingsSnapshot();
                 running = host.IsRunning;
+                lastErr = host.LastError ?? "";
+                accessDenied = host.LastErrorAccessDenied;
                 port = running ? host.RunningPort : RemoteOrderSettings.NormalizePort(cfg != null ? cfg.Port : RemoteOrderSettings.DefaultPort);
                 hostIp = cfg != null ? cfg.ResolveHost(_autoIp) : _autoIp;
-                hasHostInfo = !string.IsNullOrWhiteSpace(hostIp);
             }
             catch
             {
-                hasHostInfo = false;
             }
 
             Color statusColor;
-            if (hasHostInfo)
+            if (running)
             {
-                _serverPill.Text = "Máy chủ LAN: " + hostIp + ":" + port + (running ? " · Đang chạy" : " · Đang tắt");
-                statusColor = running ? t.Success : t.TextMuted;
-                _lblPhaseNote.Visible = true;
+                string addr = !string.IsNullOrWhiteSpace(hostIp) ? (hostIp + ":" + port) : ("cổng " + port);
+                _serverPill.Text = "Máy chủ LAN: " + addr + " · Đang chạy";
+                statusColor = t.Success;
+            }
+            else if (accessDenied)
+            {
+                _serverPill.Text = "Máy chủ LAN chưa cài đặt mạng — bấm 'Cài đặt mạng' ở mục Từ xa";
+                statusColor = t.Danger;
+            }
+            else if (!string.IsNullOrWhiteSpace(lastErr))
+            {
+                _serverPill.Text = "Máy chủ LAN đang tắt · " + lastErr;
+                statusColor = t.Danger;
             }
             else
             {
-                _serverPill.Text = "Trang chiếu cho TV sẽ có ở đợt sau";
+                string addr = !string.IsNullOrWhiteSpace(hostIp) ? (hostIp + ":" + port) : ("cổng " + port);
+                _serverPill.Text = "Máy chủ LAN: " + addr + " · Đang tắt (bật ở mục Từ xa để ghép và chiếu lên TV)";
                 statusColor = t.TextMuted;
-                _lblPhaseNote.Visible = false;
             }
 
             _serverPill.StatusColor = statusColor;
@@ -240,6 +228,9 @@ namespace Kazuko_FnB.UI.Tv
             _serverPill.TextColor = running ? statusColor : t.Text;
             _serverPill.SurfaceColor = t.Background;
             _serverPill.Invalidate();
+
+            UpdateIpMismatchBanner(t, hostIp);
+            UpdateDeviceActionButtons();
         }
 
         private void MarkDirty()
@@ -259,8 +250,27 @@ namespace Kazuko_FnB.UI.Tv
         {
             try
             {
-                _service.SaveConfig(_config);
+                TvConfig saved = _service.SaveConfigPreservingServerFields(_config);
+                if (saved != null && _config != null)
+                {
+                    var byId = new Dictionary<string, TvDevice>(StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < saved.Devices.Count; i++)
+                        byId[saved.Devices[i].Id] = saved.Devices[i];
+                    for (int i = 0; i < _config.Devices.Count; i++)
+                    {
+                        TvDevice d = _config.Devices[i];
+                        TvDevice disk;
+                        if (d != null && byId.TryGetValue(d.Id, out disk))
+                        {
+                            d.TokenHash = disk.TokenHash ?? "";
+                            d.PairedIp = disk.PairedIp ?? "";
+                        }
+                    }
+                }
+                RemoteOrderHost.Instance.NotifyTvConfigChanged();
                 SetDirty(false);
+                RefreshDevicesGrid();
+                RefreshServerStatusBanner();
                 _lblFooterStatus.Text = "Đã ghi cấu hình TV quảng cáo lúc " + DateTime.Now.ToString("HH:mm:ss") + ".";
                 return true;
             }
@@ -362,6 +372,7 @@ namespace Kazuko_FnB.UI.Tv
             if (disposing)
             {
                 CancelActiveImport();
+                DisposeTvServerIntegration();
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 RemoteOrderHost.Instance.StateChanged -= OnRemoteStateChanged;
 

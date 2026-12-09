@@ -1,0 +1,246 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- Vùng chiếu media ---- */
+.tv-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #000000;
+  overflow: hidden;
+}
+
+.tv-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background-color: #000000;
+  z-index: 1;
+}
+
+.tv-layer.fade-on {
+  -webkit-transition: opacity 0.5s ease-in-out;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.tv-layer.active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.tv-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #000000;
+}
+
+.tv-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #000000;
+  z-index: 3;
+  opacity: 1;
+}
+
+.tv-video.fade-on {
+  -webkit-transition: opacity 0.45s ease-in-out;
+  transition: opacity 0.45s ease-in-out;
+}
+
+.tv-video.fade-out {
+  opacity: 0;
+}
+
+/* ---- Màn chờ & Màn thông báo ---- */
+.tv-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #000000;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 48px;
+  text-align: center;
+  z-index: 10;
+}
+
+.tv-standby-box {
+  max-width: 82%;
+}
+
+.tv-standby-logo {
+  max-width: 300px;
+  max-height: 220px;
+  object-fit: contain;
+  margin-bottom: 24px;
+}
+
+.tv-standby-store {
+  font-size: 54px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+}
+
+.tv-msg-card {
+  max-width: 780px;
+  width: 100%;
+  padding: 40px 44px;
+  background-color: #161616;
+  border: 2px solid #333333;
+  border-radius: 16px;
+}
+
+.tv-msg-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.tv-msg-body {
+  font-size: 26px;
+  color: #e0e0e0;
+  line-height: 1.5;
+}
+
+/* ---- Chữ chạy dải đáy ~8% màn ---- */
+.tv-ticker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8vh;
+  min-height: 44px;
+  max-height: 96px;
+  background-color: rgba(0, 0, 0, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  z-index: 25;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.tv-ticker-track {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 4.2vh;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.2;
+  will-change: transform;
+}
+
+/* ---- Nút bật âm thanh khi trình duyệt chặn ---- */
+.tv-sound-btn {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  padding: 24px 44px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: rgba(189, 82, 5, 0.94);
+  border: 3px solid #ffffff;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+}
+
+.tv-sound-btn:focus {
+  outline: 4px solid #ffd166;
+}
+
+/* ---- Chỉ báo mất kết nối ---- */
+.tv-offline-dot {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #e53935;
+  box-shadow: 0 0 8px rgba(229, 57, 53, 0.85);
+  z-index: 50;
+}
+
+.tv-offline-msg {
+  position: fixed;
+  top: 12px;
+  right: 38px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.72);
+  color: #ff8a80;
+  font-size: 16px;
+  font-weight: 600;
+  z-index: 50;
+}
+
+/* ---- Bảng thông tin TV (OK/Enter 3 lần) ---- */
+.tv-info-overlay {
+  position: fixed;
+  left: 28px;
+  top: 28px;
+  z-index: 60;
+  padding: 20px 26px;
+  border-radius: 12px;
+  background-color: rgba(16, 16, 16, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1.55;
+  min-width: 320px;
+}
+
+.tv-info-lbl {
+  color: #b0b0b0;
+  font-weight: 600;
+}

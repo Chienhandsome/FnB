@@ -82,6 +82,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                         _selectedScreenDevice = settings.SelectedScreenDevice ?? "";
                     }
 
+                    CustomerDisplayHub.Instance.SetDatabasePath(dbPath);
                     CustomerDisplayHub.Instance.Configure(store, settings, themeColors, logoBytes, true);
                     RemoteOrderHost.Instance.ApplyCustomerDisplayWebSettings(dbPath, settings);
                     PostToUi(ApplyWindowPolicyOnUi);

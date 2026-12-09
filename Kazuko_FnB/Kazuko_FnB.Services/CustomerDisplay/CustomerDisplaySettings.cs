@@ -59,6 +59,12 @@ namespace Kazuko_FnB.Services.CustomerDisplay
         /// <summary>Danh sách thiết bị web đã ghép (chỉ lưu băm SHA-256 của token).</summary>
         public List<CustomerDisplayStoredDevice> WebDevices { get; set; }
 
+        /// <summary>Khi ở trạng thái Chờ, chiếu danh sách phát dùng chung từ TV quảng cáo (mặc định tắt).</summary>
+        public bool IdlePlaylistEnabled { get; set; }
+
+        /// <summary>Mã danh sách phát (TvPlaylist.Id) dùng chiếu lúc rảnh trên màn hình phụ.</summary>
+        public string IdlePlaylistId { get; set; }
+
         public CustomerDisplaySettings()
         {
             Greeting = DefaultGreeting;
@@ -72,6 +78,8 @@ namespace Kazuko_FnB.Services.CustomerDisplay
             WebEnabled = false;
             WebAccessKey = "";
             WebDevices = new List<CustomerDisplayStoredDevice>();
+            IdlePlaylistEnabled = false;
+            IdlePlaylistId = "";
         }
 
         public static CustomerDisplaySettings CreateDefault()
@@ -103,6 +111,7 @@ namespace Kazuko_FnB.Services.CustomerDisplay
             ThankYouSeconds = ClampThankYouSeconds(ThankYouSeconds);
             SelectedScreenDevice = (SelectedScreenDevice ?? "").Trim();
             WebAccessKey = (WebAccessKey ?? "").Trim();
+            IdlePlaylistId = (IdlePlaylistId ?? "").Trim();
 
             var cleanDevices = new List<CustomerDisplayStoredDevice>();
             if (WebDevices != null)
@@ -146,7 +155,9 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                 SelectedScreenDevice = SelectedScreenDevice,
                 WebEnabled = WebEnabled,
                 WebAccessKey = WebAccessKey,
-                WebDevices = new List<CustomerDisplayStoredDevice>()
+                WebDevices = new List<CustomerDisplayStoredDevice>(),
+                IdlePlaylistEnabled = IdlePlaylistEnabled,
+                IdlePlaylistId = IdlePlaylistId
             };
             if (WebDevices != null)
             {

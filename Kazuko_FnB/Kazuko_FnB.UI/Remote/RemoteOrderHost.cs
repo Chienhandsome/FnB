@@ -43,6 +43,7 @@ namespace Kazuko_FnB.UI
             _server.DevicesChanged += delegate { Raise(DevicesChanged); };
             _server.KdsDevicesChanged += delegate { Raise(KdsDevicesChanged); };
             _server.CustomerDisplayDevicesChanged += delegate { Raise(CustomerDisplayDevicesChanged); };
+            _server.TvDevicesChanged += delegate { Raise(TvDevicesChanged); };
             _server.StateChanged += delegate { Raise(StateChanged); };
             _server.TableChanged += OnServerTableChanged;
         }

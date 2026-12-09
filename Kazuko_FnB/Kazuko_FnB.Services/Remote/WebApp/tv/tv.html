@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{STORE_NAME}} — TV Quảng cáo</title>
+<link rel="stylesheet" href="/tv/app/tv.css">
+</head>
+<body>
+
+<div id="tv-stage" class="tv-stage hidden">
+  <div id="tv-slide-a" class="tv-layer"></div>
+  <div id="tv-slide-b" class="tv-layer"></div>
+  <video id="tv-video" class="tv-video hidden" playsinline webkit-playsinline preload="auto"></video>
+  <audio id="tv-audio" preload="auto"></audio>
+</div>
+
+<div id="tv-standby" class="tv-screen hidden">
+  <div class="tv-standby-box">
+    <img id="standby-logo" class="tv-standby-logo hidden" alt="">
+    <div id="standby-store" class="tv-standby-store">{{STORE_NAME}}</div>
+  </div>
+</div>
+
+<div id="tv-message-screen" class="tv-screen hidden">
+  <div class="tv-msg-card">
+    <div id="tv-msg-title" class="tv-msg-title">{{STORE_NAME}}</div>
+    <div id="tv-msg-body" class="tv-msg-body"></div>
+  </div>
+</div>
+
+<div id="tv-ticker" class="tv-ticker hidden">
+  <div id="tv-ticker-track" class="tv-ticker-track"></div>
+</div>
+
+<button id="tv-sound-btn" type="button" class="tv-sound-btn hidden">Chạm để bật âm thanh</button>
+
+<div id="tv-offline-dot" class="tv-offline-dot hidden" title="Mất kết nối máy quầy"></div>
+<div id="tv-offline-msg" class="tv-offline-msg hidden"></div>
+
+<div id="tv-info-overlay" class="tv-info-overlay hidden">
+  <div class="tv-info-row"><span class="tv-info-lbl">TV:</span> <span id="info-tv-name"></span></div>
+  <div class="tv-info-row"><span class="tv-info-lbl">Danh sách phát:</span> <span id="info-playlist-name"></span></div>
+  <div class="tv-info-row"><span class="tv-info-lbl">Máy quầy:</span> <span id="info-server-ip"></span></div>
+</div>
+
+<script src="/tv/app/tv-player.js"></script>
+<script src="/tv/app/tv.js"></script>
+</body>
+</html>

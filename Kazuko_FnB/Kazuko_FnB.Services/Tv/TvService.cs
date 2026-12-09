@@ -49,6 +49,38 @@ namespace Kazuko_FnB.Services.Tv
             _configStore.Save(config);
         }
 
+        /// <summary>
+        /// Ghi cấu hình từ bản làm việc qua TvConfigStore.Update nhưng giữ nguyên TokenHash và PairedIp
+        /// đang lưu trên đĩa cho từng TV (tránh ghi đè kết quả Ghép/Thu hồi do máy chủ vừa ghi).
+        /// </summary>
+        public TvConfig SaveConfigPreservingServerFields(TvConfig workingConfig)
+        {
+            TvConfig src = (workingConfig ?? TvConfig.CreateDefault()).Clone();
+            return _configStore.Update(persisted =>
+            {
+                var diskById = new Dictionary<string, TvDevice>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < persisted.Devices.Count; i++)
+                {
+                    TvDevice d = persisted.Devices[i];
+                    if (d != null && !string.IsNullOrWhiteSpace(d.Id))
+                        diskById[d.Id] = d;
+                }
+                persisted.Media = src.Media;
+                persisted.Playlists = src.Playlists;
+                persisted.Devices = src.Devices;
+                for (int i = 0; i < persisted.Devices.Count; i++)
+                {
+                    TvDevice d = persisted.Devices[i];
+                    TvDevice onDisk;
+                    if (d != null && !string.IsNullOrWhiteSpace(d.Id) && diskById.TryGetValue(d.Id, out onDisk))
+                    {
+                        d.TokenHash = onDisk.TokenHash ?? "";
+                        d.PairedIp = onDisk.PairedIp ?? "";
+                    }
+                }
+            });
+        }
+
         /// <summary>Tải danh sách khu vực bàn (DKHUVUC) qua AreaRepository có sẵn; không SQL trong View.</summary>
         public List<AreaRow> LoadAreas()
         {

@@ -22,6 +22,7 @@ namespace Kazuko_FnB.Services.Remote
         {
             { "cd.html", ContentTypeHtml },
             { "cd.css", ContentTypeCss },
+            { "cd-idle.js", ContentTypeJs },
             { "cd.js", ContentTypeJs }
         };
 

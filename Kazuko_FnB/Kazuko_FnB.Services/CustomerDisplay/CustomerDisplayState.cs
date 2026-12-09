@@ -43,6 +43,8 @@ namespace Kazuko_FnB.Services.CustomerDisplay
         public bool ShowAddress { get; set; }
         public bool ShowPhone { get; set; }
         public bool ShowLogo { get; set; }
+        public bool IdlePlaylistEnabled { get; set; }
+        public string IdlePlaylistId { get; set; }
 
         public static CustomerDisplayContentOptions FromSettings(CustomerDisplaySettings s)
         {
@@ -55,7 +57,9 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                 ShowStoreName = src.ShowStoreName,
                 ShowAddress = src.ShowAddress,
                 ShowPhone = src.ShowPhone,
-                ShowLogo = src.ShowLogo
+                ShowLogo = src.ShowLogo,
+                IdlePlaylistEnabled = src.IdlePlaylistEnabled,
+                IdlePlaylistId = src.IdlePlaylistId ?? ""
             };
         }
 
@@ -69,7 +73,9 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                 ShowStoreName = ShowStoreName,
                 ShowAddress = ShowAddress,
                 ShowPhone = ShowPhone,
-                ShowLogo = ShowLogo
+                ShowLogo = ShowLogo,
+                IdlePlaylistEnabled = IdlePlaylistEnabled,
+                IdlePlaylistId = IdlePlaylistId ?? ""
             };
         }
     }

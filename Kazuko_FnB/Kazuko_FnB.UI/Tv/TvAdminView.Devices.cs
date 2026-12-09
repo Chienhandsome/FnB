@@ -1,18 +1,20 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Windows.Forms;
+using Kazuko_FnB.Services.Remote;
 using Kazuko_FnB.Services.Tv;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Tv
 {
-    /// <summary>Tab 1 — TV: lưới danh sách TV quảng cáo, thêm/sửa/xóa và các nút đợt 2 (tắt kèm tooltip).</summary>
+    /// <summary>Tab 1 — TV: lưới danh sách TV quảng cáo, thêm/sửa/xóa, ghép QR, thu hồi, tải lại và trạng thái runtime.</summary>
     internal sealed partial class TvAdminView
     {
-        private const string Phase2Tooltip = "Có ở đợt 2";
+        private const string ServerOffTooltip = "Cần bật máy chủ LAN (mục Từ xa) trước khi ghép hoặc điều khiển TV.";
 
         private readonly FlowLayoutPanel _devToolbar = new FlowLayoutPanel
         {
@@ -49,16 +51,9 @@ namespace Kazuko_FnB.UI.Tv
             _btnEditDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Sửa", null, delegate { OnEditDeviceClick(); }));
             _btnDeleteDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Xóa", "danger", delegate { OnDeleteDeviceClick(); }));
 
-            _btnPairDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Ghép / Ghép lại", null, null));
-            _btnRevokeDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Thu hồi", null, null));
-            _btnReloadDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Tải lại TV", null, null));
-
-            _btnPairDevice.Enabled = false;
-            _btnRevokeDevice.Enabled = false;
-            _btnReloadDevice.Enabled = false;
-            _toolTip.SetToolTip(_btnPairDevice, Phase2Tooltip);
-            _toolTip.SetToolTip(_btnRevokeDevice, Phase2Tooltip);
-            _toolTip.SetToolTip(_btnReloadDevice, Phase2Tooltip);
+            _btnPairDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Ghép / Ghép lại", null, delegate { OnPairDeviceClick(); }));
+            _btnRevokeDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Thu hồi", null, delegate { OnRevokeDeviceClick(); }));
+            _btnReloadDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Tải lại TV", null, delegate { OnReloadDeviceClick(); }));
 
             var spacer = new Panel { Width = (int)Math.Round(12 * s), Height = 1, Margin = new Padding(0) };
 
@@ -102,13 +97,13 @@ namespace Kazuko_FnB.UI.Tv
         private void OnDevToolbarMouseMove(object sender, MouseEventArgs e)
         {
             Control hit = _devToolbar.GetChildAtPoint(e.Location);
-            bool isPhase2Btn = hit == _btnPairDevice || hit == _btnRevokeDevice || hit == _btnReloadDevice;
-            if (isPhase2Btn && !hit.Enabled)
+            bool isTvNetBtn = hit == _btnPairDevice || hit == _btnRevokeDevice || hit == _btnReloadDevice;
+            if (isTvNetBtn && !hit.Enabled && !RemoteOrderHost.Instance.IsRunning)
             {
                 if (_lastDisabledTipTarget != hit)
                 {
                     _lastDisabledTipTarget = hit;
-                    _toolTip.Show(Phase2Tooltip, _devToolbar, hit.Left + (int)(8 * _scale), hit.Bottom + (int)(4 * _scale), 2500);
+                    _toolTip.Show(ServerOffTooltip, _devToolbar, hit.Left + (int)(8 * _scale), hit.Bottom + (int)(4 * _scale), 2500);
                 }
             }
             else
@@ -133,6 +128,7 @@ namespace Kazuko_FnB.UI.Tv
             string selectedId = SelectedDeviceId();
             _devicesGrid.Rows.Clear();
             DateTime now = DateTime.Now;
+            Dictionary<string, TvDeviceRuntimeInfo> runtimes = RemoteOrderHost.Instance.GetTvRuntimeSnapshots();
             int restoreIdx = -1;
 
             for (int i = 0; i < _config.Devices.Count; i++)
@@ -144,9 +140,15 @@ namespace Kazuko_FnB.UI.Tv
 
                 TvPlaylist pl = TvService.FindPlaylist(_config, d.PlaylistId);
                 string plName = pl != null ? pl.Name : TvConfig.DefaultPlaylistName;
-                string status = TvService.GetDeviceStatusText(d, now);
-                string lastSeen = d.LastSeenAt.HasValue
-                    ? d.LastSeenAt.Value.ToString("dd/MM HH:mm:ss", CultureInfo.InvariantCulture)
+
+                TvDeviceRuntimeInfo rt = null;
+                if (runtimes != null && !string.IsNullOrEmpty(d.Id))
+                    runtimes.TryGetValue(d.Id, out rt);
+
+                DateTime? lastSeenAt = rt != null ? rt.LastSeenAt : null;
+                string status = TvDeviceRuntimeStore.ComputeStatusText(d.TokenHash, lastSeenAt, now);
+                string lastSeen = lastSeenAt.HasValue
+                    ? lastSeenAt.Value.ToString("dd/MM HH:mm:ss", CultureInfo.InvariantCulture)
                     : "";
 
                 int idx = _devicesGrid.Rows.Add(
@@ -155,9 +157,9 @@ namespace Kazuko_FnB.UI.Tv
                     plName,
                     status,
                     lastSeen,
-                    d.LastIp ?? "",
-                    d.NowPlaying ?? "",
-                    d.LastError ?? "");
+                    rt != null ? (rt.LastIp ?? "") : "",
+                    rt != null ? (rt.NowPlaying ?? "") : "",
+                    rt != null ? (rt.LastError ?? "") : "");
                 _devicesGrid.Rows[idx].Tag = d;
                 if (selectedId != null && string.Equals(d.Id, selectedId, StringComparison.OrdinalIgnoreCase))
                     restoreIdx = idx;
@@ -169,6 +171,33 @@ namespace Kazuko_FnB.UI.Tv
             _lblNoDevices.Visible = _devicesGrid.Rows.Count == 0;
             LayoutEmptyOverlay(_devicesGrid, _lblNoDevices);
             UpdateDeviceActionButtons();
+        }
+
+        private void RefreshDevicesRuntimeCells()
+        {
+            if (_devicesGrid.Rows.Count == 0)
+                return;
+            DateTime now = DateTime.Now;
+            Dictionary<string, TvDeviceRuntimeInfo> runtimes = RemoteOrderHost.Instance.GetTvRuntimeSnapshots();
+            for (int i = 0; i < _devicesGrid.Rows.Count; i++)
+            {
+                DataGridViewRow row = _devicesGrid.Rows[i];
+                var d = row.Tag as TvDevice;
+                if (d == null)
+                    continue;
+                TvDeviceRuntimeInfo rt = null;
+                if (runtimes != null && !string.IsNullOrEmpty(d.Id))
+                    runtimes.TryGetValue(d.Id, out rt);
+
+                DateTime? lastSeenAt = rt != null ? rt.LastSeenAt : null;
+                row.Cells["colDevStatus"].Value = TvDeviceRuntimeStore.ComputeStatusText(d.TokenHash, lastSeenAt, now);
+                row.Cells["colDevLastSeen"].Value = lastSeenAt.HasValue
+                    ? lastSeenAt.Value.ToString("dd/MM HH:mm:ss", CultureInfo.InvariantCulture)
+                    : "";
+                row.Cells["colDevIp"].Value = rt != null ? (rt.LastIp ?? "") : "";
+                row.Cells["colDevPlaying"].Value = rt != null ? (rt.NowPlaying ?? "") : "";
+                row.Cells["colDevError"].Value = rt != null ? (rt.LastError ?? "") : "";
+            }
         }
 
         private void OnDevicesGridCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
@@ -221,13 +250,36 @@ namespace Kazuko_FnB.UI.Tv
 
         private void UpdateDeviceActionButtons()
         {
-            bool hasSel = SelectedDevice() != null;
+            if (_btnEditDevice == null)
+                return;
+            TvDevice sel = SelectedDevice();
+            bool hasSel = sel != null;
+            bool running = RemoteOrderHost.Instance.IsRunning;
+            bool isPaired = hasSel && !string.IsNullOrWhiteSpace(sel.TokenHash);
+
             _btnEditDevice.Enabled = hasSel;
             _btnDeleteDevice.Enabled = hasSel;
+            _btnPairDevice.Enabled = running && hasSel;
+            _btnRevokeDevice.Enabled = running && isPaired;
+            _btnReloadDevice.Enabled = running && isPaired;
+
+            if (!running)
+            {
+                _toolTip.SetToolTip(_btnPairDevice, ServerOffTooltip);
+                _toolTip.SetToolTip(_btnRevokeDevice, ServerOffTooltip);
+                _toolTip.SetToolTip(_btnReloadDevice, ServerOffTooltip);
+            }
+            else
+            {
+                _toolTip.SetToolTip(_btnPairDevice, "Hiện mã QR và link ghép cho TV đang chọn");
+                _toolTip.SetToolTip(_btnRevokeDevice, "Thu hồi quyền kết nối của TV đang chọn");
+                _toolTip.SetToolTip(_btnReloadDevice, "Yêu cầu TV tải lại trang chiếu ở lần hỏi kế");
+            }
         }
 
         private void OnAddDeviceClick()
         {
+            TvDevice added = null;
             using (var dlg = new TvDeviceEditDialog(_config, null, _areas))
             {
                 if (dlg.ShowDialog(FindForm()) != DialogResult.OK || dlg.Result == null)
@@ -238,10 +290,19 @@ namespace Kazuko_FnB.UI.Tv
                     Msg.Warning(FindForm(), err);
                     return;
                 }
+                added = TvService.FindDevice(_config, dlg.Result.Id);
+                if (added == null && _config.Devices.Count > 0)
+                    added = _config.Devices[_config.Devices.Count - 1];
                 MarkDirty();
                 RefreshDevicesGrid();
-                SelectDeviceRow(dlg.Result.Id);
+                if (added != null)
+                    SelectDeviceRow(added.Id);
                 UpdatePlaylistAssignedLabel();
+            }
+
+            if (added != null && Msg.Confirm(FindForm(), "Đã thêm TV \"" + added.Name + "\". Ghép TV này ngay?"))
+            {
+                OnPairDeviceClick();
             }
         }
 
@@ -278,6 +339,75 @@ namespace Kazuko_FnB.UI.Tv
             MarkDirty();
             RefreshDevicesGrid();
             UpdatePlaylistAssignedLabel();
+        }
+
+        private void OnPairDeviceClick()
+        {
+            TvDevice current = SelectedDevice();
+            if (current == null)
+                return;
+            if (!RemoteOrderHost.Instance.IsRunning)
+            {
+                Msg.Warning(FindForm(), ServerOffTooltip);
+                return;
+            }
+
+            bool needSave = _dirty || TvService.FindDevice(_service.LoadConfig(), current.Id) == null;
+            if (needSave)
+            {
+                if (!Msg.Confirm(FindForm(), "Cấu hình TV có thay đổi chưa ghi. Cần ghi cấu hình trước khi ghép TV — Ghi ngay?"))
+                    return;
+                if (!SaveConfig())
+                    return;
+                current = TvService.FindDevice(_config, current.Id);
+                if (current == null)
+                    return;
+            }
+
+            using (var dlg = new TvPairDialog(_service.DatabasePath, current, _autoIp))
+            {
+                dlg.ShowDialog(FindForm());
+            }
+
+            SyncServerManagedDeviceFieldsFromDisk();
+            RefreshDevicesGrid();
+            RefreshServerStatusBanner();
+        }
+
+        private void OnRevokeDeviceClick()
+        {
+            TvDevice current = SelectedDevice();
+            if (current == null || string.IsNullOrWhiteSpace(current.TokenHash))
+                return;
+            if (!RemoteOrderHost.Instance.IsRunning)
+            {
+                Msg.Warning(FindForm(), ServerOffTooltip);
+                return;
+            }
+            if (!Msg.Confirm(FindForm(), "Thu hồi TV \"" + current.Name + "\"? TV này sẽ bị ngắt và phải quét lại mã QR mới."))
+                return;
+
+            RemoteOrderHost.Instance.RevokeTvDevice(_service.DatabasePath, current.Id);
+            current.TokenHash = "";
+            current.PairedIp = "";
+            RefreshDevicesGrid();
+            RefreshServerStatusBanner();
+            _lblFooterStatus.Text = "Đã thu hồi quyền kết nối của TV \"" + current.Name + "\".";
+        }
+
+        private void OnReloadDeviceClick()
+        {
+            TvDevice current = SelectedDevice();
+            if (current == null || string.IsNullOrWhiteSpace(current.TokenHash))
+                return;
+            if (!RemoteOrderHost.Instance.IsRunning)
+            {
+                Msg.Warning(FindForm(), ServerOffTooltip);
+                return;
+            }
+
+            RemoteOrderHost.Instance.RequestTvReload(current.Id);
+            _lblFooterStatus.Text = "Đã gửi lệnh tải lại cho TV \"" + current.Name + "\" (áp dụng ở lần hỏi kế, tối đa 30 giây).";
         }
 
         private void SelectDeviceRow(string deviceId)

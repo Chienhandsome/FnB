@@ -97,15 +97,19 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             _tabGeneral.Padding = new Padding((int)(10 * s));
 
             var grpContent = BuildContentGroup(s);
+            var idleBar = BuildIdlePlaylistBar(s);
             var grpScreen = BuildScreenGroup(s);
             var grpPole = BuildPoleGroup(s);
 
-            var sp1 = new Panel { Dock = DockStyle.Top, Height = (int)(6 * s) };
-            var sp2 = new Panel { Dock = DockStyle.Top, Height = (int)(6 * s) };
+            var sp1 = new Panel { Dock = DockStyle.Top, Height = (int)(4 * s) };
+            var spIdle = new Panel { Dock = DockStyle.Top, Height = (int)(4 * s) };
+            var sp2 = new Panel { Dock = DockStyle.Top, Height = (int)(4 * s) };
 
             _tabGeneral.Controls.Add(grpPole);
             _tabGeneral.Controls.Add(sp2);
             _tabGeneral.Controls.Add(grpScreen);
+            _tabGeneral.Controls.Add(spIdle);
+            _tabGeneral.Controls.Add(idleBar);
             _tabGeneral.Controls.Add(sp1);
             _tabGeneral.Controls.Add(grpContent);
             grpPole.BringToFront();
@@ -117,7 +121,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             {
                 Text = "Nội dung hiển thị",
                 Dock = DockStyle.Top,
-                Height = (int)(152 * s),
+                Height = (int)(142 * s),
                 Padding = new Padding((int)(10 * s), (int)(20 * s), (int)(10 * s), (int)(6 * s)),
                 Font = _boldFont
             };
@@ -185,7 +189,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             {
                 Text = "Màn hình 2 (máy quầy)",
                 Dock = DockStyle.Top,
-                Height = (int)(84 * s),
+                Height = (int)(76 * s),
                 Padding = new Padding((int)(10 * s), (int)(20 * s), (int)(10 * s), (int)(6 * s)),
                 Font = _boldFont
             };

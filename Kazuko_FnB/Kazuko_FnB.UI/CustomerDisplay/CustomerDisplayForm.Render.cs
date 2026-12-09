@@ -39,6 +39,9 @@ namespace Kazuko_FnB.UI.CustomerDisplay
 
         private void PaintIdle(Graphics g, ThemeTokens t, CustomerDisplayState st, float u)
         {
+            if (TryPaintIdleSlideshow(g, t, st, u))
+                return;
+
             CustomerDisplayStoreInfo store = st.Store ?? new CustomerDisplayStoreInfo();
             CustomerDisplayContentOptions content = st.Content ?? CustomerDisplayContentOptions.FromSettings(null);
             int pad = (int)(48 * u);

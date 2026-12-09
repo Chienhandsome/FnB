@@ -134,7 +134,9 @@ namespace Kazuko_FnB.Services.Remote
                     showStoreName = content.ShowStoreName,
                     showAddress = content.ShowAddress,
                     showPhone = content.ShowPhone,
-                    showLogo = content.ShowLogo
+                    showLogo = content.ShowLogo,
+                    idlePlaylistEnabled = content.IdlePlaylistEnabled,
+                    idlePlaylistId = content.IdlePlaylistId ?? ""
                 },
                 theme = new
                 {

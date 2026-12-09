@@ -78,6 +78,7 @@
   function showPairScreen(message) {
     stopPolling();
     stopAutoScroll();
+    if (window.CdIdle) window.CdIdle.deactivate();
     setVisible(el('cd-offline'), false);
     setVisible(el('view-main'), false);
     setVisible(el('view-pair'), true);
@@ -350,9 +351,12 @@
 
       el('idle-greeting').textContent = content.greeting || '';
       setVisible(el('idle-greeting'), !!(content.greeting));
+      if (window.CdIdle) window.CdIdle.activate(state.token, store, content);
     } else if (mode === 'bill') {
+      if (window.CdIdle) window.CdIdle.deactivate();
       renderBill(data);
     } else if (mode === 'thanks') {
+      if (window.CdIdle) window.CdIdle.deactivate();
       stopAutoScroll();
       el('thanks-msg').textContent = content.thankYou || '';
       el('thanks-paid').textContent = 'Đã thanh toán: ' + (data.paidAmountText || '0');

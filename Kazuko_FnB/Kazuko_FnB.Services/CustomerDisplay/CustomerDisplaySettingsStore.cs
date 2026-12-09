@@ -151,6 +151,10 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                     s.WebEnabled = (bool)obj["webEnabled"];
                 if (obj["webAccessKey"] != null && obj["webAccessKey"].Type == JTokenType.String)
                     s.WebAccessKey = (string)obj["webAccessKey"];
+                if (obj["idlePlaylistEnabled"] != null && obj["idlePlaylistEnabled"].Type == JTokenType.Boolean)
+                    s.IdlePlaylistEnabled = (bool)obj["idlePlaylistEnabled"];
+                if (obj["idlePlaylistId"] != null && obj["idlePlaylistId"].Type == JTokenType.String)
+                    s.IdlePlaylistId = (string)obj["idlePlaylistId"];
 
                 var arr = obj["webDevices"] as JArray;
                 if (arr != null)
@@ -219,7 +223,9 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                 ["selectedScreenDevice"] = s.SelectedScreenDevice ?? "",
                 ["webEnabled"] = s.WebEnabled,
                 ["webAccessKey"] = s.WebAccessKey ?? "",
-                ["webDevices"] = devicesArr
+                ["webDevices"] = devicesArr,
+                ["idlePlaylistEnabled"] = s.IdlePlaylistEnabled,
+                ["idlePlaylistId"] = s.IdlePlaylistId ?? ""
             };
 
             File.WriteAllText(_filePath, root.ToString(Formatting.Indented), new UTF8Encoding(false));

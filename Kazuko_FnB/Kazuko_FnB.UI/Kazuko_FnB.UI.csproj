@@ -1615,6 +1615,7 @@
     <Compile Include="Remote\RemoteOrderHost.cs" />
     <Compile Include="Remote\RemoteOrderHost.Kds.cs" />
     <Compile Include="Remote\RemoteOrderHost.CustomerDisplay.cs" />
+    <Compile Include="Remote\RemoteOrderHost.Tv.cs" />
     <Compile Include="Remote\RemoteOrderHost.Print.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayThemeHelper.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayForm.cs">
@@ -1626,6 +1627,9 @@
     <Compile Include="CustomerDisplay\CustomerDisplayForm.Render.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayForm.Idle.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="CustomerDisplay\CustomerDisplayScreenManager.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayPaymentBinder.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayDialog.cs">
@@ -1635,6 +1639,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="CustomerDisplay\CustomerDisplayDialog.Web.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDisplay\CustomerDisplayDialog.IdlePlaylist.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Remote\KdsScreenDialog.cs">
@@ -1675,7 +1682,13 @@
     <Compile Include="Tv\TvMediaPickerDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Tv\TvPairDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Tv\TvAdminView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Tv\TvAdminView.Server.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Tv\TvAdminView.Thumbnails.cs">

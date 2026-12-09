@@ -23,10 +23,22 @@
 
   <!-- Trạng thái Chờ -->
   <section id="mode-idle" class="cd-idle hidden">
-    <img id="idle-logo" class="cd-idle-logo hidden" alt="">
-    <h1 id="idle-store" class="cd-idle-store"></h1>
-    <p id="idle-contact" class="cd-idle-contact hidden"></p>
-    <div id="idle-greeting" class="cd-idle-greeting"></div>
+    <div id="idle-default" class="cd-idle-default">
+      <img id="idle-logo" class="cd-idle-logo hidden" alt="">
+      <h1 id="idle-store" class="cd-idle-store"></h1>
+      <p id="idle-contact" class="cd-idle-contact hidden"></p>
+      <div id="idle-greeting" class="cd-idle-greeting"></div>
+    </div>
+    <div id="idle-media-wrap" class="cd-idle-media-wrap hidden">
+      <div class="cd-idle-media-stage">
+        <img id="idle-media-img" class="cd-idle-media-img hidden" alt="">
+        <video id="idle-media-video" class="cd-idle-media-video hidden" muted playsinline webkit-playsinline preload="auto"></video>
+      </div>
+      <div id="idle-media-bar" class="cd-idle-media-bar">
+        <span id="idle-bar-store" class="cd-idle-bar-store"></span>
+        <span id="idle-bar-greeting" class="cd-idle-bar-greeting"></span>
+      </div>
+    </div>
   </section>
 
   <!-- Trạng thái Bill -->
@@ -86,6 +98,7 @@
 
 </div>
 
+<script src="/cd/app/cd-idle.js"></script>
 <script src="/cd/app/cd.js"></script>
 </body>
 </html>

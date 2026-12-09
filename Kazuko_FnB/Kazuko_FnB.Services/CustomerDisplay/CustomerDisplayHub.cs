@@ -36,6 +36,7 @@ namespace Kazuko_FnB.Services.CustomerDisplay
 
         private Timer _thanksTimer;
         private long _thanksToken;
+        private string _databasePath = "";
 
         public event EventHandler Changed;
 
@@ -52,6 +53,23 @@ namespace Kazuko_FnB.Services.CustomerDisplay
             {
                 lock (_sync)
                     return _version;
+            }
+        }
+
+        public string DatabasePath
+        {
+            get
+            {
+                lock (_sync)
+                    return _databasePath ?? "";
+            }
+        }
+
+        public void SetDatabasePath(string databasePath)
+        {
+            lock (_sync)
+            {
+                _databasePath = (databasePath ?? "").Trim();
             }
         }
 

@@ -1,19 +1,23 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using Kazuko_FnB.Services.CustomerDisplay;
+using Kazuko_FnB.Services.Tv;
 using Newtonsoft.Json.Linq;
 
 namespace Kazuko_FnB.Services.Remote
 {
     /// <summary>
     /// Định tuyến nhóm đường dẫn /cd/* của trang web màn hình phụ dùng chung RemoteOrderServer
-    /// (docs/specs/man-hinh-phu/nghiep-vu.md §4).
-    /// Tách hoàn toàn xác thực (header X-Cd-Token, khóa riêng, lockout IP riêng) với Order từ xa và KDS.
+    /// (docs/specs/man-hinh-phu/nghiep-vu.md §4; danh sách phát rảnh tv-quang-cao/nghiep-vu.md §7).
+    /// Tách hoàn toàn xác thực (header X-Cd-Token, khóa riêng, lockout IP riêng) với Order từ xa, KDS và TV.
     /// </summary>
     internal sealed class CustomerDisplayRouter
     {
         public const string TokenHeaderName = "X-Cd-Token";
+        private const string CdMediaPrefix = "/cd/media/";
 
+        private readonly string _databasePath;
         private readonly string _storeName;
         private readonly CustomerDisplayHub _hub;
         private readonly Func<bool> _isWebEnabled;
@@ -22,6 +26,7 @@ namespace Kazuko_FnB.Services.Remote
         private readonly RemoteIpLockout _lockout;
 
         public CustomerDisplayRouter(
+            string databasePath,
             string storeName,
             CustomerDisplayHub hub,
             Func<bool> isWebEnabled,
@@ -29,6 +34,7 @@ namespace Kazuko_FnB.Services.Remote
             CustomerDisplayDeviceStore devices,
             RemoteIpLockout lockout)
         {
+            _databasePath = databasePath ?? "";
             _storeName = storeName ?? "";
             _hub = hub ?? CustomerDisplayHub.Instance;
             _isWebEnabled = isWebEnabled ?? (() => false);
@@ -70,6 +76,12 @@ namespace Kazuko_FnB.Services.Remote
                 if (method == "POST" && path == "/cd/api/pair")
                 {
                     HandlePair(req, res);
+                    return;
+                }
+
+                if ((method == "GET" || method == "HEAD") && path.StartsWith(CdMediaPrefix, StringComparison.Ordinal))
+                {
+                    HandleAuthenticatedMedia(method, path, req, res);
                     return;
                 }
 
@@ -196,8 +208,143 @@ namespace Kazuko_FnB.Services.Remote
                 HandleQr(res);
                 return;
             }
+            if (method == "GET" && path == "/cd/api/idle")
+            {
+                HandleIdlePlaylist(res);
+                return;
+            }
 
             WriteCdJson(res, 404, CustomerDisplayJson.BuildErrorJson("Lệnh màn hình phụ không được hỗ trợ."));
+        }
+
+        private void HandleAuthenticatedMedia(string method, string path, HttpListenerRequest req, HttpListenerResponse res)
+        {
+            string clientIp = RemoteOrderRouter.GetClientIp(req);
+            int remainingSec;
+            if (_lockout.IsLocked(clientIp, out remainingSec))
+            {
+                WriteCdJson(res, 429, CustomerDisplayJson.BuildErrorJson(FormatLockoutMessage(remainingSec), remainingSec));
+                return;
+            }
+
+            string token = (req.Headers[TokenHeaderName] ?? "").Trim();
+            if (token.Length == 0)
+                token = (req.QueryString["t"] ?? "").Trim();
+
+            CustomerDisplayDeviceInfo device;
+            if (!_devices.TryAuthenticate(token, out device))
+            {
+                if (token.Length > 0)
+                {
+                    int lockSec;
+                    if (_lockout.RecordFailure(clientIp, out lockSec))
+                    {
+                        WriteCdJson(res, 429, CustomerDisplayJson.BuildErrorJson(FormatLockoutMessage(lockSec), lockSec));
+                        return;
+                    }
+                }
+                WriteCdJson(res, 401, CustomerDisplayJson.BuildErrorJson(
+                    "Cần ghép lại. Quét mã QR Màn hình phụ ở máy quầy.",
+                    null,
+                    true));
+                return;
+            }
+
+            _lockout.RecordSuccess(clientIp);
+            _devices.RecordActivity(device.Id, clientIp);
+
+            string rawId = path.Substring(CdMediaPrefix.Length);
+            int q = rawId.IndexOf('?');
+            if (q >= 0)
+                rawId = rawId.Substring(0, q);
+            string mediaId = Uri.UnescapeDataString(rawId).Trim();
+            if (mediaId.Length == 0 || mediaId.IndexOf('/') >= 0 || mediaId.IndexOf('\\') >= 0)
+            {
+                WriteCdJson(res, 404, CustomerDisplayJson.BuildErrorJson("Không tìm thấy media yêu cầu."));
+                return;
+            }
+
+            CustomerDisplayState st = _hub.GetState();
+            CustomerDisplayContentOptions content = st != null ? st.Content : null;
+            if (content == null || !content.IdlePlaylistEnabled)
+            {
+                WriteCdJson(res, 403, CustomerDisplayJson.BuildErrorJson("Chưa bật chiếu danh sách phát lúc rảnh."));
+                return;
+            }
+
+            TvConfig tvCfg = new TvConfigStore(_databasePath).Load();
+            TvPlaylist playlist = ResolveIdlePlaylist(tvCfg, content.IdlePlaylistId);
+            if (!PlaylistContainsVisualMedia(playlist, mediaId))
+            {
+                WriteCdJson(res, 403, CustomerDisplayJson.BuildErrorJson("Media không thuộc danh sách phát rảnh đang chọn."));
+                return;
+            }
+
+            TvMedia media = TvService.FindMedia(tvCfg, mediaId);
+            if (media == null || (media.Kind != TvMediaKind.Image && media.Kind != TvMediaKind.Clip))
+            {
+                WriteCdJson(res, 404, CustomerDisplayJson.BuildErrorJson("Không tìm thấy media."));
+                return;
+            }
+
+            string filePath = new TvMediaLibrary(_databasePath).GetMediaFilePath(media);
+            TvMediaStreamer.ServeFile(method, filePath, req, res);
+        }
+
+        private void HandleIdlePlaylist(HttpListenerResponse res)
+        {
+            CustomerDisplayState st = _hub.GetState();
+            CustomerDisplayContentOptions content = st != null ? st.Content : null;
+            DateTime now = DateTime.Now;
+            if (content == null || !content.IdlePlaylistEnabled)
+            {
+                WriteCdJson(res, 200, TvJson.BuildCdIdleJson(false, "", null, null, now));
+                return;
+            }
+
+            TvConfig tvCfg = new TvConfigStore(_databasePath).Load();
+            var mediaLib = new TvMediaLibrary(_databasePath);
+            TvPlaylist playlist = ResolveIdlePlaylist(tvCfg, content.IdlePlaylistId);
+            List<TvPlaylistItem> playable = TvScheduleRules.FilterPlayableItems(
+                playlist,
+                tvCfg.Media,
+                m => mediaLib.FileExists(m),
+                now);
+
+            var mediaMap = new Dictionary<string, TvMedia>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < tvCfg.Media.Count; i++)
+            {
+                TvMedia m = tvCfg.Media[i];
+                if (m != null && !string.IsNullOrWhiteSpace(m.Id) && !mediaMap.ContainsKey(m.Id))
+                    mediaMap[m.Id] = m;
+            }
+
+            WriteCdJson(res, 200, TvJson.BuildCdIdleJson(true, playlist != null ? playlist.Id : "", playable, mediaMap, now));
+        }
+
+        private static TvPlaylist ResolveIdlePlaylist(TvConfig tvCfg, string playlistId)
+        {
+            if (tvCfg == null)
+                return TvConfig.CreateDefaultPlaylist();
+            TvPlaylist pl = !string.IsNullOrWhiteSpace(playlistId)
+                ? TvService.FindPlaylist(tvCfg, playlistId)
+                : null;
+            if (pl != null)
+                return pl;
+            return TvService.FindPlaylist(tvCfg, TvConfig.DefaultPlaylistId) ?? TvConfig.CreateDefaultPlaylist();
+        }
+
+        private static bool PlaylistContainsVisualMedia(TvPlaylist playlist, string mediaId)
+        {
+            if (playlist == null || playlist.Items == null || string.IsNullOrWhiteSpace(mediaId))
+                return false;
+            for (int i = 0; i < playlist.Items.Count; i++)
+            {
+                TvPlaylistItem it = playlist.Items[i];
+                if (it != null && string.Equals(it.MediaId, mediaId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
         }
 
         private void HandleState(HttpListenerRequest req, HttpListenerResponse res)

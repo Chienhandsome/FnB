@@ -64,6 +64,7 @@ namespace Kazuko_FnB.Services.Remote
                 _cdDevices.SetDatabasePath(databasePath);
 
             return new CustomerDisplayRouter(
+                databasePath,
                 storeName,
                 CustomerDisplayHub.Instance,
                 () => _cdWebEnabled,

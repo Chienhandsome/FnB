@@ -295,6 +295,15 @@
     <Compile Include="Remote\CustomerDisplayWebAssets.cs" />
     <Compile Include="Remote\CustomerDisplayRouter.cs" />
     <Compile Include="Remote\RemoteOrderServer.CustomerDisplay.cs" />
+    <Compile Include="Remote\TvRangeParser.cs" />
+    <Compile Include="Remote\TvMediaStreamer.cs" />
+    <Compile Include="Remote\TvPairing.cs" />
+    <Compile Include="Remote\TvDeviceRuntime.cs" />
+    <Compile Include="Remote\TvWebAssets.cs" />
+    <Compile Include="Remote\TvJson.cs" />
+    <Compile Include="Remote\TvRouter.cs" />
+    <Compile Include="Remote\TvRouter.Helpers.cs" />
+    <Compile Include="Remote\RemoteOrderServer.Tv.cs" />
     <Compile Include="Tv\TvModels.cs" />
     <Compile Include="Tv\TvScheduleRules.cs" />
     <Compile Include="Tv\TvConfigStore.cs" />
@@ -361,8 +370,23 @@
     <EmbeddedResource Include="Remote\WebApp\cd\cd.css">
       <LogicalName>KazukoWeb/cd/cd.css</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\cd\cd-idle.js">
+      <LogicalName>KazukoWeb/cd/cd-idle.js</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Remote\WebApp\cd\cd.js">
       <LogicalName>KazukoWeb/cd/cd.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\tv\tv.html">
+      <LogicalName>KazukoWeb/tv/tv.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\tv\tv.css">
+      <LogicalName>KazukoWeb/tv/tv.css</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\tv\tv-player.js">
+      <LogicalName>KazukoWeb/tv/tv-player.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\tv\tv.js">
+      <LogicalName>KazukoWeb/tv/tv.js</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

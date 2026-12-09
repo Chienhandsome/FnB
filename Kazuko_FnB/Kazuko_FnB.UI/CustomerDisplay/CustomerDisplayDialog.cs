@@ -56,7 +56,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                 "MÀN HÌNH PHỤ & CÂY HIỂN THỊ GIÁ",
                 "Cài đặt nội dung hiển thị cho khách, màn hình thứ 2, trang web LAN và kiểm tra cây giá",
                 850,
-                500)
+                536)
         {
             if (session == null)
                 throw new ArgumentNullException("session");
@@ -107,6 +107,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                 _chkWebEnabled.Checked = _loadedSettings.WebEnabled;
 
                 PopulateScreensCombo(_loadedSettings.SelectedScreenDevice);
+                LoadIdlePlaylistControls(_loadedSettings);
                 RefreshPoleDisplaySummary();
 
                 _dirty = false;
@@ -131,6 +132,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             _chkShowPhone.CheckedChanged += delegate { MarkDirty(); };
             _chkShowLogo.CheckedChanged += delegate { MarkDirty(); };
             _cboScreen.SelectedIndexChanged += delegate { MarkDirty(); };
+            WireIdlePlaylistEvents();
             _chkWebEnabled.CheckedChanged += delegate
             {
                 if (_loading)
@@ -212,6 +214,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             s.ShowLogo = _chkShowLogo.Checked;
             s.SelectedScreenDevice = sel != null ? (sel.DeviceName ?? "") : "";
             s.WebEnabled = _chkWebEnabled.Checked;
+            ApplyIdlePlaylistToSettings(s);
             if (s.WebEnabled)
                 s.EnsureWebAccessKey();
             s.Normalize();
@@ -252,6 +255,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             try
             {
                 CustomerDisplaySettings previewCfg = ReadFormSettings();
+                CustomerDisplayHub.Instance.SetDatabasePath(_session.DatabasePath);
                 CustomerDisplayHub.Instance.UpdateContentOptions(previewCfg);
                 _previewForm = new CustomerDisplayForm(CustomerDisplayHub.Instance, true, 10);
                 _previewForm.FormClosed += delegate { _previewForm = null; };
