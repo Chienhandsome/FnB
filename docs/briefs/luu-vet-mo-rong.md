@@ -52,11 +52,23 @@ Claude chỉ đọc diff, không sửa gì. `ProductEditDialog.cs` dài thêm 14
 
 **Chưa kiểm tay:** từng thao tác hiện đúng mức độ trên màn Lưu vết.
 
+## Đợt 2b: đã push `8b3220f` (agy 1 vòng, issue #97)
+
+Thêm ghi lưu vết cho ưu tiên 2–3:
+- khách hàng, nhóm khách;
+- tài khoản ngân hàng, gồm cả VietQR (chỉ ghi 4 số cuối của số tài khoản);
+- lý do thu chi;
+- khu vực, bàn, nhóm hàng, nhóm người dùng;
+- đơn giao đồ ăn;
+- đặt bàn, cách đặt bàn;
+- trạm bếp;
+- ghi chú nhanh, ghi chú món;
+- thư viện ảnh.
+
+Báo cáo SQL chỉ đọc nên không cần ghi. Lượt đầu agy dừng vì một lệnh Bash bị chặn; đã cho chạy tiếp trong cùng hội thoại. Area, Customer và Room tách phần ghi sang file `.Write.cs`; câu SQL giữ nguyên.
+
 ## Còn lại
 
-- Đợt 2b, gồm ưu tiên 2 và 3 ở nghiep-vu.md §4:
-  - khách hàng;
-  - tài khoản ngân hàng, lý do thu chi;
-  - khu vực, bàn, nhóm hàng;
-  - AppFood;
-  - đặt bàn, trạm bếp, ghi chú, ảnh, báo cáo SQL.
+- **Kiểm tay cả 3 đợt trên màn Lưu vết:** mức độ và màu từng thao tác, đăng nhập sai mật khẩu, xóa toàn bộ lưu vết.
+- **Khi bật lại selftest:** cập nhật các ca đã nêu ở đợt 1.
+- **Tách file đã quá 500 dòng nay dài thêm,** khi có dịp chạm tới: ProductEditDialog, CatalogView, BookingEditDialog, BookingListView, BookingCalendarView.
