@@ -18,7 +18,9 @@ namespace Kazuko_FnB.Services
             "người dùng và phân quyền",
             "quản lý người sử dụng",
             "tài khoản",
-            "tài khoản người dùng"
+            "tài khoản người dùng",
+            // Đăng nhập order từ xa bằng điện thoại (Chiến chốt 09/12: Lưu ý).
+            "order từ xa"
         };
 
         private static readonly string LoginFunctionNorm = "đăng nhập";
@@ -123,7 +125,7 @@ namespace Kazuko_FnB.Services
             if (entry.KindValue == (int)ActivityKind.ThemMon)
                 return true;
             string noteNorm = (entry.Note ?? "").TrimStart().ToLowerInvariant();
-            return StartsWithAny(noteNorm, "thêm mới", LoginSuccessNoteNorm, "đăng nhập order từ xa");
+            return StartsWithAny(noteNorm, "thêm mới", LoginSuccessNoteNorm);
         }
 
         private static bool IsNoticeFunction(string funcNorm, string noteNorm)
