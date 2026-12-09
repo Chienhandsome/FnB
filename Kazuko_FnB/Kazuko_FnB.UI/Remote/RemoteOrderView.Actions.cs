@@ -277,36 +277,67 @@ namespace Kazuko_FnB.UI
             string baseUrl = cfg.BuildBaseUrl(_autoIp);
             string qrUrl = cfg.BuildQrUrl(_autoIp);
 
-            var statusLines = new List<string>();
-            if (host.IsRunning)
+            bool running = host.IsRunning;
+            Color statusColor;
+            if (running)
             {
-                statusLines.Add("Đang chạy ở " + baseUrl);
-                _lblStatus.ForeColor = t.Success;
+                int count = RemoteOrderHost.Instance.ListDevices().Count;
+                _statusPill.Text = "Đang chạy · " + count + " thiết bị";
+                statusColor = t.Success;
             }
             else if (!string.IsNullOrEmpty(host.LastError))
             {
-                statusLines.Add("Lỗi: " + host.LastError);
-                _lblStatus.ForeColor = t.Danger;
+                _statusPill.Text = "Lỗi: " + host.LastError;
+                statusColor = t.Danger;
             }
             else
             {
-                statusLines.Add("Đã tắt");
-                _lblStatus.ForeColor = t.TextMuted;
+                _statusPill.Text = "Đã tắt";
+                statusColor = t.TextMuted;
             }
+            _statusPill.StatusColor = statusColor;
+            _statusPill.FillColor = Draw.Mix(t.Surface, statusColor, 0.12f);
+            _statusPill.TextColor = running ? statusColor : t.Text;
+            _statusPill.SurfaceColor = t.Surface;
+            _statusPill.Invalidate();
 
+            // Cảnh báo mạng Public: khung nổi + nút "Sửa ngay" (mở Cài đặt mạng). Người không có quyền: ghi chú, không nút.
+            string notice = null;
+            Color noticeColor = t.Accent;
             if (_isPublicNetwork == true)
-                statusLines.Add("Cảnh báo: Mạng Windows đang ở chế độ Public — cần chuyển sang Private để điện thoại kết nối được.");
+            {
+                notice = "Mạng Windows đang ở chế độ Public: điện thoại không kết nối được. Cần chuyển sang Private.";
+            }
             else if (!_canManage)
-                statusLines.Add("Chỉ quản trị hoặc người có quyền Cấu hình hệ thống mới được thay đổi cài đặt.");
-
-            _lblStatus.Text = string.Join("\r\n", statusLines.ToArray());
+            {
+                notice = "Chỉ quản trị hoặc người có quyền Cấu hình hệ thống mới được thay đổi cài đặt.";
+                noticeColor = t.Info;
+            }
+            if (notice != null)
+            {
+                _notice.AccentColor = noticeColor;
+                _notice.FillColor = Draw.Mix(t.Surface, noticeColor, 0.14f);
+                _notice.SurfaceColor = t.Surface;
+                _notice.SetMessage(notice, t.Text);
+                _btnFixNetwork.Visible = _canManage && _isPublicNetwork == true;
+                _notice.Invalidate();
+            }
+            SetNoticeVisible(notice != null);
 
             _loading = true;
-            _chkEnabled.Checked = host.IsRunning;
+            _chkEnabled.Checked = running;
             _loading = false;
 
+            // QR chỉ hiện khi server đang chạy; tắt thì hiện ô mờ nhắc bật công tắc.
             _txtUrl.Text = qrUrl;
-            _btnPrintQr.Enabled = !string.IsNullOrWhiteSpace(qrUrl);
+            bool hasUrl = running && !string.IsNullOrWhiteSpace(qrUrl);
+            _btnPrintQr.Enabled = hasUrl;
+            _btnCopyUrl.Enabled = hasUrl;
+            _picQr.Visible = running;
+            _lblQrOff.Visible = !running;
+            _lblQrOff.BackColor = Draw.Mix(t.Surface, t.TextMuted, 0.10f);
+            _lblQrOff.ForeColor = t.TextMuted;
+            _qrArea.BackColor = t.Surface;
             UpdateQrImage(qrUrl);
         }
 
@@ -359,6 +390,10 @@ namespace Kazuko_FnB.UI
                 _grid.Rows[restoreIndex].Selected = true;
 
             _lblRightTitle.Text = "Thiết bị đang kết nối (" + devices.Count + ")";
+            _lblNoDevices.Visible = devices.Count == 0;
+            LayoutNoDevicesLabel();
+            if (RemoteOrderHost.Instance.IsRunning && _statusPill.IsHandleCreated)
+                _statusPill.Text = "Đang chạy · " + devices.Count + " thiết bị";
             UpdateDisconnectButton();
         }
 

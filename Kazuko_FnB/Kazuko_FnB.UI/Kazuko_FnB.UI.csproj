@@ -1578,6 +1578,12 @@
     <Compile Include="Remote\RemoteOrderView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Remote\RemoteOrderView.Layout.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Remote\RemoteStatusWidgets.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Remote\RemoteOrderPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
