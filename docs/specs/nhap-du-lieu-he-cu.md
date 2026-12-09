@@ -32,3 +32,7 @@
 3. Có cần nhập chứng từ (đơn hàng, phiếu kho, thu chi) hay chỉ danh mục?
 4. Có nhập tài khoản người dùng không? Đề xuất: không, tạo lại tay.
 5. Mật khẩu hộp: bỏ, thay bằng mật khẩu admin đang đăng nhập, được không?
+
+## 5. Chiến chốt 10/12/2026
+
+- Vẫn còn khách dùng phần mềm đời trước nhưng **chưa có tệp CSDL**: gác lại đến khi có tệp, giữ màn tạm.

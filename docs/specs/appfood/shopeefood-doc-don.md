@@ -1,6 +1,6 @@
 # AppFood P2a: ShopeeFood, đọc đơn từ trang quản lý (không chính thức)
 
-- Trạng thái: **ĐÃ DUYỆT 06/12/2026**. Chưa code; bước đầu là quan sát trang ShopeeFood (§6), cần người có tài khoản.
+- Trạng thái: **ĐÃ DUYỆT 06/12/2026**. Chưa code; bước đầu là quan sát trang ShopeeFood (§6), cần người có tài khoản. **10/12: Chiến chưa có tài khoản, gác lại.**
 - Nằm trong P2 của [`index.md`](index.md). Dùng khung P1 đã có (`IAppFoodProvider`, `AF_*`, màn AppFood), không sửa khung.
 
 ## 1. Bối cảnh

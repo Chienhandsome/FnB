@@ -3,7 +3,7 @@
 Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, `hieu-qua.md`. Mục "theo docs" chưa kiểm lại trong app. Xong việc nào thì xóa dòng đó.
 
 ## 1. Mục menu còn mở ra màn tạm
-- Quản trị: Nhập dữ liệu từ hệ thống cũ (`specs/nhap-du-lieu-he-cu.md`) và Xóa dữ liệu (`specs/xoa-du-lieu.md`). Cả hai **chưa duyệt**, đang chờ Chiến trả lời câu hỏi.
+- Quản trị: Nhập dữ liệu từ hệ thống cũ (`specs/nhap-du-lieu-he-cu.md`) và Xóa dữ liệu (`specs/xoa-du-lieu.md`). Nhập hệ cũ: gác đến khi có tệp CSDL đời cũ. Xóa dữ liệu: Chiến chốt 10/12 (làm đủ 19 mục), còn thử trên bản chép app gốc.
 - Báo cáo: đã làm 107/108 (B0–B7 xong, `briefs/bao-cao-b7.md`); 1 báo cáo cố ý bỏ.
 - AppFood, Từ xa, HĐĐT đã có màn thật (xem §2).
 
@@ -11,11 +11,11 @@ Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, 
 | Mảng | Còn thiếu |
 |---|---|
 | TV quảng cáo | Xong 2 đợt (`0cecf7a` #105, `7a03b68` #106). Còn: cảnh báo đổi IP chưa hiện ở tab Từ xa; chưa thử trên TV thật (`briefs/tv-quang-cao.md`) |
-| AppFood | Chưa nối API thật của hãng nào (4 bên trong enum: GrabFood, ShopeeFood, Xanh SM Ngon, beFood). Hiện có nhập tay và giả lập (`--appfood-gia-lap`). Spec P2a ShopeeFood đã duyệt, chưa code, chờ người có tài khoản quan sát (issue #107) |
+| AppFood | Chưa nối API thật của hãng nào (4 bên trong enum: GrabFood, ShopeeFood, Xanh SM Ngon, beFood). Hiện có nhập tay và giả lập (`--appfood-gia-lap`). Spec P2a ShopeeFood đã duyệt, chưa code, gác lại 10/12 vì chưa có tài khoản |
 | HĐĐT | Chưa làm MISA, FPT. Các bên khác đã code nhưng chưa gọi máy chủ thật hoặc máy thử (`briefs/hddt-4-ncc.md`, `hddt-vnpt.md`) |
 | In | P3b-3: bấm thử app gốc bằng tài khoản không có quyền, rồi code. P5 nhập Excel làm theo spec riêng. P6 đóng. Còn bấm tay in danh sách, phiếu thu/chi, phiếu kho; chưa so bản in với app gốc; chưa thử máy in thật (`briefs/in-xuat-excel.md`) |
 | Nhập Excel | Kiểm kê nhập từ máy kiểm kho (file .txt) |
-| Hệ thống | Kích hoạt bản quyền mới có màn thông tin, chưa có luồng kích hoạt (`briefs/ban-quyen-thong-tin.md`). Kết nối máy chủ Firebird (chế độ server): spec NHÁP `specs/ket-noi-may-chu-firebird.md`, chờ Chiến (issue #107) |
+| Hệ thống | Kích hoạt bản quyền mới có màn thông tin, chưa có luồng kích hoạt (`briefs/ban-quyen-thong-tin.md`). Kết nối máy chủ Firebird (chế độ server): spec NHÁP `specs/ket-noi-may-chu-firebird.md`, Chiến gác lại 10/12 |
 | Danh mục | "Tìm kiếm..." ở menu chuột phải tab dưới đang mờ. Chưa xác minh "Thuộc tính" mờ ở tab của bảng |
 | Giao diện | Áp style từng màn (ST5+). Ô ngày giờ ST4b chờ bấm tay (`briefs/style-st4b.md`) |
 | Tab dưới | Tiêu chí còn mở ở `specs/tab-duoi-cay-trai/nghiem-thu.md` §1 |

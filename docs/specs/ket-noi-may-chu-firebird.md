@@ -1,6 +1,6 @@
 # Spec: Kết nối máy chủ Firebird (chế độ server, nhiều máy)
 
-- Trạng thái: **NHÁP, loại nặng, chờ Chiến** (Claude viết 10/12/2026 trong vòng lặp vắng mặt). Chưa code.
+- Trạng thái: **NHÁP, loại nặng, chờ Chiến** (Claude viết 10/12/2026 trong vòng lặp vắng mặt). Chưa code. **Chiến chốt 10/12: chưa cần, gác lại.**
 - Nguồn: `Kazuko_FnB.Data/KazukoConnection.cs` (hiện chỉ `FbServerType.Embedded`); `POS TAP/Data/conn.dat` (4 dòng: số phiên bản, kiểu "Embbeded-DATA", tên tệp, mật khẩu đã mã hóa, cờ). **Không đọc được mã gốc xử lý chế độ server** (nằm trong `No1Lib`, bị làm rối), nên hành vi gốc của chế độ này **chưa có bằng chứng**; mọi mục dưới đây là đề xuất, không phải "giống app gốc".
 
 ## 1. Hiện trạng

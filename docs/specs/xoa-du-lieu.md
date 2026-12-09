@@ -34,3 +34,12 @@ Trên bản chép app gốc: tạo dữ liệu mẫu cho từng mục (có bản
 5. Đơn đang mở (bàn đang có khách, phiếu tạm) có bị xóa khi rơi vào mốc không? Đề xuất: không bao giờ xóa.
 6. "Dữ liệu số hóa đơn" là đặt lại bộ đếm số phiếu? Đặt lại khi còn phiếu cũ có thể trùng số.
 7. Có cần làm đủ 19 mục ngay, hay chỉ vài mục an toàn trước (lưu vết, lưu tạm, số in chế biến, báo giá)?
+
+## 5. Chiến chốt 10/12/2026 (hỏi trong phiên)
+
+- Phạm vi: **đủ 19 mục như app gốc** (câu 7).
+- Ô "Mật khẩu": **mật khẩu của người đang đăng nhập** (câu 1).
+- Tồn kho, quỹ, công nợ đổi theo việc xóa: **như gốc, có cảnh báo**; trước khi xóa hiện số bản ghi và cảnh báo, bắt buộc sao lưu (câu 2, 3).
+- Hóa đơn chưa thanh toán, đơn lưu tạm rơi vào mốc: **theo đúng app gốc** (câu 5).
+- Còn lại (câu 4 mốc ngày, câu 6 số hóa đơn, bảng bị xóa từng ô): lấy bằng cách thử trên bản chép app gốc (§3).
+- 10/12: mở bản chép app gốc để thử thì **hết hạn dùng thử** (hộp báo ngay lúc đăng nhập). Chờ Chiến xin gia hạn. Dịch ngược `No1Lib.Sys.DLL` không thấy nhãn các ô của hộp. Bản chép dùng để thử: `D:\Workingnb-agy-work\_tmp\pos-tap-xoa` (cần gia hạn trên chính máy này hoặc chép lại sau khi gia hạn).
