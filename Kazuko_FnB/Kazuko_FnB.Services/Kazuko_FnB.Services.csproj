@@ -278,6 +278,11 @@
     <Compile Include="Remote\RemoteOrderRouter.Transfer.cs" />
     <Compile Include="Remote\RemoteOrderRouter.Payment.cs" />
     <Compile Include="Remote\RemoteOrderServer.cs" />
+    <Compile Include="Remote\RemoteOrderServer.Kds.cs" />
+    <Compile Include="Remote\KdsDeviceStore.cs" />
+    <Compile Include="Remote\KdsJson.cs" />
+    <Compile Include="Remote\KdsWebAssets.cs" />
+    <Compile Include="Remote\KdsRouter.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">
@@ -312,6 +317,24 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Remote\WebApp\js\pay.js">
       <LogicalName>KazukoWeb/js/pay.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds.html">
+      <LogicalName>KazukoWeb/kds/kds.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds.css">
+      <LogicalName>KazukoWeb/kds/kds.css</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds-settings.js">
+      <LogicalName>KazukoWeb/kds/kds-settings.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds-sound.js">
+      <LogicalName>KazukoWeb/kds/kds-sound.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds-ui.js">
+      <LogicalName>KazukoWeb/kds/kds-ui.js</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Remote\WebApp\kds\kds.js">
+      <LogicalName>KazukoWeb/kds/kds.js</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

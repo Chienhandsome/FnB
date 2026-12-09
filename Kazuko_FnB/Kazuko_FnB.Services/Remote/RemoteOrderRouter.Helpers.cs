@@ -44,7 +44,7 @@ namespace Kazuko_FnB.Services.Remote
                 RemoteIpLockout.MaxFailedAttempts, mins);
         }
 
-        private static string GetClientIp(HttpListenerRequest req)
+        internal static string GetClientIp(HttpListenerRequest req)
         {
             if (req.RemoteEndPoint == null || req.RemoteEndPoint.Address == null)
                 return "";
@@ -68,7 +68,7 @@ namespace Kazuko_FnB.Services.Remote
             res.Headers.Add("Set-Cookie", header);
         }
 
-        private static JObject ReadJsonBody(HttpListenerRequest req)
+        internal static JObject ReadJsonBody(HttpListenerRequest req)
         {
             if (!req.HasEntityBody)
                 return null;
@@ -98,23 +98,23 @@ namespace Kazuko_FnB.Services.Remote
             WriteRawJson(res, statusCode, SerializeApi(ok, data, message));
         }
 
-        private static void WriteRawJson(HttpListenerResponse res, int statusCode, string json)
+        internal static void WriteRawJson(HttpListenerResponse res, int statusCode, string json)
         {
             WriteText(res, statusCode, "application/json; charset=utf-8", json);
         }
 
-        private static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body)
+        internal static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body)
         {
             WriteText(res, statusCode, contentType, body, "no-store, no-cache");
         }
 
-        private static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body, string cacheControl)
+        internal static void WriteText(HttpListenerResponse res, int statusCode, string contentType, string body, string cacheControl)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(body ?? "");
             WriteBytes(res, statusCode, contentType, bytes, cacheControl);
         }
 
-        private static void WriteBytes(HttpListenerResponse res, int statusCode, string contentType, byte[] bytes, string cacheControl)
+        internal static void WriteBytes(HttpListenerResponse res, int statusCode, string contentType, byte[] bytes, string cacheControl)
         {
             byte[] data = bytes ?? new byte[0];
             res.StatusCode = statusCode;
@@ -197,7 +197,7 @@ namespace Kazuko_FnB.Services.Remote
             }
         }
 
-        private static string ReadStr(JObject body, string key)
+        internal static string ReadStr(JObject body, string key)
         {
             if (body == null)
                 return "";
@@ -278,7 +278,7 @@ namespace Kazuko_FnB.Services.Remote
             return "Tài khoản của bạn không có quyền " + MapFunctionDisplayName(functionId) + ".";
         }
 
-        private static string DetectImageContentType(byte[] data)
+        internal static string DetectImageContentType(byte[] data)
         {
             if (data == null || data.Length < 4)
                 return "image/png";

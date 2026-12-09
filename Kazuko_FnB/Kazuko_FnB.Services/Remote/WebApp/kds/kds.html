@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{STORE_NAME}} — Màn hình bếp (KDS)</title>
+<link rel="stylesheet" href="/kds/app/kds.css">
+</head>
+<body class="theme-dark">
+
+<div id="kds-offline" class="kds-offline hidden">Mất kết nối máy quầy — món mới sẽ không hiện</div>
+
+<!-- Màn ghép thiết bị -->
+<div id="view-pair" class="kds-center hidden">
+  <div class="kds-panel">
+    <h1 class="kds-brand">{{STORE_NAME}}</h1>
+    <p class="kds-sub">Màn hình bếp (KDS)</p>
+    <div id="pair-no-key" class="kds-notice hidden">Quét mã QR Màn hình bếp ở máy quầy để ghép thiết bị này.</div>
+    <form id="pair-form" class="hidden">
+      <label class="kds-label" for="inp-device-name">Tên màn hình bếp</label>
+      <input id="inp-device-name" class="kds-input" type="text" maxlength="60" value="Bếp 1" autocomplete="off">
+      <button id="btn-pair" type="submit" class="kds-btn kds-btn-primary kds-btn-full">Kết nối màn hình bếp</button>
+    </form>
+    <div id="pair-error" class="kds-error"></div>
+  </div>
+</div>
+
+<!-- Màn thiết bị bị thu hồi / khóa đã đổi -->
+<div id="view-revoked" class="kds-center hidden">
+  <div class="kds-panel">
+    <h1 class="kds-brand">{{STORE_NAME}}</h1>
+    <p class="kds-revoked-msg">Thiết bị đã bị thu hồi hoặc khóa đã đổi. Quét lại QR ở máy quầy.</p>
+  </div>
+</div>
+
+<!-- Màn chọn trạm -->
+<div id="view-stations" class="kds-center hidden">
+  <div class="kds-panel kds-panel-wide">
+    <h1 class="kds-brand">Chọn trạm chế biến</h1>
+    <p id="stations-sub" class="kds-sub">Chạm vào trạm hiển thị trên màn hình này</p>
+    <div id="stations-list" class="kds-stations-list"></div>
+    <div id="stations-empty" class="kds-notice hidden">Chưa có trạm chế biến nào bật chế độ Màn hình. Hãy cấu hình ở Quản trị ▸ Cấu hình máy in.</div>
+    <button id="btn-stations-retry" type="button" class="kds-btn kds-btn-secondary kds-btn-full hidden">Tải lại danh sách trạm</button>
+  </div>
+</div>
+
+<!-- Màn hình chính KDS -->
+<div id="view-main" class="kds-shell hidden">
+  <header class="kds-topbar">
+    <div class="kds-top-left">
+      <button id="btn-station-name" type="button" class="kds-station-btn" title="Bấm để đổi trạm">Trạm</button>
+      <span id="kds-clock" class="kds-clock">--:--:--</span>
+      <span id="kds-conn-dot" class="kds-conn-dot online" title="Đang kết nối"></span>
+    </div>
+    <div class="kds-counters">
+      <div class="kds-counter cnt-waiting"><span class="cnt-lbl">Đang chờ</span><strong id="cnt-waiting" class="cnt-val">0</strong></div>
+      <div class="kds-counter cnt-preparing"><span class="cnt-lbl">Chuẩn bị</span><strong id="cnt-preparing" class="cnt-val">0</strong></div>
+      <div class="kds-counter cnt-cooking"><span class="cnt-lbl">Đang chế biến</span><strong id="cnt-cooking" class="cnt-val">0</strong></div>
+      <div class="kds-counter cnt-cancel"><span class="cnt-lbl">Hủy</span><strong id="cnt-cancel" class="cnt-val">0</strong></div>
+    </div>
+    <div class="kds-top-right">
+      <button id="btn-sound-unlock" type="button" class="kds-btn kds-btn-warn hidden">Chạm để bật âm thanh</button>
+      <button id="btn-done-list" type="button" class="kds-btn kds-btn-secondary">Đã xong (<span id="cnt-done">0</span>)</button>
+      <button id="btn-theme-toggle" type="button" class="kds-btn kds-btn-secondary">Sáng</button>
+      <button id="btn-settings" type="button" class="kds-btn kds-btn-secondary" title="Cài đặt">&#9881; Cài đặt</button>
+    </div>
+  </header>
+
+  <main id="kds-grid" class="kds-grid size-medium"></main>
+  <div id="kds-empty" class="kds-empty hidden">Chưa có món</div>
+</div>
+
+<!-- Dải hoàn tác 10 giây -->
+<div id="kds-undo-bar" class="kds-undo-bar hidden">
+  <span id="kds-undo-text" class="kds-undo-text"></span>
+  <button id="btn-undo" type="button" class="kds-btn kds-btn-primary">Hoàn tác</button>
+</div>
+
+<!-- Hộp thoại Đã xong (30 phút gần nhất) -->
+<div id="modal-done" class="kds-modal-backdrop hidden">
+  <div class="kds-modal">
+    <div class="kds-modal-head">
+      <h2 class="kds-modal-title">Món đã xong (30 phút gần nhất)</h2>
+      <button id="btn-done-close" type="button" class="kds-btn kds-btn-secondary">Đóng</button>
+    </div>
+    <div id="done-list" class="kds-done-list"></div>
+  </div>
+</div>
+
+<!-- Hộp thoại Cài đặt -->
+<div id="modal-settings" class="kds-modal-backdrop hidden">
+  <div class="kds-modal">
+    <div class="kds-modal-head">
+      <h2 class="kds-modal-title">Cài đặt màn hình bếp</h2>
+      <button id="btn-settings-close" type="button" class="kds-btn kds-btn-secondary">Đóng</button>
+    </div>
+    <div class="kds-settings-body">
+      <div class="kds-set-group">
+        <div class="kds-set-label">Âm báo</div>
+        <div class="kds-seg-row" id="seg-sound-mode">
+          <button type="button" class="kds-seg-btn" data-sound="bell">Chuông</button>
+          <button type="button" class="kds-seg-btn" data-sound="tts">Đọc tiếng Việt</button>
+          <button type="button" class="kds-seg-btn" data-sound="off">Tắt</button>
+        </div>
+        <div id="settings-tts-note" class="kds-set-note hidden"></div>
+      </div>
+
+      <div class="kds-set-group">
+        <div class="kds-set-row">
+          <span class="kds-set-label">Âm lượng: <strong id="lbl-volume">80%</strong></span>
+          <button id="btn-test-sound" type="button" class="kds-btn kds-btn-primary">Nghe thử</button>
+        </div>
+        <input id="inp-volume" class="kds-range" type="range" min="10" max="100" step="5" value="80">
+      </div>
+
+      <div class="kds-set-group">
+        <div class="kds-set-label">Báo âm thanh khi có</div>
+        <label class="kds-check"><input id="chk-notify-new" type="checkbox"><span>Món mới</span></label>
+        <label class="kds-check"><input id="chk-notify-cancel" type="checkbox"><span>Món hủy (lặp mỗi 10 giây tới khi xác nhận)</span></label>
+        <label class="kds-check"><input id="chk-notify-appfood" type="checkbox"><span>Đơn AppFood mới</span></label>
+      </div>
+
+      <div class="kds-set-group">
+        <div class="kds-set-label">Cỡ thẻ món</div>
+        <div class="kds-seg-row" id="seg-card-size">
+          <button type="button" class="kds-seg-btn" data-size="small">Nhỏ</button>
+          <button type="button" class="kds-seg-btn" data-size="medium">Vừa</button>
+          <button type="button" class="kds-seg-btn" data-size="large">Lớn</button>
+        </div>
+      </div>
+
+      <div class="kds-set-group">
+        <label class="kds-check"><input id="chk-show-images" type="checkbox"><span>Hiện ảnh món trên thẻ</span></label>
+      </div>
+
+      <div class="kds-set-group">
+        <div class="kds-set-label">Giao diện</div>
+        <div class="kds-seg-row" id="seg-theme">
+          <button type="button" class="kds-seg-btn" data-theme="dark">Tối (mặc định)</button>
+          <button type="button" class="kds-seg-btn" data-theme="light">Sáng</button>
+        </div>
+      </div>
+
+      <div class="kds-set-footer">
+        <span id="settings-device-info" class="kds-set-meta"></span>
+        <button id="btn-change-station" type="button" class="kds-btn kds-btn-secondary">Đổi trạm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/kds/app/kds-settings.js"></script>
+<script src="/kds/app/kds-sound.js"></script>
+<script src="/kds/app/kds-ui.js"></script>
+<script src="/kds/app/kds.js"></script>
+</body>
+</html>

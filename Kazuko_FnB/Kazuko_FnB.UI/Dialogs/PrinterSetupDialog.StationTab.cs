@@ -62,6 +62,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private FlatButton _btnStationUp;
         private FlatButton _btnStationDown;
         private FlatButton _btnStationTest;
+        private FlatButton _btnStationKds;
 
         private void BuildStationTab(float s)
         {
@@ -89,11 +90,12 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnStationUp = MakeStationButton("Lên", null, s, delegate { MoveSelectedStation(-1); });
             _btnStationDown = MakeStationButton("Xuống", null, s, delegate { MoveSelectedStation(1); });
             _btnStationTest = MakeStationButton("In thử", null, s, delegate { TestPrintSelectedStation(); });
+            _btnStationKds = MakeStationButton("Màn hình bếp…", null, s, delegate { OpenKdsScreenDialog(); });
 
             _stationBar.Controls.AddRange(new Control[]
             {
                 _btnStationAdd, _btnStationEdit, _btnStationDelete,
-                _btnStationUp, _btnStationDown, _btnStationTest
+                _btnStationUp, _btnStationDown, _btnStationTest, _btnStationKds
             });
 
             _stationsGrid.ReadOnly = true;
@@ -330,6 +332,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 Msg.Warning(this, err);
             else
                 Msg.Info(this, "Đã gửi phiếu in thử tới máy in \"" + st.PrinterName + "\".");
+        }
+
+        private void OpenKdsScreenDialog()
+        {
+            using (var dlg = new KdsScreenDialog(_session))
+            {
+                dlg.ShowDialog(this);
+            }
         }
 
         private void ApplyStationTabTheme(ThemeTokens t)

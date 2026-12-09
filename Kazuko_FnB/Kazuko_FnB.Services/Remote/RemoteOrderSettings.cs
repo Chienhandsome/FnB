@@ -27,6 +27,8 @@ namespace Kazuko_FnB.Services.Remote
         public string ManualHost { get; set; }
         /// <summary>Mã kết nối 16 ký tự gắn trong URL QR (?k=...).</summary>
         public string AccessKey { get; set; }
+        /// <summary>Khóa truy cập riêng 16 ký tự cho màn hình bếp KDS (/kds/?k=...).</summary>
+        public string KdsAccessKey { get; set; }
 
         public RemoteOrderSettings()
         {
@@ -34,6 +36,7 @@ namespace Kazuko_FnB.Services.Remote
             SelectedIp = "";
             ManualHost = "";
             AccessKey = "";
+            KdsAccessKey = "";
         }
 
         public RemoteOrderSettings Clone()
@@ -44,7 +47,8 @@ namespace Kazuko_FnB.Services.Remote
                 Port = NormalizePort(Port),
                 SelectedIp = (SelectedIp ?? "").Trim(),
                 ManualHost = (ManualHost ?? "").Trim(),
-                AccessKey = (AccessKey ?? "").Trim()
+                AccessKey = (AccessKey ?? "").Trim(),
+                KdsAccessKey = (KdsAccessKey ?? "").Trim()
             };
         }
 
@@ -54,6 +58,15 @@ namespace Kazuko_FnB.Services.Remote
             if (!string.IsNullOrWhiteSpace(AccessKey))
                 return false;
             AccessKey = GenerateAccessKey();
+            return true;
+        }
+
+        /// <summary>Sinh khóa KDS mới nếu chưa có; trả true nếu vừa sinh mới. Không đụng AccessKey của Order từ xa.</summary>
+        public bool EnsureKdsAccessKey()
+        {
+            if (!string.IsNullOrWhiteSpace(KdsAccessKey))
+                return false;
+            KdsAccessKey = GenerateAccessKey();
             return true;
         }
 
@@ -83,6 +96,22 @@ namespace Kazuko_FnB.Services.Remote
                 return "";
             string key = (AccessKey ?? "").Trim();
             return key.Length > 0 ? baseUrl + "/?k=" + key : baseUrl + "/";
+        }
+
+        public string BuildKdsUrl(string autoDetectedIp)
+        {
+            string baseUrl = BuildBaseUrl(autoDetectedIp);
+            if (baseUrl.Length == 0)
+                return "";
+            string key = (KdsAccessKey ?? "").Trim();
+            return key.Length > 0 ? baseUrl + "/kds/?k=" + key : baseUrl + "/kds/";
+        }
+
+        public string BuildLocalKdsUrl()
+        {
+            string baseUrl = "http://localhost:" + NormalizePort(Port);
+            string key = (KdsAccessKey ?? "").Trim();
+            return key.Length > 0 ? baseUrl + "/kds/?k=" + key : baseUrl + "/kds/";
         }
 
         public static int NormalizePort(int port)
@@ -166,7 +195,8 @@ namespace Kazuko_FnB.Services.Remote
                 "Port=" + s.Port.ToString(CultureInfo.InvariantCulture),
                 "SelectedIp=" + s.SelectedIp,
                 "ManualHost=" + s.ManualHost,
-                "AccessKey=" + s.AccessKey
+                "AccessKey=" + s.AccessKey,
+                "KdsAccessKey=" + s.KdsAccessKey
             };
             File.WriteAllLines(_filePath, lines.ToArray(), new UTF8Encoding(false));
         }
@@ -194,6 +224,10 @@ namespace Kazuko_FnB.Services.Remote
             else if (string.Equals(key, "AccessKey", StringComparison.OrdinalIgnoreCase))
             {
                 s.AccessKey = value ?? "";
+            }
+            else if (string.Equals(key, "KdsAccessKey", StringComparison.OrdinalIgnoreCase))
+            {
+                s.KdsAccessKey = value ?? "";
             }
         }
     }

@@ -39,7 +39,9 @@ namespace Kazuko_FnB.UI
         private RemoteOrderHost()
         {
             _settings = _store.Load();
+            _server.SetKdsAccessKey(_settings.KdsAccessKey);
             _server.DevicesChanged += delegate { Raise(DevicesChanged); };
+            _server.KdsDevicesChanged += delegate { Raise(KdsDevicesChanged); };
             _server.StateChanged += delegate { Raise(StateChanged); };
             _server.TableChanged += OnServerTableChanged;
         }
@@ -120,6 +122,7 @@ namespace Kazuko_FnB.UI
                     return;
                 }
 
+                _server.SetKdsAccessKey(cfg.KdsAccessKey);
                 string err;
                 bool denied;
                 bool ok = _server.Start(
@@ -191,6 +194,7 @@ namespace Kazuko_FnB.UI
                 return true;
             }
 
+            _server.SetKdsAccessKey(cfg.KdsAccessKey);
             bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out errorMessage, out isAccessDenied);
             if (!ok)
             {

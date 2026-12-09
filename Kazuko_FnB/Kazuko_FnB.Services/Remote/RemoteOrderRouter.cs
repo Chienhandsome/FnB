@@ -28,6 +28,7 @@ namespace Kazuko_FnB.Services.Remote
         private readonly RemoteKitchenPrintHandler _kitchenPrintHandler;
         private readonly Action<string> _onTableChanged;
         private readonly RemoteInvoicePrintHandler _invoicePrintHandler;
+        private readonly KdsRouter _kdsRouter;
 
         public RemoteOrderRouter(
             string databasePath,
@@ -38,7 +39,8 @@ namespace Kazuko_FnB.Services.Remote
             RemoteIpLockout lockout,
             RemoteKitchenPrintHandler kitchenPrintHandler = null,
             Action<string> onTableChanged = null,
-            RemoteInvoicePrintHandler invoicePrintHandler = null)
+            RemoteInvoicePrintHandler invoicePrintHandler = null,
+            KdsRouter kdsRouter = null)
         {
             _databasePath = databasePath;
             _storeName = storeName ?? "";
@@ -49,6 +51,7 @@ namespace Kazuko_FnB.Services.Remote
             _kitchenPrintHandler = kitchenPrintHandler;
             _onTableChanged = onTableChanged;
             _invoicePrintHandler = invoicePrintHandler;
+            _kdsRouter = kdsRouter;
         }
 
         public void Handle(HttpListenerContext ctx)
@@ -59,6 +62,12 @@ namespace Kazuko_FnB.Services.Remote
             {
                 string path = (req.Url != null ? req.Url.AbsolutePath : "/") ?? "/";
                 string method = (req.HttpMethod ?? "GET").ToUpperInvariant();
+
+                if (_kdsRouter != null && KdsRouter.IsKdsPath(path))
+                {
+                    _kdsRouter.Handle(method, path, req, res);
+                    return;
+                }
 
                 if (method == "GET" && (path == "/" || path == "/index.html"))
                 {

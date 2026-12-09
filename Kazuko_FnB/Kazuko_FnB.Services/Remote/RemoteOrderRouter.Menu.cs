@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Services.Remote
     {
         private static readonly TimeSpan ImageCacheTtl = TimeSpan.FromMinutes(10);
         // Ảnh PNG 1×1 trong suốt hợp lệ: trả về khi không tìm thấy ảnh để trình duyệt không báo lỗi.
-        private static readonly byte[] EmptyPngBytes = Convert.FromBase64String(
+        internal static readonly byte[] EmptyPngBytes = Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
 
         private readonly object _imgCacheLock = new object();

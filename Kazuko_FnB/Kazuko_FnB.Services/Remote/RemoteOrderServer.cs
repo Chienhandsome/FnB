@@ -39,7 +39,7 @@ namespace Kazuko_FnB.Services.Remote
     /// Server HTTP nhúng cho Order từ xa (System.Net.HttpListener, nghe http://+:<cổng>/).
     /// Chạy hoàn toàn trên luồng nền (accept loop + ThreadPool), không chạm control WinForms.
     /// </summary>
-    public sealed class RemoteOrderServer : IDisposable
+    public sealed partial class RemoteOrderServer : IDisposable
     {
         public const string AccessDeniedMessage = "Chưa cài đặt mạng cho order từ xa. Bấm 'Cài đặt mạng'.";
 
@@ -64,6 +64,7 @@ namespace Kazuko_FnB.Services.Remote
         {
             _sessions.DevicesChanged += delegate { RaiseEvent(DevicesChanged); };
             _sessions.SessionRemoved += OnSessionRemoved;
+            InitKds();
         }
 
         public bool IsRunning
@@ -175,6 +176,7 @@ namespace Kazuko_FnB.Services.Remote
                     return false;
                 }
 
+                _kdsRouter = CreateKdsRouter(databasePath, storeName);
                 _router = new RemoteOrderRouter(
                     databasePath,
                     storeName,
@@ -184,7 +186,8 @@ namespace Kazuko_FnB.Services.Remote
                     _lockout,
                     kitchenPrintHandler,
                     RaiseTableChanged,
-                    invoicePrintHandler);
+                    invoicePrintHandler,
+                    _kdsRouter);
                 _listener = listener;
                 _lastError = "";
                 _running = true;
@@ -214,6 +217,7 @@ namespace Kazuko_FnB.Services.Remote
                 toClose = _listener;
                 _listener = null;
                 _router = null;
+                _kdsRouter = null;
             }
 
             if (toClose != null)
