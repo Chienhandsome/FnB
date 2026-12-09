@@ -29,7 +29,19 @@ Spec: `docs/specs/kds/`. Chia 2 đợt agy.
   - giảm hoặc hủy món sau khi bếp đã bấm Chuẩn bị.
 - Điểm yếu: máy nào cũng chạy dọn dẹp; KDS có thể lệch mà không ai biết khi hook lỗi; hủy đơn AppFood đánh dấu cả món đã Xong.
 
-## Đợt 2 — kds-d2 (chưa làm)
-- Server `/kds/` dùng chung `RemoteOrderServer`, khóa KDS riêng, phiên thiết bị, `RemoteIpLockout`, hỏi lại mỗi 2 giây.
-- Trang web nhúng (kiểu `RemoteWebAssets`); hộp "Màn hình bếp" ở máy quầy (QR, danh sách thiết bị, thu hồi, mở trên máy này).
-- Đọc/đổi trạng thái đã có sẵn ở `KdsService` (LoadStationDisplayItems, AdvanceStatus, CompleteImmediately, ReturnToCooking, UndoStatus, ConfirmCancel).
+## Đợt 2 — kds-d2 (xong 09/12/2026)
+- Commit `f23c66a` (base `d238942`), issue #103. 23 file, +4246 −15. Claude chỉ đổi 14 file mới sang CRLF.
+- Đã làm:
+  - Máy chủ: nhánh `/kds` trong `RemoteOrderRouter.Handle` chuyển cho `KdsRouter`. Có trang, file tĩnh và API: pair, stations, items theo `since`, advance, complete, return, undo, confirm-cancel, image.
+  - Khóa và thiết bị:
+    - Khóa `KdsAccessKey` lưu trong `remote-order.dat`, độc lập với khóa Order từ xa.
+    - `KdsDeviceStore` ghi `kds-devices.dat`, chỉ lưu băm SHA-256 của token. Thu hồi hoặc đổi khóa thì xóa thiết bị.
+    - Lockout theo IP riêng cho KDS.
+  - Trang web `Remote/WebApp/kds/`: JS ES5, hỏi máy chủ mỗi 2 giây, Hoàn tác 10 giây, danh sách Đã xong, thẻ hủy nhấp nháy với chuông lặp, đọc tiếng Việt, cài đặt lưu trên thiết bị.
+  - Máy quầy: nút "Màn hình bếp…" ở tab trạm mở `KdsScreenDialog` (QR, Chép đường dẫn, Đổi khóa, danh sách thiết bị và Thu hồi, Bật máy chủ, Mở trên máy này). Phần KDS của host đặt ở `RemoteOrderHost.Kds.cs`.
+  - Công cụ: `Test-AgyScope.ps1` cho phép `<EmbeddedResource>` file web trong `Remote\WebApp\` (Chiến "go").
+- Chưa kiểm: chưa chạy app thật hay thiết bị thật, chưa chụp màn hộp máy quầy, không chạy selftest. Cần thử: ghép bằng QR, 2 thiết bị cùng trạm, mất mạng, âm báo trên TV Android (AC15).
+- Điểm yếu:
+  - Quét lại QR tạo thêm dòng thiết bị.
+  - CSS dùng `var()`, TV rất cũ có thể sai màu.
+  - Mỗi lần hỏi 2 giây đọc toàn bộ thẻ của trạm.

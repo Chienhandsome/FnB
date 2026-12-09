@@ -68,7 +68,7 @@ $libNow = @(Get-DirHashes (Join-Path $P.Worktree 'Kazuko_FnB\lib'))
 $libMain = @(Get-DirHashes (Join-Path $script:AgyRepo 'Kazuko_FnB\lib'))
 if (($libNow -join "`n") -ne ($libMain -join "`n")) { $blocking.Add('Kazuko_FnB/lib trong worktree khác thư mục chính (thư viện bị thêm, sửa hoặc xóa).') }
 
-# 3. .csproj: không được thêm file mới; dòng thêm/bớt chỉ được là <Compile Include ...>, </Compile>, <SubType>, <DependentUpon>.
+# 3. .csproj: không được thêm file mới; dòng thêm/bớt chỉ được là <Compile Include ...>, </Compile>, <SubType>, <DependentUpon>, và <EmbeddedResource> cho file web trong Remote\WebApp\.
 $csprojIssues = @()
 foreach ($f in ($changed | Where-Object { $_ -like '*.csproj' })) {
     $inHead = Invoke-Git $P.Worktree 'ls-tree' '--name-only' 'HEAD' '--' $f
@@ -79,7 +79,10 @@ foreach ($f in ($changed | Where-Object { $_ -like '*.csproj' })) {
             $body = $l.Substring(1).Trim()
             # Include chỉ được là đường dẫn tương đối nằm trong project: không "..", ổ đĩa, ký tự đại diện, $( ) hay %.
             if ($body -eq '' -or $body -match '^<Compile Include="(?![\\/])(?![^"]*\.\.)[^"$%*?;:@&]+\.cs"\s*/?>$' -or $body -match '^</Compile>$' -or
-                $body -match '^<SubType>(Component|Form|UserControl)</SubType>$' -or $body -match '^<DependentUpon>[^<]+</DependentUpon>$') { continue }
+                $body -match '^<SubType>(Component|Form|UserControl)</SubType>$' -or $body -match '^<DependentUpon>[^<]+</DependentUpon>$' -or
+                $body -match '^<EmbeddedResource Include="Remote\\WebApp\\(?![^"]*\.\.)[^"$%*?;:@&]+\.(html|css|js)">$' -or
+                $body -match '^<LogicalName>KazukoWeb/(?![^<]*\.\.)[^<$%*?;:@&]+\.(html|css|js)</LogicalName>$' -or
+                $body -match '^</EmbeddedResource>$') { continue }
             $csprojIssues += "$f : $body"
         }
     }
