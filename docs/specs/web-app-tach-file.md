@@ -1,6 +1,6 @@
 # Tách web app Order từ xa ra file thật
 
-- Trạng thái: Chiến duyệt hướng làm 09/12/2026 ("có, làm đi"). Spec này chỉ đổi cấu trúc, không đổi nghiệp vụ.
+- Trạng thái: ĐÃ DUYỆT 09/12/2026 (Chiến trả lời "có, làm đi" cho đề xuất tách file trong chat). Spec này chỉ đổi cấu trúc, không đổi nghiệp vụ.
 
 ## Bối cảnh
 
