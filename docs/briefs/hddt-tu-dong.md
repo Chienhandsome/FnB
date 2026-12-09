@@ -9,11 +9,13 @@ Spec: [`docs/specs/hddt-tu-dong/`](../specs/hddt-tu-dong/index.md) (Chiến duy�
 - Danh sách HĐĐT: cột Tự động, lọc Cần xuất tay, nút Thử tự động lại; huy hiệu số trên menu HĐĐT và thẻ Truy cập nhanh; toast góc dưới phải.
 - Vòng 2: quét bill đọc 2 tập ID một lần mỗi vòng (trước đó mở kết nối cho từng bill); bỏ việc chiếm nút menu gốc HĐĐT.
 
+## Selftest luật thuần (09/12, Claude viết, chưa commit)
+- `Diagnostics/SelfTest.EInvoiceAuto.cs`: 40 ca cho `EInvoiceAutoRules`: lịch thử lại, bảng §6, quyết định trước khi gọi, đổi chế độ, Thử tự động lại, hậu tố "(tự động)". Chạy 09/12: 40/40 đạt.
+- Cả bộ: 1931 đạt, 13 lỗi, đều ở ca khác (Lưu vết UI, Sao lưu/Phục hồi, Sao lưu tự động, Ghi chú nhanh GCN-7). Không có mốc gần đây nên chưa biết lỗi có từ trước hay không.
+
 ## Chưa kiểm
-- Không chạy selftest (Chiến chọn chỉ build); chưa có selftest cho `EInvoiceAutoRules`.
-- AC1–AC16 chưa kiểm, chỉ đọc code. Chưa có ảnh màn có dữ liệu.
+- AC1, AC3–AC5, AC14, AC15 (CSDL, luồng nền, màn hình) chưa kiểm; chưa có ảnh màn có dữ liệu.
 - Chưa thử với nhà cung cấp thật.
 
 ## Còn lại
 - Chiến bấm thử với `--hddt-gia-lap` trên bản sao DB (các MST 0000000001–4, Order từ xa, tắt/mở app).
-- Đề xuất: viết selftest cho bảng quyết định và lịch thử lại trước khi bật ở quán.
