@@ -112,6 +112,20 @@ namespace Kazuko_FnB.Services
             return level >= ActivityRiskLevel.Notice;
         }
 
+        /// <summary>
+        /// Dòng Bình thường mang tính "tạo mới / thành công" (thêm món, "Thêm mới …", đăng nhập thành công)
+        /// để màn Lưu vết tô chữ xanh lá; không đổi mức độ, không ảnh hưởng bộ lọc.
+        /// </summary>
+        public static bool IsPositive(ActivityLogEntry entry)
+        {
+            if (entry == null || entry.RiskLevel != ActivityRiskLevel.Normal)
+                return false;
+            if (entry.KindValue == (int)ActivityKind.ThemMon)
+                return true;
+            string noteNorm = (entry.Note ?? "").TrimStart().ToLowerInvariant();
+            return StartsWithAny(noteNorm, "thêm mới", LoginSuccessNoteNorm, "đăng nhập order từ xa");
+        }
+
         private static bool IsNoticeFunction(string funcNorm, string noteNorm)
         {
             if (funcNorm.Length == 0)

@@ -28,6 +28,8 @@ namespace Kazuko_FnB.Theme
         public Color Accent { get; set; }
         public Color Border { get; set; }
         public Color Danger { get; set; }
+        /// <summary>Cảnh báo mức vừa (cam hổ phách), tách khỏi Danger (đỏ) và Accent (mỗi bảng màu một kiểu).</summary>
+        public Color Warning { get; set; }
         public Color Success { get; set; }
         public Color Info { get; set; }
     }

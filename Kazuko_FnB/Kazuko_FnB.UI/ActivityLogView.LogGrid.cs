@@ -269,10 +269,11 @@ namespace Kazuko_FnB.UI
             switch (level)
             {
                 case ActivityRiskLevel.Critical:
-                case ActivityRiskLevel.Warning:
                     return t.Danger;
+                case ActivityRiskLevel.Warning:
+                    return t.Warning;
                 case ActivityRiskLevel.Notice:
-                    return t.Accent;
+                    return t.Info;
                 default:
                     return t.Text;
             }
@@ -296,13 +297,15 @@ namespace Kazuko_FnB.UI
                         e.CellStyle.Font = _boldGridFont;
                         break;
                     case ActivityRiskLevel.Warning:
-                        e.CellStyle.ForeColor = _theme.Danger;
+                        e.CellStyle.BackColor = Draw.Mix(_theme.Surface, _theme.Warning, 0.10f);
+                        e.CellStyle.ForeColor = _theme.Warning;
                         break;
                     case ActivityRiskLevel.Notice:
-                        e.CellStyle.ForeColor = _theme.Accent;
+                        e.CellStyle.BackColor = Draw.Mix(_theme.Surface, _theme.Info, 0.06f);
+                        e.CellStyle.ForeColor = _theme.Info;
                         break;
                     default:
-                        e.CellStyle.ForeColor = _theme.Text;
+                        e.CellStyle.ForeColor = ActivityRiskRules.IsPositive(entry) ? _theme.Success : _theme.Text;
                         break;
                 }
             }

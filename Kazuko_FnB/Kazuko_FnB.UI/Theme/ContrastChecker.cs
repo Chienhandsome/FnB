@@ -60,6 +60,7 @@ namespace Kazuko_FnB.Theme
             Add(list, "Chữ trên màu chính", t.OnPrimary, t.Primary, TextMinimum);
             Add(list, "Màu cảnh báo / Bề mặt", t.Danger, t.Surface, TextMinimum);
             Add(list, "Màu cảnh báo / Nền", t.Danger, t.Background, TextMinimum);
+            Add(list, "Màu cảnh báo vừa / Bề mặt", t.Warning, t.Surface, TextMinimum);
             Add(list, "Màu thành công / Bề mặt", t.Success, t.Surface, TextMinimum);
             Add(list, "Màu thành công / Nền", t.Success, t.Background, TextMinimum);
             Add(list, "Màu thông tin / Bề mặt", t.Info, t.Surface, TextMinimum);

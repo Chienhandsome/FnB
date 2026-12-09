@@ -76,8 +76,9 @@ namespace Kazuko_FnB.UI
 
             x = DrawLegendText(g, "Chú thích:", _smallFont, _theme.TextMuted, x, h, flags) + (int)Math.Round(10 * s);
             x = DrawLegendItem(g, s, _theme.Danger, ActivityRiskRules.DisplayName(ActivityRiskLevel.Critical), _smallBoldFont, x, h, flags);
-            x = DrawLegendItem(g, s, _theme.Danger, ActivityRiskRules.DisplayName(ActivityRiskLevel.Warning), _smallFont, x, h, flags);
-            DrawLegendItem(g, s, _theme.Accent, ActivityRiskRules.DisplayName(ActivityRiskLevel.Notice), _smallFont, x, h, flags);
+            x = DrawLegendItem(g, s, _theme.Warning, ActivityRiskRules.DisplayName(ActivityRiskLevel.Warning), _smallFont, x, h, flags);
+            x = DrawLegendItem(g, s, _theme.Info, ActivityRiskRules.DisplayName(ActivityRiskLevel.Notice), _smallFont, x, h, flags);
+            DrawLegendItem(g, s, _theme.Success, "Thêm mới / thành công", _smallFont, x, h, flags);
         }
 
         private static int DrawLegendItem(
