@@ -38,3 +38,10 @@ Base `d1cbdaa`. Claude tự sửa, không qua agy. Chiến duyệt 12 mục đ�
 - Chưa F5 xem thật. Nguyên nhân mất chữ ở hàng Cổng trong ảnh cũ chưa xác định; đã dựng lại hàng đó, cần xem lại.
 - Chưa xem ở 1366×768 và ở 125%/150% DPI.
 - Chưa xem khi đổi bảng màu.
+
+**Vòng 2 (Chiến xem ảnh, 09/12):**
+- Nút "Sửa ngay" cũ chỉ mở tường lửa, không đổi được mạng Public sang Private. Đã đổi thành nút "Mở cài đặt", mở `ms-settings:network-status` kèm lời hướng dẫn.
+- App tự kiểm lại chế độ mạng lúc tab hiện lại và mỗi 10 giây. Đổi xong thì cảnh báo tự mất.
+- Khung cảnh báo tự áp Padding: control gốc khi xếp Dock không trừ Padding, nên trước đây chữ sát viền và nút đè lên viền.
+- Ô Cổng bỏ viền gốc và đặt trong FieldFrame, giống các ô khác.
+- Chưa kiểm: bấm thử "Mở cài đặt", và xem cảnh báo có tự mất sau khi đổi sang Private.

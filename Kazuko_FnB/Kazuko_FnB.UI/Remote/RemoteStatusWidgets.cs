@@ -97,6 +97,19 @@ namespace Kazuko_FnB.UI
             button.Width = width;
             Controls.Add(button);
             _label.BringToFront();
+            _label.Padding = new Padding(0, 0, (int)(8 * DeviceDpi / 96f), 0);
+        }
+
+        /// <summary>Control gốc không trừ Padding khi xếp Dock; tự trừ để chữ và nút nằm gọn trong viền.</summary>
+        public override Rectangle DisplayRectangle
+        {
+            get
+            {
+                Rectangle r = ClientRectangle;
+                Padding p = Padding;
+                return new Rectangle(r.X + p.Left, r.Y + p.Top,
+                    Math.Max(0, r.Width - p.Horizontal), Math.Max(0, r.Height - p.Vertical));
+            }
         }
 
         public void SetMessage(string text, Color textColor)

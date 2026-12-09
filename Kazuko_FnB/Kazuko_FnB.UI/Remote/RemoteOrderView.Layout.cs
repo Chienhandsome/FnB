@@ -84,9 +84,9 @@ namespace Kazuko_FnB.UI
 
             _notice.Dock = DockStyle.Fill;
             _notice.Margin = new Padding(0, (int)(4 * s), 0, (int)(2 * s));
-            _notice.Padding = new Padding((int)(10 * s), (int)(5 * s), (int)(6 * s), (int)(5 * s));
+            _notice.Padding = new Padding((int)(12 * s), (int)(6 * s), (int)(8 * s), (int)(6 * s));
             _notice.MessageFont = _smallFont;
-            _notice.SetActionButton(_btnFixNetwork, (int)(86 * s));
+            _notice.SetActionButton(_btnFixNetwork, (int)(96 * s));
             _btnFixNetwork.Margin = new Padding(0);
             _notice.Visible = false;
             body.Controls.Add(_notice, 0, NoticeRowIndex);
@@ -99,11 +99,11 @@ namespace Kazuko_FnB.UI
             var portRow = MakeInputRow(s, "Cổng:", 3);
             portRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(96 * s)));
             _numPort.Font = _font;
-            _numPort.Dock = DockStyle.Fill;
-            _numPort.Margin = new Padding(0, (int)(6 * s), (int)(6 * s), (int)(4 * s));
+            var portFrame = new FieldFrame(_numPort, 0) { Dock = DockStyle.Fill, Margin = new Padding(0, (int)(2 * s), (int)(6 * s), (int)(2 * s)) };
+            _frames.Add(portFrame);
             _btnApplyPort.Dock = DockStyle.Fill;
             _btnApplyPort.Margin = new Padding(0, (int)(2 * s), 0, (int)(2 * s));
-            portRow.Controls.Add(_numPort, 1, 0);
+            portRow.Controls.Add(portFrame, 1, 0);
             portRow.Controls.Add(_btnApplyPort, 2, 0);
             body.Controls.Add(portRow, 0, 4);
 

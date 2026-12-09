@@ -34,7 +34,7 @@ namespace Kazuko_FnB.UI
         private readonly Panel _leftCard = new Panel { Dock = DockStyle.Fill, Tag = "surface" };
         private readonly Label _lblLeftTitle = new Label { Text = "Trạng thái & cài đặt", Dock = DockStyle.Top, AutoSize = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
         private readonly ThemedCheckBox _chkEnabled = new ThemedCheckBox { Text = "Cho phép order từ xa", AutoSize = false };
-        private readonly NumberBox _numPort = new NumberBox { Minimum = 1m, Maximum = 65535m, DecimalPlaces = 0, ThousandsSeparator = false, Value = RemoteOrderSettings.DefaultPort };
+        private readonly NumberBox _numPort = new NumberBox { Minimum = 1m, Maximum = 65535m, DecimalPlaces = 0, ThousandsSeparator = false, Value = RemoteOrderSettings.DefaultPort, BorderStyle = BorderStyle.None };
         private readonly FlatButton _btnApplyPort;
         private readonly ComboBox _cboIp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtManualHost = new InputBox();
@@ -69,6 +69,8 @@ namespace Kazuko_FnB.UI
         private bool _loading = true;
         private bool _busyAsync;
         private string _lastQrUrl;
+        private readonly Timer _netCheckTimer = new Timer { Interval = 10000 };
+        private bool _netCheckRunning;
 
         public RemoteOrderView(UserSession session)
         {
@@ -89,7 +91,7 @@ namespace Kazuko_FnB.UI
             _btnRotateKey = MakeButton(s, "Đổi mã kết nối", null, delegate { OnRotateKeyClick(); });
             _btnGuide = MakeButton(s, "Hướng dẫn", null, delegate { OnGuideClick(); });
             _btnVietQr = MakeButton(s, "Tài khoản VietQR", null, delegate { OnVietQrAccountsClick(); });
-            _btnFixNetwork = MakeButton(s, "Sửa ngay", "primary", delegate { OnNetworkSetupClick(); });
+            _btnFixNetwork = MakeButton(s, "Mở cài đặt", "primary", delegate { OnOpenWindowsNetworkSettingsClick(); });
             _btnPrintQr = MakeButton(s, "In QR", null, delegate { OnPrintQrClick(); });
             _btnCopyUrl = MakeButton(s, "Sao chép", null, delegate { OnCopyUrlClick(); });
             _btnDisconnect = MakeButton(s, "Ngắt", "danger", delegate { OnDisconnectClick(); });
@@ -110,6 +112,9 @@ namespace Kazuko_FnB.UI
                 }
             };
             _grid.SelectionChanged += delegate { UpdateDisconnectButton(); };
+            VisibleChanged += delegate { if (Visible) CheckPublicNetworkAsync(); };
+            _netCheckTimer.Tick += delegate { if (Visible) CheckPublicNetworkAsync(); };
+            _netCheckTimer.Start();
 
             RemoteOrderHost.Instance.StateChanged += OnHostStateChanged;
             RemoteOrderHost.Instance.DevicesChanged += OnHostDevicesChanged;
@@ -204,6 +209,8 @@ namespace Kazuko_FnB.UI
                 RemoteOrderHost.Instance.StateChanged -= OnHostStateChanged;
                 RemoteOrderHost.Instance.DevicesChanged -= OnHostDevicesChanged;
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                _netCheckTimer.Stop();
+                _netCheckTimer.Dispose();
                 if (_picQr.Image != null)
                 {
                     _picQr.Image.Dispose();

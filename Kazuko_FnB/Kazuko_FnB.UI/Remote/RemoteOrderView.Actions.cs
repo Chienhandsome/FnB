@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -220,22 +221,46 @@ namespace Kazuko_FnB.UI
             RefreshDevices();
         }
 
+        /// <summary>
+        /// Kiểm hồ sơ mạng Windows (Public/Private) ở luồng nền; gọi lúc mở tab, khi tab hiện lại và mỗi 10 giây.
+        /// Đổi sang Private xong thì cảnh báo tự mất, không cần mở lại app.
+        /// </summary>
         private void CheckPublicNetworkAsync()
         {
+            if (_netCheckRunning || IsDisposed)
+                return;
+            _netCheckRunning = true;
             Task.Run(() => RemoteNetworkHelper.IsActiveNetworkPublic()).ContinueWith(t =>
             {
-                if (t.IsFaulted)
-                    return;
-                bool? isPublic = t.Result;
-                if (isPublic == true)
+                bool? isPublic = t.IsFaulted ? (bool?)null : t.Result;
+                PostToUi(() =>
                 {
-                    PostToUi(() =>
-                    {
-                        _isPublicNetwork = true;
-                        RefreshStatusAndQr();
-                    });
-                }
+                    _netCheckRunning = false;
+                    if (t.IsFaulted || _isPublicNetwork == isPublic)
+                        return;
+                    _isPublicNetwork = isPublic;
+                    RefreshStatusAndQr();
+                });
+                if (!IsHandleCreated)
+                    _netCheckRunning = false;
             });
+        }
+
+        /// <summary>Mở trang trạng thái mạng của Windows để người dùng chọn "Private network" cho mạng đang dùng.</summary>
+        private void OnOpenWindowsNetworkSettingsClick()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("ms-settings:network-status") { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Msg.Warning(FindForm(), "Không mở được Cài đặt mạng của Windows: " + ex.Message
+                    + Environment.NewLine + "Vào Settings > Network & internet > Wi-Fi (hoặc Ethernet) > tên mạng, chọn Private network.");
+                return;
+            }
+            Msg.Info(FindForm(), "Trong cửa sổ vừa mở: bấm Properties của mạng đang kết nối, chọn \"Private network\"."
+                + Environment.NewLine + "Sau đó bấm \"Cài đặt mạng\" ở tab này để mở cổng tường lửa. Cảnh báo sẽ tự mất trong vài giây.");
         }
 
         private void OnHostStateChanged(object sender, EventArgs e)
