@@ -43,3 +43,26 @@ Trên bản chép app gốc: tạo dữ liệu mẫu cho từng mục (có bản
 - Hóa đơn chưa thanh toán, đơn lưu tạm rơi vào mốc: **theo đúng app gốc** (câu 5).
 - Còn lại (câu 4 mốc ngày, câu 6 số hóa đơn, bảng bị xóa từng ô): lấy bằng cách thử trên bản chép app gốc (§3).
 - 10/12: mở bản chép app gốc để thử thì **hết hạn dùng thử** (hộp báo ngay lúc đăng nhập). Chờ Chiến xin gia hạn. Dịch ngược `No1Lib.Sys.DLL` không thấy nhãn các ô của hộp. Bản chép dùng để thử: `D:\Working\fnb-agy-work\_tmp\pos-tap-xoa` (cần gia hạn trên chính máy này hoặc chép lại sau khi gia hạn).
+
+## 6. Thử app gốc 10/12 (sau gia hạn) và đề xuất bảng bị xóa
+
+**Thử được:** hộp đúng 19 ô; bấm "Thực hiện" khi để trống ô mật khẩu thì báo "Mời bạn nhập mật khẩu xóa dữ liệu!". Chưa biết đó là mật khẩu đăng nhập hay mật khẩu riêng. Cấu hình toàn hệ thống (tab Quản trị, Tùy chọn khác) không thấy chỗ đặt mật khẩu này. Đổi mật khẩu Admin đòi mật khẩu cũ, Chiến không biết mật khẩu, nên **chưa chạy được lệnh xóa**.
+
+**Chạy thử khi có mật khẩu:** bản chép `D:\Working\fnb-agy-work\_tmp\pos-tap-xoa` đã chèn sẵn dữ liệu thử (6 mốc ngày A–F quanh 01/06/2026) và trigger ghi mọi dòng bị xóa/sửa vào bảng `ZLOG`. Chọn ngày 01/06/2026, tích đủ 19 ô, chạy một lần rồi đọc `ZLOG`. Cách có thể dùng nếu không ai nhớ mật khẩu: tự tạo một tài khoản mới có đủ quyền trên bản chép, đăng nhập bằng nó (chưa kiểm là hộp chấp nhận).
+
+**Đề xuất (CHƯA kiểm với app gốc, CHƯA duyệt, chưa được code).** Suy từ tên bảng, cột và loại phiếu trong các spec đã làm. Mốc: xóa dòng có `NGAY` nhỏ hơn ngày chọn.
+
+| Ô tích | Bảng đề xuất xóa |
+|---|---|
+| Tăng giảm điểm | `TTANGGIAMDIEM` |
+| Báo giá | `TBAOGIA`, `TBAOGIACHITIET` |
+| Hóa đơn nhà hàng | `TDONHANG` `LOAI = 0` và `TDONHANGCHITIET`, `TDONHANGGIO`, `TCHITIETTHANHTOAN`, `TINCHEBIEN` của chúng |
+| Phiếu nhập / xuất / chuyển / kiểm kê | `TDONHANG` `LOAI = 1` / `2` / `3` / `4` và chi tiết |
+| Đặt hàng | `TDATHANG`, `TDATHANGCHITIET` |
+| Lưu vết / Lưu tạm / Sửa chữa | `TLUUVET` / `TLUUTAM`, `TLUUTAMCHITIET` / `TSUACHUA` |
+| Phiếu thu / chi / thu công nợ | `TTHUCHI` `LOAI = 0` / `LOAI = 1` / `LAPHIEUTHUCONGNO = 3` |
+| Số in chế biến / Thưởng phạt | `TSOINCHEBIEN` / `TTHUONGPHAT` |
+| Bảng lương | `TBANGLUONG`, `TBANGLUONGCHITIET`, `TBANGLUONGTONGHOP`, `TVAORA` có `TBANGLUONGID` |
+| Đơn hàng hủy / Số hóa đơn | `TDONHANGHUY`, `TDONHANGHUYCHITIET` / `TSOHOADON` |
+
+Chỗ không suy được, phải thử mới biết: nợ đầu (`LOAI = 98, 99`) và tồn đầu có bị xóa không; phiếu thu gắn với hóa đơn bị xóa; đơn đang mở; mốc tính theo `NGAY` hay giờ tạo, có gồm ngày chọn không.
