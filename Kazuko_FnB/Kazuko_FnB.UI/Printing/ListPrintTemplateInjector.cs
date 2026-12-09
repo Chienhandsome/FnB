@@ -12,9 +12,10 @@ namespace Kazuko_FnB.UI.Printing
     /// <summary>
     /// Biến đổi XML mẫu FastReport cơ bản trong bộ nhớ (không ghi DB) cho chức năng "In danh sách":
     /// thay [TIÊU ĐỀ BÁO CÁO] và [Tham số báo cáo] an toàn với ký tự [ ] / XML, cập nhật cột Table0 trong Dictionary,
-    /// và chèn DataBand + DataHeaderBand (RepeatOnEveryPage) rộng bằng ReportTitleBand ngay trước ReportSummaryBand.
+    /// và chèn DataBand + DataHeaderBand (RepeatOnEveryPage) rộng bằng ReportTitleBand ngay trước ReportSummaryBand
+    /// (phần dựng băng ở ListPrintTemplateInjector.Bands.cs, kiểu bảng theo STEMPLATE.STYLE).
     /// </summary>
-    internal static class ListPrintTemplateInjector
+    internal static partial class ListPrintTemplateInjector
     {
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
         private const float RowNumberRawWidth = 40f;
@@ -101,11 +102,12 @@ namespace Kazuko_FnB.UI.Printing
             tableWidth = ResolveTableWidthAndTitleBottom(pageEl, out titleBottom);
 
             List<TableColumnLayout> tableCols = BuildColumnLayouts(config);
-            ListPrintWidthLayoutResult layout = ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth);
+            ListPrintStyle style = ListPrintStyle.FromTemplate(baseTemplate);
+            ListPrintWidthLayoutResult layout = ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth, style);
             hasNumericOverflow = layout.HasOverflow;
 
             EnsureTable0SchemaInDictionary(doc, reportEl, tableCols);
-            InsertTableBands(doc, pageEl, usedNames, tableCols, layout.Widths, layout.DataFontSizePt, tableWidth, titleBottom);
+            InsertTableBands(doc, pageEl, usedNames, tableCols, layout.Widths, layout.DataFontSizePt, tableWidth, titleBottom, style);
 
             byte[] bytes = SerializeUtf8NoBom(doc);
             return new PrintTemplateRecord
@@ -250,102 +252,6 @@ namespace Kazuko_FnB.UI.Printing
                 colEl.SetAttribute("Name", tableCols[i].FieldName);
                 colEl.SetAttribute("DataType", "System.String");
                 tableDs.AppendChild(colEl);
-            }
-        }
-
-        private static void InsertTableBands(
-            XmlDocument doc,
-            XmlElement pageEl,
-            HashSet<string> usedNames,
-            List<TableColumnLayout> tableCols,
-            float[] widths,
-            float dataFontSizePt,
-            float tableWidth,
-            float titleBottom)
-        {
-            bool narrow = tableWidth < ListPrintWidthLayout.NarrowTableThresholdPx;
-            string headerFont = narrow ? "Arial, 7.5pt, style=Bold" : "Arial, 8.5pt, style=Bold";
-            string cellFont = "Arial, " + Fmt(dataFontSizePt) + "pt";
-
-            float headerHeight = 26f;
-            float rowHeight = 22f;
-            float headerTop = titleBottom + 4f;
-            float dataTop = headerTop + headerHeight + 4f;
-
-            XmlElement dataBand = doc.CreateElement("DataBand");
-            dataBand.SetAttribute("Name", NextUniqueName(usedNames, "ListDataBand"));
-            dataBand.SetAttribute("Top", Fmt(dataTop));
-            dataBand.SetAttribute("Width", Fmt(tableWidth));
-            dataBand.SetAttribute("Height", Fmt(rowHeight));
-            dataBand.SetAttribute("CanGrow", "true");
-            dataBand.SetAttribute("DataSource", "Table0");
-
-            float x = 0f;
-            for (int i = 0; i < tableCols.Count; i++)
-            {
-                XmlElement cellEl = doc.CreateElement("TextObject");
-                cellEl.SetAttribute("Name", NextUniqueName(usedNames, "ListCell_" + i.ToString(CultureInfo.InvariantCulture)));
-                cellEl.SetAttribute("Left", Fmt(x));
-                cellEl.SetAttribute("Top", "0");
-                cellEl.SetAttribute("Width", Fmt(widths[i]));
-                cellEl.SetAttribute("Height", Fmt(rowHeight));
-                cellEl.SetAttribute("Border.Lines", "All");
-                cellEl.SetAttribute("CanGrow", "true");
-                cellEl.SetAttribute("GrowToBottom", "true");
-                cellEl.SetAttribute("Text", "[Table0." + tableCols[i].FieldName + "]");
-                cellEl.SetAttribute("HorzAlign", tableCols[i].HorzAlign);
-                cellEl.SetAttribute("VertAlign", "Center");
-                cellEl.SetAttribute("Font", cellFont);
-                dataBand.AppendChild(cellEl);
-                x += widths[i];
-            }
-
-            XmlElement headerBand = doc.CreateElement("DataHeaderBand");
-            headerBand.SetAttribute("Name", NextUniqueName(usedNames, "ListDataHeaderBand"));
-            headerBand.SetAttribute("Top", Fmt(headerTop));
-            headerBand.SetAttribute("Width", Fmt(tableWidth));
-            headerBand.SetAttribute("Height", Fmt(headerHeight));
-            headerBand.SetAttribute("CanGrow", "true");
-            headerBand.SetAttribute("RepeatOnEveryPage", "true");
-
-            x = 0f;
-            for (int i = 0; i < tableCols.Count; i++)
-            {
-                XmlElement hdrEl = doc.CreateElement("TextObject");
-                hdrEl.SetAttribute("Name", NextUniqueName(usedNames, "ListHdr_" + i.ToString(CultureInfo.InvariantCulture)));
-                hdrEl.SetAttribute("Left", Fmt(x));
-                hdrEl.SetAttribute("Top", "0");
-                hdrEl.SetAttribute("Width", Fmt(widths[i]));
-                hdrEl.SetAttribute("Height", Fmt(headerHeight));
-                hdrEl.SetAttribute("AllowExpressions", "false");
-                hdrEl.SetAttribute("Border.Lines", "All");
-                hdrEl.SetAttribute("Fill.Color", "WhiteSmoke");
-                hdrEl.SetAttribute("CanGrow", "true");
-                hdrEl.SetAttribute("GrowToBottom", "true");
-                hdrEl.SetAttribute("Text", tableCols[i].HeaderText);
-                hdrEl.SetAttribute("HorzAlign", "Center");
-                hdrEl.SetAttribute("VertAlign", "Center");
-                hdrEl.SetAttribute("Font", headerFont);
-                headerBand.AppendChild(hdrEl);
-                x += widths[i];
-            }
-            dataBand.AppendChild(headerBand);
-
-            XmlElement summaryBand = FindDirectChild(pageEl, "ReportSummaryBand");
-            if (summaryBand != null)
-            {
-                float summaryTop = ParseFloatAttr(summaryBand, "Top", 0f);
-                if (summaryTop < dataTop + rowHeight + 4f)
-                    summaryBand.SetAttribute("Top", Fmt(dataTop + rowHeight + 4f));
-                pageEl.InsertBefore(dataBand, summaryBand);
-            }
-            else
-            {
-                XmlElement footerBand = FindDirectChild(pageEl, "PageFooterBand");
-                if (footerBand != null)
-                    pageEl.InsertBefore(dataBand, footerBand);
-                else
-                    pageEl.AppendChild(dataBand);
             }
         }
 

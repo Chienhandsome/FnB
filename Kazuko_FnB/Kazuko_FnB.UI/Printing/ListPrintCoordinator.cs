@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI.Printing
                         }
                     }
                     float tblW = ListPrintTemplateInjector.ResolveTableWidth(tpl, cfg.TemplateName);
-                    return ListPrintBuilder.CheckNumericOverflow(grid, cfg, tblW);
+                    return ListPrintBuilder.CheckNumericOverflow(grid, cfg, tblW, ListPrintStyle.FromTemplate(tpl));
                 };
 
                 ListPrintConfig config;

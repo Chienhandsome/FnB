@@ -137,7 +137,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 const string sql =
-                    "SELECT FIRST 1 ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
+                    "SELECT FIRST 1 ID, NAME, SFORMID, STABLEDESCID, TEMPLATE, STYLE " +
                     "FROM STEMPLATE " +
                     "WHERE NAME = @Name AND (SFORMID IS NULL OR TRIM(SFORMID) = '') " +
                     "AND STATUS = @Status AND TEMPLATE IS NOT NULL";
@@ -159,6 +159,12 @@ namespace Kazuko_FnB.Data
                 byte[] rawBytes;
                 string xmlText;
                 ReadTemplateContent(r["TEMPLATE"], out rawBytes, out xmlText);
+                string styleXml = null;
+                if (dt.Columns.Contains("STYLE"))
+                {
+                    byte[] styleBytes;
+                    ReadTemplateContent(r["STYLE"], out styleBytes, out styleXml);
+                }
 
                 list.Add(new PrintTemplateRecord
                 {
@@ -167,7 +173,8 @@ namespace Kazuko_FnB.Data
                     FormId = DbHelper.Str(r["SFORMID"]) ?? "",
                     TableDescId = DbHelper.Str(r["STABLEDESCID"]) ?? "",
                     TemplateBytes = rawBytes,
-                    TemplateXml = xmlText
+                    TemplateXml = xmlText,
+                    StyleXml = styleXml
                 });
             }
 

@@ -212,8 +212,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     {
                         float titleW;
                         float[] hdrWidths = ExtractHeaderWidthsFromPrepared(prepared, out titleW);
-                        float[] expectedProp = ListPrintBuilder.ComputeProportionalWidths(
-                            new[] { ListPrintWidthLayout.RowNumberRawWidth, 120f, 300f, 100f, 140f }, titleW);
+                        // STT cố định như app gốc; các cột lưới chia phần còn lại theo tỉ lệ.
+                        float[] gridProp = ListPrintBuilder.ComputeProportionalWidths(
+                            new[] { 120f, 300f, 100f, 140f }, titleW - ListPrintWidthLayout.RowNumberRawWidth);
+                        var expectedProp = new float[gridProp.Length + 1];
+                        expectedProp[0] = ListPrintWidthLayout.RowNumberRawWidth;
+                        Array.Copy(gridProp, 0, expectedProp, 1, gridProp.Length);
                         float sum = SumWidths(hdrWidths);
                         bool sumOk = titleW > 500f && Math.Abs(sum - titleW) <= 1.0f;
                         bool sameAsOld = WidthArraysClose(hdrWidths, expectedProp, 0.25f);
@@ -359,7 +363,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 checkedCells++;
                 float fontPt = txt.Font != null ? txt.Font.Size : 8.5f;
-                float measured = ListPrintWidthLayout.MeasureTextWidthPx(txt.Text, fontPt);
+                float measured = txt.Font != null
+                    ? ListPrintWidthLayout.MeasureTextWidthPx(txt.Text, txt.Font.Name, fontPt, txt.Font.Style)
+                    : ListPrintWidthLayout.MeasureTextWidthPx(txt.Text, fontPt);
                 float required = measured + ListPrintWidthLayout.FastReportCellHorizontalPaddingPx;
                 if (txt.Width < required)
                 {

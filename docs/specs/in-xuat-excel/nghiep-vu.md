@@ -92,5 +92,53 @@ Dữ liệu: `fnb-agy-work/_tmp/in-p1/seeded.fdb`; ảnh `_tmp/_origin-shots/in-
 - **Đã kiểm trên app gốc (Danh mục mặt hàng):** "Xuất excel" mở thẳng hộp Lưu file loại `.xls`, tên trống; xong hỏi "Bạn có muốn mở file đã xuất không?"; file có đúng các cột đang hiện, đúng thứ tự, dòng đầu là tiêu đề cột, ô số là kiểu số, ô tích `TRUE/FALSE`.
 - **Quyết định (Q4 đề xuất, Chiến duyệt):** xuất đúng các dòng đang hiện trên lưới (đang lọc ra 3 dòng thì file có 3 dòng), theo thứ tự đang sắp. Cột ẩn hay bị chặn quyền (N3) không có trong file. Dùng `Aspose.Cells` có sẵn trong `lib/`, ghi `.xls`.
 - **Chưa biết / để sau:** "xuất định lượng" ở hộp sửa mặt hàng (chưa xem app gốc, giữ "chưa hỗ trợ"); "Thêm nhanh", "Cập nhật nhanh", "Nhập Excel" thuộc P5.
-- **Mẫu "In lưới" (P3b, chưa làm):** 3 mẫu `STEMPLATE` không gắn bảng nào ("Mẫu 80", "Mẫu A4 nằm ngang", "Mẫu A4 thẳng đứng") **không có băng dữ liệu**, chỉ có tiêu đề (`[CompanyName]`, `[TIÊU ĐỀ BÁO CÁO]`, `[Tham số báo cáo]`) và chữ ký ("Trưởng phòng", "Người lập"); app gốc thêm bảng theo các cột đã tích lúc chạy. Bản mới phải tự dựng bảng đó; cách app gốc xếp độ rộng cột chưa biết.
+- **Mẫu "In lưới" (P3b, chưa làm):** 3 mẫu `STEMPLATE` không gắn bảng nào ("Mẫu 80", "Mẫu A4 nằm ngang", "Mẫu A4 thẳng đứng") **không có băng dữ liệu**, chỉ có tiêu đề (`[CompanyName]`, `[TIÊU ĐỀ BÁO CÁO]`, `[Tham số báo cáo]`) và chữ ký ("Trưởng phòng", "Người lập"); app gốc thêm bảng theo các cột đã tích lúc chạy. **P3b đã làm qua spec riêng** [`../in-danh-sach.md`](../in-danh-sach.md) (`fb55ffd`, `2199222`, sửa cột số `3725959`); cách app gốc dựng bảng: mục "P3b: mã app gốc" dưới đây.
 - **Mã vạch (P4):** 6 mẫu `STEMPLATE` có `BARCODE = 30`, `STABLEDESCID = a4a16216-aee9-4dd3-9f92-c1e4d85c06a2`, mỗi mẫu một hàng là N tem; cột `NAME0..`, `CODE0..`, `GIABAN0..` (số cuối là vị trí tem trong hàng; 2, 3 hoặc 5 tem).
+
+## P3b: mã app gốc dựng bảng "In danh sách" (đọc 09/12; P3b-1..3 Chiến duyệt theo đề xuất 09/12)
+
+Nguồn: dịch ngược `POS TAP/No1Lib.Sys.DLL` bằng `ilspycmd` (mã bị làm rối, đọc qua tên hàm .NET còn giữ): hộp `No1DataGridPrinter`, dựng bảng ở `ReportProcessor` (hàm nhận lưới, tiêu đề, tham số), kiểu trong `STEMPLATE.STYLE`. `POS_TAP_SRC_EXPORT` không có phần này. Chưa chạy app gốc để đối chiếu bằng mắt.
+
+**Hộp "In lưới":**
+- Danh sách cột = các cột `Visible` có `DisplayIndex >= 0`, theo `DisplayIndex`, mặc định tích hết (giống bản mới). Bỏ hết tích rồi bấm Hiển thị: "Bạn phải chọn ít nhất 1 cột để in".
+- Mẫu in = cây `STEMPLATE` lọc `REPORTBASE = 30`. Nút Hiển thị chỉ bật khi Tiêu đề không trống **và** đang chọn một mẫu; bấm đúp vào mẫu = bấm Hiển thị.
+- Tiêu đề thay `[TIÊU ĐỀ BÁO CÁO]`; Ghi chú thay `[Tham số báo cáo]` (giống bản mới).
+- Lưới loại `No1DataGrid` (lưới danh mục): "In danh sách" **chỉ chạy khi người dùng có quyền "Cho phép sao chép dữ liệu"**, không có quyền thì bấm không có gì xảy ra; tiêu đề sẵn là tên bảng (`TableDescription`). Lưới loại khác (`MiscDataGridView`) không kiểm quyền, tiêu đề sẵn "DANH SÁCH". Chưa biết màn nào của gốc dùng loại nào. Bản mới **không kiểm quyền này**.
+
+**Dữ liệu:** mọi dòng trong `grid.Rows`, giá trị `FormattedValue` (đúng chữ đang hiện). Cột ảnh in thành hình (`PictureObject`, ảnh lưu PNG). Ô tích in `True`/`False` (bản mới in "x", đã chốt C1).
+
+**Băng:** xóa mọi `PageHeaderBand`, `DataBand`, `GroupHeaderBand`, `GroupFooterBand` có sẵn trong mẫu; thêm `PageHeaderBand` chứa hàng tiêu đề cột (lặp mỗi trang) và `DataBand` một hàng, cả hai `CanGrow`. Tiêu đề cột căn giữa; ô dữ liệu căn phải nếu cột là kiểu số (`NumericDataGridViewColumn`), còn lại căn trái; STT căn giữa, ô dữ liệu `[Row#]`.
+
+**Bề rộng cột (câu hỏi cũ "chưa biết"):**
+- Bề rộng dùng được = khổ giấy − lề trái − lề phải − 10 mm nếu có STT. Ba mẫu: A4 đứng 190 mm, A4 ngang 277 mm, Mẫu 80 74 mm (bằng đúng bề rộng `ReportTitleBand`, như bản mới đang lấy).
+- Mỗi cột = bề rộng cột trên lưới (pixel) × bề rộng dùng được / tổng bề rộng các cột đã tích. Cột STT cố định 40 đơn vị FastReport (≈ 10,6 mm), nên bảng có STT rộng hơn vùng in khoảng 0,6 mm.
+- Không đo chữ, không bảo vệ cột số: chữ dài thì ô cao lên (bẻ dòng). Bản mới đã khác có chủ ý ở cột số (Chiến chốt 03/12, `in-danh-sach-cot-so.md`).
+
+Ví dụ A4 đứng, có STT, ba cột lưới 100, 200, 100 px:
+
+| | STT | Cột 1 | Cột 2 | Cột 3 |
+|---|---|---|---|---|
+| Gốc | 10,6 mm | 45 mm | 90 mm | 45 mm |
+| Bản mới (trước bước bảo vệ cột số) | 17,3 mm | 43,2 mm | 86,4 mm | 43,2 mm |
+
+Bản mới coi STT như một cột lưới rộng 40 px rồi chia tỉ lệ chung, nên STT to lên khi ít cột và co lại khi nhiều cột.
+
+**Kiểu chữ, kẻ khung, chiều cao: lấy từ `STEMPLATE.STYLE` của mẫu** (bảng một dòng, tiền tố `COLUMN` cho hàng tiêu đề, `DATA` cho hàng dữ liệu; `...BORDER*` là viền bảng, `...CELLBORDER*` là viền từng ô; 30 = có):
+
+| Mẫu | Phông tiêu đề / dữ liệu | Cao mỗi hàng | Kẻ |
+|---|---|---|---|
+| A4 thẳng đứng | Tahoma 9 đậm / Tahoma 9 | 0,5 cm | viền ngoài xám (128); giữa các ô chỉ có vạch trái, xám nhạt (192) |
+| A4 nằm ngang | `STYLE` trống → mặc định của gốc: Tahoma 9 đậm / Tahoma 9 | 0,5 cm | đủ viền ngoài và viền ô, xám |
+| Mẫu 80 | Tahoma 7 đậm / Tahoma 7 | 0,5 cm | đủ viền ngoài và viền ô, xám (128) |
+
+Bản mới đang ghi cứng: Arial 8,5 đậm (7,5 khi khổ hẹp) cho tiêu đề, Arial cỡ theo khổ cho dữ liệu, cao 26/22 px (≈ 6,9/5,8 mm), mọi ô viền đen. Chưa vẽ thử để chắc cách gốc ghép "viền bảng" với "viền ô" trên giấy.
+
+**Quyết định P3b-1 đến P3b-3: ĐÃ DUYỆT theo đề xuất** (Chiến 09/12: "Duyệt theo đề xuất"). P3b-3 còn phải bấm thử app gốc bằng tài khoản không có quyền trước khi code.
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| P3b-1 | Cột STT: cố định ≈ 10,6 mm như gốc, hay giữ cách hiện tại (co giãn theo số cột)? | Theo gốc |
+| P3b-2 | Phông, cỡ chữ, kẻ khung, chiều cao hàng: đọc từ `STYLE` của mẫu như gốc, hay giữ Arial ghi cứng? | Đọc `STYLE` như gốc; luật cột số 03/12 giữ nguyên, hạ cỡ chữ bắt đầu từ cỡ của `STYLE` |
+| P3b-3 | Lưới danh mục: chỉ cho "In danh sách" khi có quyền "Cho phép sao chép dữ liệu" như gốc? | Theo gốc, nhưng phải xác định trước màn nào của gốc dùng `No1DataGrid` (bấm thử bằng tài khoản không có quyền) |
+
+Lệch nhỏ, đề xuất giữ như bản mới (không hỏi riêng): bản mới bỏ cột ảnh (gốc in hình; chưa rà màn nào có cột ảnh) và bỏ dòng `Visible = false` (gốc vẫn in; lọc bằng nguồn dữ liệu thì hai bản như nhau).

@@ -208,10 +208,16 @@ namespace Kazuko_FnB.UI.Printing
         /// <summary>Kiểm tra tổ hợp cột và khổ giấy hiện chọn có bị quá nhiều cột số (vượt bề rộng ngay cả ở 6pt) hay không.</summary>
         public static bool CheckNumericOverflow(DataGridView grid, ListPrintConfig config, float tableWidth)
         {
+            return CheckNumericOverflow(grid, config, tableWidth, null);
+        }
+
+        /// <summary>Như trên, đo chữ theo kiểu STYLE của mẫu đang chọn (null = mặc định Tahoma 9 của app gốc).</summary>
+        public static bool CheckNumericOverflow(DataGridView grid, ListPrintConfig config, float tableWidth, ListPrintStyle style)
+        {
             if (grid == null || config == null || config.SelectedColumns == null || config.SelectedColumns.Count == 0)
                 return false;
             DataTable table0 = BuildDataTable(grid, config.SelectedColumns, config.IncludeRowNumber);
-            return ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth).HasOverflow;
+            return ListPrintWidthLayout.ComputeLayout(config, table0, tableWidth, style).HasOverflow;
         }
 
         /// <summary>

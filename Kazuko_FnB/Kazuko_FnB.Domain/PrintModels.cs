@@ -93,6 +93,8 @@ namespace Kazuko_FnB.Domain
         public string TableDescId { get; set; }
         public byte[] TemplateBytes { get; set; }
         public string TemplateXml { get; set; }
+        /// <summary>Cột STEMPLATE.STYLE (XML một dòng: phông, viền, chiều cao bảng của mẫu "In danh sách"); null nếu truy vấn không đọc cột này.</summary>
+        public string StyleXml { get; set; }
         /// <summary>Trạng thái bật/tắt (INTVALUE = 30) của các SCONFIG.ID được mẫu dùng qua VisibleByConfigID.</summary>
         public Dictionary<string, bool> ConfigVisibilityById { get; set; }
 

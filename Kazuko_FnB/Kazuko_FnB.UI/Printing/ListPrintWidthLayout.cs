@@ -18,6 +18,8 @@ namespace Kazuko_FnB.UI.Printing
     /// Hàm thuần tính bề rộng cột bảo vệ cột số (cột căn phải và cột STT) khỏi bị xuống dòng giữa chữ số:
     /// chia tỉ lệ như cũ, nâng cột số dưới tối thiểu và trừ vào cột chữ theo tỉ lệ (giữ sàn cột chữ),
     /// hạ cỡ chữ ô dữ liệu từng bậc 0,5pt tới 6pt khi tổng tối thiểu vượt bề rộng bảng.
+    /// Cột STT cố định <see cref="RowNumberRawWidth"/> (≈ 10,6 mm) như app gốc; các cột còn lại chia phần bề rộng còn lại.
+    /// Cỡ chữ khởi đầu và phông đo chữ lấy từ STEMPLATE.STYLE (<see cref="ListPrintStyle"/>).
     /// </summary>
     internal static class ListPrintWidthLayout
     {
@@ -49,8 +51,14 @@ namespace Kazuko_FnB.UI.Printing
             return Math.Max(18f, (float)Math.Ceiling(fontSizePt * 3.0f));
         }
 
-        /// <summary>Đo bề rộng chữ (pixel 96 DPI khớp hệ tọa độ FastReport) theo đúng phông Arial cỡ <paramref name="fontSizePt"/>.</summary>
+        /// <summary>Đo bề rộng chữ (pixel 96 DPI khớp hệ tọa độ FastReport) theo phông Arial cỡ <paramref name="fontSizePt"/>.</summary>
         public static float MeasureTextWidthPx(string text, float fontSizePt)
+        {
+            return MeasureTextWidthPx(text, "Arial", fontSizePt, FontStyle.Regular);
+        }
+
+        /// <summary>Đo bề rộng chữ (pixel 96 DPI khớp hệ tọa độ FastReport) theo đúng phông của ô.</summary>
+        public static float MeasureTextWidthPx(string text, string fontName, float fontSizePt, FontStyle fontStyle)
         {
             if (string.IsNullOrEmpty(text))
                 return 0f;
@@ -58,7 +66,7 @@ namespace Kazuko_FnB.UI.Printing
             {
                 bmp.SetResolution(96f, 96f);
                 using (Graphics g = Graphics.FromImage(bmp))
-                using (var font = new Font("Arial", fontSizePt, FontStyle.Regular))
+                using (var font = new Font(string.IsNullOrWhiteSpace(fontName) ? "Arial" : fontName, fontSizePt, fontStyle))
                 {
                     return MeasureSingle(g, font, text);
                 }
@@ -145,12 +153,28 @@ namespace Kazuko_FnB.UI.Printing
             return FinalizeRoundedWidths(w, prop, isNumeric, numMins, floor, targetTotalWidth);
         }
 
-        /// <summary>Tính bề rộng cột và cỡ chữ tối ưu (hạ từng bậc 0,5pt tới 6pt) từ cấu hình và bảng dữ liệu sẽ in.</summary>
+        /// <summary>Tính bề rộng cột và cỡ chữ với kiểu mặc định của app gốc (Tahoma 9).</summary>
         public static ListPrintWidthLayoutResult ComputeLayout(
             ListPrintConfig config,
             DataTable table0,
             float tableWidth)
         {
+            return ComputeLayout(config, table0, tableWidth, null);
+        }
+
+        /// <summary>
+        /// Tính bề rộng cột và cỡ chữ tối ưu (bắt đầu từ cỡ chữ dữ liệu của STYLE, hạ từng bậc 0,5pt tới 6pt).
+        /// Có STT: STT cố định <see cref="RowNumberRawWidth"/>, các cột lưới chia <paramref name="tableWidth"/> − STT.
+        /// </summary>
+        public static ListPrintWidthLayoutResult ComputeLayout(
+            ListPrintConfig config,
+            DataTable table0,
+            float tableWidth,
+            ListPrintStyle style)
+        {
+            ListPrintRowStyle dataStyle = (style ?? ListPrintStyle.CreateDefault()).Data;
+            bool hasRowNumber = config != null && config.IncludeRowNumber;
+            float rowNumberWidth = hasRowNumber ? Math.Min(RowNumberRawWidth, Math.Max(0f, tableWidth)) : 0f;
             int colCount = (config != null && config.IncludeRowNumber ? 1 : 0)
                 + (config != null && config.SelectedColumns != null ? config.SelectedColumns.Count : 0);
             if (colCount == 0)
@@ -158,30 +182,26 @@ namespace Kazuko_FnB.UI.Printing
                 return new ListPrintWidthLayoutResult
                 {
                     Widths = new float[0],
-                    DataFontSizePt = DefaultDataFontSizePt(tableWidth),
+                    DataFontSizePt = dataStyle.FontSizePt,
                     HasOverflow = false
                 };
             }
 
-            var rawWidths = new float[colCount];
-            var isNumeric = new bool[colCount];
-            int idx = 0;
-            if (config.IncludeRowNumber)
-            {
-                rawWidths[idx] = RowNumberRawWidth;
-                isNumeric[idx] = true;
-                idx++;
-            }
-            for (int i = 0; i < config.SelectedColumns.Count; i++)
+            // Chỉ các cột lưới tham gia chia tỉ lệ; cột STT (nếu có) đứng đầu Table0 với bề rộng cố định.
+            int gridCount = config.SelectedColumns != null ? config.SelectedColumns.Count : 0;
+            int firstGridIdx = hasRowNumber ? 1 : 0;
+            var rawWidths = new float[gridCount];
+            var isNumeric = new bool[gridCount];
+            for (int i = 0; i < gridCount; i++)
             {
                 ListPrintColumnSpec spec = config.SelectedColumns[i];
-                rawWidths[idx] = Math.Max(1f, spec.GridWidth);
-                isNumeric[idx] = IsNumericColumn(spec.HorzAlign, spec.HeaderText);
-                idx++;
+                rawWidths[i] = Math.Max(1f, spec.GridWidth);
+                isNumeric[i] = IsNumericColumn(spec.HorzAlign, spec.HeaderText);
             }
+            float gridWidth = Math.Max(0f, tableWidth - rowNumberWidth);
 
-            List<string>[] distinctValues = CollectNumericColumnValues(table0, isNumeric);
-            float startFontPt = DefaultDataFontSizePt(tableWidth);
+            List<string>[] distinctValues = CollectNumericColumnValues(table0, isNumeric, firstGridIdx);
+            float startFontPt = Math.Max(MinDataFontSizePt, dataStyle.FontSizePt);
             float[] lastWidths = null;
             float lastFontPt = startFontPt;
 
@@ -197,17 +217,17 @@ namespace Kazuko_FnB.UI.Printing
                         if (fontPt < MinDataFontSizePt)
                             fontPt = MinDataFontSizePt;
 
-                        float[] minWidths = MeasureMinNumericWidths(g, fontPt, isNumeric, distinctValues);
+                        float[] minWidths = MeasureMinNumericWidths(g, dataStyle, fontPt, isNumeric, distinctValues);
                         float textFloor = ComputeTextColumnFloorPx(fontPt);
                         bool overflow;
-                        float[] widths = ComputeNumericSafeWidths(rawWidths, isNumeric, minWidths, textFloor, tableWidth, out overflow);
+                        float[] widths = ComputeNumericSafeWidths(rawWidths, isNumeric, minWidths, textFloor, gridWidth, out overflow);
                         lastWidths = widths;
                         lastFontPt = fontPt;
                         if (!overflow)
                         {
                             return new ListPrintWidthLayoutResult
                             {
-                                Widths = widths,
+                                Widths = PrependRowNumber(widths, hasRowNumber, rowNumberWidth),
                                 DataFontSizePt = fontPt,
                                 HasOverflow = false
                             };
@@ -218,18 +238,32 @@ namespace Kazuko_FnB.UI.Printing
 
             return new ListPrintWidthLayoutResult
             {
-                Widths = lastWidths ?? ListPrintBuilder.ComputeProportionalWidths(rawWidths, tableWidth),
+                Widths = PrependRowNumber(
+                    lastWidths ?? ListPrintBuilder.ComputeProportionalWidths(rawWidths, gridWidth),
+                    hasRowNumber,
+                    rowNumberWidth),
                 DataFontSizePt = lastFontPt,
                 HasOverflow = true
             };
         }
 
-        private static List<string>[] CollectNumericColumnValues(DataTable table0, bool[] isNumeric)
+        private static float[] PrependRowNumber(float[] gridWidths, bool hasRowNumber, float rowNumberWidth)
+        {
+            if (!hasRowNumber)
+                return gridWidths;
+            var all = new float[gridWidths.Length + 1];
+            all[0] = rowNumberWidth;
+            Array.Copy(gridWidths, 0, all, 1, gridWidths.Length);
+            return all;
+        }
+
+        private static List<string>[] CollectNumericColumnValues(DataTable table0, bool[] isNumeric, int tableColumnOffset)
         {
             var result = new List<string>[isNumeric.Length];
-            for (int c = 0; c < isNumeric.Length; c++)
+            for (int i = 0; i < isNumeric.Length; i++)
             {
-                if (!isNumeric[c] || table0 == null || c >= table0.Columns.Count)
+                int c = i + tableColumnOffset;
+                if (!isNumeric[i] || table0 == null || c >= table0.Columns.Count)
                     continue;
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 var values = new List<string>();
@@ -240,19 +274,20 @@ namespace Kazuko_FnB.UI.Printing
                     if (s.Length > 0 && seen.Add(s))
                         values.Add(s);
                 }
-                result[c] = values;
+                result[i] = values;
             }
             return result;
         }
 
         private static float[] MeasureMinNumericWidths(
             Graphics g,
+            ListPrintRowStyle dataStyle,
             float fontSizePt,
             bool[] isNumeric,
             List<string>[] distinctValues)
         {
             var mins = new float[isNumeric.Length];
-            using (var font = new Font("Arial", fontSizePt, FontStyle.Regular))
+            using (var font = new Font(dataStyle.FontName, fontSizePt, dataStyle.FontStyle))
             {
                 for (int c = 0; c < isNumeric.Length; c++)
                 {

@@ -1032,6 +1032,8 @@
     <Compile Include="Printing\ListPrintBuilder.cs" />
     <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
+    <Compile Include="Printing\ListPrintTemplateInjector.Bands.cs" />
+    <Compile Include="Printing\ListPrintStyle.cs" />
     <Compile Include="Printing\ListPrintConfigDialog.cs">
       <SubType>Form</SubType>
     </Compile>
