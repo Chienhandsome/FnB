@@ -18,6 +18,10 @@
   từ điện thoại (`/api/table/move|merge`, `/api/line/transfer`, câu xác nhận qua `/api/transfer/confirm`), nút In QR
   (80 mm/A4, `RemoteQrPrinter`), đóng app khi server chạy hỏi Thu xuống khay/Thoát hẳn/Hủy (`MainForm.Remote.cs`).
 - Chưa kiểm (đợt 2b): thao tác chuyển/gộp trên điện thoại thật, in QR thật, thu xuống khay rồi Gửi bếp.
-- Còn: đợt 3 (thanh toán tiền mặt/chuyển khoản, VietQR).
+- **Đợt 3 đã push `4e05597`** (agy, 1 vòng, issue #94): thanh toán tiền mặt/chuyển khoản (`/api/pay/prepare|execute` →
+  `PreparePayment`/`ExecutePayment`, không ConfirmDebt/ConfirmDateTransfer), các ca "tại quầy", in hóa đơn ở máy quầy,
+  VietQR (`VietQrPayload`, file `vietqr-accounts.dat` cạnh DATA.FDB, hộp "Tài khoản VietQR" có Xem thử 1.000 đ).
+  Claude sửa: số phải trả trên web làm tròn lên. Hết phạm vi spec (3 đợt).
+- Chưa kiểm (đợt 3): thanh toán thật, in hóa đơn thật, quét QR test bằng app ngân hàng, các ca "tại quầy".
 - Điểm yếu ghi trong issue #91: CSS dự phòng màu cứng; làm tươi 5 s giữ phiên sống mãi; khóa sai mật khẩu theo IP chung NAT.
 - R1: lệnh ghi điện thoại đã tuần tự qua một khóa; chưa đo thật với nhiều máy.
