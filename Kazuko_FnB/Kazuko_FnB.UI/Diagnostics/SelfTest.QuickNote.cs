@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             string userLegacy = "st_qn_leg_" + tag;
             ThemeTokens savedTheme = ThemeManager.Current;
             int logCountBefore = DbHelper.Read(db, conn =>
-                DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM TLUUVET")));
+                DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG IS DISTINCT FROM '" + Kazuko_FnB.Services.AuditText.FuncQuickNote + "'")));
             try
             {
                 QuickNote_Criterion1_InitialAndNoWriteOnClose(db, user1);

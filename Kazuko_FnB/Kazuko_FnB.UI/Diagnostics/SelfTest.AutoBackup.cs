@@ -77,7 +77,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             AutoBackupRunResult first = svc.RunIfDue(db, cfg, today);
             string expectedName = AutoBackupService.FormatBackupFileName(today);
             string expectedPath = Path.Combine(defaultDir, expectedName);
-            string[] filesAfterFirst = Directory.Exists(defaultDir) ? Directory.GetFiles(defaultDir) : new string[0];
+            string[] filesAfterFirst = AutoBackupMainFiles(defaultDir);
 
             // Khôi phục thử tệp vừa tạo ra một .fdb tạm để chứng minh bản sao lưu nguyên vẹn.
             string restoreDir = Path.Combine(tempRoot, "a2-restore");
@@ -93,7 +93,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             // Gọi lần hai cùng ngày -> không tạo thêm.
             AutoBackupRunResult second = svc.RunIfDue(db, cfg, today);
-            string[] filesAfterSecond = Directory.Exists(defaultDir) ? Directory.GetFiles(defaultDir) : new string[0];
+            string[] filesAfterSecond = AutoBackupMainFiles(defaultDir);
 
             Check("Sao lưu tự động A2: đến hạn tạo đúng 1 tệp bak_MM_dd_yyyy.gbk khôi phục được; gọi lần hai cùng ngày không tạo thêm",
                 first.Status == AutoBackupRunStatus.Succeeded
@@ -216,12 +216,30 @@ namespace Kazuko_FnB.UI.Diagnostics
             File.WriteAllText(otherInCustom, "keep-custom");
 
             AutoBackupRunResult customRun = svc.RunIfDue(db, new AutoBackupConfig { Enabled = true, IntervalDays = 1, CustomDirectory = customDir }, today);
-            int customCountAfter = Directory.GetFiles(customDir).Length;
+            int customCountAfter = AutoBackupMainFiles(customDir).Length;
 
             Check("Sao lưu tự động A5: thư mục mặc định dọn còn đúng 29 tệp mẫu mới nhất & giữ tệp .gbk tên khác; thư mục tự chọn không xóa tệp nào",
                 defRun.Status == AutoBackupRunStatus.Succeeded && remainingMatched == 29 && otherPreserved && todayPresent && oldestDeleted
                 && customRun.Status == AutoBackupRunStatus.Succeeded && customRun.DeletedOldCount == 0 && customCountAfter == 37 && File.Exists(otherInCustom),
                 SingleLine("defMatch=" + remainingMatched + ", other=" + otherPreserved + ", today=" + todayPresent + ", oldDel=" + oldestDeleted + ", customCnt=" + customCountAfter));
+        }
+
+        /// <summary>Tệp sao lưu chính trong thư mục, bỏ tệp đi kèm X_TRAM/X_HDDT/X_APPFOOD.gbk (selftest có file trạm cạnh DB).</summary>
+        private static string[] AutoBackupMainFiles(string dir)
+        {
+            if (!Directory.Exists(dir))
+                return new string[0];
+            var main = new List<string>();
+            foreach (string f in Directory.GetFiles(dir))
+            {
+                string stem = Path.GetFileNameWithoutExtension(f);
+                if (stem.EndsWith(KitchenStationStore.Suffix, StringComparison.OrdinalIgnoreCase)
+                    || stem.EndsWith(EInvoiceStore.Suffix, StringComparison.OrdinalIgnoreCase)
+                    || stem.EndsWith(AppFoodStore.Suffix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                main.Add(f);
+            }
+            return main.ToArray();
         }
 
         private static void AutoBackup_TestMainFormBackgroundAndGuard(string db, string tempRoot, DateTime today)

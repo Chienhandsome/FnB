@@ -50,7 +50,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool noTmpAfterOk = tmpAfterOk.Length == 0;
 
             Check("Hệ thống menu §5: Phục hồi ghi đè đích đã có bằng tệp .gbk hợp lệ mở được, khớp COUNT(*) SUSER/DMATHANG/SCONFIG và không còn tệp .tmp",
-                ovOkRes.Success && ovOkRes.Message == DatabaseMaintenanceService.RestoreSuccessMessage && ovCountsOk && noTmpAfterOk,
+                ovOkRes.Success && HeThongIsSuccessMessage(ovOkRes.Message, DatabaseMaintenanceService.RestoreSuccessMessage) && ovCountsOk && noTmpAfterOk,
                 SingleLine("ok=" + ovOkRes.Success + ", msg=" + ovOkRes.Message + ", tmp=" + tmpAfterOk.Length + ", " + string.Join(", ", countParts.ToArray())));
 
             // (b) Ghi đè đích đã có bằng tệp KHÔNG phải .gbk -> báo lỗi, tệp đích cũ giữ nguyên (dung lượng, SHA-256, ngày sửa), không còn tệp .tmp.
@@ -78,7 +78,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             Check("Hệ thống menu §5: Phục hồi ghi đè đích đã có bằng tệp không phải .gbk báo lỗi, giữ nguyên tệp cũ (dung lượng/băm/ngày sửa) và không còn tệp .tmp",
                 !ovBadRes.Success && !string.IsNullOrWhiteSpace(ovBadRes.Message)
-                && ovBadRes.Message != DatabaseMaintenanceService.RestoreSuccessMessage
+                && !HeThongIsSuccessMessage(ovBadRes.Message, DatabaseMaintenanceService.RestoreSuccessMessage)
                 && ovBadRes.Message.IndexOf('\n') < 0 && preserved && noTmpAfterFail,
                 SingleLine("fail=" + !ovBadRes.Success + ", msg=" + ovBadRes.Message
                     + ", lenSame=" + (afterLen == origLen) + ", timeSame=" + (afterTime == origTime)
@@ -94,6 +94,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                 byte[] hash = sha.ComputeHash(fs);
                 return BitConverter.ToString(hash).Replace("-", "");
             }
+        }
+
+        /// <summary>Thông báo sao lưu/phục hồi thành công: đúng câu chuẩn, có thể kèm dòng file đi kèm (_TRAM, _HDDT, _APPFOOD).</summary>
+        private static bool HeThongIsSuccessMessage(string message, string expected)
+        {
+            return message != null && (message == expected || message.StartsWith(expected + Environment.NewLine, StringComparison.Ordinal));
         }
     }
 }

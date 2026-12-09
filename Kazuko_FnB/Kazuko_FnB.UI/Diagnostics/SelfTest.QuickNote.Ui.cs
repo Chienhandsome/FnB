@@ -218,7 +218,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             try
             {
                 int logCountAfter = DbHelper.Read(db, conn =>
-                    DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM TLUUVET")));
+                    DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG IS DISTINCT FROM '" + Kazuko_FnB.Services.AuditText.FuncQuickNote + "'")));
                 if (logCountAfter != logCountBefore)
                 {
                     ok = false;

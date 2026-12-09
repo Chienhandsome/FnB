@@ -2549,17 +2549,20 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ActivityKindInfo.DisplayName(-1) == "Khác" && ActivityKindInfo.DisplayName(99) == "Khác"
                 && ActivityKindInfo.ToneOf(-1) == ActivityRowTone.Default && ActivityKindInfo.ToneOf(99) == ActivityRowTone.Default);
 
-            // 2. Tô màu theo bảng §2.3 (6 loại có màu + mặc định).
-            Check("Lưu vết: tông màu đúng bảng §2.3",
-                ActivityKindInfo.ToneOf((int)ActivityKind.HuyBill) == ActivityRowTone.DangerBold
-                && ActivityKindInfo.ToneOf((int)ActivityKind.ChuyenBan) == ActivityRowTone.Info
-                && ActivityKindInfo.ToneOf((int)ActivityKind.GopBan) == ActivityRowTone.SuccessBold
-                && ActivityKindInfo.ToneOf((int)ActivityKind.XoaMon) == ActivityRowTone.Danger
-                && ActivityKindInfo.ToneOf((int)ActivityKind.GiamMon) == ActivityRowTone.Danger
-                && ActivityKindInfo.ToneOf((int)ActivityKind.DoiGiaBan) == ActivityRowTone.Danger
-                && ActivityKindInfo.ToneOf((int)ActivityKind.DatGiamGiaMatHang) == ActivityRowTone.Danger
-                && ActivityKindInfo.ToneOf((int)ActivityKind.MoBan) == ActivityRowTone.Default
-                && ActivityKindInfo.ToneOf((int)ActivityKind.ThemMon) == ActivityRowTone.Default);
+            // 2. Mức độ theo luu-vet-mo-rong/nghiep-vu.md §2 (thay bảng màu §2.3 gốc; Q1: chuyển/gộp bàn vào Lưu ý).
+            Func<ActivityKind, ActivityRiskLevel> lvl = k => ActivityRiskRules.Classify((int)k, ActivityConstants.FuncSuDungDichVu, "");
+            Check("Lưu vết: mức độ đúng luu-vet-mo-rong §2 (Hủy bill Nghiêm trọng; xóa/giảm món, đổi giá, giảm giá Cảnh báo; chuyển/gộp bàn, chuyển món, trả đồ Lưu ý; mở bàn, thêm món Bình thường)",
+                lvl(ActivityKind.HuyBill) == ActivityRiskLevel.Critical
+                && lvl(ActivityKind.XoaMon) == ActivityRiskLevel.Warning
+                && lvl(ActivityKind.GiamMon) == ActivityRiskLevel.Warning
+                && lvl(ActivityKind.DoiGiaBan) == ActivityRiskLevel.Warning
+                && lvl(ActivityKind.DatGiamGiaMatHang) == ActivityRiskLevel.Warning
+                && lvl(ActivityKind.ChuyenBan) == ActivityRiskLevel.Notice
+                && lvl(ActivityKind.GopBan) == ActivityRiskLevel.Notice
+                && lvl(ActivityKind.ChuyenMatHang) == ActivityRiskLevel.Notice
+                && lvl(ActivityKind.TraDo) == ActivityRiskLevel.Notice
+                && lvl(ActivityKind.MoBan) == ActivityRiskLevel.Normal
+                && lvl(ActivityKind.ThemMon) == ActivityRiskLevel.Normal);
 
             // 3. Cắt chuỗi quá 36 ký tự (Q5).
             bool cutShort, cutLong;
@@ -2810,6 +2813,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     staticRow == null ? "null" : ("tk=" + staticRow.Account + ", lech=" + diffMinutes.ToString("0.00") + "p"));
 
                 // Seed đủ các loại phân loại trên billInUseId để kiểm màu/font thật và độ rộng cột in đậm trên ActivityLogView.
+                // Chuyển/gộp bàn ghi dưới "Sử dụng dịch vụ": chức năng "Điều chỉnh hóa đơn" tự xếp Nghiêm trọng (ActivityRiskRules).
                 logger.WriteBatch(new[]
                 {
                     new ActivityLogRequest
@@ -2824,12 +2828,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     },
                     new ActivityLogRequest
                     {
-                        FunctionName = ActivityConstants.FuncDieuChinhHoaDon, Kind = ActivityKind.ChuyenBan, BillId = billInUseId,
+                        FunctionName = ActivityConstants.FuncSuDungDichVu, Kind = ActivityKind.ChuyenBan, BillId = billInUseId,
                         TableName = "Bàn ST-LV 01", Note = "Chuyển bàn kiểm màu", Time = new DateTime(2002, 5, 10, 11, 0, 3), Account = "Admin"
                     },
                     new ActivityLogRequest
                     {
-                        FunctionName = ActivityConstants.FuncDieuChinhHoaDon, Kind = ActivityKind.GopBan, BillId = billInUseId,
+                        FunctionName = ActivityConstants.FuncSuDungDichVu, Kind = ActivityKind.GopBan, BillId = billInUseId,
                         TableName = "Bàn ST-LV 01", Note = "Gộp bàn kiểm màu đậm", Time = new DateTime(2002, 5, 10, 11, 0, 4), Account = "Admin"
                     },
                     new ActivityLogRequest
@@ -2846,7 +2850,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 string[] expectedHeaders =
                 {
-                    "Ngày", "Giờ", "Số đơn hàng", "Nội dung", "Tài khoản", "Thiết bị", "Bàn", "Chức năng", "Phân loại"
+                    "Mức độ", "Ngày", "Giờ", "Số đơn hàng", "Nội dung", "Tài khoản", "Thiết bị", "Bàn", "Chức năng", "Phân loại"
                 };
                 using (var viewAdminNormal = new ActivityLogView(adminSession, false) { SuppressWarningPopup = true })
                 {
@@ -2854,16 +2858,21 @@ namespace Kazuko_FnB.UI.Diagnostics
                         viewAdminNormal.FromDateValue.Date == dbServerNow.Date && viewAdminNormal.ToDateValue.Date == dbServerNow.Date,
                         "tu=" + viewAdminNormal.FromDateValue.ToString("yyyy-MM-dd") + ", den=" + viewAdminNormal.ToDateValue.ToString("yyyy-MM-dd") + ", db=" + dbServerNow.Date.ToString("yyyy-MM-dd"));
 
+                    // luu-vet-mo-rong: mở màn vào sẵn "Tất cả thao tác"; các ca dưới kiểm chế độ Theo hóa đơn.
+                    Check("Lưu vết UI (luu-vet-mo-rong): mở màn vào sẵn chế độ Tất cả thao tác",
+                        viewAdminNormal.CurrentMode == ActivityLogViewMode.All, viewAdminNormal.CurrentMode.ToString());
+                    viewAdminNormal.SetMode(ActivityLogViewMode.ByBill);
+
                     List<string> cols = viewAdminNormal.LogColumnHeaders();
                     bool headersMatch = cols.Count == expectedHeaders.Length;
                     for (int i = 0; headersMatch && i < expectedHeaders.Length; i++)
                         if (cols[i] != expectedHeaders[i])
                             headersMatch = false;
-                    Check("Lưu vết UI: lưới phải đúng 9 cột theo thứ tự §1 (không có Tên hàng/SL/Đơn giá/Thành tiền)",
+                    Check("Lưu vết UI (Theo hóa đơn): lưới phải đúng 10 cột, Mức độ đầu rồi 9 cột §1 (không có Tên hàng/SL/Đơn giá/Thành tiền)",
                         headersMatch, string.Join(" | ", cols.ToArray()));
                     Check("Lưu vết UI: nút Xóa lưu vết ẩn mặc định khi không giữ Ctrl+Shift",
                         !viewAdminNormal.DeleteButtonVisible && !viewAdminNormal.WarningBannerVisible);
-                    Check("Lưu vết UI: chưa chọn hóa đơn → lưới phải trống", viewAdminNormal.LogRowCount == 0);
+                    Check("Lưu vết UI (Theo hóa đơn): chưa chọn hóa đơn → lưới phải trống", viewAdminNormal.LogRowCount == 0);
 
                     // Kiểm màu thật của ô lưới trái & phải (CellFormatting) và độ rộng cột dòng in đậm.
                     viewAdminNormal.SetDateRangeForTest(new DateTime(2002, 5, 10), new DateTime(2002, 5, 10));
@@ -2893,12 +2902,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     System.Windows.Forms.DataGridViewCellStyle stChuyen = viewAdminNormal.GetLogCellStyle(rowChuyen, 0);
                     System.Windows.Forms.DataGridViewCellStyle stXoa = viewAdminNormal.GetLogCellStyle(rowXoa, 0);
                     System.Windows.Forms.DataGridViewCellStyle stMo = viewAdminNormal.GetLogCellStyle(rowMo, 0);
-                    Check("Lưu vết UI (§7 màu & font thật lưới phải): Hủy bill=Danger+đậm, Gộp bàn=Success+đậm, Chuyển bàn=Info, Xóa món=Danger, Mở bàn=Text thường",
+                    Check("Lưu vết UI (màu & font thật lưới phải theo mức độ): Hủy bill=Danger+đậm, Gộp bàn & Chuyển bàn=Info thường, Xóa món=Warning thường, Mở bàn=Text thường",
                         billSelected
                         && stHuy != null && stHuy.ForeColor == theme.Danger && stHuy.Font != null && stHuy.Font.Bold
-                        && stGop != null && stGop.ForeColor == theme.Success && stGop.Font != null && stGop.Font.Bold
+                        && stGop != null && stGop.ForeColor == theme.Info && stGop.Font != null && !stGop.Font.Bold
                         && stChuyen != null && stChuyen.ForeColor == theme.Info && stChuyen.Font != null && !stChuyen.Font.Bold
-                        && stXoa != null && stXoa.ForeColor == theme.Danger && stXoa.Font != null && !stXoa.Font.Bold
+                        && stXoa != null && stXoa.ForeColor == theme.Warning && stXoa.Font != null && !stXoa.Font.Bold
                         && stMo != null && stMo.ForeColor == theme.Text && stMo.Font != null && !stMo.Font.Bold,
                         "selected=" + billSelected + ", huy=" + (stHuy == null ? "null" : stHuy.ForeColor + "/" + (stHuy.Font != null && stHuy.Font.Bold)));
 

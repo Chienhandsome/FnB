@@ -382,9 +382,9 @@ namespace Kazuko_FnB.UI.Diagnostics
             string sourceAfterErr = dbSvc.TestConnection(db);
 
             Check("Hệ thống menu §5: Sao lưu CSDL tạo tệp .gbk > 0 byte và báo hoàn tất; thư mục không ghi được báo lỗi, DB không hỏng",
-                bakOk.Success && bakOk.Message == DatabaseMaintenanceService.BackupSuccessMessage && bakSize > 0
+                bakOk.Success && HeThongIsSuccessMessage(bakOk.Message, DatabaseMaintenanceService.BackupSuccessMessage) && bakSize > 0
                 && !bakFail.Success && !string.IsNullOrWhiteSpace(bakFail.Message)
-                && bakFail.Message != DatabaseMaintenanceService.BackupSuccessMessage
+                && !HeThongIsSuccessMessage(bakFail.Message, DatabaseMaintenanceService.BackupSuccessMessage)
                 && sourceAfterErr == null,
                 SingleLine("ok=" + bakOk.Success + ", bytes=" + bakSize + ", failOk=" + !bakFail.Success
                     + ", failMsg=" + bakFail.Message + ", dbIntact=" + (sourceAfterErr == null)));
@@ -410,7 +410,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
 
             Check("Hệ thống menu §5: Phục hồi từ tệp .gbk ra CSDL mới khớp COUNT(*) 5 bảng SUSER, DMATHANG, TDONHANG, TDONHANGCHITIET, SCONFIG",
-                resOk.Success && resOk.Message == DatabaseMaintenanceService.RestoreSuccessMessage && countsMatch,
+                resOk.Success && HeThongIsSuccessMessage(resOk.Message, DatabaseMaintenanceService.RestoreSuccessMessage) && countsMatch,
                 SingleLine("ok=" + resOk.Success + ", msg=" + resOk.Message + ", " + countInfo));
 
             // 4. Phục hồi đích trùng CSDL đang mở (khác hoa thường) -> bị chặn đúng chữ.
@@ -427,7 +427,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Check("Hệ thống menu §5: Phục hồi chặn đích trùng CSDL đang mở (khác hoa thường) và báo lỗi/xóa tệp dở khi nguồn không phải .gbk",
                 !sameBlocked.Success && sameBlocked.Message == DatabaseMaintenanceService.RestoreSameAsActiveError
                 && !badGbkRes.Success && !string.IsNullOrWhiteSpace(badGbkRes.Message)
-                && badGbkRes.Message != DatabaseMaintenanceService.RestoreSuccessMessage
+                && !HeThongIsSuccessMessage(badGbkRes.Message, DatabaseMaintenanceService.RestoreSuccessMessage)
                 && badGbkRes.Message.IndexOf('\n') < 0 && noCorruptLeft,
                 SingleLine("sameMsg=" + sameBlocked.Message + ", badMsg=" + badGbkRes.Message + ", cleaned=" + noCorruptLeft));
         }

@@ -103,7 +103,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         long gbkLen = File.Exists(uiBackupGbk) ? new FileInfo(uiBackupGbk).Length : 0;
                         execOk = dlg.LastPopupSucceededForTest == true
                             && dlg.LastPopupTitleForTest == "Thông báo"
-                            && dlg.LastPopupMessageForTest == DatabaseMaintenanceService.BackupSuccessMessage
+                            && HeThongIsSuccessMessage(dlg.LastPopupMessageForTest, DatabaseMaintenanceService.BackupSuccessMessage)
                             && gbkLen > 0;
 
                         // Chọn đường dẫn không tồn tại -> bấm Thực hiện -> báo lỗi, không báo hoàn tất.
@@ -115,7 +115,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
                         errOk = dlg.LastPopupSucceededForTest == false
                             && !string.IsNullOrWhiteSpace(dlg.LastPopupMessageForTest)
-                            && dlg.LastPopupMessageForTest != DatabaseMaintenanceService.BackupSuccessMessage;
+                            && !HeThongIsSuccessMessage(dlg.LastPopupMessageForTest, DatabaseMaintenanceService.BackupSuccessMessage);
 
                         detail = "init=" + initDisabled + ", pick=" + afterPickEnabled + ", theme=" + warningAndThemeOk
                             + ", layout=" + layoutOk + ", exec=" + execOk + ", err=" + errOk + ", bytes=" + gbkLen;
@@ -231,7 +231,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dlg.ExecuteButtonForTest.PerformClick();
                         WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 30000);
                         bool overwriteCountsOk = dlg.LastPopupSucceededForTest == true
-                            && dlg.LastPopupMessageForTest == DatabaseMaintenanceService.RestoreSuccessMessage
+                            && HeThongIsSuccessMessage(dlg.LastPopupMessageForTest, DatabaseMaintenanceService.RestoreSuccessMessage)
                             && new DatabaseService().TestConnection(existingTarget) == null;
                         if (overwriteCountsOk)
                         {
@@ -254,7 +254,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         WaitUntilDialogNotBusy(delegate { return dlg.IsBusy; }, 15000);
                         badGbkUiOk = dlg.LastPopupSucceededForTest == false
                             && !string.IsNullOrWhiteSpace(dlg.LastPopupMessageForTest)
-                            && dlg.LastPopupMessageForTest != DatabaseMaintenanceService.RestoreSuccessMessage
+                            && !HeThongIsSuccessMessage(dlg.LastPopupMessageForTest, DatabaseMaintenanceService.RestoreSuccessMessage)
                             && !File.Exists(badNewTarget);
 
                         detail = "en=" + btnEnableFlowOk + ", theme=" + warningAndThemeOk + ", layout=" + layoutOk
