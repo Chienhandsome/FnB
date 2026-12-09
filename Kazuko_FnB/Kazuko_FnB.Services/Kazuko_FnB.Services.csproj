@@ -71,9 +71,16 @@
     <Compile Include="EInvoice\EasyInvoice\EasyResponse.cs" />
     <Compile Include="EInvoice\EasyInvoice\EasyXml.cs" />
     <Compile Include="AppFood\AppFoodBackupCompanion.cs" />
+    <Compile Include="AppFood\AppFoodPoller.cs" />
+    <Compile Include="AppFood\AppFoodPoller.Sync.cs" />
+    <Compile Include="AppFood\AppFoodPollerSignal.cs" />
     <Compile Include="AppFood\AppFoodProviders.cs" />
     <Compile Include="AppFood\AppFoodRules.cs" />
+    <Compile Include="AppFood\AppFoodSecretProtector.cs" />
     <Compile Include="AppFood\AppFoodService.cs" />
+    <Compile Include="AppFood\AppFoodService.Sync.cs" />
+    <Compile Include="AppFood\AppFoodSyncRules.cs" />
+    <Compile Include="AppFood\SimulatedAppFoodProvider.cs" />
     <Compile Include="EInvoice\EInvoiceAutoQueue.cs" />
     <Compile Include="EInvoice\EInvoiceAutoQueue.Process.cs" />
     <Compile Include="EInvoice\EInvoiceAutoRules.cs" />

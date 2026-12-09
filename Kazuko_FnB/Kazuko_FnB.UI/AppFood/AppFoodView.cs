@@ -16,6 +16,7 @@ namespace Kazuko_FnB.UI
         private readonly TabControl _tabs = new ThemedTabControl { Dock = DockStyle.Fill };
         private readonly AppFoodOrdersPanel _orders;
         private readonly AppFoodMappingPanel _mapping;
+        private readonly AppFoodConfigPanel _config;
 
         public AppFoodView(UserSession session)
         {
@@ -27,7 +28,10 @@ namespace Kazuko_FnB.UI
             AddPage("Đơn hàng", _orders);
             AddPage("Ánh xạ món", _mapping);
             if (session.IsAdmin)
-                AddPage("Cấu hình", new AppFoodConfigPanel(service) { Dock = DockStyle.Fill });
+            {
+                _config = new AppFoodConfigPanel(session, service) { Dock = DockStyle.Fill };
+                AddPage("Cấu hình", _config);
+            }
             _tabs.SelectedIndexChanged += delegate
             {
                 if (_tabs.SelectedTab != null && _tabs.SelectedTab.Controls.Contains(_mapping))
@@ -38,6 +42,16 @@ namespace Kazuko_FnB.UI
             Controls.Add(_tabs);
             ThemeManager.ThemeChanged += OnThemeChanged;
             BackColor = ThemeManager.Current.Background;
+        }
+
+        /// <summary>Cập nhật lưới đơn và trạng thái kết nối khi luồng polling báo có thay đổi.</summary>
+        internal void RefreshFromPoller()
+        {
+            if (IsDisposed)
+                return;
+            _orders.RefreshFromPoller();
+            if (_config != null && !_config.IsDisposed)
+                _config.RefreshConnectionStates();
         }
 
         /// <summary>Chỉ cho --render-screen (tab=N).</summary>

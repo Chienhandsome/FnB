@@ -1509,12 +1509,17 @@
     <Compile Include="AppFood\AppFoodUi.cs" />
     <Compile Include="AppFood\AppFoodOrderDialog.cs" />
     <Compile Include="AppFood\AppFoodOrdersPanel.cs" />
+    <Compile Include="AppFood\AppFoodOrdersPanel.Sync.cs" />
     <Compile Include="AppFood\AppFoodMappingPanel.cs" />
     <Compile Include="AppFood\AppFoodConfigPanel.cs" />
+    <Compile Include="AppFood\AppFoodConfigPanel.Data.cs" />
     <Compile Include="AppFood\AppFoodView.cs" />
     <Compile Include="AppFood\AppFoodPreviewForm.cs" />
     <Compile Include="Dialogs\ScreenFactory.AppFood.cs" />
     <Compile Include="MainForm.AppFood.cs" />
+    <Compile Include="MainForm.AppFoodPoller.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="MainForm.EInvoiceAuto.cs">
       <SubType>Form</SubType>
     </Compile>

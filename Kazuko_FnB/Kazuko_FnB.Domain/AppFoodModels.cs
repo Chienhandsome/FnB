@@ -32,6 +32,84 @@ namespace Kazuko_FnB.Domain
         Platform = 3
     }
 
+    /// <summary>Trạng thái kết nối tự động của một nền tảng (lưu ở AF_KETNOI.TTKETNOI).</summary>
+    public enum AppFoodConnState
+    {
+        WaitingConfig = 0,
+        Running = 1,
+        Disconnected = 2,
+        AuthError = 3,
+        Unsupported = 4
+    }
+
+    /// <summary>Phân loại kết quả gọi hãng (docs/specs/appfood-polling/nghiep-vu.md §2, §6).</summary>
+    public enum AppFoodCallKind
+    {
+        Success = 0,
+        Failed = 1,
+        Unknown = 2,
+        AuthError = 3,
+        RateLimited = 4
+    }
+
+    public sealed class AppFoodCallResult
+    {
+        public AppFoodCallKind Kind { get; set; }
+        public string Message { get; set; }
+        public int RetryAfterSeconds { get; set; }
+        public string StoreName { get; set; }
+
+        public static AppFoodCallResult Ok(string message = null, string storeName = null)
+        {
+            return new AppFoodCallResult { Kind = AppFoodCallKind.Success, Message = message, StoreName = storeName };
+        }
+
+        public static AppFoodCallResult Fail(string message)
+        {
+            return new AppFoodCallResult { Kind = AppFoodCallKind.Failed, Message = message };
+        }
+
+        public static AppFoodCallResult Unclear(string message)
+        {
+            return new AppFoodCallResult { Kind = AppFoodCallKind.Unknown, Message = message };
+        }
+
+        public static AppFoodCallResult Auth(string message)
+        {
+            return new AppFoodCallResult { Kind = AppFoodCallKind.AuthError, Message = message };
+        }
+
+        public static AppFoodCallResult RateLimit(string message, int retryAfterSeconds)
+        {
+            return new AppFoodCallResult { Kind = AppFoodCallKind.RateLimited, Message = message, RetryAfterSeconds = retryAfterSeconds };
+        }
+    }
+
+    public sealed class AppFoodFetchResult
+    {
+        public AppFoodCallKind Kind { get; set; }
+        public string Message { get; set; }
+        public List<AppFoodOrder> Orders { get; set; }
+        public string NewCursor { get; set; }
+        public int RetryAfterSeconds { get; set; }
+        public string StoreName { get; set; }
+
+        public AppFoodFetchResult()
+        {
+            Orders = new List<AppFoodOrder>();
+        }
+    }
+
+    /// <summary>Một ô cấu hình riêng của hãng; tab Cấu hình tự dựng theo danh sách này.</summary>
+    public sealed class AppFoodProviderField
+    {
+        public string Key { get; set; }
+        public string Label { get; set; }
+        public bool Required { get; set; }
+        public bool Secret { get; set; }
+        public string Placeholder { get; set; }
+    }
+
     public static class AppFoodText
     {
         public static string Platform(AppFoodPlatform p)
@@ -70,6 +148,19 @@ namespace Kazuko_FnB.Domain
                 default: return "Hãng";
             }
         }
+
+        public static string ConnState(AppFoodConnState s)
+        {
+            switch (s)
+            {
+                case AppFoodConnState.WaitingConfig: return "Chờ cấu hình";
+                case AppFoodConnState.Running: return "Đang chạy";
+                case AppFoodConnState.Disconnected: return "Mất kết nối";
+                case AppFoodConnState.AuthError: return "Lỗi tài khoản";
+                case AppFoodConnState.Unsupported: return "Chưa hỗ trợ";
+                default: return s.ToString();
+            }
+        }
     }
 
     public sealed class AppFoodOrder
@@ -100,9 +191,17 @@ namespace Kazuko_FnB.Domain
         public AppFoodSource Source { get; set; }
         public string CreatedBy { get; set; }
         public string RawData { get; set; }
+        /// <summary>Cờ đã đổi trạng thái trong app nhưng chưa xác nhận được với hãng (CHUAXACNHAN).</summary>
+        public bool Unconfirmed { get; set; }
+        /// <summary>Trạng thái gốc hãng trả về (TRANGTHAIGOC).</summary>
+        public string PlatformStatus { get; set; }
+        /// <summary>Thời điểm hãng hủy đơn (GIOHANGHUY).</summary>
+        public DateTime? PlatformCancelledAt { get; set; }
         public List<AppFoodOrderLine> Lines { get; set; }
         /// <summary>Số dòng món; chỉ điền khi lấy danh sách (không kèm dòng).</summary>
         public int LineCount { get; set; }
+        /// <summary>Số dòng chưa ánh xạ mặt hàng POS; điền khi lấy danh sách để hiển thị đếm lùi tự nhận.</summary>
+        public int UnmappedLineCount { get; set; }
 
         public AppFoodOrder()
         {
@@ -159,10 +258,41 @@ namespace Kazuko_FnB.Domain
         public AppFoodPlatform Platform { get; set; }
         public string StoreId { get; set; }
         public bool Enabled { get; set; }
-        /// <summary>true = tự động (P2, chưa dùng); false = thủ công.</summary>
+        /// <summary>true = tự động (polling); false = thủ công.</summary>
         public bool Automatic { get; set; }
         public int NewOrderWarnMinutes { get; set; }
         public string ModifiedBy { get; set; }
+
+        public string AccountName { get; set; }
+        public string MerchantId { get; set; }
+        public string ClientId { get; set; }
+        /// <summary>Chuỗi rõ trong bộ nhớ; chỉ mã hóa DPAPI khi ghi xuống DB.</summary>
+        public string ClientSecret { get; set; }
+        /// <summary>Các ô cấu hình riêng theo Fields của hãng.</summary>
+        public Dictionary<string, string> Settings { get; set; }
+        public int PollSeconds { get; set; }
+        public bool AutoAccept { get; set; }
+        public int AutoAcceptSeconds { get; set; }
+        public string SyncCursor { get; set; }
+        public AppFoodConnState ConnState { get; set; }
+        public string LastError { get; set; }
+        public DateTime? LastOkAt { get; set; }
+        public DateTime? DisconnectedSince { get; set; }
+
+        public AppFoodConnection()
+        {
+            Settings = new Dictionary<string, string>(StringComparer.Ordinal);
+            PollSeconds = 20;
+            AutoAcceptSeconds = 30;
+        }
+
+        public string Get(string key)
+        {
+            if (string.IsNullOrEmpty(key) || Settings == null)
+                return null;
+            string v;
+            return Settings.TryGetValue(key, out v) ? v : null;
+        }
     }
 
     public sealed class AppFoodLogEntry

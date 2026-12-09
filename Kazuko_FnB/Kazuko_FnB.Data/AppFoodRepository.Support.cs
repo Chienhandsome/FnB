@@ -6,6 +6,14 @@ using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
+    /// <summary>Kết nối AppFood đã lưu kèm phần bí mật và tham số đã mã hóa DPAPI (lớp Services giải mã).</summary>
+    public sealed class AppFoodConnectionRow
+    {
+        public AppFoodConnection Connection { get; set; }
+        public string ProtectedClientSecret { get; set; }
+        public string ProtectedSettings { get; set; }
+    }
+
     /// <summary>Ánh xạ món, kết nối (bật/tắt nền tảng) và nhật ký của file AppFood.</summary>
     public sealed partial class AppFoodRepository
     {
@@ -106,20 +114,55 @@ namespace Kazuko_FnB.Data
 
         public List<AppFoodConnection> LoadConnections()
         {
+            List<AppFoodConnectionRow> rows = LoadConnectionRows();
+            var list = new List<AppFoodConnection>(rows.Count);
+            foreach (AppFoodConnectionRow r in rows)
+                list.Add(r.Connection);
+            return list;
+        }
+
+        public List<AppFoodConnectionRow> LoadConnectionRows()
+        {
             return DbHelper.Read(_path, conn =>
             {
-                DataTable dt = DbHelper.Table(conn, null, "SELECT NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA FROM AF_KETNOI");
-                var list = new List<AppFoodConnection>(dt.Rows.Count);
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA, " +
+                    "TENTAIKHOAN, MERCHANTID, CLIENTID, CLIENTSECRET, THAMSO, " +
+                    "CHUKYGIAY, TUNHAN, TUNHANGIAY, MOCDONGBO, TTKETNOI, LOIGANNHAT, GIOHOITHANHCONG, GIOMATKETNOI " +
+                    "FROM AF_KETNOI");
+                var list = new List<AppFoodConnectionRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                 {
-                    list.Add(new AppFoodConnection
+                    int pollSec = r["CHUKYGIAY"] is DBNull ? 20 : DbHelper.Int(r["CHUKYGIAY"]);
+                    int autoSec = r["TUNHANGIAY"] is DBNull ? 30 : DbHelper.Int(r["TUNHANGIAY"]);
+                    int stateVal = r["TTKETNOI"] is DBNull ? 0 : DbHelper.Int(r["TTKETNOI"]);
+                    var c = new AppFoodConnection
                     {
                         Platform = (AppFoodPlatform)DbHelper.Int(r["NENTANG"]),
                         StoreId = DbHelper.Str(r["DCUAHANGID"]) ?? "",
                         Enabled = DbHelper.Int(r["BAT"]) == 1,
                         Automatic = DbHelper.Int(r["CHEDO"]) == 1,
                         NewOrderWarnMinutes = DbHelper.Int(r["CANHBAOPHUT"]),
-                        ModifiedBy = DbHelper.Str(r["NGUOISUA"])
+                        ModifiedBy = DbHelper.Str(r["NGUOISUA"]),
+                        AccountName = DbHelper.Str(r["TENTAIKHOAN"]) ?? "",
+                        MerchantId = DbHelper.Str(r["MERCHANTID"]) ?? "",
+                        ClientId = DbHelper.Str(r["CLIENTID"]) ?? "",
+                        PollSeconds = pollSec > 0 ? pollSec : 20,
+                        AutoAccept = !(r["TUNHAN"] is DBNull) && DbHelper.Int(r["TUNHAN"]) == 1,
+                        AutoAcceptSeconds = autoSec > 0 ? autoSec : 30,
+                        SyncCursor = DbHelper.Str(r["MOCDONGBO"]),
+                        ConnState = Enum.IsDefined(typeof(AppFoodConnState), stateVal)
+                            ? (AppFoodConnState)stateVal
+                            : AppFoodConnState.WaitingConfig,
+                        LastError = DbHelper.Str(r["LOIGANNHAT"]),
+                        LastOkAt = r["GIOHOITHANHCONG"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOHOITHANHCONG"]),
+                        DisconnectedSince = r["GIOMATKETNOI"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOMATKETNOI"])
+                    };
+                    list.Add(new AppFoodConnectionRow
+                    {
+                        Connection = c,
+                        ProtectedClientSecret = DbHelper.Str(r["CLIENTSECRET"]),
+                        ProtectedSettings = DbHelper.Str(r["THAMSO"])
                     });
                 }
                 return list;
@@ -128,22 +171,89 @@ namespace Kazuko_FnB.Data
 
         public void SaveConnection(AppFoodConnection c)
         {
+            SaveConnection(c, null, null);
+        }
+
+        /// <summary>
+        /// Ghi phần cấu hình người dùng sửa (không ghi đè MOCDONGBO / GIOHOITHANHCONG đang dùng của luồng nền).
+        /// Đặt lại trạng thái kết nối và xóa lỗi cũ để luồng nền chạy lại sau khi sửa tài khoản.
+        /// </summary>
+        public void SaveConnection(AppFoodConnection c, string protectedClientSecret, string protectedSettings)
+        {
             DbHelper.InTransaction(_path, (conn, tx) =>
             {
                 string store = c.StoreId ?? "";
                 string id = DbHelper.Str(DbHelper.Scalar(conn, tx,
                     "SELECT ID FROM AF_KETNOI WHERE NENTANG = @P AND DCUAHANGID = @S", "@P", (int)c.Platform, "@S", store));
+                int pollSec = c.PollSeconds > 0 ? c.PollSeconds : 20;
+                int autoSec = c.AutoAcceptSeconds > 0 ? c.AutoAcceptSeconds : 30;
                 if (id == null)
+                {
                     DbHelper.Exec(conn, tx,
-                        "INSERT INTO AF_KETNOI (ID, NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA, GIOSUA) " +
-                        "VALUES (@I, @P, @S, @B, @C, @W, @U, @G)",
+                        "INSERT INTO AF_KETNOI (ID, NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA, GIOSUA, " +
+                        "TENTAIKHOAN, MERCHANTID, CLIENTID, CLIENTSECRET, THAMSO, CHUKYGIAY, TUNHAN, TUNHANGIAY, " +
+                        "TTKETNOI, LOIGANNHAT, GIOMATKETNOI) " +
+                        "VALUES (@I, @P, @S, @B, @C, @W, @U, @G, @TK, @MI, @CI, @CS, @TS, @CK, @TN, @TNG, @TT, NULL, NULL)",
                         "@I", DbHelper.NewId(), "@P", (int)c.Platform, "@S", store, "@B", c.Enabled ? 1 : 0, "@C", c.Automatic ? 1 : 0,
-                        "@W", c.NewOrderWarnMinutes, "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now());
+                        "@W", c.NewOrderWarnMinutes, "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now(),
+                        "@TK", Cut(c.AccountName, 200), "@MI", Cut(c.MerchantId, 100), "@CI", Cut(c.ClientId, 200),
+                        "@CS", Cut(protectedClientSecret, 4000), "@TS", Cut(protectedSettings, 4000),
+                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState);
+                }
                 else
+                {
                     DbHelper.Exec(conn, tx,
-                        "UPDATE AF_KETNOI SET BAT = @B, CHEDO = @C, CANHBAOPHUT = @W, NGUOISUA = @U, GIOSUA = @G WHERE ID = @I",
+                        "UPDATE AF_KETNOI SET BAT = @B, CHEDO = @C, CANHBAOPHUT = @W, NGUOISUA = @U, GIOSUA = @G, " +
+                        "TENTAIKHOAN = @TK, MERCHANTID = @MI, CLIENTID = @CI, CLIENTSECRET = @CS, THAMSO = @TS, " +
+                        "CHUKYGIAY = @CK, TUNHAN = @TN, TUNHANGIAY = @TNG, TTKETNOI = @TT, LOIGANNHAT = NULL, GIOMATKETNOI = NULL " +
+                        "WHERE ID = @I",
                         "@B", c.Enabled ? 1 : 0, "@C", c.Automatic ? 1 : 0, "@W", c.NewOrderWarnMinutes,
-                        "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now(), "@I", id);
+                        "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now(),
+                        "@TK", Cut(c.AccountName, 200), "@MI", Cut(c.MerchantId, 100), "@CI", Cut(c.ClientId, 200),
+                        "@CS", Cut(protectedClientSecret, 4000), "@TS", Cut(protectedSettings, 4000),
+                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState, "@I", id);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Ghi riêng mốc đồng bộ và trạng thái kết nối của luồng nền, KHÔNG chạm các cột cấu hình người dùng đang sửa.
+        /// </summary>
+        public void SaveConnectionSyncState(
+            AppFoodPlatform platform,
+            string storeId,
+            string syncCursor,
+            bool updateCursor,
+            AppFoodConnState connState,
+            string lastError,
+            DateTime? lastOkAt,
+            DateTime? disconnectedSince)
+        {
+            DbHelper.InTransaction(_path, (conn, tx) =>
+            {
+                string store = storeId ?? "";
+                if (updateCursor)
+                {
+                    DbHelper.Exec(conn, tx,
+                        "UPDATE AF_KETNOI SET MOCDONGBO = @MC, TTKETNOI = @TT, LOIGANNHAT = @LE, " +
+                        "GIOHOITHANHCONG = @OK, GIOMATKETNOI = @DM " +
+                        "WHERE NENTANG = @P AND DCUAHANGID = @S",
+                        "@MC", Cut(syncCursor, 500), "@TT", (int)connState, "@LE", Cut(lastError, 1000),
+                        "@OK", lastOkAt.HasValue ? (object)lastOkAt.Value : null,
+                        "@DM", disconnectedSince.HasValue ? (object)disconnectedSince.Value : null,
+                        "@P", (int)platform, "@S", store);
+                }
+                else
+                {
+                    DbHelper.Exec(conn, tx,
+                        "UPDATE AF_KETNOI SET TTKETNOI = @TT, LOIGANNHAT = @LE, " +
+                        "GIOHOITHANHCONG = @OK, GIOMATKETNOI = @DM " +
+                        "WHERE NENTANG = @P AND DCUAHANGID = @S",
+                        "@TT", (int)connState, "@LE", Cut(lastError, 1000),
+                        "@OK", lastOkAt.HasValue ? (object)lastOkAt.Value : null,
+                        "@DM", disconnectedSince.HasValue ? (object)disconnectedSince.Value : null,
+                        "@P", (int)platform, "@S", store);
+                }
             });
         }
 

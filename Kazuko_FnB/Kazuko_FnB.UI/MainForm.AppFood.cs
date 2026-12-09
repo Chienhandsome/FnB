@@ -34,25 +34,40 @@ namespace Kazuko_FnB.UI
             {
                 _appFoodTicks = 0;
                 _appFoodNew = AppFoodService.CountNewIfExists(_session.DatabasePath, out _appFoodOldest);
+                RefreshAppFoodDisconnectState();
             }
             ToolStripItem item = FindAppFoodItem();
             if (item == null)
                 return;
-            if (_appFoodNew <= 0)
+            if (_appFoodNew <= 0 && !_appFoodHasDisconnect)
             {
-                if (item.Text != AppFoodUi.Title)
+                if (item.Text != AppFoodUi.Title || !string.IsNullOrEmpty(item.ToolTipText))
                 {
                     item.Text = AppFoodUi.Title;
                     item.ForeColor = ThemeManager.Current.Text;
+                    item.ToolTipText = "";
+                    _menu.PerformLayout();
+                }
+                return;
+            }
+            if (_appFoodNew <= 0 && _appFoodHasDisconnect)
+            {
+                string discText = "● " + AppFoodUi.Title;
+                if (item.Text != discText || item.ToolTipText != _appFoodDisconnectTip)
+                {
+                    item.Text = discText;
+                    item.ForeColor = ThemeManager.Current.Danger;
+                    item.ToolTipText = _appFoodDisconnectTip;
                     _menu.PerformLayout();
                 }
                 return;
             }
             _appFoodBlink = !_appFoodBlink;
-            bool late = _appFoodOldest.HasValue
-                && DateTime.Now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes);
-            item.Text = (_appFoodBlink ? "● " : "") + AppFoodUi.Title + " (" + _appFoodNew + ")";
+            bool late = _appFoodHasDisconnect || (_appFoodOldest.HasValue
+                && DateTime.Now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes));
+            item.Text = ((_appFoodBlink || _appFoodHasDisconnect) ? "● " : "") + AppFoodUi.Title + " (" + _appFoodNew + ")";
             item.ForeColor = late ? ThemeManager.Current.Danger : ThemeManager.Current.Text;
+            item.ToolTipText = _appFoodHasDisconnect ? _appFoodDisconnectTip : "";
             _menu.PerformLayout();
         }
 

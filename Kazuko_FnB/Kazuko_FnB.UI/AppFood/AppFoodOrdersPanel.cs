@@ -8,12 +8,11 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
-using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Tab "Đơn hàng" (docs/specs/appfood/giao-dien.md §2): lọc, lưới đơn, chi tiết và nút đổi trạng thái.</summary>
-    internal sealed class AppFoodOrdersPanel : Panel
+    /// <summary>Tab "Đơn hàng" (docs/specs/appfood/giao-dien.md §2, appfood-polling/giao-dien.md §2): lọc, trạng thái kết nối, lưới đơn, chi tiết và nút đổi trạng thái.</summary>
+    internal sealed partial class AppFoodOrdersPanel : Panel
     {
         private sealed class Option
         {
@@ -92,7 +91,7 @@ namespace Kazuko_FnB.UI
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Trạng thái", statusFrame, 150));
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Tìm", _search, 200));
             _btnNew = Add(_filters, s, font, "Nhập đơn", "primary", delegate { DoNew(); });
-            _reload = Add(_filters, s, font, "Làm mới (F5)", null, delegate { Reload(); });
+            _reload = Add(_filters, s, font, "Làm mới (F5)", null, delegate { DoManualRefresh(); });
             _btnSim = Add(_filters, s, font, "Chạy giả lập", null, delegate { DoSimulate(); });
             _btnSim.Visible = DeveloperGate.IsUnlocked(session);
 
@@ -106,16 +105,17 @@ namespace Kazuko_FnB.UI
             AppFoodUi.StyleGrid(_grid, s, font);
             _grid.Columns.Add(AppFoodUi.Column(s, "Mã ngắn", 76));
             _grid.Columns.Add(AppFoodUi.Column(s, "Hãng", 95));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Giờ nhận", 100));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Giờ nhận", 96));
             _grid.Columns.Add(AppFoodUi.Column(s, "Khách", 90, false, true));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Hình thức", 90));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Số món", 72, true));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Hãng thu hộ", 95, true));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Trạng thái", 105));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Hình thức", 86));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Số món", 64, true));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Hãng thu hộ", 92, true));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Nguồn", 76));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Trạng thái", 148));
             _grid.SelectionChanged += delegate { ShowDetail(); };
 
-            _detail.Width = (int)(360 * s);
-            _info.Height = (int)(190 * s);
+            _detail.Width = (int)(370 * s);
+            _info.Height = (int)(208 * s);
             _info.Font = AppFoodUi.Font(9.5f);
             _info.Padding = new Padding((int)(6 * s));
             AppFoodUi.StyleGrid(_lines, s, AppFoodUi.Font(9.5f));
@@ -131,6 +131,7 @@ namespace Kazuko_FnB.UI
             AddStatus(s, font, "Hủy đơn", "danger", AppFoodStatus.Cancelled);
             _btnPrint = Add(_actions, s, font, "In lại", null, delegate { DoPrint(false); });
             _btnLog = Add(_actions, s, font, "Nhật ký", null, delegate { DoLog(); });
+            InitSyncUi(s, font);
             _detail.Controls.Add(_lines);
             _detail.Controls.Add(_info);
             _detail.Controls.Add(_actions);
@@ -141,6 +142,7 @@ namespace Kazuko_FnB.UI
             Controls.Add(_detail);
             Controls.Add(_footer);
             Controls.Add(_note);
+            Controls.Add(_syncBar);
             Controls.Add(_filters);
             _grid.BringToFront();
 
@@ -177,7 +179,7 @@ namespace Kazuko_FnB.UI
         {
             if (keyData == Keys.F5)
             {
-                Reload();
+                DoManualRefresh();
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -201,7 +203,7 @@ namespace Kazuko_FnB.UI
                     ActiveOnly = stat != null && stat.Active,
                     Keyword = _search.Text
                 });
-                _warn = _service.LoadConnections().ToDictionary(c => c.Platform, c => c.NewOrderWarnMinutes);
+                ReloadConnectionsCache();
                 _note.Visible = false;
             }
             catch (Exception ex)
@@ -210,6 +212,7 @@ namespace Kazuko_FnB.UI
                 _note.Text = "Không tải được danh sách đơn: " + ex.Message;
                 _note.Visible = true;
             }
+            RenderSyncChips();
             ShowRows(keep);
             NotifyIfNew();
         }
@@ -245,6 +248,7 @@ namespace Kazuko_FnB.UI
             _grid.Rows.Clear();
             int active = 0;
             decimal collected = 0m;
+            DateTime now = DateTime.Now;
             foreach (AppFoodOrder o in _rows)
             {
                 int i = _grid.Rows.Add(
@@ -255,7 +259,8 @@ namespace Kazuko_FnB.UI
                     o.SelfPickup ? "Khách tự lấy" : "Giao",
                     o.LineCount,
                     AppFoodUi.Money(o.CollectedTotal),
-                    AppFoodText.Status(o.Status));
+                    AppFoodText.Source(o.Source),
+                    FormatOrderStatus(o, now));
                 _grid.Rows[i].Tag = o;
                 if (!o.IsFinal)
                 {
@@ -297,15 +302,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
             AppFoodOrder o = _current;
-            _info.Text = AppFoodText.Platform(o.Platform) + " · " + o.PlatformOrderId + " · " + AppFoodText.Status(o.Status) + "\r\n"
-                + "Khách: " + o.CustomerName + "  " + o.Phone + "\r\n"
-                + (o.SelfPickup ? "Khách tự lấy" : "Giao: " + o.Address) + "\r\n"
-                + (string.IsNullOrEmpty(o.CustomerNote) ? "" : "Ghi chú: " + o.CustomerNote + "\r\n")
-                + "Hàng " + AppFoodUi.Money(o.ItemsTotal) + " + ship " + AppFoodUi.Money(o.ShipFee)
-                + " − giảm " + AppFoodUi.Money(o.PlatformDiscount) + "\r\n"
-                + "Hãng thu hộ: " + AppFoodUi.Money(o.CollectedTotal) + "   Hoa hồng: " + AppFoodUi.Money(o.Commission) + "\r\n"
-                + "Nguồn: " + AppFoodText.Source(o.Source) + " · " + o.CreatedBy
-                + (string.IsNullOrEmpty(o.CancelReason) ? "" : "\r\nLý do (" + o.CancelledBy + "): " + o.CancelReason);
+            _info.Text = BuildOrderInfoText(o);
             foreach (AppFoodOrderLine l in o.Lines)
             {
                 int i = _lines.Rows.Add(l.PlatformItemName + (string.IsNullOrEmpty(l.Note) ? "" : " (" + l.Note + ")"),
@@ -331,6 +328,7 @@ namespace Kazuko_FnB.UI
                 b.Visible = Array.IndexOf(next, _target[b]) >= 0;
             _btnPrint.Visible = _current != null && _current.Status != AppFoodStatus.New && _current.Status != AppFoodStatus.Rejected;
             _btnLog.Visible = _current != null;
+            UpdateSyncButtons();
         }
 
         // ------------------------------------------------------------------ Thao tác
@@ -356,7 +354,7 @@ namespace Kazuko_FnB.UI
 
         private void DoChange(AppFoodStatus to)
         {
-            if (_current == null)
+            if (_current == null || _pushingStatus)
                 return;
             string reason = null;
             if (AppFoodRules.NeedsReason(to))
@@ -367,32 +365,30 @@ namespace Kazuko_FnB.UI
                     return;
             }
             AppFoodOrder before = _current;
-            AppFoodResult r = _service.ChangeStatus(before.Id, to, reason, "Quán");
-            if (!r.Ok)
+            SetPushBusy(true);
+            AppFoodUi.RunAsync(this, () => _service.ChangeStatus(before.Id, to, reason, "Quán"), (r, error) =>
             {
-                Msg.Warning(FindForm(), r.Message);
-                Reload();
-                return;
-            }
-            if (to == AppFoodStatus.Accepted)
-                DoPrint(true);
-            ShowOrder(before.Id);
+                SetPushBusy(false);
+                if (error != null || r == null || !r.Ok)
+                {
+                    Msg.Warning(FindForm(), error ?? (r == null ? "Không đổi được trạng thái." : r.Message));
+                    Reload();
+                    return;
+                }
+                if (!string.IsNullOrEmpty(r.Message))
+                    Msg.Warning(FindForm(), r.Message);
+                _current = r.Order ?? before;
+                if (to == AppFoodStatus.Accepted)
+                    DoPrint(true);
+                ShowOrder(before.Id);
+            });
         }
 
         private void DoPrint(bool auto)
         {
             if (_current == null)
                 return;
-            string message;
-            Dictionary<string, string> groupMap = _service.LoadProductGroupMap();
-            bool ok = KitchenPrintCoordinator.PrintExternal(this, _session.DatabasePath, _session,
-                AppFoodText.Platform(_current.Platform), AppFoodText.Platform(_current.Platform) + " " + _current.ShortCode,
-                AppFoodRules.KitchenItems(_current, groupMap), out message);
-            _service.LogPrint(_current, ok ? (string.IsNullOrEmpty(message) ? "In xong" : "In xong (" + message + ")") : (message ?? "Không in được"));
-            if (!ok && !string.IsNullOrEmpty(message))
-                Msg.Warning(FindForm(), message + (auto ? "\r\nĐơn vẫn được nhận; dùng nút \"In lại\" sau khi cấu hình trạm chế biến." : ""));
-            else if (ok && !string.IsNullOrEmpty(message))
-                Msg.Info(FindForm(), message + "\r\nVào tab Ánh xạ món hoặc Quản trị ▸ Cấu hình máy in để kiểm tra.");
+            AppFoodUi.PrintKitchenTicket(this, _session, _service, _current, false, true, auto);
         }
 
         private void DoLog()
@@ -426,24 +422,21 @@ namespace Kazuko_FnB.UI
             _footer.ForeColor = t.Text;
             _info.BackColor = t.Surface;
             _info.ForeColor = t.Text;
+            ApplySyncTheme(t);
             PaintRows(t);
         }
 
-        /// <summary>Đơn Mới đậm; đơn Mới quá hạn nền đỏ nhạt; dòng chưa ánh xạ chữ cảnh báo (theo token).</summary>
+        /// <summary>Đơn Mới đậm; đơn Mới quá hạn hoặc hãng hủy sau khi nhận nền đỏ nhạt; dòng chưa ánh xạ chữ cảnh báo (theo token).</summary>
         private void PaintRows(ThemeTokens t)
         {
             Color late = Draw.Mix(t.Surface, t.Danger, 0.20f);
             Font bold = AppFoodUi.Font(10f, true);
+            DateTime now = DateTime.Now;
             foreach (DataGridViewRow row in _grid.Rows)
             {
                 var o = row.Tag as AppFoodOrder;
-                if (o == null)
-                    continue;
-                bool overdue = AppFoodRules.IsOverdue(o, DateTime.Now, _warn.ContainsKey(o.Platform) ? _warn[o.Platform] : AppFoodRules.DefaultWarnMinutes);
-                row.DefaultCellStyle.BackColor = overdue ? late : Color.Empty;
-                row.DefaultCellStyle.Font = o.Status == AppFoodStatus.New ? bold : null;
-                bool bad = o.Status == AppFoodStatus.Rejected || o.Status == AppFoodStatus.Cancelled;
-                row.Cells[7].Style.ForeColor = bad ? t.Danger : o.Status == AppFoodStatus.Completed ? t.Success : Color.Empty;
+                if (o != null)
+                    PaintOrderRow(row, o, t, late, bold, now);
             }
             foreach (DataGridViewRow row in _lines.Rows)
             {
@@ -459,6 +452,7 @@ namespace Kazuko_FnB.UI
             {
                 _refresh.Stop();
                 _refresh.Dispose();
+                DisposeSyncUi();
                 ThemeManager.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);

@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class AppFoodStore
     {
         public const string Suffix = "_APPFOOD";
-        public const int SchemaVersion = 1;
+        public const int SchemaVersion = 2;
 
         private static readonly object CreateLock = new object();
 
@@ -92,6 +92,31 @@ namespace Kazuko_FnB.Data
             "CREATE INDEX AF_NHATKY_DH ON AF_NHATKY (AF_DONHANGID)"
         };
 
+        /// <summary>
+        /// Phiên bản 2 (docs/specs/appfood-polling): cột cấu hình tài khoản, chu kỳ, tự nhận, mốc/trạng thái kết nối
+        /// trên AF_KETNOI; cờ chưa xác nhận, trạng thái gốc và giờ hãng hủy trên AF_DONHANG.
+        /// </summary>
+        private static readonly string[] UpgradeTo2 =
+        {
+            "ALTER TABLE AF_KETNOI ADD TENTAIKHOAN VARCHAR(200)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD MERCHANTID VARCHAR(100)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD CLIENTID VARCHAR(200)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD CLIENTSECRET VARCHAR(4000)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD THAMSO VARCHAR(4000)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD CHUKYGIAY INTEGER",
+            "ALTER TABLE AF_KETNOI ADD TUNHAN SMALLINT",
+            "ALTER TABLE AF_KETNOI ADD TUNHANGIAY INTEGER",
+            "ALTER TABLE AF_KETNOI ADD MOCDONGBO VARCHAR(500)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD TTKETNOI SMALLINT",
+            "ALTER TABLE AF_KETNOI ADD LOIGANNHAT VARCHAR(1000)" + Utf,
+            "ALTER TABLE AF_KETNOI ADD GIOHOITHANHCONG TIMESTAMP",
+            "ALTER TABLE AF_KETNOI ADD GIOMATKETNOI TIMESTAMP",
+            "ALTER TABLE AF_DONHANG ADD CHUAXACNHAN SMALLINT",
+            "ALTER TABLE AF_DONHANG ADD TRANGTHAIGOC VARCHAR(100)" + Utf,
+            "ALTER TABLE AF_DONHANG ADD GIOHANGHUY TIMESTAMP",
+            "UPDATE AF_PHIENBAN SET PHIENBAN = 2"
+        };
+
         /// <summary>Đường dẫn file AppFood đi kèm một CSDL: cùng thư mục, tên + "_APPFOOD.FDB".</summary>
         public static string PathFor(string databasePath)
         {
@@ -126,20 +151,12 @@ namespace Kazuko_FnB.Data
                             "SELECT COUNT(*) FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = 'AF_PHIENBAN'");
                         if (DbHelper.Int(found) == 0)
                         {
-                            foreach (string sql in SchemaSql)
-                            {
-                                using (FbTransaction tx = conn.BeginTransaction())
-                                {
-                                    DbHelper.Exec(conn, tx, sql);
-                                    tx.Commit();
-                                }
-                            }
-                            using (FbTransaction tx = conn.BeginTransaction())
-                            {
-                                DbHelper.Exec(conn, tx, "INSERT INTO AF_PHIENBAN (PHIENBAN) VALUES (" + SchemaVersion + ")");
-                                tx.Commit();
-                            }
+                            RunAll(conn, SchemaSql);
+                            RunAll(conn, new[] { "INSERT INTO AF_PHIENBAN (PHIENBAN) VALUES (1)" });
                         }
+                        int version = DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT MAX(PHIENBAN) FROM AF_PHIENBAN"));
+                        if (version < 2)
+                            RunAll(conn, UpgradeTo2);
                     }
                 }
                 catch (FbException ex)
@@ -148,6 +165,19 @@ namespace Kazuko_FnB.Data
                 }
             }
             return path;
+        }
+
+        /// <summary>Mỗi câu DDL một giao dịch (Firebird cần commit DDL trước khi dùng cột mới).</summary>
+        private static void RunAll(FbConnection conn, string[] sqls)
+        {
+            foreach (string sql in sqls)
+            {
+                using (FbTransaction tx = conn.BeginTransaction())
+                {
+                    DbHelper.Exec(conn, tx, sql);
+                    tx.Commit();
+                }
+            }
         }
     }
 }

@@ -54,6 +54,7 @@
     <Compile Include="AppFoodStore.cs" />
     <Compile Include="AppFoodRepository.cs" />
     <Compile Include="AppFoodRepository.Support.cs" />
+    <Compile Include="AppFoodRepository.Sync.cs" />
     <Compile Include="AppFoodProductReader.cs" />
     <Compile Include="EInvoiceStore.cs" />
     <Compile Include="EInvoiceRepository.cs" />

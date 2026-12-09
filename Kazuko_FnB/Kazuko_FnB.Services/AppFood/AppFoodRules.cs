@@ -93,6 +93,17 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public static List<KitchenPendingItem> KitchenItems(AppFoodOrder o, IDictionary<string, string> productGroupMap = null)
         {
+            return BuildKitchenItems(o, productGroupMap, 1m);
+        }
+
+        /// <summary>Dòng số lượng âm để in phiếu hủy cho bếp khi hãng hủy đơn đã nhận (appfood-polling/nghiep-vu.md §4).</summary>
+        public static List<KitchenPendingItem> KitchenCancelItems(AppFoodOrder o, IDictionary<string, string> productGroupMap = null)
+        {
+            return BuildKitchenItems(o, productGroupMap, -1m);
+        }
+
+        private static List<KitchenPendingItem> BuildKitchenItems(AppFoodOrder o, IDictionary<string, string> productGroupMap, decimal sign)
+        {
             var list = new List<KitchenPendingItem>();
             foreach (AppFoodOrderLine l in o.Lines)
             {
@@ -112,7 +123,7 @@ namespace Kazuko_FnB.Services
                     DrinkTypeId = string.IsNullOrEmpty(l.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : l.DrinkTypeId,
                     GroupId = groupId,
                     UnitPrice = 0m,
-                    Quantity = l.Quantity
+                    Quantity = sign * l.Quantity
                 });
             }
             return list;

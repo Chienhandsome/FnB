@@ -333,7 +333,7 @@ namespace Kazuko_FnB.UI
                     return;
                 }
             }
-            WaitForAutoBackupOnClosing(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing();
+            WaitForAutoBackupOnClosing(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
             base.OnFormClosing(e);
         }
 
@@ -440,7 +440,7 @@ namespace Kazuko_FnB.UI
         {
             base.OnShown(e);
             UpdateMaximizedBounds();
-            StartAutoBackupIfEligible(); StartRemoteServerIfEligible(); StartEInvoiceAutoIfEligible();
+            StartAutoBackupIfEligible(); StartRemoteServerIfEligible(); StartEInvoiceAutoIfEligible(); StartAppFoodPollerIfEligible();
         }
 
         protected override void OnLocationChanged(EventArgs e)
@@ -491,7 +491,7 @@ namespace Kazuko_FnB.UI
             if (disposing)
             {
                 _clock.Stop();
-                _clock.Dispose(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing();
+                _clock.Dispose(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
             }
             base.Dispose(disposing);
         }

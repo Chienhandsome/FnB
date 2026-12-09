@@ -25,7 +25,7 @@ namespace Kazuko_FnB.Services
     /// Nghiệp vụ AppFood (docs/specs/appfood/nghiep-vu.md). Chỉ ghi vào file AppFood riêng; đọc DATA.FDB để chọn mặt hàng.
     /// Không tạo bill, không đổi tồn kho, không ghi thu chi hay công nợ (AC12).
     /// </summary>
-    public sealed class AppFoodService
+    public sealed partial class AppFoodService
     {
         private readonly UserSession _session;
         private readonly AppFoodRepository _repo;
@@ -71,11 +71,12 @@ namespace Kazuko_FnB.Services
         /// <summary>Nền tảng chưa có dòng cấu hình thì coi là bật (chế độ thủ công); chỉ tắt khi quản trị viên tắt.</summary>
         public List<AppFoodPlatform> EnabledPlatforms()
         {
-            List<AppFoodConnection> conns = _repo.LoadConnections();
+            string storeId = CurrentStoreId();
+            List<AppFoodConnection> conns = LoadAllSavedConnections();
             var result = new List<AppFoodPlatform>();
             foreach (AppFoodPlatform p in Enum.GetValues(typeof(AppFoodPlatform)))
             {
-                AppFoodConnection c = Find(conns, p);
+                AppFoodConnection c = ResolveConnection(conns, p, storeId);
                 if (c == null || c.Enabled)
                     result.Add(p);
             }
@@ -84,41 +85,31 @@ namespace Kazuko_FnB.Services
 
         public List<AppFoodConnection> LoadConnections()
         {
-            List<AppFoodConnection> saved = _repo.LoadConnections();
-            var list = new List<AppFoodConnection>();
-            foreach (AppFoodPlatform p in Enum.GetValues(typeof(AppFoodPlatform)))
-            {
-                AppFoodConnection c = Find(saved, p);
-                list.Add(c ?? new AppFoodConnection { Platform = p, StoreId = "", Enabled = true, NewOrderWarnMinutes = AppFoodRules.DefaultWarnMinutes });
-            }
-            return list;
-        }
-
-        public AppFoodResult SaveConnection(AppFoodConnection c)
-        {
-            if (!_session.IsAdmin)
-                return AppFoodResult.Fail("Chỉ quản trị viên được đổi cấu hình AppFood.");
-            if (c.NewOrderWarnMinutes < 1 || c.NewOrderWarnMinutes > 120)
-                return AppFoodResult.Fail("Thời gian cảnh báo đơn mới phải từ 1 đến 120 phút.");
-            c.StoreId = c.StoreId ?? "";
-            c.ModifiedBy = UserName;
-            _repo.SaveConnection(c);
-            _repo.AddLog(c.Platform, "", "", "Cấu hình", (c.Enabled ? "Bật" : "Tắt") + ", cảnh báo " + c.NewOrderWarnMinutes + " phút", UserName);
-            string platformName = AppFoodText.Platform(c.Platform);
-            TryAudit("", platformName, AuditText.AppFoodConnectionSaved(platformName, c.Enabled, c.NewOrderWarnMinutes));
-            return new AppFoodResult { Ok = true };
+            return LoadConnections("");
         }
 
         /// <summary>Số phút cảnh báo đơn Mới của nền tảng (mặc định 3).</summary>
         public int WarnMinutes(AppFoodPlatform platform)
         {
-            AppFoodConnection c = Find(_repo.LoadConnections(), platform);
+            AppFoodConnection c = ResolveConnection(LoadAllSavedConnections(), platform, CurrentStoreId());
             return c != null && c.NewOrderWarnMinutes > 0 ? c.NewOrderWarnMinutes : AppFoodRules.DefaultWarnMinutes;
         }
 
-        private static AppFoodConnection Find(List<AppFoodConnection> list, AppFoodPlatform p)
+        private string CurrentStoreId()
         {
-            return list.FirstOrDefault(x => x.Platform == p);
+            return _session.CurrentStore == null ? "" : (_session.CurrentStore.Id ?? "");
+        }
+
+        private static AppFoodConnection ResolveConnection(List<AppFoodConnection> list, AppFoodPlatform p, string storeId)
+        {
+            if (!string.IsNullOrEmpty(storeId))
+            {
+                AppFoodConnection exact = list.FirstOrDefault(x => x.Platform == p && string.Equals(x.StoreId ?? "", storeId, StringComparison.OrdinalIgnoreCase));
+                if (exact != null)
+                    return exact;
+            }
+            return list.FirstOrDefault(x => x.Platform == p && string.IsNullOrEmpty(x.StoreId))
+                ?? list.FirstOrDefault(x => x.Platform == p);
         }
 
         // ------------------------------------------------------------------ Đơn
@@ -231,33 +222,14 @@ namespace Kazuko_FnB.Services
             l.DrinkTypeId = p.DrinkTypeId;
         }
 
-        /// <summary>Chuyển trạng thái theo bảng (AC5). Báo lỗi nếu sai bảng, thiếu lý do, hoặc đơn vừa bị người khác đổi.</summary>
-        public AppFoodResult ChangeStatus(string orderId, AppFoodStatus to, string reason, string cancelledBy)
-        {
-            AppFoodOrder o = _repo.GetOrder(orderId);
-            if (o == null)
-                return AppFoodResult.Fail("Không tìm thấy đơn.");
-            if (!AppFoodRules.CanChange(o.Status, to))
-                return AppFoodResult.Fail("Không thể chuyển từ \"" + AppFoodText.Status(o.Status) + "\" sang \"" + AppFoodText.Status(to) + "\".");
-            reason = (reason ?? "").Trim();
-            if (AppFoodRules.NeedsReason(to) && reason.Length == 0)
-                return AppFoodResult.Fail("Nhập lý do.");
-            AppFoodStatus from = o.Status;
-            if (!_repo.UpdateStatus(orderId, from, to, AppFoodRules.NeedsReason(to) ? reason : null,
-                    AppFoodRules.NeedsReason(to) ? (string.IsNullOrEmpty(cancelledBy) ? "Quán" : cancelledBy) : null, UserName))
-                return AppFoodResult.Fail("Đơn vừa được đổi trạng thái ở máy khác. Tải lại danh sách.");
-            o.Status = to;
-            string platformName = AppFoodText.Platform(o.Platform);
-            string note = (to == AppFoodStatus.Cancelled || to == AppFoodStatus.Rejected)
-                ? AuditText.AppFoodOrderCancelled(platformName, o.PlatformOrderId, AppFoodText.Status(to), reason)
-                : AuditText.AppFoodOrderStatusChanged(platformName, o.PlatformOrderId, AppFoodText.Status(from), AppFoodText.Status(to));
-            TryAudit(o.Id, platformName + " " + o.PlatformOrderId, note);
-            return new AppFoodResult { Ok = true, Order = o };
-        }
-
         public void LogPrint(AppFoodOrder o, string result)
         {
-            _repo.AddLog(o.Platform, o.PlatformOrderId, o.Id, "In phiếu chế biến", result, UserName);
+            LogPrint(o, "In phiếu chế biến", result);
+        }
+
+        public void LogPrint(AppFoodOrder o, string action, string result)
+        {
+            _repo.AddLog(o.Platform, o.PlatformOrderId, o.Id, action, result, UserName);
         }
 
         // ------------------------------------------------------------------ Ánh xạ món

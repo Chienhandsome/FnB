@@ -36,14 +36,18 @@ namespace Kazuko_FnB.Data
 
         private const string OrderColumns =
             "ID, NENTANG, MADONHANG, MANGAN, DCUAHANGID, GIONHAN, GIOHEN, TRANGTHAI, TENKHACH, DIENTHOAI, DIACHI, " +
-            "GHICHUKHACH, TULAY, TIENHANG, PHISHIP, GIAMGIAHANG, HOAHONG, TONGTHU, LYDOHUY, BENHUY, NGUON, NGUOITAO, DULIEUGOC";
+            "GHICHUKHACH, TULAY, TIENHANG, PHISHIP, GIAMGIAHANG, HOAHONG, TONGTHU, LYDOHUY, BENHUY, NGUON, NGUOITAO, DULIEUGOC, " +
+            "CHUAXACNHAN, TRANGTHAIGOC, GIOHANGHUY";
 
         /// <summary>Danh sách đơn theo bộ lọc, mới nhất trước; không kèm dòng đơn. Lọc từ khóa làm ở đây (mã đơn, mã ngắn, khách, điện thoại).</summary>
         public List<AppFoodOrder> ListOrders(AppFoodFilter f)
         {
             return DbHelper.Read(_path, conn =>
             {
-                string sql = "SELECT " + OrderColumns + ", (SELECT COUNT(*) FROM AF_DONCHITIET D WHERE D.AF_DONHANGID = AF_DONHANG.ID) AS SOMON FROM AF_DONHANG WHERE GIONHAN >= @F AND GIONHAN < @T";
+                string sql = "SELECT " + OrderColumns +
+                    ", (SELECT COUNT(*) FROM AF_DONCHITIET D WHERE D.AF_DONHANGID = AF_DONHANG.ID) AS SOMON" +
+                    ", (SELECT COUNT(*) FROM AF_DONCHITIET D WHERE D.AF_DONHANGID = AF_DONHANG.ID AND D.DMATHANGID IS NULL) AS CHUAANHXA" +
+                    " FROM AF_DONHANG WHERE GIONHAN >= @F AND GIONHAN < @T";
                 var args = new List<object> { "@F", f.From.Date, "@T", f.To.Date.AddDays(1) };
                 if (f.Platform.HasValue)
                 {
@@ -117,29 +121,36 @@ namespace Kazuko_FnB.Data
         {
             DbHelper.InTransaction(_path, (conn, tx) =>
             {
-                DbHelper.Exec(conn, tx,
-                    "INSERT INTO AF_DONHANG (" + OrderColumns + ") VALUES (@ID, @NT, @MD, @MN, @CH, @GN, @GH, @TT, @TK, @DT, @DC, " +
-                    "@GC, @TL, @TH, @PS, @GG, @HH, @TG, @LD, @BH, @NG, @NV, @DL)",
-                    "@ID", o.Id, "@NT", (int)o.Platform, "@MD", o.PlatformOrderId, "@MN", o.ShortCode, "@CH", o.StoreId,
-                    "@GN", o.ReceivedAt, "@GH", o.PickupAt, "@TT", (int)o.Status, "@TK", Cut(o.CustomerName, 200),
-                    "@DT", Cut(o.Phone, 50), "@DC", Cut(o.Address, 500), "@GC", Cut(o.CustomerNote, 1000),
-                    "@TL", o.SelfPickup ? 1 : 0, "@TH", o.ItemsTotal, "@PS", o.ShipFee, "@GG", o.PlatformDiscount,
-                    "@HH", o.Commission, "@TG", o.CollectedTotal, "@LD", Cut(o.CancelReason, 500), "@BH", Cut(o.CancelledBy, 30),
-                    "@NG", (int)o.Source, "@NV", Cut(o.CreatedBy, 100), "@DL", o.RawData);
-                int stt = 0;
-                foreach (AppFoodOrderLine l in o.Lines)
-                {
-                    stt++;
-                    DbHelper.Exec(conn, tx,
-                        "INSERT INTO AF_DONCHITIET (ID, AF_DONHANGID, STT, TENMON, MAMON, SOLUONG, DONGIA, GHICHU, DMATHANGID, " +
-                        "DDONVITINHID, TENDONVI, LOAIDOID) VALUES (@ID, @DH, @ST, @TM, @MM, @SL, @DG, @GC, @MH, @DV, @TD, @LD)",
-                        "@ID", l.Id ?? DbHelper.NewId(), "@DH", o.Id, "@ST", stt, "@TM", Cut(l.PlatformItemName, 300),
-                        "@MM", Cut(l.PlatformItemCode, 100), "@SL", l.Quantity, "@DG", l.UnitPrice, "@GC", Cut(l.Note, 1000),
-                        "@MH", NullIfEmpty(l.ProductId), "@DV", NullIfEmpty(l.UnitId), "@TD", Cut(l.UnitName, 100),
-                        "@LD", NullIfEmpty(l.DrinkTypeId));
-                }
-                WriteLog(conn, tx, o.Platform, o.PlatformOrderId, o.Id, "Tạo đơn (" + AppFoodText.Source(o.Source) + ")", "Mới", logUser);
+                InsertOrderInTx(conn, tx, o);
+                WriteLog(conn, tx, o.Platform, o.PlatformOrderId, o.Id, "Tạo đơn (" + AppFoodText.Source(o.Source) + ")", AppFoodText.Status(o.Status), logUser);
             });
+        }
+
+        private static void InsertOrderInTx(FbConnection conn, FbTransaction tx, AppFoodOrder o)
+        {
+            DbHelper.Exec(conn, tx,
+                "INSERT INTO AF_DONHANG (" + OrderColumns + ") VALUES (@ID, @NT, @MD, @MN, @CH, @GN, @GH, @TT, @TK, @DT, @DC, " +
+                "@GC, @TL, @TH, @PS, @GG, @HH, @TG, @LD, @BH, @NG, @NV, @DL, @CX, @STG, @GHH)",
+                "@ID", o.Id, "@NT", (int)o.Platform, "@MD", o.PlatformOrderId, "@MN", o.ShortCode, "@CH", o.StoreId,
+                "@GN", o.ReceivedAt, "@GH", o.PickupAt, "@TT", (int)o.Status, "@TK", Cut(o.CustomerName, 200),
+                "@DT", Cut(o.Phone, 50), "@DC", Cut(o.Address, 500), "@GC", Cut(o.CustomerNote, 1000),
+                "@TL", o.SelfPickup ? 1 : 0, "@TH", o.ItemsTotal, "@PS", o.ShipFee, "@GG", o.PlatformDiscount,
+                "@HH", o.Commission, "@TG", o.CollectedTotal, "@LD", Cut(o.CancelReason, 500), "@BH", Cut(o.CancelledBy, 30),
+                "@NG", (int)o.Source, "@NV", Cut(o.CreatedBy, 100), "@DL", o.RawData,
+                "@CX", o.Unconfirmed ? 1 : 0, "@STG", Cut(o.PlatformStatus, 100),
+                "@GHH", o.PlatformCancelledAt.HasValue ? (object)o.PlatformCancelledAt.Value : null);
+            int stt = 0;
+            foreach (AppFoodOrderLine l in o.Lines)
+            {
+                stt++;
+                DbHelper.Exec(conn, tx,
+                    "INSERT INTO AF_DONCHITIET (ID, AF_DONHANGID, STT, TENMON, MAMON, SOLUONG, DONGIA, GHICHU, DMATHANGID, " +
+                    "DDONVITINHID, TENDONVI, LOAIDOID) VALUES (@ID, @DH, @ST, @TM, @MM, @SL, @DG, @GC, @MH, @DV, @TD, @LD)",
+                    "@ID", l.Id ?? DbHelper.NewId(), "@DH", o.Id, "@ST", stt, "@TM", Cut(l.PlatformItemName, 300),
+                    "@MM", Cut(l.PlatformItemCode, 100), "@SL", l.Quantity, "@DG", l.UnitPrice, "@GC", Cut(l.Note, 1000),
+                    "@MH", NullIfEmpty(l.ProductId), "@DV", NullIfEmpty(l.UnitId), "@TD", Cut(l.UnitName, 100),
+                    "@LD", NullIfEmpty(l.DrinkTypeId));
+            }
         }
 
         /// <summary>
@@ -148,6 +159,13 @@ namespace Kazuko_FnB.Data
         /// </summary>
         public bool UpdateStatus(string id, AppFoodStatus from, AppFoodStatus to, string reason, string cancelledBy, string user)
         {
+            return UpdateStatus(id, from, to, reason, cancelledBy, user, false, "OK");
+        }
+
+        /// <summary>Đổi trạng thái kèm cờ chưa xác nhận với hãng và nội dung kết quả nhật ký.</summary>
+        public bool UpdateStatus(string id, AppFoodStatus from, AppFoodStatus to, string reason, string cancelledBy, string user,
+            bool unconfirmed, string logResult)
+        {
             bool changed = false;
             DbHelper.InTransaction(_path, (conn, tx) =>
             {
@@ -155,14 +173,16 @@ namespace Kazuko_FnB.Data
                 if (cur.Rows.Count == 0)
                     return;
                 int n = DbHelper.Exec(conn, tx,
-                    "UPDATE AF_DONHANG SET TRANGTHAI = @N, LYDOHUY = @L, BENHUY = @B " +
+                    "UPDATE AF_DONHANG SET TRANGTHAI = @N, LYDOHUY = @L, BENHUY = @B, CHUAXACNHAN = @CX " +
                     "WHERE ID = @I AND TRANGTHAI = @O",
-                    "@N", (int)to, "@L", Cut(reason, 500), "@B", Cut(cancelledBy, 30), "@I", id, "@O", (int)from);
+                    "@N", (int)to, "@L", Cut(reason, 500), "@B", Cut(cancelledBy, 30), "@CX", unconfirmed ? 1 : 0,
+                    "@I", id, "@O", (int)from);
                 if (n == 0)
                     return;
                 changed = true;
                 WriteLog(conn, tx, (AppFoodPlatform)DbHelper.Int(cur.Rows[0]["NENTANG"]), DbHelper.Str(cur.Rows[0]["MADONHANG"]), id,
-                    AppFoodText.Status(from) + " → " + AppFoodText.Status(to) + (string.IsNullOrEmpty(reason) ? "" : ": " + reason), "OK", user);
+                    AppFoodText.Status(from) + " → " + AppFoodText.Status(to) + (string.IsNullOrEmpty(reason) ? "" : ": " + reason),
+                    string.IsNullOrEmpty(logResult) ? "OK" : logResult, user);
             });
             return changed;
         }
@@ -209,7 +229,13 @@ namespace Kazuko_FnB.Data
                 Source = (AppFoodSource)DbHelper.Int(r["NGUON"]),
                 CreatedBy = DbHelper.Str(r["NGUOITAO"]) ?? "",
                 RawData = DbHelper.Str(r["DULIEUGOC"]),
-                LineCount = r.Table.Columns.Contains("SOMON") ? DbHelper.Int(r["SOMON"]) : 0
+                Unconfirmed = r.Table.Columns.Contains("CHUAXACNHAN") && !(r["CHUAXACNHAN"] is DBNull) && DbHelper.Int(r["CHUAXACNHAN"]) == 1,
+                PlatformStatus = r.Table.Columns.Contains("TRANGTHAIGOC") ? (DbHelper.Str(r["TRANGTHAIGOC"]) ?? "") : "",
+                PlatformCancelledAt = r.Table.Columns.Contains("GIOHANGHUY") && !(r["GIOHANGHUY"] is DBNull)
+                    ? (DateTime?)Convert.ToDateTime(r["GIOHANGHUY"])
+                    : null,
+                LineCount = r.Table.Columns.Contains("SOMON") ? DbHelper.Int(r["SOMON"]) : 0,
+                UnmappedLineCount = r.Table.Columns.Contains("CHUAANHXA") ? DbHelper.Int(r["CHUAANHXA"]) : 0
             };
         }
 
