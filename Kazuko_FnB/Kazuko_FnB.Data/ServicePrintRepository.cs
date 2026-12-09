@@ -322,7 +322,8 @@ namespace Kazuko_FnB.Data
         public static List<KitchenRawLine> LoadKitchenBillLinesIn(FbConnection conn, FbTransaction tx, string billId)
         {
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT COALESCE(D.TENHANG, M.NAME, '') AS TENHANG, " +
+                "SELECT COALESCE(D.DMATHANGID, '') AS DMATHANGID, " +
+                "COALESCE(D.TENHANG, M.NAME, '') AS TENHANG, " +
                 "COALESCE(D.NOTE, '') AS NOTE, " +
                 "COALESCE(D.DDONVITINHID, '') AS DDONVITINHID, " +
                 "COALESCE(U.NAME, '') AS UNITNAME, " +
@@ -347,7 +348,8 @@ namespace Kazuko_FnB.Data
         public static List<KitchenRawLine> LoadKitchenPrintedLinesIn(FbConnection conn, FbTransaction tx, string billId)
         {
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT COALESCE(T.TENHANG, '') AS TENHANG, " +
+                "SELECT '' AS DMATHANGID, " +
+                "COALESCE(T.TENHANG, '') AS TENHANG, " +
                 "COALESCE(T.NOTE, '') AS NOTE, " +
                 "COALESCE(T.DDONVITINHID, '') AS DDONVITINHID, " +
                 "COALESCE(U.NAME, '') AS UNITNAME, " +
@@ -416,6 +418,7 @@ namespace Kazuko_FnB.Data
             {
                 list.Add(new KitchenRawLine
                 {
+                    ProductId = DbHelper.Str(r["DMATHANGID"]) ?? "",
                     ItemName = DbHelper.Str(r["TENHANG"]) ?? "",
                     Note = DbHelper.Str(r["NOTE"]) ?? "",
                     UnitId = DbHelper.Str(r["DDONVITINHID"]) ?? "",

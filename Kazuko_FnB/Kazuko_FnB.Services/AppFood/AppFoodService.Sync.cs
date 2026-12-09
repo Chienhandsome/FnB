@@ -229,6 +229,11 @@ namespace Kazuko_FnB.Services
                 o.CancelledBy = saveBy ?? "";
             }
 
+            if (to == AppFoodStatus.Accepted)
+                KdsService.TrySendAppFoodOrder(_session.DatabasePath, o, LoadProductGroupMap(), actorName);
+            else if (to == AppFoodStatus.Cancelled)
+                KdsService.TryCancelAppFoodOrder(_session.DatabasePath, o, actorName);
+
             string platformName = AppFoodText.Platform(o.Platform);
             string note = (to == AppFoodStatus.Cancelled || to == AppFoodStatus.Rejected)
                 ? AuditText.AppFoodOrderCancelled(platformName, o.PlatformOrderId, AppFoodText.Status(to), reason)

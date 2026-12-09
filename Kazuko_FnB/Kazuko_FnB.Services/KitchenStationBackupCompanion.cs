@@ -37,6 +37,7 @@ namespace Kazuko_FnB.Services
                     return null;
                 string target = KitchenStationStore.PathFor(targetDatabasePath);
                 repo.Restore(src, target, File.Exists(target));
+                KitchenStationStore.ResetUpgradeCache(targetDatabasePath);
                 return "Đã khôi phục kèm file trạm chế biến: " + target;
             }
             catch (Exception ex)

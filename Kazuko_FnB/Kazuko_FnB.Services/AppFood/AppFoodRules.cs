@@ -116,6 +116,7 @@ namespace Kazuko_FnB.Services
                 }
                 list.Add(new KitchenPendingItem
                 {
+                    ProductId = string.IsNullOrEmpty(l.ProductId) ? null : l.ProductId,
                     ItemName = l.PlatformItemName,
                     Note = l.Note ?? "",
                     UnitId = l.UnitId ?? "",

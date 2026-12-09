@@ -207,6 +207,7 @@ namespace Kazuko_FnB.Domain
     /// <summary>Một dòng thô từ TDONHANGCHITIET hoặc TINCHEBIEN để tính chênh lệch cần in bếp.</summary>
     public sealed class KitchenRawLine
     {
+        public string ProductId { get; set; }
         public string ItemName { get; set; }
         public string Note { get; set; }
         public string UnitId { get; set; }
@@ -220,6 +221,7 @@ namespace Kazuko_FnB.Domain
     /// <summary>Một dòng đã cộng dồn chênh lệch cần in xuống bếp (dương = gọi thêm, âm = hủy/giảm).</summary>
     public sealed class KitchenPendingItem
     {
+        public string ProductId { get; set; }
         public string ItemName { get; set; }
         public string Note { get; set; }
         public string UnitId { get; set; }
@@ -236,6 +238,7 @@ namespace Kazuko_FnB.Domain
         public string StationId { get; set; }
         public string PrinterName { get; set; }
         public string Caption { get; set; }
+        public KitchenDisplayMode DisplayMode { get; set; }
         public int Copies { get; set; }
         public bool PrinterMissing { get; set; }
         public string ErrorMessage { get; set; }
@@ -244,6 +247,7 @@ namespace Kazuko_FnB.Domain
 
         public KitchenPrintBatch()
         {
+            DisplayMode = KitchenDisplayMode.Paper;
             Copies = 1;
             DrinkTypeIds = new List<string>();
             Items = new List<KitchenPendingItem>();

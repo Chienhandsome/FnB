@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.IO;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
@@ -35,7 +34,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Đọc toàn bộ trạm sắp theo THUTU, TEN. File chưa có trả danh sách rỗng (không tạo file).</summary>
         public List<KitchenStation> LoadStations()
         {
-            if (!File.Exists(_storePath))
+            if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return new List<KitchenStation>();
             return DbHelper.Read(_storePath, conn => LoadStationsIn(conn, null));
         }
@@ -43,12 +42,12 @@ namespace Kazuko_FnB.Data
         /// <summary>Đọc một trạm theo ID; null nếu không có hoặc file chưa tồn tại.</summary>
         public KitchenStation LoadStation(string id)
         {
-            if (string.IsNullOrWhiteSpace(id) || !File.Exists(_storePath))
+            if (string.IsNullOrWhiteSpace(id) || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return null;
             return DbHelper.Read(_storePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU FROM TR_TRAM WHERE ID = @I",
+                    "SELECT ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU, HIENTHI FROM TR_TRAM WHERE ID = @I",
                     "@I", id);
                 return dt.Rows.Count == 0 ? null : StationFrom(dt.Rows[0]);
             });
@@ -58,7 +57,7 @@ namespace Kazuko_FnB.Data
         public bool IsStationNameTaken(string name, string excludeId)
         {
             string norm = NormalizeName(name);
-            if (norm.Length == 0 || !File.Exists(_storePath))
+            if (norm.Length == 0 || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return false;
             return DbHelper.Read(_storePath, conn => IsStationNameTakenIn(conn, null, norm, excludeId));
         }
@@ -84,8 +83,14 @@ namespace Kazuko_FnB.Data
             if (name.Length > 200)
                 name = name.Substring(0, 200);
 
+            KitchenDisplayMode displayMode = NormalizeDisplayMode((int)station.DisplayMode);
             int copies = station.Copies;
-            if (copies < 1 || copies > 5)
+            if (displayMode == KitchenDisplayMode.Screen)
+            {
+                if (copies < 1 || copies > 5)
+                    copies = 1;
+            }
+            else if (copies < 1 || copies > 5)
             {
                 errorMessage = "Số liên phải từ 1 đến 5.";
                 return null;
@@ -116,30 +121,34 @@ namespace Kazuko_FnB.Data
                         ? station.SortOrder
                         : DbHelper.Int(DbHelper.Scalar(conn, tx, "SELECT COALESCE(MAX(THUTU), 0) + 1 FROM TR_TRAM"));
                     DbHelper.Exec(conn, tx,
-                        "INSERT INTO TR_TRAM (ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU) " +
-                        "VALUES (@ID, @TEN, @MAYIN, @SOLIEN, @DANGDUNG, @THUTU)",
+                        "INSERT INTO TR_TRAM (ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU, HIENTHI) " +
+                        "VALUES (@ID, @TEN, @MAYIN, @SOLIEN, @DANGDUNG, @THUTU, @HIENTHI)",
                         "@ID", newId,
                         "@TEN", name,
                         "@MAYIN", printer,
                         "@SOLIEN", copies,
                         "@DANGDUNG", station.Active ? 1 : 0,
-                        "@THUTU", nextOrder);
+                        "@THUTU", nextOrder,
+                        "@HIENTHI", (int)displayMode);
                     station.Id = newId;
                     station.Name = name;
                     station.PrinterName = printer;
+                    station.Copies = copies;
+                    station.DisplayMode = displayMode;
                     station.SortOrder = nextOrder;
                     savedId = newId;
                 }
                 else
                 {
                     int updated = DbHelper.Exec(conn, tx,
-                        "UPDATE TR_TRAM SET TEN = @TEN, MAYIN = @MAYIN, SOLIEN = @SOLIEN, DANGDUNG = @DANGDUNG " +
+                        "UPDATE TR_TRAM SET TEN = @TEN, MAYIN = @MAYIN, SOLIEN = @SOLIEN, DANGDUNG = @DANGDUNG, HIENTHI = @HIENTHI " +
                         "WHERE ID = @ID",
                         "@ID", station.Id,
                         "@TEN", name,
                         "@MAYIN", printer,
                         "@SOLIEN", copies,
-                        "@DANGDUNG", station.Active ? 1 : 0);
+                        "@DANGDUNG", station.Active ? 1 : 0,
+                        "@HIENTHI", (int)displayMode);
                     if (updated == 0)
                     {
                         error = "Trạm chế biến không còn tồn tại.";
@@ -147,6 +156,8 @@ namespace Kazuko_FnB.Data
                     }
                     station.Name = name;
                     station.PrinterName = printer;
+                    station.Copies = copies;
+                    station.DisplayMode = displayMode;
                     savedId = station.Id;
                 }
             });
@@ -158,7 +169,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Đếm số dòng TR_NHOM đang gán cho trạm (chưa lọc nhóm mồ côi).</summary>
         public int CountAssignedGroups(string stationId)
         {
-            if (string.IsNullOrWhiteSpace(stationId) || !File.Exists(_storePath))
+            if (string.IsNullOrWhiteSpace(stationId) || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return 0;
             return DbHelper.Read(_storePath, conn =>
                 DbHelper.Int(DbHelper.Scalar(conn, null,
@@ -169,7 +180,7 @@ namespace Kazuko_FnB.Data
         public List<string> LoadAssignedGroupIds(string stationId)
         {
             var ids = new List<string>();
-            if (string.IsNullOrWhiteSpace(stationId) || !File.Exists(_storePath))
+            if (string.IsNullOrWhiteSpace(stationId) || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return ids;
             return DbHelper.Read(_storePath, conn =>
             {
@@ -193,7 +204,7 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(stationId))
                 return "Chưa chọn trạm để xóa.";
-            if (!File.Exists(_storePath))
+            if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return "Trạm chế biến không còn tồn tại.";
 
             string error = null;
@@ -244,7 +255,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Đổi thứ tự hiển thị của trạm lên (-1) hoặc xuống (+1). Trả true nếu có thay đổi.</summary>
         public bool MoveStation(string stationId, int delta)
         {
-            if (string.IsNullOrWhiteSpace(stationId) || delta == 0 || !File.Exists(_storePath))
+            if (string.IsNullOrWhiteSpace(stationId) || delta == 0 || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return false;
 
             bool moved = false;
@@ -277,7 +288,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Đọc cấu hình trạm &amp; thuế suất của một nhóm; null nếu chưa đặt hoặc file chưa có.</summary>
         public ProductGroupStationSetting LoadGroupSetting(string groupId)
         {
-            if (string.IsNullOrWhiteSpace(groupId) || !File.Exists(_storePath))
+            if (string.IsNullOrWhiteSpace(groupId) || !KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return null;
             return DbHelper.Read(_storePath, conn =>
             {
@@ -291,7 +302,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Đọc toàn bộ bảng TR_NHOM. File chưa có trả danh sách rỗng (không tạo file).</summary>
         public List<ProductGroupStationSetting> LoadAllGroupSettings()
         {
-            if (!File.Exists(_storePath))
+            if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return new List<ProductGroupStationSetting>();
             return DbHelper.Read(_storePath, conn =>
             {
@@ -321,7 +332,7 @@ namespace Kazuko_FnB.Data
 
             if (stationId == null && !taxRate.HasValue)
             {
-                if (!File.Exists(_storePath))
+                if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                     return;
                 DbHelper.InTransaction(_storePath, (conn, tx) =>
                 {
@@ -354,7 +365,7 @@ namespace Kazuko_FnB.Data
         private static List<KitchenStation> LoadStationsIn(FbConnection conn, FbTransaction tx)
         {
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU FROM TR_TRAM ORDER BY THUTU, TEN");
+                "SELECT ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU, HIENTHI FROM TR_TRAM ORDER BY THUTU, TEN");
             var list = new List<KitchenStation>(dt.Rows.Count);
             foreach (DataRow r in dt.Rows)
                 list.Add(StationFrom(r));
@@ -390,8 +401,18 @@ namespace Kazuko_FnB.Data
                 PrinterName = DbHelper.Str(r["MAYIN"]) ?? "",
                 Copies = copies < 1 ? 1 : (copies > 5 ? 5 : copies),
                 Active = DbHelper.Int(r["DANGDUNG"]) != 0,
-                SortOrder = DbHelper.Int(r["THUTU"])
+                SortOrder = DbHelper.Int(r["THUTU"]),
+                DisplayMode = NormalizeDisplayMode(DbHelper.Int(r["HIENTHI"]))
             };
+        }
+
+        private static KitchenDisplayMode NormalizeDisplayMode(int raw)
+        {
+            if (raw == (int)KitchenDisplayMode.Screen)
+                return KitchenDisplayMode.Screen;
+            if (raw == (int)KitchenDisplayMode.PaperAndScreen)
+                return KitchenDisplayMode.PaperAndScreen;
+            return KitchenDisplayMode.Paper;
         }
 
         private static ProductGroupStationSetting GroupSettingFrom(DataRow r)

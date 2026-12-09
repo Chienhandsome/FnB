@@ -38,6 +38,7 @@ namespace Kazuko_FnB.UI
             catch
             {
             }
+            StartKdsCleanupIfEligible();
         }
 
         /// <summary>
@@ -143,6 +144,7 @@ namespace Kazuko_FnB.UI
 
         private void StopRemoteServerOnClosing()
         {
+            StopKdsCleanupOnClosing();
             DisposeTrayIcon();
             try
             {

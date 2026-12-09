@@ -60,6 +60,9 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
 
             TableTransferResult outcome = null;
+            string kdsBillName = null;
+            string kdsDstTableName = null;
+            string kdsDstAreaName = null;
             TransferRepo().RunInTransaction((conn, tx) =>
             {
                 int srcTempPrint;
@@ -146,6 +149,9 @@ namespace Kazuko_FnB.Services
 
                 ServiceOrderHeader reloaded = ServiceOrderRepository.LoadBillIn(conn, tx, bill.Id);
                 PopulatePromotionLabelsIn(conn, tx, reloaded, roundStep);
+                kdsBillName = bill.Name;
+                kdsDstTableName = dstTable.Name;
+                kdsDstAreaName = dstTable.AreaName;
                 outcome = new TableTransferResult
                 {
                     Ok = true,
@@ -155,6 +161,9 @@ namespace Kazuko_FnB.Services
                     TargetBill = reloaded
                 };
             });
+
+            if (outcome != null && outcome.Ok)
+                KdsService.TryRenameTableOrder(_databasePath, outcome.SourceBillId, outcome.TargetBillId, kdsBillName, kdsDstTableName, kdsDstAreaName);
 
             return outcome ?? TableTransferResult.Fail("Không thể chuyển bàn.");
         }
@@ -188,6 +197,9 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
 
             TableTransferResult outcome = null;
+            string kdsDstBillName = null;
+            string kdsDstTableName = null;
+            string kdsDstAreaName = null;
             TransferRepo().RunInTransaction((conn, tx) =>
             {
                 int srcTempPrint;
@@ -319,6 +331,9 @@ namespace Kazuko_FnB.Services
 
                 ServiceOrderHeader finalTarget = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
                 PopulatePromotionLabelsIn(conn, tx, finalTarget, roundStep);
+                kdsDstBillName = dstBill.Name;
+                kdsDstTableName = dstTable.Name;
+                kdsDstAreaName = dstTable.AreaName;
                 outcome = new TableTransferResult
                 {
                     Ok = true,
@@ -329,6 +344,9 @@ namespace Kazuko_FnB.Services
                     CancelledBillHuyId = huyId
                 };
             });
+
+            if (outcome != null && outcome.Ok)
+                KdsService.TryRenameTableOrder(_databasePath, outcome.SourceBillId, outcome.TargetBillId, kdsDstBillName, kdsDstTableName, kdsDstAreaName);
 
             return outcome ?? TableTransferResult.Fail("Không thể gộp bàn.");
         }

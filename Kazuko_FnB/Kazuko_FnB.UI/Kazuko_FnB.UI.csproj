@@ -1025,6 +1025,7 @@
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
+    <Compile Include="Printing\KitchenPrintCoordinator.Kds.cs" />
     <Compile Include="Printing\ListPrintBuilder.cs" />
     <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
@@ -1545,6 +1546,9 @@
     <Compile Include="Dialogs\KitchenPrintDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\KitchenPrintDialog.Kds.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ThemeChooserDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1584,6 +1588,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MainForm.Remote.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.Kds.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.Remote.cs" />

@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// - Dưới: dòng chữ mờ "N món không thuộc trạm nào, không in." nếu có món bị bỏ qua.
     /// Không còn chế độ thiết lập máy in theo loại đồ; chưa có món thuộc trạm thì hiện hướng dẫn vào Quản trị ▸ Cấu hình máy in.
     /// </summary>
-    internal sealed class KitchenPrintDialog : ThemedDialog
+    internal sealed partial class KitchenPrintDialog : ThemedDialog
     {
         private readonly TableService _service;
         private readonly UserSession _session;
@@ -160,18 +160,19 @@ namespace Kazuko_FnB.UI.Dialogs
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
+            AddSendTargetColumn(s);
             _stationGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colPrinter",
                 HeaderText = "Máy in",
-                Width = (int)(175 * s),
+                Width = (int)(145 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
             var colCopies = new DataGridViewTextBoxColumn
             {
                 Name = "colCopies",
                 HeaderText = "Liên",
-                Width = (int)(50 * s),
+                Width = (int)(46 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colCopies.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -181,7 +182,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colItems",
                 HeaderText = "Số món",
-                Width = (int)(66 * s),
+                Width = (int)(60 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colItems.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -191,7 +192,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colStatus",
                 HeaderText = "Trạng thái",
-                Width = (int)(126 * s),
+                Width = (int)(110 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
         }
@@ -238,16 +239,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _lblSkipped.Visible = false;
             }
 
-            bool hasPrintable = false;
-            for (int i = 0; i < _currentPlan.Batches.Count; i++)
-            {
-                if (!_currentPlan.Batches[i].PrinterMissing)
-                {
-                    hasPrintable = true;
-                    break;
-                }
-            }
-            _btnPrint.Enabled = hasPrintable;
+            _btnPrint.Enabled = HasSendableBatch(_currentPlan.Batches);
         }
 
         private void RenderBatches(List<KitchenPrintBatch> batches)
@@ -264,34 +256,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 for (int i = 0; i < batches.Count; i++)
                 {
                     KitchenPrintBatch batch = batches[i];
-                    string printerText = string.IsNullOrWhiteSpace(batch.PrinterName) ? "(chưa chọn)" : batch.PrinterName;
-                    string statusText = batch.PrinterMissing ? "Thiếu máy in" : "Sẵn sàng";
-                    int rowIdx = _stationGrid.Rows.Add(
-                        batch.Caption,
-                        printerText,
-                        batch.Copies.ToString(),
-                        batch.Items.Count.ToString(),
-                        statusText);
-                    _stationGrid.Rows[rowIdx].Tag = batch;
-                    StyleStationRow(_stationGrid.Rows[rowIdx], batch, t);
+                    AddStationBatchRow(batch, t);
 
                     var page = new TabPage(batch.Caption)
                     {
                         BackColor = t.Background,
                         Padding = new Padding((int)(6 * s))
                     };
-                    var lblPrinter = new Label
-                    {
-                        Dock = DockStyle.Top,
-                        Height = (int)(26 * s),
-                        Font = _boldFont,
-                        ForeColor = batch.PrinterMissing ? t.Danger : t.Primary,
-                        Text = batch.PrinterMissing
-                            ? (batch.ErrorMessage ?? ("Thiếu máy in: " + printerText))
-                            : ("Máy in: " + printerText + "  •  " + batch.Copies + " liên"),
-                        TextAlign = ContentAlignment.MiddleLeft,
-                        UseMnemonic = false
-                    };
+                    Label lblPrinter = CreateBatchHeaderLabel(s, batch, t);
 
                     var grid = CreateItemsGrid(s, showPrice, batch.Items, t);
                     page.Controls.Add(lblPrinter);
@@ -390,7 +362,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private static void StyleStationRow(DataGridViewRow row, KitchenPrintBatch batch, ThemeTokens t)
         {
-            if (batch != null && batch.PrinterMissing)
+            if (ShouldWarnStationRow(batch))
             {
                 Color warnBg = Draw.Mix(t.Surface, t.Danger, 0.14f);
                 Color warnSelBg = Draw.Mix(t.Surface, t.Danger, 0.24f);

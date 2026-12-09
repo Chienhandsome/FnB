@@ -151,6 +151,12 @@ namespace Kazuko_FnB.Services
                 };
             });
 
+            if (outcome != null && outcome.Ok)
+            {
+                string dev = !string.IsNullOrWhiteSpace(ActivityDevice) ? ActivityDevice : Environment.MachineName;
+                KdsService.TryCancelTableBill(_databasePath, outcome.SourceBillId, dev);
+            }
+
             return outcome ?? TableTransferResult.Fail("Không thể hủy hóa đơn.");
         }
     }

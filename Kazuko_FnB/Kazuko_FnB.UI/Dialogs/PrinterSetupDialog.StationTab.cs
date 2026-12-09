@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed partial class PrinterSetupDialog
     {
         private const string StationIntroText =
-            "Món thuộc nhóm hàng gán cho trạm nào thì phiếu làm món in ra máy in của trạm đó. Dùng chung cho mọi máy; các máy order phải có máy in cùng tên.";
+            "Món thuộc nhóm hàng gán cho trạm nào thì phiếu làm món in ra máy in của trạm đó. Dùng chung cho mọi máy; các máy order phải có máy in cùng tên. Trạm nhận bằng màn hình: mở trang KDS trên TV/máy tính bảng của bếp.";
         private const string StationAssignHintText =
             "Gán trạm cho nhóm hàng ở Danh mục nhóm mặt hàng ▸ Sửa nhóm.";
         private const string StationPrinterHintText =
@@ -68,7 +68,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tabStations.Padding = new Padding((int)(10 * s), (int)(8 * s), (int)(10 * s), (int)(8 * s));
 
             _lblStationIntro.Font = _bodyFont;
-            _lblStationIntro.Height = (int)(44 * s);
+            _lblStationIntro.Height = (int)(58 * s);
             _lblStationIntro.Padding = new Padding(0, 0, 0, (int)(4 * s));
             _lblStationIntro.Text = StationIntroText;
 
@@ -125,16 +125,23 @@ namespace Kazuko_FnB.UI.Dialogs
             });
             _stationsGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
+                Name = "colStationMode",
+                HeaderText = "Nhận món",
+                Width = (int)(112 * s),
+                SortMode = DataGridViewColumnSortMode.NotSortable
+            });
+            _stationsGrid.Columns.Add(new DataGridViewTextBoxColumn
+            {
                 Name = "colStationPrinter",
                 HeaderText = "Máy in",
-                Width = (int)(195 * s),
+                Width = (int)(160 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
             var colCopies = new DataGridViewTextBoxColumn
             {
                 Name = "colStationCopies",
                 HeaderText = "Số liên",
-                Width = (int)(64 * s),
+                Width = (int)(58 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colCopies.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -144,7 +151,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colStationActive",
                 HeaderText = "Đang dùng",
-                Width = (int)(88 * s),
+                Width = (int)(84 * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
             colActive.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -200,10 +207,12 @@ namespace Kazuko_FnB.UI.Dialogs
             for (int i = 0; i < _stationsData.Count; i++)
             {
                 KitchenStation st = _stationsData[i];
+                bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
                 int idx = _stationsGrid.Rows.Add(
                     st.Name,
-                    st.PrinterName,
-                    st.Copies.ToString(),
+                    KdsRules.StationModeLabel(st.DisplayMode),
+                    usesPaper ? st.PrinterName : "—",
+                    usesPaper ? st.Copies.ToString() : "—",
                     st.Active ? "Có" : "Ngừng");
                 _stationsGrid.Rows[idx].Tag = st;
                 if (!st.Active)
@@ -240,11 +249,13 @@ namespace Kazuko_FnB.UI.Dialogs
             int count = _stationsGrid != null ? _stationsGrid.Rows.Count : 0;
             int idx = _stationsGrid != null && _stationsGrid.CurrentRow != null ? _stationsGrid.CurrentRow.Index : -1;
             bool has = idx >= 0 && idx < count;
+            KitchenStation current = CurrentStation();
+            bool canTestPrint = has && (current == null || KdsRules.UsesPaper(current.DisplayMode));
             if (_btnStationEdit != null) _btnStationEdit.Enabled = has;
             if (_btnStationDelete != null) _btnStationDelete.Enabled = has;
             if (_btnStationUp != null) _btnStationUp.Enabled = has && idx > 0;
             if (_btnStationDown != null) _btnStationDown.Enabled = has && idx < count - 1;
-            if (_btnStationTest != null) _btnStationTest.Enabled = has;
+            if (_btnStationTest != null) _btnStationTest.Enabled = canTestPrint;
         }
 
         private void AddStation()

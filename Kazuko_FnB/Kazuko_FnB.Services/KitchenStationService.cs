@@ -59,7 +59,13 @@ namespace Kazuko_FnB.Services
                 errorMessage = "Tên trạm không được để trống.";
                 return null;
             }
-            if (station.Copies < 1 || station.Copies > 5)
+            station.DisplayMode = KdsRules.NormalizeDisplayMode((int)station.DisplayMode);
+            if (station.DisplayMode == KitchenDisplayMode.Screen)
+            {
+                if (station.Copies < 1 || station.Copies > 5)
+                    station.Copies = 1;
+            }
+            else if (station.Copies < 1 || station.Copies > 5)
             {
                 errorMessage = "Số liên phải từ 1 đến 5.";
                 return null;

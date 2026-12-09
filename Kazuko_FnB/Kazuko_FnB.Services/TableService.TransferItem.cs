@@ -41,6 +41,10 @@ namespace Kazuko_FnB.Services
             bool inOther = SystemConfig.InDoKhac;
 
             TableTransferResult outcome = null;
+            string kdsDstBillName = null;
+            string kdsDstTableName = null;
+            string kdsDstAreaName = null;
+            var kdsMovedItems = new List<KdsItemTransferRequest>();
             TransferRepo().RunInTransaction((conn, tx) =>
             {
                 int srcTempPrint;
@@ -199,6 +203,35 @@ namespace Kazuko_FnB.Services
                 ServiceOrderHeader outDst = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
                 PopulatePromotionLabelsIn(conn, tx, outSrc, roundStep);
                 PopulatePromotionLabelsIn(conn, tx, outDst, roundStep);
+                kdsDstBillName = dstBill.Name;
+                kdsDstTableName = dstTable.Name;
+                kdsDstAreaName = dstTable.AreaName;
+                if (comboChildren.Count > 0)
+                {
+                    for (int i = 0; i < comboChildren.Count; i++)
+                    {
+                        ServiceOrderLine ch = comboChildren[i];
+                        kdsMovedItems.Add(new KdsItemTransferRequest
+                        {
+                            ProductId = ch.ProductId,
+                            ItemName = ch.ItemName,
+                            UnitName = ch.UnitName,
+                            Note = ch.Note,
+                            Quantity = moveQty * ch.ComboQty
+                        });
+                    }
+                }
+                else
+                {
+                    kdsMovedItems.Add(new KdsItemTransferRequest
+                    {
+                        ProductId = rawLine.ProductId,
+                        ItemName = rawLine.ItemName,
+                        UnitName = rawLine.UnitName,
+                        Note = rawLine.Note,
+                        Quantity = moveQty
+                    });
+                }
                 outcome = new TableTransferResult
                 {
                     Ok = true,
@@ -209,6 +242,12 @@ namespace Kazuko_FnB.Services
                     TargetBill = outDst
                 };
             });
+
+            if (outcome != null && outcome.Ok && kdsMovedItems.Count > 0)
+            {
+                KdsService.TryTransferTableItems(
+                    _databasePath, outcome.SourceBillId, outcome.TargetBillId, kdsDstBillName, kdsDstTableName, kdsDstAreaName, kdsMovedItems);
+            }
 
             return outcome ?? TableTransferResult.Fail("Không thể chuyển mặt hàng.");
         }

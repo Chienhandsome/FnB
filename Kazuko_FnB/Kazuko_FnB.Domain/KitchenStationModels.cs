@@ -2,9 +2,17 @@ using System;
 
 namespace Kazuko_FnB.Domain
 {
+    /// <summary>Chế độ nhận món của trạm chế biến (lưu ở cột TR_TRAM.HIENTHI, docs/specs/kds/nghiep-vu.md §1).</summary>
+    public enum KitchenDisplayMode
+    {
+        Paper = 0,
+        Screen = 1,
+        PaperAndScreen = 2
+    }
+
     /// <summary>
     /// Một trạm chế biến (bếp / quầy bar) lưu trong file phụ &lt;CSDL&gt;_TRAM.FDB (bảng TR_TRAM).
-    /// Xem docs/specs/tram-che-bien/nghiep-vu.md §1–§2.
+    /// Xem docs/specs/tram-che-bien/nghiep-vu.md §1–§2 và docs/specs/kds/nghiep-vu.md §1.
     /// </summary>
     public sealed class KitchenStation
     {
@@ -14,11 +22,13 @@ namespace Kazuko_FnB.Domain
         public int Copies { get; set; }
         public bool Active { get; set; }
         public int SortOrder { get; set; }
+        public KitchenDisplayMode DisplayMode { get; set; }
 
         public KitchenStation()
         {
             Copies = 1;
             Active = true;
+            DisplayMode = KitchenDisplayMode.Paper;
         }
     }
 

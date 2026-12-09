@@ -34,7 +34,13 @@ namespace Kazuko_FnB.UI.Dialogs
             ThousandsSeparator = false,
             BorderStyle = BorderStyle.None
         };
+        private readonly ComboBox _cboDisplayMode = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            FlatStyle = FlatStyle.Flat
+        };
         private readonly ThemedCheckBox _chkActive = new ThemedCheckBox { Text = "Đang dùng", AutoSize = false };
+        private Label _lblCopiesHint;
 
         private readonly FlatButton _btnSave;
         private readonly FlatButton _btnClose;
@@ -44,6 +50,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal InputBox NameBoxForTest { get { return _txtName; } }
         internal ComboBox PrinterComboForTest { get { return _cboPrinter; } }
         internal NumberBox CopiesBoxForTest { get { return _numCopies; } }
+        internal ComboBox DisplayModeComboForTest { get { return _cboDisplayMode; } }
         internal ThemedCheckBox ActiveCheckForTest { get { return _chkActive; } }
         internal FlatButton SaveButtonForTest { get { return _btnSave; } }
 
@@ -52,7 +59,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 existing == null ? "TRẠM CHẾ BIẾN - THÊM MỚI" : "TRẠM CHẾ BIẾN - SỬA",
                 "Lưu ghi ngay vào dữ liệu trạm chế biến",
                 460,
-                300)
+                340)
         {
             if (session == null)
                 throw new ArgumentNullException("session");
@@ -65,15 +72,17 @@ namespace Kazuko_FnB.UI.Dialogs
                     PrinterName = existing.PrinterName,
                     Copies = existing.Copies,
                     Active = existing.Active,
-                    SortOrder = existing.SortOrder
+                    SortOrder = existing.SortOrder,
+                    DisplayMode = existing.DisplayMode
                 }
                 : new KitchenStation
                 {
                     Copies = Math.Max(1, Math.Min(5, SystemConfig.SoLienInCheBien)),
-                    Active = true
+                    Active = true,
+                    DisplayMode = KitchenDisplayMode.Paper
                 };
 
-            FitBody(440, 184);
+            FitBody(440, 224);
             Body.AutoScroll = false;
 
             _btnClose = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
@@ -143,7 +152,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _frames.Add(copiesFrame);
             Body.Controls.Add(copiesFrame);
 
-            var lblRange = new Label
+            _lblCopiesHint = new Label
             {
                 Text = "(1 – 5 liên)",
                 AutoSize = false,
@@ -151,15 +160,29 @@ namespace Kazuko_FnB.UI.Dialogs
                 UseMnemonic = false,
                 TextAlign = ContentAlignment.MiddleLeft
             };
-            lblRange.SetBounds(copiesFrame.Right + (int)(10 * s), y, (int)(120 * s), rowH);
-            Body.Controls.Add(lblRange);
+            _lblCopiesHint.SetBounds(copiesFrame.Right + (int)(10 * s), y, Math.Max((int)(120 * s), editX + editW - copiesFrame.Right - (int)(10 * s)), rowH);
+            Body.Controls.Add(_lblCopiesHint);
             y += step;
 
-            // 4. Đang dùng
+            // 4. Nhận món (In giấy / Màn hình / In + Màn hình)
+            AddLabel("Nhận món", leftPad, y, labelW, rowH);
+            _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.Paper));
+            _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.Screen));
+            _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.PaperAndScreen));
+            _cboDisplayMode.SelectedIndexChanged += delegate { UpdatePaperFieldsState(); };
+
+            var modeFrame = new FieldFrame(_cboDisplayMode, 0);
+            modeFrame.SetBounds(editX, y, editW, rowH);
+            modeFrame.TabIndex = 3;
+            _frames.Add(modeFrame);
+            Body.Controls.Add(modeFrame);
+            y += step;
+
+            // 5. Đang dùng
             _chkActive.SetBounds(editX, y, editW, (int)(28 * s));
             _chkActive.CheckAlign = ContentAlignment.MiddleLeft;
             _chkActive.TextAlign = ContentAlignment.MiddleLeft;
-            _chkActive.TabIndex = 3;
+            _chkActive.TabIndex = 4;
             Body.Controls.Add(_chkActive);
         }
 
@@ -193,14 +216,34 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _cboPrinter.SelectedIndex = selIdx;
             _numCopies.Value = Math.Max(1, Math.Min(5, _station.Copies));
+            int modeIdx = (int)KdsRules.NormalizeDisplayMode((int)_station.DisplayMode);
+            _cboDisplayMode.SelectedIndex = modeIdx >= 0 && modeIdx < _cboDisplayMode.Items.Count ? modeIdx : 0;
             _chkActive.Checked = _station.Active;
+            UpdatePaperFieldsState();
+        }
+
+        private KitchenDisplayMode SelectedDisplayMode()
+        {
+            return KdsRules.NormalizeDisplayMode(_cboDisplayMode.SelectedIndex);
+        }
+
+        private void UpdatePaperFieldsState()
+        {
+            bool usesPaper = KdsRules.UsesPaper(SelectedDisplayMode());
+            _cboPrinter.Enabled = usesPaper;
+            _numCopies.Enabled = usesPaper;
+            if (_lblCopiesHint != null)
+                _lblCopiesHint.Text = usesPaper ? "(1 – 5 liên)" : "(không bắt buộc)";
         }
 
         private void DoSave()
         {
+            KitchenDisplayMode mode = SelectedDisplayMode();
             _station.Name = (_txtName.Text ?? "").Trim();
+            _station.DisplayMode = mode;
             _station.PrinterName = (Convert.ToString(_cboPrinter.SelectedItem) ?? "").Trim();
-            _station.Copies = Convert.ToInt32(_numCopies.Value);
+            int copies = Convert.ToInt32(_numCopies.Value);
+            _station.Copies = mode == KitchenDisplayMode.Screen && (copies < 1 || copies > 5) ? 1 : copies;
             _station.Active = _chkActive.Checked;
 
             string error;

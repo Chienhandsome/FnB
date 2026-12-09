@@ -188,6 +188,7 @@ namespace Kazuko_FnB.Services
                 string drinkType = string.IsNullOrEmpty(r.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : r.DrinkTypeId.Trim();
                 string unitId = (r.UnitId ?? "").Trim();
                 string groupId = (r.GroupId ?? "").Trim();
+                string productId = (r.ProductId ?? "").Trim();
                 decimal price = includeUnitPrice ? r.UnitPrice : 0m;
                 string key = note + "\u001F" + name + "\u001F" + drinkType + "\u001F" + unitId
                     + (includeUnitPrice ? ("\u001F" + price.ToString(CultureInfo.InvariantCulture)) : "");
@@ -197,6 +198,7 @@ namespace Kazuko_FnB.Services
                 {
                     acc = new KitchenPendingItem
                     {
+                        ProductId = productId.Length > 0 ? productId : null,
                         ItemName = name,
                         Note = note,
                         UnitId = unitId,
@@ -215,6 +217,8 @@ namespace Kazuko_FnB.Services
                         acc.UnitName = r.UnitName;
                     if (groupId.Length > 0 && (isBillLine || string.IsNullOrEmpty(acc.GroupId)))
                         acc.GroupId = groupId;
+                    if (productId.Length > 0 && (isBillLine || string.IsNullOrEmpty(acc.ProductId)))
+                        acc.ProductId = productId;
                 }
                 acc.Quantity += sign * r.Quantity;
             }
@@ -296,13 +300,16 @@ namespace Kazuko_FnB.Services
                 if (!buckets.TryGetValue(st.Id, out items) || items.Count == 0)
                     continue;
 
+                bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
                 string rawPrinter = (st.PrinterName ?? "").Trim();
                 string matchedPrinter = null;
-                bool hasPrinter = rawPrinter.Length > 0 && installedMap.TryGetValue(rawPrinter, out matchedPrinter);
+                bool hasPrinter = usesPaper && rawPrinter.Length > 0 && installedMap.TryGetValue(rawPrinter, out matchedPrinter);
 
                 string err = null;
-                if (!hasPrinter)
+                bool printerMissing = false;
+                if (usesPaper && !hasPrinter)
                 {
+                    printerMissing = true;
                     err = rawPrinter.Length == 0
                         ? "Trạm \"" + st.Name + "\" chưa chọn máy in."
                         : "Trạm \"" + st.Name + "\": không tìm thấy máy in \"" + rawPrinter + "\" trên máy này.";
@@ -312,9 +319,10 @@ namespace Kazuko_FnB.Services
                 {
                     StationId = st.Id,
                     Caption = st.Name ?? "",
-                    PrinterName = hasPrinter ? matchedPrinter : rawPrinter,
+                    DisplayMode = st.DisplayMode,
+                    PrinterName = usesPaper ? (hasPrinter ? matchedPrinter : rawPrinter) : "",
                     Copies = Math.Max(1, Math.Min(5, st.Copies)),
-                    PrinterMissing = !hasPrinter,
+                    PrinterMissing = printerMissing,
                     ErrorMessage = err,
                     Items = items
                 });

@@ -137,7 +137,10 @@ namespace Kazuko_FnB.Services
                     {
                         evt.OrdersChanged = true;
                         if (finalDecision != null && finalDecision.NeedCancelKitchenPrint)
+                        {
                             evt.PlatformCancelledAfterAccept.Add(up.Order);
+                            KdsService.TryCancelAppFoodOrder(_databasePath, up.Order, "Hãng");
+                        }
                     }
                 }
                 catch (Exception ex)

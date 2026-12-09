@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI.Printing
     /// nạp mẫu từ STEMPLATE theo MauInCheBien (hoặc dùng mẫu 80mm tối giản dựng sẵn), in ra từng máy in bếp
     /// (hỗ trợ InMoiDoRa1To, SoLienInCheBien, InThem1LienTaiQuay), và ghi nhận TINCHEBIEN sau khi in thành công.
     /// </summary>
-    internal sealed class KitchenPrintCoordinator
+    internal sealed partial class KitchenPrintCoordinator
     {
         private bool _isBusy;
 
@@ -92,68 +92,51 @@ namespace Kazuko_FnB.UI.Printing
                     hostControl.Cursor = Cursors.WaitCursor;
 
                 KitchenPrintSettings settings = TableService.ReadKitchenSettings();
-                PrintTemplateRecord template = ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, templateOverride);
-                Dictionary<string, bool> configFlags = new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template);
-                CompanyPrintInfo company = FormPrintCoordinator.LoadCompanyInfoSafe(databasePath);
+                bool anyUsesPaper = AnyBatchUsesPaper(plan.Batches);
+                PrintTemplateRecord template = anyUsesPaper ? ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, templateOverride) : null;
+                Dictionary<string, bool> configFlags = anyUsesPaper ? new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template) : null;
+                CompanyPrintInfo company = anyUsesPaper ? FormPrintCoordinator.LoadCompanyInfoSafe(databasePath) : null;
                 string printedBy = DocumentPrintCoordinator.ResolvePrintedBy(session);
+                string device = ResolveKdsDevice(service);
                 int printSeq = service.GetNextKitchenPrintSeq(plan.BillId);
                 DateTime now = DateTime.Now;
-                string counterPrinter = ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter();
+                string counterPrinter = anyUsesPaper ? ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter() : "";
 
                 bool allOk = true;
                 LastPrintedBatchCount = 0;
                 var failedMessages = new List<string>();
+                string firstKdsError = null;
                 for (int b = 0; b < plan.Batches.Count; b++)
                 {
                     KitchenPrintBatch batch = plan.Batches[b];
                     if (batch == null || batch.Items == null || batch.Items.Count == 0)
                         continue;
 
-                    if (batch.PrinterMissing)
-                    {
-                        allOk = false;
-                        string missMsg = !string.IsNullOrEmpty(batch.ErrorMessage)
-                            ? batch.ErrorMessage
-                            : ("Trạm \"" + (batch.Caption ?? "") + "\": không tìm thấy máy in \"" + (batch.PrinterName ?? "") + "\".");
-                        failedMessages.Add(missMsg);
-                        continue;
-                    }
-
-                    bool batchPrinted = PrintSingleBatch(
+                    ExecuteSingleBatchWithKds(
                         owner,
+                        service,
+                        databasePath,
                         plan,
                         batch,
-                        printSeq,
+                        ref printSeq,
                         template,
                         configFlags,
                         company,
                         printedBy,
+                        device,
                         now,
                         settings,
                         counterPrinter,
-                        output);
-
-                    if (!batchPrinted)
-                    {
-                        allOk = false;
-                        failedMessages.Add("In trạm \"" + (batch.Caption ?? "") + "\" không thành công.");
-                        continue;
-                    }
-
-                    string recErr = service.RecordKitchenPrintedBatch(plan.BillId, plan.TableName, batch, printSeq, autoPrint);
-                    if (!string.IsNullOrEmpty(recErr))
-                    {
-                        if (recordMessage != null)
-                            recordMessage(recErr);
-                        output.ShowError(owner, recErr);
-                        allOk = false;
-                    }
-                    else
-                    {
-                        LastPrintedBatchCount++;
-                    }
-                    printSeq++;
+                        autoPrint,
+                        output,
+                        recordMessage,
+                        failedMessages,
+                        ref allOk,
+                        ref firstKdsError);
                 }
+
+                if (!string.IsNullOrEmpty(firstKdsError))
+                    failedMessages.Add(firstKdsError);
 
                 if (failedMessages.Count > 0)
                 {
@@ -224,21 +207,28 @@ namespace Kazuko_FnB.UI.Printing
                     return false;
                 }
 
-                PrintTemplateRecord template = ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, null);
-                Dictionary<string, bool> flags = new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template);
-                CompanyPrintInfo company = FormPrintCoordinator.LoadCompanyInfoSafe(databasePath);
+                bool anyUsesPaper = AnyBatchUsesPaper(batches);
+                PrintTemplateRecord template = anyUsesPaper ? ResolveKitchenTemplate(databasePath, settings.IncludeUnitPrice, null) : null;
+                Dictionary<string, bool> flags = anyUsesPaper ? new PrintTemplateRepository(databasePath).LoadConfigVisibilityForTemplate(template) : null;
+                CompanyPrintInfo company = anyUsesPaper ? FormPrintCoordinator.LoadCompanyInfoSafe(databasePath) : null;
                 string printedBy = DocumentPrintCoordinator.ResolvePrintedBy(session);
                 var plan = new KitchenPrintPlan { BillName = title, TableName = caption, AreaName = "" };
                 IWin32Window owner = host == null ? null : host.FindForm();
                 IPrintOutputHandler output = new WinFormsPrintOutputHandler();
                 DateTime now = DateTime.Now;
-                string counterPrinter = ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter();
+                string counterPrinter = anyUsesPaper ? ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter() : "";
 
                 var errors = new List<string>();
                 int printedCount = 0;
+                int screenOnlyCount = 0;
                 for (int i = 0; i < batches.Count; i++)
                 {
                     KitchenPrintBatch batch = batches[i];
+                    if (!KdsRules.UsesPaper(batch.DisplayMode))
+                    {
+                        screenOnlyCount++;
+                        continue;
+                    }
                     if (batch.PrinterMissing)
                     {
                         errors.Add(batch.ErrorMessage ?? ("Trạm \"" + batch.Caption + "\": thiếu máy in."));
@@ -258,7 +248,7 @@ namespace Kazuko_FnB.UI.Printing
                 if (errors.Count > 0)
                     message = string.Join(Environment.NewLine, errors.ToArray());
 
-                return printedCount > 0 && errors.Count == (skippedCount > 0 ? 1 : 0);
+                return (printedCount + screenOnlyCount) > 0 && errors.Count == (skippedCount > 0 ? 1 : 0);
             }
             catch (Exception ex)
             {
