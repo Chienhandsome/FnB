@@ -4,6 +4,7 @@
 - **Sửa đổi 1 (05/12/2026), ĐÃ DUYỆT** (Chiến: "Duyệt, code luôn"): giữ MISA, FPT ở trạng thái chưa hỗ trợ; quyền xuất theo nhóm người dùng do admin chọn; thêm **hóa đơn thay thế** khi bill bị sửa sau khi xuất. Các mục đổi ghi "(sửa đổi 1)".
 - **Sửa đổi 2 (05/12/2026)**, Chiến yêu cầu trực tiếp: bỏ chọn môi trường (**luôn là thật**); bỏ quyền xuất theo nhóm (**ai đăng nhập cũng xuất được**). Cấu hình kết nối và Đánh dấu bỏ vẫn chỉ admin. Các mục đổi ghi "(sửa đổi 2)".
 - **Sửa đổi 3 (05/12/2026), ĐÃ DUYỆT:** quy ước chung cho lớp nhà cung cấp thật (máy thử qua tham số `--hddt-may-thu`, token, phân loại lỗi, ký hiệu nhập tay) ở [`nha-cung-cap.md` §5](nha-cung-cap.md); spec riêng 5 bên: `hddt-vnpt`, `hddt-bkav`, `hddt-easyinvoice`, `hddt-viettel`, `hddt-mobifone`.
+- **Sửa đổi 4 (09/12/2026), ĐÃ DUYỆT** (Chiến: "Duyệt cả 3"): chế độ phát hành Tự động sau thanh toán + hàng đợi nền, ở [`../hddt-tu-dong/index.md`](../hddt-tu-dong/index.md).
 - Base: `main` @ `40fcce6`
 - Thay cho phần "HĐĐT" của [`../appfood-hddt-tu-xa.md`](../appfood-hddt-tu-xa.md) (hiện chỉ có menu, bấm vào mở tab "sẽ được bổ sung").
 - Tài liệu nhà cung cấp: `D:\DownLoad\hoadondientu\` (ngoài repo). Tóm tắt ở [`nha-cung-cap.md`](nha-cung-cap.md).
@@ -44,7 +45,7 @@ Phần dùng chung cho mọi nhà cung cấp, để mỗi nhà cung cấp sau đ
   - Ký bằng USB Token, SmartCA ký ở máy khách. Chỉ hỗ trợ tài khoản **ký trên máy chủ** (HSM, ký từ xa).
   - Hóa đơn thường (không phải máy tính tiền), hóa đơn **điều chỉnh**, hủy hóa đơn, thông báo sai sót (mẫu 04), bảng tổng hợp. (Hóa đơn **thay thế** đã đưa vào, sửa đổi 1.)
   - Lập thay thế cho bill đã **hủy** trong app (cần hủy/điều chỉnh về 0, chờ kế toán chốt, câu hỏi mở 7).
-  - Tự xuất khi thanh toán, gửi email cho khách (để nhà cung cấp tự gửi nếu tài khoản bật).
+  - Gửi email cho khách (tự xuất khi thanh toán: đã đưa vào ở sửa đổi 4) (để nhà cung cấp tự gửi nếu tài khoản bật).
   - Thuế suất theo từng mặt hàng (đợt này một thuế suất mặc định cho cả cửa hàng).
   - Đổi cấu trúc `DATA.FDB`; đổi luồng thanh toán.
 
