@@ -1,6 +1,6 @@
 # Spec: Xóa dữ liệu (Quản trị)
 
-- Trạng thái: **CHƯA DUYỆT**, chỉ có spec và câu hỏi, chưa code (Chiến dặn đêm 03/12).
+- Trạng thái: **CHỜ CHIẾN DUYỆT §7** (10/12/2026). Chưa code.
 
 ## 1. Hộp ở app gốc (đã mở xem 04/12, bấm Hủy bỏ, không thực hiện)
 
@@ -60,9 +60,25 @@ Trên bản chép app gốc: tạo dữ liệu mẫu cho từng mục (có bản
 | Phiếu nhập / xuất / chuyển / kiểm kê | `TDONHANG` `LOAI = 1` / `2` / `3` / `4` và chi tiết |
 | Đặt hàng | `TDATHANG`, `TDATHANGCHITIET` |
 | Lưu vết / Lưu tạm / Sửa chữa | `TLUUVET` / `TLUUTAM`, `TLUUTAMCHITIET` / `TSUACHUA` |
-| Phiếu thu / chi / thu công nợ | `TTHUCHI` `LOAI = 0` / `LOAI = 1` / `LAPHIEUTHUCONGNO = 3` |
+| Phiếu thu / chi / thu công nợ | `TTHUCHI` `LOAI = 0` / `LOAI = 1` / `LAPHIEUTHUCONGNO = 30` |
 | Số in chế biến / Thưởng phạt | `TSOINCHEBIEN` / `TTHUONGPHAT` |
 | Bảng lương | `TBANGLUONG`, `TBANGLUONGCHITIET`, `TBANGLUONGTONGHOP`, `TVAORA` có `TBANGLUONGID` |
 | Đơn hàng hủy / Số hóa đơn | `TDONHANGHUY`, `TDONHANGHUYCHITIET` / `TSOHOADON` |
 
-Chỗ không suy được, phải thử mới biết: nợ đầu (`LOAI = 98, 99`) và tồn đầu có bị xóa không; phiếu thu gắn với hóa đơn bị xóa; đơn đang mở; mốc tính theo `NGAY` hay giờ tạo, có gồm ngày chọn không.
+Chỗ không suy được, phải thử mới biết: nợ đầu (`LOAI = 98, 99`) và tồn đầu (`LOAI = 97`) có bị xóa không; phiếu thu gắn với hóa đơn bị xóa; đơn đang mở; mốc tính theo `NGAY` hay giờ tạo, có gồm ngày chọn không.
+
+## 7. Luật cho bản mới (chờ duyệt)
+
+**Chiến chốt 10/12:** không thử app gốc nữa; hộp giữ 19 ô, ngày và "Tất cả"; **không xóa danh mục**; số đầu kỳ **bị xóa theo**. Thay mục "theo đúng app gốc" ở §5 (không còn app gốc để đối chiếu).
+
+**Luật (đề xuất, khác app gốc ở chỗ chưa kiểm được):**
+1. Chỉ admin; hỏi mật khẩu người đang đăng nhập; sao lưu trước, sao lưu lỗi thì không xóa; cả lần xóa trong một giao dịch.
+2. Trước khi xóa hiện số bản ghi từng mục và cảnh báo tồn kho, quỹ, công nợ sẽ đổi.
+3. Mốc: xóa dòng có `NGAY` **nhỏ hơn** ngày chọn (không gồm ngày chọn). "Tất cả" bỏ qua ngày.
+4. Hóa đơn chưa thanh toán (`DATHANHTOAN <> 30`) **không bao giờ xóa**.
+5. Bảng theo từng ô: như §6. Bổ sung: tồn kho ban đầu (`LOAI = 97`) và nợ đầu nhà cung cấp (`98`) theo ô "Phiếu nhập kho"; nợ đầu khách (`99`) theo ô "Hóa đơn nhà hàng".
+6. Phiếu thu, chi gắn hóa đơn bị xóa (cọc, trả cọc, tạm ứng, chi lương) chỉ theo ô phiếu thu/chi, không tự xóa theo hóa đơn. Dòng `TCHITIETTHANHTOAN` xóa cùng hóa đơn hoặc phiếu thu của nó. "Phiếu thu" không gồm phiếu thu công nợ.
+7. Ghi một dòng lưu vết sau khi xóa (ai, lúc nào, mục nào, trước ngày nào, số bản ghi).
+8. Không đụng danh mục, tài khoản, cấu hình, mẫu in và các tệp phụ (AppFood, HĐĐT, TV).
+
+**Nghiệm thu (trên bản sao CSDL):** mỗi ô chỉ xóa đúng bảng của nó; dòng đúng ngày chọn còn nguyên; bàn đang có khách còn nguyên; sai mật khẩu hoặc sao lưu lỗi thì không đổi dòng nào; danh mục không đổi số bản ghi.
