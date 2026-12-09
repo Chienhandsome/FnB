@@ -160,9 +160,16 @@ namespace Kazuko_FnB.Services.Remote.Web
 
     el('order-head-total').textContent = (bill && canViewPrice) ? core().formatMoney(bill.tongCong) : '—';
 
+    var lines = (bill && bill.lines) || [];
+    var hasParentLine = false;
+    for (var li = 0; li < lines.length; li++) {
+      if (!lines[li].isComboChild) { hasParentLine = true; break; }
+    }
+    var canPayNow = !!(bill && perms && perms.canPay && hasParentLine);
+
     var moreBtn = el('btn-order-more');
     if (moreBtn) {
-      var hasMore = !!(bill && perms && (perms.canMoveTable || perms.canMergeTable));
+      var hasMore = !!(bill && perms && (perms.canMoveTable || perms.canMergeTable || canPayNow));
       moreBtn.classList.toggle('hidden', !hasMore);
       moreBtn.disabled = !!disabled || !hasMore;
     }
@@ -177,7 +184,6 @@ namespace Kazuko_FnB.Services.Remote.Web
 
     var linesBox = el('bill-lines');
     linesBox.innerHTML = '';
-    var lines = (bill && bill.lines) || [];
     if (lines.length === 0) {
       var emp = document.createElement('div');
       emp.className = 'empty-state';
@@ -287,10 +293,10 @@ namespace Kazuko_FnB.Services.Remote.Web
       }
     }
 
-    renderTotals(bill, canViewPrice);
+    renderTotals(bill, canViewPrice, canPayNow, disabled, handlers);
   }
 
-  function renderTotals(bill, canViewPrice) {
+  function renderTotals(bill, canViewPrice, canPayNow, disabled, handlers) {
     var box = el('bill-totals');
     box.innerHTML = '';
     function addRow(label, valText, isGrand) {
@@ -312,6 +318,16 @@ namespace Kazuko_FnB.Services.Remote.Web
     if (bill.phiDichVu > 0) addRow('Phí dịch vụ', core().formatMoney(bill.phiDichVu), false);
     if (bill.tienThue > 0) addRow('Thuế', core().formatMoney(bill.tienThue), false);
     addRow('Tổng cộng', core().formatMoney(bill.tongCong), true);
+
+    if (canPayNow && handlers && handlers.onPay) {
+      var btnPay = document.createElement('button');
+      btnPay.type = 'button';
+      btnPay.className = 'btn btn-primary btn-full btn-pay-bill';
+      btnPay.textContent = 'Thanh toán';
+      btnPay.disabled = !!disabled;
+      btnPay.addEventListener('click', function () { handlers.onPay(); });
+      box.appendChild(btnPay);
+    }
   }
 
   window.__kazukoOrderUi = {

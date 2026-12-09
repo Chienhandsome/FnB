@@ -49,6 +49,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnPing;
         private readonly FlatButton _btnRotateKey;
         private readonly FlatButton _btnGuide;
+        private readonly FlatButton _btnVietQr;
 
         // ---- Cột giữa: QR lớn + địa chỉ dạng chữ ----
         private readonly Panel _midCard = new Panel { Dock = DockStyle.Fill, Tag = "surface" };
@@ -93,6 +94,7 @@ namespace Kazuko_FnB.UI
             _btnPing = MakeButton(s, "Kiểm tra", null, delegate { OnPingClick(); });
             _btnRotateKey = MakeButton(s, "Đổi mã kết nối", null, delegate { OnRotateKeyClick(); });
             _btnGuide = MakeButton(s, "Hướng dẫn", null, delegate { OnGuideClick(); });
+            _btnVietQr = MakeButton(s, "Tài khoản VietQR", null, delegate { OnVietQrAccountsClick(); });
             _btnPrintQr = MakeButton(s, "In QR", null, delegate { OnPrintQrClick(); });
             _btnCopyUrl = MakeButton(s, "Sao chép", null, delegate { OnCopyUrlClick(); });
             _btnDisconnect = MakeButton(s, "Ngắt", "danger", delegate { OnDisconnectClick(); });
@@ -170,7 +172,7 @@ namespace Kazuko_FnB.UI
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 7,
+                RowCount = 8,
                 Tag = "surface"
             };
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
@@ -181,6 +183,7 @@ namespace Kazuko_FnB.UI
             body.RowStyles.Add(new RowStyle(SizeType.Absolute, (int)(32 * s))); // Nhập tay
             body.RowStyles.Add(new RowStyle(SizeType.Absolute, (int)(38 * s))); // Nút hàng 1
             body.RowStyles.Add(new RowStyle(SizeType.Absolute, (int)(38 * s))); // Nút hàng 2
+            body.RowStyles.Add(new RowStyle(SizeType.Absolute, (int)(38 * s))); // Tài khoản VietQR
 
             _chkEnabled.Font = _boldFont;
             _chkEnabled.Dock = DockStyle.Fill;
@@ -222,9 +225,12 @@ namespace Kazuko_FnB.UI
             hostRow.Controls.Add(_txtManualHost, 1, 0);
             body.Controls.Add(hostRow, 0, 4);
 
-            // Hàng nút 1 & 2
+            // Hàng nút 1, 2 & Tài khoản VietQR
             body.Controls.Add(MakeTwoButtonRow(s, _btnNetSetup, _btnPing), 0, 5);
             body.Controls.Add(MakeTwoButtonRow(s, _btnRotateKey, _btnGuide), 0, 6);
+            _btnVietQr.Dock = DockStyle.Fill;
+            _btnVietQr.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
+            body.Controls.Add(_btnVietQr, 0, 7);
 
             _leftCard.Controls.Add(body);
             _leftCard.Controls.Add(_lblLeftTitle);
@@ -349,6 +355,8 @@ namespace Kazuko_FnB.UI
             _txtManualHost.ReadOnly = !_canManage;
             _btnNetSetup.Enabled = _canManage;
             _btnRotateKey.Enabled = _canManage;
+            _btnVietQr.Visible = _canManage;
+            _btnVietQr.Enabled = _canManage;
             UpdateDisconnectButton();
         }
 

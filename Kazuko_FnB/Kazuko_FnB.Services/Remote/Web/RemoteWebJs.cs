@@ -85,6 +85,8 @@ namespace Kazuko_FnB.Services.Remote.Web
     el('view-map').classList.toggle('hidden', name !== 'map');
     var ov = el('view-order');
     if (ov) ov.classList.toggle('hidden', name !== 'order');
+    var pv = el('view-pay');
+    if (pv) pv.classList.toggle('hidden', name !== 'pay');
     if (name !== 'map') stopMapRefresh();
   }
 
@@ -448,7 +450,9 @@ namespace Kazuko_FnB.Services.Remote.Web
     hideModal: hideModal,
     enterMap: enterMap,
     loadTablesOnly: loadTablesOnly,
-    startMapRefresh: startMapRefresh
+    startMapRefresh: startMapRefresh,
+    safeStorageGet: safeStorageGet,
+    safeStorageSet: safeStorageSet
   };
 
   if (document.readyState === 'loading') {

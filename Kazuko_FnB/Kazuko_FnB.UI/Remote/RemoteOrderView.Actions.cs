@@ -179,6 +179,16 @@ namespace Kazuko_FnB.UI
                 RemoteOrderUi.BuildGuideText(port));
         }
 
+        private void OnVietQrAccountsClick()
+        {
+            if (!_canManage || _session == null)
+                return;
+            using (var dlg = new VietQrAccountsDialog(_session))
+            {
+                dlg.ShowDialog(FindForm());
+            }
+        }
+
         private void OnPrintQrClick()
         {
             RemoteQrPrinter.PrintInteractive(FindForm(), _session, _txtUrl.Text);

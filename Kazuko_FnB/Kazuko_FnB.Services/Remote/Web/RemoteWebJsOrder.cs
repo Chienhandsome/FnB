@@ -43,7 +43,8 @@ namespace Kazuko_FnB.Services.Remote.Web
       onReduce: function (ln) { a.startReduceLine(ln); },
       onSetQty: a.onLineSetQty,
       onNote: a.onLineNote,
-      onDelete: function (ln) { a.startDeleteLine(ln); }
+      onDelete: function (ln) { a.startDeleteLine(ln); },
+      onPay: function () { if (window.__kazukoPay) window.__kazukoPay.startPayment(); }
     });
     updateBottomBar();
   }
@@ -138,10 +139,15 @@ namespace Kazuko_FnB.Services.Remote.Web
     }
   }
 
+  function isInOrderFlow() {
+    var v = core().state.currentView;
+    return v === 'order' || v === 'pay';
+  }
+
   function startRenewTimer() {
     stopRenewTimer();
     order.renewTimer = window.setInterval(function () {
-      if (!order.tableId || document.hidden || core().state.offline || core().state.currentView !== 'order') return;
+      if (!order.tableId || document.hidden || core().state.offline || !isInOrderFlow()) return;
       core().apiFetch('/api/table/renew', {
         method: 'POST',
         body: JSON.stringify({ tableId: order.tableId })
@@ -167,6 +173,9 @@ namespace Kazuko_FnB.Services.Remote.Web
     order.bill = null;
     order.pendingWrite = null;
     ui().closeDialog();
+    if (window.__kazukoPay && window.__kazukoPay.reset) {
+      window.__kazukoPay.reset();
+    }
   }
 
   async function loadMenuForTable(tableId) {
@@ -307,7 +316,7 @@ namespace Kazuko_FnB.Services.Remote.Web
   }
 
   async function reselectOnVisible() {
-    if (!order.tableId || core().state.currentView !== 'order' || core().state.offline) return;
+    if (!order.tableId || !isInOrderFlow() || core().state.offline) return;
     try {
       var res = await core().apiFetch('/api/table/select', {
         method: 'POST',
@@ -364,7 +373,7 @@ namespace Kazuko_FnB.Services.Remote.Web
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stopRenewTimer();
-      } else if (core().state.currentView === 'order' && order.tableId) {
+      } else if (isInOrderFlow() && order.tableId) {
         reselectOnVisible();
       }
     });
@@ -377,6 +386,7 @@ namespace Kazuko_FnB.Services.Remote.Web
     handleClosedOrLocked: handleClosedOrLocked,
     applyBillPayload: applyBillPayload,
     ensureQuickNotes: ensureQuickNotes,
+    exitOrderState: exitOrderState,
     leaveAndReturnToMap: leaveAndReturnToMap,
     loadMenuForTable: loadMenuForTable,
     startRenewTimer: startRenewTimer,
@@ -387,10 +397,13 @@ namespace Kazuko_FnB.Services.Remote.Web
     onTableClick: onTableClick,
     onOfflineChange: function (isOff) {
       updateAllUi();
+      if (window.__kazukoPay && window.__kazukoPay.onOfflineChange) {
+        window.__kazukoPay.onOfflineChange(isOff);
+      }
       if (!isOff) {
         if (order.pendingWrite) {
           retryPendingWriteIfAny();
-        } else if (core().state.currentView === 'order' && order.tableId) {
+        } else if (isInOrderFlow() && order.tableId) {
           reselectOnVisible();
         }
       }

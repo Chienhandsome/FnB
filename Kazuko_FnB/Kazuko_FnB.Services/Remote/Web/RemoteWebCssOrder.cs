@@ -125,6 +125,46 @@ namespace Kazuko_FnB.Services.Remote.Web
 .picker-lock { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--danger); }
 .transfer-qty-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .transfer-qty-row .dialog-input { flex: 1 1 90px; min-width: 80px; text-align: center; font-size: 18px; font-weight: 700; }
+
+/* Nút Thanh toán trên bill & Màn hình Thanh toán (đợt 3) */
+.btn-pay-bill { margin-top: 8px; min-height: 46px; font-size: 17px; font-weight: 700; }
+.modal-msg { white-space: pre-line; }
+.pay-shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--bg); }
+.pay-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.pay-col-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pay-card { background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 10px; padding: 12px; }
+.pay-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+.pay-row:last-child { margin-bottom: 0; }
+.pay-row-due { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 18px; font-weight: 700; color: var(--primary); }
+.pay-row-due strong { font-size: 24px; }
+.pay-row-change { font-size: 18px; font-weight: 700; color: var(--success); }
+.pay-field-label { display: block; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.pay-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pay-head-row .pay-field-label { margin-bottom: 0; }
+.btn-sm { min-height: 44px; padding: 6px 12px; font-size: 15px; font-weight: 700; }
+.pay-money-row { display: flex; align-items: center; gap: 6px; }
+.pay-money-input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 8px 12px; font-size: 22px; font-weight: 700; text-align: right; color: var(--text); background: var(--bg); border: 1.5px solid var(--border-strong); border-radius: 8px; outline: none; }
+.pay-money-input:focus { border-color: var(--primary); }
+.pay-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pay-quick-btn { flex: 1 1 auto; min-width: 84px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+.pay-quick-btn.pay-quick-exact { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.pay-warn { margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--danger); }
+.pay-check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.pay-check-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--primary); }
+.pay-qr-card { text-align: center; }
+.vietqr-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+.vietqr-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+.vietqr-img { width: 240px; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-strong); display: block; }
+.vietqr-info { text-align: left; font-size: 15px; line-height: 1.5; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; word-break: break-word; }
+.vietqr-note { font-size: 15px; font-weight: 700; color: var(--warn-text); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 8px 10px; }
+.pay-footer { flex: 0 0 auto; padding: 10px 12px; background: var(--surface); border-top: 2px solid var(--border-strong); }
+.btn-pay-submit { min-height: 50px; font-size: 18px; font-weight: 700; }
+
+@media (min-width: 768px) {
+  .pay-body { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 16px; }
+  .pay-col-main { flex: 1 1 56%; }
+  .pay-qr-card { flex: 1 1 44%; position: sticky; top: 0; }
+}
 ";
     }
 }

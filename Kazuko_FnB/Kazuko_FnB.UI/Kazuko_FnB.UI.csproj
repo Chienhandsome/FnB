@@ -1568,6 +1568,10 @@
     <Compile Include="Remote\RemoteOrderUi.cs" />
     <Compile Include="Remote\RemoteNetworkHelper.cs" />
     <Compile Include="Remote\RemoteOrderHost.cs" />
+    <Compile Include="Remote\RemoteOrderHost.Print.cs" />
+    <Compile Include="Remote\VietQrAccountsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Remote\RemoteOrderView.cs">
       <SubType>Component</SubType>
     </Compile>

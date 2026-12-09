@@ -27,7 +27,13 @@ namespace Kazuko_FnB.Services.Remote.Web
     var order = c.order;
     if (!order.bill || c.isWriteLocked()) return;
     var perms = order.perms || {};
-    if (!perms.canMoveTable && !perms.canMergeTable) return;
+    var lines = order.bill.lines || [];
+    var hasLines = false;
+    for (var i = 0; i < lines.length; i++) {
+      if (!lines[i].isComboChild) { hasLines = true; break; }
+    }
+    var canPayNow = !!(perms.canPay && hasLines);
+    if (!perms.canMoveTable && !perms.canMergeTable && !canPayNow) return;
 
     ui().openDialog({
       title: 'Thao tác bàn',
@@ -35,6 +41,17 @@ namespace Kazuko_FnB.Services.Remote.Web
       buildBody: function (box) {
         var stack = document.createElement('div');
         stack.className = 'sheet-stack';
+        if (canPayNow) {
+          var bPay = document.createElement('button');
+          bPay.type = 'button';
+          bPay.className = 'btn btn-primary btn-full';
+          bPay.textContent = 'Thanh toán';
+          bPay.addEventListener('click', function () {
+            ui().closeDialog();
+            if (window.__kazukoPay) window.__kazukoPay.startPayment();
+          });
+          stack.appendChild(bPay);
+        }
         if (perms.canMoveTable) {
           var bMove = document.createElement('button');
           bMove.type = 'button';

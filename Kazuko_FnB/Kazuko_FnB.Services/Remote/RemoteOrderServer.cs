@@ -22,6 +22,19 @@ namespace Kazuko_FnB.Services.Remote
         string tableId,
         string activityDevice);
 
+    /// <summary>Kết quả in hóa đơn sau thanh toán từ điện thoại (chạy trên luồng UI máy quầy qua callback).</summary>
+    public sealed class RemoteInvoicePrintResult
+    {
+        public bool Ok { get; set; }
+        public string ErrorMessage { get; set; }
+    }
+
+    /// <summary>Callback in hóa đơn sau thanh toán do lớp UI cung cấp (chạy đồng bộ trên MainForm).</summary>
+    public delegate RemoteInvoicePrintResult RemoteInvoicePrintHandler(
+        UserSession phoneUser,
+        IList<string> billIds,
+        string activityDevice);
+
     /// <summary>
     /// Server HTTP nhúng cho Order từ xa (System.Net.HttpListener, nghe http://+:<cổng>/).
     /// Chạy hoàn toàn trên luồng nền (accept loop + ThreadPool), không chạm control WinForms.
@@ -87,6 +100,20 @@ namespace Kazuko_FnB.Services.Remote
             string accessKey,
             Func<string> themeCssProvider,
             RemoteKitchenPrintHandler kitchenPrintHandler,
+            out string errorMessage,
+            out bool isAccessDenied)
+        {
+            return Start(databasePath, storeName, port, accessKey, themeCssProvider, kitchenPrintHandler, null, out errorMessage, out isAccessDenied);
+        }
+
+        public bool Start(
+            string databasePath,
+            string storeName,
+            int port,
+            string accessKey,
+            Func<string> themeCssProvider,
+            RemoteKitchenPrintHandler kitchenPrintHandler,
+            RemoteInvoicePrintHandler invoicePrintHandler,
             out string errorMessage,
             out bool isAccessDenied)
         {
@@ -156,7 +183,8 @@ namespace Kazuko_FnB.Services.Remote
                     _sessions,
                     _lockout,
                     kitchenPrintHandler,
-                    RaiseTableChanged);
+                    RaiseTableChanged,
+                    invoicePrintHandler);
                 _listener = listener;
                 _lastError = "";
                 _running = true;

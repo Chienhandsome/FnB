@@ -21,6 +21,7 @@ namespace Kazuko_FnB.Services.Remote
                 canMoveTable = svc.CanMoveTable(),
                 canMergeTable = svc.CanMergeTable(),
                 canTransferItem = svc.CanTransferItem(),
+                canPay = svc.CanPay() && svc.CanViewPrice(),
                 requiresReducePassword = TableService.RequiresReducePassword,
                 requiresDeleteReason = SystemConfig.KichHoatLuuVetHoatDong && SystemConfig.NhapLyDoKhiXoaMon
             };

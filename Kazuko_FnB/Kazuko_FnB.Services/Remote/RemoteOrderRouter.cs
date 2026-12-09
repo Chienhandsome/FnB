@@ -28,6 +28,7 @@ namespace Kazuko_FnB.Services.Remote
         private readonly RemoteIpLockout _lockout;
         private readonly RemoteKitchenPrintHandler _kitchenPrintHandler;
         private readonly Action<string> _onTableChanged;
+        private readonly RemoteInvoicePrintHandler _invoicePrintHandler;
 
         public RemoteOrderRouter(
             string databasePath,
@@ -37,7 +38,8 @@ namespace Kazuko_FnB.Services.Remote
             RemoteSessionStore sessions,
             RemoteIpLockout lockout,
             RemoteKitchenPrintHandler kitchenPrintHandler = null,
-            Action<string> onTableChanged = null)
+            Action<string> onTableChanged = null,
+            RemoteInvoicePrintHandler invoicePrintHandler = null)
         {
             _databasePath = databasePath;
             _storeName = storeName ?? "";
@@ -47,6 +49,7 @@ namespace Kazuko_FnB.Services.Remote
             _lockout = lockout;
             _kitchenPrintHandler = kitchenPrintHandler;
             _onTableChanged = onTableChanged;
+            _invoicePrintHandler = invoicePrintHandler;
         }
 
         public void Handle(HttpListenerContext ctx)

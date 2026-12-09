@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI
     /// - Dừng sạch khi đăng xuất hoặc đóng app.
     /// - Cung cấp hàm sinh /theme.css từ ThemeManager hiện tại cho lớp Services.
     /// </summary>
-    internal sealed class RemoteOrderHost
+    internal sealed partial class RemoteOrderHost
     {
         private static readonly RemoteOrderHost _instance = new RemoteOrderHost();
         public static RemoteOrderHost Instance { get { return _instance; } }
@@ -129,6 +129,7 @@ namespace Kazuko_FnB.UI
                     cfg.AccessKey,
                     ProvideThemeCss,
                     HandleKitchenPrintOnUi,
+                    HandleInvoicePrintOnUi,
                     out err,
                     out denied);
 
@@ -190,7 +191,7 @@ namespace Kazuko_FnB.UI
                 return true;
             }
 
-            bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, out errorMessage, out isAccessDenied);
+            bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out errorMessage, out isAccessDenied);
             if (!ok)
             {
                 // Giữ cấu hình khác nhưng trả Enabled về false để trạng thái công tắc khớp thực tế.

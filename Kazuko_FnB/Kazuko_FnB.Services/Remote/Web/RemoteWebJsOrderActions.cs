@@ -246,7 +246,7 @@ namespace Kazuko_FnB.Services.Remote.Web
     });
   }
 
-  function doSendKitchen(leaveAfter) {
+  function doSendKitchen(leaveAfter, onSuccess) {
     var c = ctx();
     var order = c.order;
     if (!order.bill || c.isWriteLocked()) return;
@@ -260,7 +260,8 @@ namespace Kazuko_FnB.Services.Remote.Web
         return;
       }
       ui().showToast(json.message || 'Đã gửi bếp.');
-      if (leaveAfter) c.leaveAndReturnToMap();
+      if (onSuccess) onSuccess();
+      else if (leaveAfter) c.leaveAndReturnToMap();
     });
   }
 

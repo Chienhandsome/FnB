@@ -114,6 +114,66 @@ namespace Kazuko_FnB.Services.Remote.Web
                 "</footer>\r\n" +
                 "</div>\r\n" +
 
+                "<div id=\"view-pay\" class=\"pay-shell hidden\">\r\n" +
+                "<header class=\"order-topbar\">\r\n" +
+                "<button id=\"btn-pay-back\" type=\"button\" class=\"btn-back\">← Bill</button>\r\n" +
+                "<div class=\"order-head-info\">\r\n" +
+                "<div id=\"pay-table-name\" class=\"order-table-name\"></div>\r\n" +
+                "<div id=\"pay-meta\" class=\"order-meta-row\"></div>\r\n" +
+                "</div>\r\n" +
+                "</header>\r\n" +
+                "<main class=\"pay-body\">\r\n" +
+                "<div class=\"pay-col-main\">\r\n" +
+                "<div class=\"pay-card\">\r\n" +
+                "<div class=\"pay-row\"><span>Tổng cộng</span><strong id=\"pay-total-bills\">0</strong></div>\r\n" +
+                "<div id=\"pay-deposit-row\" class=\"pay-row hidden\"><span>Đặt trước / tạm ứng</span><strong id=\"pay-deposit\">0</strong></div>\r\n" +
+                "<div id=\"pay-customer-row\" class=\"pay-row hidden\"><span>Khách hàng</span><strong id=\"pay-customer\"></strong></div>\r\n" +
+                "<div class=\"pay-row pay-row-due\"><span>Số phải trả</span><strong id=\"pay-amount-due\">0</strong></div>\r\n" +
+                "</div>\r\n" +
+                "<div class=\"pay-card\">\r\n" +
+                "<label class=\"pay-field-label\" for=\"pay-cash\">Khách đưa tiền mặt</label>\r\n" +
+                "<div class=\"pay-money-row\">\r\n" +
+                "<input id=\"pay-cash\" type=\"text\" inputmode=\"numeric\" class=\"pay-money-input\" autocomplete=\"off\" placeholder=\"0\">\r\n" +
+                "<button id=\"btn-pay-cash-clear\" type=\"button\" class=\"btn-clear-search\" aria-label=\"Xóa tiền mặt\">×</button>\r\n" +
+                "</div>\r\n" +
+                "<div id=\"pay-cash-quick\" class=\"pay-quick-row\"></div>\r\n" +
+                "</div>\r\n" +
+                "<div id=\"pay-transfer-card\" class=\"pay-card hidden\">\r\n" +
+                "<div class=\"pay-head-row\">\r\n" +
+                "<label class=\"pay-field-label\" for=\"pay-transfer\">Chuyển khoản</label>\r\n" +
+                "<button id=\"btn-pay-transfer-full\" type=\"button\" class=\"btn btn-sm\">Chuyển khoản đủ</button>\r\n" +
+                "</div>\r\n" +
+                "<div class=\"pay-money-row\">\r\n" +
+                "<input id=\"pay-transfer\" type=\"text\" inputmode=\"numeric\" class=\"pay-money-input\" autocomplete=\"off\" placeholder=\"0\">\r\n" +
+                "<button id=\"btn-pay-transfer-clear\" type=\"button\" class=\"btn-clear-search\" aria-label=\"Xóa chuyển khoản\">×</button>\r\n" +
+                "</div>\r\n" +
+                "<label class=\"dialog-label\" for=\"pay-account\">Tài khoản nhận</label>\r\n" +
+                "<select id=\"pay-account\" class=\"dialog-select\"></select>\r\n" +
+                "</div>\r\n" +
+                "<div class=\"pay-card\">\r\n" +
+                "<div class=\"pay-row pay-row-change\"><span>Trả lại</span><strong id=\"pay-change\">0</strong></div>\r\n" +
+                "<div id=\"pay-shortfall\" class=\"pay-warn hidden\"></div>\r\n" +
+                "</div>\r\n" +
+                "<div id=\"pay-emp-card\" class=\"pay-card hidden\">\r\n" +
+                "<label class=\"pay-field-label\" for=\"pay-employee\">Nhân viên bán hàng</label>\r\n" +
+                "<select id=\"pay-employee\" class=\"dialog-select\"></select>\r\n" +
+                "</div>\r\n" +
+                "<div class=\"pay-card\">\r\n" +
+                "<label class=\"pay-check-row\"><input id=\"pay-print\" type=\"checkbox\"><span>In hóa đơn tại quầy</span></label>\r\n" +
+                "</div>\r\n" +
+                "</div>\r\n" +
+                "<div id=\"pay-qr-card\" class=\"pay-card pay-qr-card hidden\">\r\n" +
+                "<div class=\"vietqr-title\">Thông tin chuyển khoản</div>\r\n" +
+                "<div id=\"pay-qr-img-wrap\" class=\"vietqr-wrap hidden\"><img id=\"pay-qr-img\" class=\"vietqr-img\" alt=\"Mã VietQR\"></div>\r\n" +
+                "<div id=\"pay-qr-info\" class=\"vietqr-info\"></div>\r\n" +
+                "<div class=\"vietqr-note\">Nhân viên kiểm tra tiền đã về rồi mới bấm Thanh toán</div>\r\n" +
+                "</div>\r\n" +
+                "</main>\r\n" +
+                "<footer class=\"pay-footer\">\r\n" +
+                "<button id=\"btn-pay-submit\" type=\"button\" class=\"btn btn-primary btn-full btn-pay-submit\" disabled>Thanh toán</button>\r\n" +
+                "</footer>\r\n" +
+                "</div>\r\n" +
+
                 "<div id=\"toast\" class=\"toast hidden\"></div>\r\n" +
 
                 "<div id=\"dialog-backdrop\" class=\"modal-backdrop hidden\">\r\n" +
@@ -133,7 +193,7 @@ namespace Kazuko_FnB.Services.Remote.Web
                 "</div>\r\n" +
                 "</div>\r\n" +
 
-                "<script>" + RemoteWebJs.Script + "\r\n" + RemoteWebJsOrderDialogs.Script + "\r\n" + RemoteWebJsOrderUi.Script + "\r\n" + RemoteWebJsOrderActions.Script + "\r\n" + RemoteWebJsOrder.Script + "\r\n" + RemoteWebJsTransfer.Script + "</script>\r\n" +
+                "<script>" + RemoteWebJs.Script + "\r\n" + RemoteWebJsOrderDialogs.Script + "\r\n" + RemoteWebJsOrderUi.Script + "\r\n" + RemoteWebJsOrderActions.Script + "\r\n" + RemoteWebJsOrder.Script + "\r\n" + RemoteWebJsTransfer.Script + "\r\n" + RemoteWebJsPay.Script + "</script>\r\n" +
                 "</body>\r\n" +
                 "</html>";
         }
