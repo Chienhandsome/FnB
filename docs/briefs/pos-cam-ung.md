@@ -12,9 +12,14 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - p2 `8de78a6` (issue #110): dải +/-/Xóa/Khác, sửa dòng, ghi chú, giảm giá dòng/nhóm, tìm món, chọn giá,
   mật khẩu giảm đồ, đăng nhập quyền, hủy hóa đơn, in chế biến. Selftest 1969/0 -> 1981/0.
 
+- p3 `37c5174` (issue #111): chuyển/gộp bàn, xác nhận thanh toán, đóng bill có/không in, in tạm tính, cảnh báo
+  hóa đơn ngày cũ; sửa bố cục sửa dòng, bàn phím số, giảm giá nhóm theo ảnh gốc. Selftest 1981/0 -> 1989/0.
+  Mốc 1 đã code đủ.
+
 ## Còn
-- p3: chuyển/gộp bàn, thanh toán, đóng bill, in tạm tính.
 - Mốc 2: theo `index.md`.
+- Thẻ trả trước gắn hồ sơ khách: desktop tự trừ, cảm ứng chưa (mốc 2), màn thanh toán đang báo thu tiền mặt.
+- Nút mệnh giá (lần đầu thay số gợi ý, sau đó cộng dồn) chưa đối chiếu được mã app gốc.
 
 ## Chưa kiểm
 - Chưa mở chạy tay trên máy; mới xem ảnh 1366x768 100%; chưa có màn cảm ứng thật; chưa in chế biến ra máy in thật.
