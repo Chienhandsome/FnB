@@ -180,6 +180,7 @@ namespace Kazuko_FnB.Services
                 ctx.InitialCustomerId = initialCustomerId ?? "";
                 ctx.InitialCustomerState = LoadCustomerPaymentStateIn(
                     conn, null, ctx.InitialCustomerId, excludeIds, pointMode, revPerPoint, pointRate);
+                ctx.ServerDate = InvoiceNumberRepository.GetServerTimestamp(conn, null).Date;
                 ctx.Ok = true;
                 return 0;
             });

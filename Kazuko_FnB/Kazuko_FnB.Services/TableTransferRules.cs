@@ -107,5 +107,42 @@ namespace Kazuko_FnB.Services
                 return ServiceTransferConstants.CancelBlockedExpired(maxCancelMinutes);
             return null;
         }
+
+        /// <summary>
+        /// Chặn sớm trên giao diện trước khi mở hộp chọn bàn cho Chuyển bàn / Gộp bàn (dùng chung desktop và POS cảm ứng):
+        /// chưa chọn bàn/bill, đã thanh toán, hoặc đã in tạm tính khi không cho phép sửa sau in tạm tính. Trả null nếu hợp lệ.
+        /// </summary>
+        public static string CheckEarlyMoveOrMergeBlock(ServiceOrderHeader bill, ServiceTableInfo table, bool allowAfterTempPrint)
+        {
+            if (bill == null || table == null)
+                return ServiceOrderConstants.SelectTableFirst;
+            if (bill.PaidFlag != 0)
+                return ServiceTransferConstants.TableAlreadyPaidBlocked;
+            if (bill.TempPrintCount > 0 && !allowAfterTempPrint)
+                return ServiceTransferConstants.TableTempPrintedBlocked;
+            return null;
+        }
+
+        /// <summary>
+        /// Kiểm tra bàn đích chọn trên hộp Chuyển bàn / Gộp bàn / Chuyển mặt hàng (dùng chung desktop và POS cảm ứng).
+        /// Trả null nếu hợp lệ, ngược lại trả đúng thông báo nguyên văn theo ServiceTransferConstants.
+        /// </summary>
+        public static string ValidateTargetTable(TableTransferMode mode, string sourceTableId, ServiceTableInfo targetTable)
+        {
+            if (targetTable == null)
+                return ServiceTransferConstants.ChooseDifferentTable;
+            if (string.Equals(targetTable.Id, sourceTableId ?? "", StringComparison.Ordinal))
+                return ServiceTransferConstants.ChooseDifferentTable;
+
+            bool targetHasBill = !string.IsNullOrEmpty(targetTable.ActiveBillId)
+                || targetTable.Status == TableStatus.InUse
+                || targetTable.Status == TableStatus.TempPrinted;
+
+            if (mode == TableTransferMode.MoveTable)
+                return targetHasBill ? ServiceTransferConstants.DestTableInUseForMove : null;
+            if (mode == TableTransferMode.MergeTable)
+                return !targetHasBill ? ServiceTransferConstants.DestTableEmptyForMerge : null;
+            return !targetHasBill ? ServiceTransferConstants.DestTableEmptyForItemTransfer : null;
+        }
     }
 }

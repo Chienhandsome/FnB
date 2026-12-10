@@ -11,7 +11,9 @@ namespace Kazuko_FnB.UI.Touch
     {
         None = 0,
         Keyboard = 1,
-        Power = 2
+        Power = 2,
+        LeftArrow = 3,
+        RightArrow = 4
     }
 
     /// <summary>
@@ -30,6 +32,7 @@ namespace Kazuko_FnB.UI.Touch
         public bool MultiLine { get; set; }
         public bool IsSelected { get; set; }
         public bool PreventFocus { get; set; }
+        public bool RightAlignText { get; set; }
         public TouchGlyphKind Glyph { get; set; }
 
         public TouchButton()
@@ -146,16 +149,51 @@ namespace Kazuko_FnB.UI.Touch
                 PaintPowerGlyph(g, fore, s);
                 return;
             }
+            if (Glyph == TouchGlyphKind.LeftArrow)
+            {
+                PaintTriangleGlyph(g, fore, true);
+                return;
+            }
+            if (Glyph == TouchGlyphKind.RightArrow)
+            {
+                PaintTriangleGlyph(g, fore, false);
+                return;
+            }
 
-            int pad = (int)(5 * s);
+            int pad = (int)((RightAlignText ? 10 : 5) * s);
             var textRect = new Rectangle(pad, pad / 2, Math.Max(4, Width - pad * 2), Math.Max(4, Height - pad));
-            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
+            TextFormatFlags flags = (RightAlignText ? TextFormatFlags.Right : TextFormatFlags.HorizontalCenter)
+                | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
             if (MultiLine)
                 flags |= TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis;
             else
                 flags |= TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
 
             TextRenderer.DrawText(g, Text ?? "", Font, textRect, fore, flags);
+        }
+
+        private void PaintTriangleGlyph(Graphics g, Color color, bool pointLeft)
+        {
+            int size = Math.Max(10, Math.Min(Width, Height) * 52 / 100);
+            int halfH = size / 2;
+            int halfW = Math.Max(6, size * 48 / 100);
+            int cx = Width / 2;
+            int cy = Height / 2;
+            Point[] pts = pointLeft
+                ? new[]
+                {
+                    new Point(cx - halfW, cy),
+                    new Point(cx + halfW, cy - halfH),
+                    new Point(cx + halfW, cy + halfH)
+                }
+                : new[]
+                {
+                    new Point(cx + halfW, cy),
+                    new Point(cx - halfW, cy - halfH),
+                    new Point(cx - halfW, cy + halfH)
+                };
+            using (var br = new SolidBrush(color))
+                g.FillPolygon(br, pts);
         }
 
         private void PaintKeyboardGlyph(Graphics g, Color color, float s)

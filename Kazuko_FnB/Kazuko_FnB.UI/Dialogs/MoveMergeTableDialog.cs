@@ -150,50 +150,19 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void TryAccept()
         {
-            if (_selectedTable == null)
+            string targetErr = TableTransferRules.ValidateTargetTable(_mode, _sourceTableId, _selectedTable);
+            if (targetErr != null)
             {
-                Warn(ServiceTransferConstants.ChooseDifferentTable);
+                Warn(targetErr);
                 return;
             }
 
-            if (string.Equals(_selectedTable.Id, _sourceTableId, StringComparison.Ordinal))
+            if (_mode == TableTransferMode.TransferItem
+                && !_chkAll.Checked
+                && (_numQty.Value <= 0m || _numQty.Value > _maxItemQty))
             {
-                Warn(ServiceTransferConstants.ChooseDifferentTable);
+                Warn(ServiceTransferConstants.TransferItemInvalidQty);
                 return;
-            }
-
-            bool targetHasBill = !string.IsNullOrEmpty(_selectedTable.ActiveBillId)
-                || _selectedTable.Status == TableStatus.InUse
-                || _selectedTable.Status == TableStatus.TempPrinted;
-
-            if (_mode == TableTransferMode.MoveTable)
-            {
-                if (targetHasBill)
-                {
-                    Warn(ServiceTransferConstants.DestTableInUseForMove);
-                    return;
-                }
-            }
-            else if (_mode == TableTransferMode.MergeTable)
-            {
-                if (!targetHasBill)
-                {
-                    Warn(ServiceTransferConstants.DestTableEmptyForMerge);
-                    return;
-                }
-            }
-            else
-            {
-                if (!targetHasBill)
-                {
-                    Warn(ServiceTransferConstants.DestTableEmptyForItemTransfer);
-                    return;
-                }
-                if (!_chkAll.Checked && (_numQty.Value <= 0m || _numQty.Value > _maxItemQty))
-                {
-                    Warn(ServiceTransferConstants.TransferItemInvalidQty);
-                    return;
-                }
             }
 
             TransferQty = _mode != TableTransferMode.TransferItem || _chkAll.Checked ? (decimal?)null : _numQty.Value;

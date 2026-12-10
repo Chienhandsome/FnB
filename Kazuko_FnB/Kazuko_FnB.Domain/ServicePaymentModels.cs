@@ -235,6 +235,7 @@ namespace Kazuko_FnB.Domain
         public decimal TotalDeposit { get; set; }
         public string InitialCustomerId { get; set; }
         public CustomerPaymentState InitialCustomerState { get; set; }
+        public DateTime ServerDate { get; set; }
         public List<CustomerLookupItem> Customers { get; set; }
         public List<LookupItem> BankAccounts { get; set; }
         public List<LookupItem> Employees { get; set; }

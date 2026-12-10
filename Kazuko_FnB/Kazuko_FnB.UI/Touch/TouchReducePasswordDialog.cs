@@ -149,7 +149,8 @@ namespace Kazuko_FnB.UI.Touch
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
 
             _keypadPanel.BackColor = TouchPalette.DialogBackground;
-            string[] keys = { "7", "8", "9", "4", "5", "6", "1", "2", "3", "⌫", "0", "Xóa hết" };
+            // Thứ tự bàn phím số giống goc-ban-phim-so.jpg: 1 2 3 / 4 5 6 / 7 8 9 / 0 ⌫ Xóa hết
+            string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫", "Xóa hết" };
             for (int i = 0; i < keys.Length; i++)
             {
                 string k = keys[i];
@@ -158,8 +159,8 @@ namespace Kazuko_FnB.UI.Touch
                 {
                     Text = k,
                     Font = k == "Xóa hết" ? _subFont : _keyFont,
-                    FillColor = isWarn ? TouchPalette.WarningButtonBack : TouchPalette.KeyButtonBack,
-                    ForeColor = isWarn ? TouchPalette.TextLight : TouchPalette.TextDark,
+                    FillColor = isWarn ? TouchPalette.NumpadBackspaceBack : TouchPalette.NumpadKeyBack,
+                    ForeColor = TouchPalette.TextLight,
                     PreventFocus = true
                 };
                 string captured = k;

@@ -78,6 +78,47 @@ namespace Kazuko_FnB.Theme
         public static readonly Color OrderSearchBack = Color.FromArgb(20, 122, 116);     // xanh mòng két (Tìm kiếm)
         public static readonly Color OrderCheckItemsBack = Color.FromArgb(24, 88, 152);  // xanh dương (Kiểm đồ)
 
+        // G9 Chọn bàn (chuyển/gộp — goc-chon-ban.jpg)
+        public static readonly Color PickTableBackground = Color.FromArgb(132, 64, 184); // nền tím
+        public static readonly Color PickRefreshBack = Color.FromArgb(12, 98, 18);       // xanh lá đậm (Làm mới)
+        public static readonly Color PickCancelBack = Color.FromArgb(204, 16, 16);       // đỏ (Hủy bỏ)
+
+        // G8 Xác nhận thanh toán (goc-thanh-toan.jpg)
+        public static readonly Color PayBackground = Color.FromArgb(14, 56, 74);         // nền xanh đậm ngoài cùng
+        public static readonly Color PayHeaderBack = Color.FromArgb(84, 128, 158);       // dải tiêu đề XÁC NHẬN THANH TOÁN
+        public static readonly Color PayPanelBack = Color.FromArgb(84, 128, 158);        // khung giữa
+        public static readonly Color PayDenomBack = Color.FromArgb(14, 86, 18);          // xanh lá đậm mệnh giá & Đóng bill không in
+        public static readonly Color PayReadOnlyBoxBack = Color.FromArgb(224, 248, 252); // xanh nhạt Nợ cũ / Tiền hóa đơn
+        public static readonly Color PayTotalBoxBack = Color.FromArgb(255, 16, 12);      // đỏ tươi Tổng cộng
+        public static readonly Color PayBackspaceBack = Color.FromArgb(244, 138, 16);    // cam nút xóa lùi
+        public static readonly Color PayPrepaidBoxBack = Color.FromArgb(16, 138, 132);   // xanh ngọc Thẻ trả trước
+        public static readonly Color PayChangeBoxBack = Color.FromArgb(16, 186, 248);    // xanh sáng Trả lại
+        public static readonly Color PayTempPrintBack = Color.FromArgb(116, 114, 16);    // vàng ô liu In tạm tính
+        public static readonly Color PayClosePrintBack = Color.FromArgb(88, 18, 92);     // tím đậm Đóng bill và in
+        public static readonly Color PayCloseNoPrintBack = Color.FromArgb(14, 86, 18);   // xanh lá đậm Đóng bill không in
+        public static readonly Color PayCancelBack = Color.FromArgb(164, 14, 14);        // đỏ đậm Hủy bỏ
+
+        // Cảnh báo hóa đơn mở từ ngày cũ (goc-canh-bao-ngay-cu.jpg)
+        public static readonly Color WarningDialogHeaderBack = Color.FromArgb(108, 146, 182);
+        public static readonly Color WarningDialogTitleFore = Color.FromArgb(248, 212, 32);
+        public static readonly Color WarningDialogBodyBack = Color.FromArgb(44, 108, 156);
+
+        // G4 Sửa dòng (goc-sua-dong.jpg), G5 Bàn phím số (goc-ban-phim-so.jpg), G7 Giảm giá nhóm (goc-giam-gia-nhom.jpg)
+        public static readonly Color DarkRedBannerBack = Color.FromArgb(128, 8, 8);      // tiêu đề đỏ đậm
+        public static readonly Color GroupFrameBorder = Color.FromArgb(136, 180, 214);   // viền khung THAY ĐỔI SỐ LƯỢNG
+        public static readonly Color LineEditPlusBack = Color.FromArgb(14, 92, 18);      // xanh lá đậm +1..+4, + Số khác, Đặt SL, Thực hiện
+        public static readonly Color LineEditMinusBack = Color.FromArgb(216, 86, 20);    // cam đỏ -1..-4, -Số khác
+        public static readonly Color LineEditPriceBack = Color.FromArgb(18, 92, 88);     // xanh mòng két đậm Đổi giá
+        public static readonly Color LineEditTransferBack = Color.FromArgb(88, 18, 92);  // tím đậm Chuyển hóa đơn
+        public static readonly Color LineEditNoteBack = Color.FromArgb(146, 148, 14);    // vàng ô liu Sửa ghi chú
+        public static readonly Color LineEditDiscountBack = Color.FromArgb(12, 18, 134); // xanh dương đậm Giảm giá
+        public static readonly Color LineEditCancelBack = Color.FromArgb(216, 16, 16);   // đỏ tươi Hủy bỏ
+        public static readonly Color NumpadHeaderBack = Color.FromArgb(112, 62, 14);     // nâu tiêu đề bàn phím số
+        public static readonly Color NumpadKeyBack = Color.FromArgb(30, 88, 108);        // xanh đen phím số
+        public static readonly Color NumpadBackspaceBack = Color.FromArgb(228, 96, 22);  // cam phím xóa lùi
+        public static readonly Color NumpadOkBack = Color.FromArgb(14, 92, 18);          // xanh lá đậm phím đồng ý
+        public static readonly Color NumpadCancelBack = Color.FromArgb(164, 14, 14);     // đỏ đậm phím Hủy bỏ
+
         // Nút chung và bàn phím cảm ứng
         public static readonly Color PrimaryButtonBack = Color.FromArgb(25, 118, 210);
         public static readonly Color SuccessButtonBack = Color.FromArgb(24, 134, 48);

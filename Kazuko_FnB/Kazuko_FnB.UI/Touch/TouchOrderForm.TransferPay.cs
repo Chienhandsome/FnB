@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.UI.Printing;
+
+namespace Kazuko_FnB.UI.Touch
+{
+    /// <summary>
+    /// Phần Chuyển bàn, Gộp bàn (G9) và Thanh toán (G8) của <see cref="TouchOrderForm"/>.
+    /// Mọi kiểm tra, quyền, tính tiền, phân bổ, ghi CSDL, in và khóa bàn đi qua đúng lớp dùng chung với desktop
+    /// (TableTransferRules, PaymentAllocationRules, TableService, ServiceInvoicePrintCoordinator).
+    /// </summary>
+    internal sealed partial class TouchOrderForm
+    {
+        private readonly ServiceInvoicePrintCoordinator _invoicePrintCoordinator = new ServiceInvoicePrintCoordinator();
+
+        public bool BillPaid { get; private set; }
+        internal PaymentDialogContext LastPreparedPaymentForTest { get; private set; }
+        internal PaymentExecutionResult LastPaymentResultForTest { get; private set; }
+        internal Func<string, List<PrintTemplateRecord>> PrintTemplateLoaderForTest { get; set; }
+        internal Func<PaymentDialogContext, bool, PaymentExecutionResult> PaymentDialogOverrideForTest { get; set; }
+        internal ServiceTableInfo CurrentTableForTest { get { return _table; } }
+
+        private void DoMoveTable()
+        {
+            string earlyErr = TableTransferRules.CheckEarlyMoveOrMergeBlock(
+                _bill, _table, SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh);
+            if (earlyErr != null)
+            {
+                ShowWarning(earlyErr);
+                return;
+            }
+
+            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncChuyenBan, "Chuyển bàn");
+            if (authSession == null)
+                return;
+
+            ServiceTableInfo target = TouchTablePickerDialog.Ask(
+                this, _service, TableTransferMode.MoveTable, _table.Id, _table.Name, SuppressPopup);
+            if (target == null)
+                return;
+
+            if (TouchConfirmDialog.ConfirmOverrideForTest != null || !SuppressPopup)
+            {
+                if (!TouchConfirmDialog.Ask(
+                    this,
+                    "CHUYỂN BÀN",
+                    ServiceTransferConstants.MoveTableConfirm(_table.Name, target.Name),
+                    SuppressPopup))
+                {
+                    return;
+                }
+            }
+
+            TableTransferResult res = _service.MoveTable(new MoveTableRequest
+            {
+                SourceBillId = _bill.Id,
+                SourceTableId = _table.Id,
+                TargetTableId = target.Id
+            }, authSession);
+            LastTransferResultForTest = res;
+
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                return;
+            }
+
+            SwitchToTransferredTable(res.TargetTableId, res.TargetBill);
+        }
+
+        private void DoMergeTable()
+        {
+            string earlyErr = TableTransferRules.CheckEarlyMoveOrMergeBlock(
+                _bill, _table, SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh);
+            if (earlyErr != null)
+            {
+                ShowWarning(earlyErr);
+                return;
+            }
+
+            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncGopBan, "Gộp bàn");
+            if (authSession == null)
+                return;
+
+            ServiceTableInfo target = TouchTablePickerDialog.Ask(
+                this, _service, TableTransferMode.MergeTable, _table.Id, _table.Name, SuppressPopup);
+            if (target == null)
+                return;
+
+            if (TouchConfirmDialog.ConfirmOverrideForTest != null || !SuppressPopup)
+            {
+                if (!TouchConfirmDialog.Ask(
+                    this,
+                    "GỘP BÀN",
+                    ServiceTransferConstants.MergeTableConfirm(_table.Name, target.Name),
+                    SuppressPopup))
+                {
+                    return;
+                }
+            }
+
+            TableTransferResult res = _service.MergeTable(new MergeTableRequest
+            {
+                SourceBillId = _bill.Id,
+                SourceTableId = _table.Id,
+                TargetTableId = target.Id
+            }, authSession);
+            LastTransferResultForTest = res;
+
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                return;
+            }
+
+            SwitchToTransferredTable(res.TargetTableId, res.TargetBill);
+        }
+
+        private void SwitchToTransferredTable(string targetTableId, ServiceOrderHeader targetBill)
+        {
+            List<ServiceTableInfo> tables = _service.LoadTables();
+            ServiceTableInfo nextTable = tables != null
+                ? tables.Find(t => string.Equals(t.Id, targetTableId, StringComparison.Ordinal))
+                : null;
+            if (nextTable != null)
+                _table = nextTable;
+
+            _bill = targetBill;
+            _selectedLineId = null;
+            _unlocked = false;
+
+            if (!_previewMode && _table != null && _bill != null && SystemConfig.HeThongChayNhieuMayTram)
+            {
+                // Đảm bảo khóa bàn đích gắn đúng phiên hiện tại để StopAndUnlock nhả sạch khi đóng màn.
+                _service.RenewLock(_table.Id);
+                if (!_lockRenewTimer.Enabled)
+                    _lockRenewTimer.Start();
+            }
+
+            RenderItems(false);
+            RenderBill();
+        }
+
+        private void DoPay()
+        {
+            if (!_canViewPrice)
+            {
+                ShowWarning(ServiceOrderConstants.NoPermission);
+                return;
+            }
+            if (_bill == null || _table == null)
+            {
+                ShowWarning(ServiceOrderConstants.SelectTableFirst);
+                return;
+            }
+
+            PaymentDialogContext ctx = _service.PreparePayment(_bill.Id, _table.Id);
+            LastPreparedPaymentForTest = ctx;
+            if (!ctx.Ok)
+            {
+                ShowWarning(ctx.ErrorMessage);
+                return;
+            }
+
+            bool dateTransferConfirmed = false;
+            DateTime oldOpenDate;
+            if (PaymentAllocationRules.HasDateTransferWarning(
+                ctx.Bills,
+                SystemConfig.CachChonNgayGiaoDich,
+                ctx.ServerDate,
+                out oldOpenDate))
+            {
+                bool proceed = TouchOldDateWarningDialog.Ask(this, oldOpenDate, ctx.ServerDate, SuppressPopup);
+                if (!proceed)
+                    return;
+                dateTransferConfirmed = true;
+            }
+
+            PaymentExecutionResult payRes = null;
+            bool tempPrinted = false;
+
+            if (PaymentDialogOverrideForTest != null)
+            {
+                payRes = PaymentDialogOverrideForTest(ctx, dateTransferConfirmed);
+            }
+            else if (TouchPaymentDialog.PromptOverrideForTest != null)
+            {
+                payRes = TouchPaymentDialog.PromptOverrideForTest(ctx);
+            }
+            else if (!SuppressPopup)
+            {
+                using (var dlg = new TouchPaymentDialog(_service, _session, ctx, dateTransferConfirmed))
+                {
+                    dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
+                    dlg.KitchenPrinterStoreForTest = KitchenPrinterStoreForTest;
+                    dlg.PrintTemplateLoaderForTest = PrintTemplateLoaderForTest;
+                    dlg.ReLoginOverrideForTest = ReLoginOverrideForTest;
+                    if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
+                        payRes = dlg.ExecutionResult;
+                    tempPrinted = dlg.TempPrinted;
+                }
+            }
+
+            if (payRes == null || !payRes.Ok)
+            {
+                if (tempPrinted && _bill != null)
+                {
+                    _bill = _service.LoadBill(_bill.Id);
+                    RenderBill();
+                }
+                return;
+            }
+
+            CompletePaymentAndClose(payRes, ctx.BankAccounts);
+        }
+
+        private void CompletePaymentAndClose(PaymentExecutionResult result, List<LookupItem> bankAccounts)
+        {
+            LastPaymentResultForTest = result;
+            if (_lockRenewTimer.Enabled)
+                _lockRenewTimer.Stop();
+
+            _invoicePrintCoordinator.PrintPaidBills(
+                this,
+                _btnPay,
+                _session.DatabasePath,
+                _session,
+                _service,
+                result,
+                KitchenPrinterStoreForTest,
+                PrintOutputHandlerForTest,
+                PrintTemplateLoaderForTest,
+                delegate (string msg) { LastPrintMessageForTest = msg; });
+
+            if (result.ExcessDeposit > 0m && !SuppressPopup)
+            {
+                using (var refundDlg = new RefundDepositDialog(_service, result, bankAccounts))
+                    refundDlg.ShowDialog(this);
+            }
+
+            if (!string.IsNullOrEmpty(result.UpgradedGroupName) && !SuppressPopup)
+            {
+                Msg.Info(this, string.Format(
+                    "Khách hàng '{0}' đã được tự động nâng hạng lên nhóm '{1}'.",
+                    result.CustomerName ?? "", result.UpgradedGroupName));
+            }
+
+            BillPaid = true;
+            _bill = null;
+            _selectedLineId = null;
+            // ExecutePayment đã nhả khóa bàn trong transaction; vẫn gọi StopAndUnlock để đồng bộ trạng thái cờ.
+            StopAndUnlock();
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+    }
+}

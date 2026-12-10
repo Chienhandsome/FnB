@@ -25,6 +25,48 @@ namespace Kazuko_FnB.UI.Printing
             get { return _isBusy; }
         }
 
+        public bool PrintPaidBills(
+            Control hostControl,
+            Control triggerButton,
+            string databasePath,
+            UserSession session,
+            TableService service,
+            PaymentExecutionResult result,
+            IKitchenPrinterStore printerStore,
+            IPrintOutputHandler outputOverride,
+            Func<string, List<PrintTemplateRecord>> templateLoaderOverride,
+            Action<string> recordMessage)
+        {
+            if (result == null || !result.Ok || service == null)
+                return false;
+            if (!result.PrintAfterClose)
+                return true;
+
+            var billIds = result.PaidBillIds != null && result.PaidBillIds.Count > 0
+                ? result.PaidBillIds
+                : (!string.IsNullOrEmpty(result.PrimaryBillId) ? new List<string> { result.PrimaryBillId } : new List<string>());
+
+            IKitchenPrinterStore store = printerStore ?? KitchenPrintCoordinator.CreateDefaultPrinterStore();
+            bool allOk = true;
+            for (int i = 0; i < billIds.Count; i++)
+            {
+                ServiceInvoicePrintDocument doc = service.LoadInvoiceForPrint(billIds[i]);
+                bool ok = PrintAfterPayment(
+                    hostControl,
+                    triggerButton,
+                    databasePath,
+                    session,
+                    doc,
+                    store,
+                    outputOverride,
+                    templateLoaderOverride,
+                    recordMessage);
+                if (!ok)
+                    allOk = false;
+            }
+            return allOk;
+        }
+
         public bool PrintAfterPayment(
             Control hostControl,
             Control triggerButton,

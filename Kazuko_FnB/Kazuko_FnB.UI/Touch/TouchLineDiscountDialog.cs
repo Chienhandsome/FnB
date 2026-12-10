@@ -137,18 +137,18 @@ namespace Kazuko_FnB.UI.Touch
             _lblError.BackColor = TouchPalette.DialogBackground;
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
 
-            string[] keys = { "7", "8", "9", "4", "5", "6", "1", "2", "3", "0", ".", "⌫", "000", "Xóa" };
+            // Thứ tự bàn phím số giống goc-ban-phim-so.jpg: 1 2 3 / 4 5 6 / 7 8 9 / 0 . ⌫ / 000 Xóa
+            string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "⌫", "000", "Xóa" };
             for (int i = 0; i < keys.Length; i++)
             {
                 string k = keys[i];
+                bool isWarn = k == "⌫" || k == "Xóa";
                 var btn = new TouchButton
                 {
                     Text = k,
                     Font = _keyFont,
-                    FillColor = (k == "⌫" || k == "Xóa")
-                        ? TouchPalette.WarningButtonBack
-                        : (k == "." || k == "000" ? TouchPalette.KeyAccentBack : TouchPalette.KeyButtonBack),
-                    ForeColor = (k == "⌫" || k == "Xóa") ? TouchPalette.TextLight : TouchPalette.TextDark
+                    FillColor = isWarn ? TouchPalette.NumpadBackspaceBack : TouchPalette.NumpadKeyBack,
+                    ForeColor = TouchPalette.TextLight
                 };
                 string captured = k;
                 btn.Click += delegate { HandleKey(captured); };

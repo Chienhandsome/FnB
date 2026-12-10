@@ -42,22 +42,22 @@ namespace Kazuko_FnB.UI.Touch
 
         private readonly Panel _header = new Panel();
         private readonly Label _lblTitle = new Label();
-        private readonly Label _lblSubtitle = new Label();
 
         private readonly Panel _qtyBox = new Panel();
-        private readonly Label _lblQtyCap = new Label { Text = "SỐ LƯỢNG HIỆN TẠI" };
+        private readonly Label _lblQtyCap = new Label { Text = "THAY ĐỔI SỐ LƯỢNG" };
+        private readonly Panel _qtyValPill = new Panel();
         private readonly Label _lblQtyVal = new Label();
         private readonly TouchButton[] _plusBtns = new TouchButton[4];
         private readonly TouchButton[] _minusBtns = new TouchButton[4];
         private readonly TouchButton _btnPlusOther = new TouchButton { Text = "+ Số khác" };
-        private readonly TouchButton _btnMinusOther = new TouchButton { Text = "- Số khác" };
+        private readonly TouchButton _btnMinusOther = new TouchButton { Text = "-Số khác" };
 
-        private readonly TouchButton _btnPrice = new TouchButton { Text = "Đổi giá" };
-        private readonly TouchButton _btnTransfer = new TouchButton { Text = "Chuyển hóa đơn" };
-        private readonly TouchButton _btnSetQty = new TouchButton { Text = "Đặt số lượng" };
-        private readonly TouchButton _btnNote = new TouchButton { Text = "Sửa ghi chú" };
-        private readonly TouchButton _btnDiscount = new TouchButton { Text = "Giảm giá" };
-        private readonly TouchButton _btnCancel = new TouchButton { Text = "Hủy bỏ" };
+        private readonly TouchButton _btnPrice = new TouchButton { Text = "ĐỔI GIÁ" };
+        private readonly TouchButton _btnTransfer = new TouchButton { Text = "CHUYỂN HÓA ĐƠN" };
+        private readonly TouchButton _btnSetQty = new TouchButton { Text = "ĐẶT SỐ LƯỢNG" };
+        private readonly TouchButton _btnNote = new TouchButton { Text = "SỬA GHI CHÚ" };
+        private readonly TouchButton _btnDiscount = new TouchButton { Text = "GIẢM GIÁ" };
+        private readonly TouchButton _btnCancel = new TouchButton { Text = "HỦY BỎ" };
 
         private readonly Font _titleFont;
         private readonly Font _subFont;
@@ -78,6 +78,8 @@ namespace Kazuko_FnB.UI.Touch
         internal TouchButton NoteButtonForTest { get { return _btnNote; } }
         internal TouchButton DiscountButtonForTest { get { return _btnDiscount; } }
         internal TouchButton CancelButtonForTest { get { return _btnCancel; } }
+        internal Label TitleLabelForTest { get { return _lblTitle; } }
+        internal Label QtyLabelForTest { get { return _lblQtyVal; } }
 
         public TouchLineEditDialog(string itemName, decimal currentQty, bool canViewPrice)
         {
@@ -85,7 +87,7 @@ namespace Kazuko_FnB.UI.Touch
             _currentQty = currentQty;
             _canViewPrice = canViewPrice;
 
-            Text = "SỬA DÒNG MÓN";
+            Text = "ĐIỀU CHỈNH MẶT HÀNG";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
             DoubleBuffered = true;
@@ -93,12 +95,12 @@ namespace Kazuko_FnB.UI.Touch
             BackColor = TouchPalette.OrderBackground;
 
             float s = DeviceDpi / 96f;
-            Size = new Size((int)(740 * s), (int)(510 * s));
+            Size = new Size(Math.Min(1366, (int)(980 * s)), Math.Min(720, (int)(560 * s)));
 
-            _titleFont = TouchPalette.CreateHeadingFont(3f, FontStyle.Bold);
-            _subFont = TouchPalette.CreateBodyFont(0.5f, FontStyle.Regular);
-            _qtyValFont = TouchPalette.CreateHeadingFont(14f, FontStyle.Bold);
-            _btnFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
+            _titleFont = TouchPalette.CreateHeadingFont(2f, FontStyle.Bold);
+            _subFont = TouchPalette.CreateHeadingFont(1f, FontStyle.Bold);
+            _qtyValFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
+            _btnFont = TouchPalette.CreateHeadingFont(2f, FontStyle.Bold);
 
             BuildControls();
             _built = true;
@@ -116,14 +118,17 @@ namespace Kazuko_FnB.UI.Touch
                 return null;
             using (var dlg = new TouchLineEditDialog(line.ItemName, line.Quantity, canViewPrice))
             {
+                dlg.WindowState = FormWindowState.Maximized;
                 return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.Choice : null;
             }
         }
 
         public static TouchLineEditDialog CreateForPreview()
         {
-            var dlg = new TouchLineEditDialog("Trà đào cam sả", 3m, true);
+            var dlg = new TouchLineEditDialog("Bê nướng", 500m, true);
             dlg.SuppressPopup = true;
+            dlg.WindowState = FormWindowState.Normal;
+            dlg.Size = new Size(1366, 768);
             return dlg;
         }
 
@@ -140,67 +145,65 @@ namespace Kazuko_FnB.UI.Touch
 
         private void BuildControls()
         {
-            _header.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblTitle.Text = "SỬA DÒNG MÓN";
+            _header.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.Text = "ĐIỀU CHỈNH MẶT HÀNG: " + _itemName.ToUpper();
             _lblTitle.Font = _titleFont;
             _lblTitle.ForeColor = TouchPalette.TextLight;
-            _lblTitle.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+            _lblTitle.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             _lblTitle.AutoEllipsis = true;
-
-            _lblSubtitle.Text = _itemName;
-            _lblSubtitle.Font = _subFont;
-            _lblSubtitle.ForeColor = TouchPalette.TextLight;
-            _lblSubtitle.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblSubtitle.TextAlign = ContentAlignment.MiddleLeft;
-            _lblSubtitle.AutoEllipsis = true;
-
             _header.Controls.Add(_lblTitle);
-            _header.Controls.Add(_lblSubtitle);
             Controls.Add(_header);
 
-            _qtyBox.BackColor = TouchPalette.BillSurface;
+            _qtyBox.BackColor = TouchPalette.OrderBackground;
+            _qtyBox.Paint += PaintQtyFrame;
+
             _lblQtyCap.Font = _subFont;
-            _lblQtyCap.ForeColor = TouchPalette.TextMuted;
-            _lblQtyCap.BackColor = TouchPalette.BillSurface;
+            _lblQtyCap.ForeColor = TouchPalette.TextLight;
+            _lblQtyCap.BackColor = TouchPalette.OrderBackground;
             _lblQtyCap.TextAlign = ContentAlignment.MiddleCenter;
 
-            _lblQtyVal.Text = NumberInput.FormatForDisplay(_currentQty, 2, true);
+            _qtyValPill.BackColor = TouchPalette.InputSurface;
+            _lblQtyVal.Text = "Số lượng ban đầu: " + NumberInput.FormatForDisplay(_currentQty, 2, true);
             _lblQtyVal.Font = _qtyValFont;
             _lblQtyVal.ForeColor = TouchPalette.TextDark;
-            _lblQtyVal.BackColor = TouchPalette.BillSurface;
+            _lblQtyVal.BackColor = TouchPalette.InputSurface;
             _lblQtyVal.TextAlign = ContentAlignment.MiddleCenter;
+            _lblQtyVal.AutoEllipsis = true;
+            _qtyValPill.Controls.Add(_lblQtyVal);
 
             _qtyBox.Controls.Add(_lblQtyCap);
-            _qtyBox.Controls.Add(_lblQtyVal);
-            Controls.Add(_qtyBox);
+            _qtyBox.Controls.Add(_qtyValPill);
 
             for (int i = 0; i < 4; i++)
             {
                 int delta = i + 1;
                 var pb = new TouchButton { Text = "+" + delta };
-                StyleButton(pb, TouchPalette.SuccessButtonBack);
+                StyleButton(pb, TouchPalette.LineEditPlusBack);
                 pb.Click += delegate { Pick(TouchLineEditAction.Increase, delta); };
                 _plusBtns[i] = pb;
-                Controls.Add(pb);
+                _qtyBox.Controls.Add(pb);
 
                 var mb = new TouchButton { Text = "-" + delta };
-                StyleButton(mb, TouchPalette.WarningButtonBack);
+                StyleButton(mb, TouchPalette.LineEditMinusBack);
                 mb.Click += delegate { Pick(TouchLineEditAction.Reduce, delta); };
                 _minusBtns[i] = mb;
-                Controls.Add(mb);
+                _qtyBox.Controls.Add(mb);
             }
 
-            StyleButton(_btnPlusOther, TouchPalette.SuccessButtonBack);
+            StyleButton(_btnPlusOther, TouchPalette.LineEditPlusBack);
             _btnPlusOther.Click += delegate { PickOtherDelta(true); };
-            StyleButton(_btnMinusOther, TouchPalette.WarningButtonBack);
+            StyleButton(_btnMinusOther, TouchPalette.LineEditMinusBack);
             _btnMinusOther.Click += delegate { PickOtherDelta(false); };
+            _qtyBox.Controls.Add(_btnPlusOther);
+            _qtyBox.Controls.Add(_btnMinusOther);
+            Controls.Add(_qtyBox);
 
-            StyleButton(_btnPrice, TouchPalette.PrimaryButtonBack);
+            StyleButton(_btnPrice, TouchPalette.LineEditPriceBack);
             _btnPrice.Enabled = _canViewPrice;
             _btnPrice.Click += delegate { Pick(TouchLineEditAction.ChangePrice, 0m); };
 
-            StyleButton(_btnTransfer, TouchPalette.OrderMoveBack);
+            StyleButton(_btnTransfer, TouchPalette.LineEditTransferBack);
             _btnTransfer.Click += delegate
             {
                 LastInfoForTest = TouchModeRunner.FeatureInProgressMessage;
@@ -208,24 +211,29 @@ namespace Kazuko_FnB.UI.Touch
                     Msg.Info(this, TouchModeRunner.FeatureInProgressMessage);
             };
 
-            StyleButton(_btnSetQty, TouchPalette.PrimaryButtonBack);
+            StyleButton(_btnSetQty, TouchPalette.LineEditPlusBack);
             _btnSetQty.Click += delegate { Pick(TouchLineEditAction.SetQuantity, 0m); };
 
-            StyleButton(_btnNote, TouchPalette.OrderMergeBack);
+            StyleButton(_btnNote, TouchPalette.LineEditNoteBack);
             _btnNote.Click += delegate { Pick(TouchLineEditAction.ChangeNote, 0m); };
 
-            StyleButton(_btnDiscount, TouchPalette.OrderDiscountBack);
+            StyleButton(_btnDiscount, TouchPalette.LineEditDiscountBack);
             _btnDiscount.Enabled = _canViewPrice;
             _btnDiscount.Click += delegate { Pick(TouchLineEditAction.ChangeDiscount, 0m); };
 
-            StyleButton(_btnCancel, TouchPalette.DangerButtonBack);
+            StyleButton(_btnCancel, TouchPalette.LineEditCancelBack);
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[]
             {
-                _btnPlusOther, _btnMinusOther,
                 _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnCancel
             });
+        }
+
+        private void PaintQtyFrame(object sender, PaintEventArgs e)
+        {
+            using (var pen = new Pen(TouchPalette.GroupFrameBorder, 1.5f))
+                e.Graphics.DrawRectangle(pen, 1, 1, _qtyBox.ClientSize.Width - 3, _qtyBox.ClientSize.Height - 3);
         }
 
         private void StyleButton(TouchButton btn, Color fill)
@@ -234,7 +242,7 @@ namespace Kazuko_FnB.UI.Touch
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
             btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 6;
+            btn.CornerRadius = 8;
         }
 
         private void Pick(TouchLineEditAction action, decimal delta)
@@ -280,46 +288,50 @@ namespace Kazuko_FnB.UI.Touch
             if (!_built || w < 300 || h < 240)
                 return;
 
-            int pad = (int)(12 * s);
-            int gap = (int)(8 * s);
-            int headerH = (int)(60 * s);
-            _header.SetBounds(0, 0, w, headerH);
-            _lblTitle.SetBounds(pad, (int)(6 * s), w - pad * 2, (int)(26 * s));
-            _lblSubtitle.SetBounds(pad, (int)(34 * s), w - pad * 2, (int)(22 * s));
+            int pad = Math.Max(6, (int)(8 * s));
+            int gap = Math.Max(6, (int)(8 * s));
+            int headerH = Math.Max(40, Math.Min((int)(56 * s), h * 9 / 100));
+            _header.SetBounds(pad, pad, w - pad * 2, headerH);
+            _lblTitle.SetBounds(pad, 0, Math.Max(40, _header.Width - pad * 2), headerH);
 
-            int contentY = headerH + pad;
-            int contentH = Math.Max(180, h - contentY - pad);
+            int contentY = _header.Bottom + pad;
+            int contentH = Math.Max(200, h - contentY - pad);
             int contentW = w - pad * 2;
-            int leftW = (contentW - gap * 2) * 56 / 100;
-            int rightX = pad + leftW + gap * 2;
-            int rightW = Math.Max(120, contentW - leftW - gap * 2);
+            int leftW = (contentW - gap) * 59 / 100;
+            int rightX = pad + leftW + gap;
+            int rightW = Math.Max(160, contentW - leftW - gap);
 
-            // Cột trái: ô SL hiện tại (trên), +1..+4, -1..-4, + Số khác / - Số khác
-            int qtyH = Math.Max((int)(90 * s), contentH * 28 / 100);
-            _qtyBox.SetBounds(pad, contentY, leftW, qtyH);
-            _lblQtyCap.SetBounds((int)(6 * s), (int)(8 * s), leftW - (int)(12 * s), (int)(24 * s));
-            _lblQtyVal.SetBounds((int)(6 * s), (int)(32 * s), leftW - (int)(12 * s), Math.Max(30, qtyH - (int)(38 * s)));
+            // Bên trái: khung "THAY ĐỔI SỐ LƯỢNG", ô "Số lượng ban đầu: n", 2 cột dọc (+1..+4, + Số khác) và (-1..-4, -Số khác)
+            _qtyBox.SetBounds(pad, contentY, leftW, contentH);
+            int inPad = Math.Max(10, (int)(12 * s));
+            int capH = Math.Max(26, (int)(30 * s));
+            int pillH = Math.Max(34, (int)(38 * s));
+            _lblQtyCap.SetBounds(inPad, (int)(6 * s), Math.Max(60, leftW - inPad * 2), capH);
+            _qtyValPill.SetBounds(inPad, _lblQtyCap.Bottom + (int)(4 * s), Math.Max(60, leftW - inPad * 2), pillH);
+            _lblQtyVal.SetBounds((int)(6 * s), 0, Math.Max(40, _qtyValPill.Width - (int)(12 * s)), pillH);
 
-            int rowsY = contentY + qtyH + gap;
-            int rowsH = Math.Max(120, contentH - qtyH - gap);
-            int rowH = (rowsH - gap * 2) / 3;
-            int cellW = (leftW - gap * 3) / 4;
+            int colsTop = _qtyValPill.Bottom + Math.Max(10, (int)(14 * s));
+            int colsH = Math.Max(140, contentH - colsTop - inPad);
+            int colGap = Math.Max(12, (int)(20 * s));
+            int sideInset = Math.Max(inPad, (leftW - Math.Min(leftW - inPad * 2, (int)(460 * s))) / 2);
+            int colW = Math.Max(90, (leftW - sideInset * 2 - colGap) / 2);
+            int plusX = sideInset;
+            int minusX = plusX + colW + colGap;
 
-            for (int i = 0; i < 4; i++)
+            int rowGap = Math.Max(8, (int)(12 * s));
+            float rowH = (colsH - rowGap * 4) / 5f;
+            for (int r = 0; r < 5; r++)
             {
-                int x = pad + i * (cellW + gap);
-                int cw = i == 3 ? (pad + leftW - x) : cellW;
-                _plusBtns[i].SetBounds(x, rowsY, cw, rowH);
-                _minusBtns[i].SetBounds(x, rowsY + rowH + gap, cw, rowH);
+                int y1 = colsTop + (int)Math.Round(r * (rowH + rowGap));
+                int y2 = r == 4 ? colsTop + colsH : colsTop + (int)Math.Round(r * (rowH + rowGap) + rowH);
+                int bh = Math.Max(34, y2 - y1);
+                TouchButton leftBtn = r < 4 ? _plusBtns[r] : _btnPlusOther;
+                TouchButton rightBtn = r < 4 ? _minusBtns[r] : _btnMinusOther;
+                leftBtn.SetBounds(plusX, y1, colW, bh);
+                rightBtn.SetBounds(minusX, y1, colW, bh);
             }
 
-            int lastRowY = rowsY + (rowH + gap) * 2;
-            int lastRowH = Math.Max(36, contentY + contentH - lastRowY);
-            int halfW = (leftW - gap) / 2;
-            _btnPlusOther.SetBounds(pad, lastRowY, halfW, lastRowH);
-            _btnMinusOther.SetBounds(pad + halfW + gap, lastRowY, leftW - halfW - gap, lastRowH);
-
-            // Cột phải: 6 nút xếp dọc đều nhau
+            // Bên phải: 6 nút xếp dọc đúng màu goc-sua-dong.jpg
             TouchButton[] rightBtns = { _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnCancel };
             float rBtnH = (contentH - gap * (rightBtns.Length - 1)) / (float)rightBtns.Length;
             for (int i = 0; i < rightBtns.Length; i++)
@@ -328,7 +340,7 @@ namespace Kazuko_FnB.UI.Touch
                 int y2 = i == rightBtns.Length - 1
                     ? contentY + contentH
                     : contentY + (int)Math.Round(i * (rBtnH + gap) + rBtnH);
-                rightBtns[i].SetBounds(rightX, y1, rightW, Math.Max(34, y2 - y1));
+                rightBtns[i].SetBounds(rightX, y1, rightW, Math.Max(36, y2 - y1));
             }
         }
 

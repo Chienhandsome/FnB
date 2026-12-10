@@ -30,19 +30,11 @@ namespace Kazuko_FnB.UI
 
         private void DoMoveTable()
         {
-            if (_currentBill == null || _currentTable == null)
+            string earlyErr = TableTransferRules.CheckEarlyMoveOrMergeBlock(
+                _currentBill, _currentTable, SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh);
+            if (earlyErr != null)
             {
-                ShowWarning(ServiceOrderConstants.SelectTableFirst);
-                return;
-            }
-            if (_currentBill.PaidFlag != 0)
-            {
-                ShowWarning(ServiceTransferConstants.TableAlreadyPaidBlocked);
-                return;
-            }
-            if (_currentBill.TempPrintCount > 0 && !SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh)
-            {
-                ShowWarning(ServiceTransferConstants.TableTempPrintedBlocked);
+                ShowWarning(earlyErr);
                 return;
             }
 
@@ -76,19 +68,11 @@ namespace Kazuko_FnB.UI
 
         private void DoMergeTable()
         {
-            if (_currentBill == null || _currentTable == null)
+            string earlyErr = TableTransferRules.CheckEarlyMoveOrMergeBlock(
+                _currentBill, _currentTable, SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh);
+            if (earlyErr != null)
             {
-                ShowWarning(ServiceOrderConstants.SelectTableFirst);
-                return;
-            }
-            if (_currentBill.PaidFlag != 0)
-            {
-                ShowWarning(ServiceTransferConstants.TableAlreadyPaidBlocked);
-                return;
-            }
-            if (_currentBill.TempPrintCount > 0 && !SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh)
-            {
-                ShowWarning(ServiceTransferConstants.TableTempPrintedBlocked);
+                ShowWarning(earlyErr);
                 return;
             }
 

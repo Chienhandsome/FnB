@@ -42,6 +42,7 @@ namespace Kazuko_FnB.UI.Touch
         private decimal _unitPrice;
 
         public TouchOpenItemResult Result { get; private set; }
+        internal TouchQwertyKeyboard KeyboardForTest { get { return _keyboard; } }
 
         public TouchOpenItemDialog(ServiceMenuItem item, List<LookupItem> units)
         {
@@ -114,7 +115,7 @@ namespace Kazuko_FnB.UI.Touch
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
 
             _keyboard.AttachTarget(() => _txtName);
-            _keyboard.CloseRequested += delegate { TryConfirm(); };
+            _keyboard.CloseRequested += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             _btnOk.Font = _titleFont;
             _btnOk.FillColor = TouchPalette.SuccessButtonBack;

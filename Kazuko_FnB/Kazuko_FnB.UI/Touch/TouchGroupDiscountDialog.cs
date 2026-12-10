@@ -20,26 +20,22 @@ namespace Kazuko_FnB.UI.Touch
 
         private readonly Panel _header = new Panel();
         private readonly Label _lblTitle = new Label();
-        private readonly Label _lblSubtitle = new Label();
 
         private readonly Label[] _fieldLabels = new Label[4];
         private readonly TouchButton[] _fieldButtons = new TouchButton[4];
+        private readonly Label[] _pctLabels = new Label[4];
         private readonly decimal[] _rates = new decimal[4];
-        private readonly string[] _rawInputs = { "0", "0", "0", "0" };
         private readonly Label _lblError = new Label();
 
-        private readonly List<TouchButton> _numKeys = new List<TouchButton>();
-        private readonly Dictionary<string, TouchButton> _keyMap = new Dictionary<string, TouchButton>(StringComparer.Ordinal);
-        private readonly TouchButton _btnApply = new TouchButton { Text = "Thực hiện" };
-        private readonly TouchButton _btnCancel = new TouchButton { Text = "Hủy bỏ" };
+        private readonly TouchButton _btnApply = new TouchButton { Text = "THỰC HIỆN" };
+        private readonly TouchButton _btnCancel = new TouchButton { Text = "HỦY BỎ" };
 
         private readonly Font _titleFont;
-        private readonly Font _subFont;
+        private readonly Font _labelFont;
         private readonly Font _valFont;
-        private readonly Font _keyFont;
+        private readonly Font _btnFont;
 
-        private int _activeIndex;
-        private bool _replaceOnNext = true;
+        private static readonly string[] GroupCaptions = { "ĐỒ ĂN", "ĐỒ UỐNG", "DỊCH VỤ", "ĐỒ KHÁC" };
 
         public GroupDiscountInput Result
         {
@@ -55,30 +51,30 @@ namespace Kazuko_FnB.UI.Touch
             }
         }
 
+        internal bool SuppressPopup { get; set; }
         internal TouchButton FieldButtonForTest(int idx) { return idx >= 0 && idx < 4 ? _fieldButtons[idx] : null; }
         internal TouchButton ApplyButtonForTest { get { return _btnApply; } }
         internal TouchButton CancelButtonForTest { get { return _btnCancel; } }
-        internal TouchButton KeyForTest(string k) { TouchButton b; return _keyMap.TryGetValue(k, out b) ? b : null; }
+        internal Label TitleLabelForTest { get { return _lblTitle; } }
 
         public TouchGroupDiscountDialog()
         {
-            Text = "GIẢM GIÁ THEO NHÓM";
+            Text = "GIẢM GIÁ THEO NHÓM HÀNG";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
             DoubleBuffered = true;
             KeyPreview = true;
-            BackColor = TouchPalette.DialogBackground;
+            BackColor = TouchPalette.OrderBackground;
 
             float s = DeviceDpi / 96f;
-            Size = new Size((int)(740 * s), (int)(480 * s));
+            Size = new Size(Math.Min(1366, (int)(980 * s)), Math.Min(720, (int)(560 * s)));
 
-            _titleFont = TouchPalette.CreateHeadingFont(3f, FontStyle.Bold);
-            _subFont = TouchPalette.CreateBodyFont(0.5f, FontStyle.Regular);
-            _valFont = TouchPalette.CreateHeadingFont(2.5f, FontStyle.Bold);
-            _keyFont = TouchPalette.CreateHeadingFont(3f, FontStyle.Bold);
+            _titleFont = TouchPalette.CreateHeadingFont(2f, FontStyle.Bold);
+            _labelFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
+            _valFont = TouchPalette.CreateHeadingFont(4f, FontStyle.Bold);
+            _btnFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
 
             BuildControls();
-            SelectField(0);
             RefreshFields();
             _built = true;
             PerformLayout();
@@ -95,6 +91,7 @@ namespace Kazuko_FnB.UI.Touch
                 return null;
             using (var dlg = new TouchGroupDiscountDialog())
             {
+                dlg.WindowState = FormWindowState.Maximized;
                 return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.Result : null;
             }
         }
@@ -104,9 +101,9 @@ namespace Kazuko_FnB.UI.Touch
             var dlg = new TouchGroupDiscountDialog();
             dlg._rates[0] = 10m;
             dlg._rates[1] = 15m;
-            dlg._rawInputs[0] = "10";
-            dlg._rawInputs[1] = "15";
             dlg.RefreshFields();
+            dlg.WindowState = FormWindowState.Normal;
+            dlg.Size = new Size(1366, 768);
             return dlg;
         }
 
@@ -123,31 +120,24 @@ namespace Kazuko_FnB.UI.Touch
 
         private void BuildControls()
         {
-            _header.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblTitle.Text = "GIẢM GIÁ THEO NHÓM";
+            _header.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.Text = "GIẢM GIÁ THEO NHÓM HÀNG";
             _lblTitle.Font = _titleFont;
             _lblTitle.ForeColor = TouchPalette.TextLight;
-            _lblTitle.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblTitle.TextAlign = ContentAlignment.MiddleLeft;
-
-            _lblSubtitle.Text = "Nhập tỉ lệ % giảm giá cho từng loại đồ";
-            _lblSubtitle.Font = _subFont;
-            _lblSubtitle.ForeColor = TouchPalette.TextLight;
-            _lblSubtitle.BackColor = TouchPalette.DialogHeaderBackground;
-            _lblSubtitle.TextAlign = ContentAlignment.MiddleLeft;
+            _lblTitle.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            _lblTitle.AutoEllipsis = true;
             _header.Controls.Add(_lblTitle);
-            _header.Controls.Add(_lblSubtitle);
             Controls.Add(_header);
 
-            string[] captions = { "Đồ ăn (%):", "Đồ uống (%):", "Dịch vụ (%):", "Đồ khác (%):" };
             for (int i = 0; i < 4; i++)
             {
                 var lbl = new Label
                 {
-                    Text = captions[i],
-                    Font = _subFont,
-                    ForeColor = TouchPalette.TextDark,
-                    BackColor = TouchPalette.DialogBackground,
+                    Text = GroupCaptions[i],
+                    Font = _labelFont,
+                    ForeColor = TouchPalette.TextLight,
+                    BackColor = TouchPalette.OrderBackground,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
                 var btn = new TouchButton
@@ -155,149 +145,78 @@ namespace Kazuko_FnB.UI.Touch
                     Font = _valFont,
                     FillColor = TouchPalette.InputSurface,
                     ForeColor = TouchPalette.TextDark,
-                    BorderColor = TouchPalette.PrimaryButtonBack,
-                    SelectedBorderColor = TouchPalette.WarningButtonBack
+                    BorderColor = TouchPalette.ButtonLightBorder,
+                    CornerRadius = 6,
+                    RightAlignText = true
+                };
+                var pct = new Label
+                {
+                    Text = "%",
+                    Font = _labelFont,
+                    ForeColor = TouchPalette.TextLight,
+                    BackColor = TouchPalette.OrderBackground,
+                    TextAlign = ContentAlignment.MiddleLeft
                 };
                 int captured = i;
-                btn.Click += delegate { SelectField(captured); };
+                btn.Click += delegate { EditFieldRate(captured); };
                 _fieldLabels[i] = lbl;
                 _fieldButtons[i] = btn;
+                _pctLabels[i] = pct;
                 Controls.Add(lbl);
                 Controls.Add(btn);
+                Controls.Add(pct);
             }
 
-            _lblError.Font = _subFont;
-            _lblError.ForeColor = TouchPalette.TotalHighlightFore;
-            _lblError.BackColor = TouchPalette.DialogBackground;
+            _lblError.Font = _labelFont;
+            _lblError.ForeColor = TouchPalette.LoginErrorFore;
+            _lblError.BackColor = TouchPalette.OrderBackground;
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
+            _lblError.AutoEllipsis = true;
             Controls.Add(_lblError);
 
-            string[] keys = { "7", "8", "9", "4", "5", "6", "1", "2", "3", "0", ".", "⌫", "Xóa ô", "Xóa hết" };
-            for (int i = 0; i < keys.Length; i++)
-            {
-                string k = keys[i];
-                bool isWarn = k == "⌫" || k == "Xóa ô" || k == "Xóa hết";
-                var btn = new TouchButton
-                {
-                    Text = k,
-                    Font = k.Length > 3 ? _subFont : _keyFont,
-                    FillColor = isWarn
-                        ? TouchPalette.WarningButtonBack
-                        : (k == "." ? TouchPalette.KeyAccentBack : TouchPalette.KeyButtonBack),
-                    ForeColor = isWarn ? TouchPalette.TextLight : TouchPalette.TextDark
-                };
-                string captured = k;
-                btn.Click += delegate { HandleKey(captured); };
-                _numKeys.Add(btn);
-                _keyMap[k] = btn;
-                Controls.Add(btn);
-            }
-
-            _btnApply.Font = _titleFont;
-            _btnApply.FillColor = TouchPalette.SuccessButtonBack;
+            _btnApply.Font = _btnFont;
+            _btnApply.FillColor = TouchPalette.LineEditPlusBack;
             _btnApply.ForeColor = TouchPalette.TextLight;
+            _btnApply.BorderColor = TouchPalette.ButtonLightBorder;
+            _btnApply.CornerRadius = 8;
             _btnApply.Click += delegate { TryConfirm(); };
 
-            _btnCancel.Font = _titleFont;
-            _btnCancel.FillColor = TouchPalette.DangerButtonBack;
+            _btnCancel.Font = _btnFont;
+            _btnCancel.FillColor = TouchPalette.LineEditCancelBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
+            _btnCancel.BorderColor = TouchPalette.ButtonLightBorder;
+            _btnCancel.CornerRadius = 8;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.Add(_btnApply);
             Controls.Add(_btnCancel);
         }
 
-        private void SelectField(int idx)
+        private void EditFieldRate(int idx)
         {
-            _activeIndex = Math.Max(0, Math.Min(3, idx));
-            _replaceOnNext = true;
-            _lblError.Text = "";
-            for (int i = 0; i < 4; i++)
-            {
-                bool active = i == _activeIndex;
-                _fieldButtons[i].IsSelected = active;
-                _fieldButtons[i].FillColor = active ? TouchPalette.ActiveInputBack : TouchPalette.InputSurface;
-                _fieldButtons[i].Invalidate();
-            }
-        }
-
-        private void HandleKey(string key)
-        {
-            _lblError.Text = "";
-            if (key == "Xóa hết")
-            {
-                for (int i = 0; i < 4; i++)
-                {
-                    _rates[i] = 0m;
-                    _rawInputs[i] = "0";
-                }
-                _replaceOnNext = true;
-                RefreshFields();
+            if (idx < 0 || idx >= 4)
                 return;
-            }
-            if (key == "Xóa ô")
+            _lblError.Text = "";
+            decimal? entered = TouchNumpadDialog.Ask(this, new TouchNumpadRequest
             {
-                _rates[_activeIndex] = 0m;
-                _rawInputs[_activeIndex] = "0";
-                _replaceOnNext = true;
-                RefreshFields();
+                Title = "GIẢM GIÁ " + GroupCaptions[idx],
+                Subtitle = "",
+                InitialValue = _rates[idx],
+                MinValue = 0m,
+                MaxValue = 100m,
+                AllowDecimal = true,
+                DecimalPlaces = 2
+            }, SuppressPopup);
+            if (!entered.HasValue)
                 return;
-            }
-
-            string raw = _rawInputs[_activeIndex];
-            if (key == "⌫")
-            {
-                _replaceOnNext = false;
-                raw = raw.Length <= 1 ? "0" : raw.Substring(0, raw.Length - 1);
-            }
-            else if (key == ".")
-            {
-                if (_replaceOnNext)
-                {
-                    raw = "0.";
-                    _replaceOnNext = false;
-                }
-                else if (raw.IndexOf('.') < 0)
-                {
-                    raw += ".";
-                }
-            }
-            else
-            {
-                if (_replaceOnNext || raw == "0")
-                {
-                    raw = key;
-                    _replaceOnNext = false;
-                }
-                else if (raw.Length < 6)
-                {
-                    raw += key;
-                }
-            }
-
-            decimal parsed;
-            if (!NumberInput.TryParseForBox(raw, 2, false, out parsed))
-                parsed = 0m;
-            if (parsed > 100m)
-            {
-                _lblError.Text = "Tỉ lệ giảm giá chỉ từ 0 đến 100%.";
-                parsed = 100m;
-                raw = "100";
-            }
-            _rawInputs[_activeIndex] = raw;
-            _rates[_activeIndex] = Math.Max(0m, Math.Min(100m, parsed));
+            _rates[idx] = Math.Max(0m, Math.Min(100m, entered.Value));
             RefreshFields();
         }
 
         private void RefreshFields()
         {
             for (int i = 0; i < 4; i++)
-            {
-                string text = i == _activeIndex && _rawInputs[i].EndsWith(".", StringComparison.Ordinal)
-                    ? _rawInputs[i] + " %"
-                    : NumberInput.FormatForDisplay(_rates[i], 2, true) + " %";
-                _fieldButtons[i].Text = text;
-            }
+                _fieldButtons[i].Text = NumberInput.FormatForDisplay(_rates[i], 2, true);
         }
 
         private void TryConfirm()
@@ -337,61 +256,45 @@ namespace Kazuko_FnB.UI.Touch
             if (!_built || w < 300 || h < 240)
                 return;
 
-            int pad = (int)(12 * s);
-            int gap = (int)(8 * s);
-            int headerH = (int)(58 * s);
-            _header.SetBounds(0, 0, w, headerH);
-            _lblTitle.SetBounds(pad, (int)(6 * s), w - pad * 2, (int)(26 * s));
-            _lblSubtitle.SetBounds(pad, (int)(32 * s), w - pad * 2, (int)(22 * s));
+            int pad = Math.Max(8, (int)(10 * s));
+            int gap = Math.Max(8, (int)(10 * s));
+            int headerH = Math.Max(40, Math.Min((int)(52 * s), h * 8 / 100));
+            _header.SetBounds(pad, pad, w - pad * 2, headerH);
+            _lblTitle.SetBounds(pad, 0, Math.Max(40, _header.Width - pad * 2), headerH);
 
-            int bottomH = (int)(52 * s);
-            int y = headerH + pad;
-            int contentH = Math.Max(180, h - y - bottomH - pad * 2);
-            int cw = w - pad * 2;
-            int leftW = (cw - gap * 2) * 52 / 100;
-            int rightX = pad + leftW + gap * 2;
-            int rightW = Math.Max(140, cw - leftW - gap * 2);
+            int y = _header.Bottom + Math.Max(14, (int)(18 * s));
+            int rowH = Math.Max(38, Math.Min((int)(46 * s), h * 7 / 100));
+            int rowGap = Math.Max(10, (int)(14 * s));
+            int pctW = Math.Max(26, (int)(32 * s));
+            int boxW = Math.Max((int)(180 * s), Math.Min((int)(240 * s), w * 20 / 100));
+            int pctX = w - pad - pctW;
+            int boxX = pctX - (int)(6 * s) - boxW;
+            int lblW = Math.Max(120, boxX - pad - gap);
 
-            int rowH = (int)(50 * s);
-            int capW = (int)(116 * s);
-            int valW = Math.Max(80, leftW - capW - gap);
             for (int i = 0; i < 4; i++)
             {
-                int ry = y + i * (rowH + gap);
-                _fieldLabels[i].SetBounds(pad, ry, capW, rowH);
-                _fieldButtons[i].SetBounds(pad + capW + gap, ry, valW, rowH);
+                int ry = y + i * (rowH + rowGap);
+                _fieldLabels[i].SetBounds(pad + (int)(4 * s), ry, lblW, rowH);
+                _fieldButtons[i].SetBounds(boxX, ry, boxW, rowH);
+                _pctLabels[i].SetBounds(pctX, ry, pctW, rowH);
             }
-            _lblError.SetBounds(pad, y + 4 * (rowH + gap), leftW, Math.Max(22, contentH - 4 * (rowH + gap)));
 
-            float krh = (contentH - gap * 4) / 5f;
-            float kcw = (rightW - gap * 2) / 3f;
-            for (int r = 0; r < 4; r++)
-            {
-                int ry1 = y + (int)Math.Round(r * (krh + gap));
-                int ry2 = y + (int)Math.Round(r * (krh + gap) + krh);
-                for (int c = 0; c < 3; c++)
-                {
-                    int rx1 = rightX + (int)Math.Round(c * (kcw + gap));
-                    int rx2 = c == 2 ? rightX + rightW : rightX + (int)Math.Round(c * (kcw + gap) + kcw);
-                    _numKeys[r * 3 + c].SetBounds(rx1, ry1, Math.Max(20, rx2 - rx1), Math.Max(24, ry2 - ry1));
-                }
-            }
-            int r5Y = y + (int)Math.Round(4 * (krh + gap));
-            int r5H = Math.Max(28, y + contentH - r5Y);
-            int halfR = (rightW - gap) / 2;
-            _numKeys[12].SetBounds(rightX, r5Y, halfR, r5H);
-            _numKeys[13].SetBounds(rightX + halfR + gap, r5Y, rightW - halfR - gap, r5H);
+            int btnH = Math.Max(46, (int)(52 * s));
+            int btnW = Math.Max(130, Math.Min((int)(168 * s), (w - pad * 3) / 4));
+            int by = h - pad - btnH;
+            int cancelX = w - pad - btnW;
+            int applyX = cancelX - gap - btnW;
+            _btnApply.SetBounds(applyX, by, btnW, btnH);
+            _btnCancel.SetBounds(cancelX, by, btnW, btnH);
 
-            int by = h - pad - bottomH;
-            int bw = (cw - gap) / 2;
-            _btnApply.SetBounds(pad, by, bw, bottomH);
-            _btnCancel.SetBounds(pad + bw + gap, by, cw - bw - gap, bottomH);
+            int errY = y + 4 * (rowH + rowGap);
+            _lblError.SetBounds(pad, errY, Math.Max(100, applyX - pad * 2), Math.Max(26, by - errY - gap));
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            using (var pen = new Pen(TouchPalette.DialogHeaderBackground, 2f))
+            using (var pen = new Pen(TouchPalette.ButtonLightBorder, 2f))
                 e.Graphics.DrawRectangle(pen, 1, 1, ClientSize.Width - 2, ClientSize.Height - 2);
         }
 
@@ -400,9 +303,9 @@ namespace Kazuko_FnB.UI.Touch
             if (disposing)
             {
                 _titleFont.Dispose();
-                _subFont.Dispose();
+                _labelFont.Dispose();
                 _valFont.Dispose();
-                _keyFont.Dispose();
+                _btnFont.Dispose();
             }
             base.Dispose(disposing);
         }

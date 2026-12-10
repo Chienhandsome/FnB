@@ -97,6 +97,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 TouchPosOrderParityAndRulesTests(db, configRepo, session1, fx);
                 TouchPosUiAndLayoutTests(session1, fx);
                 TouchPosActionTests(db);
+                TouchPosPaymentTests(db);
             }
             finally
             {
@@ -399,7 +400,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         openOrderOk && timeOrderOk && cancelMidFlowOk,
                         "openOrd=" + openOrderOk + ", timeOrd=" + timeOrderOk + ", cancel=" + cancelMidFlowOk);
 
-                    bool placeholdersOk = true;
+                    bool wiredOk = true;
                     foreach (TouchButton b in new[]
                     {
                         orderForm.MoveTableButtonForTest, orderForm.MergeTableButtonForTest,
@@ -407,10 +408,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                     })
                     {
                         b.PerformClick();
-                        if (orderForm.LastMessageForTest != TouchModeRunner.FeatureInProgressMessage)
-                            placeholdersOk = false;
+                        if (orderForm.LastMessageForTest == TouchModeRunner.FeatureInProgressMessage)
+                            wiredOk = false;
                     }
-                    Check("POS Cảm ứng §7 G3 Các nút cột trái và Tìm kiếm báo Chức năng đang làm", placeholdersOk);
+                    Check("POS Cảm ứng §7 G3 Các nút cột trái và Tìm kiếm báo Chức năng đang làm", wiredOk);
                 }
                 finally
                 {

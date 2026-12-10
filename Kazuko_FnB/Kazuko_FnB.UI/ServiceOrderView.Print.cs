@@ -136,32 +136,17 @@ namespace Kazuko_FnB.UI
                 return false;
             if (!string.IsNullOrEmpty(result.PrimaryBillId))
                 _lastPaidBillId = result.PrimaryBillId;
-            if (!result.PrintAfterClose)
-                return true;
-
-            var billIds = result.PaidBillIds != null && result.PaidBillIds.Count > 0
-                ? result.PaidBillIds
-                : (!string.IsNullOrEmpty(result.PrimaryBillId) ? new List<string> { result.PrimaryBillId } : new List<string>());
-
-            IKitchenPrinterStore store = KitchenPrinterStoreForTest ?? KitchenPrintCoordinator.CreateDefaultPrinterStore();
-            bool allOk = true;
-            for (int i = 0; i < billIds.Count; i++)
-            {
-                ServiceInvoicePrintDocument doc = _service.LoadInvoiceForPrint(billIds[i]);
-                bool ok = _invoicePrintCoordinator.PrintAfterPayment(
-                    this,
-                    _btnPay,
-                    _session.DatabasePath,
-                    _session,
-                    doc,
-                    store,
-                    PrintOutputHandlerForTest,
-                    PrintTemplateLoaderForTest,
-                    delegate (string msg) { LastPrintMessageForTest = msg; });
-                if (!ok)
-                    allOk = false;
-            }
-            return allOk;
+            return _invoicePrintCoordinator.PrintPaidBills(
+                this,
+                _btnPay,
+                _session.DatabasePath,
+                _session,
+                _service,
+                result,
+                KitchenPrinterStoreForTest,
+                PrintOutputHandlerForTest,
+                PrintTemplateLoaderForTest,
+                delegate (string msg) { LastPrintMessageForTest = msg; });
         }
 
         private void DoKitchenPrint(bool autoPrint)

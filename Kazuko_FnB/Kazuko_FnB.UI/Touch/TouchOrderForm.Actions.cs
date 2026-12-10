@@ -16,10 +16,10 @@ namespace Kazuko_FnB.UI.Touch
             _btnCancelBill.Click += delegate { ClearLineSelection(); DoCancelBill(); };
             _btnCheckItems.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
             _btnDiscount.Click += delegate { ClearLineSelection(); DoApplyGroupDiscount(); };
-            _btnMoveTable.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
-            _btnMergeTable.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnMoveTable.Click += delegate { ClearLineSelection(); DoMoveTable(); };
+            _btnMergeTable.Click += delegate { ClearLineSelection(); DoMergeTable(); };
             _btnKitchen.Click += delegate { ClearLineSelection(); DoKitchenPrint(false); };
-            _btnPay.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnPay.Click += delegate { ClearLineSelection(); DoPay(); };
             _btnSearch.Click += delegate { ClearLineSelection(); DoOpenSearchDialog(); };
             _btnClose.Click += delegate { Close(); };
 

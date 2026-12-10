@@ -170,13 +170,16 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
             _numCash.Enabled = !_chkDebt.Checked;
-            decimal rem = Math.Max(0m, due - _numVoucher.Value - _numPrepaid.Value - _numPoints.Value - _numCard.Value - _numTransfer.Value);
-            _numCash.Value = _chkDebt.Checked ? 0m : rem;
+            decimal nonCash = _numVoucher.Value + _numPrepaid.Value + _numPoints.Value;
+            _numCash.Value = PaymentAllocationRules.CalcDefaultCash(due, nonCash, _numCard.Value, _numTransfer.Value, _chkDebt.Checked);
         }
 
         private decimal CurrentNetDue()
         {
-            return _ctx.TotalBills + (_customerState != null ? _customerState.OldDebt : 0m) - _ctx.TotalDeposit;
+            return PaymentAllocationRules.CalcNetDue(
+                _ctx.TotalBills,
+                _customerState != null ? _customerState.OldDebt : 0m,
+                _ctx.TotalDeposit);
         }
 
         private void UpdateChangeAndStatus()

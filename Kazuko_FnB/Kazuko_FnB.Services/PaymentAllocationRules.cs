@@ -284,6 +284,54 @@ namespace Kazuko_FnB.Services
             return Math.Min(availablePoints, maxByDue);
         }
 
+        /// <summary>Số tiền phải thanh toán (TONGTIEN = TotalBills + OldDebt - TotalDeposit), dùng chung desktop và POS cảm ứng.</summary>
+        public static decimal CalcNetDue(decimal totalBills, decimal oldDebt, decimal totalDeposit)
+        {
+            return totalBills + oldDebt - totalDeposit;
+        }
+
+        /// <summary>Số tiền mặt mặc định gợi ý trong ô "Khách đưa", dùng chung desktop và POS cảm ứng.</summary>
+        public static decimal CalcDefaultCash(decimal netDue, decimal nonCash, decimal card, decimal transfer, bool isDebt)
+        {
+            if (netDue <= 0m || isDebt)
+                return 0m;
+            return Math.Max(0m, netDue - nonCash - card - transfer);
+        }
+
+        /// <summary>
+        /// Kiểm tra danh sách bill chuẩn bị thanh toán có bill mở từ ngày cũ cần cảnh báo chuyển ngày hay không,
+        /// gọi đúng <see cref="OrderCalculator.ResolveBusinessDateForPayment"/> theo cấu hình hiện hành.
+        /// </summary>
+        public static bool HasDateTransferWarning(
+            IList<PaymentBillSlice> bills,
+            int businessDateMode,
+            DateTime serverDate,
+            out DateTime oldestOpenDate)
+        {
+            oldestOpenDate = serverDate.Date;
+            if (bills == null || bills.Count == 0)
+                return false;
+            bool anyWarn = false;
+            DateTime earliest = DateTime.MaxValue;
+            for (int i = 0; i < bills.Count; i++)
+            {
+                PaymentBillSlice b = bills[i];
+                if (b == null)
+                    continue;
+                bool warn;
+                OrderCalculator.ResolveBusinessDateForPayment(businessDateMode, b.OpenDate, serverDate, out warn);
+                if (warn)
+                {
+                    anyWarn = true;
+                    if (b.OpenDate.Date < earliest)
+                        earliest = b.OpenDate.Date;
+                }
+            }
+            if (anyWarn && earliest != DateTime.MaxValue)
+                oldestOpenDate = earliest;
+            return anyWarn;
+        }
+
         private static decimal Take(ref decimal source, ref decimal need)
         {
             if (source <= 0m || need <= 0m)

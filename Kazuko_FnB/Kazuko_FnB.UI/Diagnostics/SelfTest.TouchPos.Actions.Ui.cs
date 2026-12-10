@@ -162,23 +162,27 @@ namespace Kazuko_FnB.UI.Diagnostics
                 g6ColsOk && g6FoldSearchOk && g6PickOk,
                 "cols=" + g6ColsOk + ", fold=" + g6FoldSearchOk + ", pick=" + g6PickOk);
 
-            // 5. G7 Giảm giá nhóm + Hộp ghi chú có ghi chú mẫu + Hộp giảm giá dòng + Hộp chọn giá cảm ứng
+            // 5. G7 Giảm giá nhóm (chạm ô mở bàn phím số) + Hộp ghi chú có ghi chú mẫu + Hộp giảm giá dòng + Hộp chọn giá cảm ứng
             bool g7Ok = false;
             using (var g7 = new TouchGroupDiscountDialog())
             {
+                g7.SuppressPopup = true;
                 ShowFormOffscreen(g7, g7.Size);
                 try
                 {
-                    g7.KeyForTest("1").PerformClick();
-                    g7.KeyForTest("5").PerformClick();
+                    TouchNumpadDialog.PromptOverrideForTest = req => 15m;
+                    g7.FieldButtonForTest(0).PerformClick();
+                    TouchNumpadDialog.PromptOverrideForTest = req => 20m;
                     g7.FieldButtonForTest(1).PerformClick();
-                    g7.KeyForTest("2").PerformClick();
-                    g7.KeyForTest("0").PerformClick();
                     g7.ApplyButtonForTest.PerformClick();
                     g7Ok = g7.Result.FoodRate == 15m && g7.Result.DrinkRate == 20m
                         && g7.Result.ServiceRate == 0m && g7.Result.OtherRate == 0m;
                 }
-                finally { if (!g7.IsDisposed) g7.Close(); }
+                finally
+                {
+                    TouchNumpadDialog.PromptOverrideForTest = null;
+                    if (!g7.IsDisposed) g7.Close();
+                }
             }
 
             List<LineNoteNode> noteNodes = new LineNoteRepository(db).LoadAll();
