@@ -104,6 +104,7 @@ namespace Kazuko_FnB.UI
                 tree.LineColor = strong;
                 tree.BorderStyle = BorderStyle.FixedSingle;
                 ThemedBorder.AttachNonClient(tree);
+                ThemedNativeParts.AttachTreeSelection(tree);
                 return;
             }
 
@@ -262,6 +263,7 @@ namespace Kazuko_FnB.UI
             g.EnableHeadersVisualStyles = false;
             g.BorderStyle = BorderStyle.FixedSingle;
             ThemedBorder.AttachGrid(g); // viền cam đè lên viền đen của lưới, không đổi bố cục (S4)
+            ThemedNativeParts.AttachGridChecks(g);
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;

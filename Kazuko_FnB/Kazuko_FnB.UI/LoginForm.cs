@@ -36,15 +36,15 @@ namespace Kazuko_FnB.UI
         private readonly InputBox _user = new InputBox();
         private readonly Label _lblPass = new Label();
         private readonly InputBox _pass = new InputBox();
-        private readonly CheckBox _remember = new CheckBox();
-        private readonly CheckBox _auto = new CheckBox();
+        private readonly CheckBox _remember = new ThemedCheckBox();
+        private readonly CheckBox _auto = new ThemedCheckBox();
         private readonly Label _error = new Label();
         private readonly FlatButton _btnLogin = new FlatButton();
 
         private readonly Panel _pageDb = new Panel();
         private readonly Label _lblConn = new Label();
-        private readonly RadioButton _rbLocal = new RadioButton();
-        private readonly RadioButton _rbServer = new RadioButton();
+        private readonly RadioButton _rbLocal = new ThemedRadioButton();
+        private readonly RadioButton _rbServer = new ThemedRadioButton();
         private readonly Label _lblHost = new Label();
         private readonly InputBox _host = new InputBox();
         private readonly Label _lblPort = new Label();

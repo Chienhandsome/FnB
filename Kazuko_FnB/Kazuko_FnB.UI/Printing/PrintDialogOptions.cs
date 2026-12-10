@@ -6,7 +6,7 @@ namespace Kazuko_FnB.UI.Printing
 {
     /// <summary>
     /// Cấu hình giao diện và thứ tự/mặc định mẫu in cho <see cref="PrintTemplateDialog"/>:
-    /// hỗ trợ cả hộp "CHỌN MẪU IN" (A1, danh sách, OK/Cancel) và hộp "IN BÁO CÁO" (B, ô thả, Thực hiện/Thoát).
+    /// hỗ trợ cả hộp "CHỌN MẪU IN" (A1, danh sách, Chấp nhận/Thoát) và hộp "IN BÁO CÁO" (B, ô thả, Thực hiện/Thoát).
     /// </summary>
     internal sealed class PrintDialogOptions
     {
@@ -29,8 +29,8 @@ namespace Kazuko_FnB.UI.Printing
             {
                 Title = PrintConstants.SelectTemplateDialogTitle,
                 Subtitle = "Chọn mẫu in và hình thức xuất báo cáo",
-                OkButtonText = "OK",
-                CancelButtonText = "Cancel",
+                OkButtonText = "Chấp nhận",
+                CancelButtonText = "Thoát",
                 UseComboBox = false,
                 SelectLastByDefault = true
             };

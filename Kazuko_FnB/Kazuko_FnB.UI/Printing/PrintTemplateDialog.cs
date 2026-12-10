@@ -30,10 +30,10 @@ namespace Kazuko_FnB.UI.Printing
 
         private readonly Panel _optionsPanel = new Panel { Tag = "surface" };
         private readonly Label _lblOptions = new Label { AutoSize = false, Text = "Tùy chọn", TextAlign = ContentAlignment.MiddleLeft };
-        private readonly RadioButton _rbPreview = new RadioButton { Text = "Xem trên màn hình", Checked = true, AutoSize = false };
-        private readonly RadioButton _rbPrint = new RadioButton { Text = "In ra máy in", Checked = false, AutoSize = false };
-        private readonly RadioButton _rbExcel = new RadioButton { Text = "Xuất excel", Checked = false, AutoSize = false };
-        private readonly RadioButton _rbPdf = new RadioButton { Text = "Xuất pdf", Checked = false, AutoSize = false };
+        private readonly RadioButton _rbPreview = new ThemedRadioButton { Text = "Xem trên màn hình", Checked = true, AutoSize = false };
+        private readonly RadioButton _rbPrint = new ThemedRadioButton { Text = "In ra máy in", Checked = false, AutoSize = false };
+        private readonly RadioButton _rbExcel = new ThemedRadioButton { Text = "Xuất excel", Checked = false, AutoSize = false };
+        private readonly RadioButton _rbPdf = new ThemedRadioButton { Text = "Xuất pdf", Checked = false, AutoSize = false };
 
         private readonly ComboBox _cboPrinter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _printerFrame;
@@ -90,8 +90,8 @@ namespace Kazuko_FnB.UI.Printing
             _templateFrame = new FieldFrame(_cboTemplates, 0);
             _printerFrame = new FieldFrame(_cboPrinter, 0);
 
-            string cancelText = string.IsNullOrWhiteSpace(_options.CancelButtonText) ? "Cancel" : _options.CancelButtonText;
-            string okText = string.IsNullOrWhiteSpace(_options.OkButtonText) ? "OK" : _options.OkButtonText;
+            string cancelText = string.IsNullOrWhiteSpace(_options.CancelButtonText) ? "Thoát" : _options.CancelButtonText;
+            string okText = string.IsNullOrWhiteSpace(_options.OkButtonText) ? "Chấp nhận" : _options.OkButtonText;
 
             _btnCancel = AddButton(cancelText, null, delegate
             {
