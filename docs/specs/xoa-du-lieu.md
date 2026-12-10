@@ -82,3 +82,5 @@ Chỗ không suy được, phải thử mới biết: nợ đầu (`LOAI = 98, 9
 8. Không đụng danh mục, tài khoản, cấu hình, mẫu in và các tệp phụ (AppFood, HĐĐT, TV).
 
 **Nghiệm thu (trên bản sao CSDL):** mỗi ô chỉ xóa đúng bảng của nó; dòng đúng ngày chọn còn nguyên; bàn đang có khách còn nguyên; sai mật khẩu hoặc sao lưu lỗi thì không đổi dòng nào; danh mục không đổi số bản ghi.
+
+**Chiến chốt thêm 10/12 (bảng lương):** bản mới tạo TBANGLUONG không có NGAY. Bảng lương không có NGAY thì xét theo THANG, NAM: xóa khi cả tháng đó nằm trước ngày chọn (chọn 15/06: tháng 5 trở về trước bị xóa, tháng 6 giữ). Có NGAY thì vẫn theo NGAY.
