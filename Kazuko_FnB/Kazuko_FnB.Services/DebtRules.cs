@@ -166,6 +166,15 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
+        /// Số tiền thu trên hộp phải bằng tổng cột "Lần này" (spec §7 T1, như app gốc). Trả null nếu khớp.
+        /// </summary>
+        public static string CheckCollectAmount(decimal amount, IEnumerable<DebtAllocationLine> lines)
+        {
+            decimal allocated = SumAllocations(lines);
+            return amount == allocated ? null : DebtConstants.AmountNotAllocated(amount, allocated);
+        }
+
+        /// <summary>
         /// Kiểm tra đầu vào hộp "Thu nợ theo đơn" trước khi ghi DB (spec §3, §6 #5, §7 T1):
         /// bắt buộc khách hàng, số phiếu, cửa hàng, tài khoản ngân hàng khi chuyển khoản,
         /// mỗi dòng không âm và không vượt quá Còn nợ của đơn đó, tổng thu &gt; 0.

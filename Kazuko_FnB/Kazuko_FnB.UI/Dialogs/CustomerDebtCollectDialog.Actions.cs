@@ -266,6 +266,15 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_billGrid.IsCurrentCellInEditMode)
                 _billGrid.EndEdit();
 
+            // Đọc Value trước: ô đang gõ dở được chốt và phân bổ lại ngay.
+            string amountError = DebtRules.CheckCollectAmount(_numAmount.Value, _allocations);
+            if (amountError != null)
+            {
+                ShowWarning(amountError);
+                _numAmount.Focus();
+                return;
+            }
+
             var req = new DebtCollectRequest
             {
                 CustomerId = _customer.Id,

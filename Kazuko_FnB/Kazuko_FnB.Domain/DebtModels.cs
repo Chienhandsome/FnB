@@ -34,6 +34,14 @@ namespace Kazuko_FnB.Domain
         public const string AllocationNegative = "Số tiền thu cho từng đơn không được âm.";
         public const string AllocationBillDuplicated = "Danh sách phân bổ có hóa đơn bị trùng.";
 
+        public static string AmountNotAllocated(decimal amount, decimal allocated)
+        {
+            return string.Format(
+                "Số tiền thu {0} không khớp tổng phân bổ {1}. Mời bạn sửa số tiền thu hoặc cột \"Lần này\".",
+                FormatMoneyVi(amount),
+                FormatMoneyVi(allocated));
+        }
+
         public static string AllocationExceedsDebt(string billNumber, decimal remaining, decimal requested)
         {
             return string.Format(
