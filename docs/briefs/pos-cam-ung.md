@@ -16,12 +16,16 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
   hóa đơn ngày cũ; sửa bố cục sửa dòng, bàn phím số, giảm giá nhóm theo ảnh gốc. Selftest 1981/0 -> 1989/0.
   Mốc 1 đã code đủ.
 
+- p4 `4d7d701` (mốc 2): hộp Đang mở, chuyển một món sang hóa đơn khác, trả bằng thẻ trả trước.
+  Selftest 1988/1 -> 1993/0 (ca kiểm kê §6 #8 lúc đạt lúc lỗi trên cùng mã, không liên quan POS).
 ## Còn
-- Mốc 2: theo `index.md`.
-- Thẻ trả trước gắn hồ sơ khách: desktop tự trừ, cảm ứng chưa (mốc 2), màn thanh toán đang báo thu tiền mặt.
+- Mốc 2 còn: theo `index.md` (thống kê, bánh răng cột hiển thị, tách bàn, coupon, điểm, trả đồ...).
+- Thẻ trả trước gắn hồ sơ khách: cảm ứng không tự trừ, giống bản cảm ứng gốc (chỉ trừ khi bấm chọn thẻ); desktop thì tự trừ.
 - Nút mệnh giá (lần đầu thay số gợi ý, sau đó cộng dồn) chưa đối chiếu được mã app gốc.
 
 ## Chưa kiểm
 - Chưa mở chạy tay trên máy; mới xem ảnh 1366x768 100%; chưa có màn cảm ứng thật; chưa in chế biến ra máy in thật.
 - Chưa đối chiếu app gốc: hủy hóa đơn, ghi chú, đổi giá, giảm giá dòng, chế biến.
 - Bàn phím trên màn hình chưa gõ được dấu tiếng Việt.
+- Đang mở: bàn 0 đồng đang hiện `0`, ảnh gốc có bàn để trống số tiền (chưa rõ quy tắc); chưa có nút bánh răng.
+- Chuyển món: desktop vẫn cho chuyển dòng combo, cảm ứng chặn theo bản cảm ứng gốc.
