@@ -43,7 +43,7 @@ namespace Kazuko_FnB.UI.Dialogs
             PlaceRow("Facebook", _facebook, 394, 56, 160, 206, 24, ref tab);
 
             AddSection("Khác", 394, 88, 372);
-            PlaceRow("Ngày thành lập/sinh nhật", _birthday, 394, 108, 160, 206, 26, ref tab);
+            PlaceRow("Ngày thành lập/sinh nhật", _birthday, 394, 108, 180, 186, 26, ref tab);
             PlaceRow("Điểm tích lũy ban đầu", _points, 394, 140, 160, 206, 24, ref tab);
             PlaceRow("Giá bán", _priceType, 394, 170, 160, 206, 24, ref tab);
             PlaceRow("Thẻ trả trước", _prepaidCard, 394, 200, 160, 206, 24, ref tab);

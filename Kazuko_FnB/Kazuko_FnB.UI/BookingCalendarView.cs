@@ -29,12 +29,12 @@ namespace Kazuko_FnB.UI
         public const string MenuId = "a5142f0f-bc85-4b6e-b1da-6c4436e07a3f";
 
         // Kích thước ở 96 DPI (spec §1.1); nhân với DeviceDpi/96 khi dùng.
-        private const int TypeColWidth96 = 90;
+        private const int TypeColWidth96 = 108;
         private const int RoomColWidth96 = 109;
         private const int TotalColWidth96 = 40;
         private const int HeaderRowHeight96 = 24;
         private const int DataRowHeight96 = 26;
-        private const int TopPanelWidth96 = 200;
+        private const int TopPanelWidth96 = 218;
         private const int TopPanelHeight96 = 44;
 
         // Màu lịch lấy từ theme token (style-chung S6), đổi theme thì lịch đổi theo. Màu từng thanh/loại phòng do DB quy định, giữ nguyên.
@@ -110,14 +110,14 @@ namespace Kazuko_FnB.UI
             {
                 Value = _from,
                 Location = new Point((int)(1 * s), 0),
-                Size = new Size((int)(94 * s), (int)(23 * s))
+                Size = new Size((int)(112 * s), (int)(23 * s))
             };
             _dtNgay.Inner.Font = new Font("Segoe UI", 9.5f);
             _dtNgay.ValueChanged += delegate { _from = _dtNgay.Value.Date; Reload(); };
             _topPanel.Controls.Add(_dtNgay);
 
             string[] dayOps = { "/4", "/2", "2x", "4x" };
-            int[] dayOpX = { 95, 121, 147, 173 };
+            int[] dayOpX = { 113, 139, 165, 191 };
             for (int i = 0; i < dayOps.Length; i++)
             {
                 string op = dayOps[i];
@@ -140,7 +140,7 @@ namespace Kazuko_FnB.UI
             _cboType = new LookupCombo
             {
                 Location = new Point((int)(1 * s), (int)(23 * s)),
-                Size = new Size((int)(198 * s), (int)(21 * s)),
+                Size = new Size((int)(216 * s), (int)(21 * s)),
                 Font = new Font("Segoe UI", 10f)
             };
             _cboType.ValueChanged += delegate

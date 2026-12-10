@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int y = (int)(14 * s);
             AddLabel("Tên nhóm người dùng", y, labelW, rowH);
             _name.SetBounds(fieldX, y + (int)(3 * s), fieldW - (int)(190 * s), (int)(26 * s));
-            AddLabel("Ảnh:", y, 0, rowH).Left = fieldX + _name.Width + pad;
+            AddLabel("Ảnh:", y, (int)(40 * s), rowH).Left = fieldX + _name.Width + pad;
             _image.SetBounds(fieldX + _name.Width + pad + (int)(40 * s), y, (int)(150 * s) - (int)(40 * s), (int)(32 * s));
             y += rowH + pad;
             AddLabel("Ghi chú:", y, labelW, rowH);

@@ -60,7 +60,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public ProductGroupEditDialog(UserSession session, ProductGroupRow existing, string parentId)
             : base(existing == null ? "NHÓM MẶT HÀNG - THÊM MỚI" : "NHÓM MẶT HÀNG - SỬA", "Nhóm mặt hàng", 420, 340)
         {
-            FitBody(395, 200); // tăng vừa đủ 2 hàng (Trạm chế biến + Thuế suất riêng), không cuộn dọc
+            FitBody(434, 200); // tăng vừa đủ 2 hàng (Trạm chế biến + Thuế suất riêng), không cuộn dọc
             _session = session;
             _repo = new ProductGroupRepository(session.DatabasePath);
             _stationService = new KitchenStationService(session.DatabasePath);
@@ -76,33 +76,33 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = exit;
             CompactFooter(); // 4 nút phải vừa chân dialog rộng 395
 
-            // Vị trí/kích thước theo bảng 1.3 + 2 hàng mới (96 DPI, tọa độ trong nội dung 395×200).
+            // Vị trí/kích thước theo bảng 1.3 + 2 hàng mới (96 DPI, tọa độ trong nội dung 434×200).
             var lblName = new Label { Text = "Tên nhóm mặt hàng", AutoSize = false, AutoEllipsis = true, TabStop = false };
-            lblName.SetBounds((int)(10 * s), (int)(13 * s), (int)(100 * s), (int)(20 * s));
+            lblName.SetBounds((int)(10 * s), (int)(13 * s), (int)(144 * s), (int)(20 * s));
             var lblCode = new Label { Text = "Đánh mã sản phẩm", AutoSize = false, AutoEllipsis = true, TabStop = false };
-            lblCode.SetBounds((int)(10 * s), (int)(39 * s), (int)(100 * s), (int)(20 * s));
+            lblCode.SetBounds((int)(10 * s), (int)(39 * s), (int)(144 * s), (int)(20 * s));
             var lblHint = _lblHint;
-            lblHint.SetBounds((int)(117 * s), (int)(59 * s), (int)(271 * s), (int)(44 * s));
+            lblHint.SetBounds((int)(10 * s), (int)(59 * s), (int)(418 * s), (int)(44 * s));
             var lblDrink = new Label { Text = "Loại đồ", AutoSize = false, AutoEllipsis = true, TabStop = false };
-            lblDrink.SetBounds((int)(10 * s), (int)(110 * s), (int)(100 * s), (int)(20 * s));
+            lblDrink.SetBounds((int)(10 * s), (int)(110 * s), (int)(144 * s), (int)(20 * s));
             var lblImage = new Label { Text = "Ảnh:", AutoSize = false, TabStop = false };
-            lblImage.SetBounds((int)(289 * s), (int)(13 * s), (int)(40 * s), (int)(20 * s));
+            lblImage.SetBounds((int)(328 * s), (int)(13 * s), (int)(40 * s), (int)(20 * s));
             var lblStation = new Label { Text = "Trạm chế biến", AutoSize = false, AutoEllipsis = true, TabStop = false };
-            lblStation.SetBounds((int)(10 * s), (int)(138 * s), (int)(100 * s), (int)(20 * s));
+            lblStation.SetBounds((int)(10 * s), (int)(138 * s), (int)(144 * s), (int)(20 * s));
             var lblTax = new Label { Text = "Thuế suất riêng", AutoSize = false, AutoEllipsis = true, TabStop = false };
-            lblTax.SetBounds((int)(10 * s), (int)(168 * s), (int)(100 * s), (int)(20 * s));
+            lblTax.SetBounds((int)(10 * s), (int)(168 * s), (int)(144 * s), (int)(20 * s));
             var lblPercent = new Label { Text = "%", AutoSize = false, TabStop = false, TextAlign = ContentAlignment.MiddleLeft };
-            lblPercent.SetBounds((int)(292 * s), (int)(167 * s), (int)(24 * s), (int)(21 * s));
+            lblPercent.SetBounds((int)(331 * s), (int)(167 * s), (int)(24 * s), (int)(21 * s));
 
-            _name.SetBounds((int)(117 * s), (int)(10 * s), (int)(147 * s), (int)(20 * s));
-            _code.SetBounds((int)(117 * s), (int)(36 * s), (int)(147 * s), (int)(20 * s));
-            _drinkType.SetBounds((int)(117 * s), (int)(106 * s), (int)(147 * s), (int)(21 * s));
-            _image.SetBounds((int)(335 * s), (int)(10 * s), (int)(54 * s), (int)(21 * s));
-            _station.SetBounds((int)(117 * s), (int)(134 * s), (int)(272 * s), (int)(22 * s));
-            _chkCustomTax.SetBounds((int)(117 * s), (int)(165 * s), (int)(86 * s), (int)(22 * s));
+            _name.SetBounds((int)(156 * s), (int)(10 * s), (int)(147 * s), (int)(20 * s));
+            _code.SetBounds((int)(156 * s), (int)(36 * s), (int)(147 * s), (int)(20 * s));
+            _drinkType.SetBounds((int)(156 * s), (int)(106 * s), (int)(147 * s), (int)(21 * s));
+            _image.SetBounds((int)(374 * s), (int)(10 * s), (int)(54 * s), (int)(21 * s));
+            _station.SetBounds((int)(156 * s), (int)(134 * s), (int)(272 * s), (int)(22 * s));
+            _chkCustomTax.SetBounds((int)(156 * s), (int)(165 * s), (int)(86 * s), (int)(22 * s));
             _chkCustomTax.CheckAlign = ContentAlignment.MiddleLeft;
             _chkCustomTax.TextAlign = ContentAlignment.MiddleLeft;
-            _numTaxRate.SetBounds((int)(208 * s), (int)(165 * s), (int)(80 * s), (int)(22 * s));
+            _numTaxRate.SetBounds((int)(247 * s), (int)(165 * s), (int)(80 * s), (int)(22 * s));
 
             _name.TabIndex = 0;
             _code.TabIndex = 1;

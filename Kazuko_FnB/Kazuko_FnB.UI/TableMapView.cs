@@ -326,7 +326,9 @@ namespace Kazuko_FnB.UI
             switch (status)
             {
                 case TableStatus.InUse: return t.Primary;
-                case TableStatus.TempPrinted: return t.Info;
+                case TableStatus.TempPrinted:
+                    // Bảng màu có Primary cùng tông với Info (Xanh Biển) thì dùng Warning để còn phân biệt "Đang dùng".
+                    return Math.Abs(t.Info.GetHue() - t.Primary.GetHue()) < 20f ? t.Warning : t.Info;
                 case TableStatus.Reserved: return t.Accent;
                 case TableStatus.NeedCleaning:
                 case TableStatus.Cleaning: return t.Success;

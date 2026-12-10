@@ -93,7 +93,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly TimeBox _dtDenGio = new TimeBox();
         private readonly Label _lblTuGio = new Label { Text = "Giờ vào", AutoSize = false };
         private readonly Label _lblDenGio = new Label { Text = "Giờ ra", AutoSize = false };
-        private readonly Button _btnColor = new Button { Text = "Màu" }; // rule-ok: ô xem màu đã chọn
+        private readonly Button _btnColor = new Button { Text = "", AccessibleName = "Chọn màu" }; // rule-ok: ô xem màu đã chọn
         private readonly TextBox _txtRooms = new TextBox { ReadOnly = true };
         private readonly FlatButton _btnPickRoom = new FlatButton { Text = "Chọn (F8)" };
         private readonly LookupCombo _customer = new LookupCombo();
@@ -399,28 +399,28 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             top.Controls.Add(box);
 
-            Place(FieldLabel("Tiền hàng"), box, 6, 10, 118, 20);
-            Place(_numTienHang, box, 129, 6, 163, 26);
+            Place(FieldLabel("Tiền hàng"), box, 6, 24, 118, 20);
+            Place(_numTienHang, box, 129, 20, 163, 26);
             SetupMoneyBox(_numTienHang, true);
-            Place(FieldLabel("Giảm giá"), box, 6, 42, 118, 20);
-            Place(_numTileGiamGia, box, 129, 38, 42, 26);
+            Place(FieldLabel("Giảm giá"), box, 6, 56, 118, 20);
+            Place(_numTileGiamGia, box, 129, 52, 42, 26);
             SetupPercentBox(_numTileGiamGia);
             var pct1 = new Label { Text = "%", AutoSize = true };
-            Place(pct1, box, 175, 42, 20, 20);
-            Place(_numTienGiamGia, box, 204, 38, 88, 26);
+            Place(pct1, box, 175, 56, 20, 20);
+            Place(_numTienGiamGia, box, 204, 52, 88, 26);
             SetupMoneyBox(_numTienGiamGia, false);
-            Place(FieldLabel("Thuế"), box, 6, 74, 118, 20);
-            Place(_numTileThue, box, 129, 70, 42, 26);
+            Place(FieldLabel("Thuế"), box, 6, 88, 118, 20);
+            Place(_numTileThue, box, 129, 84, 42, 26);
             SetupPercentBox(_numTileThue);
             var pct2 = new Label { Text = "%", AutoSize = true };
-            Place(pct2, box, 175, 74, 20, 20);
-            Place(_numTienThue, box, 204, 70, 88, 26);
+            Place(pct2, box, 175, 88, 20, 20);
+            Place(_numTienThue, box, 204, 84, 88, 26);
             SetupMoneyBox(_numTienThue, true);
-            Place(FieldLabel("Phí vận chuyển"), box, 6, 106, 118, 20);
-            Place(_numPhiVanChuyen, box, 129, 102, 163, 26);
+            Place(FieldLabel("Phí vận chuyển"), box, 6, 120, 118, 20);
+            Place(_numPhiVanChuyen, box, 129, 116, 163, 26);
             SetupMoneyBox(_numPhiVanChuyen, false);
-            Place(FieldLabel("Tổng cộng"), box, 6, 138, 118, 20);
-            Place(_numTongCong, box, 129, 134, 163, 26);
+            Place(FieldLabel("Tổng cộng"), box, 6, 152, 118, 20);
+            Place(_numTongCong, box, 129, 148, 163, 26);
             SetupMoneyBox(_numTongCong, true);
             _numTongCong.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
 

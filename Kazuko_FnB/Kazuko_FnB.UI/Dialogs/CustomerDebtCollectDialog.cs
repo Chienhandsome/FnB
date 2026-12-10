@@ -325,7 +325,15 @@ namespace Kazuko_FnB.UI.Dialogs
             _emptyBills.Font = _bodyFont;
             _emptyBills.Text = DebtConstants.NoOpenBillsMessage;
             _billGrid.Controls.Add(_emptyBills);
-            _billGrid.Resize += delegate { _emptyBills.SetBounds(0, _billGrid.Height / 2 - 15, _billGrid.Width, 30); };
+            _billGrid.Resize += delegate { PlaceEmptyBills(); };
+        }
+
+        /// <summary>Đặt nhãn "không còn nợ" giữa lưới, dưới hàng tiêu đề cột.</summary>
+        private void PlaceEmptyBills()
+        {
+            int h = (int)(30 * Dpi);
+            int y = Math.Max(_billGrid.ColumnHeadersHeight, (_billGrid.Height - h) / 2);
+            _emptyBills.SetBounds(0, y, _billGrid.Width, h);
         }
 
         private void AddPair(TableLayoutPanel panel, int row, int col, string caption, Control editor, float s)

@@ -78,8 +78,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 TextAlign = ContentAlignment.MiddleLeft,
                 TabStop = false
             };
-            lbl.SetBounds((int)(14 * s), (int)(y * s), (int)(146 * s), (int)(Math.Min(h, 24) * s));
-            editor.SetBounds((int)(164 * s), (int)(y * s), (int)(196 * s), (int)(h * s));
+            lbl.SetBounds((int)(14 * s), (int)(y * s), (int)(164 * s), (int)(Math.Min(h, 24) * s));
+            editor.SetBounds((int)(180 * s), (int)(y * s), (int)(180 * s), (int)(h * s));
             editor.TabIndex = tabIndex++;
             Body.Controls.Add(lbl);
             Body.Controls.Add(editor);

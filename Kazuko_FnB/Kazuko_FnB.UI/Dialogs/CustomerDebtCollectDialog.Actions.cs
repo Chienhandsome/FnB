@@ -105,7 +105,8 @@ namespace Kazuko_FnB.UI.Dialogs
                     _billGrid.Rows[idx].Tag = line;
                 }
 
-                _emptyBills.Visible = _allocations.Count == 0;
+                PlaceEmptyBills();
+            _emptyBills.Visible = _allocations.Count == 0;
                 UpdateAllocSummary();
             }
             finally

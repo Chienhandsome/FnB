@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
             {
                 c.PageColor = page;
                 c.SurfaceColor = Color.White;
-                c.HeaderColor = Draw.Mix(Color.White, Color.FromArgb(255, 222, 120), 0.40f);
+                c.HeaderColor = Draw.Mix(t.Surface, t.Primary, 0.20f);
                 c.BorderColor = strong;
                 c.RowColor = t.Background;
                 c.RowHoverColor = Draw.Mix(t.Surface, t.Primary, 0.16f);
