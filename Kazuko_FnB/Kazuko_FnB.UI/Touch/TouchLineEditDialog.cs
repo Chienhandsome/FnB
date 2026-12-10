@@ -17,7 +17,8 @@ namespace Kazuko_FnB.UI.Touch
         SetQuantity = 3,
         ChangePrice = 4,
         ChangeNote = 5,
-        ChangeDiscount = 6
+        ChangeDiscount = 6,
+        TransferItem = 7
     }
 
     internal sealed class TouchLineEditChoice
@@ -204,12 +205,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnPrice.Click += delegate { Pick(TouchLineEditAction.ChangePrice, 0m); };
 
             StyleButton(_btnTransfer, TouchPalette.LineEditTransferBack);
-            _btnTransfer.Click += delegate
-            {
-                LastInfoForTest = TouchModeRunner.FeatureInProgressMessage;
-                if (!SuppressPopup)
-                    Msg.Info(this, TouchModeRunner.FeatureInProgressMessage);
-            };
+            _btnTransfer.Click += delegate { Pick(TouchLineEditAction.TransferItem, 0m); };
 
             StyleButton(_btnSetQty, TouchPalette.LineEditPlusBack);
             _btnSetQty.Click += delegate { Pick(TouchLineEditAction.SetQuantity, 0m); };

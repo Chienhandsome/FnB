@@ -112,8 +112,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 overlayShown && overlayToggledOff && overlayHideOutside && comboChildResolvesParent && string.IsNullOrEmpty(overlayClip),
                 "shown=" + overlayShown + ", toggle=" + overlayToggledOff + ", out=" + overlayHideOutside + ", combo=" + comboChildResolvesParent + ", clip=" + OneLine(overlayClip));
 
-            // 3. G4 hộp Khác: nút Chuyển hóa đơn báo "Chức năng đang làm", nút +2 trả Choice(+2)
-            bool g4TransferMsg = false;
+            // 3. G4 hộp Khác: Mốc 2 nút Chuyển hóa đơn đã nối lệnh TransferItem (không còn báo Chức năng đang làm), nút +2 trả Choice(+2)
+            bool g4TransferOk = false;
             bool g4Plus2Ok = false;
             using (var g4 = new TouchLineEditDialog("Phở Bò", 3m, true))
             {
@@ -122,15 +122,25 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     g4.TransferButtonForTest.PerformClick();
-                    g4TransferMsg = g4.LastInfoForTest == TouchModeRunner.FeatureInProgressMessage;
-                    g4.PlusButtonForTest(2).PerformClick();
-                    g4Plus2Ok = g4.Choice != null && g4.Choice.Action == TouchLineEditAction.Increase && g4.Choice.Delta == 2m;
+                    g4TransferOk = g4.Choice != null && g4.Choice.Action == TouchLineEditAction.TransferItem
+                        && g4.LastInfoForTest != TouchModeRunner.FeatureInProgressMessage;
                 }
                 finally { if (!g4.IsDisposed) g4.Close(); }
             }
+            using (var g4b = new TouchLineEditDialog("Phở Bò", 3m, true))
+            {
+                g4b.SuppressPopup = true;
+                ShowFormOffscreen(g4b, g4b.Size);
+                try
+                {
+                    g4b.PlusButtonForTest(2).PerformClick();
+                    g4Plus2Ok = g4b.Choice != null && g4b.Choice.Action == TouchLineEditAction.Increase && g4b.Choice.Delta == 2m;
+                }
+                finally { if (!g4b.IsDisposed) g4b.Close(); }
+            }
             Check("POS Cảm ứng §7 G4 Hộp Khác: Chuyển hóa đơn báo Chức năng đang làm và +2 trả đúng lệnh tăng 2",
-                g4TransferMsg && g4Plus2Ok,
-                "transfer=" + g4TransferMsg + ", plus2=" + g4Plus2Ok);
+                g4TransferOk && g4Plus2Ok,
+                "transfer=" + g4TransferOk + ", plus2=" + g4Plus2Ok);
 
             // 4. G6 Tìm món: lưới 4 cột, gõ không dấu qua QWERTY tìm ra món có dấu tiếng Việt, chạm kết quả trả đúng món
             List<ServiceMenuItem> allItems = svc.LoadMenuItems();

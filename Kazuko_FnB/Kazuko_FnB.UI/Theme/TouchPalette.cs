@@ -92,11 +92,19 @@ namespace Kazuko_FnB.Theme
         public static readonly Color PayTotalBoxBack = Color.FromArgb(255, 16, 12);      // đỏ tươi Tổng cộng
         public static readonly Color PayBackspaceBack = Color.FromArgb(244, 138, 16);    // cam nút xóa lùi
         public static readonly Color PayPrepaidBoxBack = Color.FromArgb(16, 138, 132);   // xanh ngọc Thẻ trả trước
+        public static readonly Color PayPrepaidCaptionBack = Color.FromArgb(14, 108, 104); // nhãn nút Thẻ trả trước
+        public static readonly Color PayPrepaidClearBack = Color.FromArgb(164, 14, 14);  // nút bỏ thẻ trả trước
         public static readonly Color PayChangeBoxBack = Color.FromArgb(16, 186, 248);    // xanh sáng Trả lại
         public static readonly Color PayTempPrintBack = Color.FromArgb(116, 114, 16);    // vàng ô liu In tạm tính
         public static readonly Color PayClosePrintBack = Color.FromArgb(88, 18, 92);     // tím đậm Đóng bill và in
         public static readonly Color PayCloseNoPrintBack = Color.FromArgb(14, 86, 18);   // xanh lá đậm Đóng bill không in
         public static readonly Color PayCancelBack = Color.FromArgb(164, 14, 14);        // đỏ đậm Hủy bỏ
+
+        // G10 Đang mở (goc-dang-mo.jpg) và hộp chọn số lượng Chuyển hóa đơn
+        public static readonly Color OpenBillTileBack = Color.FromArgb(24, 88, 84);      // xanh rêu đậm ô hóa đơn đang mở
+        public static readonly Color OpenBillCloseBack = Color.FromArgb(216, 18, 18);    // đỏ tươi nút Đóng
+        public static readonly Color TransferAllBack = Color.FromArgb(14, 92, 18);       // xanh lá đậm nút Tất cả (n)
+        public static readonly Color TransferOtherBack = Color.FromArgb(88, 18, 92);     // tím đậm nút Khác
 
         // Cảnh báo hóa đơn mở từ ngày cũ (goc-canh-bao-ngay-cu.jpg)
         public static readonly Color WarningDialogHeaderBack = Color.FromArgb(108, 146, 182);

@@ -192,6 +192,32 @@ namespace Kazuko_FnB.Services
             return null;
         }
 
+        /// <summary>
+        /// Kiểm tra một dòng hóa đơn có phải mặt hàng combo (combo thường, combo mở, dòng con combo hoặc có dòng con gắn theo ComboId) hay không.
+        /// Dùng chung cho chặn chuyển món combo trên POS cảm ứng.
+        /// </summary>
+        public static bool IsComboLine(IList<ServiceOrderLine> lines, ServiceOrderLine line)
+        {
+            if (line == null)
+                return false;
+            if (line.IsComboChild
+                || string.Equals(line.ProductTypeId, ProductRules.TypeCombo, StringComparison.Ordinal)
+                || string.Equals(line.ProductTypeId, ProductRules.TypeComboOpen, StringComparison.Ordinal))
+            {
+                return true;
+            }
+            if (lines != null && !string.IsNullOrEmpty(line.ComboId))
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    ServiceOrderLine other = lines[i];
+                    if (other != null && string.Equals(other.ComboParentId, line.ComboId, StringComparison.Ordinal))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Danh sách các mức giá bán khả dụng của mặt hàng theo cấu hình SuDungGia2/3/4.</summary>
         public static List<ServicePriceOption> BuildPriceChoices(ServiceMenuItem item)
         {

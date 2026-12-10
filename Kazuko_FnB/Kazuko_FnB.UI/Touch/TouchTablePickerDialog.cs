@@ -66,7 +66,9 @@ namespace Kazuko_FnB.UI.Touch
 
             Text = mode == TableTransferMode.MergeTable
                 ? "GỘP BÀN - " + (sourceTableName ?? "")
-                : "CHUYỂN BÀN - " + (sourceTableName ?? "");
+                : (mode == TableTransferMode.TransferItem
+                    ? "CHUYỂN HÓA ĐƠN - " + (sourceTableName ?? "")
+                    : "CHUYỂN BÀN - " + (sourceTableName ?? ""));
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;

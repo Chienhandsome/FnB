@@ -110,6 +110,39 @@ namespace Kazuko_FnB.Services
             return list;
         }
 
+        /// <summary>
+        /// Danh sách bàn đang có hóa đơn chưa thanh toán trong các khu vực mà tài khoản hiện tại được phép truy cập
+        /// (dùng cùng nguồn LoadAreas/LoadTables và luật phân quyền khu vực như sơ đồ bàn).
+        /// </summary>
+        public List<ServiceTableInfo> LoadOpenBillsForCurrentUser()
+        {
+            List<ServiceAreaInfo> allowedAreas = LoadAreas();
+            var allowedAreaIds = new HashSet<string>(StringComparer.Ordinal);
+            if (allowedAreas != null)
+            {
+                for (int i = 0; i < allowedAreas.Count; i++)
+                {
+                    if (allowedAreas[i] != null && !string.IsNullOrEmpty(allowedAreas[i].Id))
+                        allowedAreaIds.Add(allowedAreas[i].Id);
+                }
+            }
+            var result = new List<ServiceTableInfo>();
+            if (allowedAreaIds.Count == 0)
+                return result;
+
+            List<ServiceTableInfo> allTables = LoadTables();
+            if (allTables == null)
+                return result;
+            for (int i = 0; i < allTables.Count; i++)
+            {
+                ServiceTableInfo tb = allTables[i];
+                if (tb != null && !string.IsNullOrEmpty(tb.ActiveBillId) && allowedAreaIds.Contains(tb.AreaId ?? ""))
+                    result.Add(tb);
+            }
+            result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            return result;
+        }
+
         public List<ProductGroupRow> LoadMenuGroups()
         {
             return _repo.LoadMenuGroups();

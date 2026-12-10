@@ -237,6 +237,9 @@ namespace Kazuko_FnB.UI.Touch
                 case TouchLineEditAction.ChangeDiscount:
                     DoChangeLineDiscountSelected();
                     break;
+                case TouchLineEditAction.TransferItem:
+                    DoTransferSelectedItem();
+                    break;
             }
         }
 

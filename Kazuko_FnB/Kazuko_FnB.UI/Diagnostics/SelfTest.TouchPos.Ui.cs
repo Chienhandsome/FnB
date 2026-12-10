@@ -134,12 +134,22 @@ namespace Kazuko_FnB.UI.Diagnostics
                         mapForm.FindTableVisibleIndexForTest(fx.TableArea2Id) >= 0
                         && mapForm.FindTableVisibleIndexForTest(fx.TableEmptyId) < 0);
 
-                    mapForm.OpenBillsButtonForTest.PerformClick();
+                    // Mốc 2: Đang mở đã nối hộp thật (không còn báo Chức năng đang làm); Thống kê vẫn báo Chức năng đang làm.
+                    bool openBillsWired = false;
+                    TouchOpenBillsDialog.PromptOverrideForTest = s => { openBillsWired = true; return null; };
+                    try
+                    {
+                        mapForm.OpenBillsButtonForTest.PerformClick();
+                    }
+                    finally
+                    {
+                        TouchOpenBillsDialog.PromptOverrideForTest = null;
+                    }
                     string m1 = mapForm.LastMessageForTest;
                     mapForm.StatsButtonForTest.PerformClick();
                     string m2 = mapForm.LastMessageForTest;
                     Check("POS Cảm ứng §7 G2 Nút Đang mở và Thống kê báo Chức năng đang làm",
-                        m1 == TouchModeRunner.FeatureInProgressMessage && m2 == TouchModeRunner.FeatureInProgressMessage);
+                        openBillsWired && m1 != TouchModeRunner.FeatureInProgressMessage && m2 == TouchModeRunner.FeatureInProgressMessage);
                 }
                 finally
                 {

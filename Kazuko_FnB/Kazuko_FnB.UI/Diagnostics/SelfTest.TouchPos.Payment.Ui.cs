@@ -73,9 +73,19 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.KeyForTest("0").PerformClick();
                     denomAndNumpadOk = accOk && bsOk && dlg.CashTenderedForTest == 150000m;
 
-                    // Thẻ trả trước báo "Chức năng đang làm"
-                    dlg.PrepaidFieldForTest.PerformClick();
-                    prepaidMsgOk = dlg.LastInfoForTest == TouchModeRunner.FeatureInProgressMessage;
+                    // Mốc 2: Thẻ trả trước đã nối hộp nhập mã (khi bật cấu hình không còn báo Chức năng đang làm; tắt thì ẩn hàng).
+                    if (dlg.PrepaidRowVisibleForTest)
+                    {
+                        bool prepaidPromptCalled = false;
+                        TouchPrepaidCardDialog.PromptOverrideForTest = v => { prepaidPromptCalled = true; return null; };
+                        try { dlg.PrepaidFieldForTest.PerformClick(); }
+                        finally { TouchPrepaidCardDialog.PromptOverrideForTest = null; }
+                        prepaidMsgOk = prepaidPromptCalled && dlg.LastInfoForTest != TouchModeRunner.FeatureInProgressMessage;
+                    }
+                    else
+                    {
+                        prepaidMsgOk = !dlg.PrepaidFieldForTest.Visible && dlg.LastInfoForTest != TouchModeRunner.FeatureInProgressMessage;
+                    }
 
                     // Nhập thẻ ATM mà chưa chọn tài khoản -> chặn đúng FundText.AccountRequired
                     dlg.CardFieldForTest.PerformClick();

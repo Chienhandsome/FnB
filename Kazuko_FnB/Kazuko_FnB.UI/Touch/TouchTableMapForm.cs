@@ -159,7 +159,7 @@ namespace Kazuko_FnB.UI.Touch
             SetupActionButton(_btnClose, TouchPalette.MapCloseBack);
             SetupActionButton(_btnLogout, TouchPalette.MapLogoutBack);
 
-            _btnOpenBills.Click += delegate { NotifyFeatureInProgress(); };
+            _btnOpenBills.Click += delegate { DoOpenBills(); };
             _btnStats.Click += delegate { NotifyFeatureInProgress(); };
             _btnClose.Click += delegate { LogoutRequested = false; Close(); };
             _btnLogout.Click += delegate { LogoutRequested = true; Close(); };
@@ -376,6 +376,17 @@ namespace Kazuko_FnB.UI.Touch
                     try { _service.UnlockTable(table.Id); } catch { }
                 }
             }
+        }
+
+        private void DoOpenBills()
+        {
+            ServiceTableInfo picked = TouchOpenBillsDialog.Ask(this, _service, SuppressPopup);
+            if (picked == null)
+            {
+                ReloadData();
+                return;
+            }
+            OpenTableScreen(picked);
         }
 
         private void NotifyFeatureInProgress()

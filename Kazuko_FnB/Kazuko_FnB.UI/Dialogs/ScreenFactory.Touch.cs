@@ -34,6 +34,12 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchTablePickerDialog.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-thanh-toan", StringComparison.Ordinal))
                 return TouchPaymentDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-dang-mo", StringComparison.Ordinal))
+                return TouchOpenBillsDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-chuyen-hoa-don", StringComparison.Ordinal))
+                return TouchTransferItemQtyDialog.CreateForPreview();
+            if (string.Equals(id, "cam-ung-the-tra-truoc", StringComparison.Ordinal))
+                return TouchPrepaidCardDialog.CreateForPreview();
             return null;
         }
     }

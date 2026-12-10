@@ -98,6 +98,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 TouchPosUiAndLayoutTests(session1, fx);
                 TouchPosActionTests(db);
                 TouchPosPaymentTests(db);
+                TouchPosMoc2Tests(db);
             }
             finally
             {

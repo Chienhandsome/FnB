@@ -1749,6 +1749,10 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.Payment.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Payment.Transfer.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Payment.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.Transfer.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.OpenBills.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.Prepaid.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
     <Compile Include="Touch\TouchPagedGrid.cs" />
@@ -1769,6 +1773,10 @@
     <Compile Include="Touch\TouchTablePickerDialog.cs" />
     <Compile Include="Touch\TouchPaymentDialog.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Actions.cs" />
+    <Compile Include="Touch\TouchPaymentDialog.Prepaid.cs" />
+    <Compile Include="Touch\TouchPrepaidCardDialog.cs" />
+    <Compile Include="Touch\TouchOpenBillsDialog.cs" />
+    <Compile Include="Touch\TouchTransferItemQtyDialog.cs" />
     <Compile Include="Touch\TouchBankAccountPickerDialog.cs" />
     <Compile Include="Touch\TouchKitchenPrintDialog.cs" />
     <Compile Include="Touch\TouchModeRunner.cs" />

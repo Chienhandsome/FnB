@@ -120,6 +120,84 @@ namespace Kazuko_FnB.UI.Touch
             SwitchToTransferredTable(res.TargetTableId, res.TargetBill);
         }
 
+        internal const string ComboTransferBlockedMessage = "MẶT HÀNG COMBO KHÔNG THỂ CHUYỂN SANG HÓA ĐƠN KHÁC";
+
+        private void DoTransferSelectedItem()
+        {
+            if (_bill == null || _table == null)
+            {
+                ShowWarning(ServiceOrderConstants.SelectTableFirst);
+                return;
+            }
+            ServiceOrderLine line = SelectedParentLine();
+            if (line == null)
+            {
+                ShowWarning(ServiceTransferConstants.TransferItemSelectLine);
+                return;
+            }
+
+            // Thứ tự đúng theo bản cảm ứng gốc:
+            // 1. Quyền FuncChuyenMatHang; 2. Chặn combo; 3. Mật khẩu giảm đồ; 4. Chặn đã in tạm tính;
+            // 5. Hộp chọn số lượng; 6. Chọn bàn đích chế độ TransferItem; 7. Gọi TableService.TransferItem & ở lại bàn nguồn.
+            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncChuyenMatHang, "Chuyển mặt hàng");
+            if (authSession == null)
+                return;
+
+            if (ServiceOrderItemRules.IsComboLine(_bill.Lines, line))
+            {
+                ShowWarning(ComboTransferBlockedMessage);
+                return;
+            }
+
+            string password;
+            if (!TryObtainReducePassword("Chuyển món: " + line.ItemName, out password))
+                return;
+
+            if (_bill.TempPrintCount > 0 && !SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh)
+            {
+                ShowWarning(ServiceTransferConstants.TableTempPrintedBlocked);
+                return;
+            }
+
+            TouchTransferQtyResult qtyChoice = TouchTransferItemQtyDialog.Ask(this, line, SuppressPopup);
+            if (qtyChoice == null || !qtyChoice.Confirmed)
+                return;
+
+            ServiceTableInfo target = TouchTablePickerDialog.Ask(
+                this, _service, TableTransferMode.TransferItem, _table.Id, _table.Name, SuppressPopup);
+            if (target == null)
+                return;
+
+            TableTransferResult res = _service.TransferItem(new TransferItemRequest
+            {
+                SourceBillId = _bill.Id,
+                SourceTableId = _table.Id,
+                TargetTableId = target.Id,
+                LineId = line.Id,
+                TransferQty = qtyChoice.TransferQty,
+                ReducePassword = password
+            }, authSession);
+            LastTransferResultForTest = res;
+
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                return;
+            }
+
+            _bill = res.SourceBill;
+            _selectedLineId = null;
+            if (_bill == null)
+            {
+                StopAndUnlock();
+                RenderBill();
+                DialogResult = DialogResult.OK;
+                Close();
+                return;
+            }
+            RenderBill();
+        }
+
         private void SwitchToTransferredTable(string targetTableId, ServiceOrderHeader targetBill)
         {
             List<ServiceTableInfo> tables = _service.LoadTables();

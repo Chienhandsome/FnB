@@ -107,13 +107,12 @@ namespace Kazuko_FnB.UI.Dialogs
             if (!_showPrepaidRow || _customerState == null || _customerState.LinkedPrepaidCard == null)
                 return;
             PrepaidCardInfo card = _customerState.LinkedPrepaidCard;
-            decimal due = Math.Max(0m, CurrentNetDue());
             _prepaidCardId = card.Id;
             _prepaidCardBalance = card.Balance;
             _updating = true;
             try
             {
-                _numPrepaid.Value = Math.Min(card.Balance, due);
+                _numPrepaid.Value = PaymentAllocationRules.CalcPrepaidCardDefaultAmount(card.Balance, CurrentNetDue());
             }
             finally { _updating = false; }
         }
@@ -233,9 +232,8 @@ namespace Kazuko_FnB.UI.Dialogs
                     return;
                 _prepaidCardId = dlg.SelectedCard.Id;
                 _prepaidCardBalance = dlg.SelectedCard.Balance;
-                decimal due = Math.Max(0m, CurrentNetDue());
                 _updating = true;
-                try { _numPrepaid.Value = Math.Min(_prepaidCardBalance, due); }
+                try { _numPrepaid.Value = PaymentAllocationRules.CalcPrepaidCardDefaultAmount(_prepaidCardBalance, CurrentNetDue()); }
                 finally { _updating = false; }
                 OnNonCashOrElectronicChanged();
             }

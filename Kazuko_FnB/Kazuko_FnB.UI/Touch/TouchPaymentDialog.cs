@@ -14,7 +14,8 @@ namespace Kazuko_FnB.UI.Touch
     internal enum TouchPaymentInputField
     {
         Cash = 0,
-        Card = 1
+        Card = 1,
+        Prepaid = 2
     }
 
     /// <summary>
@@ -50,8 +51,8 @@ namespace Kazuko_FnB.UI.Touch
         // 7 nút mệnh giá
         private readonly TouchButton[] _denomButtons = new TouchButton[Denominations.Length];
 
-        // 7 hàng cột giữa
-        private readonly Label[] _rowCaptions = new Label[7];
+        // 6 nhãn cố định cột giữa (hàng Thẻ trả trước dùng nút _btnPrepaidCaption riêng và ẩn khi tắt cấu hình)
+        private readonly Label[] _rowCaptions = new Label[6];
         private readonly Label _lblOldDebtVal = new Label();
         private readonly Label _lblBillAmountVal = new Label();
         private readonly Label _lblTotalVal = new Label();
@@ -149,6 +150,8 @@ namespace Kazuko_FnB.UI.Touch
             _session = session;
             _ctx = context;
             _dateTransferConfirmed = dateTransferConfirmed;
+            _showPrepaidRow = SystemConfig.SuDungTheTraTruoc;
+            InitBillIds();
 
             Text = "XÁC NHẬN THANH TOÁN";
             FormBorderStyle = FormBorderStyle.None;
@@ -204,7 +207,7 @@ namespace Kazuko_FnB.UI.Touch
             string[] captions =
             {
                 "NỢ CŨ", "TIỀN HÓA ĐƠN", "TỔNG CỘNG", "KHÁCH ĐƯA",
-                "THẺ ATM, VISA", "THẺ TRẢ TRƯỚC", "TRẢ LẠI"
+                "THẺ ATM, VISA", "TRẢ LẠI"
             };
             for (int i = 0; i < captions.Length; i++)
             {
@@ -245,12 +248,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnBankAccount.MultiLine = true;
             _btnBankAccount.Click += delegate { PickBankAccount(); };
 
-            _btnPrepaidVal.Font = _valFont;
-            _btnPrepaidVal.FillColor = TouchPalette.PayPrepaidBoxBack;
-            _btnPrepaidVal.ForeColor = TouchPalette.TextLight;
-            _btnPrepaidVal.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnPrepaidVal.CornerRadius = 8;
-            _btnPrepaidVal.Click += delegate { NotifyPrepaidInProgress(); };
+            BuildPrepaidControls();
 
             _lblStatus.Font = _statusFont;
             _lblStatus.ForeColor = TouchPalette.LoginErrorFore;
@@ -383,43 +381,6 @@ namespace Kazuko_FnB.UI.Touch
                 int y2 = i == count - 1 ? colH : (int)Math.Round(i * (rowH + gap) + rowH);
                 _denomButtons[i].SetBounds(0, y1, colW, Math.Max(32, y2 - y1));
             }
-        }
-
-        private void LayoutCenterFields(int colW, int colH, int gap, float s)
-        {
-            int inPad = Math.Max(10, (int)(12 * s));
-            int statusH = Math.Max(20, (int)(22 * s));
-            int rowsAreaH = Math.Max(200, colH - inPad * 2 - statusH - (int)(4 * s));
-            int rowGap = Math.Max(8, (int)(10 * s));
-            float rowH = (rowsAreaH - rowGap * 6) / 7f;
-
-            int innerW = Math.Max(200, colW - inPad * 2);
-            int capW = Math.Max((int)(145 * s), innerW * 31 / 100);
-            int sideBtnW = Math.Max((int)(96 * s), innerW * 21 / 100);
-            int valW = Math.Max(120, innerW - capW - sideBtnW - gap * 2);
-            int valX = inPad + capW + gap;
-            int sideX = valX + valW + gap;
-
-            Control[] vals =
-            {
-                _lblOldDebtVal, _lblBillAmountVal, _lblTotalVal,
-                _btnCashVal, _btnCardVal, _btnPrepaidVal, _lblChangeVal
-            };
-
-            for (int i = 0; i < 7; i++)
-            {
-                int y1 = inPad + (int)Math.Round(i * (rowH + rowGap));
-                int y2 = i == 6 ? inPad + rowsAreaH : inPad + (int)Math.Round(i * (rowH + rowGap) + rowH);
-                int bh = Math.Max(32, y2 - y1);
-                _rowCaptions[i].SetBounds(inPad, y1, capW, bh);
-                vals[i].SetBounds(valX, y1, valW, bh);
-                if (i == 3)
-                    _btnBackspace.SetBounds(sideX, y1, sideBtnW, bh);
-                else if (i == 4)
-                    _btnBankAccount.SetBounds(sideX, y1, sideBtnW, bh);
-            }
-
-            _lblStatus.SetBounds(inPad, colH - statusH - (int)(4 * s), innerW, statusH);
         }
 
         private void LayoutRightColumn(int colW, int colH, int gap)

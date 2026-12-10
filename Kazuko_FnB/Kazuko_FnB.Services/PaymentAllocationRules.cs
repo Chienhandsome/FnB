@@ -299,6 +299,17 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
+        /// Số tiền trừ mặc định khi áp thẻ trả trước: min(số dư thẻ, số phải thanh toán), không âm.
+        /// Dùng chung giữa hộp thanh toán desktop (PaymentDialog) và POS cảm ứng (TouchPaymentDialog).
+        /// </summary>
+        public static decimal CalcPrepaidCardDefaultAmount(decimal cardBalance, decimal netDue)
+        {
+            if (cardBalance <= 0m || netDue <= 0m)
+                return 0m;
+            return Math.Min(cardBalance, netDue);
+        }
+
+        /// <summary>
         /// Kiểm tra danh sách bill chuẩn bị thanh toán có bill mở từ ngày cũ cần cảnh báo chuyển ngày hay không,
         /// gọi đúng <see cref="OrderCalculator.ResolveBusinessDateForPayment"/> theo cấu hình hiện hành.
         /// </summary>
