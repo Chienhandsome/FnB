@@ -28,6 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
             : base("NHẬP SỐ LƯỢNG", item == null ? "" : item.Name, 360, 240)
         {
             float s = Dpi;
+            FitBody(360, 172);
             Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
 
             var grid = new TableLayoutPanel

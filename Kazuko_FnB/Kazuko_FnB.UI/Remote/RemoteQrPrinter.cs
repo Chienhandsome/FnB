@@ -247,6 +247,7 @@ namespace Kazuko_FnB.UI
                     "• Khổ 80 mm: in bằng máy in hóa đơn nhiệt (rộng ~72 mm).\r\n" +
                     "• Khổ A4: in QR lớn (~120 mm) căn giữa trang để dán ở quầy.";
                 Body.Controls.Add(_lblInfo);
+                FitBody(440, 104);
 
                 // Thứ tự thêm phải -> trái để hiển thị: [Khổ 80 mm] [Khổ A4] [Hủy].
                 FlatButton btnCancel = AddButton("Hủy", null, delegate

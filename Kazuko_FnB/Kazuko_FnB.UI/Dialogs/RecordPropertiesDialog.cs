@@ -28,6 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             RecordAuditInfo data = info ?? new RecordAuditInfo();
             float s = Dpi;
+            FitBody(440, 168);
             Body.Padding = new Padding((int)(18 * s), (int)(16 * s), (int)(18 * s), (int)(8 * s));
 
             _iconImage = SystemIcons.Information.ToBitmap();

@@ -187,6 +187,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tabs.TabPages.Add(_tabOther);
             _tabs.Dock = DockStyle.Fill;
             Body.Controls.Add(_tabs);
+            _tabs.BringToFront(); // dock sau cùng, để hàng nút phía trên không che thanh tab
 
             LoadLookups();
             AttachGroupCatalogLink();
@@ -409,7 +410,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _recipeGrid.RowHeadersVisible = false;
             _recipeGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             _recipeGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            _recipeGrid.ColumnHeadersHeight = (int)(34 * s);
+            _recipeGrid.ColumnHeadersHeight = (int)(44 * s); // đủ hai dòng cho "Thành tiền nhập"
             _recipeGrid.RowTemplate.Height = (int)(28 * s);
             _recipeGrid.Font = new Font("Segoe UI", 10f);
             _recipeGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
@@ -439,10 +440,10 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BuildOtherTab()
         {
-            Place(_chkTempLocked, _tabOther, 6, 6, 74, 17, 0);
-            Place(_chkByWeight, _tabOther, 6, 29, 121, 17, 1);
-            Place(_lblMinStock, _tabOther, 6, 60, 65, 20, 2);
-            Place(_numMinStock, _tabOther, 77, 57, 95, 20, 3);
+            Place(_chkTempLocked, _tabOther, 6, 6, 220, 22, 0);
+            Place(_chkByWeight, _tabOther, 6, 31, 220, 22, 1);
+            Place(_lblMinStock, _tabOther, 6, 60, 106, 20, 2);
+            Place(_numMinStock, _tabOther, 118, 57, 110, 20, 3);
             _numMinStock.Minimum = -10000000000000000m;
             _numMinStock.Maximum = 10000000000000000m;
             _numMinStock.DecimalPlaces = 2;

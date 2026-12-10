@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
             : base("NHẬP SỐ LƯỢNG", item == null ? "" : item.Name, 340, 210)
         {
             float s = Dpi;
+            FitBody(340, 142);
             var lblOdd = new Label { Text = "Số lượng lẻ" + (item == null || string.IsNullOrEmpty(item.UnitName) ? "" : " (" + item.UnitName + ")"), AutoSize = true };
             lblOdd.SetBounds(0, (int)(10 * s), (int)(150 * s), (int)(20 * s));
             _odd.SetBounds((int)(160 * s), (int)(8 * s), (int)(130 * s), (int)(26 * s));
@@ -52,9 +53,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 Text = "Lượng chẵn được thêm thành một dòng riêng với giá bán chẵn.",
                 AutoSize = false,
                 Width = (int)(300 * s),
-                Height = (int)(34 * s)
+                Height = (int)(48 * s)
             };
-            hint.SetBounds(0, (int)(84 * s), (int)(300 * s), (int)(34 * s));
+            hint.SetBounds(0, (int)(84 * s), (int)(300 * s), (int)(48 * s));
 
             Body.Controls.Add(lblOdd);
             Body.Controls.Add(_odd);

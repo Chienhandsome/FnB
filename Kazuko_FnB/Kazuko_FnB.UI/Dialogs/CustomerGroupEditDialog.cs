@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
             public Label Caption;
             public NumberBox Box;
             public Label Percent;
+            public bool Shown;
         }
 
         private readonly CustomerGroupRepository _repo;

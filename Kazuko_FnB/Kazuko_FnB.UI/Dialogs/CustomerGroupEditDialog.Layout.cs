@@ -130,7 +130,8 @@ namespace Kazuko_FnB.UI.Dialogs
             int y = 28;
             foreach (RateRow r in new[] { _rowTotal, _rowGoods, _rowHour, _rowFood, _rowDrink, _rowService, _rowOther })
             {
-                if (!r.Box.Visible)
+                // Không đọc Box.Visible: lúc hộp chưa hiện, Visible luôn là false.
+                if (!r.Shown)
                     continue;
                 r.Caption.SetBounds((int)(382 * s), (int)(y * s), (int)(178 * s), (int)(24 * s));
                 r.Box.SetBounds((int)(564 * s), (int)(y * s), (int)(134 * s), (int)(24 * s));
@@ -141,6 +142,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private static void SetRowVisible(RateRow row, bool visible)
         {
+            row.Shown = visible;
             row.Caption.Visible = visible;
             row.Box.Visible = visible;
             row.Percent.Visible = visible;

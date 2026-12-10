@@ -59,6 +59,7 @@ namespace Kazuko_FnB.UI.Tv
             AcceptButton = ok;
 
             BuildBody(Dpi, areas);
+            FitBody(560, 306);
             LoadValues();
             ApplyDialogTheme();
             Shown += delegate { _txtName.Focus(); };

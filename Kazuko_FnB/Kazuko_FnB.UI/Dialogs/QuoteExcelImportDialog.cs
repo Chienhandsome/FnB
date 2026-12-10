@@ -80,7 +80,8 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
             Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
 
-            var filePanel = new Panel { Dock = DockStyle.Top, Height = (int)(42 * s) };
+            // Đặt sẵn bề rộng thiết kế trước khi neo, để Anchor không đẩy ô tệp và nút ra ngoài hộp.
+            var filePanel = new Panel { Dock = DockStyle.Top, Width = (int)(684 * s), Height = (int)(42 * s) };
             var lblFile = new Label { Text = "Tệp Excel", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Font = bodyFont };
             lblFile.SetBounds(0, (int)(6 * s), (int)(86 * s), (int)(26 * s));
             _txtFile.Font = bodyFont;

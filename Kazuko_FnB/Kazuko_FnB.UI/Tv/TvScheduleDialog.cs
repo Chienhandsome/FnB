@@ -50,6 +50,7 @@ namespace Kazuko_FnB.UI.Tv
             AcceptButton = ok;
 
             BuildBody(Dpi);
+            FitBody(480, 188);
             LoadInitial(fromTime, toTime, days);
             ApplyDialogTheme();
         }

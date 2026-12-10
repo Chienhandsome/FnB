@@ -41,6 +41,7 @@ namespace Kazuko_FnB.UI
             _lblMessage.Font = _msgFont;
             _lblMessage.Text = PromptMessage;
             Body.Controls.Add(_lblMessage);
+            FitBody(460, 72);
 
             // Thêm nút từ phải sang trái để hiển thị: [Thu xuống khay] [Thoát hẳn] [Hủy].
             FlatButton btnCancel = AddButton("Hủy", null, delegate
