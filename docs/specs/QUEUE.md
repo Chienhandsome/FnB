@@ -121,3 +121,6 @@ Làm theo thứ tự; "chưa có spec" thì viết spec nháp và tự duyệt t
 
 ## 10/12 đêm (vòng lặp)
 - Không còn việc tự động làm được; xem issue #107. Spec nháp mới: ket-noi-may-chu-firebird.md (chờ Chiến).
+
+## 11/12 đêm (Chiến giao)
+- `pos-cam-ung/index.md` **ĐÃ DUYỆT** 11/12, loại nặng: agy làm mốc 1 chia 3 phần (p1 khung, đăng nhập, sơ đồ bàn, gọi món; p2 sửa dòng, bàn phím, tìm, giảm giá, chế biến; p3 chuyển/gộp bàn, thanh toán, in).
