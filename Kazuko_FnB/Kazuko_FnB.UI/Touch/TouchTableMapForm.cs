@@ -50,6 +50,7 @@ namespace Kazuko_FnB.UI.Touch
         internal string LastMessageForTest { get; private set; }
         internal Func<string, bool> ConfirmOpenUnderRepairForTest { get; set; }
         internal Action<ServiceTableInfo, ServiceOrderHeader> OrderOpenedOverrideForTest { get; set; }
+        internal Func<string, string, UserSession> ReLoginOverrideForTest { get; set; }
 
         internal TouchPagedGrid TableGridForTest { get { return _tableGrid; } }
         internal TouchPagedGrid AreaGridForTest { get { return _areaGrid; } }
@@ -158,9 +159,10 @@ namespace Kazuko_FnB.UI.Touch
             SetupActionButton(_btnStats, TouchPalette.MapStatsBack);
             SetupActionButton(_btnClose, TouchPalette.MapCloseBack);
             SetupActionButton(_btnLogout, TouchPalette.MapLogoutBack);
+            _btnStats.Enabled = TouchStatsCalculator.CanViewStats(_session);
 
             _btnOpenBills.Click += delegate { DoOpenBills(); };
-            _btnStats.Click += delegate { NotifyFeatureInProgress(); };
+            _btnStats.Click += delegate { DoOpenStats(); };
             _btnClose.Click += delegate { LogoutRequested = false; Close(); };
             _btnLogout.Click += delegate { LogoutRequested = true; Close(); };
 
@@ -389,11 +391,48 @@ namespace Kazuko_FnB.UI.Touch
             OpenTableScreen(picked);
         }
 
-        private void NotifyFeatureInProgress()
+        internal void TriggerOpenStatsForTest()
         {
-            LastMessageForTest = TouchModeRunner.FeatureInProgressMessage;
-            if (!SuppressPopup)
-                Msg.Info(this, TouchModeRunner.FeatureInProgressMessage);
+            DoOpenStats();
+        }
+
+        private void DoOpenStats()
+        {
+            if (!TouchStatsCalculator.CanUseStats(_session))
+            {
+                UserSession verified = ReLoginOverrideForTest != null
+                    ? ReLoginOverrideForTest(ServiceOrderConstants.FuncThongKe, "Thống kê")
+                    : TouchReLoginDialog.Ask(this, _session.DatabasePath, ServiceOrderConstants.FuncThongKe, "Thống kê", SuppressPopup);
+                if (verified == null)
+                {
+                    if (SuppressPopup && ReLoginOverrideForTest == null)
+                        ShowWarning(ServiceOrderConstants.NoPermission);
+                    return;
+                }
+            }
+
+            if (TouchStatsForm.PromptOverrideForTest != null)
+            {
+                TouchStatsForm.PromptOverrideForTest(_session);
+                return;
+            }
+            if (SuppressPopup)
+                return;
+
+            StopAutoRefresh();
+            try
+            {
+                using (var statsForm = new TouchStatsForm(_session))
+                {
+                    statsForm.SuppressPopup = SuppressPopup;
+                    statsForm.ShowDialog(this);
+                }
+            }
+            finally
+            {
+                ReloadData();
+                StartAutoRefresh();
+            }
         }
 
         private void ShowWarning(string message)

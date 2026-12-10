@@ -30,6 +30,10 @@ namespace Kazuko_FnB.Domain
         /// <summary>SFORMID của màn "Hóa đơn bán hàng" (mẫu in hóa đơn nhà hàng/bán hàng) trong bảng STEMPLATE.</summary>
         public const string SalesInvoiceFormId = "5f029a5b-8ec2-4229-bd1d-03fed9569db2";
 
+        /// <summary>SFORMID của mẫu "Báo cáo kết ca" (80mm/58mm/A5/A4) trong bảng STEMPLATE.</summary>
+        public const string ShiftClosingReportFormId = "1f516fe7-3b71-4cbf-a3e8-61ad116bfa79";
+        public const string DefaultShiftClosingTemplateKeyword = "80";
+
         /// <summary>STABLEDESCID của bảng DMATHANG (Danh mục mặt hàng / In mã vạch) trong bảng STEMPLATE.</summary>
         public const string ProductTableDescId = "a4a16216-aee9-4dd3-9f92-c1e4d85c06a2";
 

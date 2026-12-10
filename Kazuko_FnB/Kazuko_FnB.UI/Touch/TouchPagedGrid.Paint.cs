@@ -10,7 +10,7 @@ namespace Kazuko_FnB.UI.Touch
     {
         private Color ResolvePaintBackColor(TouchGridTile tile, int itemIndex)
         {
-            if (tile.IsLineRow)
+            if (tile.IsLineRow || (tile.Cells != null && tile.Cells.Length > 0))
             {
                 if (tile.IsSelected)
                     return TouchPalette.SelectedLineBack;
@@ -45,7 +45,9 @@ namespace Kazuko_FnB.UI.Touch
                         break;
                     TouchGridTile tile = _items[idx];
                     bool pressed = slot == _pressedSlot;
-                    if (tile.IsLineRow)
+                    if (tile.Cells != null && tile.Cells.Length > 0)
+                        PaintTableRow(g, _slotRects[slot], tile, idx, pressed, s);
+                    else if (tile.IsLineRow)
                         PaintLineRow(g, _slotRects[slot], tile, idx, pressed, s);
                     else if (tile.IsItemRow)
                         PaintItemRow(g, _slotRects[slot], tile, idx, pressed, s);
@@ -91,9 +93,63 @@ namespace Kazuko_FnB.UI.Touch
             }
 
             int nameW = Math.Max(20, rect.Width - pad * 2 - (priceW > 0 ? priceW + (int)(6 * s) : 0));
-            var nameRect = new Rectangle(rect.X + pad, rect.Y + 2, nameW, Math.Max(14, rect.Height - 4));
-            TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, nameRect, fore,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            bool hasSub = !string.IsNullOrEmpty(tile.Subtitle);
+            if (hasSub)
+            {
+                int topH = Math.Max(14, (rect.Height - 4) * 54 / 100);
+                var nameRect = new Rectangle(rect.X + pad, rect.Y + 2, nameW, topH);
+                TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, nameRect, fore,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                var subRect = new Rectangle(rect.X + pad, nameRect.Bottom, nameW, Math.Max(12, rect.Bottom - nameRect.Bottom - 2));
+                TextRenderer.DrawText(g, tile.Subtitle, _subFont, subRect, fore,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            }
+            else
+            {
+                var nameRect = new Rectangle(rect.X + pad, rect.Y + 2, nameW, Math.Max(14, rect.Height - 4));
+                TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, nameRect, fore,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            }
+        }
+
+        private void PaintTableRow(Graphics g, Rectangle rect, TouchGridTile tile, int itemIndex, bool pressed, float s)
+        {
+            Color fill = ResolvePaintBackColor(tile, itemIndex);
+            if (pressed)
+                fill = TouchPalette.PressedShade(fill);
+            Color fore = tile.ForeColor.IsEmpty ? TouchPalette.TextDark : tile.ForeColor;
+
+            using (var br = new SolidBrush(fill))
+                g.FillRectangle(br, rect);
+            using (var pen = new Pen(tile.IsSelected ? TouchPalette.WarningButtonBack : TouchPalette.LineSeparator, tile.IsSelected ? 2f * s : 1f))
+                g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
+
+            string[] cells = tile.Cells;
+            int count = cells.Length;
+            float totalWeight = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float w = (ColumnWeights != null && i < ColumnWeights.Length && ColumnWeights[i] > 0f) ? ColumnWeights[i] : 1f;
+                totalWeight += w;
+            }
+            if (totalWeight <= 0f)
+                totalWeight = count;
+
+            int pad = Math.Max(4, (int)(6 * s));
+            float x = rect.X;
+            for (int i = 0; i < count; i++)
+            {
+                float w = (ColumnWeights != null && i < ColumnWeights.Length && ColumnWeights[i] > 0f) ? ColumnWeights[i] : 1f;
+                int cw = i == count - 1
+                    ? Math.Max(10, rect.Right - (int)Math.Round(x))
+                    : Math.Max(10, (int)Math.Round(rect.Width * (w / totalWeight)));
+                var cellRect = new Rectangle((int)Math.Round(x) + pad, rect.Y + 2, Math.Max(4, cw - pad * 2), Math.Max(12, rect.Height - 4));
+                bool rightAlign = ColumnRightAlign != null && i < ColumnRightAlign.Length && ColumnRightAlign[i];
+                TextFormatFlags flags = (rightAlign ? TextFormatFlags.Right : TextFormatFlags.Left)
+                    | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+                TextRenderer.DrawText(g, cells[i] ?? "", _subFont, cellRect, fore, flags);
+                x += cw;
+            }
         }
 
         private void PaintTileCell(Graphics g, Rectangle rect, TouchGridTile tile, int itemIndex, bool pressed, float s)

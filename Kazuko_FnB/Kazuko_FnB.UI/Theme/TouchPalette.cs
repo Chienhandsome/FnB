@@ -106,6 +106,23 @@ namespace Kazuko_FnB.Theme
         public static readonly Color TransferAllBack = Color.FromArgb(14, 92, 18);       // xanh lá đậm nút Tất cả (n)
         public static readonly Color TransferOtherBack = Color.FromArgb(88, 18, 92);     // tím đậm nút Khác
 
+        // G10 Thống kê cảm ứng (goc-thong-ke.jpg)
+        public static readonly Color StatsBackground = Color.FromArgb(14, 56, 74);       // nền xanh đậm ngoài cùng
+        public static readonly Color StatsHeaderBack = Color.FromArgb(84, 128, 158);     // thanh tiêu đề THỐNG KÊ - TÀI KHOẢN
+        public static readonly Color StatsPillBack = Color.FromArgb(255, 255, 198);      // ô vàng kem ngày & ô tổng
+        public static readonly Color StatsPillFore = Color.FromArgb(156, 20, 20);        // chữ đỏ đậm trong ô tổng
+        public static readonly Color StatsTabActiveBack = Color.FromArgb(26, 132, 232);  // tab đang chọn (xanh dương sáng)
+        public static readonly Color StatsTabInactiveBack = Color.FromArgb(132, 134, 136); // tab không chọn (xám)
+        public static readonly Color StatsListSurface = Color.FromArgb(218, 218, 218);   // nền khung danh sách bên trái
+        public static readonly Color StatsBillTileBack = Color.FromArgb(24, 88, 84);     // ô hóa đơn trong danh sách 2x8
+        public static readonly Color StatsBillSelectedBack = Color.FromArgb(26, 114, 168); // ô hóa đơn đang chọn
+        public static readonly Color StatsTableHeaderBack = Color.FromArgb(44, 96, 128); // thanh tiêu đề cột tab Thu chi / Mặt hàng
+        public static readonly Color StatsPrintReportBack = Color.FromArgb(96, 18, 18);  // nâu đỏ đậm nút In báo cáo kết ca
+        public static readonly Color StatsReprintBack = Color.FromArgb(22, 112, 138);    // xanh ngọc đậm nút In lại khi bật
+        public static readonly Color StatsExitBack = Color.FromArgb(146, 20, 20);        // đỏ đậm nút Thoát
+        public static readonly Color StatsDateTodayBack = Color.FromArgb(24, 122, 52);   // nút Hôm nay trong hộp chọn ngày
+        public static readonly Color StatsDateSelectedBack = Color.FromArgb(26, 132, 232); // ngày đang chọn trong lịch cảm ứng
+
         // Cảnh báo hóa đơn mở từ ngày cũ (goc-canh-bao-ngay-cu.jpg)
         public static readonly Color WarningDialogHeaderBack = Color.FromArgb(108, 146, 182);
         public static readonly Color WarningDialogTitleFore = Color.FromArgb(248, 212, 32);

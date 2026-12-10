@@ -82,6 +82,22 @@ namespace Kazuko_FnB.UI.Printing
             };
         }
 
+        public static PrintDialogOptions ForShiftClosingReportDialog()
+        {
+            return new PrintDialogOptions
+            {
+                Title = PrintConstants.PrintReportDialogTitle,
+                Subtitle = "Chọn mẫu in báo cáo kết ca và hình thức thực hiện",
+                OkButtonText = "Thực hiện",
+                CancelButtonText = "Thoát",
+                UseComboBox = true,
+                DefaultTemplateName = PrintConstants.DefaultShiftClosingTemplateKeyword,
+                DefaultTemplateNameContains = PrintConstants.DefaultShiftClosingTemplateKeyword,
+                SelectLastByDefault = false,
+                UseBookingOrder = false
+            };
+        }
+
         public static PrintDialogOptions ForBarcodeDialog()
         {
             return new PrintDialogOptions

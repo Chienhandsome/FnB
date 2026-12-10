@@ -1027,6 +1027,8 @@
     <Compile Include="Printing\EmbeddedReportPreviewController.cs" />
     <Compile Include="Printing\SalesInvoicePrintDataBuilder.cs" />
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />
+    <Compile Include="Printing\ShiftClosingReportDataBuilder.cs" />
+    <Compile Include="Printing\ShiftClosingPrintCoordinator.cs" />
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Kds.cs" />
@@ -1753,6 +1755,8 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.Transfer.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.OpenBills.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Moc2.Prepaid.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Stats.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Stats.Ui.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
     <Compile Include="Touch\TouchPagedGrid.cs" />
@@ -1776,6 +1780,11 @@
     <Compile Include="Touch\TouchPaymentDialog.Prepaid.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />
     <Compile Include="Touch\TouchOpenBillsDialog.cs" />
+    <Compile Include="Touch\TouchDatePickerDialog.cs" />
+    <Compile Include="Touch\TouchPrintTemplatePickerDialog.cs" />
+    <Compile Include="Touch\TouchStatsForm.cs" />
+    <Compile Include="Touch\TouchStatsForm.Actions.cs" />
+    <Compile Include="Touch\TouchStatsForm.Paint.cs" />
     <Compile Include="Touch\TouchTransferItemQtyDialog.cs" />
     <Compile Include="Touch\TouchBankAccountPickerDialog.cs" />
     <Compile Include="Touch\TouchKitchenPrintDialog.cs" />

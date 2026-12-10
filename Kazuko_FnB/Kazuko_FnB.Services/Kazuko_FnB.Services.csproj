@@ -314,6 +314,7 @@
     <Compile Include="Tv\TvMp4DurationReader.cs" />
     <Compile Include="Tv\TvMediaLibrary.cs" />
     <Compile Include="Tv\TvService.cs" />
+    <Compile Include="TouchStatsService.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">

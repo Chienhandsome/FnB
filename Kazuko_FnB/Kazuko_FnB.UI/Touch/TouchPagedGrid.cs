@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI.Touch
         public bool IsLineRow { get; set; }
         public bool IsItemRow { get; set; }
         public bool IsMuted { get; set; }
+        public string[] Cells { get; set; }
     }
 
     internal sealed class TouchTileTapEventArgs : EventArgs
@@ -87,6 +88,8 @@ namespace Kazuko_FnB.UI.Touch
         public Color SelectedBorderColor { get; set; }
         public int CellGap { get; set; }
         public string EmptyText { get; set; }
+        public float[] ColumnWeights { get; set; }
+        public bool[] ColumnRightAlign { get; set; }
 
         public TouchPagedGrid(int columns, int rows, float titleFontDelta = 0.5f)
         {
