@@ -18,8 +18,10 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 
 - p4 `4d7d701` (mốc 2): hộp Đang mở, chuyển một món sang hóa đơn khác, trả bằng thẻ trả trước.
   Selftest 1988/1 -> 1993/0 (ca kiểm kê §6 #8 lúc đạt lúc lỗi trên cùng mã, không liên quan POS).
+- p5 `fcbce53` (mốc 2): màn Thống kê cảm ứng, in Báo cáo kết ca, in lại bill. Selftest 1993/0 -> 1998/0.
+
 ## Còn
-- Mốc 2 còn: theo `index.md` (thống kê, bánh răng cột hiển thị, tách bàn, coupon, điểm, trả đồ...).
+- Mốc 2 còn: theo `index.md` (bánh răng cột hiển thị, tách bàn, coupon, điểm, trả đồ...).
 - Thẻ trả trước gắn hồ sơ khách: cảm ứng không tự trừ, giống bản cảm ứng gốc (chỉ trừ khi bấm chọn thẻ); desktop thì tự trừ.
 - Nút mệnh giá (lần đầu thay số gợi ý, sau đó cộng dồn) chưa đối chiếu được mã app gốc.
 
@@ -29,3 +31,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Bàn phím trên màn hình chưa gõ được dấu tiếng Việt.
 - Đang mở: bàn 0 đồng đang hiện `0`, ảnh gốc có bàn để trống số tiền (chưa rõ quy tắc); chưa có nút bánh răng.
 - Chuyển món: desktop vẫn cho chuyển dòng combo, cảm ứng chặn theo bản cảm ứng gốc.
+- Thống kê: TỔNG theo bản gốc không cộng voucher, thẻ trả trước, trừ tích lũy, công nợ; mẫu kết ca mới Prepare, chưa in ra giấy.
