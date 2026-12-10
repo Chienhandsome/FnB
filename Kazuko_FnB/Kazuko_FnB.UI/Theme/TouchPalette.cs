@@ -45,10 +45,20 @@ namespace Kazuko_FnB.Theme
         public static readonly Color DefaultItemBack = Color.FromArgb(30, 88, 106);
         public static readonly Color TempLockedItemBack = Color.FromArgb(128, 134, 140);
 
-        // Dòng hóa đơn G3: chạm tô vàng
+        // Dòng hóa đơn G3: chạm tô vàng và dải 4 nút đè lên đầu hóa đơn
         public static readonly Color SelectedLineBack = Color.FromArgb(255, 234, 120);
         public static readonly Color AlternateLineBack = Color.FromArgb(246, 249, 252);
         public static readonly Color LineSeparator = Color.FromArgb(214, 222, 232);
+        public static readonly Color LineActionOverlayBack = Color.FromArgb(32, 82, 126);
+
+        // Các hộp thoại sửa dòng / ghi chú / giảm giá / chế biến
+        public static readonly Color ActiveInputBack = Color.FromArgb(255, 248, 212);
+        public static readonly Color ReadOnlySurface = Color.FromArgb(232, 238, 246);
+        public static readonly Color NotePresetBack = Color.FromArgb(44, 108, 156);
+        public static readonly Color PriceChoiceBack = Color.FromArgb(36, 102, 148);
+        public static readonly Color StationReadyBack = Color.FromArgb(228, 244, 234);
+        public static readonly Color StationWarnBack = Color.FromArgb(252, 226, 226);
+        public static readonly Color StationWarnFore = Color.FromArgb(176, 20, 20);
 
         // Màu từng nút chức năng đúng theo ảnh gốc
         // G2 Sơ đồ bàn (cột phải 1 cột dọc):

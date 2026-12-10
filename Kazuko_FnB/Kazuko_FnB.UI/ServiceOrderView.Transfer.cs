@@ -191,13 +191,8 @@ namespace Kazuko_FnB.UI
 
             // App gốc (CoTheHuyHoaDon): kiểm đã thanh toán / bill nhóm / quá hạn TRƯỚC khi hỏi lý do.
             // Service vẫn kiểm lại trong transaction (đây chỉ là chặn sớm ở giao diện).
-            string earlyBlock = null;
-            if (_currentBill.PaidFlag != 0)
-                earlyBlock = ServiceTransferConstants.TableAlreadyPaidBlocked;
-            else if (!string.IsNullOrEmpty(_currentBill.GroupGuid))
-                earlyBlock = ServiceTransferConstants.CancelBlockedInGroup;
-            else if (!TableTransferRules.IsWithinCancelWindow(_currentBill.BatDau, DateTime.Now, SystemConfig.ThoiGianChoPhepHuyBill))
-                earlyBlock = ServiceTransferConstants.CancelBlockedExpired(SystemConfig.ThoiGianChoPhepHuyBill);
+            string earlyBlock = TableTransferRules.CheckEarlyCancelBillBlock(
+                _currentBill, DateTime.Now, SystemConfig.ThoiGianChoPhepHuyBill);
             if (earlyBlock != null)
             {
                 ShowWarning(earlyBlock);
@@ -211,7 +206,7 @@ namespace Kazuko_FnB.UI
             }
             else if (!SuppressPopup)
             {
-                if (SystemConfig.NhapLyDoKhiHuyHoaDon)
+                if (ServiceOrderItemRules.RequiresCancelBillReason())
                 {
                     reason = PromptDialog.Ask(this, "LÝ DO HỦY HÓA ĐƠN",
                         "Nhập lý do hủy hóa đơn trên bàn '" + _currentTable.Name + "':", "");

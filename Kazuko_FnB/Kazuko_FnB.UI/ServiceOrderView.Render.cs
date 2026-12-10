@@ -175,12 +175,7 @@ namespace Kazuko_FnB.UI
             if (_detailGrid.CurrentRow == null || _detailGrid.CurrentRow.Index < 0
                 || _detailGrid.CurrentRow.Index >= _displayedLines.Count)
                 return null;
-            ServiceOrderLine line = _displayedLines[_detailGrid.CurrentRow.Index];
-            if (line.IsPromoGift)
-                return null;
-            if (line.IsComboChild)
-                return _displayedLines.Find(l => string.Equals(l.ComboId, line.ComboParentId, StringComparison.Ordinal));
-            return line;
+            return ServiceOrderItemRules.ResolveEditableParentLine(_displayedLines, _displayedLines[_detailGrid.CurrentRow.Index]);
         }
 
         private static string FormatLineNoteForDisplay(ServiceOrderLine l)

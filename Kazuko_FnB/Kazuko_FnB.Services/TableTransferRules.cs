@@ -90,5 +90,22 @@ namespace Kazuko_FnB.Services
             double elapsedMinutes = Math.Abs((serverNow - billStart).TotalMinutes);
             return elapsedMinutes <= maxMinutes;
         }
+
+        /// <summary>
+        /// Chặn sớm trên giao diện trước khi hỏi lý do/xác nhận hủy hóa đơn (CoTheHuyHoaDon):
+        /// đã thanh toán, thuộc nhóm thanh toán chung, hoặc quá thời hạn hủy. Trả về null nếu được tiếp tục.
+        /// </summary>
+        public static string CheckEarlyCancelBillBlock(ServiceOrderHeader bill, DateTime now, int maxCancelMinutes)
+        {
+            if (bill == null)
+                return ServiceOrderConstants.SelectTableFirst;
+            if (bill.PaidFlag != 0)
+                return ServiceTransferConstants.TableAlreadyPaidBlocked;
+            if (!string.IsNullOrEmpty(bill.GroupGuid))
+                return ServiceTransferConstants.CancelBlockedInGroup;
+            if (!IsWithinCancelWindow(bill.BatDau, now, maxCancelMinutes))
+                return ServiceTransferConstants.CancelBlockedExpired(maxCancelMinutes);
+            return null;
+        }
     }
 }

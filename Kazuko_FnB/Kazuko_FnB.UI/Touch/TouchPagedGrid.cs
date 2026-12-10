@@ -64,6 +64,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _pagerFont;
 
         public event EventHandler<TouchTileTapEventArgs> TileTapped;
+        public event EventHandler EmptyAreaTapped;
 
         public int Columns
         {
@@ -169,6 +170,22 @@ namespace Kazuko_FnB.UI.Touch
             if (slot < 0 || slot >= _slotRects.Length)
                 return false;
             Rectangle r = _slotRects[slot];
+            int cx = r.X + r.Width / 2;
+            int cy = r.Y + r.Height / 2;
+            OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, cx, cy, 0));
+            OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, cx, cy, 0));
+            return true;
+        }
+
+        /// <summary>Mô phỏng chạm thật vào vùng trống dưới các mục qua đúng luồng chuột (dùng cho selftest).</summary>
+        internal bool TapEmptyAreaForTest()
+        {
+            ComputeLayoutRects();
+            int start = _pageIndex * PageSize;
+            int visibleCount = Math.Max(0, Math.Min(PageSize, _items.Count - start));
+            if (visibleCount >= _slotRects.Length)
+                return false;
+            Rectangle r = _slotRects[visibleCount];
             int cx = r.X + r.Width / 2;
             int cy = r.Y + r.Height / 2;
             OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, cx, cy, 0));
@@ -332,6 +349,10 @@ namespace Kazuko_FnB.UI.Touch
                 int itemIndex = _pageIndex * PageSize + hit;
                 if (itemIndex >= 0 && itemIndex < _items.Count && TileTapped != null)
                     TileTapped(this, new TouchTileTapEventArgs(itemIndex, _items[itemIndex]));
+            }
+            else if (hit < 0 && prevSlot < 0 && prevPager == 0 && EmptyAreaTapped != null)
+            {
+                EmptyAreaTapped(this, EventArgs.Empty);
             }
         }
 

@@ -88,8 +88,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _syncing = true;
             try
             {
-                decimal amt = Math.Round(_unitPrice * _numRate.Value / 100m, 0, MidpointRounding.AwayFromZero);
-                _numAmount.Value = Math.Max(0m, Math.Min(_unitPrice, amt));
+                _numAmount.Value = ServiceOrderItemRules.CalcLineDiscountAmount(_unitPrice, _numRate.Value);
                 _numAfter.Value = Math.Max(0m, _unitPrice - _numAmount.Value);
             }
             finally { _syncing = false; }
@@ -100,8 +99,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _syncing = true;
             try
             {
-                decimal rate = _unitPrice == 0m ? 0m : Math.Round(_numAmount.Value * 100m / _unitPrice, 2, MidpointRounding.AwayFromZero);
-                _numRate.Value = Math.Max(0m, Math.Min(100m, rate));
+                _numRate.Value = ServiceOrderItemRules.CalcLineDiscountRate(_unitPrice, _numAmount.Value);
                 _numAfter.Value = Math.Max(0m, _unitPrice - _numAmount.Value);
             }
             finally { _syncing = false; }
@@ -288,13 +286,9 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = AddButton("Hủy", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
 
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-            AddPriceButton(flow, "Giá chung", item.SellPrice, s);
-            if (SystemConfig.SuDungGia2)
-                AddPriceButton(flow, SystemConfig.DienGiaiGia2, item.SellPrice2, s);
-            if (SystemConfig.SuDungGia3)
-                AddPriceButton(flow, SystemConfig.DienGiaiGia3, item.SellPrice3, s);
-            if (SystemConfig.SuDungGia4)
-                AddPriceButton(flow, SystemConfig.DienGiaiGia4, item.SellPrice4, s);
+            List<ServicePriceOption> choices = ServiceOrderItemRules.BuildPriceChoices(item);
+            for (int i = 0; i < choices.Count; i++)
+                AddPriceButton(flow, choices[i].Label, choices[i].Price, s);
             Body.Controls.Add(flow);
         }
 

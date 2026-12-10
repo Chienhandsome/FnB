@@ -1,9 +1,17 @@
 using System;
 using System.Collections.Generic;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
+    /// <summary>Một lựa chọn mức giá bán khi khu vực đặt HIENTHILUACHON ('0').</summary>
+    public sealed class ServicePriceOption
+    {
+        public string Label { get; set; }
+        public decimal Price { get; set; }
+    }
+
     /// <summary>Kiểu hộp thoại cần hỏi người dùng trước khi gọi TableService.AddItem.</summary>
     public enum ServiceAddItemPromptKind
     {
@@ -110,9 +118,23 @@ namespace Kazuko_FnB.Services
             IList<ProductGroupRow> groups,
             string groupId)
         {
+            return FilterItems(allItems, groups, groupId, null);
+        }
+
+        /// <summary>
+        /// Lọc danh sách mặt hàng theo nhóm (gồm nhóm con) và chuỗi tìm kiếm không phân biệt dấu/hoa thường
+        /// (khớp tên hoặc mã hàng, dùng chung giữa MenuPickerView desktop và G6 Tìm món cảm ứng).
+        /// </summary>
+        public static List<ServiceMenuItem> FilterItems(
+            IList<ServiceMenuItem> allItems,
+            IList<ProductGroupRow> groups,
+            string groupId,
+            string searchText)
+        {
             var result = new List<ServiceMenuItem>();
             if (allItems == null)
                 return result;
+            string q = string.IsNullOrEmpty(searchText) ? "" : CatalogRepository.Fold(searchText).Trim();
             HashSet<string> allowed = CollectDescendantGroups(groups, groupId);
             for (int i = 0; i < allItems.Count; i++)
             {
@@ -121,9 +143,107 @@ namespace Kazuko_FnB.Services
                     continue;
                 if (allowed != null && !allowed.Contains(item.GroupId ?? ""))
                     continue;
+                if (q.Length > 0)
+                {
+                    bool hit = CatalogRepository.Fold(item.Name ?? "").IndexOf(q, StringComparison.Ordinal) >= 0
+                        || CatalogRepository.Fold(item.Code ?? "").IndexOf(q, StringComparison.Ordinal) >= 0;
+                    if (!hit)
+                        continue;
+                }
                 result.Add(item);
             }
             return result;
+        }
+
+        /// <summary>
+        /// Xác định dòng cha chỉnh sửa được từ một dòng đang chọn (SelectedParentLine của desktop):
+        /// quà khuyến mại không cho sửa (trả null); dòng con combo quy về dòng combo cha; dòng thường giữ nguyên.
+        /// </summary>
+        public static ServiceOrderLine ResolveEditableParentLine(IList<ServiceOrderLine> lines, ServiceOrderLine selectedLine)
+        {
+            if (selectedLine == null || selectedLine.IsPromoGift || selectedLine.IsMaterialExport)
+                return null;
+            if (selectedLine.IsComboChild)
+            {
+                if (lines == null || string.IsNullOrEmpty(selectedLine.ComboParentId))
+                    return null;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    ServiceOrderLine candidate = lines[i];
+                    if (candidate != null && string.Equals(candidate.ComboId, selectedLine.ComboParentId, StringComparison.Ordinal))
+                        return candidate;
+                }
+                return null;
+            }
+            return selectedLine;
+        }
+
+        /// <summary>Tìm dòng cha chỉnh sửa được theo Id dòng đang chọn.</summary>
+        public static ServiceOrderLine ResolveEditableParentLineById(IList<ServiceOrderLine> lines, string lineId)
+        {
+            if (lines == null || string.IsNullOrEmpty(lineId))
+                return null;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                ServiceOrderLine line = lines[i];
+                if (line != null && string.Equals(line.Id, lineId, StringComparison.Ordinal))
+                    return ResolveEditableParentLine(lines, line);
+            }
+            return null;
+        }
+
+        /// <summary>Danh sách các mức giá bán khả dụng của mặt hàng theo cấu hình SuDungGia2/3/4.</summary>
+        public static List<ServicePriceOption> BuildPriceChoices(ServiceMenuItem item)
+        {
+            var list = new List<ServicePriceOption>();
+            if (item == null)
+                return list;
+            list.Add(new ServicePriceOption { Label = "Giá chung", Price = item.SellPrice });
+            if (SystemConfig.SuDungGia2)
+                list.Add(new ServicePriceOption { Label = SystemConfig.DienGiaiGia2, Price = item.SellPrice2 });
+            if (SystemConfig.SuDungGia3)
+                list.Add(new ServicePriceOption { Label = SystemConfig.DienGiaiGia3, Price = item.SellPrice3 });
+            if (SystemConfig.SuDungGia4)
+                list.Add(new ServicePriceOption { Label = SystemConfig.DienGiaiGia4, Price = item.SellPrice4 });
+            return list;
+        }
+
+        /// <summary>Quy đổi % giảm giá 1 dòng sang tiền giảm trên đơn giá (làm tròn 0 chữ số AwayFromZero).</summary>
+        public static decimal CalcLineDiscountAmount(decimal unitPrice, decimal discountRate)
+        {
+            decimal safePrice = unitPrice < 0m ? 0m : unitPrice;
+            decimal safeRate = discountRate < 0m ? 0m : (discountRate > 100m ? 100m : discountRate);
+            decimal amt = Math.Round(safePrice * safeRate / 100m, 0, MidpointRounding.AwayFromZero);
+            return amt < 0m ? 0m : (amt > safePrice ? safePrice : amt);
+        }
+
+        /// <summary>Quy đổi tiền giảm trên đơn giá sang % giảm giá 1 dòng (làm tròn 2 chữ số AwayFromZero).</summary>
+        public static decimal CalcLineDiscountRate(decimal unitPrice, decimal discountAmount)
+        {
+            decimal safePrice = unitPrice < 0m ? 0m : unitPrice;
+            if (safePrice == 0m)
+                return 0m;
+            decimal safeAmt = discountAmount < 0m ? 0m : (discountAmount > safePrice ? safePrice : discountAmount);
+            decimal rate = Math.Round(safeAmt * 100m / safePrice, 2, MidpointRounding.AwayFromZero);
+            return rate < 0m ? 0m : (rate > 100m ? 100m : rate);
+        }
+
+        /// <summary>Có bắt buộc nhập lý do khi xóa dòng món không (lưu vết bật và NhapLyDoKhiXoaMon bật).</summary>
+        public static bool RequiresDeleteLineReason()
+        {
+            return SystemConfig.KichHoatLuuVetHoatDong && SystemConfig.NhapLyDoKhiXoaMon;
+        }
+
+        /// <summary>Có bắt buộc nhập lý do khi hủy hóa đơn không.</summary>
+        public static bool RequiresCancelBillReason()
+        {
+            return SystemConfig.NhapLyDoKhiHuyHoaDon;
+        }
+
+        /// <summary>Đặt số lượng nhỏ hơn hiện tại khi bật mật khẩu giảm đồ phải qua luồng quyền trước, mật khẩu sau.</summary>
+        public static bool RequiresReducePasswordForSetQty(decimal currentQty, decimal newQty)
+        {
+            return newQty < currentQty && TableService.RequiresReducePassword;
         }
 
         /// <summary>Tên hiển thị của một dòng hóa đơn (khớp quy ước desktop cho dòng con combo và quà KM).</summary>

@@ -6,6 +6,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -23,7 +24,9 @@ namespace Kazuko_FnB.UI.Touch
         public const int DefaultLineColumns = 1;
         public const int DefaultLineRows = 6;
 
+        private readonly UserSession _session;
         private readonly TableService _service;
+        private readonly KitchenPrintCoordinator _kitchenPrintCoordinator = new KitchenPrintCoordinator();
         private readonly bool _canViewPrice;
         private readonly bool _showCheckItems;
 
@@ -41,6 +44,11 @@ namespace Kazuko_FnB.UI.Touch
         // Vùng 2: Hóa đơn (~22%)
         private readonly Panel _billCol = new Panel();
         private readonly Panel _billHeader = new Panel();
+        private readonly Panel _lineActionBar = new Panel { Visible = false };
+        private readonly TouchButton _btnLinePlus = new TouchButton { Text = "+" };
+        private readonly TouchButton _btnLineMinus = new TouchButton { Text = "-" };
+        private readonly TouchButton _btnLineDelete = new TouchButton { Text = "Xóa" };
+        private readonly TouchButton _btnLineMore = new TouchButton { Text = "Khác" };
         private readonly Label _lblDate = new Label();
         private readonly Label _lblBillNo = new Label();
         private readonly Label _lblTable = new Label();
@@ -114,6 +122,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             if (session == null)
                 throw new ArgumentNullException("session");
+            _session = session;
             _service = service ?? new TableService(session);
             _canViewPrice = _service.CanViewPrice();
             _showCheckItems = SystemConfig.GetBool(SalesManageConstants.ConfigEnableCheckItems);
@@ -244,7 +253,18 @@ namespace Kazuko_FnB.UI.Touch
                 _lblTienHangVal, _lblGiamGiaPct, _lblGiamGiaVal, _lblExtraVal, _lblTongCongVal
             });
 
-            _billCol.Controls.AddRange(new Control[] { _billHeader, _lineGrid, _totalsPanel });
+            _lineActionBar.BackColor = TouchPalette.LineActionOverlayBack;
+            SetupLeftBtn(_btnLinePlus, TouchPalette.SuccessButtonBack);
+            SetupLeftBtn(_btnLineMinus, TouchPalette.WarningButtonBack);
+            SetupLeftBtn(_btnLineDelete, TouchPalette.DangerButtonBack);
+            SetupLeftBtn(_btnLineMore, TouchPalette.PrimaryButtonBack);
+            _lineActionBar.Controls.AddRange(new Control[]
+            {
+                _btnLinePlus, _btnLineMinus, _btnLineDelete, _btnLineMore
+            });
+
+            _billCol.Controls.AddRange(new Control[] { _billHeader, _lineGrid, _totalsPanel, _lineActionBar });
+            _lineActionBar.BringToFront();
 
             _groupCol.BackColor = TouchPalette.OrderBackground;
             _groupGrid.SurfaceBackColor = TouchPalette.OrderBackground;
@@ -345,6 +365,8 @@ namespace Kazuko_FnB.UI.Touch
             int rowH = Math.Max(24, (int)(26 * s));
             int headerH = rowH * 3 + gap * 2 + pad * 2;
             _billHeader.SetBounds(0, 0, colW, headerH);
+            _lineActionBar.SetBounds(0, 0, colW, headerH);
+            LayoutLineActionBar(colW, headerH, pad, gap);
             int innerW = Math.Max(80, colW - pad * 2);
 
             int y = pad;
@@ -404,6 +426,20 @@ namespace Kazuko_FnB.UI.Touch
 
                 _lblTongCongCap.SetBounds(pad, ty, capW, bigRowH);
                 _lblTongCongVal.SetBounds(pad + capW + gap, ty, rightAreaW, bigRowH);
+            }
+        }
+
+        private void LayoutLineActionBar(int barW, int barH, int pad, int gap)
+        {
+            TouchButton[] btns = { _btnLinePlus, _btnLineMinus, _btnLineDelete, _btnLineMore };
+            int availW = Math.Max(80, barW - pad * 2 - gap * (btns.Length - 1));
+            int bh = Math.Max(36, barH - pad * 2);
+            float bw = availW / (float)btns.Length;
+            for (int i = 0; i < btns.Length; i++)
+            {
+                int x1 = pad + (int)Math.Round(i * (bw + gap));
+                int x2 = i == btns.Length - 1 ? barW - pad : pad + (int)Math.Round(i * (bw + gap) + bw);
+                btns[i].SetBounds(x1, pad, Math.Max(20, x2 - x1), bh);
             }
         }
 

@@ -18,20 +18,35 @@ namespace Kazuko_FnB.UI.Touch
         public decimal MaxValue { get; set; }
         public bool AllowDecimal { get; set; }
         public int DecimalPlaces { get; set; }
+        public bool ShowNote { get; set; }
+        public string InitialNote { get; set; }
+        public string DatabasePath { get; set; }
+    }
+
+    /// <summary>Kết quả hộp bàn phím số khi bật thêm ô ghi chú lúc chọn món.</summary>
+    internal sealed class TouchNumpadResult
+    {
+        public decimal Value { get; set; }
+        public string Note { get; set; }
     }
 
     /// <summary>
     /// Bàn phím số G5 dùng chung (giao-dien.md): ô giá trị, xóa lùi, 0-9, ".", "000", Đồng ý, Hủy bỏ.
+    /// Khi request.ShowNote = true hiện thêm ô ghi chú món (gọi món có NhapSoLuongKhiChonMatHang).
     /// Hỗ trợ IScreenPreview cho id "cam-ung-ban-phim-so" và hook không chặn cho selftest.
     /// </summary>
     internal sealed class TouchNumpadDialog : BaseForm, IScreenPreview
     {
         internal static Func<TouchNumpadRequest, decimal?> PromptOverrideForTest { get; set; }
+        internal static Func<TouchNumpadRequest, TouchNumpadResult> PromptWithNoteOverrideForTest { get; set; }
 
         private readonly decimal _minValue;
         private readonly decimal _maxValue;
         private readonly bool _allowDecimal;
         private readonly int _decimalPlaces;
+        private readonly bool _showNote;
+        private readonly string _databasePath;
+        private readonly string _itemSubtitle;
 
         private readonly Panel _header = new Panel();
         private readonly Label _lblTitle = new Label();
@@ -39,6 +54,8 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Panel _displayHost = new Panel();
         private readonly Label _lblDisplay = new Label();
         private readonly TouchButton _btnBackspace = new TouchButton { Text = "⌫" };
+        private readonly TextBox _txtNote = new TextBox { MaxLength = LineNoteService.MaxNameLength };
+        private readonly TouchButton _btnPickNote = new TouchButton { Text = "Ghi chú" };
         private readonly Label _lblError = new Label();
         private readonly TouchButton _btnOk = new TouchButton { Text = "Đồng ý" };
         private readonly TouchButton _btnCancel = new TouchButton { Text = "Hủy bỏ" };
@@ -55,8 +72,11 @@ namespace Kazuko_FnB.UI.Touch
         private bool _replaceOnNextInput;
 
         public decimal Value { get; private set; }
+        public string Note { get; private set; }
         internal string DisplayTextForTest { get { return _lblDisplay.Text; } }
         internal string ErrorTextForTest { get { return _lblError.Text; } }
+        internal TextBox NoteBoxForTest { get { return _txtNote; } }
+        internal TouchButton PickNoteButtonForTest { get { return _btnPickNote; } }
         internal TouchButton OkButtonForTest { get { return _btnOk; } }
         internal TouchButton CancelButtonForTest { get { return _btnCancel; } }
         internal TouchButton BackspaceButtonForTest { get { return _btnBackspace; } }
@@ -84,6 +104,9 @@ namespace Kazuko_FnB.UI.Touch
             _maxValue = req.MaxValue > req.MinValue ? req.MaxValue : 999999999m;
             _allowDecimal = req.AllowDecimal;
             _decimalPlaces = Math.Max(0, Math.Min(4, req.DecimalPlaces));
+            _showNote = req.ShowNote;
+            _databasePath = req.DatabasePath;
+            _itemSubtitle = req.Subtitle ?? "";
 
             Text = req.Title ?? "NHẬP SỐ";
             FormBorderStyle = FormBorderStyle.None;
@@ -93,7 +116,7 @@ namespace Kazuko_FnB.UI.Touch
             BackColor = TouchPalette.DialogBackground;
 
             float s = DeviceDpi / 96f;
-            Size = new Size((int)(420 * s), (int)(540 * s));
+            Size = new Size((int)(420 * s), (int)((_showNote ? 576 : 540) * s));
 
             _titleFont = TouchPalette.CreateHeadingFont(3f, FontStyle.Bold);
             _subFont = TouchPalette.CreateBodyFont(0f, FontStyle.Regular);
@@ -106,18 +129,40 @@ namespace Kazuko_FnB.UI.Touch
                 : NumberInput.FormatForDisplay(req.InitialValue, _decimalPlaces, false).Replace(',', '.');
             _replaceOnNextInput = true;
             Value = req.InitialValue;
+            _txtNote.Text = req.InitialNote ?? "";
 
-            BuildControls(req.Title ?? "NHẬP SỐ", req.Subtitle ?? "");
+            BuildControls(req.Title ?? "NHẬP SỐ", _itemSubtitle);
             RefreshDisplay();
         }
 
-        public static decimal? Ask(IWin32Window owner, TouchNumpadRequest request)
+        public static decimal? Ask(IWin32Window owner, TouchNumpadRequest request, bool suppressPopup = false)
         {
             if (PromptOverrideForTest != null)
                 return PromptOverrideForTest(request);
+            if (suppressPopup)
+                return null;
             using (var dlg = new TouchNumpadDialog(request))
             {
                 return dlg.ShowDialog(owner) == DialogResult.OK ? (decimal?)dlg.Value : null;
+            }
+        }
+
+        public static TouchNumpadResult AskWithNote(IWin32Window owner, TouchNumpadRequest request, bool suppressPopup = false)
+        {
+            if (PromptWithNoteOverrideForTest != null)
+                return PromptWithNoteOverrideForTest(request);
+            if (PromptOverrideForTest != null)
+            {
+                decimal? v = PromptOverrideForTest(request);
+                return v.HasValue ? new TouchNumpadResult { Value = v.Value, Note = "" } : null;
+            }
+            if (suppressPopup)
+                return null;
+            using (var dlg = new TouchNumpadDialog(request))
+            {
+                if (dlg.ShowDialog(owner) != DialogResult.OK)
+                    return null;
+                return new TouchNumpadResult { Value = dlg.Value, Note = dlg.Note };
             }
         }
 
@@ -178,6 +223,22 @@ namespace Kazuko_FnB.UI.Touch
             _btnBackspace.ForeColor = TouchPalette.TextLight;
             _btnBackspace.Click += delegate { PressBackspace(); };
 
+            _txtNote.Font = _subFont;
+            _txtNote.BackColor = TouchPalette.InputSurface;
+            _txtNote.ForeColor = TouchPalette.TextDark;
+            _txtNote.Visible = _showNote;
+
+            _btnPickNote.Font = _errorFont;
+            _btnPickNote.FillColor = TouchPalette.PrimaryButtonBack;
+            _btnPickNote.ForeColor = TouchPalette.TextLight;
+            _btnPickNote.Visible = _showNote;
+            _btnPickNote.Click += delegate
+            {
+                string picked = TouchLineNoteDialog.Ask(this, _databasePath, _itemSubtitle, _txtNote.Text);
+                if (picked != null)
+                    _txtNote.Text = picked;
+            };
+
             _lblError.Font = _errorFont;
             _lblError.ForeColor = TouchPalette.TotalHighlightFore;
             _lblError.BackColor = TouchPalette.DialogBackground;
@@ -221,6 +282,8 @@ namespace Kazuko_FnB.UI.Touch
             Controls.Add(_header);
             Controls.Add(_displayHost);
             Controls.Add(_btnBackspace);
+            Controls.Add(_txtNote);
+            Controls.Add(_btnPickNote);
             Controls.Add(_lblError);
             Controls.Add(_btnOk);
             Controls.Add(_btnCancel);
@@ -298,6 +361,7 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
             Value = parsed;
+            Note = (_txtNote.Text ?? "").Trim();
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -314,7 +378,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 TryConfirm();
             }
-            else if (e.KeyCode == Keys.Back)
+            else if (e.KeyCode == Keys.Back && !_txtNote.Focused)
             {
                 PressBackspace();
             }
@@ -344,6 +408,16 @@ namespace Kazuko_FnB.UI.Touch
             _lblDisplay.SetBounds((int)(8 * s), 0, Math.Max(20, dispW - (int)(16 * s)), dispH);
             _btnBackspace.SetBounds(pad + dispW + gap, y, bsW, dispH);
             y += dispH + (int)(4 * s);
+
+            if (_showNote)
+            {
+                int noteH = (int)(32 * s);
+                int pickW = (int)(86 * s);
+                int noteW = Math.Max(80, w - pad * 2 - pickW - gap);
+                _txtNote.SetBounds(pad, y + (int)(2 * s), noteW, noteH);
+                _btnPickNote.SetBounds(pad + noteW + gap, y, pickW, noteH + (int)(2 * s));
+                y += noteH + (int)(6 * s);
+            }
 
             int errH = (int)(22 * s);
             _lblError.SetBounds(pad, y, w - pad * 2, errH);

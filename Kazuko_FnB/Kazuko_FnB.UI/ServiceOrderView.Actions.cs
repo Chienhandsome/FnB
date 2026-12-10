@@ -312,7 +312,7 @@ namespace Kazuko_FnB.UI
             decimal? val = ServiceNumberPromptDialog.Ask(this, "ĐẶT SỐ LƯỢNG", line.ItemName, line.Quantity, 0.01m, 99999m, 2);
             if (!val.HasValue)
                 return;
-            if (val.Value < line.Quantity && TableService.RequiresReducePassword)
+            if (ServiceOrderItemRules.RequiresReducePasswordForSetQty(line.Quantity, val.Value))
             {
                 SetLowerQtyWithPassword(line, val.Value);
                 return;
@@ -379,7 +379,7 @@ namespace Kazuko_FnB.UI
             string reason = "";
             if (!SuppressPopup)
             {
-                if (SystemConfig.KichHoatLuuVetHoatDong && SystemConfig.NhapLyDoKhiXoaMon)
+                if (ServiceOrderItemRules.RequiresDeleteLineReason())
                 {
                     reason = PromptDialog.Ask(this, "LÝ DO XÓA MÓN", "Nhập lý do xóa mặt hàng '" + line.ItemName + "':", "");
                     if (string.IsNullOrWhiteSpace(reason))

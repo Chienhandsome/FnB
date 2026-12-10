@@ -13,19 +13,43 @@ namespace Kazuko_FnB.UI.Touch
     {
         private void WireEvents()
         {
-            _btnCancelBill.Click += delegate { NotifyFeatureInProgress(); };
-            _btnCheckItems.Click += delegate { NotifyFeatureInProgress(); };
-            _btnDiscount.Click += delegate { NotifyFeatureInProgress(); };
-            _btnMoveTable.Click += delegate { NotifyFeatureInProgress(); };
-            _btnMergeTable.Click += delegate { NotifyFeatureInProgress(); };
-            _btnKitchen.Click += delegate { NotifyFeatureInProgress(); };
-            _btnPay.Click += delegate { NotifyFeatureInProgress(); };
-            _btnSearch.Click += delegate { NotifyFeatureInProgress(); };
+            _btnCancelBill.Click += delegate { ClearLineSelection(); DoCancelBill(); };
+            _btnCheckItems.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnDiscount.Click += delegate { ClearLineSelection(); DoApplyGroupDiscount(); };
+            _btnMoveTable.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnMergeTable.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnKitchen.Click += delegate { ClearLineSelection(); DoKitchenPrint(false); };
+            _btnPay.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnSearch.Click += delegate { ClearLineSelection(); DoOpenSearchDialog(); };
             _btnClose.Click += delegate { Close(); };
 
+            _btnLinePlus.Click += delegate { DoIncreaseSelected(1m); };
+            _btnLineMinus.Click += delegate { DoReduceSelected(1m, true); };
+            _btnLineDelete.Click += delegate { DoDeleteSelected(); };
+            _btnLineMore.Click += delegate { DoOpenLineMoreDialog(); };
+
             _lineGrid.TileTapped += OnLineTileTapped;
+            _lineGrid.EmptyAreaTapped += delegate { ClearLineSelection(); };
             _groupGrid.TileTapped += OnGroupTileTapped;
+            _groupGrid.EmptyAreaTapped += delegate { ClearLineSelection(); };
             _itemGrid.TileTapped += OnItemTileTapped;
+            _itemGrid.EmptyAreaTapped += delegate { ClearLineSelection(); };
+
+            AttachOutsideTapHide(_leftCol);
+            AttachOutsideTapHide(_totalsPanel);
+            AttachOutsideTapHide(_groupCol);
+            AttachOutsideTapHide(_itemCol);
+            AttachOutsideTapHide(_billHeader);
+        }
+
+        private void AttachOutsideTapHide(Control container)
+        {
+            container.MouseDown += delegate { ClearLineSelection(); };
+            foreach (Control child in container.Controls)
+            {
+                if (child is Label)
+                    child.MouseDown += delegate { ClearLineSelection(); };
+            }
         }
 
         protected override void OnShown(EventArgs e)
@@ -170,6 +194,8 @@ namespace Kazuko_FnB.UI.Touch
                 _lblGiamGiaVal.Text = "0";
                 _lblTongCongVal.Text = "0";
                 _lineGrid.SetItems(new List<TouchGridTile>(), true);
+                _selectedLineId = null;
+                SyncLineActionOverlay();
                 PerformLayout();
                 return;
             }
@@ -216,6 +242,7 @@ namespace Kazuko_FnB.UI.Touch
                 _selectedLineId = null;
 
             _lineGrid.SetItems(lineTiles, false);
+            SyncLineActionOverlay();
 
             if (_canViewPrice)
             {
@@ -245,6 +272,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void OnGroupTileTapped(object sender, TouchTileTapEventArgs e)
         {
+            ClearLineSelection();
             string gid = e.Tile != null ? (e.Tile.Tag as string ?? "") : "";
             _selectedGroupId = gid;
             RenderGroups();
@@ -254,14 +282,27 @@ namespace Kazuko_FnB.UI.Touch
         private void OnLineTileTapped(object sender, TouchTileTapEventArgs e)
         {
             var line = e.Tile != null ? e.Tile.Tag as ServiceOrderLine : null;
-            if (line == null)
+            ServiceOrderLine editable = _bill != null
+                ? ServiceOrderItemRules.ResolveEditableParentLine(_bill.Lines, line)
+                : null;
+            if (editable == null)
+            {
+                ClearLineSelection();
                 return;
-            _selectedLineId = line.Id;
+            }
+            // Chạm lại chính dòng đang chọn -> bỏ chọn và ẩn 4 nút.
+            if (string.Equals(_selectedLineId, editable.Id, StringComparison.Ordinal))
+            {
+                ClearLineSelection();
+                return;
+            }
+            _selectedLineId = editable.Id;
             RenderBill();
         }
 
         private void OnItemTileTapped(object sender, TouchTileTapEventArgs e)
         {
+            ClearLineSelection();
             var item = e.Tile != null ? e.Tile.Tag as ServiceMenuItem : null;
             HandleItemTapped(item);
         }
@@ -303,9 +344,10 @@ namespace Kazuko_FnB.UI.Touch
             decimal? customPrice = null;
             string customName = null;
             string customUnitId = null;
+            string itemNote = "";
 
             // Thứ tự hỏi đúng theo mã gốc:
-            // (a) món mở: tên và giá; (b) nhập số lượng nếu bật cấu hình; (c) món thời giá: đơn giá; (d) chọn mức giá.
+            // (a) món mở: tên và giá; (b) nhập số lượng (+ ghi chú) nếu bật cấu hình; (c) món thời giá: đơn giá; (d) chọn mức giá.
             if (plan.PromptKind == ServiceAddItemPromptKind.OpenItem)
             {
                 TouchOpenItemResult openRes = TouchOpenItemDialog.Ask(this, item, _service.LoadUnits());
@@ -318,7 +360,7 @@ namespace Kazuko_FnB.UI.Touch
 
             if (plan.AskQuantity)
             {
-                decimal? enteredQty = TouchNumpadDialog.Ask(this, new TouchNumpadRequest
+                TouchNumpadResult qtyRes = TouchNumpadDialog.AskWithNote(this, new TouchNumpadRequest
                 {
                     Title = "NHẬP SỐ LƯỢNG",
                     Subtitle = customName ?? item.Name ?? "",
@@ -326,11 +368,14 @@ namespace Kazuko_FnB.UI.Touch
                     MinValue = 0.01m,
                     MaxValue = 99999m,
                     AllowDecimal = true,
-                    DecimalPlaces = 2
-                });
-                if (!enteredQty.HasValue)
+                    DecimalPlaces = 2,
+                    ShowNote = true,
+                    DatabasePath = _session.DatabasePath
+                }, SuppressPopup);
+                if (qtyRes == null)
                     return;
-                qty = enteredQty.Value;
+                qty = qtyRes.Value;
+                itemNote = qtyRes.Note ?? "";
             }
 
             if (plan.PromptKind == ServiceAddItemPromptKind.PriceByTime)
@@ -344,29 +389,19 @@ namespace Kazuko_FnB.UI.Touch
                     MaxValue = 999999999m,
                     AllowDecimal = true,
                     DecimalPlaces = 2
-                });
+                }, SuppressPopup);
                 if (!enteredPrice.HasValue)
                     return;
                 customPrice = enteredPrice.Value;
             }
             else if (plan.PromptKind == ServiceAddItemPromptKind.PriceChoice)
             {
-                if (PriceChoiceOverrideForTest != null)
-                {
-                    decimal? picked = PriceChoiceOverrideForTest(item);
-                    if (!picked.HasValue)
-                        return;
-                    customPrice = picked.Value;
-                }
-                else if (!SuppressPopup)
-                {
-                    using (var dlg = new ServicePriceChoiceDialog(item))
-                    {
-                        if (dlg.ShowDialog(this) != DialogResult.OK)
-                            return;
-                        customPrice = dlg.SelectedPrice;
-                    }
-                }
+                decimal? picked = PriceChoiceOverrideForTest != null
+                    ? PriceChoiceOverrideForTest(item)
+                    : TouchPriceChoiceDialog.Ask(this, item, SuppressPopup);
+                if (!picked.HasValue)
+                    return;
+                customPrice = picked.Value;
             }
 
             ServiceOpResult res = _service.AddItem(
@@ -376,7 +411,8 @@ namespace Kazuko_FnB.UI.Touch
                 qty,
                 customPrice,
                 customName,
-                customUnitId);
+                customUnitId,
+                itemNote);
             if (!res.Ok)
             {
                 ShowWarning(res.ErrorMessage);

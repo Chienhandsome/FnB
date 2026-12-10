@@ -403,28 +403,9 @@ namespace Kazuko_FnB.UI
         private void ApplyFilter()
         {
             _filtered.Clear();
-            string q = CatalogRepository.Fold(_txtSearch.Text ?? "").Trim();
-            HashSet<string> allowedGroups = CollectDescendantGroups(_selectedGroupId);
-
-            foreach (ServiceMenuItem item in _allItems)
-            {
-                if (allowedGroups != null && !allowedGroups.Contains(item.GroupId ?? ""))
-                    continue;
-                if (q.Length > 0)
-                {
-                    bool hit = CatalogRepository.Fold(item.Name ?? "").IndexOf(q, StringComparison.Ordinal) >= 0
-                        || CatalogRepository.Fold(item.Code ?? "").IndexOf(q, StringComparison.Ordinal) >= 0;
-                    if (!hit)
-                        continue;
-                }
-                _filtered.Add(item);
-            }
+            List<ServiceMenuItem> matched = ServiceOrderItemRules.FilterItems(_allItems, _groups, _selectedGroupId, _txtSearch.Text);
+            _filtered.AddRange(matched);
             RenderGrid();
-        }
-
-        private HashSet<string> CollectDescendantGroups(string groupId)
-        {
-            return ServiceOrderItemRules.CollectDescendantGroups(_groups, groupId);
         }
 
         private void RenderGrid()

@@ -6,8 +6,9 @@ using Kazuko_FnB.UI.Touch;
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Đăng ký chụp màn (--render-screen) cho 4 màn POS cảm ứng mốc 1 phần 1:
-    /// cam-ung-dang-nhap, cam-ung-so-do-ban, cam-ung-goi-mon, cam-ung-ban-phim-so.
+    /// Đăng ký chụp màn (--render-screen) cho các màn POS cảm ứng mốc 1:
+    /// cam-ung-dang-nhap, cam-ung-so-do-ban, cam-ung-goi-mon, cam-ung-ban-phim-so,
+    /// cam-ung-sua-dong, cam-ung-tim-mon, cam-ung-giam-gia-nhom, cam-ung-ghi-chu.
     /// </summary>
     internal static partial class ScreenFactory
     {
@@ -21,6 +22,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchOrderForm.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-ban-phim-so", StringComparison.Ordinal))
                 return TouchNumpadDialog.CreateForPreview();
+            if (string.Equals(id, "cam-ung-sua-dong", StringComparison.Ordinal))
+                return TouchLineEditDialog.CreateForPreview();
+            if (string.Equals(id, "cam-ung-tim-mon", StringComparison.Ordinal))
+                return TouchSearchItemDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-giam-gia-nhom", StringComparison.Ordinal))
+                return TouchGroupDiscountDialog.CreateForPreview();
+            if (string.Equals(id, "cam-ung-ghi-chu", StringComparison.Ordinal))
+                return TouchLineNoteDialog.CreateForPreview(session);
             return null;
         }
     }

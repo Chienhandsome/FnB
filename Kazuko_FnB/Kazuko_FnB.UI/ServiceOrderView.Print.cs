@@ -166,49 +166,30 @@ namespace Kazuko_FnB.UI
 
         private void DoKitchenPrint(bool autoPrint)
         {
-            if (_currentBill == null || _currentTable == null)
-            {
-                if (!autoPrint)
-                    ShowWarning(ServiceOrderConstants.SelectTableFirst);
-                return;
-            }
-            if (_kitchenPrintCoordinator.IsBusy)
-                return;
-
-            List<string> installedPrinters = KitchenPrinterStoreForTest != null
-                ? KitchenPrinterStoreForTest.GetInstalledPrinters()
-                : KitchenPrintCoordinator.LoadInstalledPrinters();
-            KitchenPrintPlan plan = _service.BuildKitchenPrintPlan(_currentBill.Id, installedPrinters);
-
-            if (!plan.Ok)
-            {
-                if (!autoPrint && !string.IsNullOrEmpty(plan.ErrorMessage))
-                    ShowWarning(plan.ErrorMessage);
-                return;
-            }
-
-            if (autoPrint || SuppressPopup)
-            {
-                _kitchenPrintCoordinator.ExecuteBatches(
-                    this,
-                    _btnKitchenPrint,
-                    _service,
-                    _session.DatabasePath,
-                    _session,
-                    plan,
-                    autoPrint,
-                    PrintOutputHandlerForTest,
-                    KitchenTemplateOverrideForTest,
-                    delegate (string msg) { LastPrintMessageForTest = msg; });
-                return;
-            }
-
-            using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, installedPrinters))
-            {
-                dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
-                dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;
-                dlg.ShowDialog(this);
-            }
+            _kitchenPrintCoordinator.RunKitchenPrint(
+                this,
+                _btnKitchenPrint,
+                _service,
+                _session,
+                _currentBill != null ? _currentBill.Id : null,
+                _currentTable != null,
+                autoPrint,
+                SuppressPopup,
+                KitchenPrinterStoreForTest,
+                PrintOutputHandlerForTest,
+                KitchenTemplateOverrideForTest,
+                ShowWarning,
+                delegate (string msg) { LastPrintMessageForTest = msg; },
+                delegate (KitchenPrintPlan plan, IList<string> installedPrinters)
+                {
+                    using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, installedPrinters))
+                    {
+                        dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
+                        dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;
+                        dlg.ShowDialog(this);
+                        return dlg.PrintedSuccessfully;
+                    }
+                });
         }
     }
 }

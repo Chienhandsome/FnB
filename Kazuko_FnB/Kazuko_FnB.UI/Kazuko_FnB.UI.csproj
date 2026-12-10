@@ -1030,6 +1030,7 @@
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Kds.cs" />
+    <Compile Include="Printing\KitchenPrintCoordinator.Flow.cs" />
     <Compile Include="Printing\ListPrintBuilder.cs" />
     <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
@@ -1743,6 +1744,8 @@
     <Compile Include="Dialogs\ScreenFactory.Touch.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Actions.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Actions.Ui.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
     <Compile Include="Touch\TouchPagedGrid.cs" />
@@ -1750,11 +1753,22 @@
     <Compile Include="Touch\TouchQwertyKeyboard.cs" />
     <Compile Include="Touch\TouchNumpadDialog.cs" />
     <Compile Include="Touch\TouchOpenItemDialog.cs" />
+    <Compile Include="Touch\TouchPriceChoiceDialog.cs" />
+    <Compile Include="Touch\TouchLineEditDialog.cs" />
+    <Compile Include="Touch\TouchLineNoteDialog.cs" />
+    <Compile Include="Touch\TouchLineDiscountDialog.cs" />
+    <Compile Include="Touch\TouchSearchItemDialog.cs" />
+    <Compile Include="Touch\TouchGroupDiscountDialog.cs" />
+    <Compile Include="Touch\TouchReducePasswordDialog.cs" />
+    <Compile Include="Touch\TouchReLoginDialog.cs" />
+    <Compile Include="Touch\TouchPromptDialogs.cs" />
+    <Compile Include="Touch\TouchKitchenPrintDialog.cs" />
     <Compile Include="Touch\TouchModeRunner.cs" />
     <Compile Include="Touch\TouchLoginForm.cs" />
     <Compile Include="Touch\TouchTableMapForm.cs" />
     <Compile Include="Touch\TouchOrderForm.cs" />
     <Compile Include="Touch\TouchOrderForm.Actions.cs" />
+    <Compile Include="Touch\TouchOrderForm.LineActions.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

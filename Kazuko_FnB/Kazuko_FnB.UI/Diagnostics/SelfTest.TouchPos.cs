@@ -96,6 +96,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 TouchPosTableMapAndLockTests(session1, session2, fx);
                 TouchPosOrderParityAndRulesTests(db, configRepo, session1, fx);
                 TouchPosUiAndLayoutTests(session1, fx);
+                TouchPosActionTests(db);
             }
             finally
             {
@@ -401,9 +402,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool placeholdersOk = true;
                     foreach (TouchButton b in new[]
                     {
-                        orderForm.CancelBillButtonForTest, orderForm.DiscountButtonForTest,
                         orderForm.MoveTableButtonForTest, orderForm.MergeTableButtonForTest,
-                        orderForm.KitchenButtonForTest, orderForm.PayButtonForTest, orderForm.SearchButtonForTest
+                        orderForm.PayButtonForTest
                     })
                     {
                         b.PerformClick();
