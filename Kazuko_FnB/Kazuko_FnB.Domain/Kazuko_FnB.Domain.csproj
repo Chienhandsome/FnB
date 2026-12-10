@@ -124,6 +124,7 @@
     <Compile Include="AutoReportB7Definitions.cs" />
     <Compile Include="AutoReportXmlParser.cs" />
     <Compile Include="QuickNoteModels.cs" />
+    <Compile Include="DataWipeModels.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

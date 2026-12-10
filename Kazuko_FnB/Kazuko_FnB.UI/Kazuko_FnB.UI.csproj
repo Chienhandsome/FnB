@@ -1150,6 +1150,9 @@
     <Compile Include="Dialogs\BackupDatabaseDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\DataWipeDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\RestoreDatabaseDialog.cs">
       <SubType>Form</SubType>
     </Compile>

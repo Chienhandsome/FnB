@@ -18,6 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 { "admin.config", session => new ConfigDialog(session) },
                 { "admin.images", session => new ImageLibraryDialog(session) },
+                { "admin.wipe", session => new DataWipeDialog(session) },
                 { "admin.users", session => new UserManagerDialog(session) },
                 { "admin.themes", session => new ThemeChooserDialog(session) },
                 { "admin.areaprinters", session => new PrinterSetupDialog(session) },
