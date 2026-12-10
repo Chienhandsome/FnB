@@ -159,6 +159,8 @@ namespace Kazuko_FnB.Services
         /// <summary>0 = theo ngày mở bàn, 1 = theo ngày thanh toán (§6.5).</summary>
         public static int CachChonNgayGiaoDich { get { return GetInt("CachChonNgayGiaoDich", 1); } }
         public static bool HienThiCuaSoNhapSoLuongKhiQuetMaVach { get { return GetBool("HienThiCuaSoNhapSoLuongKhiQuetMaVach"); } }
+        /// <summary>Chế độ POS cảm ứng: bật (30) thì mở bàn phím số nhập số lượng khi chọn mặt hàng.</summary>
+        public static bool NhapSoLuongKhiChonMatHang { get { return GetBool("NhapSoLuongKhiChonMatHang"); } }
         public static bool BatBuocNhapNhanVienBanHang { get { return GetBool("BatBuocNhapNhanVienBanHang"); } }
         /// <summary>Cấu hình toàn hệ thống cho phép âm kho (§6.6). Mặc định tắt (chặn âm kho).</summary>
         public static bool ChoPhepAmKho { get { return GetBool("ChoPhepAmKho"); } }

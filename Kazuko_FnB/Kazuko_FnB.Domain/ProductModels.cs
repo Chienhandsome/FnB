@@ -150,6 +150,8 @@ namespace Kazuko_FnB.Domain
         public string ParentId { get; set; }
         public string ParentDir { get; set; }
         public string SortOrder { get; set; }
+        /// <summary>Màu nhóm mặt hàng (DNHOMMATHANG.MAUSAC, ARGB; null/0 = dùng màu mặc định).</summary>
+        public int? ColorArgb { get; set; }
         public int AutoId { get; set; }
         public int Status { get; set; }
         public string CreatedById { get; set; }

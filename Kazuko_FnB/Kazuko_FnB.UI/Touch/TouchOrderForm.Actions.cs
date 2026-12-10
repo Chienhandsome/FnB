@@ -1,0 +1,406 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Dialogs;
+
+namespace Kazuko_FnB.UI.Touch
+{
+    internal sealed partial class TouchOrderForm
+    {
+        private void WireEvents()
+        {
+            _btnCancelBill.Click += delegate { NotifyFeatureInProgress(); };
+            _btnCheckItems.Click += delegate { NotifyFeatureInProgress(); };
+            _btnDiscount.Click += delegate { NotifyFeatureInProgress(); };
+            _btnMoveTable.Click += delegate { NotifyFeatureInProgress(); };
+            _btnMergeTable.Click += delegate { NotifyFeatureInProgress(); };
+            _btnKitchen.Click += delegate { NotifyFeatureInProgress(); };
+            _btnPay.Click += delegate { NotifyFeatureInProgress(); };
+            _btnSearch.Click += delegate { NotifyFeatureInProgress(); };
+            _btnClose.Click += delegate { Close(); };
+
+            _lineGrid.TileTapped += OnLineTileTapped;
+            _groupGrid.TileTapped += OnGroupTileTapped;
+            _itemGrid.TileTapped += OnItemTileTapped;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (!_previewMode && _table != null && _bill != null && SystemConfig.HeThongChayNhieuMayTram)
+                _lockRenewTimer.Start();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            StopAndUnlock();
+            base.OnFormClosing(e);
+        }
+
+        private void StopAndUnlock()
+        {
+            if (_lockRenewTimer.Enabled)
+                _lockRenewTimer.Stop();
+            if (!_unlocked && !_previewMode && _table != null)
+            {
+                _unlocked = true;
+                try { _service.UnlockTable(_table.Id); } catch { }
+            }
+        }
+
+        private void SelectTableByNameForPreview(string tableName)
+        {
+            if (string.IsNullOrEmpty(tableName))
+                return;
+            List<ServiceTableInfo> tables = _service.LoadTables();
+            ServiceTableInfo match = tables.Find(t => string.Equals(t.Name, tableName, StringComparison.OrdinalIgnoreCase));
+            if (match == null)
+                return;
+            _table = match;
+            ServiceOpResult sel = _service.SelectTable(match.Id);
+            if (sel.Ok && sel.Bill != null)
+            {
+                _bill = sel.Bill;
+            }
+            else if (sel.Ok)
+            {
+                ServiceOpResult open = _service.OpenTable(match.Id, true);
+                if (open.Ok)
+                    _bill = open.Bill;
+            }
+            if (_table != null)
+            {
+                try { _service.UnlockTable(_table.Id); } catch { }
+            }
+            RenderItems(false);
+            RenderBill();
+        }
+
+        private void LoadCatalog()
+        {
+            _groups.Clear();
+            List<ProductGroupRow> loadedGroups = _service.LoadMenuGroups();
+            if (loadedGroups != null)
+                _groups.AddRange(loadedGroups);
+
+            _allItems.Clear();
+            List<ServiceMenuItem> loadedItems = _service.LoadMenuItems();
+            if (loadedItems != null)
+                _allItems.AddRange(loadedItems);
+
+            // Bỏ ô "Tất cả": mở màn chọn sẵn nhóm đầu tiên như bản gốc.
+            if (string.IsNullOrEmpty(_selectedGroupId)
+                || !_groups.Exists(g => string.Equals(g.Id, _selectedGroupId, StringComparison.Ordinal)))
+            {
+                _selectedGroupId = _groups.Count > 0 ? _groups[0].Id : "";
+            }
+
+            RenderGroups();
+            RenderItems(true);
+        }
+
+        private void RenderGroups()
+        {
+            var tiles = new List<TouchGridTile>(_groups.Count);
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                ProductGroupRow g = _groups[i];
+                Color fill = TouchPalette.ResolveDataColor(g.ColorArgb, TouchPalette.DefaultGroupBack);
+                tiles.Add(new TouchGridTile
+                {
+                    Tag = g.Id,
+                    Title = g.Name ?? "",
+                    BackColor = fill,
+                    ForeColor = TouchPalette.ReadableForeColor(fill),
+                    IsSelected = string.Equals(g.Id, _selectedGroupId, StringComparison.Ordinal)
+                });
+            }
+            _groupGrid.SetItems(tiles, false);
+        }
+
+        private void RenderItems(bool resetPage)
+        {
+            _filteredItems.Clear();
+            List<ServiceMenuItem> filtered = ServiceOrderItemRules.FilterItemsByGroup(_allItems, _groups, _selectedGroupId);
+            _filteredItems.AddRange(filtered);
+
+            string priceLevelId = _table != null ? _table.AreaPriceLevelId : "1";
+            var tiles = new List<TouchGridTile>(_filteredItems.Count);
+            for (int i = 0; i < _filteredItems.Count; i++)
+            {
+                ServiceMenuItem item = _filteredItems[i];
+                Color fill = item.TempLocked
+                    ? TouchPalette.TempLockedItemBack
+                    : TouchPalette.ResolveDataColor(item.ColorArgb, TouchPalette.DefaultItemBack);
+                decimal price = OrderCalculator.ResolveAreaPrice(item, priceLevelId);
+                string priceText = item.TempLocked
+                    ? "Tạm khóa"
+                    : (_canViewPrice ? NumberInput.FormatForDisplay(price, 0, true) : "");
+
+                // Ô món một hàng ngang: tên căn trái (đậm), giá căn phải (đậm) như ảnh gốc.
+                tiles.Add(new TouchGridTile
+                {
+                    Tag = item,
+                    IsItemRow = true,
+                    Title = item.Name ?? "",
+                    RightTopText = priceText,
+                    BackColor = fill,
+                    ForeColor = TouchPalette.ReadableForeColor(fill),
+                    IsMuted = item.TempLocked
+                });
+            }
+            _itemGrid.SetItems(tiles, resetPage);
+        }
+
+        private void RenderBill()
+        {
+            if (_bill == null)
+            {
+                _lblDate.Text = "NGÀY --";
+                _lblBillNo.Text = "SỐ --";
+                _lblTable.Text = "BÀN " + (_table != null ? (_table.Name ?? "") : "--");
+                _lblGuestsVal.Text = "0";
+                _lblCustomerVal.Text = "Khách lẻ";
+                _lblTienHangVal.Text = "0";
+                _lblGiamGiaPct.Text = "0";
+                _lblGiamGiaVal.Text = "0";
+                _lblTongCongVal.Text = "0";
+                _lineGrid.SetItems(new List<TouchGridTile>(), true);
+                PerformLayout();
+                return;
+            }
+
+            _lblDate.Text = "NGÀY " + _bill.Ngay.ToString("dd/MM/yyyy");
+            _lblBillNo.Text = "SỐ " + (_bill.Name ?? "");
+            _lblTable.Text = "BÀN " + (!string.IsNullOrEmpty(_bill.TableName) ? _bill.TableName : (_table != null ? _table.Name : ""));
+            _lblGuestsVal.Text = Math.Max(1, _bill.GuestCount).ToString();
+            string custName = string.IsNullOrWhiteSpace(_bill.CustomerName) ? "Khách lẻ" : _bill.CustomerName.Trim();
+            _lblCustomerVal.Text = custName;
+
+            var lineTiles = new List<TouchGridTile>(_bill.Lines.Count);
+            bool selectionStillExists = false;
+            for (int i = 0; i < _bill.Lines.Count; i++)
+            {
+                ServiceOrderLine l = _bill.Lines[i];
+                bool selected = !string.IsNullOrEmpty(_selectedLineId)
+                    && string.Equals(l.Id, _selectedLineId, StringComparison.Ordinal);
+                if (selected)
+                    selectionStillExists = true;
+
+                string note = ServiceOrderItemRules.FormatLineNote(l);
+                string unitPriceStr = _canViewPrice && !l.IsComboChild
+                    ? NumberInput.FormatForDisplay(l.UnitPrice, 0, true)
+                    : "";
+                string subtitle = BuildLineSubtitle(unitPriceStr, note);
+
+                lineTiles.Add(new TouchGridTile
+                {
+                    Tag = l,
+                    IsLineRow = true,
+                    IsSelected = selected,
+                    LeftColText = NumberInput.FormatForDisplay(l.Quantity, 2, true),
+                    Title = ServiceOrderItemRules.FormatLineDisplayName(l),
+                    Subtitle = subtitle,
+                    RightTopText = _canViewPrice ? NumberInput.FormatForDisplay(l.Amount, 0, true) : "",
+                    RightBottomText = _canViewPrice && l.DiscountRate > 0m
+                        ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
+                        : "",
+                    ForeColor = l.IsPromoGift ? TouchPalette.PromoFore : TouchPalette.TextDark
+                });
+            }
+            if (!selectionStillExists)
+                _selectedLineId = null;
+
+            _lineGrid.SetItems(lineTiles, false);
+
+            if (_canViewPrice)
+            {
+                _lblTienHangVal.Text = NumberInput.FormatForDisplay(_bill.TienHang, 0, true);
+                _lblGiamGiaPct.Text = NumberInput.FormatForDisplay(_bill.TileGiamGia, 2, true);
+                _lblGiamGiaVal.Text = NumberInput.FormatForDisplay(_bill.TienGiamGia, 0, true);
+                if (_bill.PhiDichVu != 0m || _bill.TienThue != 0m)
+                {
+                    _lblExtraCap.Text = "PHÍ / THUẾ";
+                    _lblExtraVal.Text = NumberInput.FormatForDisplay(_bill.PhiDichVu + _bill.TienThue, 0, true);
+                }
+                _lblTongCongVal.Text = NumberInput.FormatForDisplay(_bill.TongCong, 0, true);
+            }
+            PerformLayout();
+        }
+
+        private static string BuildLineSubtitle(string unitPriceStr, string note)
+        {
+            bool hasPrice = !string.IsNullOrEmpty(unitPriceStr);
+            bool hasNote = !string.IsNullOrWhiteSpace(note);
+            if (hasPrice && hasNote)
+                return unitPriceStr + " · " + note.Trim();
+            if (hasPrice)
+                return unitPriceStr;
+            return hasNote ? note.Trim() : "";
+        }
+
+        private void OnGroupTileTapped(object sender, TouchTileTapEventArgs e)
+        {
+            string gid = e.Tile != null ? (e.Tile.Tag as string ?? "") : "";
+            _selectedGroupId = gid;
+            RenderGroups();
+            RenderItems(true);
+        }
+
+        private void OnLineTileTapped(object sender, TouchTileTapEventArgs e)
+        {
+            var line = e.Tile != null ? e.Tile.Tag as ServiceOrderLine : null;
+            if (line == null)
+                return;
+            _selectedLineId = line.Id;
+            RenderBill();
+        }
+
+        private void OnItemTileTapped(object sender, TouchTileTapEventArgs e)
+        {
+            var item = e.Tile != null ? e.Tile.Tag as ServiceMenuItem : null;
+            HandleItemTapped(item);
+        }
+
+        internal int FindItemVisibleIndexForTest(string productId)
+        {
+            for (int i = 0; i < _filteredItems.Count; i++)
+            {
+                if (string.Equals(_filteredItems[i].Id, productId, StringComparison.Ordinal))
+                    return i;
+            }
+            return -1;
+        }
+
+        internal int FindGroupIndexForTest(string groupId)
+        {
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                if (string.Equals(_groups[i].Id, groupId, StringComparison.Ordinal))
+                    return i;
+            }
+            return -1;
+        }
+
+        private void HandleItemTapped(ServiceMenuItem item)
+        {
+            ServiceAddItemPlan plan = ServiceOrderItemRules.PlanAddItem(
+                _bill != null && _table != null,
+                item,
+                _table != null ? _table.AreaPriceLevelId : "1",
+                true);
+            if (!plan.CanProceed)
+            {
+                ShowWarning(plan.BlockMessage);
+                return;
+            }
+
+            decimal qty = 1m;
+            decimal? customPrice = null;
+            string customName = null;
+            string customUnitId = null;
+
+            // Thứ tự hỏi đúng theo mã gốc:
+            // (a) món mở: tên và giá; (b) nhập số lượng nếu bật cấu hình; (c) món thời giá: đơn giá; (d) chọn mức giá.
+            if (plan.PromptKind == ServiceAddItemPromptKind.OpenItem)
+            {
+                TouchOpenItemResult openRes = TouchOpenItemDialog.Ask(this, item, _service.LoadUnits());
+                if (openRes == null)
+                    return;
+                customName = openRes.ItemName;
+                customPrice = openRes.UnitPrice;
+                customUnitId = openRes.UnitId;
+            }
+
+            if (plan.AskQuantity)
+            {
+                decimal? enteredQty = TouchNumpadDialog.Ask(this, new TouchNumpadRequest
+                {
+                    Title = "NHẬP SỐ LƯỢNG",
+                    Subtitle = customName ?? item.Name ?? "",
+                    InitialValue = 1m,
+                    MinValue = 0.01m,
+                    MaxValue = 99999m,
+                    AllowDecimal = true,
+                    DecimalPlaces = 2
+                });
+                if (!enteredQty.HasValue)
+                    return;
+                qty = enteredQty.Value;
+            }
+
+            if (plan.PromptKind == ServiceAddItemPromptKind.PriceByTime)
+            {
+                decimal? enteredPrice = TouchNumpadDialog.Ask(this, new TouchNumpadRequest
+                {
+                    Title = "NHẬP ĐƠN GIÁ",
+                    Subtitle = item.Name ?? "",
+                    InitialValue = plan.DefaultPrice,
+                    MinValue = 0m,
+                    MaxValue = 999999999m,
+                    AllowDecimal = true,
+                    DecimalPlaces = 2
+                });
+                if (!enteredPrice.HasValue)
+                    return;
+                customPrice = enteredPrice.Value;
+            }
+            else if (plan.PromptKind == ServiceAddItemPromptKind.PriceChoice)
+            {
+                if (PriceChoiceOverrideForTest != null)
+                {
+                    decimal? picked = PriceChoiceOverrideForTest(item);
+                    if (!picked.HasValue)
+                        return;
+                    customPrice = picked.Value;
+                }
+                else if (!SuppressPopup)
+                {
+                    using (var dlg = new ServicePriceChoiceDialog(item))
+                    {
+                        if (dlg.ShowDialog(this) != DialogResult.OK)
+                            return;
+                        customPrice = dlg.SelectedPrice;
+                    }
+                }
+            }
+
+            ServiceOpResult res = _service.AddItem(
+                _bill.Id,
+                _table.Id,
+                item.Id,
+                qty,
+                customPrice,
+                customName,
+                customUnitId);
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                return;
+            }
+
+            _bill = res.Bill;
+            RenderBill();
+            if (!string.IsNullOrEmpty(res.PromotionWarning))
+                ShowWarning(res.PromotionWarning);
+        }
+
+        private void NotifyFeatureInProgress()
+        {
+            LastMessageForTest = TouchModeRunner.FeatureInProgressMessage;
+            if (!SuppressPopup)
+                Msg.Info(this, TouchModeRunner.FeatureInProgressMessage);
+        }
+
+        private void ShowWarning(string message)
+        {
+            LastWarningForTest = message;
+            if (!SuppressPopup)
+                Msg.Warning(this, message);
+        }
+    }
+}

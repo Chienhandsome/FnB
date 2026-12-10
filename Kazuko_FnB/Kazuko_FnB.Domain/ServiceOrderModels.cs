@@ -215,6 +215,8 @@ namespace Kazuko_FnB.Domain
         /// <summary>0 = tab trên, 1 = tab dưới (§3.1).</summary>
         public int ShowTab { get; set; }
         public string SortOrder { get; set; }
+        /// <summary>Màu khu vực (DKHUVUC.MAUSAC, ARGB; null/0 = dùng màu mặc định).</summary>
+        public int? ColorArgb { get; set; }
     }
 
     /// <summary>Một bàn trên sơ đồ khu vực kèm thông tin trạng thái thời gian thực (§3.1, §3.2).</summary>
@@ -369,6 +371,8 @@ namespace Kazuko_FnB.Domain
         public bool TempLocked { get; set; }
         public bool HasStock { get; set; }
         public int Status { get; set; }
+        /// <summary>Màu mặt hàng (DMATHANG.MAUSAC, ARGB; null/0 = dùng màu mặc định).</summary>
+        public int? ColorArgb { get; set; }
     }
 
     /// <summary>Thành phần của combo hoặc công thức định lượng (DDINHLUONG).</summary>

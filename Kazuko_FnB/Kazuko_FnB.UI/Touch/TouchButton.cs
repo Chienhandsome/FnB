@@ -1,0 +1,197 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+using Kazuko_FnB.Theme;
+
+namespace Kazuko_FnB.UI.Touch
+{
+    /// <summary>Biểu tượng tự vẽ bằng GDI+ trên TouchButton (không cần file ảnh).</summary>
+    internal enum TouchGlyphKind
+    {
+        None = 0,
+        Keyboard = 1,
+        Power = 2
+    }
+
+    /// <summary>
+    /// Nút cảm ứng tự vẽ: bo góc, màu lấy từ TouchPalette, hỗ trợ vẽ biểu tượng tự vẽ (bàn phím ảo, nút nguồn)
+    /// và không chiếm focus khi đặt PreventFocus = true.
+    /// </summary>
+    internal sealed class TouchButton : Control
+    {
+        private bool _pressed;
+        private bool _hovered;
+
+        public Color FillColor { get; set; }
+        public Color BorderColor { get; set; }
+        public Color SelectedBorderColor { get; set; }
+        public int CornerRadius { get; set; }
+        public bool MultiLine { get; set; }
+        public bool IsSelected { get; set; }
+        public bool PreventFocus { get; set; }
+        public TouchGlyphKind Glyph { get; set; }
+
+        public TouchButton()
+        {
+            SetStyle(
+                ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw,
+                true);
+            FillColor = TouchPalette.PrimaryButtonBack;
+            ForeColor = TouchPalette.TextLight;
+            BorderColor = TouchPalette.ButtonLightBorder;
+            SelectedBorderColor = TouchPalette.SelectedAreaBorder;
+            CornerRadius = 6;
+            Cursor = Cursors.Hand;
+            TabStop = false;
+        }
+
+        /// <summary>Kích hoạt sự kiện Click thật (dùng cho thao tác phím tắt hoặc selftest).</summary>
+        public void PerformClick()
+        {
+            if (Enabled && Visible)
+                OnClick(EventArgs.Empty);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hovered = true;
+            Invalidate();
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hovered = false;
+            _pressed = false;
+            Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && Enabled)
+            {
+                if (!PreventFocus && CanFocus)
+                    Focus();
+                _pressed = true;
+                Invalidate();
+            }
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (_pressed)
+            {
+                _pressed = false;
+                Invalidate();
+            }
+            base.OnMouseUp(e);
+        }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            base.OnTextChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float s = DeviceDpi / 96f;
+
+            Color parentBg = Parent != null ? Parent.BackColor : TouchPalette.OrderBackground;
+            g.Clear(parentBg);
+
+            Color fill = !Enabled
+                ? TouchPalette.PagerButtonDisabledBack
+                : _pressed
+                    ? TouchPalette.PressedShade(FillColor)
+                    : _hovered
+                        ? Draw.Lighten(FillColor, 0.06f)
+                        : FillColor;
+            Color fore = !Enabled
+                ? Draw.Mix(TouchPalette.ReadableForeColor(fill), fill, 0.35f)
+                : ForeColor;
+
+            float penW = IsSelected ? 3f * s : 1.2f * s;
+            Color border = IsSelected ? SelectedBorderColor : BorderColor;
+            float inset = Math.Max(1f, penW / 2f);
+            var rect = new RectangleF(inset, inset, Math.Max(1f, Width - inset * 2f - 0.5f), Math.Max(1f, Height - inset * 2f - 0.5f));
+
+            using (GraphicsPath path = Draw.Rounded(rect, CornerRadius * s))
+            {
+                using (var br = new SolidBrush(fill))
+                    g.FillPath(br, path);
+                using (var pen = new Pen(border, penW))
+                    g.DrawPath(pen, path);
+            }
+
+            if (Glyph == TouchGlyphKind.Keyboard)
+            {
+                PaintKeyboardGlyph(g, fore, s);
+                return;
+            }
+            if (Glyph == TouchGlyphKind.Power)
+            {
+                PaintPowerGlyph(g, fore, s);
+                return;
+            }
+
+            int pad = (int)(5 * s);
+            var textRect = new Rectangle(pad, pad / 2, Math.Max(4, Width - pad * 2), Math.Max(4, Height - pad));
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
+            if (MultiLine)
+                flags |= TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis;
+            else
+                flags |= TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+
+            TextRenderer.DrawText(g, Text ?? "", Font, textRect, fore, flags);
+        }
+
+        private void PaintKeyboardGlyph(Graphics g, Color color, float s)
+        {
+            int kw = Math.Min(Width - (int)(12 * s), (int)(26 * s));
+            int kh = Math.Min(Height - (int)(10 * s), (int)(18 * s));
+            int kx = (Width - kw) / 2;
+            int ky = (Height - kh) / 2;
+            using (var pen = new Pen(color, Math.Max(1.4f, 1.5f * s)))
+            using (var br = new SolidBrush(color))
+            {
+                g.DrawRectangle(pen, kx, ky, kw, kh);
+                int dot = Math.Max(2, (int)(2.5f * s));
+                int stepX = Math.Max(dot + 2, kw / 5);
+                for (int row = 0; row < 2; row++)
+                {
+                    int ry = ky + (int)(4 * s) + row * (int)(5 * s);
+                    for (int col = 0; col < 4; col++)
+                        g.FillRectangle(br, kx + (int)(3 * s) + col * stepX, ry, dot, dot);
+                }
+                int barW = Math.Max(6, kw / 2);
+                g.FillRectangle(br, kx + (kw - barW) / 2, ky + kh - (int)(4 * s), barW, Math.Max(2, (int)(2 * s)));
+            }
+        }
+
+        private void PaintPowerGlyph(Graphics g, Color color, float s)
+        {
+            int d = Math.Min(Width, Height) * 56 / 100;
+            int cx = Width / 2;
+            int cy = Height / 2;
+            var arcRect = new Rectangle(cx - d / 2, cy - d / 2 + (int)(2 * s), d, d);
+            using (var pen = new Pen(color, Math.Max(3f, 3.6f * s)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                g.DrawArc(pen, arcRect, -50f, 280f);
+                g.DrawLine(pen, cx, arcRect.Top - (int)(3 * s), cx, cy + (int)(1 * s));
+            }
+        }
+    }
+}

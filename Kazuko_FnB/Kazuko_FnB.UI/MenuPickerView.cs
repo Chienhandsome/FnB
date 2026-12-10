@@ -424,20 +424,7 @@ namespace Kazuko_FnB.UI
 
         private HashSet<string> CollectDescendantGroups(string groupId)
         {
-            if (string.IsNullOrEmpty(groupId))
-                return null;
-            var set = new HashSet<string>(StringComparer.Ordinal) { groupId };
-            bool added = true;
-            while (added)
-            {
-                added = false;
-                foreach (ProductGroupRow g in _groups)
-                {
-                    if (!string.IsNullOrEmpty(g.ParentId) && set.Contains(g.ParentId) && set.Add(g.Id))
-                        added = true;
-                }
-            }
-            return set;
+            return ServiceOrderItemRules.CollectDescendantGroups(_groups, groupId);
         }
 
         private void RenderGrid()

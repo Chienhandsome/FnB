@@ -178,6 +178,7 @@
     <Compile Include="KdsRules.Cancel.cs" />
     <Compile Include="KdsService.cs" />
     <Compile Include="TableService.Print.cs" />
+    <Compile Include="ServiceOrderItemRules.cs" />
     <Compile Include="OrderModePolicy.cs" />
     <Compile Include="ReturnItemRules.cs" />
     <Compile Include="BillAdjustService.cs" />

@@ -647,6 +647,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ComboFooterB4Tests(db);
             ReportDateMenuTests(db);
             GroupTaxTests(db);
+            TouchPosTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

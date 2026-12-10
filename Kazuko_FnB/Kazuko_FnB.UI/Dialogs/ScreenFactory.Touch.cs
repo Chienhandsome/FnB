@@ -1,0 +1,27 @@
+using System;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.Touch;
+
+namespace Kazuko_FnB.UI.Dialogs
+{
+    /// <summary>
+    /// Đăng ký chụp màn (--render-screen) cho 4 màn POS cảm ứng mốc 1 phần 1:
+    /// cam-ung-dang-nhap, cam-ung-so-do-ban, cam-ung-goi-mon, cam-ung-ban-phim-so.
+    /// </summary>
+    internal static partial class ScreenFactory
+    {
+        private static Form TryCreateTouchPreview(string id, UserSession session)
+        {
+            if (string.Equals(id, "cam-ung-dang-nhap", StringComparison.Ordinal))
+                return TouchLoginForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-so-do-ban", StringComparison.Ordinal))
+                return TouchTableMapForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-goi-mon", StringComparison.Ordinal))
+                return TouchOrderForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-ban-phim-so", StringComparison.Ordinal))
+                return TouchNumpadDialog.CreateForPreview();
+            return null;
+        }
+    }
+}

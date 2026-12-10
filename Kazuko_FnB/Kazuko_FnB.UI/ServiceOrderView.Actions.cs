@@ -213,14 +213,14 @@ namespace Kazuko_FnB.UI
 
         private void DoAddItem(ServiceMenuItem item)
         {
-            if (_currentBill == null || _currentTable == null)
+            ServiceAddItemPlan plan = ServiceOrderItemRules.PlanAddItem(
+                _currentBill != null && _currentTable != null,
+                item,
+                _currentTable != null ? _currentTable.AreaPriceLevelId : "1",
+                false);
+            if (!plan.CanProceed)
             {
-                ShowWarning(ServiceOrderConstants.SelectTableFirst);
-                return;
-            }
-            if (item == null)
-            {
-                ShowWarning(ServiceOrderConstants.SelectProductFirst);
+                ShowWarning(plan.BlockMessage);
                 return;
             }
 
@@ -231,7 +231,7 @@ namespace Kazuko_FnB.UI
 
             if (!SuppressPopup)
             {
-                if (item.ProductTypeId == ProductRules.TypeOpen)
+                if (plan.PromptKind == ServiceAddItemPromptKind.OpenItem)
                 {
                     using (var dlg = new ServiceOpenItemDialog(item, _service.LoadUnits()))
                     {
@@ -242,15 +242,14 @@ namespace Kazuko_FnB.UI
                         customPrice = dlg.UnitPrice;
                     }
                 }
-                else if (item.PriceByTime)
+                else if (plan.PromptKind == ServiceAddItemPromptKind.PriceByTime)
                 {
                     decimal? entered = ServiceNumberPromptDialog.Ask(this, "NHẬP ĐƠN GIÁ", item.Name, item.SellPrice, 0m, 999999999m, 2);
                     if (!entered.HasValue)
                         return;
                     customPrice = entered.Value;
                 }
-                else if (string.Equals(_currentTable.AreaPriceLevelId, "0", StringComparison.Ordinal)
-                    && (SystemConfig.SuDungGia2 || SystemConfig.SuDungGia3 || SystemConfig.SuDungGia4))
+                else if (plan.PromptKind == ServiceAddItemPromptKind.PriceChoice)
                 {
                     using (var dlg = new ServicePriceChoiceDialog(item))
                     {

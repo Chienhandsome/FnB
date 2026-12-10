@@ -70,15 +70,13 @@ namespace Kazuko_FnB.UI
                     foreach (ServiceOrderLine l in _currentBill.Lines)
                     {
                         _displayedLines.Add(l);
-                        string nameCell = l.IsComboChild
-                            ? "   ↳ " + l.ItemName
-                            : (l.IsPromoGift ? "[KM] " + l.ItemName : l.ItemName);
+                        string nameCell = ServiceOrderItemRules.FormatLineDisplayName(l);
                         string qtyCell = NumberInput.FormatForDisplay(l.Quantity, 2, true);
                         // Không đổ dữ liệu giá/chiết khấu/thành tiền khi thiếu quyền XemDonGiaTrongHoaDonBanHang (§4).
                         string priceCell = _canViewPrice ? NumberInput.FormatForDisplay(l.UnitPrice, 2, true) : "";
                         string discCell = _canViewPrice ? NumberInput.FormatForDisplay(l.DiscountRate, 2, true) : "";
                         string amtCell = _canViewPrice ? NumberInput.FormatForDisplay(l.Amount, 2, true) : "";
-                        string noteCell = FormatLineNoteForDisplay(l);
+                        string noteCell = ServiceOrderItemRules.FormatLineNote(l);
                         int idx = _detailGrid.Rows.Add(nameCell, l.UnitName ?? "", qtyCell, priceCell, discCell, amtCell, noteCell);
                         _detailGrid.Rows[idx].Tag = l;
                         ApplyLineRowStyle(_detailGrid.Rows[idx], l);
@@ -187,21 +185,7 @@ namespace Kazuko_FnB.UI
 
         private static string FormatLineNoteForDisplay(ServiceOrderLine l)
         {
-            if (l == null)
-                return "";
-            if (l.IsPromoGift)
-                return !string.IsNullOrEmpty(l.Note) ? l.Note : (!string.IsNullOrEmpty(l.PromotionLabel) ? l.PromotionLabel : "KM");
-            if (l.IsPromoDiscounted)
-            {
-                string tag = !string.IsNullOrEmpty(l.PromotionLabel) ? l.PromotionLabel : "KM";
-                string userNote = (l.Note ?? "").Trim();
-                if (userNote.Length == 0)
-                    return tag;
-                if (userNote.IndexOf(tag, StringComparison.OrdinalIgnoreCase) >= 0)
-                    return userNote;
-                return tag + " | " + userNote;
-            }
-            return l.Note ?? "";
+            return ServiceOrderItemRules.FormatLineNote(l);
         }
 
         private void ApplyLineRowStyle(DataGridViewRow row, ServiceOrderLine line)

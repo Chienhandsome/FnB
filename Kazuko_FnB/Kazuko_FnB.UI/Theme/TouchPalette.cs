@@ -1,0 +1,155 @@
+using System.Drawing;
+using Kazuko_FnB.Domain;
+
+namespace Kazuko_FnB.Theme
+{
+    /// <summary>
+    /// Bảng màu và kiểu chữ riêng cho chế độ POS cảm ứng (đối chiếu đúng ảnh app gốc).
+    /// Mọi màn hình trong Touch/ lấy màu và cỡ chữ từ đây và ThemeManager, không ghi màu cứng trong View.
+    /// </summary>
+    public static class TouchPalette
+    {
+        // Nền các màn hình cảm ứng (đối chiếu ảnh gốc)
+        public static readonly Color LoginBackground = Color.FromArgb(42, 12, 8);        // nâu đỏ rất đậm
+        public static readonly Color LoginBannerBack = Color.FromArgb(196, 12, 12);      // banner đỏ góc trên phải
+        public static readonly Color LoginFooterPillBack = Color.FromArgb(66, 30, 24);   // dải thông tin phiên bản/CSDL
+        public static readonly Color LoginKbButtonBack = Color.FromArgb(118, 36, 30);    // nút bàn phím ảo cạnh ô nhập
+        public static readonly Color LoginPowerBack = Color.FromArgb(72, 22, 18);        // nút tắt nguồn góc dưới phải
+        public static readonly Color LoginSubmitBack = Color.FromArgb(24, 108, 36);      // nút Đăng nhập (xanh lá đậm)
+        public static readonly Color LoginResetBack = Color.FromArgb(106, 34, 118);      // nút Nhập lại (tím)
+        public static readonly Color LoginErrorFore = Color.FromArgb(255, 208, 96);      // chữ lỗi dễ đọc trên nền tối
+
+        public static readonly Color MapBackground = Color.FromArgb(56, 122, 174);       // xanh thép như ảnh gốc
+        public static readonly Color OrderBackground = Color.FromArgb(56, 122, 174);     // xanh thép như ảnh gốc
+        public static readonly Color PanelSurface = Color.FromArgb(240, 245, 251);
+        public static readonly Color BillSurface = Color.FromArgb(255, 255, 255);
+        public static readonly Color BillHeaderSurface = Color.FromArgb(255, 255, 255);
+        public static readonly Color BillTotalSurface = Color.FromArgb(255, 255, 255);
+        public static readonly Color BillPillBlue = Color.FromArgb(62, 128, 180);        // ô Số khách, Khách hàng, Giảm giá
+        public static readonly Color BillPillGray = Color.FromArgb(150, 152, 156);       // ô Tiền hàng
+        public static readonly Color BillPillRed = Color.FromArgb(156, 14, 14);          // ô Tổng cộng
+        public static readonly Color DialogBackground = Color.FromArgb(244, 248, 252);
+        public static readonly Color DialogHeaderBackground = Color.FromArgb(56, 122, 174);
+
+        // Trạng thái bàn trên sơ đồ G2: đỏ tươi = có khách, tím = đã in tạm tính, xám = trống
+        public static readonly Color TableOccupiedBack = Color.FromArgb(255, 18, 12);
+        public static readonly Color TableTempPrintedBack = Color.FromArgb(132, 42, 168);
+        public static readonly Color TableEmptyBack = Color.FromArgb(148, 152, 156);
+        public static readonly Color TableTileBorder = Color.FromArgb(228, 236, 244);
+
+        // Màu mặc định khi MAUSAC trên dữ liệu (DKHUVUC, DNHOMMATHANG, DMATHANG) chưa đặt
+        public static readonly Color UserHeaderBack = Color.FromArgb(18, 112, 24);
+        public static readonly Color DefaultAreaBack = Color.FromArgb(216, 102, 28);
+        public static readonly Color SelectedAreaBorder = Color.FromArgb(255, 224, 72);
+        public static readonly Color DefaultGroupBack = Color.FromArgb(18, 96, 108);
+        public static readonly Color DefaultItemBack = Color.FromArgb(30, 88, 106);
+        public static readonly Color TempLockedItemBack = Color.FromArgb(128, 134, 140);
+
+        // Dòng hóa đơn G3: chạm tô vàng
+        public static readonly Color SelectedLineBack = Color.FromArgb(255, 234, 120);
+        public static readonly Color AlternateLineBack = Color.FromArgb(246, 249, 252);
+        public static readonly Color LineSeparator = Color.FromArgb(214, 222, 232);
+
+        // Màu từng nút chức năng đúng theo ảnh gốc
+        // G2 Sơ đồ bàn (cột phải 1 cột dọc):
+        public static readonly Color MapOpenBillsBack = Color.FromArgb(164, 162, 12);    // vàng ô liu (Đang mở)
+        public static readonly Color MapStatsBack = Color.FromArgb(16, 26, 106);         // xanh navy (Thống kê)
+        public static readonly Color MapCloseBack = Color.FromArgb(92, 16, 18);          // nâu đỏ (Đóng)
+        public static readonly Color MapLogoutBack = Color.FromArgb(18, 112, 28);        // xanh lá đậm (Đăng xuất)
+
+        // G3 Gọi món (cột trái + Tìm kiếm):
+        public static readonly Color OrderCancelBack = Color.FromArgb(214, 16, 16);      // đỏ (Hủy hóa đơn)
+        public static readonly Color OrderDiscountBack = Color.FromArgb(98, 18, 18);     // nâu đỏ (Giảm giá)
+        public static readonly Color OrderMoveBack = Color.FromArgb(128, 124, 12);       // vàng ô liu (Chuyển bàn)
+        public static readonly Color OrderMergeBack = Color.FromArgb(20, 122, 116);      // xanh mòng két (Gộp bàn)
+        public static readonly Color OrderKitchenBack = Color.FromArgb(108, 18, 112);    // tím (Chế biến)
+        public static readonly Color OrderPayBack = Color.FromArgb(18, 146, 36);         // xanh lá (Thanh toán)
+        public static readonly Color OrderCloseBack = Color.FromArgb(228, 92, 18);       // cam (Đóng cửa sổ)
+        public static readonly Color OrderSearchBack = Color.FromArgb(20, 122, 116);     // xanh mòng két (Tìm kiếm)
+        public static readonly Color OrderCheckItemsBack = Color.FromArgb(24, 88, 152);  // xanh dương (Kiểm đồ)
+
+        // Nút chung và bàn phím cảm ứng
+        public static readonly Color PrimaryButtonBack = Color.FromArgb(25, 118, 210);
+        public static readonly Color SuccessButtonBack = Color.FromArgb(24, 134, 48);
+        public static readonly Color DangerButtonBack = Color.FromArgb(196, 32, 32);
+        public static readonly Color WarningButtonBack = Color.FromArgb(212, 122, 18);
+        public static readonly Color NeutralButtonBack = Color.FromArgb(72, 92, 116);
+        public static readonly Color PagerButtonBack = Color.FromArgb(22, 68, 108);
+        public static readonly Color PagerButtonDisabledBack = Color.FromArgb(78, 126, 166);
+        public static readonly Color KeyButtonBack = Color.FromArgb(238, 243, 249);
+        public static readonly Color KeyButtonPressedBack = Color.FromArgb(188, 212, 238);
+        public static readonly Color KeyAccentBack = Color.FromArgb(214, 226, 240);
+        public static readonly Color InputSurface = Color.FromArgb(255, 255, 255);
+        public static readonly Color BorderColor = Color.FromArgb(220, 228, 236);
+        public static readonly Color ButtonLightBorder = Color.FromArgb(228, 234, 240);
+
+        // Chữ
+        public static readonly Color TextDark = Color.FromArgb(22, 32, 46);
+        public static readonly Color TextMuted = Color.FromArgb(88, 102, 120);
+        public static readonly Color TextLight = Color.FromArgb(255, 255, 255);
+        public static readonly Color TotalHighlightFore = Color.FromArgb(186, 22, 22);
+        public static readonly Color PromoFore = Color.FromArgb(24, 122, 52);
+
+        /// <summary>Màu nền ô bàn theo trạng thái từ TableService (giống quy tắc xác định trạng thái của TableMapView).</summary>
+        public static Color ResolveTableBackColor(TableStatus status)
+        {
+            switch (status)
+            {
+                case TableStatus.InUse:
+                    return TableOccupiedBack;
+                case TableStatus.TempPrinted:
+                    return TableTempPrintedBack;
+                default:
+                    return TableEmptyBack;
+            }
+        }
+
+        /// <summary>Đọc màu ARGB từ cột MAUSAC của dữ liệu; null hoặc 0 hoặc alpha=0 thì trả màu mặc định.</summary>
+        public static Color ResolveDataColor(int? colorArgb, Color fallback)
+        {
+            if (!colorArgb.HasValue || colorArgb.Value == 0)
+                return fallback;
+            Color c = Color.FromArgb(colorArgb.Value);
+            return c.A == 0 ? fallback : c;
+        }
+
+        /// <summary>Chọn màu chữ tương phản (tối trên nền sáng, sáng trên nền tối).</summary>
+        public static Color ReadableForeColor(Color background)
+        {
+            double lum = (0.299 * background.R + 0.587 * background.G + 0.114 * background.B) / 255.0;
+            return lum > 0.62 ? TextDark : TextLight;
+        }
+
+        /// <summary>Màu nhấn nhẹ khi giữ ngón tay trên nút/ô.</summary>
+        public static Color PressedShade(Color baseColor)
+        {
+            double lum = (0.299 * baseColor.R + 0.587 * baseColor.G + 0.114 * baseColor.B) / 255.0;
+            if (lum > 0.5)
+                return Color.FromArgb(
+                    MathMax(0, baseColor.R - 26),
+                    MathMax(0, baseColor.G - 26),
+                    MathMax(0, baseColor.B - 26));
+            return Color.FromArgb(
+                MathMin(255, baseColor.R + 28),
+                MathMin(255, baseColor.G + 28),
+                MathMin(255, baseColor.B + 28));
+        }
+
+        public static Font CreateBodyFont(float sizeDelta = 0f, FontStyle style = FontStyle.Regular)
+        {
+            float sz = ThemeManager.BodyFontSize + sizeDelta;
+            if (sz < 8f) sz = 8f;
+            return new Font(ThemeManager.BodyFontName, sz, style);
+        }
+
+        public static Font CreateHeadingFont(float sizeDelta = 0f, FontStyle style = FontStyle.Bold)
+        {
+            float sz = ThemeManager.BodyFontSize + sizeDelta;
+            if (sz < 8f) sz = 8f;
+            return new Font(ThemeManager.HeadingFontName, sz, style);
+        }
+
+        private static int MathMax(int a, int b) { return a > b ? a : b; }
+        private static int MathMin(int a, int b) { return a < b ? a : b; }
+    }
+}

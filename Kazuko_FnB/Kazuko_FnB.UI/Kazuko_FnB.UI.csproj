@@ -1739,6 +1739,22 @@
     <Compile Include="Theme\ContrastChecker.cs" />
     <Compile Include="Theme\ThemeManager.cs" />
     <Compile Include="Theme\ThemeTokens.cs" />
+    <Compile Include="Theme\TouchPalette.cs" />
+    <Compile Include="Dialogs\ScreenFactory.Touch.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.Ui.cs" />
+    <Compile Include="Touch\TouchButton.cs" />
+    <Compile Include="Touch\TouchCheckBox.cs" />
+    <Compile Include="Touch\TouchPagedGrid.cs" />
+    <Compile Include="Touch\TouchPagedGrid.Paint.cs" />
+    <Compile Include="Touch\TouchQwertyKeyboard.cs" />
+    <Compile Include="Touch\TouchNumpadDialog.cs" />
+    <Compile Include="Touch\TouchOpenItemDialog.cs" />
+    <Compile Include="Touch\TouchModeRunner.cs" />
+    <Compile Include="Touch\TouchLoginForm.cs" />
+    <Compile Include="Touch\TouchTableMapForm.cs" />
+    <Compile Include="Touch\TouchOrderForm.cs" />
+    <Compile Include="Touch\TouchOrderForm.Actions.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

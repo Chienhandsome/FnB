@@ -41,7 +41,7 @@ namespace Kazuko_FnB.Data
                     if (string.IsNullOrEmpty(userId))
                         return new List<ServiceAreaInfo>();
                     dt = DbHelper.Table(conn, null,
-                        "SELECT K.ID, K.NAME, K.DKHOHANGID, K.DGIAMATHANGID, K.DBIEUTUONGID, " +
+                        "SELECT K.ID, K.NAME, K.DKHOHANGID, K.DGIAMATHANGID, K.DBIEUTUONGID, K.MAUSAC, " +
                         "COALESCE(K.TABHIENTHI, 0) AS TABHIENTHI, COALESCE(K.SORTORDER, '') AS SORTORDER " +
                         "FROM DKHUVUC K " +
                         "WHERE K.STATUS = @S AND EXISTS (" +
@@ -52,7 +52,7 @@ namespace Kazuko_FnB.Data
                 else
                 {
                     dt = DbHelper.Table(conn, null,
-                        "SELECT K.ID, K.NAME, K.DKHOHANGID, K.DGIAMATHANGID, K.DBIEUTUONGID, " +
+                        "SELECT K.ID, K.NAME, K.DKHOHANGID, K.DGIAMATHANGID, K.DBIEUTUONGID, K.MAUSAC, " +
                         "COALESCE(K.TABHIENTHI, 0) AS TABHIENTHI, COALESCE(K.SORTORDER, '') AS SORTORDER " +
                         "FROM DKHUVUC K WHERE K.STATUS = @S ORDER BY K.SORTORDER, K.NAME",
                         "@S", ActiveStatus);
@@ -69,7 +69,8 @@ namespace Kazuko_FnB.Data
                         PriceLevelId = DbHelper.Str(r["DGIAMATHANGID"]) ?? "0",
                         IconId = DbHelper.Str(r["DBIEUTUONGID"]),
                         ShowTab = DbHelper.Int(r["TABHIENTHI"]),
-                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
+                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
+                        ColorArgb = ReadNullableInt(r["MAUSAC"])
                     });
                 }
                 return list;
@@ -351,7 +352,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, PARENTID, DLOAIDOID, SIMAGEID, SORTORDER FROM DNHOMMATHANG " +
+                    "SELECT ID, NAME, PARENTID, DLOAIDOID, SIMAGEID, SORTORDER, MAUSAC FROM DNHOMMATHANG " +
                     "WHERE STATUS = @S AND COALESCE(DLOAIDOID, '') <> '4' ORDER BY SORTORDER, NAME",
                     "@S", ActiveStatus);
                 var list = new List<ProductGroupRow>(dt.Rows.Count);
@@ -364,7 +365,8 @@ namespace Kazuko_FnB.Data
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
                         DrinkTypeId = DbHelper.Str(r["DLOAIDOID"]) ?? "",
                         ImageId = DbHelper.Str(r["SIMAGEID"]),
-                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
+                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
+                        ColorArgb = ReadNullableInt(r["MAUSAC"])
                     });
                 }
                 return list;
@@ -383,7 +385,7 @@ namespace Kazuko_FnB.Data
                     "COALESCE(M.GIABAN, 0) AS GIABAN, COALESCE(M.GIABAN2, 0) AS GIABAN2, " +
                     "COALESCE(M.GIABAN3, 0) AS GIABAN3, COALESCE(M.GIABAN4, 0) AS GIABAN4, " +
                     "COALESCE(M.GIAVON, 0) AS GIAVON, COALESCE(M.GIATHEOTHOIGIA, 0) AS GIATHEOTHOIGIA, " +
-                    "COALESCE(M.TAMKHOA, 0) AS TAMKHOA, COALESCE(T.COTONKHO, 0) AS COTONKHO, M.STATUS " +
+                    "COALESCE(M.TAMKHOA, 0) AS TAMKHOA, COALESCE(T.COTONKHO, 0) AS COTONKHO, M.STATUS, M.MAUSAC " +
                     "FROM DMATHANG M " +
                     "LEFT JOIN DNHOMMATHANG G ON G.ID = M.DNHOMMATHANGID " +
                     "LEFT JOIN DDONVITINH U ON U.ID = M.DDONVITINHID " +
@@ -415,7 +417,7 @@ namespace Kazuko_FnB.Data
                 "COALESCE(M.GIABAN, 0) AS GIABAN, COALESCE(M.GIABAN2, 0) AS GIABAN2, " +
                 "COALESCE(M.GIABAN3, 0) AS GIABAN3, COALESCE(M.GIABAN4, 0) AS GIABAN4, " +
                 "COALESCE(M.GIAVON, 0) AS GIAVON, COALESCE(M.GIATHEOTHOIGIA, 0) AS GIATHEOTHOIGIA, " +
-                "COALESCE(M.TAMKHOA, 0) AS TAMKHOA, COALESCE(T.COTONKHO, 0) AS COTONKHO, M.STATUS " +
+                "COALESCE(M.TAMKHOA, 0) AS TAMKHOA, COALESCE(T.COTONKHO, 0) AS COTONKHO, M.STATUS, M.MAUSAC " +
                 "FROM DMATHANG M " +
                 "LEFT JOIN DNHOMMATHANG G ON G.ID = M.DNHOMMATHANGID " +
                 "LEFT JOIN DDONVITINH U ON U.ID = M.DDONVITINHID " +
@@ -478,9 +480,12 @@ namespace Kazuko_FnB.Data
                 PriceByTime = DbHelper.Int(r["GIATHEOTHOIGIA"]) == ActiveStatus,
                 TempLocked = DbHelper.Int(r["TAMKHOA"]) == ActiveStatus,
                 HasStock = DbHelper.Int(r["COTONKHO"]) != 0,
-                Status = DbHelper.Int(r["STATUS"])
+                Status = DbHelper.Int(r["STATUS"]),
+                ColorArgb = ReadNullableInt(r["MAUSAC"])
             };
         }
+
+        private static int? ReadNullableInt(object v) { return v == null || v is DBNull ? (int?)null : Convert.ToInt32(v); }
 
         private static DateTime? ReadDateTime(object v)
         {
