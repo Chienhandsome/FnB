@@ -1,0 +1,31 @@
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+
+namespace Kazuko_FnB.UI.Touch
+{
+    /// <summary>Mục menu cảm ứng có màn riêng thay cho hộp desktop.</summary>
+    internal static class TouchSystemScreens
+    {
+        public static Form Create(string menuId, UserSession session)
+        {
+            switch (menuId)
+            {
+                case "sys.password": return new TouchChangePasswordForm(session);
+                case "help.license": return new TouchLicenseForm(session);
+                case "help.about": return new TouchAboutForm(session);
+                default: return null;
+            }
+        }
+
+        public static bool TryShow(IWin32Window owner, MenuNode node, UserSession session)
+        {
+            using (Form form = Create(node.Id, session))
+            {
+                if (form == null)
+                    return false;
+                form.ShowDialog(owner);
+                return true;
+            }
+        }
+    }
+}

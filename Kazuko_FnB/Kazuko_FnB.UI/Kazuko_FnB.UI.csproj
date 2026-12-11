@@ -1829,6 +1829,12 @@
     <Compile Include="Touch\TouchStockForm.Grid.cs" />
     <Compile Include="Touch\TouchStockDetailForm.cs" />
     <Compile Include="Touch\TouchReportForm.cs" />
+    <Compile Include="Dialogs\PasswordChangeAction.cs" />
+    <Compile Include="Touch\TouchFormShell.cs" />
+    <Compile Include="Touch\TouchChangePasswordForm.cs" />
+    <Compile Include="Touch\TouchLicenseForm.cs" />
+    <Compile Include="Touch\TouchAboutForm.cs" />
+    <Compile Include="Touch\TouchSystemScreens.cs" />
     <Compile Include="Touch\TouchReportForm.Parameters.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
@@ -27,27 +28,44 @@ namespace Kazuko_FnB.UI.Dialogs
                     dlg.ShowDialog(this);
             });
 
-            int days = TrialRules.DaysLeft(InstallDate.GetOrCreate(), DateTime.Today);
-
             int top = 10;
-            AddRow("Phiên bản:", LicenseDialog.AppVersion, ref top);
-            AddRow("Ngày phát hành:", ProductInfo.ReleaseDate, ref top);
-            top += 6;
-            Add("Thông tin đăng ký", 16, top, ContentWidth - 32, "muted");
-            top += 28;
-            AddRow("Họ và tên:", NotRegistered, ref top);
-            AddRow("Đơn vị:", NotRegistered, ref top);
-            AddRow("Mã đăng ký:",
-                days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử.", ref top);
-            AddRow("Phiên bản:", "Dùng thử", ref top);
-            AddRow("Bảo hành:", NotRegistered, ref top);
+            foreach (string[] row in InfoRows())
+            {
+                if (row[0] != null)
+                    AddRow(row[0], row[1], ref top);
+                else if (row[1] == RegistrationCaption)
+                {
+                    top += 6;
+                    Add(row[1], 16, top, ContentWidth - 32, "muted");
+                    top += 28;
+                }
+                else
+                    Add(row[1], 16, top + 6, ContentWidth - 32, "muted");
+            }
+        }
 
+        private const string RegistrationCaption = "Thông tin đăng ký";
+
+        /// <summary>Các dòng thông tin (nhãn, giá trị); nhãn null là dòng chữ chạy hết bề ngang.</summary>
+        internal static List<string[]> InfoRows()
+        {
+            int days = TrialRules.DaysLeft(InstallDate.GetOrCreate(), DateTime.Today);
             string foot = ProductInfo.Copyright;
             if (ProductInfo.Email.Length > 0)
                 foot += "     Email: " + ProductInfo.Email;
-            Add(foot, 16, top + 6, ContentWidth - 32, "muted");
+            return new List<string[]>
+            {
+                new[] { "Phiên bản:", LicenseDialog.AppVersion },
+                new[] { "Ngày phát hành:", ProductInfo.ReleaseDate },
+                new[] { null, RegistrationCaption },
+                new[] { "Họ và tên:", NotRegistered },
+                new[] { "Đơn vị:", NotRegistered },
+                new[] { "Mã đăng ký:", days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử." },
+                new[] { "Phiên bản:", "Dùng thử" },
+                new[] { "Bảo hành:", NotRegistered },
+                new[] { null, foot }
+            };
         }
-
         private void AddRow(string label, string value, ref int top)
         {
             Add(label, 16, top, 150, null);

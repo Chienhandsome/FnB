@@ -1,10 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Kazuko_FnB.Data;
-using Kazuko_FnB.Services;
 using Kazuko_FnB.Domain;
-using Kazuko_FnB.Infrastructure;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -12,7 +9,6 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed class ChangePasswordDialog : ThemedDialog
     {
         private readonly UserSession _session;
-        private readonly UserAdminRepository _repo;
         private readonly TextBox _old = new TextBox { UseSystemPasswordChar = true };
         private readonly TextBox _new = new TextBox { UseSystemPasswordChar = true };
         private readonly TextBox _again = new TextBox { UseSystemPasswordChar = true };
@@ -21,7 +17,6 @@ namespace Kazuko_FnB.UI.Dialogs
             : base("Đổi mật khẩu", "Đổi mật khẩu cho tài khoản: " + session.UserName, 520, 340)
         {
             _session = session;
-            _repo = new UserAdminRepository(session.DatabasePath);
             float s = Dpi;
 
             CancelButton = AddButton("Thoát", null, delegate { Close(); });
@@ -55,57 +50,28 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void DoSave()
         {
-            try
+            switch (PasswordChangeAction.TryChange(this, _session, _old.Text, _new.Text, _again.Text))
             {
-                PasswordCheck c = PasswordPolicy.Check(_repo.GetPassword(_session.UserId), _old.Text, _new.Text, _again.Text);
-                switch (c)
-                {
-                    case PasswordCheck.WrongOld:
-                        Msg.Warning(this, PasswordPolicy.Message(c));
-                        _old.Focus();
-                        _old.SelectAll();
-                        return;
-                    case PasswordCheck.Mismatch:
-                        Msg.Warning(this, PasswordPolicy.Message(c));
-                        _again.Focus();
-                        _again.SelectAll();
-                        return;
-                    case PasswordCheck.SameAsOld:
-                        Msg.Warning(this, PasswordPolicy.Message(c));
-                        _new.Focus();
-                        _new.SelectAll();
-                        return;
-                    case PasswordCheck.EmptyNeedsConfirm:
-                        if (!Msg.Confirm(this, PasswordPolicy.Message(c)))
-                            return;
-                        break;
-                }
-                _repo.SetPassword(_session.UserId, _new.Text, AppSession.UserId,
-                    AuditText.PasswordChangedEntries(_session, _session.UserId, _session.UserName));
+                case PasswordChangeResult.Done:
+                    DialogResult = DialogResult.OK;
+                    Close();
+                    break;
+                case PasswordChangeResult.FocusOld:
+                    FocusBox(_old);
+                    break;
+                case PasswordChangeResult.FocusNew:
+                    FocusBox(_new);
+                    break;
+                case PasswordChangeResult.FocusAgain:
+                    FocusBox(_again);
+                    break;
             }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
-                return;
-            }
+        }
 
-            // Mật khẩu ghi nhớ trên máy này (nếu có) phải theo mật khẩu mới, nếu không lần mở sau tự đăng nhập sẽ thất bại.
-            try
-            {
-                AppSettings st = AppSettings.Load();
-                if (st.RememberLogin && string.Equals(st.UserName, _session.UserName, StringComparison.OrdinalIgnoreCase))
-                {
-                    st.SetPassword(_new.Text);
-                    st.Save();
-                }
-            }
-            catch (Exception)
-            {
-                // Không lưu được cài đặt cục bộ không ảnh hưởng việc đã đổi mật khẩu.
-            }
-            Msg.Info(this, "Đã đổi mật khẩu thành công.");
-            DialogResult = DialogResult.OK;
-            Close();
+        private static void FocusBox(TextBox box)
+        {
+            box.Focus();
+            box.SelectAll();
         }
     }
 }

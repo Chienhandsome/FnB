@@ -171,6 +171,12 @@ namespace Kazuko_FnB.UI.Touch
                     return;
                 }
 
+                if (TouchSystemScreens.TryShow(this, node, _session))
+                {
+                    AfterScreenClosed(dbPathBefore);
+                    return;
+                }
+
                 if (ScreenFactory.TryOpen(this, node, _session))
                 {
                     AfterScreenClosed(dbPathBefore);
