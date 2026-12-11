@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -10,7 +11,7 @@ namespace Kazuko_FnB.UI.Touch
     /// Hộp nhập chữ bản cảm ứng (lý do xóa món, lý do hủy hóa đơn): ô nhập + bàn phím QWERTY tự vẽ,
     /// nút Đồng ý / Hủy bỏ; hỗ trợ kiểm bắt buộc nhập và hook không chặn cho selftest.
     /// </summary>
-    internal sealed class TouchTextPromptDialog : BaseForm
+    internal sealed class TouchTextPromptDialog : BaseForm, IScreenPreview
     {
         internal static Func<string, string, string> PromptOverrideForTest { get; set; }
 
@@ -30,6 +31,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _btnFont;
 
         public string Result { get; private set; }
+        internal Label TitleLabelForTest { get { return _lblTitle; } }
         internal TextBox InputBoxForTest { get { return _txtInput; } }
         internal Label ErrorLabelForTest { get { return _lblError; } }
         internal TouchButton OkButtonForTest { get { return _btnOk; } }
@@ -73,6 +75,22 @@ namespace Kazuko_FnB.UI.Touch
             using (var dlg = new TouchTextPromptDialog(title, prompt, initial, required))
             {
                 return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.Result : null;
+            }
+        }
+
+        public static TouchTextPromptDialog CreateNoteInputForPreview()
+        {
+            return new TouchTextPromptDialog("NHẬP GHI CHÚ", "Để trống và bấm Đồng ý để xóa ghi chú", "", false);
+        }
+
+        public void Preview(string option)
+        {
+            Size sz;
+            if (TouchModeRunner.ParsePreviewSize(option, out sz))
+            {
+                WindowState = FormWindowState.Normal;
+                Size = sz;
+                PerformLayout();
             }
         }
 

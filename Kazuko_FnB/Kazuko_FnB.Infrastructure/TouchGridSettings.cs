@@ -148,7 +148,7 @@ namespace Kazuko_FnB.Infrastructure
         }
     }
 
-    /// <summary>Khóa và bộ thiết lập mặc định cho 5 lưới POS cảm ứng theo banh-rang.md §1.</summary>
+    /// <summary>Khóa và bộ thiết lập mặc định cho các lưới POS cảm ứng theo banh-rang.md §1 và ghi-chu.md §1.</summary>
     public static class TouchGridDefaults
     {
         public const string KeyArea = "touch.area";
@@ -156,6 +156,7 @@ namespace Kazuko_FnB.Infrastructure
         public const string KeyGroup = "touch.group";
         public const string KeyItem = "touch.item";
         public const string KeyOrderLine = "touch.orderLine";
+        public const string KeyLineNote = "touch.lineNote";
 
         public const string FieldName = "NAME";
         public const string FieldGiaBan = "GIABAN";
@@ -180,6 +181,7 @@ namespace Kazuko_FnB.Infrastructure
             else if (config.GridKey == KeyGroup) def = CreateGroupDefault();
             else if (config.GridKey == KeyItem) def = CreateItemDefault();
             else if (config.GridKey == KeyOrderLine) def = CreateOrderLineDefault();
+            else if (config.GridKey == KeyLineNote) def = CreateLineNoteDefault();
             if (def == null || config.ShowHeader)
                 return true;
 
@@ -270,6 +272,20 @@ namespace Kazuko_FnB.Infrastructure
                     MakeCol(FieldGhiChu, "Ghi chú", TouchGridColumnAlign.Left, 3, false, 9f),
                     MakeCol(FieldTiLeGiamGia, "Giảm giá %", TouchGridColumnAlign.Left, 4, false, 9f),
                     MakeCol(FieldThanhTien, "Thành tiền", TouchGridColumnAlign.Left, 5, true, 10f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateLineNoteDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyLineNote,
+                RowCount = 5,
+                ColumnCount = 4,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldName, "Tên ghi chú", TouchGridColumnAlign.Left, 0, true, 10f)
                 }
             };
         }

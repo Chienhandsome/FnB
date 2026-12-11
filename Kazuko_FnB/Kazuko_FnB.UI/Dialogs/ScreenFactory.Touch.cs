@@ -32,6 +32,10 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchGroupDiscountDialog.CreateForPreview();
             if (string.Equals(id, "cam-ung-ghi-chu", StringComparison.Ordinal))
                 return TouchLineNoteDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-nhap-ghi-chu", StringComparison.Ordinal))
+                return TouchTextPromptDialog.CreateNoteInputForPreview();
+            if (string.Equals(id, "cam-ung-danh-muc-ghi-chu", StringComparison.Ordinal))
+                return TouchLineNoteCatalogForm.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-chon-ban", StringComparison.Ordinal))
                 return TouchTablePickerDialog.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-thanh-toan", StringComparison.Ordinal))

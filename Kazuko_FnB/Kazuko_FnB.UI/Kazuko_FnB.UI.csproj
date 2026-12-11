@@ -1769,6 +1769,8 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.Stats.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Return.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.Return.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.LineNote.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.LineNote.Catalog.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
@@ -1784,6 +1786,8 @@
     <Compile Include="Touch\TouchPriceChoiceDialog.cs" />
     <Compile Include="Touch\TouchLineEditDialog.cs" />
     <Compile Include="Touch\TouchLineNoteDialog.cs" />
+    <Compile Include="Touch\TouchLineNoteCatalogForm.cs" />
+    <Compile Include="Touch\TouchLineNoteCatalogForm.Actions.cs" />
     <Compile Include="Touch\TouchLineDiscountDialog.cs" />
     <Compile Include="Touch\TouchSearchItemDialog.cs" />
     <Compile Include="Touch\TouchGroupDiscountDialog.cs" />

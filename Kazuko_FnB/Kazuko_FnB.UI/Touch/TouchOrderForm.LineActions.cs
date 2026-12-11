@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             decimal? val = TouchNumpadDialog.Ask(this, new TouchNumpadRequest
             {
-                Title = "ĐỔI GIÁ BÁN",
+                Title = "THAY ĐỔI ĐƠN GIÁ - " + (line.ItemName ?? "").Trim().ToUpper(),
                 Subtitle = line.ItemName ?? "",
                 InitialValue = line.UnitPrice,
                 MinValue = 0m,

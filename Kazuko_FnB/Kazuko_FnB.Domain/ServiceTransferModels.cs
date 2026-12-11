@@ -80,7 +80,7 @@ namespace Kazuko_FnB.Domain
 
         public static string CancelBlockedExpired(int maxMinutes)
         {
-            return string.Format("Hóa đơn đã mở quá thời gian cho phép hủy ({0} phút), không thể hủy.", maxMinutes);
+            return string.Format("Không được phép hủy hóa đơn có thời gian lớn hơn {0} phút", maxMinutes);
         }
 
         public static string MergeCancelledReason(string destBillName)

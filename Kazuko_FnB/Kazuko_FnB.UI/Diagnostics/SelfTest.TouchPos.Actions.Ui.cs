@@ -197,22 +197,19 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             List<LineNoteNode> noteNodes = new LineNoteRepository(db).LoadAll();
             bool notePresetOk = false;
-            using (var noteDlg = new TouchLineNoteDialog("Trà Đào", "", noteNodes))
+            using (var noteDlg = new TouchLineNoteDialog(db, admin, "Trà Đào", "", noteNodes))
             {
-                ShowFormOffscreen(noteDlg, noteDlg.Size);
+                ShowFormOffscreen(noteDlg, new Size(1366, 768));
                 try
                 {
-                    int idx = -1;
-                    for (int i = 0; i < noteDlg.PresetGridForTest.ItemCount; i++)
-                    {
-                        var nd = noteDlg.PresetGridForTest.GetItemAt(i).Tag as LineNoteNode;
-                        if (nd != null && nd.Id == fx.NotePresetId) { idx = i; break; }
-                    }
+                    int idx = noteDlg.FindPresetIndexForTest(fx.NotePresetId);
                     if (idx >= 0)
                     {
                         noteDlg.PresetGridForTest.TapItemByIndexForTest(idx);
-                        noteDlg.OkButtonForTest.PerformClick();
-                        notePresetOk = noteDlg.Result == "Ít đường nhiều đá " + fx.Tag;
+                        Application.DoEvents();
+                        notePresetOk = noteDlg.DialogResult == DialogResult.OK
+                            && noteDlg.Result == "Ít đường nhiều đá " + fx.Tag
+                            && (noteDlg.IsDisposed || !noteDlg.Visible);
                     }
                 }
                 finally { if (!noteDlg.IsDisposed) noteDlg.Close(); }
@@ -332,10 +329,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try { d2.UserBoxForTest.Text = "admin"; d2.PassBoxForTest.Text = "1"; d2.KeyboardForTest.FindKeyForTest("Đóng").PerformClick(); closeReLoginCancel = d2.DialogResult == DialogResult.Cancel && d2.VerifiedSession == null && (d2.IsDisposed || !d2.Visible); }
                 finally { if (!d2.IsDisposed) d2.Close(); }
             }
-            using (var d3 = new TouchLineNoteDialog("Phở Bò", "Không hành", noteNodes))
+            using (var d3 = TouchLineNoteDialog.CreateOtherNoteDialog("Phở Bò"))
             {
                 ShowFormOffscreen(d3, d3.Size);
-                try { d3.KeyboardForTest.FindKeyForTest("Đóng").PerformClick(); closeNoteCancel = d3.DialogResult == DialogResult.Cancel && d3.Result == null && (d3.IsDisposed || !d3.Visible); }
+                try { d3.KeyboardForTest.FindKeyForTest("a").PerformClick(); d3.KeyboardForTest.FindKeyForTest("Đóng").PerformClick(); closeNoteCancel = d3.DialogResult == DialogResult.Cancel && d3.Result == null && (d3.IsDisposed || !d3.Visible); }
                 finally { if (!d3.IsDisposed) d3.Close(); }
             }
             Check("POS Cảm ứng §7 Phím Đóng trên bàn phím QWERTY tương đương Hủy bỏ ở hộp lý do, đăng nhập quyền và ghi chú",
