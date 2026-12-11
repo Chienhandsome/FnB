@@ -1,0 +1,203 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Dialogs;
+
+namespace Kazuko_FnB.UI.Touch
+{
+    /// <summary>Phần chung của sao lưu và phục hồi: chạy nền, khóa nút, không cho đóng khi đang chạy.</summary>
+    internal abstract class TouchDatabaseForm : TouchFormShell
+    {
+        protected readonly DatabaseMaintenanceService Service = new DatabaseMaintenanceService();
+        private readonly ProgressBar _progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Visible = false, Dock = DockStyle.Bottom };
+        private TouchButton _btnClose;
+        private TouchButton _btnExecute;
+        private bool _busy;
+
+        protected TouchDatabaseForm(string title) : base(title, false)
+        {
+        }
+
+        protected void FinishDatabaseForm()
+        {
+            _btnClose = AddButton("THOÁT", TouchPalette.NumpadCancelBack, Close);
+            _btnExecute = AddButton("THỰC HIỆN", TouchPalette.NumpadOkBack, Execute);
+            _progress.Height = (int)(24 * DeviceDpi / 96f);
+            Controls.Add(_progress);
+            FinishBuild();
+        }
+
+        protected abstract void Execute();
+
+        /// <summary>Chọn tệp bằng hộp của Windows; trả null khi hủy.</summary>
+        protected string PickFile(FileDialog dialog, string title, string filter, string current)
+        {
+            using (dialog)
+            {
+                dialog.Title = title;
+                dialog.Filter = filter;
+                if (!string.IsNullOrEmpty(current))
+                {
+                    string dir = Path.GetDirectoryName(current);
+                    if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                        dialog.InitialDirectory = dir;
+                    dialog.FileName = Path.GetFileName(current);
+                }
+                return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+            }
+        }
+
+        protected void Run(Func<DatabaseOperationResult> work, string failureText)
+        {
+            if (_busy)
+                return;
+            SetBusy(true);
+            Task.Run(work).ContinueWith(delegate(Task<DatabaseOperationResult> task)
+            {
+                DatabaseOperationResult result = task.IsFaulted
+                    ? DatabaseOperationResult.Fail(DatabaseMaintenanceService.ShortErrorMessage(failureText, task.Exception))
+                    : task.Result;
+                SetBusy(false);
+                if (result.Success)
+                    Msg.Info(this, result.Message);
+                else
+                    Msg.Error(this, result.Message);
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        private void SetBusy(bool busy)
+        {
+            _busy = busy;
+            UseWaitCursor = busy;
+            _progress.Visible = busy;
+            _btnClose.Enabled = !busy;
+            _btnExecute.Enabled = !busy;
+            SetPickersEnabled(!busy);
+        }
+
+        protected abstract void SetPickersEnabled(bool enabled);
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_busy && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+    }
+
+    /// <summary>Sao lưu CSDL bản cảm ứng (docs/specs/pos-cam-ung/man-dot-2.md §5).</summary>
+    internal sealed class TouchBackupForm : TouchDatabaseForm
+    {
+        private readonly UserSession _session;
+        private readonly TouchButton _pick;
+        private readonly TextBox _target;
+
+        public TouchBackupForm(UserSession session) : base("SAO LƯU CƠ SỞ DỮ LIỆU")
+        {
+            _session = session;
+            AddMessage(DatabaseMaintenanceService.BackupWarningText, true);
+            _pick = CreateSideButton("CHỌN FILE", PickTarget);
+            _target = AddField("SAO LƯU TỚI:", readOnly: true, side: _pick);
+            FinishDatabaseForm();
+        }
+
+        private void PickTarget()
+        {
+            string chosen = PickFile(new SaveFileDialog { DefaultExt = "gbk", AddExtension = true, OverwritePrompt = true },
+                "Chọn tệp sao lưu cơ sở dữ liệu", DatabaseMaintenanceService.BackupFileFilter, _target.Text);
+            if (!string.IsNullOrWhiteSpace(chosen))
+                _target.Text = DatabaseMaintenanceService.EnsureExtension(chosen, ".gbk");
+        }
+
+        protected override void Execute()
+        {
+            string source = _session.DatabasePath;
+            string target = _target.Text;
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                Msg.Warning(this, "Mời bạn chọn tệp sao lưu.");
+                return;
+            }
+            Run(delegate { return Service.Backup(source, target); }, "Sao lưu cơ sở dữ liệu không thành công");
+        }
+
+        protected override void SetPickersEnabled(bool enabled)
+        {
+            _pick.Enabled = enabled;
+        }
+    }
+
+    /// <summary>Phục hồi CSDL bản cảm ứng (docs/specs/pos-cam-ung/man-dot-2.md §6).</summary>
+    internal sealed class TouchRestoreForm : TouchDatabaseForm
+    {
+        private readonly UserSession _session;
+        private readonly TouchButton _pickSource;
+        private readonly TouchButton _pickTarget;
+        private readonly TextBox _source;
+        private readonly TextBox _target;
+
+        public TouchRestoreForm(UserSession session) : base("PHỤC HỒI DỮ LIỆU")
+        {
+            _session = session;
+            AddMessage(DatabaseMaintenanceService.RestoreWarningText, true);
+            _pickSource = CreateSideButton("CHỌN FILE", PickSource);
+            _source = AddField("FILE SAO LƯU:", readOnly: true, side: _pickSource);
+            _pickTarget = CreateSideButton("CHỌN FILE", PickTarget);
+            _target = AddField("FILE KHÔI PHỤC:", readOnly: true, side: _pickTarget);
+            FinishDatabaseForm();
+        }
+
+        private void PickSource()
+        {
+            string chosen = PickFile(new OpenFileDialog { CheckFileExists = true },
+                "Chọn tệp sao lưu (.gbk)", DatabaseMaintenanceService.BackupFileFilter, _source.Text);
+            if (!string.IsNullOrWhiteSpace(chosen))
+                _source.Text = chosen.Trim();
+        }
+
+        private void PickTarget()
+        {
+            // Câu hỏi ghi đè do màn này tự hỏi khi bấm Thực hiện, sau khi chặn đích trùng CSDL đang mở.
+            string chosen = PickFile(new SaveFileDialog { DefaultExt = "fdb", AddExtension = true, OverwritePrompt = false },
+                "Chọn tệp cơ sở dữ liệu khôi phục (.fdb)", DatabaseMaintenanceService.DatabaseFileFilter, _target.Text);
+            if (!string.IsNullOrWhiteSpace(chosen))
+                _target.Text = DatabaseMaintenanceService.EnsureExtension(chosen, ".fdb");
+        }
+
+        protected override void Execute()
+        {
+            string source = _source.Text.Trim();
+            if (source.Length == 0 || string.IsNullOrWhiteSpace(_target.Text))
+            {
+                Msg.Warning(this, "Mời bạn chọn tệp sao lưu và tệp khôi phục.");
+                return;
+            }
+            string active = _session.DatabasePath;
+            string target;
+            bool exists;
+            string error = Service.ValidateRestoreTarget(_target.Text, active, out target, out exists);
+            if (error != null)
+            {
+                Msg.Warning(this, error);
+                return;
+            }
+            // Msg.Confirm mặc định "Không".
+            if (exists && !Msg.Confirm(this, DatabaseMaintenanceService.RestoreOverwriteConfirmMessage))
+                return;
+            Run(delegate { return Service.Restore(source, target, active, exists); }, "Khôi phục cơ sở dữ liệu không thành công");
+        }
+
+        protected override void SetPickersEnabled(bool enabled)
+        {
+            _pickSource.Enabled = enabled;
+            _pickTarget.Enabled = enabled;
+        }
+    }
+}

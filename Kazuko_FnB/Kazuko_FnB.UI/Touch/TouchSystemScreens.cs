@@ -13,6 +13,8 @@ namespace Kazuko_FnB.UI.Touch
                 case "sys.password": return new TouchChangePasswordForm(session);
                 case "help.license": return new TouchLicenseForm(session);
                 case "help.about": return new TouchAboutForm(session);
+                case "sys.db.backup": return new TouchBackupForm(session);
+                case "sys.db.restore": return new TouchRestoreForm(session);
                 default: return null;
             }
         }

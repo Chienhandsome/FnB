@@ -1835,6 +1835,7 @@
     <Compile Include="Touch\TouchLicenseForm.cs" />
     <Compile Include="Touch\TouchAboutForm.cs" />
     <Compile Include="Touch\TouchSystemScreens.cs" />
+    <Compile Include="Touch\TouchDatabaseForms.cs" />
     <Compile Include="Touch\TouchReportForm.Parameters.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
