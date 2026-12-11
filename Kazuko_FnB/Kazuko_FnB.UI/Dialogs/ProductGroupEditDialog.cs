@@ -97,7 +97,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _name.SetBounds((int)(156 * s), (int)(10 * s), (int)(147 * s), (int)(20 * s));
             _code.SetBounds((int)(156 * s), (int)(36 * s), (int)(147 * s), (int)(20 * s));
             _drinkType.SetBounds((int)(156 * s), (int)(106 * s), (int)(147 * s), (int)(21 * s));
-            _image.SetBounds((int)(374 * s), (int)(10 * s), (int)(54 * s), (int)(21 * s));
+            _image.SetBounds((int)(374 * s), (int)(10 * s), (int)(44 * s), (int)(44 * s));
             _station.SetBounds((int)(156 * s), (int)(134 * s), (int)(272 * s), (int)(22 * s));
             _chkCustomTax.SetBounds((int)(156 * s), (int)(165 * s), (int)(86 * s), (int)(22 * s));
             _chkCustomTax.CheckAlign = ContentAlignment.MiddleLeft;

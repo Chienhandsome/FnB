@@ -747,6 +747,9 @@
     <Compile Include="Controls\FilterTree.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\ImageGridPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\ImageCombo.cs">
       <SubType>Component</SubType>
     </Compile>
