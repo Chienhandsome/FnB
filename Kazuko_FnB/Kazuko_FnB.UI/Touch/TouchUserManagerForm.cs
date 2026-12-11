@@ -21,8 +21,8 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Label _lblTitle = new Label { Text = "NGƯỜI DÙNG VÀ PHÂN QUYỀN", TextAlign = ContentAlignment.MiddleCenter };
         private readonly Label _lblGroups = new Label { Text = "NHÓM NGƯỜI DÙNG", TextAlign = ContentAlignment.MiddleLeft };
         private readonly Label _lblUsers = new Label { Text = "NGƯỜI DÙNG", TextAlign = ContentAlignment.MiddleLeft };
-        private readonly ListBox _groups = new ListBox { IntegralHeight = false };
-        private readonly ListBox _users = new ListBox { IntegralHeight = false };
+        private readonly ThemedListBox _groups = new ThemedListBox { IntegralHeight = false };
+        private readonly ThemedListBox _users = new ThemedListBox { IntegralHeight = false };
         private readonly Panel _right = new Panel();
         private readonly Label _hint = new Label { Text = "MỜI BẠN CHỌN NHÓM NGƯỜI DÙNG BÊN PHÍA TRÁI ĐỂ PHÂN QUYỀN", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
         private readonly RolesPanel _roles;
@@ -86,18 +86,10 @@ namespace Kazuko_FnB.UI.Touch
             PerformLayout();
         }
 
-        private void MakeTouchList(ListBox list)
+        private void MakeTouchList(ThemedListBox list)
         {
             list.Font = _listFont;
-            list.DrawMode = DrawMode.OwnerDrawFixed;
             list.ItemHeight = (int)(42 * DeviceDpi / 96f);
-            list.DrawItem += delegate(object sender, DrawItemEventArgs e)
-            {
-                e.DrawBackground();
-                if (e.Index >= 0)
-                    TextRenderer.DrawText(e.Graphics, Convert.ToString(list.Items[e.Index]), list.Font, e.Bounds, e.ForeColor,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            };
         }
 
         private TouchButton Button(string text, Color back, Action click)

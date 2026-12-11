@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
@@ -43,7 +44,7 @@ namespace Kazuko_FnB.UI.Touch
             _mail = AddField("EMAIL:");
             AddControl("NHÓM NGƯỜI DÙNG:", _group);
 
-            var side = new GroupBox { Text = "CỬA HÀNG TRUY CẬP" };
+            var side = new ThemedGroupBox { Text = "CỬA HÀNG TRUY CẬP" };
             _stores.Dock = DockStyle.Fill;
             _stores.Font = _storeFont;
             side.Controls.Add(_stores);
