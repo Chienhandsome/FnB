@@ -525,6 +525,7 @@
     <Compile Include="OrderControlView.Render.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="TableIconCache.cs" />
     <Compile Include="TableTileButton.cs">
       <SubType>Component</SubType>
     </Compile>

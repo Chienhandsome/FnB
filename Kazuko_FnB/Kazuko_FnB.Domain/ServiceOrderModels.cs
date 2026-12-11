@@ -213,6 +213,8 @@ namespace Kazuko_FnB.Domain
         public string WarehouseId { get; set; }
         public string PriceLevelId { get; set; }
         public string IconId { get; set; }
+        /// <summary>Ảnh biểu tượng khu vực, vẽ trên ô bàn; null khi không chọn.</summary>
+        public byte[] IconImage { get; set; }
         /// <summary>0 = tab trên, 1 = tab dưới (§3.1).</summary>
         public int ShowTab { get; set; }
         public string SortOrder { get; set; }

@@ -37,6 +37,7 @@ namespace Kazuko_FnB.UI
         private bool _showBillNote;
         private int _sizeMode;
         private ThemeTokens _theme = ThemeManager.Current;
+        private readonly TableIconCache _icons = new TableIconCache();
 
         public bool PickerMode { get; set; }
 
@@ -229,7 +230,10 @@ namespace Kazuko_FnB.UI
 
                 foreach (ServiceTableInfo table in areaTables)
                 {
-                    var tile = new TableTileButton(table, _showBillNote, tileSize, _theme);
+                    // Như app gốc: bàn trống hiện biểu tượng xám.
+                    Image icon = _icons.Get(area, table.Status == TableStatus.Empty);
+                    Size size = icon == null ? tileSize : new Size(tileSize.Width, tileSize.Height + (int)(28 * s));
+                    var tile = new TableTileButton(table, _showBillNote, size, _theme) { Icon = icon };
                     tile.SetSelected(string.Equals(table.Id, _selectedTableId, StringComparison.Ordinal));
                     ServiceTableInfo captured = table;
                     tile.Click += delegate
@@ -343,6 +347,7 @@ namespace Kazuko_FnB.UI
             {
                 StopAutoRefresh();
                 _refreshTimer.Dispose();
+                _icons.Dispose();
                 ThemeManager.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);

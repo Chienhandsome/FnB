@@ -24,6 +24,8 @@ namespace Kazuko_FnB.UI
         private Color _borderColor;
 
         public ServiceTableInfo TableInfo { get { return _table; } }
+        /// <summary>Biểu tượng khu vực (do <see cref="TableIconCache"/> giữ, ô không hủy); null = không vẽ.</summary>
+        public Image Icon { get; set; }
         internal Color BorderColorForTest { get { return _borderColor; } }
         internal string BadgeTextForTest { get { return BadgeText(DateTime.Now); } }
         internal string SubTextForTest { get { return SubText(); } }
@@ -153,10 +155,11 @@ namespace Kazuko_FnB.UI
             using (var badgeFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize - 0.5f, FontStyle.Bold))
             {
                 int top = pad;
+                int badgeTop = pad;
                 string badge = BadgeText(DateTime.Now);
                 int nameH = TextRenderer.MeasureText("Ag", nameFont).Height;
                 int subH = TextRenderer.MeasureText("Ag", subFont).Height;
-                if (!string.IsNullOrEmpty(badge) && Height >= nameH + subH + (int)(30 * s))
+                if (Icon == null && !string.IsNullOrEmpty(badge) && Height >= nameH + subH + (int)(30 * s))
                     top = DrawBadge(g, badge, badgeFont, pad, s) + (int)(2 * s);
 
                 var lines = new List<string>();
@@ -165,6 +168,23 @@ namespace Kazuko_FnB.UI
                     lines.Add(sub);
                 if (_showBillNote && IsBusy && !string.IsNullOrEmpty(_table.BillNote))
                     lines.Add(_table.BillNote);
+
+                if (Icon != null)
+                {
+                    // Ảnh nằm trên, tên và dòng phụ dồn xuống đáy; bỏ bớt dòng phụ để ảnh còn đủ lớn.
+                    int minIcon = (int)(28 * s);
+                    while (lines.Count > 0 && Height - pad * 2 - nameH - lines.Count * subH < minIcon)
+                        lines.RemoveAt(lines.Count - 1);
+                    int side = Math.Min(Width - pad * 2, Height - pad * 2 - nameH - lines.Count * subH);
+                    if (side > 0)
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(Icon, (Width - side) / 2, pad, side, side);
+                        top = pad + side;
+                    }
+                    if (!string.IsNullOrEmpty(badge))
+                        DrawBadge(g, badge, badgeFont, badgeTop, s);
+                }
 
                 // Bỏ bớt dòng phụ khi ô thấp; tên bàn luôn còn.
                 int avail = Height - top - pad;

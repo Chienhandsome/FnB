@@ -73,6 +73,8 @@ namespace Kazuko_FnB.Data
                         ColorArgb = ReadNullableInt(r["MAUSAC"])
                     });
                 }
+                foreach (ServiceAreaInfo area in list)
+                    area.IconImage = AreaIconReader.Read(conn, area.IconId);
                 return list;
             });
         }
