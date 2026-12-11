@@ -61,6 +61,12 @@ namespace Kazuko_FnB.UI.Touch
             }
         }
 
+        protected void SetHeading(string title)
+        {
+            Text = title;
+            _lblTitle.Text = title;
+        }
+
         /// <summary>Gọi ở cuối constructor lớp con.</summary>
         protected void FinishBuild()
         {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
@@ -249,102 +248,29 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_busy || !_service.CanRun)
                 return;
 
-            DataWipeRequest request = BuildRequest();
-            DataWipePreviewResult preview = _service.Preview(request);
-            if (!preview.Ok)
-            {
-                Msg.Warning(this, preview.ErrorMessage);
-                if (preview.IsWrongPassword)
+            DataWipeAction.Run(this, _service, BuildRequest(),
+                delegate(bool busy, string status)
+                {
+                    _busy = busy;
+                    SetBusyUi(busy, status);
+                },
+                status =>
+                {
+                    if (_busy)
+                        _lblStatus.Text = status;
+                },
+                delegate
                 {
                     _txtPassword.Focus();
                     _txtPassword.Inner.SelectAll();
-                }
-                return;
-            }
-
-            string plannedBackup;
-            try
-            {
-                plannedBackup = System.IO.Path.GetFullPath(_service.ResolveBackupPath(request.BackupFilePath, DateTime.Now));
-            }
-            catch (Exception ex)
-            {
-                Msg.Error(this, DatabaseMaintenanceService.ShortErrorMessage("Đường dẫn sao lưu không hợp lệ", ex));
-                return;
-            }
-
-            string confirmMsg = DataWipeRules.BuildConfirmationMessage(
-                request.CutoffDate,
-                request.DeleteAll,
-                preview.Counts,
-                plannedBackup);
-
-            DialogResult ans = Msg.Show(
-                this,
-                confirmMsg,
-                "Xác nhận xóa dữ liệu",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2);
-            if (ans != DialogResult.Yes)
-                return;
-
-            request.BackupFilePath = plannedBackup;
-            _busy = true;
-            SetBusyUi(true, "Đang sao lưu trước khi xóa...");
-
-            Task.Run(delegate
-            {
-                return _service.Execute(request, status => PostToUi(delegate
+                },
+                delegate
                 {
-                    if (!IsDisposed && _busy)
-                        _lblStatus.Text = status ?? "";
-                }));
-            }).ContinueWith(delegate(Task<DataWipeResult> t)
-            {
-                DataWipeResult res = t.IsFaulted
-                    ? new DataWipeResult
-                    {
-                        Ok = false,
-                        Message = DatabaseMaintenanceService.ShortErrorMessage("Xóa dữ liệu không thành công", t.Exception)
-                    }
-                    : t.Result;
-
-                PostToUi(delegate { HandleCompleted(res); });
-            });
+                    _txtPassword.Text = "";
+                    DialogResult = DialogResult.OK;
+                    Close();
+                });
         }
-
-        private void HandleCompleted(DataWipeResult res)
-        {
-            if (IsDisposed)
-            {
-                _busy = false;
-                return;
-            }
-
-            _busy = false;
-            SetBusyUi(false, "");
-
-            if (res != null && res.Ok)
-            {
-                _txtPassword.Text = "";
-                Msg.Info(this, res.Message);
-                DialogResult = DialogResult.OK;
-                Close();
-                return;
-            }
-
-            string err = res != null && !string.IsNullOrWhiteSpace(res.Message)
-                ? res.Message
-                : "Xóa dữ liệu không thành công.";
-            Msg.Error(this, err);
-            if (res != null && res.IsWrongPassword)
-            {
-                _txtPassword.Focus();
-                _txtPassword.Inner.SelectAll();
-            }
-        }
-
         private void SetBusyUi(bool busy, string statusText)
         {
             UseWaitCursor = busy;
@@ -360,20 +286,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 _targetBoxes[i].Enabled = enabled;
             _lblStatus.Text = statusText ?? "";
             Refresh();
-        }
-
-        private void PostToUi(Action action)
-        {
-            if (IsDisposed)
-                return;
-            if (IsHandleCreated)
-            {
-                try { BeginInvoke(action); }
-                catch (ObjectDisposedException) { }
-                catch (InvalidOperationException) { }
-                return;
-            }
-            action();
         }
 
         public void Preview(string option)

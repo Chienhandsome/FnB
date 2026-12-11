@@ -71,6 +71,13 @@ namespace Kazuko_FnB.UI.Dialogs
             ShowCurrent();
         }
 
+        /// <summary>Hộp con mở từ màn cảm ứng cũng ở cỡ cảm ứng.</summary>
+        private void ScaleSubDialog(ThemedDialog dialog)
+        {
+            if (_touchScale > 1f)
+                dialog.UseTouchScale();
+        }
+
         private void HookTouchKeyboard(Control root)
         {
             if (_touchKeyboard == null)

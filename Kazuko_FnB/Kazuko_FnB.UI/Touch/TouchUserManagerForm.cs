@@ -185,7 +185,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             GroupRow group = SelectedGroup;
             UserRow full = user == null ? null : new UserAdminRepository(_session.DatabasePath).Get(user.Id) ?? user;
-            using (var form = new TouchUserEditForm(_session, full, group == null ? null : group.Id))
+            using (var form = new TouchUserEditForm(_session, full, group == null ? null : group.Id, _userRows))
                 if (form.ShowDialog(this) == DialogResult.OK)
                     ReloadUsers(form.SavedId);
         }

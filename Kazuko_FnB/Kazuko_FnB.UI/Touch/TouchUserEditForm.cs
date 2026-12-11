@@ -16,7 +16,6 @@ namespace Kazuko_FnB.UI.Touch
     internal sealed class TouchUserEditForm : TouchFormShell
     {
         private readonly UserSession _session;
-        private readonly UserRow _current;
         private readonly ComboBox _emp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _group = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly CheckedListBox _stores = new CheckedListBox { CheckOnClick = true, IntegralHeight = false };
@@ -26,16 +25,27 @@ namespace Kazuko_FnB.UI.Touch
         private readonly TextBox _user;
         private readonly TextBox _pass;
         private readonly TextBox _mail;
-        private readonly string _original;
+        private readonly UserAdminRepository _repo;
+        private readonly List<UserRow> _nav;
+        private readonly string _defaultGroupId;
+        private readonly TouchButton _btnPrev;
+        private readonly TouchButton _btnNext;
+        private int _navIndex;
+        private UserRow _current;
+        private string _original = "";
+        private bool _loading;
+        private bool _saved;
+        private bool _closingAfterSave;
 
         public string SavedId { get; private set; }
 
-        public TouchUserEditForm(UserSession session, UserRow existing, string defaultGroupId)
-            : base(existing == null ? "TÀI KHOẢN NGƯỜI DÙNG - THÊM MỚI" : "TÀI KHOẢN NGƯỜI DÙNG - SỬA", true)
+        public TouchUserEditForm(UserSession session, UserRow existing, string defaultGroupId, IList<UserRow> navigation)
+            : base("TÀI KHOẢN NGƯỜI DÙNG", true)
         {
             _session = session;
-            _current = existing;
-            var repo = new UserAdminRepository(session.DatabasePath);
+            _repo = new UserAdminRepository(session.DatabasePath);
+            _defaultGroupId = defaultGroupId;
+            _nav = navigation == null ? new List<UserRow>() : new List<UserRow>(navigation);
 
             AddControl("NHÂN VIÊN:", _emp);
             _name = AddField("HỌ VÀ TÊN:");
@@ -51,39 +61,78 @@ namespace Kazuko_FnB.UI.Touch
             SetSidePanel(side);
 
             _emp.Items.Add(new Choice("", ""));
-            foreach (KeyValuePair<string, string> p in repo.LoadEmployees())
+            foreach (KeyValuePair<string, string> p in _repo.LoadEmployees())
                 _emp.Items.Add(new Choice(p.Key, p.Value));
             foreach (GroupRow g in new GroupRepository(session.DatabasePath).LoadAll())
                 _group.Items.Add(new Choice(g.Id, g.Name));
-
-            Select(_emp, existing == null ? "" : existing.EmployeeId);
-            _name.Text = existing == null ? "" : existing.Name;
-            _user.Text = existing == null ? "" : existing.UserName;
-            _pass.Text = existing == null ? "" : existing.Password;
-            _mail.Text = existing == null ? "" : existing.Email;
-            Select(_group, existing == null ? defaultGroupId : existing.GroupId);
-            foreach (StoreAccess store in repo.LoadStores(existing == null ? null : existing.Id))
-            {
-                _storeIds.Add(store.StoreId);
-                _stores.Items.Add(store.StoreName, store.Access);
-            }
-
-            _name.Enabled = Key(_emp).Length == 0;
             _emp.SelectedIndexChanged += delegate
             {
+                if (_loading)
+                    return;
                 var choice = _emp.SelectedItem as Choice;
                 bool linked = choice != null && choice.Key.Length > 0;
                 if (linked)
                     _name.Text = choice.Text;
                 _name.Enabled = !linked;
             };
-            _original = Snapshot();
 
             AddButton("HỦY BỎ", TouchPalette.NumpadCancelBack, Close);
-            AddButton("LƯU", TouchPalette.NumpadOkBack, Save);
+            _btnPrev = AddButton("‹ TRƯỚC", TouchPalette.NeutralButtonBack, delegate { Navigate(-1); });
+            _btnNext = AddButton("SAU ›", TouchPalette.NeutralButtonBack, delegate { Navigate(+1); });
+            AddButton("LƯU & MỚI", TouchPalette.NeutralButtonBack, delegate { Save(true); });
+            AddButton("LƯU", TouchPalette.NumpadOkBack, delegate { Save(false); });
+
+            if (existing != null)
+            {
+                _navIndex = _nav.FindIndex(u => u.Id == existing.Id);
+                if (_navIndex < 0)
+                {
+                    _nav.Add(existing);
+                    _navIndex = _nav.Count - 1;
+                }
+            }
+            LoadUser(existing);
             FinishBuild();
         }
 
+        private void LoadUser(UserRow user)
+        {
+            _loading = true;
+            _current = user;
+            SetHeading(user == null ? "TÀI KHOẢN NGƯỜI DÙNG - THÊM MỚI" : "TÀI KHOẢN NGƯỜI DÙNG - SỬA");
+            Select(_emp, user == null ? "" : user.EmployeeId);
+            _name.Text = user == null ? "" : user.Name;
+            _user.Text = user == null ? "" : user.UserName;
+            _pass.Text = user == null ? "" : user.Password;
+            _mail.Text = user == null ? "" : user.Email;
+            Select(_group, user == null ? _defaultGroupId : user.GroupId);
+            _storeIds.Clear();
+            _stores.Items.Clear();
+            foreach (StoreAccess store in _repo.LoadStores(user == null ? null : user.Id))
+            {
+                _storeIds.Add(store.StoreId);
+                _stores.Items.Add(store.StoreName, store.Access);
+            }
+            _name.Enabled = Key(_emp).Length == 0;
+            _btnPrev.Enabled = user != null && _navIndex > 0;
+            _btnNext.Enabled = user != null && _navIndex < _nav.Count - 1;
+            _loading = false;
+            _original = Snapshot();
+        }
+
+        private bool ConfirmDiscard()
+        {
+            return Snapshot() == _original || Msg.Confirm(this, UserAdminActions.DiscardQuestion);
+        }
+
+        private void Navigate(int delta)
+        {
+            int i = _navIndex + delta;
+            if (i < 0 || i >= _nav.Count || !ConfirmDiscard())
+                return;
+            _navIndex = i;
+            LoadUser(_repo.Get(_nav[i].Id) ?? _nav[i]);
+        }
         private static string Key(ComboBox box)
         {
             var choice = box.SelectedItem as Choice;
@@ -111,18 +160,24 @@ namespace Kazuko_FnB.UI.Touch
             return sb.ToString();
         }
 
-        private void Save()
+        private void Save(bool newAfter)
         {
             if (_name.Text.Trim().Length == 0 || _user.Text.Trim().Length == 0 || Key(_group).Length == 0)
             {
                 Msg.Warning(this, "Mời bạn nhập đủ Họ và tên, Tài khoản và Nhóm người dùng.");
                 return;
             }
-            if (_current != null && Snapshot() == _original)
-            {
-                Close();
+            // Không đổi gì thì không ghi lại.
+            if (Snapshot() != _original && !Write())
                 return;
-            }
+            if (newAfter)
+                LoadUser(null);
+            else
+                CloseForm();
+        }
+
+        private bool Write()
+        {
             var row = new UserRow
             {
                 Id = _current == null ? null : _current.Id,
@@ -134,13 +189,27 @@ namespace Kazuko_FnB.UI.Touch
                 EmployeeId = Key(_emp)
             };
             List<string> stores = _storeIds.Where((id, i) => _stores.GetItemChecked(i)).ToList();
-            SavedId = UserAdminActions.TrySaveUser(this, _session, _current, row, stores);
-            if (SavedId == null)
-                return;
-            DialogResult = DialogResult.OK;
-            Close();
+            string savedId = UserAdminActions.TrySaveUser(this, _session, _current, row, stores);
+            if (savedId == null)
+                return false;
+            SavedId = savedId;
+            _saved = true;
+            UserRow saved = _repo.Get(savedId);
+            int index = _nav.FindIndex(u => u.Id == savedId);
+            if (index >= 0)
+                _nav[index] = saved;
+            else
+                _nav.Add(saved);
+            _navIndex = _nav.FindIndex(u => u.Id == savedId);
+            return true;
         }
 
+        private void CloseForm()
+        {
+            _closingAfterSave = true;
+            DialogResult = _saved ? DialogResult.OK : DialogResult.Cancel;
+            Close();
+        }
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
@@ -150,8 +219,13 @@ namespace Kazuko_FnB.UI.Touch
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (DialogResult != DialogResult.OK && Snapshot() != _original && !Msg.Confirm(this, UserAdminActions.DiscardQuestion))
-                e.Cancel = true;
+            if (!_closingAfterSave)
+            {
+                if (!ConfirmDiscard())
+                    e.Cancel = true;
+                else
+                    DialogResult = _saved ? DialogResult.OK : DialogResult.Cancel;
+            }
             base.OnFormClosing(e);
         }
     }

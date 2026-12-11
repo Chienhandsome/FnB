@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Nền chung cho các hộp thoại: thanh tiêu đề màu theme, thân, chân chứa nút (căn phải).
     /// Tự tô lại khi đổi theme (xem thử/áp dụng). Kích thước truyền theo 96 DPI, tự nhân theo DeviceDpi.
     /// </summary>
-    internal class ThemedDialog : BaseForm
+    internal partial class ThemedDialog : BaseForm
     {
         private readonly Panel _header = new Panel { Dock = DockStyle.Top, Tag = "header" };
         private readonly Panel _body = new Panel { Dock = DockStyle.Fill };

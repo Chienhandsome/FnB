@@ -189,6 +189,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     {
                         using (var dlg = new NumberTemplateDialog(_vm, current, _session))
                         {
+                            ScaleSubDialog(dlg);
                             DialogResult dr = NumberDialogOpenerForTest != null
                                 ? NumberDialogOpenerForTest(dlg)
                                 : dlg.ShowDialog(this);
@@ -241,7 +242,7 @@ namespace Kazuko_FnB.UI.Dialogs
             var row = new Panel { Width = full, Height = (int)(42 * s), Margin = new Padding(0, 0, 4, (int)(6 * s)), Tag = "surface" };
             int w = Math.Max((int)(150 * s), TextRenderer.MeasureText("Cấu hình máy in…", Font).Width + (int)(28 * s));
             _btnPrinterSetup = new FlatButton { Text = "Cấu hình máy in…", Left = 0, Top = (int)(4 * s), Width = w, Height = (int)(34 * s), Radius = (int)(7 * s) };
-            _btnPrinterSetup.Click += delegate { using (var dlg = new PrinterSetupDialog(_session)) dlg.ShowDialog(this); };
+            _btnPrinterSetup.Click += delegate { using (var dlg = new PrinterSetupDialog(_session)) { ScaleSubDialog(dlg); dlg.ShowDialog(this); } };
             row.Controls.Add(_btnPrinterSetup);
             row.Controls.Add(new Label { Text = "Chọn máy in hóa đơn theo khu vực và phiếu chế biến theo trạm", AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Tag = "muted", Left = w + (int)(10 * s), Top = 0, Width = Math.Max(0, full - w - (int)(12 * s)), Height = row.Height, TextAlign = ContentAlignment.MiddleLeft });
             AttachCustomerDisplayButton(row, full, s);

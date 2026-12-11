@@ -1836,6 +1836,9 @@
     <Compile Include="Touch\TouchAboutForm.cs" />
     <Compile Include="Touch\TouchSystemScreens.cs" />
     <Compile Include="Touch\TouchDatabaseForms.cs" />
+    <Compile Include="Touch\TouchDataWipeForm.cs" />
+    <Compile Include="Dialogs\DataWipeAction.cs" />
+    <Compile Include="Dialogs\ThemedDialog.Touch.cs" />
     <Compile Include="Dialogs\UserAdminActions.cs" />
     <Compile Include="Dialogs\RolesPanel.Touch.cs" />
     <Compile Include="Touch\TouchGroupEditForm.cs" />

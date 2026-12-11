@@ -31,7 +31,10 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnCustomerDisplay.Click += delegate
             {
                 using (var dlg = new CustomerDisplayDialog(_session))
+                {
+                    ScaleSubDialog(dlg);
                     dlg.ShowDialog(this);
+                }
             };
             row.Controls.Add(_btnCustomerDisplay);
 

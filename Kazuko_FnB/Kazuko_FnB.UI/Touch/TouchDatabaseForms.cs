@@ -18,14 +18,19 @@ namespace Kazuko_FnB.UI.Touch
         private TouchButton _btnExecute;
         private bool _busy;
 
-        protected TouchDatabaseForm(string title) : base(title, false)
+        protected TouchDatabaseForm(string title, bool withKeyboard = false) : base(title, withKeyboard)
         {
+        }
+
+        protected virtual string ExecuteText
+        {
+            get { return "THỰC HIỆN"; }
         }
 
         protected void FinishDatabaseForm()
         {
             _btnClose = AddButton("THOÁT", TouchPalette.NumpadCancelBack, Close);
-            _btnExecute = AddButton("THỰC HIỆN", TouchPalette.NumpadOkBack, Execute);
+            _btnExecute = AddButton(ExecuteText, TouchPalette.NumpadOkBack, Execute);
             _progress.Height = (int)(24 * DeviceDpi / 96f);
             Controls.Add(_progress);
             FinishBuild();
@@ -131,6 +136,55 @@ namespace Kazuko_FnB.UI.Touch
         protected override void SetPickersEnabled(bool enabled)
         {
             _pick.Enabled = enabled;
+        }
+    }
+
+    /// <summary>Tạo mới CSDL bản cảm ứng (docs/specs/pos-cam-ung/man-dot-4.md §3). Không đè tệp có sẵn, không tự chuyển kết nối.</summary>
+    internal sealed class TouchNewDatabaseForm : TouchDatabaseForm
+    {
+        private readonly TouchButton _pick;
+        private readonly TextBox _target;
+
+        public TouchNewDatabaseForm() : base("TẠO MỚI CƠ SỞ DỮ LIỆU", true)
+        {
+            _pick = CreateSideButton("CHỌN FILE", PickTarget);
+            _target = AddField("TỆP MỚI:", side: _pick);
+            string folder = DatabaseMaintenanceService.ResolveInitialDirectory(DatabaseMaintenanceService.NewDatabaseInitialDirectory);
+            if (!string.IsNullOrEmpty(folder))
+                _target.Text = folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            _target.SelectionStart = _target.Text.Length;
+            FinishDatabaseForm();
+        }
+
+        protected override string ExecuteText
+        {
+            get { return "TẠO MỚI"; }
+        }
+
+        private void PickTarget()
+        {
+            string chosen;
+            using (SaveFileDialog dialog = NewDatabaseAction.CreateSaveDialog())
+                chosen = dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+            if (!string.IsNullOrWhiteSpace(chosen))
+                _target.Text = DatabaseMaintenanceService.EnsureExtension(chosen, ".fdb");
+        }
+
+        protected override void Execute()
+        {
+            string target = _target.Text.Trim();
+            if (target.Length == 0 || target.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
+            {
+                Msg.Warning(this, "Chưa chọn tên tệp cơ sở dữ liệu.");
+                return;
+            }
+            Run(delegate { return Service.CreateNewDatabase(target); }, "Tạo mới cơ sở dữ liệu không thành công");
+        }
+
+        protected override void SetPickersEnabled(bool enabled)
+        {
+            _pick.Enabled = enabled;
+            _target.ReadOnly = !enabled;
         }
     }
 
