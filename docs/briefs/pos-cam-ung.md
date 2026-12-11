@@ -20,8 +20,13 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
   Selftest 1988/1 -> 1993/0 (ca kiểm kê §6 #8 lúc đạt lúc lỗi trên cùng mã, không liên quan POS).
 - p5 `fcbce53` (mốc 2): màn Thống kê cảm ứng, in Báo cáo kết ca, in lại bill. Selftest 1993/0 -> 1998/0.
 
-## Còn
-- Mốc 2 còn: theo `index.md` (bánh răng cột hiển thị, tách bàn, coupon, điểm, trả đồ...).
+- p6 `bf9839a` (mốc 2): Kiểm đồ / trả đồ trên màn gọi món. Selftest 1998/0 -> 2009/0.
+
+## Còn (Chiến bảo tạm dừng sau p6, 11/12)
+- Menu chính cảm ứng (Chiến đồng ý làm): "Đóng" ở sơ đồ bàn về menu, không thoát. Trái: Hệ thống, Quản trị, Báo cáo,
+  Trợ giúp (mục con ở giữa); phải: Sử dụng dịch vụ, Tồn kho, Ghi chú, Đăng xuất. Mục mở màn desktop, quyền lấy từ
+  `MainMenuBuilder`. Ảnh gốc: `D:\Working\fnb-agy-work\_tmp\pos-cam-ung-goc-menu\`. Spec chưa sửa theo. Chưa rõ app gốc lưu Ghi chú ở đâu.
+- Nút bánh răng cột hiển thị (đã xem bản gốc, ảnh cùng thư mục), coupon, trừ điểm. Tách bàn bỏ: nút gốc để trống.
 - Thẻ trả trước gắn hồ sơ khách: cảm ứng không tự trừ, giống bản cảm ứng gốc (chỉ trừ khi bấm chọn thẻ); desktop thì tự trừ.
 - Nút mệnh giá (lần đầu thay số gợi ý, sau đó cộng dồn) chưa đối chiếu được mã app gốc.
 
@@ -32,3 +37,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Đang mở: bàn 0 đồng đang hiện `0`, ảnh gốc có bàn để trống số tiền (chưa rõ quy tắc); chưa có nút bánh răng.
 - Chuyển món: desktop vẫn cho chuyển dòng combo, cảm ứng chặn theo bản cảm ứng gốc.
 - Thống kê: TỔNG theo bản gốc không cộng voucher, thẻ trả trước, trừ tích lũy, công nợ; mẫu kết ca mới Prepare, chưa in ra giấy.
+- Kiểm đồ: món chưa in bếp mà đã trả thì phiếu chế biến in cả dòng gọi lẫn dòng âm; trả món mua vẫn giữ món tặng khuyến mại.
