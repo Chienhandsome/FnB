@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
@@ -25,7 +26,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Panel _right = new Panel();
         private readonly Label _hint = new Label { Text = "MỜI BẠN CHỌN NHÓM NGƯỜI DÙNG BÊN PHÍA TRÁI ĐỂ PHÂN QUYỀN", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
         private readonly RolesPanel _roles;
-        private readonly ContextMenuStrip _groupMenu = new ContextMenuStrip();
+        private readonly ThemedContextMenu _groupMenu = new ThemedContextMenu();
         private readonly TouchButton _btnManage, _btnAdd, _btnEdit, _btnDelete, _btnExit;
         private readonly Font _titleFont, _btnFont, _listFont;
         private List<GroupRow> _groupRows = new List<GroupRow>();

@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public void UseTouchSize()
         {
             float s = DeviceDpi / 96f;
-            _touchFont = new Font("Segoe UI", 12f);
+            _touchFont = new Font(Kazuko_FnB.Theme.ThemeManager.BodyFontName, 12f);
             Font = _touchFont;
             Enlarge(this, s);
             foreach (DataGridView grid in new[] { _funcGrid, _repGrid })

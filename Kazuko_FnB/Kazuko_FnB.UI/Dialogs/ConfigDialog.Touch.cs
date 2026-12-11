@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             float s = Dpi;
             _touchScale = 1.3f;
-            _touchFont = new Font("Segoe UI", 12.5f);
+            _touchFont = new Font(Kazuko_FnB.Theme.ThemeManager.BodyFontName, 12.5f);
 
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
