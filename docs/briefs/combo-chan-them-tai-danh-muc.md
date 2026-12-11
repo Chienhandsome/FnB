@@ -42,3 +42,8 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 
 ## Selftest (07/12, Chiến bảo chạy)
 - Nhóm ComboFooter, B1, B2, B3 chạy trên `55c8e99`, bản chép DB: 16/16 đạt (gồm 2 ca live bấm Tải thật). Ca selftest PhieuThuDialog: `SelfTest.ComboFooterB4.cs` (4 ca: thu/chi admin, thu chỉ xem, ô Lý do Tải theo loại phiếu), patch `patches/phieuthu-combo-selftest.patch` trên `55c8e99`; chạy riêng 4/4 đạt, thử làm hỏng hàm nạp thì ca bắt được.
+
+## Sửa lỗi bấm ra ngoài làm app lặn xuống (11/12, base `ee7e2d3`)
+- `LookupFooterPopup`: không còn `Hide()` ngay trong `Deactivate` (đợi bằng `BeginInvoke`); khi đóng bằng chọn mục/Esc/nút chân thì kích hoạt lại form chủ trước khi ẩn.
+- Build 0 lỗi (ra thư mục tạm, app đang mở), Test-Rules ĐẠT. Làm tay, không qua agy, không chạy selftest.
+- Chưa kiểm: chưa tái hiện lỗi và chưa bấm thử bản sửa (bấm ra ngoài, bấm lại mũi tên, chọn mục, Esc, 3 nút).

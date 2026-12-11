@@ -270,6 +270,9 @@ namespace Kazuko_FnB.UI.Controls
                 return;
             _closing = true;
             HideDisabledToolTip();
+            // Ẩn cửa sổ đang kích hoạt thì Windows có thể đưa app khác lên trước: trả kích hoạt về form chủ rồi mới ẩn.
+            if (!byDeactivate && ActiveForm == this && Owner != null)
+                Owner.Activate();
             Hide();
             if (PopupClosed != null)
                 PopupClosed(byDeactivate);
@@ -277,8 +280,15 @@ namespace Kazuko_FnB.UI.Controls
 
         private void OnPopupDeactivate(object sender, EventArgs e)
         {
-            if (!_closing && Visible)
-                ClosePopup(true);
+            if (_closing || !Visible || !IsHandleCreated)
+                return;
+            // Không Hide() ngay trong lúc Windows đang chuyển kích hoạt (app sẽ bị lặn xuống sau app khác):
+            // đợi chuyển xong rồi mới ẩn, và bỏ qua nếu popup đã được kích hoạt lại.
+            BeginInvoke((Action)delegate
+            {
+                if (!IsDisposed && Visible && ActiveForm != this)
+                    ClosePopup(true);
+            });
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
