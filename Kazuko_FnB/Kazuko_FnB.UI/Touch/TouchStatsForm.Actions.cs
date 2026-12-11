@@ -141,12 +141,12 @@ namespace Kazuko_FnB.UI.Touch
         private void RenderBillsTab(bool resetPage)
         {
             bool isUsd = _statsService.IsUsdMode();
+            _listGrid.ShowSettingsButton = true;
             _listGrid.SurfaceBackColor = TouchPalette.StatsListSurface;
             _listGrid.CellGap = 5;
             _listGrid.ColumnWeights = null;
             _listGrid.ColumnRightAlign = null;
-            _listGrid.Columns = BillGridColumns;
-            _listGrid.Rows = BillGridRows;
+            ApplyBillsGridConfig();
             _listGrid.EmptyText = "Không có hóa đơn nào trong ngày.";
 
             List<TouchStatsBillRow> bills = _data != null && _data.Bills != null ? _data.Bills : new List<TouchStatsBillRow>();
@@ -155,6 +155,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 TouchStatsBillRow b = bills[i];
                 bool selected = _selectedBill != null && string.Equals(b.Id, _selectedBill.Id, StringComparison.Ordinal);
+                string totalText = _canViewPrice ? TouchStatsCalculator.FormatMoney(b.TongCong, isUsd) : "";
                 tiles.Add(new TouchGridTile
                 {
                     Tag = b,
@@ -162,10 +163,11 @@ namespace Kazuko_FnB.UI.Touch
                     IsSelected = selected,
                     Title = b.Name ?? "",
                     Subtitle = b.TableName ?? "",
-                    RightTopText = TouchStatsCalculator.FormatMoney(b.TongCong, isUsd),
+                    RightTopText = totalText,
                     BackColor = selected ? TouchPalette.StatsBillSelectedBack : TouchPalette.StatsBillTileBack,
-                    ForeColor = TouchPalette.TextLight,
-                    BorderColor = TouchPalette.TableTileBorder
+                    BorderColor = TouchPalette.TableTileBorder,
+                    PreserveBackColor = selected,
+                    ColumnValues = BuildStatsBillColumnValues(b, totalText)
                 });
             }
             _listGrid.SetItems(tiles, resetPage);
@@ -174,6 +176,8 @@ namespace Kazuko_FnB.UI.Touch
         private void RenderCashFlowsTab(bool resetPage)
         {
             bool isUsd = _statsService.IsUsdMode();
+            _listGrid.ShowSettingsButton = false;
+            _listGrid.ApplyGridConfig(null);
             _listGrid.SurfaceBackColor = TouchPalette.BillSurface;
             _listGrid.CellGap = 1;
             _listGrid.ColumnWeights = CashFlowColWeights;
@@ -206,6 +210,8 @@ namespace Kazuko_FnB.UI.Touch
         private void RenderItemsTab(bool resetPage)
         {
             bool isUsd = _statsService.IsUsdMode();
+            _listGrid.ShowSettingsButton = false;
+            _listGrid.ApplyGridConfig(null);
             _listGrid.SurfaceBackColor = TouchPalette.BillSurface;
             _listGrid.CellGap = 1;
             _listGrid.ColumnWeights = ItemColWeights;
@@ -286,19 +292,25 @@ namespace Kazuko_FnB.UI.Touch
                     ? TouchStatsCalculator.FormatMoney(l.UnitPrice, isUsd)
                     : "";
                 string subtitle = BuildLineSubtitle(unitPriceStr, note);
+                string qtyStr = NumberInput.FormatForDisplay(l.Quantity, 2, true);
+                string nameStr = ServiceOrderItemRules.FormatLineDisplayName(l);
+                string amountStr = _canViewPrice ? TouchStatsCalculator.FormatMoney(l.Amount, isUsd) : "";
+                string discStr = _canViewPrice && l.DiscountRate > 0m
+                    ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
+                    : "";
 
                 tiles.Add(new TouchGridTile
                 {
                     Tag = l,
                     IsLineRow = true,
-                    LeftColText = NumberInput.FormatForDisplay(l.Quantity, 2, true),
-                    Title = ServiceOrderItemRules.FormatLineDisplayName(l),
+                    LeftColText = qtyStr,
+                    Title = nameStr,
                     Subtitle = subtitle,
-                    RightTopText = _canViewPrice ? TouchStatsCalculator.FormatMoney(l.Amount, isUsd) : "",
-                    RightBottomText = _canViewPrice && l.DiscountRate > 0m
-                        ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
-                        : "",
-                    ForeColor = l.IsPromoGift ? TouchPalette.PromoFore : TouchPalette.TextDark
+                    RightTopText = amountStr,
+                    RightBottomText = discStr,
+                    ForeColor = l.IsPromoGift ? TouchPalette.PromoFore : TouchPalette.TextDark,
+                    HasStatusForeColor = l.IsPromoGift,
+                    ColumnValues = BuildStatsLineColumnValues(unitPriceStr, qtyStr, nameStr, note, discStr, amountStr)
                 });
             }
             _detailLineGrid.SetItems(tiles, true);

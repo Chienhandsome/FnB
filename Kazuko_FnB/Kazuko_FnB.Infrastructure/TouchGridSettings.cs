@@ -148,7 +148,7 @@ namespace Kazuko_FnB.Infrastructure
         }
     }
 
-    /// <summary>Khóa và bộ thiết lập mặc định cho các lưới POS cảm ứng theo banh-rang.md §1 và ghi-chu.md §1.</summary>
+    /// <summary>Khóa và bộ thiết lập mặc định cho các lưới POS cảm ứng theo banh-rang.md §1, ghi-chu.md §1 và banh-rang-2.md §1.</summary>
     public static class TouchGridDefaults
     {
         public const string KeyArea = "touch.area";
@@ -157,8 +157,15 @@ namespace Kazuko_FnB.Infrastructure
         public const string KeyItem = "touch.item";
         public const string KeyOrderLine = "touch.orderLine";
         public const string KeyLineNote = "touch.lineNote";
+        public const string KeyOpenBills = "touch.openBills";
+        public const string KeyStatsBills = "touch.statsBills";
+        public const string KeyStatsLines = "touch.statsLines";
+        public const string KeySearchItem = "touch.searchItem";
 
         public const string FieldName = "NAME";
+        public const string FieldBan = "BAN";
+        public const string FieldTongTien = "TONGTIEN";
+        public const string FieldTongCong = "TONGCONG";
         public const string FieldGiaBan = "GIABAN";
         public const string FieldDonGia = "DONGIA";
         public const string FieldSoLuong = "SOLUONG";
@@ -182,6 +189,10 @@ namespace Kazuko_FnB.Infrastructure
             else if (config.GridKey == KeyItem) def = CreateItemDefault();
             else if (config.GridKey == KeyOrderLine) def = CreateOrderLineDefault();
             else if (config.GridKey == KeyLineNote) def = CreateLineNoteDefault();
+            else if (config.GridKey == KeyOpenBills) def = CreateOpenBillsDefault();
+            else if (config.GridKey == KeyStatsBills) def = CreateStatsBillsDefault();
+            else if (config.GridKey == KeyStatsLines) def = CreateStatsLinesDefault();
+            else if (config.GridKey == KeySearchItem) def = CreateSearchItemDefault();
             if (def == null || config.ShowHeader)
                 return true;
 
@@ -286,6 +297,71 @@ namespace Kazuko_FnB.Infrastructure
                 Columns = new List<TouchGridColumnConfig>
                 {
                     MakeCol(FieldName, "Tên ghi chú", TouchGridColumnAlign.Left, 0, true, 10f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateOpenBillsDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyOpenBills,
+                RowCount = 5,
+                ColumnCount = 2,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldName, "Bàn", TouchGridColumnAlign.Left, 0, true, 11f),
+                    MakeCol(FieldTongTien, "Tổng tiền", TouchGridColumnAlign.Right, 1, true, 11f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateStatsBillsDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyStatsBills,
+                RowCount = 8,
+                ColumnCount = 2,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldName, "Số hóa đơn", TouchGridColumnAlign.Left, 0, true, 10f),
+                    MakeCol(FieldBan, "Bàn", TouchGridColumnAlign.Left, 1, false, 9f),
+                    MakeCol(FieldTongCong, "Tổng cộng", TouchGridColumnAlign.Right, 2, true, 10f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateStatsLinesDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyStatsLines,
+                RowCount = 8,
+                ColumnCount = 1,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldDonGia, "Đơn giá", TouchGridColumnAlign.Left, 0, false, 9.5f),
+                    MakeCol(FieldSoLuong, "Số lượng", TouchGridColumnAlign.Left, 1, true, 9.5f),
+                    MakeCol(FieldTenHang, "Tên hàng", TouchGridColumnAlign.Left, 2, true, 10f),
+                    MakeCol(FieldGhiChu, "Ghi chú", TouchGridColumnAlign.Left, 3, false, 9f),
+                    MakeCol(FieldTiLeGiamGia, "Giảm giá %", TouchGridColumnAlign.Left, 4, false, 9f),
+                    MakeCol(FieldThanhTien, "Thành tiền", TouchGridColumnAlign.Left, 5, true, 10f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateSearchItemDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeySearchItem,
+                RowCount = 5,
+                ColumnCount = 4,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldName, "Mặt hàng", TouchGridColumnAlign.Left, 0, true, 10f),
+                    MakeCol(FieldGiaBan, "Giá bán", TouchGridColumnAlign.Right, 1, true, 10f)
                 }
             };
         }

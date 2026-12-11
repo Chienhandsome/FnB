@@ -1777,6 +1777,8 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.Return.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.LineNote.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.LineNote.Catalog.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.BanhRang2.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.BanhRang2.Ui.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
@@ -1811,6 +1813,7 @@
     <Compile Include="Touch\TouchPrintTemplatePickerDialog.cs" />
     <Compile Include="Touch\TouchStatsForm.cs" />
     <Compile Include="Touch\TouchStatsForm.Actions.cs" />
+    <Compile Include="Touch\TouchStatsForm.GridSettings.cs" />
     <Compile Include="Touch\TouchStatsForm.Paint.cs" />
     <Compile Include="Touch\TouchTransferItemQtyDialog.cs" />
     <Compile Include="Touch\TouchReturnItemsDialog.cs" />

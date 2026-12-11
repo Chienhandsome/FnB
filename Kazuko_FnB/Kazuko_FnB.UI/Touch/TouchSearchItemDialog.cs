@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
@@ -41,6 +43,8 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _btnFont;
 
         public ServiceMenuItem SelectedItem { get; private set; }
+        internal bool SuppressPopup { get; set; }
+        internal string LastWarningForTest { get; private set; }
 
         internal TouchPagedGrid ResultGridForTest { get { return _resultGrid; } }
         internal TextBox SearchBoxForTest { get { return _txtQuery; } }
@@ -69,6 +73,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
 
             BuildControls();
+            ApplySavedGridConfig();
             ApplyFilter();
         }
 
@@ -94,6 +99,7 @@ namespace Kazuko_FnB.UI.Touch
             var svc = new TableService(session);
             List<ServiceMenuItem> items = svc.LoadMenuItems();
             var form = new TouchSearchItemDialog(items, "1", svc.CanViewPrice());
+            form.SuppressPopup = true;
             form.WindowState = FormWindowState.Normal;
             form.Size = new Size(1366, 768);
             return form;
@@ -125,7 +131,9 @@ namespace Kazuko_FnB.UI.Touch
             _resultGrid.SurfaceBackColor = TouchPalette.OrderBackground;
             _resultGrid.CellGap = 5;
             _resultGrid.EmptyText = "Không tìm thấy mặt hàng phù hợp.";
+            _resultGrid.ShowSettingsButton = true;
             _resultGrid.TileTapped += OnResultTapped;
+            _resultGrid.SettingsRequested += delegate { OpenGridSettings(); };
 
             _searchBar.BackColor = TouchPalette.OrderBackground;
             _lblQuery.Font = _labelFont;
@@ -187,11 +195,95 @@ namespace Kazuko_FnB.UI.Touch
                     Title = item.Name ?? "",
                     RightTopText = priceText,
                     BackColor = fill,
-                    ForeColor = TouchPalette.ReadableForeColor(fill),
-                    IsMuted = item.TempLocked
+                    IsMuted = item.TempLocked,
+                    PreserveBackColor = item.TempLocked || TouchPalette.HasDataColor(item.ColorArgb),
+                    ColumnValues = BuildItemColumnValues(item, priceText)
                 });
             }
             _resultGrid.SetItems(tiles, true);
+        }
+
+        private void ApplySavedGridConfig()
+        {
+            TouchGridConfig saved = TouchGridSettingsStore.Load(
+                TouchGridDefaults.KeySearchItem,
+                TouchGridDefaults.CreateSearchItemDefault());
+            if (saved != null)
+                _resultGrid.ApplyGridConfig(saved);
+        }
+
+        private void OpenGridSettings()
+        {
+            TouchGridConfig defaultTemplate = TouchGridDefaults.CreateSearchItemDefault();
+            TouchGridConfig current = _resultGrid.GridConfig != null
+                ? _resultGrid.GridConfig.Clone()
+                : defaultTemplate.Clone();
+            current.GridKey = TouchGridDefaults.KeySearchItem;
+
+            TouchGridConfig updated = TouchColumnChooserForm.Ask(
+                this,
+                "Tìm món",
+                current,
+                BuildSampleTile(),
+                SuppressPopup);
+            if (updated == null)
+                return;
+            updated.GridKey = TouchGridDefaults.KeySearchItem;
+            try
+            {
+                TouchGridSettingsStore.Save(updated);
+            }
+            catch (IOException ex)
+            {
+                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+            }
+            _resultGrid.ApplyGridConfig(updated);
+        }
+
+        private static Dictionary<string, string> BuildItemColumnValues(ServiceMenuItem item, string priceText)
+        {
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            values[TouchGridDefaults.FieldName] = item != null ? (item.Name ?? "") : "";
+            values[TouchGridDefaults.FieldGiaBan] = priceText ?? "";
+            return values;
+        }
+
+        private TouchGridTile BuildSampleTile()
+        {
+            string sampleName = "Trà đào cam sả";
+            string samplePrice = _canViewPrice ? "35.000" : "";
+            if (_filtered.Count > 0)
+            {
+                ServiceMenuItem it = _filtered[0];
+                if (!string.IsNullOrEmpty(it.Name))
+                    sampleName = it.Name;
+                if (it.TempLocked)
+                    samplePrice = "Tạm khóa";
+                else if (_canViewPrice)
+                    samplePrice = NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(it, _priceLevelId), 0, true);
+            }
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            values[TouchGridDefaults.FieldName] = sampleName;
+            values[TouchGridDefaults.FieldGiaBan] = samplePrice;
+            return new TouchGridTile
+            {
+                IsItemRow = true,
+                Title = sampleName,
+                RightTopText = samplePrice,
+                BackColor = TouchPalette.DefaultItemBack,
+                ColumnValues = values
+            };
+        }
+
+        private void Warn(string message)
+        {
+            LastWarningForTest = message;
+            if (!SuppressPopup)
+                Msg.Warning(this, message);
         }
 
         private void OnResultTapped(object sender, TouchTileTapEventArgs e)

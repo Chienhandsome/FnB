@@ -152,6 +152,7 @@ namespace Kazuko_FnB.UI.Touch
 
             BuildControls();
             WireEvents();
+            InitGridSettings();
             _built = true;
 
             ReloadForDate(_selectedDate);

@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
@@ -69,6 +71,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
 
             BuildControls();
+            ApplySavedGridConfig();
             _built = true;
             ReloadData();
             PerformLayout();
@@ -122,7 +125,9 @@ namespace Kazuko_FnB.UI.Touch
             _billGrid.SurfaceBackColor = TouchPalette.MapBackground;
             _billGrid.CellGap = 6;
             _billGrid.EmptyText = "Hiện không có hóa đơn nào chưa thanh toán.";
+            _billGrid.ShowSettingsButton = true;
             _billGrid.TileTapped += OnBillTileTapped;
+            _billGrid.SettingsRequested += delegate { OpenGridSettings(); };
 
             _btnClose.Font = _btnFont;
             _btnClose.FillColor = TouchPalette.OpenBillCloseBack;
@@ -170,11 +175,85 @@ namespace Kazuko_FnB.UI.Touch
                     Title = tb.Name ?? "",
                     RightTopText = amountText,
                     BackColor = TouchPalette.OpenBillTileBack,
-                    ForeColor = TouchPalette.TextLight,
-                    BorderColor = TouchPalette.TableTileBorder
+                    BorderColor = TouchPalette.TableTileBorder,
+                    ColumnValues = BuildBillColumnValues(tb, amountText)
                 });
             }
             _billGrid.SetItems(tiles, false);
+        }
+
+        private void ApplySavedGridConfig()
+        {
+            TouchGridConfig saved = TouchGridSettingsStore.Load(
+                TouchGridDefaults.KeyOpenBills,
+                TouchGridDefaults.CreateOpenBillsDefault());
+            if (saved != null)
+                _billGrid.ApplyGridConfig(saved);
+        }
+
+        private void OpenGridSettings()
+        {
+            TouchGridConfig defaultTemplate = TouchGridDefaults.CreateOpenBillsDefault();
+            TouchGridConfig current = _billGrid.GridConfig != null
+                ? _billGrid.GridConfig.Clone()
+                : defaultTemplate.Clone();
+            current.GridKey = TouchGridDefaults.KeyOpenBills;
+
+            TouchGridConfig updated = TouchColumnChooserForm.Ask(
+                this,
+                "Đang mở",
+                current,
+                BuildSampleTile(),
+                SuppressPopup);
+            if (updated == null)
+                return;
+            updated.GridKey = TouchGridDefaults.KeyOpenBills;
+            try
+            {
+                TouchGridSettingsStore.Save(updated);
+            }
+            catch (IOException ex)
+            {
+                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+            }
+            _billGrid.ApplyGridConfig(updated);
+        }
+
+        private static Dictionary<string, string> BuildBillColumnValues(ServiceTableInfo tb, string amountText)
+        {
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            values[TouchGridDefaults.FieldName] = tb != null ? (tb.Name ?? "") : "";
+            values[TouchGridDefaults.FieldTongTien] = amountText ?? "";
+            return values;
+        }
+
+        private TouchGridTile BuildSampleTile()
+        {
+            string sampleName = "Bàn 01";
+            string sampleAmount = _canViewPrice ? "150.000" : "";
+            if (_openTables.Count > 0)
+            {
+                ServiceTableInfo tb = _openTables[0];
+                if (!string.IsNullOrEmpty(tb.Name))
+                    sampleName = tb.Name;
+                if (_canViewPrice)
+                    sampleAmount = NumberInput.FormatForDisplay(tb.BillTotal, 0, true);
+            }
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            values[TouchGridDefaults.FieldName] = sampleName;
+            values[TouchGridDefaults.FieldTongTien] = sampleAmount;
+            return new TouchGridTile
+            {
+                IsItemRow = true,
+                Title = sampleName,
+                RightTopText = sampleAmount,
+                BackColor = TouchPalette.OpenBillTileBack,
+                ColumnValues = values
+            };
         }
 
         internal int FindBillIndexByTableIdForTest(string tableId)
