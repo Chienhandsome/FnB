@@ -9,7 +9,7 @@ Spec: [docs/specs/tu-in-che-bien/index.md](../specs/tu-in-che-bien/index.md). Is
 - Build 0 lỗi, 0 cảnh báo mới; Test-Rules đạt.
 
 ## Chưa kiểm
-- Không chạy selftest (bộ ca mới `SelfTest.AutoKitchenPrint*.cs` đã biên dịch, chưa chạy lần nào).
+- Selftest chạy 11/12 trên `main` `1d1a49c` (bản sao CSDL): 2026 đạt, 0 lỗi, gồm 10 ca "Tự in chế biến"; máy in trong ca kiểm là máy in giả.
 - Chưa test tay, chưa in máy thật, chưa nhìn thanh tiến trình trên màn hình.
 
 ## Còn / lưu ý
