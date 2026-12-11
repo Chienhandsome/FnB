@@ -253,9 +253,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             SetGdConfigInt(db, cfgRepo, fx, "GopChungGiamGiaTienGioVaTienHangLamMot", 30);
 
-            string pFood15 = SaveGdPromo(promoSvc, fx, "GG KM An15 " + fx.Tag, PromotionKind.ProductPercent, today, today, 0m,
-                new PromotionDetailRow { ProductId = fx.ProdFoodId, DiscountPercent = 15m });
-            string pDrink12 = SaveGdPromo(promoSvc, fx, "GG KM Uong12 " + fx.Tag, PromotionKind.ProductPercent, today, today, 0m,
+            // Mỗi loại khuyến mại chỉ được một đợt trong cùng khoảng ngày nên hai mặt hàng nằm chung một đợt.
+            string pLines = SaveGdPromo(promoSvc, fx, "GG KM Mon " + fx.Tag, PromotionKind.ProductPercent, today, today, 0m,
+                new PromotionDetailRow { ProductId = fx.ProdFoodId, DiscountPercent = 15m },
                 new PromotionDetailRow { ProductId = fx.ProdDrinkId, DiscountPercent = 12m });
             string pBill10 = SaveGdPromo(promoSvc, fx, "GG KM Bill10 " + fx.Tag, PromotionKind.TotalBillPercent, today, today, 10m);
 
@@ -293,7 +293,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             // Ngừng hết KM khi bill vẫn mang cờ KM=30 & BillDiscountFromPromo=true:
             // gắn nhóm A phải xuống đúng tỉ lệ nhóm (ăn 10, uống 20, tổng 5), bỏ khách phải về 0 hết
-            StopPromoDirect(db, pFood15, pDrink12, pBill10);
+            StopPromoDirect(db, pLines, pBill10);
             ServiceOrderHeader rAfterStopA = svc.UpdateBillMeta(bp.Id, fx.TablePromoId, fx.CustAId, 1, "").Bill;
             bool stopAOk = rAfterStopA.Lines.Find(l => l.ProductId == fx.ProdFoodId).DiscountRate == 10m
                 && rAfterStopA.Lines.Find(l => l.ProductId == fx.ProdFoodId).KhuyenMai == 0
