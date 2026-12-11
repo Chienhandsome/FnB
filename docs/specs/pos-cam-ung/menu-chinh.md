@@ -35,3 +35,5 @@ Gốc còn có "Công cụ nhà phát triển" (đã bỏ hẳn), "Hướng dẫ
 - Ghi chú: hộp "Ghi chú nhanh" sẵn có ([ghi-chu-nhanh.md](../ghi-chu-nhanh.md)).
 - Đóng một màn thì về menu, nạp lại cấu hình (`SystemConfig.Reload`) và menu (quyền, cấu hình có thể đã đổi).
 - Phục hồi hoặc tạo mới CSDL xong thì xử lý như desktop; CSDL đổi thì về đăng nhập.
+- Giới hạn hiện tại: trong hộp Cấu hình mở từ menu cảm ứng, "Sửa mẫu" (mẫu hóa đơn) không mở trình thiết kế; dùng bản
+  desktop để sửa mẫu.

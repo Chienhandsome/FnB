@@ -40,3 +40,6 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Kiểm đồ: món chưa in bếp mà đã trả thì phiếu chế biến in cả dòng gọi lẫn dòng âm; trả món mua vẫn giữ món tặng khuyến mại.
 - Style nút nổi 3D `2cb7cf4` (11/12, phương án A): Chiến bấm thử, báo ổn. Không chạy selftest, nên ca kiểm màu ô và cắt chữ
   chưa chạy lại sau khi đổi style.
+- Menu chính cảm ứng `81aaeee` (11/12, spec menu-chinh.md): xong, thay cho mục "Menu chính" ở phần Còn. Mới xem ảnh bốn nhóm
+  và màn Tồn kho trong khung bọc; chưa bấm thử, chưa chạy selftest, chưa thử với tài khoản thiếu quyền. "Sửa mẫu" trong
+  Cấu hình không mở được từ cảm ứng.
