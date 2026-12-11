@@ -68,3 +68,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - 11/12 selftest sau đợt 1-3 (Chiến duyệt): 2058/1 do danh sách, khung thô ở màn người dùng (ST4-3); đổi sang ThemedListBox, ThemedGroupBox, chạy lại 2059/0.
 - Đợt 4 (11/12, spec man-dot-4.md, Claude viết): 17 báo cáo tự sinh, tạo mới CSDL, xóa dữ liệu, 3 hộp con Cấu hình, Trước/Sau/Lưu & Mới. Rà menu: không còn mục mở màn desktop, đủ 108 báo cáo. Đã chạy trên bản sao: tạo CSDL, xóa lưu vết có sao lưu, Lưu & Mới. Thay cho mục "Còn" ở trên về hộp con và form tài khoản.
 - Còn: Chiến bấm thử; selftest sau đợt 4 chưa chạy. "Sửa mẫu" và hộp tệp của Windows giữ bản desktop. Chữ gợi ý ở hộp Màn hình phụ bị cắt (có sẵn từ desktop).
+- 11/12: màn Hoàn cọc cảm ứng (TouchRefundDepositForm), cỡ cảm ứng cho hộp trạm in, màn KDS, "Mở cấu hình" mở từ Cấu hình máy in. Đã thử lưu phiếu hoàn cọc trên bản sao; ba hộp mở tiếp chưa xem ảnh.

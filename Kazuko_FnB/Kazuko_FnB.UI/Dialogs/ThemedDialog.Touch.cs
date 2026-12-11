@@ -40,6 +40,18 @@ namespace Kazuko_FnB.UI.Dialogs
             HookScaleKeyboard(Body);
         }
 
+        /// <summary>Hộp mở tiếp từ một hộp đã ở cỡ cảm ứng cũng phóng theo.</summary>
+        protected bool IsTouchScaled
+        {
+            get { return _scaleKeyboard != null; }
+        }
+
+        protected void ScaleChild(ThemedDialog child)
+        {
+            if (IsTouchScaled)
+                child.UseTouchScale();
+        }
+
         private void ScaleForTouch(float f)
         {
             // Chụp cỡ chữ trước khi đổi vì control con thừa hưởng chữ của cha.

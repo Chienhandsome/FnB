@@ -378,7 +378,7 @@ namespace Kazuko_FnB.UI.Touch
 
             if (result.ExcessDeposit > 0m && !SuppressPopup)
             {
-                using (var refundDlg = new RefundDepositDialog(_service, result, bankAccounts))
+                using (var refundDlg = new TouchRefundDepositForm(_service, result, bankAccounts))
                     refundDlg.ShowDialog(this);
             }
 

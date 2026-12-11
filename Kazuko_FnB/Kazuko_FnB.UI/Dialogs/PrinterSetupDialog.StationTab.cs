@@ -264,6 +264,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             using (var dlg = new KitchenStationEditDialog(_session, null))
             {
+                ScaleChild(dlg);
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     ReloadStationsGrid(dlg.SavedId);
             }
@@ -276,6 +277,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             using (var dlg = new KitchenStationEditDialog(_session, st))
             {
+                ScaleChild(dlg);
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     ReloadStationsGrid(dlg.SavedId);
             }
@@ -338,6 +340,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             using (var dlg = new KdsScreenDialog(_session))
             {
+                ScaleChild(dlg);
                 dlg.ShowDialog(this);
             }
         }

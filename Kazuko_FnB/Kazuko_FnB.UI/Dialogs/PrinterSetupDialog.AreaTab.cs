@@ -195,6 +195,8 @@ namespace Kazuko_FnB.UI.Dialogs
             using (var dlg = new ConfigDialog(_session))
             {
                 dlg.SelectGroupByName(ConfigViewModel.InvoicePrintGroupName);
+                if (IsTouchScaled)
+                    dlg.UseTouchLayout();
                 dlg.ShowDialog(this);
             }
             UpdateAreaWarningBanner();
