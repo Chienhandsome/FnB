@@ -23,6 +23,7 @@ Cùng `Kazuko_FnB.exe`, không tách exe: mở bằng tham số `--cam-ung` (tr�
 nhập cảm ứng, toàn màn hình. "Đóng" thoát chương trình, "Đăng xuất" về đăng nhập.
 
 ## Các phần
+- [menu-chinh.md](menu-chinh.md): menu chính (đổi hành vi "Đóng" ở mục Cách chạy).
 - [giao-dien.md](giao-dien.md): bố cục từng màn.
 - [nghiep-vu.md](nghiep-vu.md): quy tắc, phần dùng lại, chỗ bản gốc lệch cần chốt.
 - [nghiem-thu.md](nghiem-thu.md): tiêu chí nghiệm thu, kế hoạch, rủi ro.
