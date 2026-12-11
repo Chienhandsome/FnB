@@ -443,14 +443,25 @@ namespace Kazuko_FnB.UI
         {
             if (_currentBill == null || _currentTable == null)
                 return;
+            bool custChanged = !string.Equals(_currentBill.CustomerId ?? "", _cboCustomer.SelectedId ?? "", StringComparison.Ordinal);
+            decimal prevTotal = _currentBill.TongCong;
+            ServiceOrderLine sel = SelectedParentLine();
             ServiceOpResult res = _service.UpdateBillMeta(
-                _currentBill.Id,
-                _currentTable.Id,
-                _cboCustomer.SelectedId,
-                (int)_numGuests.Value,
-                _txtBillNote.Text);
-            if (res.Ok)
-                _currentBill = res.Bill;
+                _currentBill.Id, _currentTable.Id, _cboCustomer.SelectedId, (int)_numGuests.Value, _txtBillNote.Text);
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                RenderCurrentBill(sel != null ? sel.Id : null);
+                return;
+            }
+            _currentBill = res.Bill;
+            if (custChanged || (_currentBill != null && _currentBill.TongCong != prevTotal))
+            {
+                RenderCurrentBill(sel != null ? sel.Id : null);
+                NotifyPoleDisplayBillTotal();
+            }
+            if (!string.IsNullOrEmpty(res.PromotionWarning))
+                ShowWarning(res.PromotionWarning);
         }
 
         private ServiceOpResult ExecuteWithReLogin(Func<UserSession, ServiceOpResult> action, string title)

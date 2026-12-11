@@ -107,7 +107,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ServiceOrderHeader bill = opened.Bill;
             fx.CreatedBillIds.Add(bill.Id);
 
-            // Thêm món 20k, giảm giá tay 5%, đặt số khách = 4 & ghi chú để xác nhận không bị ghi đè/mất giảm giá.
+            // Thêm món 20k, giảm giá tay 5%, đặt số khách = 4 & ghi chú; gắn khách VIP (đồ uống 15%) áp giảm theo nhóm nhưng giữ số khách & ghi chú.
             bill = svc.AddItem(bill.Id, fx.TableOrderId, fx.Prod20kId, 1m).Bill;
             bill = svc.ChangeLineDiscount(bill.Id, fx.TableOrderId, bill.Lines[0].Id, 5m, 0m, false).Bill;
             bill = svc.UpdateBillMeta(bill.Id, fx.TableOrderId, null, 4, "Bàn góc cửa sổ").Bill;
@@ -222,7 +222,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && afterAttach.GuestCount == 4
                         && afterAttach.Note == "Bàn góc cửa sổ"
                         && afterAttach.Lines.Count == 1
-                        && afterAttach.Lines[0].DiscountRate == 5m;
+                        && afterAttach.Lines[0].DiscountRate == 15m;
 
                     TouchCustomerSearchDialog.PromptOverrideForTest = curId => new TouchCustomerPickResult
                     {

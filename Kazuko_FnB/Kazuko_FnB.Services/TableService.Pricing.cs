@@ -1,4 +1,5 @@
 using System;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -278,6 +279,8 @@ namespace Kazuko_FnB.Services
         {
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
+            bool gopChungGiamGia = SystemConfig.GopChungGiamGiaTienGioVaTienHang;
+            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -288,17 +291,93 @@ namespace Kazuko_FnB.Services
                     return;
                 }
                 ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
+                if (header == null)
+                {
+                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.BillAlreadyPaid);
+                    return;
+                }
                 DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
-                header.CustomerId = string.IsNullOrEmpty(customerId) ? null : customerId;
+                string oldCustomerId = string.IsNullOrEmpty(header.CustomerId) ? "" : header.CustomerId;
+                string newCustomerId = string.IsNullOrEmpty(customerId) ? "" : customerId;
+                bool customerChanged = !string.Equals(oldCustomerId, newCustomerId, StringComparison.Ordinal);
+
+                header.CustomerId = newCustomerId.Length == 0 ? null : newCustomerId;
                 header.GuestCount = Math.Max(1, guestCount);
                 header.Note = (note ?? "").Trim();
-                RecalcAndSaveHeaderIn(conn, tx, header, roundStep, now);
+
+                string promoWarning = null;
+                if (customerChanged)
+                {
+                    CustomerGroupRow group = newCustomerId.Length == 0
+                        ? null
+                        : SalesManageRepository.LoadCustomerGroupByCustomerIn(conn, tx, newCustomerId);
+                    ApplyCustomerGroupDiscountIn(conn, tx, header, group, gopChungGiamGia, now);
+                    promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, allowNegativeStock, _session.UserId);
+                }
+                else
+                {
+                    RecalcAndSaveHeaderIn(conn, tx, header, roundStep, now);
+                }
+
                 ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
-                outcome = ServiceOpResult.Success(loaded);
+                outcome = ServiceOpResult.Success(loaded, promoWarning);
             });
 
             return outcome ?? ServiceOpResult.Fail("Không thể cập nhật thông tin hóa đơn.");
+        }
+
+        private void ApplyCustomerGroupDiscountIn(
+            FbConnection conn,
+            FbTransaction tx,
+            ServiceOrderHeader header,
+            CustomerGroupRow group,
+            bool gopChungGiamGia,
+            DateTime now)
+        {
+            var groupInput = new GroupDiscountInput
+            {
+                FoodRate = group != null ? ClampDiscountRate(group.DiscountFood) : 0m,
+                DrinkRate = group != null ? ClampDiscountRate(group.DiscountDrink) : 0m,
+                ServiceRate = group != null ? ClampDiscountRate(group.DiscountService) : 0m,
+                OtherRate = group != null ? ClampDiscountRate(group.DiscountOther) : 0m
+            };
+
+            if (header.Lines != null)
+            {
+                foreach (ServiceOrderLine line in header.Lines)
+                {
+                    if (line == null || line.IsComboChild || line.IsMaterialExport || line.IsPromoGift)
+                        continue;
+                    decimal rate = RateForDrinkType(line.DrinkTypeId, groupInput);
+                    line.KhuyenMai = 0;
+                    line.DiscountByMoney = false;
+                    line.DiscountRate = rate;
+                    line.DiscountAmount = 0m;
+                    OrderCalculator.RecalcLine(line);
+                    ServiceOrderRepository.UpdateLineIn(conn, tx, line, _session.UserId, now);
+                }
+            }
+
+            decimal billRate = 0m;
+            if (group != null)
+            {
+                billRate = gopChungGiamGia
+                    ? ClampDiscountRate(group.DiscountTotal)
+                    : ClampDiscountRate(group.DiscountGoods);
+            }
+
+            header.BillDiscountFromPromo = false;
+            header.GiamTheoTien = false;
+            header.TileGiamGia = billRate;
+            header.TienGiamGia = 0m;
+        }
+
+        private static decimal ClampDiscountRate(decimal value)
+        {
+            if (value < 0m) return 0m;
+            if (value > 100m) return 100m;
+            return value;
         }
     }
 }

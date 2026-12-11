@@ -1788,6 +1788,8 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.Combo.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.GroupDiscount.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.GroupDiscount.Fixture.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

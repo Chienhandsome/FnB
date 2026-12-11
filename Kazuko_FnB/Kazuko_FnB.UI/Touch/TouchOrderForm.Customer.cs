@@ -7,13 +7,14 @@ namespace Kazuko_FnB.UI.Touch
 {
     /// <summary>
     /// Phần chọn/bỏ chọn/thêm/sửa khách hàng từ ô KHÁCH HÀNG trên màn gọi món cảm ứng
-    /// (khach-hang-tru-diem.md §2, §3, §8.1). Gắn/bỏ khách đi qua TableService.UpdateBillMeta,
-    /// giữ nguyên số khách và ghi chú hiện có, không tự áp giảm giá theo nhóm khách.
+    /// (khach-hang-tru-diem.md §2, §3; giam-gia-nhom-khach.md). Gắn/đổi/bỏ khách đi qua
+    /// TableService.UpdateBillMeta, giữ nguyên số khách và ghi chú hiện có, áp giảm giá theo nhóm khách khi khách đổi.
     /// </summary>
     internal sealed partial class TouchOrderForm
     {
         internal Label CustomerCapLabelForTest { get { return _lblCustomerCap; } }
         internal Label CustomerValLabelForTest { get { return _lblCustomerVal; } }
+        internal Label GiamGiaPctLabelForTest { get { return _lblGiamGiaPct; } }
 
         internal void TriggerCustomerTapForTest()
         {
@@ -64,9 +65,12 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
 
+            string prevCustomerId = _bill.CustomerId ?? "";
             string targetCustomerId = pick.Action == TouchCustomerPickAction.Clear
                 ? null
                 : pick.CustomerId;
+            bool customerChanged = !string.Equals(prevCustomerId, targetCustomerId ?? "", StringComparison.Ordinal);
+            decimal prevTotal = _bill.TongCong;
 
             ServiceOpResult res = _service.UpdateBillMeta(
                 _bill.Id,
@@ -82,6 +86,10 @@ namespace Kazuko_FnB.UI.Touch
 
             _bill = res.Bill;
             RenderBill();
+            if (customerChanged || (_bill != null && _bill.TongCong != prevTotal))
+                NotifyPoleDisplayBillTotal();
+            if (!string.IsNullOrEmpty(res.PromotionWarning))
+                ShowWarning(res.PromotionWarning);
         }
     }
 }

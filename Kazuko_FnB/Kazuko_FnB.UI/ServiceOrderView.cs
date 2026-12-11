@@ -107,6 +107,7 @@ namespace Kazuko_FnB.UI
         internal FlatButton KitchenPrintButtonForTest { get { return _btnKitchenPrint; } }
         internal FlatButton MoveTableButtonForTest { get { return _btnMoveTable; } }
         internal NumberBox AddQtyBoxForTest { get { return _numAddQty; } }
+        internal NumberBox GuestsBoxForTest { get { return _numGuests; } }
         internal NumberBox TongCongBoxForTest { get { return _numTongCong; } }
         internal NumberBox TileGiamBoxForTest { get { return _numTileGiam; } }
         internal NumberBox TienGiamBoxForTest { get { return _numTienGiam; } }
