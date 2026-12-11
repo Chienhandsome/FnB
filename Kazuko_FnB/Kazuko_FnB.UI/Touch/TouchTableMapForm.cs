@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI.Touch
     /// cột phải hẹp (~9%) gồm tên người dùng trên cùng, lưới khu vực 1x5 (màu DKHUVUC.MAUSAC),
     /// và 4 nút xếp 1 cột dọc ở đáy (Đang mở, Thống kê, Đóng, Đăng xuất); tự làm mới 20 giây.
     /// </summary>
-    internal sealed class TouchTableMapForm : BaseForm, IScreenPreview
+    internal sealed partial class TouchTableMapForm : BaseForm, IScreenPreview
     {
         public const int DefaultAreaColumns = 1;
         public const int DefaultAreaRows = 5;
@@ -79,6 +79,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnFont = TouchPalette.CreateHeadingFont(-1f, FontStyle.Bold);
 
             BuildControls();
+            InitGridSettings();
 
             _refreshTimer.Interval = ServiceOrderConstants.TableMapRefreshIntervalMs;
             _refreshTimer.Tick += delegate { RefreshQuietly(); };
@@ -223,18 +224,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             var tiles = new List<TouchGridTile>(_areas.Count);
             for (int i = 0; i < _areas.Count; i++)
-            {
-                ServiceAreaInfo area = _areas[i];
-                Color fill = TouchPalette.ResolveDataColor(area.ColorArgb, TouchPalette.DefaultAreaBack);
-                tiles.Add(new TouchGridTile
-                {
-                    Tag = area,
-                    Title = area.Name ?? "",
-                    BackColor = fill,
-                    ForeColor = TouchPalette.ReadableForeColor(fill),
-                    IsSelected = string.Equals(area.Id, _selectedAreaId, StringComparison.Ordinal)
-                });
-            }
+                tiles.Add(BuildAreaTile(_areas[i], _selectedAreaId));
             _areaGrid.SetItems(tiles, false);
         }
 
@@ -254,18 +244,7 @@ namespace Kazuko_FnB.UI.Touch
 
             var tiles = new List<TouchGridTile>(_visibleTables.Count);
             for (int i = 0; i < _visibleTables.Count; i++)
-            {
-                ServiceTableInfo tb = _visibleTables[i];
-                Color fill = TouchPalette.ResolveTableBackColor(tb.Status);
-                // Giống ảnh gốc: ô bàn CHỈ hiện tên bàn ở giữa, phân biệt trạng thái bằng màu.
-                tiles.Add(new TouchGridTile
-                {
-                    Tag = tb,
-                    Title = tb.Name ?? "",
-                    BackColor = fill,
-                    ForeColor = TouchPalette.ReadableForeColor(fill)
-                });
-            }
+                tiles.Add(BuildTableTile(_visibleTables[i]));
             _tableGrid.SetItems(tiles, resetPage);
         }
 

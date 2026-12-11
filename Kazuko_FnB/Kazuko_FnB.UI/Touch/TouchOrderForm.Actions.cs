@@ -140,7 +140,9 @@ namespace Kazuko_FnB.UI.Touch
                     Title = g.Name ?? "",
                     BackColor = fill,
                     ForeColor = TouchPalette.ReadableForeColor(fill),
-                    IsSelected = string.Equals(g.Id, _selectedGroupId, StringComparison.Ordinal)
+                    IsSelected = string.Equals(g.Id, _selectedGroupId, StringComparison.Ordinal),
+                    PreserveBackColor = TouchPalette.HasDataColor(g.ColorArgb),
+                    ColumnValues = BuildGroupColumnValues(g)
                 });
             }
             _groupGrid.SetItems(tiles, false);
@@ -174,7 +176,9 @@ namespace Kazuko_FnB.UI.Touch
                     RightTopText = priceText,
                     BackColor = fill,
                     ForeColor = TouchPalette.ReadableForeColor(fill),
-                    IsMuted = item.TempLocked
+                    IsMuted = item.TempLocked,
+                    PreserveBackColor = item.TempLocked || TouchPalette.HasDataColor(item.ColorArgb),
+                    ColumnValues = BuildItemColumnValues(item, priceText)
                 });
             }
             _itemGrid.SetItems(tiles, resetPage);
@@ -224,21 +228,28 @@ namespace Kazuko_FnB.UI.Touch
                     : "";
                 string subtitle = BuildLineSubtitle(unitPriceStr, note);
 
+                string qtyStr = NumberInput.FormatForDisplay(l.Quantity, 2, true);
+                string nameStr = ServiceOrderItemRules.FormatLineDisplayName(l);
+                string amountStr = _canViewPrice ? NumberInput.FormatForDisplay(l.Amount, 0, true) : "";
+                string discStr = _canViewPrice && l.DiscountRate > 0m
+                    ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
+                    : "";
+
                 lineTiles.Add(new TouchGridTile
                 {
                     Tag = l,
                     IsLineRow = true,
                     IsSelected = selected,
-                    LeftColText = NumberInput.FormatForDisplay(l.Quantity, 2, true),
-                    Title = ServiceOrderItemRules.FormatLineDisplayName(l),
+                    LeftColText = qtyStr,
+                    Title = nameStr,
                     Subtitle = subtitle,
-                    RightTopText = _canViewPrice ? NumberInput.FormatForDisplay(l.Amount, 0, true) : "",
-                    RightBottomText = _canViewPrice && l.DiscountRate > 0m
-                        ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
-                        : "",
+                    RightTopText = amountStr,
+                    RightBottomText = discStr,
                     ForeColor = l.IsPromoGift
                         ? TouchPalette.PromoFore
-                        : (l.Quantity < 0m ? TouchPalette.TotalHighlightFore : TouchPalette.TextDark)
+                        : (l.Quantity < 0m ? TouchPalette.TotalHighlightFore : TouchPalette.TextDark),
+                    HasStatusForeColor = l.IsPromoGift || l.Quantity < 0m,
+                    ColumnValues = BuildLineColumnValues(unitPriceStr, qtyStr, nameStr, note, discStr, amountStr)
                 });
             }
             if (!selectionStillExists)

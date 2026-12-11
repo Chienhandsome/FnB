@@ -144,6 +144,7 @@ namespace Kazuko_FnB.UI.Touch
             _totalBigFont = TouchPalette.CreateHeadingFont(2f, FontStyle.Bold);
 
             BuildControls();
+            InitGridSettings();
             WireEvents();
 
             _lockRenewTimer.Interval = ServiceOrderConstants.TableLockRenewSeconds * 1000;

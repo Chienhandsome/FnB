@@ -1774,6 +1774,10 @@
     <Compile Include="Touch\TouchCheckBox.cs" />
     <Compile Include="Touch\TouchPagedGrid.cs" />
     <Compile Include="Touch\TouchPagedGrid.Paint.cs" />
+    <Compile Include="Touch\TouchGridCellRenderer.cs" />
+    <Compile Include="Touch\TouchColorChooserDialog.cs" />
+    <Compile Include="Touch\TouchColumnChooserForm.cs" />
+    <Compile Include="Touch\TouchColumnChooserForm.Actions.cs" />
     <Compile Include="Touch\TouchQwertyKeyboard.cs" />
     <Compile Include="Touch\TouchNumpadDialog.cs" />
     <Compile Include="Touch\TouchOpenItemDialog.cs" />
@@ -1809,8 +1813,10 @@
     <Compile Include="Touch\TouchMainMenuForm.Actions.cs" />
     <Compile Include="Touch\TouchLoginForm.cs" />
     <Compile Include="Touch\TouchTableMapForm.cs" />
+    <Compile Include="Touch\TouchTableMapForm.GridSettings.cs" />
     <Compile Include="Touch\TouchOrderForm.cs" />
     <Compile Include="Touch\TouchOrderForm.Actions.cs" />
+    <Compile Include="Touch\TouchOrderForm.GridSettings.cs" />
     <Compile Include="Touch\TouchOrderForm.LineActions.cs" />
     <Compile Include="Touch\TouchOrderForm.TransferPay.cs" />
   </ItemGroup>

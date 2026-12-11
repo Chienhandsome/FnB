@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Touch
@@ -10,6 +11,8 @@ namespace Kazuko_FnB.UI.Touch
     {
         private Color ResolvePaintBackColor(TouchGridTile tile, int itemIndex)
         {
+            if (_gridConfig != null && (tile.Cells == null || tile.Cells.Length == 0))
+                return TouchGridCellRenderer.ResolveCellBackColor(tile, itemIndex, _gridConfig);
             if (tile.IsLineRow || (tile.Cells != null && tile.Cells.Length > 0))
             {
                 if (tile.IsSelected)
@@ -31,7 +34,9 @@ namespace Kazuko_FnB.UI.Touch
             int start = _pageIndex * PageSize;
             if (_items.Count == 0 && !string.IsNullOrEmpty(EmptyText))
             {
-                int emptyBottom = HasPager ? _prevRect.Top : ClientSize.Height;
+                int emptyBottom = HasBottomBar
+                    ? (HasPager ? _prevRect.Top : _gearRect.Top)
+                    : ClientSize.Height;
                 var area = new Rectangle(8, 8, Math.Max(10, ClientSize.Width - 16), Math.Max(10, emptyBottom - 16));
                 TextRenderer.DrawText(g, EmptyText, _subFont, area, TouchPalette.ReadableForeColor(SurfaceBackColor),
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
@@ -47,6 +52,8 @@ namespace Kazuko_FnB.UI.Touch
                     bool pressed = slot == _pressedSlot;
                     if (tile.Cells != null && tile.Cells.Length > 0)
                         PaintTableRow(g, _slotRects[slot], tile, idx, pressed, s);
+                    else if (TouchGridDefaults.HasCustomColumns(_gridConfig))
+                        TouchGridCellRenderer.DrawConfiguredCell(g, _slotRects[slot], tile, idx, _gridConfig, SelectedBorderColor, s, pressed);
                     else if (tile.IsLineRow)
                         PaintLineRow(g, _slotRects[slot], tile, idx, pressed, s);
                     else if (tile.IsItemRow)
@@ -56,7 +63,7 @@ namespace Kazuko_FnB.UI.Touch
                 }
             }
 
-            if (HasPager)
+            if (HasBottomBar)
                 PaintPagerBar(g, s);
             base.OnPaint(e);
         }
@@ -261,15 +268,76 @@ namespace Kazuko_FnB.UI.Touch
 
         private void PaintPagerBar(Graphics g, float s)
         {
-            bool canPrev = _pageIndex > 0;
-            bool canNext = _pageIndex < PageCount - 1;
-            PaintPagerBtn(g, _prevRect, "◀", canPrev, _pressedPager == -1, s);
-            PaintPagerBtn(g, _nextRect, "▶", canNext, _pressedPager == 1, s);
+            if (HasPager)
+            {
+                bool canPrev = _pageIndex > 0;
+                bool canNext = _pageIndex < PageCount - 1;
+                PaintPagerBtn(g, _prevRect, "◀", canPrev, _pressedPager == -1, s);
+                PaintPagerBtn(g, _nextRect, "▶", canNext, _pressedPager == 1, s);
 
-            string pageText = (_pageIndex + 1) + "/" + PageCount;
-            Color lblColor = TouchPalette.ReadableForeColor(SurfaceBackColor);
-            TextRenderer.DrawText(g, pageText, _pagerFont, _pageLabelRect, lblColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                string pageText = (_pageIndex + 1) + "/" + PageCount;
+                Color lblColor = TouchPalette.ReadableForeColor(SurfaceBackColor);
+                TextRenderer.DrawText(g, pageText, _pagerFont, _pageLabelRect, lblColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            }
+
+            if (_showSettingsButton && !_gearRect.IsEmpty)
+                PaintGearBtn(g, _gearRect, _pressedPager == 2, s);
+        }
+
+        private void PaintGearBtn(Graphics g, Rectangle rect, bool pressed, float s)
+        {
+            Color baseFill = TouchPalette.GearButtonBack;
+            Color effectiveFill = pressed ? TouchPalette.PressedShade(baseFill) : baseFill;
+            Rectangle face = Touch3DSurface.DrawRaisedSurface(
+                g,
+                new RectangleF(rect.X, rect.Y, rect.Width, rect.Height),
+                baseFill,
+                SelectedBorderColor,
+                s,
+                Touch3DStyle.Tile,
+                true,
+                pressed,
+                false,
+                false);
+            PaintGearGlyph(g, face, TouchPalette.TextLight, effectiveFill, s);
+        }
+
+        /// <summary>Vẽ biểu tượng bánh răng 8 răng bằng GDI+ (không cần file ảnh).</summary>
+        private static void PaintGearGlyph(Graphics g, Rectangle face, Color fore, Color holeFill, float s)
+        {
+            float cx = face.X + face.Width * 0.5f;
+            float cy = face.Y + face.Height * 0.5f;
+            float rOut = Math.Max(5f, Math.Min(face.Width, face.Height) * 0.34f);
+            float rBody = rOut * 0.72f;
+            float rHole = rOut * 0.34f;
+            float toothW = Math.Max(2f, rOut * 0.34f);
+
+            SmoothingMode prev = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            try
+            {
+                using (var toothPen = new Pen(fore, toothW))
+                {
+                    toothPen.StartCap = LineCap.Flat;
+                    toothPen.EndCap = LineCap.Flat;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        double rad = i * Math.PI / 4.0;
+                        float dx = (float)(Math.Cos(rad) * rOut);
+                        float dy = (float)(Math.Sin(rad) * rOut);
+                        g.DrawLine(toothPen, cx - dx, cy - dy, cx + dx, cy + dy);
+                    }
+                }
+                using (var bodyBr = new SolidBrush(fore))
+                    g.FillEllipse(bodyBr, cx - rBody, cy - rBody, rBody * 2f, rBody * 2f);
+                using (var holeBr = new SolidBrush(holeFill))
+                    g.FillEllipse(holeBr, cx - rHole, cy - rHole, rHole * 2f, rHole * 2f);
+            }
+            finally
+            {
+                g.SmoothingMode = prev;
+            }
         }
 
         private void PaintPagerBtn(Graphics g, Rectangle rect, string text, bool enabled, bool pressed, float s)

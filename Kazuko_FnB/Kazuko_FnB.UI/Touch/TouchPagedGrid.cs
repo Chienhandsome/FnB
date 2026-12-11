@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Touch
@@ -23,6 +24,9 @@ namespace Kazuko_FnB.UI.Touch
         public bool IsLineRow { get; set; }
         public bool IsItemRow { get; set; }
         public bool IsMuted { get; set; }
+        public bool PreserveBackColor { get; set; }
+        public bool HasStatusForeColor { get; set; }
+        public Dictionary<string, string> ColumnValues { get; set; }
         public string[] Cells { get; set; }
     }
 
@@ -50,13 +54,16 @@ namespace Kazuko_FnB.UI.Touch
         private int _rows = 5;
         private int _pageIndex;
         private int _pressedSlot = -1;
-        private int _pressedPager; // 0 = none, -1 = prev, 1 = next
+        private int _pressedPager; // 0 = none, -1 = prev, 1 = next, 2 = gear
         private Point _mouseDownPoint;
         private bool _pointerDown;
+        private TouchGridConfig _gridConfig;
+        private bool _showSettingsButton;
 
         private Rectangle _prevRect;
         private Rectangle _pageLabelRect;
         private Rectangle _nextRect;
+        private Rectangle _gearRect;
         private Rectangle[] _slotRects = new Rectangle[0];
 
         private readonly Font _titleFont;
@@ -66,6 +73,7 @@ namespace Kazuko_FnB.UI.Touch
 
         public event EventHandler<TouchTileTapEventArgs> TileTapped;
         public event EventHandler EmptyAreaTapped;
+        public event EventHandler SettingsRequested;
 
         public int Columns
         {
@@ -83,6 +91,13 @@ namespace Kazuko_FnB.UI.Touch
         public int PageIndex { get { return _pageIndex; } }
         public int PageCount { get { return Math.Max(1, (_items.Count + PageSize - 1) / PageSize); } }
         public bool HasPager { get { return PageCount > 1; } }
+        public bool ShowSettingsButton
+        {
+            get { return _showSettingsButton; }
+            set { _showSettingsButton = value; Invalidate(); }
+        }
+        public TouchGridConfig GridConfig { get { return _gridConfig; } }
+        private bool HasBottomBar { get { return HasPager || _showSettingsButton; } }
         public int ItemCount { get { return _items.Count; } }
         public Color SurfaceBackColor { get; set; }
         public Color SelectedBorderColor { get; set; }
@@ -145,6 +160,47 @@ namespace Kazuko_FnB.UI.Touch
         public TouchGridTile GetItemAt(int itemIndex)
         {
             return itemIndex >= 0 && itemIndex < _items.Count ? _items[itemIndex] : null;
+        }
+
+        /// <summary>
+        /// Áp thiết lập cột/dòng/màu do người dùng lưu (null = giữ nguyên hiển thị mặc định).
+        /// Đổi số dòng/cột thì lưới chia lại ngay và quay về trang đầu.
+        /// </summary>
+        public void ApplyGridConfig(TouchGridConfig config)
+        {
+            _gridConfig = config != null ? config.Clone() : null;
+            if (_gridConfig != null)
+            {
+                int newCols = TouchGridConfig.ClampDimension(_gridConfig.ColumnCount);
+                int newRows = TouchGridConfig.ClampDimension(_gridConfig.RowCount);
+                bool dimsChanged = newCols != _columns || newRows != _rows;
+                _columns = newCols;
+                _rows = newRows;
+                if (dimsChanged)
+                    _pageIndex = 0;
+                ClampPage();
+            }
+            Invalidate();
+        }
+
+        internal Rectangle GearRectForTest
+        {
+            get
+            {
+                ComputeLayoutRects();
+                return _gearRect;
+            }
+        }
+
+        internal void TapSettingsForTest()
+        {
+            ComputeLayoutRects();
+            if (_gearRect.IsEmpty)
+                return;
+            int cx = _gearRect.X + _gearRect.Width / 2;
+            int cy = _gearRect.Y + _gearRect.Height / 2;
+            OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, cx, cy, 0));
+            OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, cx, cy, 0));
         }
 
         /// <summary>Trả về màu nền thật đang vẽ của một mục theo chỉ số toàn cục (dùng cho selftest).</summary>
@@ -226,28 +282,54 @@ namespace Kazuko_FnB.UI.Touch
             float s = DeviceDpi / 96f;
             int pad = Math.Max(2, (int)(3 * s));
             int gap = Math.Max(2, (int)(CellGap * s));
-            bool showPager = HasPager;
-            int pagerH = showPager ? PagerHeightPx() : 0;
+            bool showBar = HasBottomBar;
+            int pagerH = showBar ? PagerHeightPx() : 0;
             int w = Math.Max(10, ClientSize.Width);
             int h = Math.Max(10, ClientSize.Height);
 
             int gridTop = pad;
-            int gridH = Math.Max(20, showPager ? (h - pagerH - pad * 3) : (h - pad * 2));
+            int gridH = Math.Max(20, showBar ? (h - pagerH - pad * 3) : (h - pad * 2));
             int gridW = Math.Max(20, w - pad * 2);
 
-            if (showPager)
+            if (showBar)
             {
                 int pagerY = h - pagerH - pad;
-                int btnW = Math.Max(30, Math.Min((int)(84 * s), (gridW - (int)(40 * s)) / 2));
-                _prevRect = new Rectangle(pad, pagerY, btnW, pagerH);
-                _nextRect = new Rectangle(w - pad - btnW, pagerY, btnW, pagerH);
-                _pageLabelRect = new Rectangle(_prevRect.Right + 2, pagerY, Math.Max(10, _nextRect.Left - _prevRect.Right - 4), pagerH);
+                int barGap = Math.Max(2, (int)(3 * s));
+                int maxGearW = gridW < (int)(160 * s) ? Math.Max(26, (int)(30 * s)) : pagerH;
+                int gearW = _showSettingsButton ? Math.Max(26, Math.Min(maxGearW, gridW / 3)) : 0;
+                _gearRect = _showSettingsButton
+                    ? new Rectangle(w - pad - gearW, pagerY, gearW, pagerH)
+                    : Rectangle.Empty;
+
+                if (HasPager)
+                {
+                    int pagerRight = _showSettingsButton ? (_gearRect.Left - barGap) : (w - pad);
+                    int pagerAvailW = Math.Max(40, pagerRight - pad);
+                    int minLabelW = Math.Max(22, (int)(30 * s));
+                    int btnW = Math.Max(22, Math.Min((int)(84 * s), (pagerAvailW - minLabelW) / 2));
+                    if (btnW * 2 + 16 > pagerAvailW)
+                        btnW = Math.Max(18, (pagerAvailW - 16) / 2);
+                    _prevRect = new Rectangle(pad, pagerY, btnW, pagerH);
+                    _nextRect = new Rectangle(pagerRight - btnW, pagerY, btnW, pagerH);
+                    _pageLabelRect = new Rectangle(
+                        _prevRect.Right + 1,
+                        pagerY,
+                        Math.Max(10, _nextRect.Left - _prevRect.Right - 2),
+                        pagerH);
+                }
+                else
+                {
+                    _prevRect = Rectangle.Empty;
+                    _nextRect = Rectangle.Empty;
+                    _pageLabelRect = Rectangle.Empty;
+                }
             }
             else
             {
                 _prevRect = Rectangle.Empty;
                 _nextRect = Rectangle.Empty;
                 _pageLabelRect = Rectangle.Empty;
+                _gearRect = Rectangle.Empty;
             }
 
             int totalSlots = PageSize;
@@ -294,7 +376,9 @@ namespace Kazuko_FnB.UI.Touch
             _pressedSlot = -1;
             _pressedPager = 0;
 
-            if (HasPager && _prevRect.Contains(e.Location) && _pageIndex > 0)
+            if (_showSettingsButton && _gearRect.Contains(e.Location))
+                _pressedPager = 2;
+            else if (HasPager && _prevRect.Contains(e.Location) && _pageIndex > 0)
                 _pressedPager = -1;
             else if (HasPager && _nextRect.Contains(e.Location) && _pageIndex < PageCount - 1)
                 _pressedPager = 1;
@@ -332,6 +416,13 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
 
+            if (prevPager == 2 && _showSettingsButton && _gearRect.Contains(e.Location))
+            {
+                Invalidate();
+                if (SettingsRequested != null)
+                    SettingsRequested(this, EventArgs.Empty);
+                return;
+            }
             if (prevPager == -1 && _prevRect.Contains(e.Location))
             {
                 GoToPage(_pageIndex - 1);

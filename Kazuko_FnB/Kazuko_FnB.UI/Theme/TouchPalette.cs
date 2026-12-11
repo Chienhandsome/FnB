@@ -170,6 +170,42 @@ namespace Kazuko_FnB.Theme
         public static readonly Color NeutralButtonBack = Color.FromArgb(72, 92, 116);
         public static readonly Color PagerButtonBack = Color.FromArgb(22, 68, 108);
         public static readonly Color PagerButtonDisabledBack = Color.FromArgb(78, 126, 166);
+        public static readonly Color GearButtonBack = Color.FromArgb(40, 86, 126);
+
+        // Hộp "Thiết lập cột hiển thị" (banh-rang.md) và hộp chọn 48 màu
+        public static readonly Color ChooserBackground = Color.FromArgb(14, 56, 74);
+        public static readonly Color ChooserHeaderBack = Color.FromArgb(44, 96, 128);
+        public static readonly Color ChooserListSurface = Color.FromArgb(24, 72, 98);
+        public static readonly Color ChooserListHeaderBack = Color.FromArgb(34, 86, 118);
+        public static readonly Color ChooserColTileBack = Color.FromArgb(42, 108, 146);
+        public static readonly Color ChooserColSelectedBack = Color.FromArgb(216, 110, 22);
+        public static readonly Color ChooserFormatPanelBack = Color.FromArgb(20, 68, 92);
+        public static readonly Color ChooserPreviewSurface = Color.FromArgb(56, 122, 174);
+        public static readonly Color ChooserActionBack = Color.FromArgb(30, 96, 138);
+        public static readonly Color ChooserActiveToggleBack = Color.FromArgb(24, 134, 48);
+        public static readonly Color ChooserRemoveBack = Color.FromArgb(182, 86, 20);
+        public static readonly Color ChooserRemoveAllBack = Color.FromArgb(156, 28, 28);
+        public static readonly Color ChooserFormatBtnBack = Color.FromArgb(108, 36, 124);
+        public static readonly Color ChooserUpdateBack = Color.FromArgb(18, 134, 42);
+        public static readonly Color ChooserExitBack = Color.FromArgb(164, 18, 18);
+        public static readonly Color ColorDialogBack = Color.FromArgb(24, 64, 88);
+
+        // Đúng 48 màu theo thứ tự gốc trong banh-rang.md §2
+        public static readonly Color[] GridColorChoices =
+        {
+            Color.FromArgb(0x40, 0x00, 0x40), Color.FromArgb(0x00, 0x00, 0x40), Color.FromArgb(0x00, 0x40, 0x40), Color.FromArgb(0x00, 0x40, 0x00),
+            Color.FromArgb(0x40, 0x40, 0x00), Color.FromArgb(0x80, 0x40, 0x40), Color.FromArgb(0x40, 0x00, 0x00), Color.FromArgb(0x80, 0x00, 0x80),
+            Color.FromArgb(0x00, 0x00, 0x80), Color.FromArgb(0x00, 0x80, 0x80), Color.FromArgb(0x00, 0x80, 0x00), Color.FromArgb(0x80, 0x80, 0x00),
+            Color.FromArgb(0x80, 0x40, 0x00), Color.FromArgb(0x80, 0x00, 0x00), Color.FromArgb(0xC0, 0x00, 0xC0), Color.FromArgb(0x00, 0x00, 0xC0),
+            Color.FromArgb(0x00, 0xC0, 0xC0), Color.FromArgb(0x00, 0xC0, 0x00), Color.FromArgb(0xC0, 0xC0, 0x00), Color.FromArgb(0xC0, 0x40, 0x00),
+            Color.FromArgb(0xC0, 0x00, 0x00), Color.FromArgb(0xFF, 0x00, 0xFF), Color.FromArgb(0x00, 0x00, 0xFF), Color.FromArgb(0x00, 0xFF, 0xFF),
+            Color.FromArgb(0x00, 0xFF, 0x00), Color.FromArgb(0xFF, 0xFF, 0x00), Color.FromArgb(0xFF, 0x80, 0x00), Color.FromArgb(0xFF, 0x00, 0x00),
+            Color.FromArgb(0xFF, 0x80, 0xFF), Color.FromArgb(0x80, 0x80, 0xFF), Color.FromArgb(0x80, 0xFF, 0xFF), Color.FromArgb(0x80, 0xFF, 0x80),
+            Color.FromArgb(0xFF, 0xFF, 0x80), Color.FromArgb(0xFF, 0xC0, 0x80), Color.FromArgb(0xFF, 0x80, 0x80), Color.FromArgb(0x00, 0x00, 0x00),
+            Color.FromArgb(0x40, 0x40, 0x40), Color.FromArgb(0x80, 0x80, 0x80), Color.FromArgb(0xC0, 0xC0, 0xC0), Color.FromArgb(0xE0, 0xE0, 0xE0),
+            Color.FromArgb(0xFF, 0xC0, 0xFF), Color.FromArgb(0xC0, 0xC0, 0xFF), Color.FromArgb(0xC0, 0xFF, 0xFF), Color.FromArgb(0xC0, 0xFF, 0xC0),
+            Color.FromArgb(0xFF, 0xFF, 0xC0), Color.FromArgb(0xFF, 0xE0, 0xC0), Color.FromArgb(0xFF, 0xC0, 0xC0), Color.FromArgb(0xFF, 0xFF, 0xFF)
+        };
         public static readonly Color KeyButtonBack = Color.FromArgb(238, 243, 249);
         public static readonly Color KeyButtonPressedBack = Color.FromArgb(188, 212, 238);
         public static readonly Color KeyAccentBack = Color.FromArgb(214, 226, 240);
@@ -219,6 +255,23 @@ namespace Kazuko_FnB.Theme
                 default:
                     return TableEmptyBack;
             }
+        }
+
+        /// <summary>Kiểm tra dữ liệu có đặt màu MAUSAC hợp lệ (khác null, khác 0, alpha > 0) hay không.</summary>
+        public static bool HasDataColor(int? colorArgb)
+        {
+            if (!colorArgb.HasValue || colorArgb.Value == 0)
+                return false;
+            return Color.FromArgb(colorArgb.Value).A != 0;
+        }
+
+        /// <summary>Chuyển ARGB lưu trong cấu hình cột/ô sang Color; 0 hoặc trong suốt thì trả fallback.</summary>
+        public static Color FromArgbOrFallback(int colorArgb, Color fallback)
+        {
+            if (colorArgb == 0)
+                return fallback;
+            Color c = Color.FromArgb(colorArgb);
+            return c.A == 0 ? fallback : Color.FromArgb(255, c.R, c.G, c.B);
         }
 
         /// <summary>Đọc màu ARGB từ cột MAUSAC của dữ liệu; null hoặc 0 hoặc alpha=0 thì trả màu mặc định.</summary>
@@ -314,6 +367,17 @@ namespace Kazuko_FnB.Theme
             float sz = ThemeManager.BodyFontSize + sizeDelta;
             if (sz < 8f) sz = 8f;
             return new Font(ThemeManager.HeadingFontName, sz, style);
+        }
+
+        /// <summary>Tạo font theo cỡ chữ và kiểu đậm/nghiêng cho ô lưới đã cấu hình cột.</summary>
+        public static Font CreateColumnFont(float sizePt, bool bold, bool italic)
+        {
+            float sz = sizePt < 5.5f ? 5.5f : (sizePt > 72f ? 72f : sizePt);
+            FontStyle style = FontStyle.Regular;
+            if (bold) style |= FontStyle.Bold;
+            if (italic) style |= FontStyle.Italic;
+            string family = bold ? ThemeManager.HeadingFontName : ThemeManager.BodyFontName;
+            return new Font(family, sz, style);
         }
 
         private static int MathMax(int a, int b) { return a > b ? a : b; }
