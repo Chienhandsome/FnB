@@ -1129,6 +1129,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             BookingSaveResult result;
             bool isNew = _isNew;
+            if (isNew && LicenseUi.BlocksNew(this)) return false;
             try
             {
                 result = _repo.SaveBooking(

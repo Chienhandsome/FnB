@@ -200,6 +200,11 @@ namespace Kazuko_FnB.Services
         public RefundVoucherResult SaveRefundDepositVoucher(RefundVoucherInput input)
         {
             var res = new RefundVoucherResult();
+            if (LicenseGate.IsBlocked)
+            {
+                res.ErrorMessage = LicenseGate.BlockedMessage;
+                return res;
+            }
             if (input == null)
             {
                 res.ErrorMessage = "Thiếu thông tin phiếu chi.";

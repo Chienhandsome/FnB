@@ -144,9 +144,7 @@ namespace Kazuko_FnB.UI.Touch
 
         public static string BuildLicenseStatusText(DateTime installDate)
         {
-            return "Đăng ký bản quyền: Dùng thử, còn "
-                + TrialRules.DaysLeft(installDate, DateTime.Today)
-                + " ngày";
+            return LicenseGate.StatusText(installDate);
         }
 
         public static string BuildUserStatusText(UserSession session)

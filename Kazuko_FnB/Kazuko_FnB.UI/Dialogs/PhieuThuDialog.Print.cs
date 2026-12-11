@@ -233,6 +233,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private bool SaveDepositWithoutClosing()
         {
+            if (_editingId == null && LicenseUi.BlocksNew(this))
+                return false;
             var missing = new List<string>();
             foreach (string name in _form.EditorNames)
             {

@@ -62,6 +62,8 @@ namespace Kazuko_FnB.Services
                 return VoucherSaveResult.Fail(PrepaidCardText.VoucherNotFound);
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew)
             {
                 bool allowed = row.Kind == VoucherKind.Expense ? CanWithdraw : CanTopUp;

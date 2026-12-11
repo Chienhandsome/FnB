@@ -98,6 +98,8 @@ namespace Kazuko_FnB.Services
                 return PurchaseSaveResult.Fail(PurchaseConstants.NotFound);
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return PurchaseSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew && !CanAdd)
                 return PurchaseSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)

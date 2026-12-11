@@ -1736,6 +1736,7 @@
     <Compile Include="MainForm.TemplateEditor.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="LicenseUi.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="QuickAccessStatsLoader.cs" />

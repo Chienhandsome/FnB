@@ -84,6 +84,8 @@ namespace Kazuko_FnB.Services
                 return VoucherSaveResult.Fail(SalaryAdvanceText.NotFound);
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew && !CanAdd)
                 return VoucherSaveResult.Fail(SalaryAdvanceText.NoPermission);
             if (!isNew && !CanEdit)

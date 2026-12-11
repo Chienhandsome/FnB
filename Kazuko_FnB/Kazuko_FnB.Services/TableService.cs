@@ -263,6 +263,8 @@ namespace Kazuko_FnB.Services
         {
             if (string.IsNullOrEmpty(tableId))
                 return ServiceOpResult.Fail(ServiceOrderConstants.SelectTableFirst);
+            if (LicenseGate.IsBlocked)
+                return ServiceOpResult.Fail(LicenseGate.BlockedMessage);
 
             ServiceTableInfo table = _repo.LoadTable(tableId, _session.UserName);
             if (table == null)

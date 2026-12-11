@@ -3,12 +3,13 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
 {
-    /// <summary>Đăng ký bản quyền bản cảm ứng: cùng hành vi LicenseDialog (chưa kích hoạt được, không lưu gì).</summary>
+    /// <summary>Đăng ký bản quyền bản cảm ứng: cùng hành vi LicenseDialog.</summary>
     internal sealed class TouchLicenseForm : TouchFormShell
     {
         private readonly UserSession _session;
@@ -26,12 +27,24 @@ namespace Kazuko_FnB.UI.Touch
             _unit = AddField("ĐƠN VỊ:");
             _machine = AddField("MÃ MÁY:", readOnly: true, side: CreateSideButton("XEM", ShowMachineCode));
             _key = AddField("MÃ ĐĂNG KÝ:");
+            // Nhiều dòng để dán mã bị ngắt dòng không mất phần sau.
+            _key.Multiline = true;
 
             AddButton("THOÁT", TouchPalette.NumpadCancelBack, Close);
             AddButton("LẤY TỪ CẤU HÌNH", TouchPalette.NeutralButtonBack, FillFromConfig);
             AddButton("MUA KEY THẾ NÀO", TouchPalette.NeutralButtonBack, ShowHowToBuy);
+            AddButton("NẠP TỪ FILE", TouchPalette.NeutralButtonBack, LoadFile);
             AddButton("CẬP NHẬT", TouchPalette.NumpadOkBack, Submit);
             FinishBuild();
+            LicenseInfo license = LicenseGate.Current;
+            if (license != null)
+            {
+                _name.Text = license.Name;
+                _unit.Text = license.Unit;
+                _machine.Text = license.MachineCode;
+                _key.Text = LicenseStore.Load().Trim();
+                _name.ReadOnly = _unit.ReadOnly = _key.ReadOnly = true;
+            }
         }
 
         private void ShowMachineCode()
@@ -82,13 +95,15 @@ namespace Kazuko_FnB.UI.Touch
 
         private void Submit()
         {
-            if (_key.Text.Trim().Length == 0)
-            {
-                Msg.Warning(this, "Mời bạn nhập mã đăng ký");
-                FocusField(_key);
-                return;
-            }
-            Msg.Info(this, "Phiên bản này chưa hỗ trợ kích hoạt bản quyền.");
+            if (LicenseUi.Activate(this, _key.Text))
+                Close();
+        }
+
+        private void LoadFile()
+        {
+            string code = LicenseUi.PickCodeFile(this);
+            if (code != null)
+                _key.Text = code;
         }
     }
 }

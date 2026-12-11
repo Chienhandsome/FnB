@@ -53,6 +53,7 @@ namespace Kazuko_FnB
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            LicenseUi.Configure();
 
             AppSettings settings = AppSettings.Load();
             Data.KazukoConnection.Configure(settings.FbUser, settings.GetFbPassword());

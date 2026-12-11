@@ -38,8 +38,7 @@ namespace Kazuko_FnB.UI
         {
             if (!string.IsNullOrEmpty(_autoBackupStatusText))
                 return _autoBackupStatusText;
-            return "Đăng ký bản quyền: Dùng thử, còn " +
-                   TrialRules.DaysLeft(_installDate, DateTime.Today) + " ngày";
+            return LicenseGate.StatusText(_installDate);
         }
 
         private void StartAutoBackupIfEligible()

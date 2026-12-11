@@ -6,19 +6,19 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Trợ giúp ▸ Đăng ký bản quyền. Chỉ có giao diện: chưa kích hoạt được, không lưu gì
-    /// (docs/specs/ban-quyen-thong-tin.md).
+    /// Trợ giúp ▸ Đăng ký bản quyền. (docs/specs/kich-hoat-ban-quyen).
     /// </summary>
     internal sealed class LicenseDialog : ThemedDialog, IScreenPreview
     {
         private const int ContentWidth = 520;
-        private const int ContentHeight = 232;
+        private const int ContentHeight = 262;
         private const int LabelWidth = 112;
 
         private readonly UserSession _session;
@@ -28,9 +28,10 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly TextBox _name = new TextBox();
         private readonly TextBox _unit = new TextBox();
         private readonly TextBox _machine = new TextBox { ReadOnly = true };
-        private readonly TextBox _key = new TextBox();
+        private readonly TextBox _key = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical };
         private readonly LinkLabel _fromConfig = new LinkLabel { Text = "Lấy thông tin từ cấu hình", AutoSize = true };
         private readonly FlatButton _show = new FlatButton { Text = "Xem" };
+        private readonly FlatButton _load = new FlatButton { Text = "Nạp file..." };
 
         public LicenseDialog(UserSession session)
             : base("Đăng ký bản quyền", "Phiên bản: " + AppVersion + "     Ngày phát hành: " + ProductInfo.ReleaseDate,
@@ -50,6 +51,7 @@ namespace Kazuko_FnB.UI.Dialogs
             // Chỉ đo được trang tab sau khi form đã nạp.
             Load += delegate { FitTabs(_tabs, _register, ContentWidth, ContentHeight); };
             Shown += delegate { _name.Focus(); };
+            ShowRegistered();
         }
 
         internal static string AppVersion
@@ -79,14 +81,25 @@ namespace Kazuko_FnB.UI.Dialogs
             AddRow("Họ và tên:", _name, 44, full);
             AddRow("Đơn vị:", _unit, 80, full);
             AddRow("Mã máy:", _machine, 116, full - 88);
-            AddRow("Mã đăng ký:", _key, 152, full - 88);
+            AddRow("Mã đăng ký:", _key, 152, full - 108);
+            _key.Height = Px(60);
 
             _show.Bounds = new Rectangle(Px(ContentWidth - 12 - 80), Px(112), Px(80), Px(34));
             _show.Radius = Px(7);
             _show.Click += delegate { ShowMachineCode(); };
             _register.Controls.Add(_show);
 
-            _fromConfig.Location = new Point(Px(LabelWidth + 12), Px(196));
+            _load.Bounds = new Rectangle(Px(ContentWidth - 12 - 100), Px(152), Px(100), Px(34));
+            _load.Radius = Px(7);
+            _load.Click += delegate
+            {
+                string code = LicenseUi.PickCodeFile(this);
+                if (code != null)
+                    _key.Text = code;
+            };
+            _register.Controls.Add(_load);
+
+            _fromConfig.Location = new Point(Px(LabelWidth + 12), Px(228));
             _fromConfig.LinkClicked += delegate { FillFromConfig(); };
             _register.Controls.Add(_fromConfig);
         }
@@ -179,14 +192,26 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void DoUpdate()
         {
-            if (_key.Text.Trim().Length == 0)
+            if (LicenseUi.Activate(this, _key.Text))
             {
-                Msg.Warning(this, "Mời bạn nhập mã đăng ký");
-                _tabs.SelectedTab = _register;
-                _key.Focus();
+                Close();
                 return;
             }
-            Msg.Info(this, "Phiên bản này chưa hỗ trợ kích hoạt bản quyền.");
+            _tabs.SelectedTab = _register;
+            _key.Focus();
+        }
+
+        private void ShowRegistered()
+        {
+            LicenseInfo license = LicenseGate.Current;
+            if (license == null)
+                return;
+            _name.Text = license.Name;
+            _unit.Text = license.Unit;
+            _machine.Text = license.MachineCode;
+            _key.Text = LicenseStore.Load().Trim();
+            _name.ReadOnly = _unit.ReadOnly = _key.ReadOnly = true;
+            _fromConfig.Visible = false;
         }
 
         protected override void ApplyDialogTheme()

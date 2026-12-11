@@ -132,6 +132,8 @@ namespace Kazuko_FnB.Services
                 return StockTakeSaveResult.Fail(StockTakeConstants.NotFound);
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return StockTakeSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew && !CanAdd)
                 return StockTakeSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)

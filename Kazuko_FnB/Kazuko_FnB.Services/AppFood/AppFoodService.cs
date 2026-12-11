@@ -159,6 +159,8 @@ namespace Kazuko_FnB.Services
 
         private AppFoodResult Create(AppFoodOrder order, AppFoodSource source)
         {
+            if (LicenseGate.IsBlocked)
+                return AppFoodResult.Fail(LicenseGate.BlockedMessage);
             if (!EnabledPlatforms().Contains(order.Platform))
                 return AppFoodResult.Fail("Nền tảng " + AppFoodText.Platform(order.Platform) + " đang tắt.");
             order.PlatformOrderId = (order.PlatformOrderId ?? "").Trim();

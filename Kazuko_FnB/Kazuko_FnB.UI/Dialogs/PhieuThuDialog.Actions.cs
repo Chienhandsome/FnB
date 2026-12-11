@@ -348,6 +348,7 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Chế độ cọc (§3.5 Khách đặt hàng): ghi phiếu thu cọc gắn TDATHANGID qua PhieuThuRepository.</summary>
         private void SaveDepositMode()
         {
+            if (_editingId == null && LicenseUi.BlocksNew(this)) return;
             var missing = new List<string>();
             foreach (string name in _form.EditorNames)
             {

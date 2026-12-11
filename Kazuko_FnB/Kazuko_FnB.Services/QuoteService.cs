@@ -74,6 +74,8 @@ namespace Kazuko_FnB.Services
                 return QuoteSaveResult.Fail("Thiếu dữ liệu báo giá.");
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return QuoteSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew && !CanAdd)
                 return QuoteSaveResult.Fail(QuoteText.NoPermission);
             if (!isNew && !CanEdit)

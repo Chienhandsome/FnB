@@ -40,6 +40,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="LicenseModels.cs" />
     <Compile Include="AppFoodModels.cs" />
     <Compile Include="ProvinceModels.cs" />
     <Compile Include="EInvoiceModels.cs" />

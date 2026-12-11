@@ -24,6 +24,8 @@ namespace Kazuko_FnB.UI.Touch
             _btnInventory.Click += delegate { DoOpenInventory(); };
             _btnQuickNote.Click += delegate { DoOpenQuickNote(); };
             _btnLogout.Click += delegate { DoLogout(); };
+            // Quay về menu sau khi đăng ký thì dòng bản quyền đổi theo.
+            Activated += delegate { if (_session != null) RefreshChromeTexts(); };
         }
 
         private void RefreshChromeTexts()

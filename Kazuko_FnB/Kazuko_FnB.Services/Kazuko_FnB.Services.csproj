@@ -60,6 +60,9 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Licensing\LicenseKeys.cs" />
+    <Compile Include="Licensing\LicenseGate.cs" />
+    <Compile Include="Licensing\LicenseCodec.cs" />
     <Compile Include="EInvoice\Bkav\BkavClient.cs" />
     <Compile Include="EInvoice\Bkav\BkavCrypto.cs" />
     <Compile Include="EInvoice\Bkav\BkavEInvoiceProvider.cs" />

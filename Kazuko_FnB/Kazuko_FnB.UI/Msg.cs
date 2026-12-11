@@ -81,10 +81,27 @@ namespace Kazuko_FnB.UI
         private static DialogResult Open(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
             MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         {
+            if (buttons == MessageBoxButtons.OK && text == LicenseGate.BlockedMessage && AppSession.Current != null)
+            {
+                OfferRegister(owner);
+                return DialogResult.OK;
+            }
             Func<IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> handler = CustomOpenHandler;
             if (handler != null)
                 return handler(owner, text, caption, buttons, icon, defaultButton);
             return ThemedMessageDialog.ShowBox(owner, text, caption, buttons, icon, defaultButton);
+        }
+
+        private static void OfferRegister(IWin32Window owner)
+        {
+            if (Open(owner, LicenseGate.BlockedMessage + "\nBạn muốn đăng ký ngay không?", "Cảnh báo",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+            // Chế độ cảm ứng là chế độ có gắn hộp thông báo riêng.
+            using (Form dialog = CustomOpenHandler != null
+                ? (Form)new Touch.TouchLicenseForm(AppSession.Current)
+                : new LicenseDialog(AppSession.Current))
+                dialog.ShowDialog(owner);
         }
     }
 }

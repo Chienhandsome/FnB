@@ -70,6 +70,8 @@ namespace Kazuko_FnB.Services
                 return VoucherSaveResult.Fail(PayrollPayoutText.NoPermission);
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
             row.Kind = VoucherKind.Expense;
             row.IsAdvance = false; // Ghi LATAMUNG = 0 (không phải tạm ứng).
             row.ObjectType = PhieuThuRules.Employee;

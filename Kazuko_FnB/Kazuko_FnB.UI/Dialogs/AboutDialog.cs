@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
@@ -26,8 +27,15 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 using (var dlg = new LicenseDialog(session))
                     dlg.ShowDialog(this);
+                Fill();
+                ApplyDialogTheme();
             });
+            Fill();
+        }
 
+        private void Fill()
+        {
+            Body.Controls.Clear();
             int top = 10;
             foreach (string[] row in InfoRows())
             {
@@ -49,7 +57,10 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Các dòng thông tin (nhãn, giá trị); nhãn null là dòng chữ chạy hết bề ngang.</summary>
         internal static List<string[]> InfoRows()
         {
-            int days = TrialRules.DaysLeft(InstallDate.GetOrCreate(), DateTime.Today);
+            int days = LicenseGate.DaysLeft(InstallDate.GetOrCreate());
+            LicenseInfo license = LicenseGate.Current;
+            const string day = "dd/MM/yyyy";
+            CultureInfo invariant = CultureInfo.InvariantCulture;
             string foot = ProductInfo.Copyright;
             if (ProductInfo.Email.Length > 0)
                 foot += "     Email: " + ProductInfo.Email;
@@ -58,11 +69,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 new[] { "Phiên bản:", LicenseDialog.AppVersion },
                 new[] { "Ngày phát hành:", ProductInfo.ReleaseDate },
                 new[] { null, RegistrationCaption },
-                new[] { "Họ và tên:", NotRegistered },
-                new[] { "Đơn vị:", NotRegistered },
-                new[] { "Mã đăng ký:", days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử." },
-                new[] { "Phiên bản:", "Dùng thử" },
-                new[] { "Bảo hành:", NotRegistered },
+                new[] { "Họ và tên:", license == null ? NotRegistered : license.Name },
+                new[] { "Đơn vị:", license == null ? NotRegistered : license.Unit },
+                new[] { "Mã đăng ký:", license != null ? "Đã đăng ký ngày " + license.IssueDate.ToString(day, invariant)
+                    : days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử." },
+                new[] { "Phiên bản:", license == null ? "Dùng thử" : "Bản quyền vĩnh viễn" },
+                new[] { "Bảo hành:", license == null ? NotRegistered
+                    : license.WarrantyEnd < DateTime.Today ? "Đã hết bảo hành"
+                    : "Đến " + license.WarrantyEnd.ToString(day, invariant) },
                 new[] { null, foot }
             };
         }

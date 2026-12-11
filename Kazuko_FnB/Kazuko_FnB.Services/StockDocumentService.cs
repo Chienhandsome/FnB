@@ -104,6 +104,8 @@ namespace Kazuko_FnB.Services
                 return StockDocumentSaveResult.Fail(StockDocumentConstants.NotFoundOf(_kind));
 
             bool isNew = string.IsNullOrEmpty(row.Id);
+            if (isNew && LicenseGate.IsBlocked)
+                return StockDocumentSaveResult.Fail(LicenseGate.BlockedMessage);
             if (isNew && !CanAdd)
                 return StockDocumentSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)
