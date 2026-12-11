@@ -46,3 +46,6 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Nút bánh răng `3e5bc36` (11/12, spec banh-rang.md): xong cho 5 lưới. Mới xem ảnh và thử nạp một thiết lập lưới Bàn; chưa bấm
   thử hộp, chưa chạy selftest. Chưa có bánh răng ở Đang mở, Thống kê, Tìm món. Còn: gõ tiếng Việt có dấu, đối chiếu bản
   gốc (hủy hóa đơn, ghi chú, đổi giá, giảm giá dòng, chế biến); coupon, trừ điểm để sau.
+- Hộp ghi chú `13a9054` (11/12, spec ghi-chu.md, issue #118): đã đối chiếu và làm màn chọn ghi chú, ghi chú khác, danh mục,
+  bánh răng; tiêu đề đổi giá, câu chặn hủy theo gốc; giữ ô Tiền giảm. Thay cho mục "đối chiếu bản gốc" ở trên, còn mỗi chế biến.
+  Bỏ việc gõ dấu (bàn phím gốc không ghép dấu). Chưa bấm thử, chưa chạy selftest; cỡ lưới 4x5 là tự chọn.
