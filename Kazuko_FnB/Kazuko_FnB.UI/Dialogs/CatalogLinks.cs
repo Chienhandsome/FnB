@@ -32,6 +32,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string BankAccount = "DTAIKHOANNGANHANG";
         public const string CashReason = "DLYDOTHUCHI";
         public const string BookingMethod = "DPHUONGTHUCDAT";
+        public const string Province = "DTINHTHANH";
     }
 
     /// <summary>
@@ -334,6 +335,34 @@ namespace Kazuko_FnB.UI.Dialogs
                 CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
                 CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
                 CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
+            };
+        }
+
+        /// <summary>Tỉnh thành không gắn quyền ở app gốc (STABLEDESC không có SFUNCTIONID).</summary>
+        public static LookupCatalogLink Provinces(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return new LookupCatalogLink
+            {
+                CatalogName = "Tỉnh thành",
+                CatalogKey = CatalogKeys.Province,
+                LoadItems = loadItems,
+                OpenAdd = delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new ProvinceEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                },
+                OpenCatalog = delegate(IWin32Window owner)
+                {
+                    CatalogHostDialog.ShowForControl(
+                        owner,
+                        delegate { return new ProvinceCatalogView(ResolveSession(session)); },
+                        "Danh mục tỉnh thành",
+                        delegate(Control view, ThemeTokens theme)
+                        {
+                            var provinceView = view as ProvinceCatalogView;
+                            if (provinceView != null)
+                                provinceView.ApplyTheme(theme);
+                        });
+                }
             };
         }
 

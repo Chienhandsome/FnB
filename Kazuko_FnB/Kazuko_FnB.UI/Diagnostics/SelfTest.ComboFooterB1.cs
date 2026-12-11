@@ -280,8 +280,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     VerifyComboLink(dlg.GroupComboForTest, CatalogKeys.CustomerGroup, expectAdd, expectView, checkIds, failures, "CustEdit.Group." + tag);
                     VerifyComboLink(dlg.EmployeeComboForTest, CatalogKeys.Employee, expectAdd, expectView, checkIds, failures, "CustEdit.Emp." + tag);
                     VerifyComboLink(dlg.PrepaidCardComboForTest, CatalogKeys.PrepaidCard, expectAdd, expectView, checkIds, failures, "CustEdit.Card." + tag);
-                    if (dlg.ProvinceComboForTest.CatalogLink != null)
-                        failures.Add("CustEdit.ProvinceMustBeNull." + tag);
+                    if (dlg.ProvinceComboForTest.CatalogLink == null)
+                        failures.Add("CustEdit.ProvinceLinkMissing." + tag);
                     checkedCount += 3;
                 }
                 finally { dlg.Close(); }

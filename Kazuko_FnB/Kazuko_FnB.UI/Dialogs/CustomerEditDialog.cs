@@ -141,7 +141,6 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _group.SetItems(SafeLoad(LoadGroupLookupItems));
             _employee.SetItems(SafeLoad(LoadEmployeeLookupItems));
-            _province.SetItems(SafeLoadLookup("DTINHTHANH"));
             _prepaidCard.SetItems(SafeLoad(LoadPrepaidCardLookupItems));
         }
 
@@ -157,24 +156,13 @@ namespace Kazuko_FnB.UI.Dialogs
             }
         }
 
-        private List<LookupItem> SafeLoadLookup(string table)
-        {
-            try
-            {
-                return _formRepo.LoadAll(table);
-            }
-            catch (Exception)
-            {
-                return new List<LookupItem>();
-            }
-        }
-
         private void InitNewRecord(string presetGroupId)
         {
             _isNew = true;
             _row = CustomerRow.NewDefault();
             _row.Code = _repo.NextCode();
             _row.GroupId = string.IsNullOrEmpty(presetGroupId) ? null : presetGroupId;
+            _row.ProvinceId = DefaultProvinceId();
             SetTitle("KHÁCH HÀNG - THÊM MỚI");
             BindRowToControls();
         }
@@ -205,6 +193,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _phone.Text = _row.Phone ?? "";
                 _email.Text = _row.Email ?? "";
                 _address.Text = _row.Address ?? "";
+                _province.SetItems(SafeLoad(LoadProvinceLookupItems));
                 _province.SelectId(_row.ProvinceId);
                 _taxCode.Text = _row.TaxCode ?? "";
                 _facebook.Text = _row.Facebook ?? "";

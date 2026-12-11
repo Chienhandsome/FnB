@@ -698,6 +698,12 @@
     <Compile Include="Controls\IconToolbar.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ProvinceCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProvinceEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\BookingMethodEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -100,6 +100,7 @@
     <Compile Include="RecipeImportRepository.cs" />
     <Compile Include="ProductQuickUpdateRepository.cs" />
     <Compile Include="BookingMethodRepository.cs" />
+    <Compile Include="ProvinceRepository.cs" />
     <Compile Include="FundRepository.cs" />
     <Compile Include="DetailRepository.cs" />
     <Compile Include="DetailRepository.Columns.cs" />

@@ -26,7 +26,7 @@ Thêm = dialog Thêm mới của danh mục (lớp `*EditDialog` tương ứng);
 | Phương thức đặt phòng | BookingEditDialog `_method` | C (danh mục nằm trong `BookingListView`) |
 | Đơn vị tính | ProductEditDialog `_unit`, `_bigUnit`; ProductQuickAddDialog.CommonProps `_cboCommonUnit`, `_cboCommonBigUnit`; ServiceOrderDialogs `_cboUnit`; ProductQuickUpdateDialog (combo tạo động) | `?` **bản mới chưa có danh mục Đơn vị tính** |
 | Mục đích đặt | BookingEditDialog `_purpose` (`DMUCDICHDAT`) | `?` chưa có danh mục |
-| Tỉnh thành | CustomerEditDialog `_province` (`DTINHTHANH`) | `?` chưa có danh mục |
+| Tỉnh thành | CustomerEditDialog `_province` (`DTINHTHANH`) | đã gắn 11/12 (`../danh-muc-tinh-thanh/`) |
 | Bảng giá | AreaEditDialog `_priceLevel`, `_priceList`, `_hourlyPrice`; RoomEditDialog `_priceList` | `?` chưa có danh mục (và có thể là giá trị cố định) |
 | Mẫu in/mẫu hóa đơn | AreaEditDialog `_template`; StoreEditDialog `_template` | `?` (xem [`mau-hoa-don.md`](../mau-hoa-don.md)) |
 | Hàng ký gửi | ProductQuickAddDialog.CommonProps `_cboCommonConsign` | `?` |

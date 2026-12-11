@@ -116,6 +116,7 @@
     <Compile Include="AuditText.cs" />
     <Compile Include="AuditText.Catalog.cs" />
     <Compile Include="AuditText.Ops.cs" />
+    <Compile Include="AuditText.Province.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />
     <Compile Include="DeveloperGate.cs" />
