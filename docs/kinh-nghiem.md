@@ -23,3 +23,4 @@ Viết spec và hỏi Chiến: đọc ngay dưới đây.
 
 - Câu hỏi nghiệp vụ kèm **ví dụ số cụ thể** (bảng nhỏ), nêu đề xuất, hỏi **từng quyết định một**. Chỉ đưa bảng thuật ngữ/tên cột là khó hiểu.
 - Chiến hỏi "ví dụ cho dễ hiểu" thì dùng tình huống đời thường (hai bàn trả chung), hạn chế tên cột.
+- Kiểm worktree bằng script của thư mục chính phải truyền `-Root <worktree>`: `Test-Rules.ps1` mặc định soát thư mục chứa nó, đứng trong worktree vẫn báo ĐẠT dù code có lỗi (11/12/2026).
