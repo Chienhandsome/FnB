@@ -41,7 +41,7 @@ $script:SuspiciousPatterns = @('Process\.Start', 'WebClient', 'HttpClient', 'Web
     'Color\.FromArgb', 'Color\.[A-Z][a-z]+\b', 'new Font\("')
 
 function Invoke-Native {
-    param([Parameter(Mandatory)][string]$Exe, [string[]]$Arguments = @(), [switch]$AllowFail, [string]$WorkingDirectory)
+    param([Parameter(Mandatory)][string]$Exe, [string[]]$Arguments = @(), [switch]$AllowFail, [string]$WorkingDirectory, [switch]$StdoutOnly)
     $old = $null
     if ($WorkingDirectory) { $old = Get-Location; Set-Location $WorkingDirectory }
     # PowerShell 5.1: với ErrorActionPreference = Stop, dòng stderr của lệnh ngoài (2>&1) bị coi là lỗi và dừng script,
@@ -49,8 +49,9 @@ function Invoke-Native {
     $eap = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $out = & $Exe @Arguments 2>&1 | ForEach-Object { "$_" }
+        $all = @(& $Exe @Arguments 2>&1)
         $code = $LASTEXITCODE
+        $out = @($all | ForEach-Object { "$_" })
     } finally {
         $ErrorActionPreference = $eap
         if ($old) { Set-Location $old }
@@ -58,13 +59,16 @@ function Invoke-Native {
     if ($code -ne 0 -and -not $AllowFail) {
         throw ("Lệnh lỗi (mã {0}): {1} {2}`n{3}" -f $code, $Exe, ($Arguments -join ' '), (($out | Select-Object -Last 30) -join "`n"))
     }
+    # -StdoutOnly: người gọi đọc kết quả như dữ liệu (tên file, mã commit) nên không được lẫn cảnh báo ở stderr.
+    # Khi lệnh lỗi thì thông báo phía trên vẫn có đủ cả hai luồng.
+    if ($StdoutOnly) { $out = @($all | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) }
     return ,@($out)
 }
 
 function Invoke-Git {
     param([string]$Dir, [Parameter(ValueFromRemainingArguments)][string[]]$GitArgs)
     # core.quotepath=false: tên file có dấu không bị git mã hóa thành "\341\273..." (làm GetExtension sập).
-    $r = Invoke-Native -Exe 'git' -Arguments (@('-C', $Dir, '-c', 'core.quotepath=false') + $GitArgs)
+    $r = Invoke-Native -Exe 'git' -StdoutOnly -Arguments (@('-C', $Dir, '-c', 'core.quotepath=false') + $GitArgs)
     return ,@($r)
 }
 
