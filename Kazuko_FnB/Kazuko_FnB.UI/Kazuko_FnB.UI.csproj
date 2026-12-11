@@ -1842,6 +1842,7 @@
     <Compile Include="Touch\TouchUserEditForm.cs" />
     <Compile Include="Touch\TouchUserManagerForm.cs" />
     <Compile Include="Dialogs\ConfigDialog.Touch.cs" />
+    <Compile Include="Dialogs\ConfigDialog.Image.cs" />
     <Compile Include="Touch\TouchReportForm.Parameters.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
