@@ -1,5 +1,6 @@
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -16,6 +17,10 @@ namespace Kazuko_FnB.UI.Touch
                 case "sys.db.backup": return new TouchBackupForm(session);
                 case "sys.db.restore": return new TouchRestoreForm(session);
                 case "admin.users": return new TouchUserManagerForm(session);
+                case "admin.config":
+                    var config = new ConfigDialog(session);
+                    config.UseTouchLayout();
+                    return config;
                 default: return null;
             }
         }

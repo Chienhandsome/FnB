@@ -140,7 +140,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _numButtons.Clear();
             _numLabels.Clear();
 
-            float s = Dpi;
+            float s = PageScale;
             int full = _pageWidth - (int)(8 * s);
             int rowH = (int)(36 * s);
             int labelW = (int)(full * 0.40);
@@ -210,6 +210,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _flow.ResumeLayout(true);
             ApplyDialogTheme();
+            HookTouchKeyboard(_flow);
             _building = false;
         }
 
@@ -222,7 +223,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _flow.Controls.Remove(c);
                 c.Dispose();
             }
-            float s = Dpi;
+            float s = PageScale;
             int full = _pageWidth - (int)(8 * s);
             int half = full / 2 - (int)(4 * s);
             if (showPrinterSetup)
@@ -231,6 +232,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _flow.Controls.Add(BuildRow(it, full, half, s));
             _flow.ResumeLayout(true);
             ApplyDialogTheme();
+            HookTouchKeyboard(_flow);
             _building = false;
         }
 
@@ -313,7 +315,7 @@ namespace Kazuko_FnB.UI.Dialogs
                         Maximum = int.MaxValue,
                         DecimalPlaces = 0,
                         ThousandsSeparator = true,
-                        Width = Math.Min(width, (int)(Dpi * 170)),
+                        Width = Math.Min(width, (int)(PageScale * 170)),
                         Value = Convert.ToDecimal(_vm.Get(name) ?? 0m)
                     };
                     n.ValueChanged += delegate { _vm.Set(name, n.Value); UpdateSaveButton(); };

@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _flow.Controls.Remove(c);
                 c.Dispose();
             }
-            float s = Dpi;
+            float s = PageScale;
             int full = _pageWidth - (int)(8 * s);
             int h = Math.Max((int)(300 * s), _flow.ClientSize.Height - (int)(8 * s));
             _templatePage = new ConfigTemplatePage(_session, full, h) { Margin = new Padding(0) };
