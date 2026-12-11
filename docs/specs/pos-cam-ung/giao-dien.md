@@ -49,6 +49,8 @@ Như G2, nền tím, cột phải: khu vực, Làm mới, Hủy bỏ.
 Thống kê: tổng theo hình thức, tab Hóa đơn/Thu chi/Mặt hàng, chi tiết bên phải, In báo cáo kết ca, In lại, Thoát.
 
 ## G11. Nút bánh răng: "Thiết lập cột hiển thị"
+Chi tiết: [banh-rang.md](banh-rang.md).
+
 Mỗi lưới cảm ứng có một nút bánh răng cạnh nó. Hộp gồm: cột không dùng / đang dùng (Thêm, Xóa, Xóa hết,
 Lên, Xuống), Cập nhật, Thoát; nút **Định dạng** mở thêm: căn trái/phải, đậm, nghiêng, cỡ chữ, màu chữ,
 tiêu đề viết tắt, **số cột**, **số dòng**, màu ô, hiện tiêu đề.
