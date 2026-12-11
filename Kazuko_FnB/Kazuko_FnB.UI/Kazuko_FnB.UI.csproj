@@ -1828,6 +1828,8 @@
     <Compile Include="Touch\TouchStockForm.cs" />
     <Compile Include="Touch\TouchStockForm.Grid.cs" />
     <Compile Include="Touch\TouchStockDetailForm.cs" />
+    <Compile Include="Touch\TouchReportForm.cs" />
+    <Compile Include="Touch\TouchReportForm.Parameters.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />
