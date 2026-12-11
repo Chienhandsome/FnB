@@ -123,6 +123,24 @@ namespace Kazuko_FnB.Theme
         public static readonly Color StatsDateTodayBack = Color.FromArgb(24, 122, 52);   // nút Hôm nay trong hộp chọn ngày
         public static readonly Color StatsDateSelectedBack = Color.FromArgb(26, 132, 232); // ngày đang chọn trong lịch cảm ứng
 
+        // Menu chính cảm ứng (docs/specs/pos-cam-ung/menu-chinh.md)
+        public static readonly Color MenuBackground = Color.FromArgb(14, 56, 74);        // nền xanh đậm toàn màn hình
+        public static readonly Color MenuHeaderBack = Color.FromArgb(44, 96, 128);       // thanh tiêu đề trên
+        public static readonly Color MenuFooterBack = Color.FromArgb(24, 68, 92);        // thanh trạng thái dưới
+        public static readonly Color MenuFooterDivider = Color.FromArgb(84, 128, 158);   // đường ngăn thanh trạng thái
+        public static readonly Color MenuGroupBack = Color.FromArgb(30, 88, 124);        // nút nhóm cột trái (chưa chọn)
+        public static readonly Color MenuGroupSelectedBack = Color.FromArgb(216, 86, 20); // nút nhóm cột trái đang chọn (cam đậm)
+        public static readonly Color MenuSubPanelBack = Color.FromArgb(24, 72, 98);      // nền cột giữa chứa mục con
+        public static readonly Color MenuSubItemBack = Color.FromArgb(42, 108, 146);     // ô mục con lá
+        public static readonly Color MenuSubFolderBack = Color.FromArgb(28, 96, 106);    // ô thư mục con (Cơ sở dữ liệu..., nhóm báo cáo)
+        public static readonly Color MenuSubBackButtonBack = Color.FromArgb(116, 114, 16); // ô "..." quay lại cấp trên
+        public static readonly Color MenuActionServiceBack = Color.FromArgb(18, 134, 48); // nút Sử dụng dịch vụ
+        public static readonly Color MenuActionInventoryBack = Color.FromArgb(20, 122, 116); // nút Tồn kho
+        public static readonly Color MenuActionNoteBack = Color.FromArgb(164, 162, 12);  // nút Ghi chú
+        public static readonly Color MenuActionLogoutBack = Color.FromArgb(164, 14, 14); // nút Đăng xuất
+        public static readonly Color MenuHostHeaderBack = Color.FromArgb(44, 96, 128);   // thanh tiêu đề cửa sổ bọc màn desktop
+        public static readonly Color MenuHostExitBack = Color.FromArgb(164, 14, 14);     // nút Thoát của cửa sổ bọc màn desktop
+
         // Cảnh báo hóa đơn mở từ ngày cũ (goc-canh-bao-ngay-cu.jpg)
         public static readonly Color WarningDialogHeaderBack = Color.FromArgb(108, 146, 182);
         public static readonly Color WarningDialogTitleFore = Color.FromArgb(248, 212, 32);

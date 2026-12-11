@@ -1803,6 +1803,10 @@
     <Compile Include="Touch\TouchBankAccountPickerDialog.cs" />
     <Compile Include="Touch\TouchKitchenPrintDialog.cs" />
     <Compile Include="Touch\TouchModeRunner.cs" />
+    <Compile Include="Touch\TouchMenuCatalog.cs" />
+    <Compile Include="Touch\TouchScreenHostForm.cs" />
+    <Compile Include="Touch\TouchMainMenuForm.cs" />
+    <Compile Include="Touch\TouchMainMenuForm.Actions.cs" />
     <Compile Include="Touch\TouchLoginForm.cs" />
     <Compile Include="Touch\TouchTableMapForm.cs" />
     <Compile Include="Touch\TouchOrderForm.cs" />

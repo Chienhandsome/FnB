@@ -10,7 +10,8 @@ namespace Kazuko_FnB.UI.Touch
 {
     /// <summary>
     /// Điều phối vòng chạy chế độ POS cảm ứng (tham số --cam-ung):
-    /// đăng nhập toàn màn hình -> sơ đồ bàn -> (Đăng xuất) quay lại đăng nhập; (Đóng) thoát chương trình.
+    /// đăng nhập toàn màn hình -> sơ đồ bàn -> (Đóng) menu chính -> (Sử dụng dịch vụ) sơ đồ bàn mới;
+    /// (Đăng xuất) quay lại đăng nhập; (Thoát khỏi hệ thống) thoát chương trình.
     /// Không bật tự sao lưu, máy chủ từ xa, HĐĐT tự động hay AppFood.
     /// </summary>
     internal static class TouchModeRunner
@@ -106,12 +107,41 @@ namespace Kazuko_FnB.UI.Touch
                 AppSession.Current = session;
                 SystemConfig.Reload(session.DatabasePath);
 
-                using (var mapForm = new TouchTableMapForm(session))
+                bool logout = false;
+                bool exitApp = false;
+                while (!logout && !exitApp)
                 {
-                    Application.Run(mapForm);
-                    if (!mapForm.LogoutRequested)
-                        return 0;
+                    using (var mapForm = new TouchTableMapForm(session))
+                    {
+                        Application.Run(mapForm);
+                        if (mapForm.LogoutRequested)
+                        {
+                            logout = true;
+                            break;
+                        }
+                    }
+
+                    SystemConfig.Reload(session.DatabasePath);
+                    using (var menuForm = new TouchMainMenuForm(session))
+                    {
+                        Application.Run(menuForm);
+                        switch (menuForm.ExitResult)
+                        {
+                            case TouchMainMenuResult.OpenTableMap:
+                                SystemConfig.Reload(session.DatabasePath);
+                                break;
+                            case TouchMainMenuResult.Logout:
+                                logout = true;
+                                break;
+                            default:
+                                exitApp = true;
+                                break;
+                        }
+                    }
                 }
+
+                if (exitApp)
+                    return 0;
             }
         }
     }

@@ -16,6 +16,8 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (string.Equals(id, "cam-ung-dang-nhap", StringComparison.Ordinal))
                 return TouchLoginForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-menu", StringComparison.Ordinal))
+                return TouchMainMenuForm.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-so-do-ban", StringComparison.Ordinal))
                 return TouchTableMapForm.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-goi-mon", StringComparison.Ordinal))
