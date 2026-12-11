@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using FastReport;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 
@@ -27,7 +28,8 @@ namespace Kazuko_FnB.UI.Printing
             Func<PrintTemplateRecord> templateOverride,
             Action<string> onWarning,
             Action<string> onRecordMessage,
-            Func<KitchenPrintPlan, IList<string>, bool> showDialog)
+            Func<KitchenPrintPlan, IList<string>, bool> showDialog,
+            Action<IList<string>> onAutoPrintErrors = null)
         {
             if (string.IsNullOrEmpty(billId) || !hasTable)
             {
@@ -38,6 +40,9 @@ namespace Kazuko_FnB.UI.Printing
             if (_isBusy)
                 return false;
 
+            _lastErrors.Clear();
+            LastPrintedBatchCount = 0;
+
             List<string> installedPrinters = printerStoreOverride != null
                 ? printerStoreOverride.GetInstalledPrinters()
                 : LoadInstalledPrinters();
@@ -45,14 +50,25 @@ namespace Kazuko_FnB.UI.Printing
 
             if (!plan.Ok)
             {
-                if (!autoPrint && !string.IsNullOrEmpty(plan.ErrorMessage) && onWarning != null)
-                    onWarning(plan.ErrorMessage);
+                if (!autoPrint)
+                {
+                    if (!string.IsNullOrEmpty(plan.ErrorMessage) && onWarning != null)
+                        onWarning(plan.ErrorMessage);
+                }
+                else if (IsAutoPrintPlanError(plan))
+                {
+                    _lastErrors.Add(plan.ErrorMessage);
+                    if (onRecordMessage != null)
+                        onRecordMessage(plan.ErrorMessage);
+                    if (onAutoPrintErrors != null)
+                        onAutoPrintErrors(LastErrors);
+                }
                 return false;
             }
 
             if (autoPrint || suppressPopup || showDialog == null)
             {
-                return ExecuteBatches(
+                bool ok = ExecuteBatches(
                     hostControl,
                     triggerButton,
                     service,
@@ -63,9 +79,55 @@ namespace Kazuko_FnB.UI.Printing
                     outputOverride,
                     templateOverride,
                     onRecordMessage);
+                if (autoPrint && _lastErrors.Count > 0 && onAutoPrintErrors != null)
+                    onAutoPrintErrors(LastErrors);
+                return ok;
             }
 
             return showDialog(plan, installedPrinters);
+        }
+
+        private static bool IsAutoPrintPlanError(KitchenPrintPlan plan)
+        {
+            if (plan == null || plan.NoItemsToPrint || string.IsNullOrEmpty(plan.ErrorMessage))
+                return false;
+            if (string.Equals(plan.ErrorMessage, ServiceOrderConstants.SelectTableFirst, StringComparison.Ordinal)
+                || string.Equals(plan.ErrorMessage, ServicePrintConstants.KitchenFeatureDisabled, StringComparison.Ordinal)
+                || string.Equals(plan.ErrorMessage, ServicePrintConstants.BillNotFoundForPrint, StringComparison.Ordinal)
+                || string.Equals(plan.ErrorMessage, ServicePrintConstants.KitchenBillAlreadyPaid, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Bọc <see cref="WinFormsPrintOutputHandler"/> khi tự in: vẫn in thật ra máy in nhưng không tự bật
+        /// hộp thoại lỗi theo từng trạm để người gọi (desktop / cảm ứng) xử lý thống nhất một lần.
+        /// </summary>
+        private sealed class AutoPrintSilentOutputWrapper : IPrintOutputHandler
+        {
+            private readonly IPrintOutputHandler _inner;
+
+            public AutoPrintSilentOutputWrapper(IPrintOutputHandler inner)
+            {
+                _inner = inner;
+            }
+
+            public void ShowPreview(IWin32Window owner, Report preparedReport, PrintTemplateRecord template, string title) { }
+
+            public void PrintToPrinter(Report preparedReport, PrintTemplateRecord template, string printerName)
+            {
+                _inner.PrintToPrinter(preparedReport, template, printerName);
+            }
+
+            public string PromptSaveFile(IWin32Window owner, PrintActionKind exportKind, string defaultFileName) { return null; }
+            public void ExportExcel(Report preparedReport, PrintTemplateRecord template, string filePath) { }
+            public void ExportPdf(Report preparedReport, PrintTemplateRecord template, string filePath) { }
+            public bool ConfirmOpenFile(IWin32Window owner, string filePath) { return false; }
+            public void OpenFile(string filePath) { }
+            public void ShowError(IWin32Window owner, string message) { }
+            public void ShowInfo(IWin32Window owner, string message) { }
         }
     }
 }

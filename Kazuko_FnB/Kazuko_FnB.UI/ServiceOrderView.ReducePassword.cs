@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI
             string password;
             if (!TryObtainReducePassword("Đặt số lượng: " + line.ItemName, out password))
                 return;
-            ApplyMutationResult(_service.SetLineQty(_currentBill.Id, _currentTable.Id, line.Id, newQty, authSession, password), line.Id);
+            ApplyMutationResult(_service.SetLineQty(_currentBill.Id, _currentTable.Id, line.Id, newQty, authSession, password), line.Id, true);
         }
     }
 }

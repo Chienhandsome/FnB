@@ -568,6 +568,9 @@
     <Compile Include="ServiceOrderView.Print.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.AutoKitchenPrint.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ServiceOrderView.CatalogLink.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -861,6 +864,9 @@
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Print.Invoice.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Print.Kitchen.cs" />
     <Compile Include="Diagnostics\SelfTest.ServiceOrder.Print.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.AutoKitchenPrint.cs" />
+    <Compile Include="Diagnostics\SelfTest.AutoKitchenPrint.Desktop.cs" />
+    <Compile Include="Diagnostics\SelfTest.AutoKitchenPrint.Touch.cs" />
     <Compile Include="Diagnostics\SelfTest.SalesManage.cs" />
     <Compile Include="Diagnostics\SelfTest.SalesManage.Repo.cs" />
     <Compile Include="Diagnostics\SelfTest.SalesManage.Repo2.cs" />

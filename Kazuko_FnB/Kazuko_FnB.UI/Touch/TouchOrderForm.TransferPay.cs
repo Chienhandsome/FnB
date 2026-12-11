@@ -300,6 +300,8 @@ namespace Kazuko_FnB.UI.Touch
                 dateTransferConfirmed = true;
             }
 
+            TryAutoKitchenPrint();
+
             PaymentExecutionResult payRes = null;
             bool tempPrinted = false;
 

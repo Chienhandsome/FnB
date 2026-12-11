@@ -151,6 +151,9 @@ namespace Kazuko_FnB.UI
 
         private void DoKitchenPrint(bool autoPrint)
         {
+            if (!autoPrint)
+                StopAutoKitchenPrint();
+
             _kitchenPrintCoordinator.RunKitchenPrint(
                 this,
                 _btnKitchenPrint,

@@ -49,6 +49,8 @@ namespace Kazuko_FnB.UI
             if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MoveTableConfirm(_currentTable.Name, target.Name)))
                 return;
 
+            FlushAutoKitchenPrintIfPending();
+
             TableTransferResult res = _service.MoveTable(new MoveTableRequest
             {
                 SourceBillId = _currentBill.Id,
@@ -86,6 +88,8 @@ namespace Kazuko_FnB.UI
 
             if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MergeTableConfirm(_currentTable.Name, target.Name)))
                 return;
+
+            FlushAutoKitchenPrintIfPending();
 
             TableTransferResult res = _service.MergeTable(new MergeTableRequest
             {
@@ -219,6 +223,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
+            StopAutoKitchenPrint();
             _lockRenewTimer.Stop();
             _currentBill = null;
             _tableMap.ReloadAll();

@@ -21,6 +21,8 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
+            FlushAutoKitchenPrintIfPending();
+
             PaymentDialogContext ctx = _service.PreparePayment(_currentBill.Id, _currentTable.Id);
             if (!ctx.Ok)
             {
@@ -60,6 +62,7 @@ namespace Kazuko_FnB.UI
                 ShowWarning(ServicePaymentConstants.GroupMinTables);
                 return;
             }
+            FlushAutoKitchenPrintIfPending();
             if (SuppressPopup)
                 return;
 
@@ -116,6 +119,7 @@ namespace Kazuko_FnB.UI
 
         private void HandlePaymentCompleted(PaymentExecutionResult result, List<LookupItem> bankAccounts)
         {
+            StopAutoKitchenPrint();
             _lockRenewTimer.Stop();
 
             // Patch (d): "Thanh toán & In" -> in thẳng hóa đơn sau khi đóng bill thành công (bill vẫn đóng kể cả khi in lỗi).

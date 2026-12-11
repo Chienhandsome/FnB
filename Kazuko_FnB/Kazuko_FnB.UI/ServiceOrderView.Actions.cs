@@ -126,6 +126,7 @@ namespace Kazuko_FnB.UI
 
         public void ReloadAll()
         {
+            FlushAutoKitchenPrintIfPending();
             _tableMap.ReloadAll();
             List<ProductGroupRow> menuGroups = _service.LoadMenuGroups();
             _menuPicker.SetData(menuGroups, _service.LoadMenuItems(), _service.LoadMenuImages(menuGroups));
@@ -150,6 +151,7 @@ namespace Kazuko_FnB.UI
 
         private void OnTableSelected(ServiceTableInfo table)
         {
+            FlushAutoKitchenPrintIfPending();
             string prevId = _currentTable != null ? _currentTable.Id : null;
             ServiceOpResult res = _service.SelectTable(table != null ? table.Id : null, prevId);
             if (!res.Ok)
@@ -270,6 +272,7 @@ namespace Kazuko_FnB.UI
             _currentBill = res.Bill;
             RenderCurrentBill();
             NotifyPoleDisplayItemAdded(item, qty, customPrice, customName);
+            OnOrderItemsChangedForAutoPrint();
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
             _menuPicker.FocusSearch();
@@ -281,7 +284,7 @@ namespace Kazuko_FnB.UI
             if (_currentBill == null || line == null)
                 return;
             ServiceOpResult res = _service.IncreaseLineQty(_currentBill.Id, _currentTable.Id, line.Id, 1m);
-            ApplyMutationResult(res, line.Id);
+            ApplyMutationResult(res, line.Id, true);
         }
 
         private void DoReduceSelected(decimal delta, bool keepMinOne)
@@ -298,7 +301,7 @@ namespace Kazuko_FnB.UI
             ServiceOpResult res = ExecuteWithReLogin(
                 overrideUser => _service.ReduceLineQty(_currentBill.Id, _currentTable.Id, line.Id, delta, keepMinOne, overrideUser, password),
                 "Xóa giảm món");
-            ApplyMutationResult(res, line.Id);
+            ApplyMutationResult(res, line.Id, true);
         }
 
         private void DoSetQtySelected()
@@ -320,7 +323,7 @@ namespace Kazuko_FnB.UI
             ServiceOpResult res = ExecuteWithReLogin(
                 overrideUser => _service.SetLineQty(_currentBill.Id, _currentTable.Id, line.Id, val.Value, overrideUser),
                 "Xóa giảm món");
-            ApplyMutationResult(res, line.Id);
+            ApplyMutationResult(res, line.Id, true);
         }
 
         private void DoChangePriceSelected()
@@ -393,7 +396,7 @@ namespace Kazuko_FnB.UI
             ServiceOpResult res = ExecuteWithReLogin(
                 overrideUser => _service.DeleteLine(_currentBill.Id, _currentTable.Id, line.Id, reason, overrideUser, password),
                 "Xóa giảm món");
-            ApplyMutationResult(res, null);
+            ApplyMutationResult(res, null, true);
         }
 
         private void DoApplyGroupDiscount()
@@ -464,7 +467,7 @@ namespace Kazuko_FnB.UI
             return res;
         }
 
-        private void ApplyMutationResult(ServiceOpResult res, string keepSelectedLineId)
+        private void ApplyMutationResult(ServiceOpResult res, string keepSelectedLineId, bool notifyAutoPrint = false)
         {
             if (res == null)
                 return;
@@ -476,6 +479,8 @@ namespace Kazuko_FnB.UI
             _currentBill = res.Bill;
             RenderCurrentBill(keepSelectedLineId);
             NotifyPoleDisplayBillTotal();
+            if (notifyAutoPrint)
+                OnOrderItemsChangedForAutoPrint();
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
         }

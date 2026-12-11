@@ -135,6 +135,7 @@ namespace Kazuko_FnB.UI.Touch
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;
             DoubleBuffered = true;
+            KeyPreview = true;
             BackColor = TouchPalette.OrderBackground;
 
             _btnFont = TouchPalette.CreateHeadingFont(-1.5f, FontStyle.Bold);

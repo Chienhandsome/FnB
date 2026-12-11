@@ -22,6 +22,9 @@ namespace Kazuko_FnB.UI.Touch
         internal Func<PrintTemplateRecord> KitchenTemplateOverrideForTest { get; set; }
         internal Func<string, string, UserSession> ReLoginOverrideForTest { get; set; }
         internal Func<string> CancelReasonOverrideForTest { get; set; }
+        internal Action<string, IList<string>> KitchenErrorDialogOverrideForTest { get; set; }
+        internal int AutoKitchenErrorDialogCountForTest { get; private set; }
+        internal string LastAutoKitchenErrorForTest { get; private set; }
 
         internal Panel LineActionBarForTest { get { return _lineActionBar; } }
         internal TouchButton LinePlusButtonForTest { get { return _btnLinePlus; } }
@@ -391,6 +394,43 @@ namespace Kazuko_FnB.UI.Touch
                         return dlg.PrintedSuccessfully;
                     }
                 });
+        }
+
+        private void TryAutoKitchenPrint()
+        {
+            if (_previewMode || !KitchenPrintCoordinator.IsAutoPrintEnabled())
+                return;
+            if (_bill == null || _table == null || string.IsNullOrEmpty(_bill.Id) || _bill.PaidFlag != 0)
+                return;
+
+            IList<string> errors = null;
+            _kitchenPrintCoordinator.RunKitchenPrint(
+                this, _btnKitchen, _service, _session, _bill.Id, true, true, SuppressPopup,
+                KitchenPrinterStoreForTest, PrintOutputHandlerForTest, KitchenTemplateOverrideForTest,
+                null, delegate (string msg) { LastPrintMessageForTest = msg; }, null,
+                delegate (IList<string> errs) { errors = errs; });
+
+            if (errors == null || errors.Count == 0)
+                return;
+
+            LastAutoKitchenErrorForTest = string.Join(Environment.NewLine, new List<string>(errors).ToArray());
+            AutoKitchenErrorDialogCountForTest++;
+            IList<string> installed = KitchenPrinterStoreForTest != null
+                ? KitchenPrinterStoreForTest.GetInstalledPrinters()
+                : KitchenPrintCoordinator.LoadInstalledPrinters();
+            if (KitchenErrorDialogOverrideForTest != null)
+            {
+                KitchenErrorDialogOverrideForTest(_bill.Id, installed);
+                return;
+            }
+            if (SuppressPopup)
+                return;
+            using (var dlg = new TouchKitchenPrintDialog(_service, _session, _bill.Id, installed, SuppressPopup))
+            {
+                dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
+                dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;
+                dlg.ShowDialog(this);
+            }
         }
 
         private bool TryObtainReducePassword(string subtitle, out string password)

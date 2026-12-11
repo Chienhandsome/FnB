@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -13,8 +14,11 @@ namespace Kazuko_FnB.UI
         private void ActivateView(Control view)
         {
             view.BringToFront();
-            bool switched = view != _activeView;
+            Control previous = _activeView;
+            bool switched = view != previous;
             _activeView = view;
+            if (switched && previous != null)
+                FlushAutoKitchenPrintForView(previous);
             if (_shownViews.Add(view) || !switched)
                 return;
             var target = view as IReloadOnActivate;
@@ -37,5 +41,29 @@ namespace Kazuko_FnB.UI
                 Cursor.Current = old;
             }
         }
+
+        private static void FlushAutoKitchenPrintForView(Control view)
+        {
+            var svcView = view as ServiceOrderView;
+            if (svcView != null && !svcView.IsDisposed)
+                svcView.FlushAutoKitchenPrintIfPending();
+        }
+
+        private void FlushAutoKitchenPrintOnClosing()
+        {
+            foreach (Control v in _views.Values)
+                FlushAutoKitchenPrintForView(v);
+        }
+
+        internal ServiceOrderView OpenServiceOrderTabForTest()
+        {
+            OpenTab(new MenuNode { Id = ServiceOrderView.MenuId, Title = "Sử dụng dịch vụ" });
+            Control v;
+            return _views.TryGetValue(ServiceOrderView.MenuId, out v) ? v as ServiceOrderView : null;
+        }
+
+        internal void SelectTabForTest(string key) { _tabs.Select(key); }
+
+        internal void CloseTabForTest(string key) { CloseTab(key); }
     }
 }

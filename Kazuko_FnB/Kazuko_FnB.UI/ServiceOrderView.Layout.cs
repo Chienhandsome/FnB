@@ -47,6 +47,7 @@ namespace Kazuko_FnB.UI
             _billHost.Controls.Add(gridHost);
             _billHost.Controls.Add(_headerPanel);
             _billHost.Controls.Add(_bottomPanel);
+            _billHost.Controls.Add(_autoPrintBar);
 
             _mainSplit.Panel1.Controls.Add(_tableMap);
             _mainSplit.Panel2.Controls.Add(_billHost);

@@ -16,6 +16,7 @@ namespace Kazuko_FnB.UI.Printing
     internal sealed partial class KitchenPrintCoordinator
     {
         private bool _isBusy;
+        private readonly List<string> _lastErrors = new List<string>();
 
         public bool IsBusy
         {
@@ -23,6 +24,21 @@ namespace Kazuko_FnB.UI.Printing
         }
 
         public int LastPrintedBatchCount { get; private set; }
+
+        public IList<string> LastErrors
+        {
+            get { return _lastErrors.AsReadOnly(); }
+        }
+
+        public static bool IsAutoPrintEnabled()
+        {
+            return SystemConfig.SuDungChucNangInXuongBep && SystemConfig.TuDongInPhaCheSauKhiGoiMon;
+        }
+
+        public static int AutoPrintDelaySeconds
+        {
+            get { return Math.Max(0, SystemConfig.ThoiGianTuDongIn); }
+        }
 
         public static IKitchenPrinterStore CreateDefaultPrinterStore()
         {
@@ -65,7 +81,13 @@ namespace Kazuko_FnB.UI.Printing
             if (_isBusy)
                 return false;
 
-            IPrintOutputHandler output = outputOverride ?? new WinFormsPrintOutputHandler();
+            _lastErrors.Clear();
+            LastPrintedBatchCount = 0;
+
+            IPrintOutputHandler baseOutput = outputOverride ?? new WinFormsPrintOutputHandler();
+            IPrintOutputHandler output = autoPrint && outputOverride == null
+                ? (IPrintOutputHandler)new AutoPrintSilentOutputWrapper(baseOutput)
+                : baseOutput;
             IWin32Window owner = hostControl == null ? null : hostControl.FindForm();
             if (plan == null || !plan.Ok || plan.Batches == null || plan.Batches.Count == 0)
             {
@@ -140,6 +162,7 @@ namespace Kazuko_FnB.UI.Printing
 
                 if (failedMessages.Count > 0)
                 {
+                    _lastErrors.AddRange(failedMessages);
                     string summary = string.Join(Environment.NewLine, failedMessages.ToArray());
                     if (recordMessage != null)
                         recordMessage(summary);
@@ -152,9 +175,11 @@ namespace Kazuko_FnB.UI.Printing
             catch (Exception ex)
             {
                 string msg = "Không thể in chế biến: " + ex.Message;
+                _lastErrors.Add(msg);
                 if (recordMessage != null)
                     recordMessage(msg);
-                output.ShowError(owner, msg);
+                if (!autoPrint)
+                    output.ShowError(owner, msg);
                 return false;
             }
             finally

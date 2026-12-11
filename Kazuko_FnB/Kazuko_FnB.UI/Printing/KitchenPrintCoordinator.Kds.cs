@@ -73,7 +73,10 @@ namespace Kazuko_FnB.UI.Printing
                 {
                     if (recordMessage != null)
                         recordMessage(recErr);
-                    output.ShowError(owner, recErr);
+                    if (!autoPrint)
+                        output.ShowError(owner, recErr);
+                    else if (!string.Equals(recErr, ServicePrintConstants.KitchenBillAlreadyPaid, StringComparison.Ordinal))
+                        failedMessages.Add(recErr);
                     allOk = false;
                 }
                 else
@@ -122,7 +125,10 @@ namespace Kazuko_FnB.UI.Printing
                 {
                     if (recordMessage != null)
                         recordMessage(recErr);
-                    output.ShowError(owner, recErr);
+                    if (!autoPrint)
+                        output.ShowError(owner, recErr);
+                    else if (!string.Equals(recErr, ServicePrintConstants.KitchenBillAlreadyPaid, StringComparison.Ordinal))
+                        failedMessages.Add(recErr);
                     allOk = false;
                 }
                 else
@@ -146,7 +152,10 @@ namespace Kazuko_FnB.UI.Printing
                     {
                         if (recordMessage != null)
                             recordMessage(recErr);
-                        output.ShowError(owner, recErr);
+                        if (!autoPrint)
+                            output.ShowError(owner, recErr);
+                        else if (!string.Equals(recErr, ServicePrintConstants.KitchenBillAlreadyPaid, StringComparison.Ordinal))
+                            failedMessages.Add(recErr);
                         allOk = false;
                     }
                     else

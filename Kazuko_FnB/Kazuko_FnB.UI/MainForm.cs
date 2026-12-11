@@ -261,7 +261,7 @@ namespace Kazuko_FnB.UI
                 var guard = view as IConfirmCloseView;
                 if (guard != null && !guard.ConfirmClose())
                     return;
-                _views.Remove(key);
+                FlushAutoKitchenPrintForView(view); _views.Remove(key);
                 _content.Controls.Remove(view);
                 view.Dispose();
             }
@@ -333,7 +333,7 @@ namespace Kazuko_FnB.UI
                     return;
                 }
             }
-            WaitForAutoBackupOnClosing(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
+            FlushAutoKitchenPrintOnClosing(); WaitForAutoBackupOnClosing(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
             base.OnFormClosing(e);
         }
 

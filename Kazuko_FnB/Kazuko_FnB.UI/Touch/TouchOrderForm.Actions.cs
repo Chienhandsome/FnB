@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnKitchen.Click += delegate { ClearLineSelection(); DoKitchenPrint(false); };
             _btnPay.Click += delegate { ClearLineSelection(); DoPay(); };
             _btnSearch.Click += delegate { ClearLineSelection(); DoOpenSearchDialog(); };
-            _btnClose.Click += delegate { Close(); };
+            _btnClose.Click += delegate { DoCloseWindow(); };
 
             _btnLinePlus.Click += delegate { DoIncreaseSelected(1m); };
             _btnLineMinus.Click += delegate { DoReduceSelected(1m, true); };
@@ -64,6 +64,25 @@ namespace Kazuko_FnB.UI.Touch
             StopAndUnlock();
             base.OnFormClosing(e);
         }
+
+        private void DoCloseWindow()
+        {
+            ClearLineSelection();
+            TryAutoKitchenPrint();
+            Close();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                DoCloseWindow();
+            }
+        }
+
+        internal void PressEscapeForTest() { OnKeyDown(new KeyEventArgs(Keys.Escape)); }
 
         private void StopAndUnlock()
         {

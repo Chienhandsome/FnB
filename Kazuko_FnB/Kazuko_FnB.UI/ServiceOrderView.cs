@@ -133,6 +133,7 @@ namespace Kazuko_FnB.UI
             BuildActionColumn(s);
             InitTransferControls(s);
             BuildBottomPanel(s);
+            InitAutoKitchenPrint(s);
             ComposeLayout(s);
             AttachDetailGridMenu();
             AttachPickerMenus();
@@ -311,6 +312,7 @@ namespace Kazuko_FnB.UI
                 f.ApplyTheme(_theme, _theme.Surface);
             ApplyPromotionTheme(_theme);
             ApplyLayoutTheme(_theme);
+            ApplyAutoKitchenPrintTheme(_theme);
             Invalidate(true);
         }
 
@@ -324,6 +326,7 @@ namespace Kazuko_FnB.UI
         {
             if (disposing)
             {
+                DisposeAutoKitchenPrint();
                 _lockRenewTimer.Stop();
                 _lockRenewTimer.Dispose();
                 if (_currentTable != null)
