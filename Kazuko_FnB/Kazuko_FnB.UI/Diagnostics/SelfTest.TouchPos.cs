@@ -105,6 +105,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 TouchPosBanhRang2Tests(db);
                 TouchPosCustomerPointsTests(db);
                 TouchPosCustomerDisplayTests(db);
+                TouchPosTransferCouponTests(db);
             }
             finally
             {

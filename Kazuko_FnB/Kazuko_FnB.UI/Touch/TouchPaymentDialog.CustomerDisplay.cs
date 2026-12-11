@@ -20,9 +20,8 @@ namespace Kazuko_FnB.UI.Touch
             {
                 NetDue = CurrentNetDue(),
                 OldDebt = _ctx.InitialCustomerState != null ? _ctx.InitialCustomerState.OldDebt : 0m,
-                // Hộp thanh toán cảm ứng hiện chưa có ô Chuyển khoản riêng (PaymentRequest.Transfer luôn = 0m, chỉ có Thẻ ATM/Visa).
-                TransferAmount = 0m,
-                BankAccountId = SystemConfig.CoThanhToanThe ? (_selectedAccountId ?? "") : ""
+                TransferAmount = CurrentTransferForCalc(),
+                BankAccountId = _showBankButtonConfig ? (_selectedAccountId ?? "") : ""
             };
         }
 

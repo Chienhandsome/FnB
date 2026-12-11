@@ -1785,6 +1785,9 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.Pay.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerDisplay.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerDisplay.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.Combo.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.Fixture.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
@@ -1815,6 +1818,8 @@
     <Compile Include="Touch\TouchPaymentDialog.Prepaid.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Points.cs" />
     <Compile Include="Touch\TouchPaymentDialog.CustomerDisplay.cs" />
+    <Compile Include="Touch\TouchPaymentDialog.TransferCoupon.cs" />
+    <Compile Include="Touch\TouchCouponCodeDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />

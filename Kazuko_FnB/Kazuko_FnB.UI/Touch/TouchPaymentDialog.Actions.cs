@@ -20,8 +20,8 @@ namespace Kazuko_FnB.UI.Touch
             // Màn cảm ứng gốc KHÔNG tự điền thẻ trả trước gắn hồ sơ khách; chỉ trừ khi thu ngân chạm chọn thẻ.
             ResetPrepaidState();
             ResetPointsState();
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(netDue, 0m, 0m, 0m, false);
-            _rawCash = FormatRaw(_cashTendered);
+            ResetTransferCouponState();
+            RecalcDefaultCash();
             _replaceOnNext = true;
 
             _lblOldDebtVal.Text = NumberInput.FormatForDisplay(oldDebt, 0, true);
@@ -52,6 +52,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnCashVal.Invalidate();
             _btnCardVal.Invalidate();
             StylePrepaidSelection(field == TouchPaymentInputField.Prepaid);
+            StyleTransferCouponSelection(field);
             SyncBankButtonVisibility();
         }
 
@@ -72,45 +73,11 @@ namespace Kazuko_FnB.UI.Touch
             UpdateChangeAndStatus();
         }
 
-        private void SyncBankButtonVisibility()
-        {
-            bool show = SystemConfig.CoThanhToanThe
-                && _ctx.BankAccounts != null
-                && _ctx.BankAccounts.Count > 0
-                && (_cardAmount > 0m || _activeField == TouchPaymentInputField.Card);
-            _btnBankAccount.Visible = show;
-            if (show)
-            {
-                LookupItem acc = _ctx.BankAccounts.Find(a => string.Equals(a.Id, _selectedAccountId, StringComparison.Ordinal));
-                _btnBankAccount.Text = acc != null ? acc.Name : "Chọn TK";
-            }
-        }
-
-        private void PickBankAccount()
-        {
-            if (_ctx.BankAccounts == null || _ctx.BankAccounts.Count == 0)
-                return;
-            if (SuppressPopup)
-            {
-                _selectedAccountId = _ctx.BankAccounts[0].Id;
-                SyncBankButtonVisibility();
-                UpdateChangeAndStatus();
-                return;
-            }
-            using (var picker = new TouchBankAccountPickerDialog(_ctx.BankAccounts, _selectedAccountId))
-            {
-                if (picker.ShowDialog(this) == DialogResult.OK)
-                {
-                    _selectedAccountId = picker.SelectedAccountId ?? "";
-                    SyncBankButtonVisibility();
-                    UpdateChangeAndStatus();
-                }
-            }
-        }
-
         private void ApplyDenomination(decimal denom)
         {
             if (_submitting || _completed)
+                return;
+            if (TryHandleTransferCouponDenomination(denom))
                 return;
             if (_activeField == TouchPaymentInputField.Prepaid)
             {
@@ -151,6 +118,8 @@ namespace Kazuko_FnB.UI.Touch
         {
             if (_submitting || _completed)
                 return;
+            if (TryHandleTransferCouponDigit(key))
+                return;
             if (_activeField == TouchPaymentInputField.Card && !SystemConfig.CoThanhToanThe)
                 return;
             if (_activeField == TouchPaymentInputField.Prepaid)
@@ -186,6 +155,8 @@ namespace Kazuko_FnB.UI.Touch
         private void HandleBackspace()
         {
             if (_submitting || _completed)
+                return;
+            if (TryHandleTransferCouponBackspace())
                 return;
             if (_activeField == TouchPaymentInputField.Prepaid)
             {
@@ -230,8 +201,7 @@ namespace Kazuko_FnB.UI.Touch
             _cardAmount = cardValue;
             _rawCard = FormatRaw(cardValue);
             // Giống PaymentDialog.OnNonCashOrElectronicChanged: nhập tiền thẻ thì gợi ý lại tiền mặt còn lại.
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), CurrentNonCashForCalc(), _cardAmount, 0m, false);
-            _rawCash = FormatRaw(_cashTendered);
+            RecalcDefaultCash();
             SyncBankButtonVisibility();
             RefreshEditableDisplays();
             UpdateChangeAndStatus();
@@ -243,21 +213,23 @@ namespace Kazuko_FnB.UI.Touch
             _btnCardVal.Text = NumberInput.FormatForDisplay(_cardAmount, 0, true);
             _btnPrepaidVal.Text = NumberInput.FormatForDisplay(_prepaidAmount, 0, true);
             RefreshPointsDisplay();
+            RefreshTransferCouponDisplays();
         }
 
         private void UpdateChangeAndStatus()
         {
             decimal due = CurrentNetDue();
-            decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
+            decimal cardForCalc = CurrentCardForCalc();
+            decimal transferForCalc = CurrentTransferForCalc();
             decimal nonCash = CurrentNonCashForCalc();
             FundPaymentResult res = FundRules.SettlePayment(new FundPaymentInput
             {
                 Due = due,
                 CashTendered = _cashTendered,
-                Transfer = 0m,
+                Transfer = transferForCalc,
                 Card = cardForCalc,
                 NonCash = nonCash,
-                AccountId = cardForCalc > 0m ? _selectedAccountId : null
+                AccountId = CurrentAccountIdForCalc()
             });
 
             _lblTotalVal.Text = NumberInput.FormatForDisplay(due, 0, true);
@@ -271,6 +243,11 @@ namespace Kazuko_FnB.UI.Touch
             {
                 _lblStatus.Text = string.Format("Thẻ {0} — Số dư: {1}",
                     _prepaidCardCode, NumberInput.FormatForDisplay(_prepaidCardBalance, 2, true));
+            }
+            else if (_showCouponRow && !string.IsNullOrEmpty(_voucherId))
+            {
+                _lblStatus.Text = string.Format("Coupon {0} — Giá trị: {1}",
+                    _voucherCode, NumberInput.FormatForDisplay(_couponAmount, 0, true));
             }
             else if (_ctx.TotalDeposit > 0m)
             {
@@ -344,7 +321,9 @@ namespace Kazuko_FnB.UI.Touch
             SetSubmitButtonsEnabled(false);
             try
             {
-                decimal cardToSend = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
+                decimal cardToSend = CurrentCardForCalc();
+                decimal transferToSend = CurrentTransferForCalc();
+                decimal couponToSend = CurrentCouponForCalc();
                 decimal prepaidToSend = CurrentPrepaidForCalc();
                 var req = new PaymentRequest
                 {
@@ -353,10 +332,11 @@ namespace Kazuko_FnB.UI.Touch
                     GroupGuid = _ctx.GroupGuid,
                     CustomerId = _ctx.InitialCustomerId,
                     CashTendered = _cashTendered,
-                    Transfer = 0m,
+                    Transfer = transferToSend,
                     Card = cardToSend,
-                    AccountId = cardToSend > 0m ? _selectedAccountId : null,
-                    Voucher = 0m,
+                    AccountId = CurrentAccountIdForCalc(),
+                    Voucher = couponToSend,
+                    VoucherId = _showCouponRow ? _voucherId : null,
                     PrepaidCard = prepaidToSend,
                     PrepaidCardId = prepaidToSend > 0m ? _prepaidCardId : null,
                     PointsMoney = CurrentPointsForCalc(),

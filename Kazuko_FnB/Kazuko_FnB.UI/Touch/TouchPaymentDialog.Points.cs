@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private decimal CurrentNonCashForCalc()
         {
-            return CurrentPrepaidForCalc() + CurrentPointsForCalc();
+            return CurrentCouponForCalc() + CurrentPrepaidForCalc() + CurrentPointsForCalc();
         }
 
         private void SyncPointsButtonVisibility()
@@ -125,14 +125,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void RecalcCashAfterPointsChange()
         {
-            decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(
-                CurrentNetDue(),
-                CurrentNonCashForCalc(),
-                cardForCalc,
-                0m,
-                false);
-            _rawCash = FormatRaw(_cashTendered);
+            RecalcDefaultCash();
             SyncPointsButtonVisibility();
             RefreshEditableDisplays();
             UpdateChangeAndStatus();

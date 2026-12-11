@@ -15,7 +15,9 @@ namespace Kazuko_FnB.UI.Touch
     {
         Cash = 0,
         Card = 1,
-        Prepaid = 2
+        Prepaid = 2,
+        Transfer = 3,
+        Coupon = 4
     }
 
     /// <summary>
@@ -152,6 +154,10 @@ namespace Kazuko_FnB.UI.Touch
             _dateTransferConfirmed = dateTransferConfirmed;
             _showPrepaidRow = SystemConfig.SuDungTheTraTruoc;
             _showPointsRow = SystemConfig.SuDungDiemTichLuyDeThanhToan;
+            _showTransferRow = SystemConfig.CoThanhToanChuyenKhoan;
+            _showCouponRow = SystemConfig.CoThanhToanVoucher;
+            _couponByCode = SystemConfig.LuaChonVoucherTuDanhSach;
+            _showBankButtonConfig = SystemConfig.CoThanhToanThe || _showTransferRow;
             InitBillIds();
 
             Text = "XÁC NHẬN THANH TOÁN";
@@ -245,6 +251,7 @@ namespace Kazuko_FnB.UI.Touch
 
             BuildPrepaidControls();
             BuildPointsControls();
+            BuildTransferCouponControls();
 
             _lblStatus.Font = _statusFont;
             _lblStatus.ForeColor = TouchPalette.LoginErrorFore;
@@ -348,8 +355,8 @@ namespace Kazuko_FnB.UI.Touch
             int bodyH = Math.Max(260, h - bodyY - pad);
             int bodyW = w - pad * 2;
 
-            int leftW = Math.Max((int)(140 * s), bodyW * 14 / 100);
-            int rightW = Math.Max((int)(340 * s), bodyW * 38 / 100);
+            int leftW = Math.Max(120, Math.Min(Math.Max((int)(140 * s), bodyW * 14 / 100), bodyW * 15 / 100));
+            int rightW = Math.Max(200, bodyW * 38 / 100);
             int centerW = Math.Max(260, bodyW - leftW - rightW - gap * 2);
 
             _leftCol.SetBounds(pad, bodyY, leftW, bodyH);

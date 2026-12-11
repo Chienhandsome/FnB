@@ -176,9 +176,7 @@ namespace Kazuko_FnB.UI.Touch
             if (_submitting || _completed)
                 return;
             ResetPrepaidState();
-            decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), CurrentPointsForCalc(), cardForCalc, 0m, false);
-            _rawCash = FormatRaw(_cashTendered);
+            RecalcDefaultCash();
             if (_activeField == TouchPaymentInputField.Prepaid)
                 SelectInputField(TouchPaymentInputField.Cash);
             RefreshEditableDisplays();
@@ -204,9 +202,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             _prepaidAmount = amount < 0m ? 0m : amount;
             _rawPrepaid = FormatRaw(_prepaidAmount);
-            decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), _prepaidAmount + CurrentPointsForCalc(), cardForCalc, 0m, false);
-            _rawCash = FormatRaw(_cashTendered);
+            RecalcDefaultCash();
             SyncPrepaidButtonVisibility();
             RefreshEditableDisplays();
             UpdateChangeAndStatus();
@@ -232,31 +228,43 @@ namespace Kazuko_FnB.UI.Touch
 
         private void LayoutCenterFields(int colW, int colH, int gap, float s)
         {
-            int inPad = Math.Max(10, (int)(12 * s));
+            int inPad = Math.Max(8, (int)(12 * s));
             int statusH = Math.Max(20, (int)(22 * s));
             int rowsAreaH = Math.Max(200, colH - inPad * 2 - statusH - (int)(4 * s));
-            int rowGap = Math.Max(8, (int)(10 * s));
 
             int innerW = Math.Max(200, colW - inPad * 2);
-            int capW = Math.Max((int)(145 * s), innerW * 31 / 100);
-            int sideBtnW = Math.Max((int)(96 * s), innerW * 21 / 100);
-            int valW = Math.Max(120, innerW - capW - sideBtnW - gap * 2);
-            int valX = inPad + capW + gap;
-            int sideX = valX + valW + gap;
+            int colGap = innerW < (int)(460 * s) ? Math.Max(4, gap - 2) : gap;
+            int capW = Math.Min(Math.Max((int)(145 * s), innerW * 31 / 100), innerW * 38 / 100);
+            int sideBtnW = Math.Min(Math.Max((int)(96 * s), innerW * 21 / 100), innerW * 24 / 100);
+            int valW = Math.Max(80, innerW - capW - sideBtnW - colGap * 2);
+            int valX = inPad + capW + colGap;
+            int sideX = valX + valW + colGap;
 
-            var captions = new List<Control>(7)
+            var captions = new List<Control>(10)
             {
                 _rowCaptions[0], _rowCaptions[1], _rowCaptions[2], _rowCaptions[3], _rowCaptions[4]
             };
-            var vals = new List<Control>(7)
+            var vals = new List<Control>(10)
             {
                 _lblOldDebtVal, _lblBillAmountVal, _lblTotalVal, _btnCashVal, _btnCardVal
             };
-            var sides = new List<Control>(7)
+            var sides = new List<Control>(10)
             {
-                null, null, null, _btnBackspace, _btnBankAccount
+                null, null, null, _btnBackspace, _showTransferRow ? null : (Control)_btnBankAccount
             };
 
+            if (_showTransferRow)
+            {
+                captions.Add(_lblTransferCaption);
+                vals.Add(_btnTransferVal);
+                sides.Add(_btnBankAccount);
+            }
+            if (_showCouponRow)
+            {
+                captions.Add(_lblCouponCaption);
+                vals.Add(_btnCouponVal);
+                sides.Add(_btnClearCoupon);
+            }
             if (_showPrepaidRow)
             {
                 captions.Add(_btnPrepaidCaption);
@@ -274,6 +282,7 @@ namespace Kazuko_FnB.UI.Touch
             sides.Add(null);
 
             int count = captions.Count;
+            int rowGap = count >= 7 ? Math.Max(4, (int)(6 * s)) : Math.Max(8, (int)(10 * s));
             float rowH = (rowsAreaH - rowGap * (count - 1)) / (float)count;
             for (int i = 0; i < count; i++)
             {
