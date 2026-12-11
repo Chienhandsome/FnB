@@ -57,3 +57,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Màn hình phụ + cây giá trên cảm ứng `c3121e1` (11/12, https://github.com/Chienhandsome/FnB/issues/122): xong, chưa chạy selftest, chưa thử thiết bị thật. Còn sót so với gốc: ô Chuyển khoản trong hộp thanh toán cảm ứng, coupon, giảm giá theo nhóm khách, sơ đồ bàn theo thiết kế (Chiến bảo làm hết).
 - Chuyển khoản + coupon trên cảm ứng `3d07082` (11/12, https://github.com/Chienhandsome/FnB/issues/123): xong, chưa chạy selftest, chưa xem bố cục bằng mắt. Còn: giảm giá theo nhóm khách, sơ đồ bàn theo thiết kế.
 - Giảm giá theo nhóm khách `5e39489` (11/12, https://github.com/Chienhandsome/FnB/issues/124): xong cả desktop và cảm ứng, chưa chạy selftest, chưa thử tay. Còn: sơ đồ bàn theo thiết kế.
+- Sơ đồ bàn theo giao diện thiết kế: Chiến bảo bỏ (11/12), cả hiển thị lẫn trình thiết kế. Phần POS cảm ứng còn lại: selftest và bấm thử.
