@@ -51,3 +51,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
   Bỏ việc gõ dấu (bàn phím gốc không ghép dấu). Chưa bấm thử, chưa chạy selftest; cỡ lưới 4x5 là tự chọn.
 - Bánh răng đợt 2 `cf0a95d` (11/12, spec banh-rang-2.md, https://github.com/Chienhandsome/FnB/issues/120): Đang mở, Thống kê (hóa đơn, dòng hóa đơn), Tìm món. Thay cho dòng "chưa có bánh răng" ở trên. Tài khoản không xem giá nay không thấy tổng tiền ở danh sách hóa đơn Thống kê. Tab Mặt hàng giữ bảng. Mới xem ảnh ba màn (Thống kê không có dữ liệu); chưa bấm thử, selftest mới chưa chạy.
 - Selftest 11/12 (Chiến yêu cầu, main `5052a49`, bản sao CSDL): 2031 đạt, 0 lỗi, gồm 5 ca bánh răng đợt 2. Thay cho ghi chú "selftest mới chưa chạy" ở dòng trên. Vẫn chưa bấm thử.
+- Khách hàng + trừ điểm (11/12): đã xem app gốc, spec khach-hang-tru-diem.md đã duyệt. Giảm giá theo nhóm khách ở màn bán (desktop và cảm ứng) chưa có, để làm việc riêng.

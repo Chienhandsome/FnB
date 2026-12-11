@@ -27,6 +27,7 @@ nhập cảm ứng, toàn màn hình. "Đóng" thoát chương trình, "Đăng x
 - [giao-dien.md](giao-dien.md): bố cục từng màn.
 - [banh-rang.md](banh-rang.md): nút bánh răng thiết lập cột (đã làm).
 - [banh-rang-2.md](banh-rang-2.md): bánh răng cho Đang mở, Thống kê, Tìm món.
+- [khach-hang-tru-diem.md](khach-hang-tru-diem.md): chọn khách hàng và trừ tích lũy.
 - [ghi-chu.md](ghi-chu.md): hộp ghi chú giống gốc và hai chỗ sửa câu chữ.
 - [nghiep-vu.md](nghiep-vu.md): quy tắc, phần dùng lại, chỗ bản gốc lệch cần chốt.
 - [nghiem-thu.md](nghiem-thu.md): tiêu chí nghiệm thu, kế hoạch, rủi ro.
