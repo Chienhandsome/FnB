@@ -48,8 +48,11 @@ namespace Kazuko_FnB
                 return r.Success ? 0 : 2;
             }
 
+#if DEBUG
+            // Selftest chỉ có ở bản Debug: mã của nó mô tả quy tắc nghiệp vụ, không đưa vào bản phát hành.
             if (args.Length >= 3 && args[0] == "--selftest")
                 return UI.Diagnostics.SelfTest.Run(args[1], args[2]);
+#endif
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

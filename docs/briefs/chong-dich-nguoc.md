@@ -1,24 +1,27 @@
-# Brief: Chống dịch ngược (chưa làm, mới bàn)
+# Brief: Chống dịch ngược
 
-Ngày 11/12/2026, base `5ec19d1`. Chưa có spec, chưa sửa code.
+Ngày 11/12/2026, base `9cb8526`. Làm theo bốn bước đã bàn (không có spec riêng; Chiến bảo "làm luôn"). Ngân sách 0đ.
 
-## Chiến chốt
-- Mục tiêu: đối thủ không dễ đưa `setup.exe` hoặc thư mục cài cho AI để rút nghiệp vụ.
-- Làm khi app đã xong. Ngân sách 0đ.
+## Đã làm
+- `tools/release/Clear-TemplateCode.ps1`: xóa mã app gốc trong bản CHÉP của `TEMPLATE.FDB` (cột mã của `SFORM`, `STABLEDESC`, `SREPORT`, và `SCONFIG` `SharedCode` khoảng 82 KB), backup/restore, quét lại mọi cột chữ trừ mẫu in.
+- `installer/Build-Installer.ps1`: đóng gói từ `installer/Output/stage` đã dọn; `bin` và DB gốc giữ nguyên.
+- Bản Release không còn biên dịch `Diagnostics/` (selftest chỉ có ở Debug).
 
 ## Đã kiểm
-- `Data\TEMPLATE.FDB` (bản chép trong `bin\Release`) còn khoảng 1,8 MB mã app gốc dạng chữ rõ: `SFORM.CODE` 105 dòng (1,27 MB), `TSCODE` 25, `STABLEDESC.CODE` 20, `SREPORT.SQL` 36, `SREPORT.CODE` 17, cùng `DESIGNCODE`, `CLIENTCODE`, `SERVERCODE`.
-- Code app mới (trừ `Diagnostics`): tìm không thấy chỗ đọc các cột mã trên. App vẫn đọc `STEMPLATE`, `SREPORTTEMPLATE`, `SMENU` và bố cục, tham số trong `SFORM`, `SREPORT`, `STABLEDESC`.
-- Mẫu in/báo cáo (64 + 38): không thấy `ScriptText` FastReport dài.
-- Mã selftest được biên dịch vào exe Release. Bộ cài đã loại `.pdb`.
+- Build bộ cài đạt (bản này 1.0.0). Build Release lại đạt; `Test-Rules.ps1` đạt.
+- 49 màn dựng ảnh trên DB gốc và DB đã dọn: giống nhau từng byte. `--login-test` trên DB đã dọn: OK.
+- Exe Release không còn tên `SelfTest`.
 
-## Việc khi làm (theo thứ tự)
-1. Xóa nội dung các cột mã trong `TEMPLATE.FDB` của bộ cài, rồi `gbak` backup/restore để bỏ dữ liệu cũ, quét lại.
-2. Loại `Diagnostics\SelfTest*` khỏi bản Release.
-3. Obfuscate 5 file của mình bằng ConfuserEx2 (lỗi hoặc antivirus báo nhầm thì Obfuscar), gắn vào `installer/Build-Installer.ps1`.
-4. Thử tay: lưới dữ liệu, in ấn, JSON (AppFood, HĐĐT, từ xa).
+## Còn lộ
+- Mẫu in/báo cáo (`STEMPLATE`, `SREPORTTEMPLATE`) giữ script FastReport: đa số 483 ký tự, vài biểu đồ khoảng 1 KB, báo cáo kết quả kinh doanh khoảng 4,5 KB. App cần để in.
+- DB của khách cũ vốn chứa mã app gốc, không dọn (app gốc còn dùng).
 
-## Giới hạn và chưa kiểm
-- Chưa chạy app mới trên DB đã dọn.
-- Không dọn DB khách đang dùng chung với app gốc (app gốc cần các cột mã).
-- Không chống được người chạy app rồi dò kết quả. Tỉ lệ ngăn được chưa đo.
+## Obfuscate (ConfuserEx 1.6.0, Chiến cho tải 11/12)
+- `tools/release/Protect-Release.ps1` + `obfuscate.crproj`: đổi tên (giữ thuộc tính, trường, kiểu ẩn danh), mã hóa hằng, làm rối luồng cho 5 file; đã gắn vào `Build-Installer.ps1`. Công cụ ở `tools/release/bin/` (không commit).
+- Bảng đổi tên: `installer/Output/symbols-<phiên bản>.map`, cần giữ theo mỗi bản phát hành.
+- Đã kiểm: 47/49 màn giống từng byte (2 màn lệch do máy in mặc định và dòng nhật ký đăng nhập); màn chính, đăng nhập mở được; tên thuộc tính JSON và giá trị enum giữ nguyên.
+- Chuỗi dạng `FROM T...` đọc thẳng được trong `Data.dll`: 366 còn 76 (hằng `const` không mã hóa được).
+
+## Chưa kiểm
+- Chiến cài bộ cài 1.0.0 ngày 11/12, mở lên thấy bình thường. In thử ổn (Chiến). Chưa chạy order điện thoại, KDS, TV, AppFood, HĐĐT trên bản đã làm rối.
+- Chưa quét antivirus. Chưa thử cho AI đọc bản trước và sau. Selftest không chạy.

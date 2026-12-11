@@ -1962,5 +1962,9 @@
   <ItemGroup>
     <Folder Include="Assets\icons\" />
   </ItemGroup>
+  <!-- Bản Release không kèm selftest (docs/briefs/chong-dich-nguoc.md). -->
+  <ItemGroup Condition=" '$(Configuration)' == 'Release' ">
+    <Compile Remove="Diagnostics\**\*.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

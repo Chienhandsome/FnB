@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI
     internal static class Msg
     {
         /// <summary>Selftest bật cờ này: hộp thông báo không hiện (trả mặc định) để chạy không bị chặn; vẫn đếm số lần gọi.</summary>
-        internal static bool SilentForTest;
+        internal static bool SilentForTest = false; // chỉ selftest (bản Debug) gán
         internal static int CallsForTest;
         internal static string LastTextForTest;
 

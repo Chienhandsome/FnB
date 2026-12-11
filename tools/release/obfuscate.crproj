@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cấu hình ConfuserEx. {STAGE}, {OUT} do Protect-Release.ps1 điền. -->
+<project outputDir="{OUT}" baseDir="{STAGE}" xmlns="http://confuser.codeplex.com">
+  <rule pattern="true" inherit="false">
+    <protection id="rename">
+      <argument name="mode" value="decodable" />
+      <argument name="renPublic" value="true" />
+    </protection>
+    <protection id="constants" />
+    <protection id="ctrl flow" />
+  </rule>
+  <!-- Giữ tên: lưới, JSON, FastReport và lưu trạng thái màn gọi thuộc tính/trường theo tên. -->
+  <rule pattern="member-type('field') or member-type('property') or match('AnonymousType') or match('FastReportFunctions')">
+    <protection id="rename" action="remove" />
+  </rule>
+  <module path="Kazuko_FnB.exe" />
+  <module path="Kazuko_FnB.Services.dll" />
+  <module path="Kazuko_FnB.Data.dll" />
+  <module path="Kazuko_FnB.Domain.dll" />
+  <module path="Kazuko_FnB.Infrastructure.dll" />
+</project>

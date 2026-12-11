@@ -21,6 +21,18 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "Build thất bại." }
 }
 
+# Đóng gói từ một bản chép: dọn mã app gốc trong TEMPLATE.FDB, không đụng thư mục build.
+$release = Join-Path $root "Kazuko_FnB\Kazuko_FnB.UI\bin\Release"
+$stage = Join-Path $PSScriptRoot "Output\stage"
+if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item -Path (Join-Path $release "*") -Destination $stage -Recurse -Force -Exclude "*.pdb", "*.log", "*.dat", "*.gbk"
+& (Join-Path $root "tools\release\Clear-TemplateCode.ps1") -Database (Join-Path $stage "Data\TEMPLATE.FDB") -AppDir $stage
+if ($LASTEXITCODE -ne 0) { throw "Dọn TEMPLATE.FDB thất bại." }
+# Làm rối mã của mình. Giữ bảng đổi tên theo từng phiên bản để đọc log lỗi khách gửi về.
+& (Join-Path $root "tools\release\Protect-Release.ps1") -Stage $stage `
+    -MapFile (Join-Path $PSScriptRoot "Output\symbols-$Version.map")
+
 $iscc = @(
     (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
     (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
@@ -28,6 +40,6 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Chưa cài Inno Setup 6 (winget install JRSoftware.InnoSetup)." }
 
-& $iscc "/DAppVersion=$Version" (Join-Path $PSScriptRoot "KazukoFnB.iss")
+& $iscc "/DAppVersion=$Version" "/DSourceDir=$stage" (Join-Path $PSScriptRoot "KazukoFnB.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup thất bại." }
 Get-ChildItem (Join-Path $PSScriptRoot "Output\KazukoFnB-Setup-$Version.exe") | Select-Object FullName, Length
