@@ -33,6 +33,7 @@ nhập cảm ứng, toàn màn hình. "Đóng" thoát chương trình, "Đăng x
 - [man-dot-1.md](man-dot-1.md): màn cảm ứng cho Ghi chú, Tồn kho, Báo cáo, hộp thông báo.
 - [man-dot-2.md](man-dot-2.md): đổi mật khẩu, bản quyền, thông tin, sao lưu, phục hồi.
 - [man-dot-3.md](man-dot-3.md): người dùng, phân quyền, cấu hình.
+- [man-dot-4.md](man-dot-4.md): phần còn mở màn desktop (ĐÃ DUYỆT).
 - [chuyen-khoan-coupon.md](chuyen-khoan-coupon.md): ô Chuyển khoản và Coupon trong thanh toán cảm ứng.
 - [giam-gia-nhom-khach.md](giam-gia-nhom-khach.md): tự giảm giá theo nhóm khi chọn khách (desktop và cảm ứng).
 - [nghiep-vu.md](nghiep-vu.md): quy tắc, phần dùng lại, chỗ bản gốc lệch cần chốt.

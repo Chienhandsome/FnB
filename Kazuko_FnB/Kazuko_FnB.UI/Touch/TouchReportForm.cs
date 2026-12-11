@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _fieldFont;
 
         /// <summary>
-        /// Mở khung cảm ứng cho mục báo cáo. Trả false khi mục không phải báo cáo có mẫu in
+        /// Mở khung cảm ứng cho mục báo cáo. Trả false khi mục không phải báo cáo dựng được trang in
         /// (nơi gọi mở tiếp màn desktop như cũ).
         /// </summary>
         public static bool TryShow(IWin32Window owner, MenuNode node, UserSession session)
@@ -58,8 +58,11 @@ namespace Kazuko_FnB.UI.Touch
             string templateReportId = isBusiness ? PrintConstants.BusinessResultReportId
                 : isDaily ? PrintConstants.DailyActivityReportId
                 : node.ReportId;
+            // Báo cáo tự sinh dựng trang in bằng mã, không cần mẫu trong CSDL.
+            bool codeBuilt = !isBusiness && !isDaily && !SqlReportRegistry.IsImplemented(node.ReportId)
+                && AutoReportRegistry.IsImplemented(node.ReportId);
             string error;
-            if (new PrintTemplateRepository(session.DatabasePath).LoadReportTemplate(templateReportId, node.Title, out error) == null)
+            if (!codeBuilt && new PrintTemplateRepository(session.DatabasePath).LoadReportTemplate(templateReportId, node.Title, out error) == null)
                 return false;
 
             Control view = string.IsNullOrEmpty(node.ReportId)
