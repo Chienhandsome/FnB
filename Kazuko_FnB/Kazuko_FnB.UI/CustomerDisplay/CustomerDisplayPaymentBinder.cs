@@ -12,7 +12,8 @@ using Kazuko_FnB.UI.Dialogs;
 namespace Kazuko_FnB.UI.CustomerDisplay
 {
     /// <summary>
-    /// Gắn hộp thoại <see cref="PaymentDialog"/> với <see cref="CustomerDisplayHub"/> và <see cref="PoleDisplayWriter"/>:
+    /// Gắn hộp thoại thanh toán (<see cref="ICustomerDisplayPaymentSource"/>: desktop hoặc cảm ứng) với
+    /// <see cref="CustomerDisplayHub"/> và <see cref="PoleDisplayWriter"/>:
     /// - Khi mở hộp thanh toán: đẩy Bill lên màn hình phụ (chạy nền) và gửi THANH TOAN / tổng ra cây giá.
     /// - Khi đổi ô Chuyển khoản / Tài khoản ngân hàng / Khách hàng: cập nhật lại VietQR và Tổng phải trả.
     /// - Khi thanh toán thành công (MarkPaid): chuyển màn hình phụ sang Cảm ơn với số đã trả.
@@ -21,7 +22,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
     /// </summary>
     internal sealed class CustomerDisplayPaymentBinder : IDisposable
     {
-        private readonly PaymentDialog _dialog;
+        private readonly ICustomerDisplayPaymentSource _dialog;
         private readonly PaymentDialogContext _ctx;
         private readonly TableService _tableService;
         private readonly string _databasePath;
@@ -33,7 +34,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
         private decimal _lastNetDue;
 
         private CustomerDisplayPaymentBinder(
-            PaymentDialog dialog,
+            ICustomerDisplayPaymentSource dialog,
             PaymentDialogContext ctx,
             IList<ServiceOrderHeader> preloadedBills,
             TableService tableService,
@@ -51,7 +52,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
 
             try
             {
-                PoleDisplayWriter.Instance.NotifyPaymentTotal(initial.NetDue);
+                PoleDisplayWriter.Current.NotifyPaymentTotal(initial.NetDue);
             }
             catch (Exception ex)
             {
@@ -62,7 +63,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
         }
 
         public static CustomerDisplayPaymentBinder Bind(
-            PaymentDialog dialog,
+            ICustomerDisplayPaymentSource dialog,
             PaymentDialogContext ctx,
             IList<ServiceOrderHeader> preloadedBills,
             TableService tableService,

@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI
                     ? customPrice.Value
                     : OrderCalculator.ResolveAreaPrice(item, _currentBill.PriceLevelId);
                 decimal amount = qty * price;
-                PoleDisplayWriter.Instance.NotifyItemAdded(name, qty, price, amount, _currentBill.TongCong);
+                PoleDisplayWriter.Current.NotifyItemAdded(name, qty, price, amount, _currentBill.TongCong);
             }
             catch (Exception ex)
             {
@@ -56,7 +56,7 @@ namespace Kazuko_FnB.UI
                 return;
             try
             {
-                PoleDisplayWriter.Instance.NotifyBillTotalChanged(_currentBill.TongCong);
+                PoleDisplayWriter.Current.NotifyBillTotalChanged(_currentBill.TongCong);
             }
             catch (Exception ex)
             {

@@ -1654,6 +1654,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="CustomerDisplay\CustomerDisplayScreenManager.cs" />
+    <Compile Include="CustomerDisplay\ICustomerDisplayPaymentSource.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayPaymentBinder.cs" />
     <Compile Include="CustomerDisplay\CustomerDisplayDialog.cs">
       <SubType>Form</SubType>
@@ -1782,6 +1783,8 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.Fixture.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.Pay.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerDisplay.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerDisplay.Fixture.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
@@ -1811,6 +1814,7 @@
     <Compile Include="Touch\TouchPaymentDialog.Actions.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Prepaid.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Points.cs" />
+    <Compile Include="Touch\TouchPaymentDialog.CustomerDisplay.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />
@@ -1843,6 +1847,7 @@
     <Compile Include="Touch\TouchOrderForm.LineActions.cs" />
     <Compile Include="Touch\TouchOrderForm.TransferPay.cs" />
     <Compile Include="Touch\TouchOrderForm.Customer.cs" />
+    <Compile Include="Touch\TouchOrderForm.CustomerDisplay.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

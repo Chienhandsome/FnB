@@ -478,6 +478,7 @@ namespace Kazuko_FnB.UI.Touch
             _bill = res.Bill;
             _selectedLineId = keepSelectedLineId;
             RenderBill();
+            NotifyPoleDisplayBillTotal();
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
         }

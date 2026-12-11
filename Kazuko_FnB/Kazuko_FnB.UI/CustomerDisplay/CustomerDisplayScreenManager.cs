@@ -30,6 +30,11 @@ namespace Kazuko_FnB.UI.CustomerDisplay
         private string _selectedScreenDevice = "";
         private bool _started;
 
+        /// <summary>Chỉ dùng cho selftest mô phỏng số màn hình mà không mở cửa sổ thật trên màn 2.</summary>
+        internal Func<Screen[]> ScreensProviderForTest { get; set; }
+        internal bool IsWindowOpenForTest { get { return _form != null && !_form.IsDisposed && _form.Visible; } }
+        internal bool IsStartedForTest { get { lock (_sync) return _started; } }
+
         public void Start(UserSession session, Control uiHost)
         {
             if (session == null || uiHost == null)
@@ -112,7 +117,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
 
             try { CloseWindowOnUi(); } catch { }
             try { CustomerDisplayHub.Instance.ShowIdle(); } catch { }
-            try { PoleDisplayWriter.Instance.Stop(); } catch { }
+            try { PoleDisplayWriter.Current.Stop(); } catch { }
 
             lock (_sync)
             {
@@ -176,7 +181,8 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             }
 
             bool enabled = SystemConfig.CoManHinhPhu;
-            Screen[] screens = Screen.AllScreens;
+            Func<Screen[]> provider = ScreensProviderForTest;
+            Screen[] screens = provider != null ? provider() : Screen.AllScreens;
             if (!enabled || screens == null || screens.Length < 2)
             {
                 CloseWindowOnUi();

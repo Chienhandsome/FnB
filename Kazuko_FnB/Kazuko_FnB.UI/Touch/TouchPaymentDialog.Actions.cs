@@ -280,6 +280,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 _lblStatus.Text = "";
             }
+            RaiseDisplayStateChanged();
         }
 
         private void DoTempPrint()

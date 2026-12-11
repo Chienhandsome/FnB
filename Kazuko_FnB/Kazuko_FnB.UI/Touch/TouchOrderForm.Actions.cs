@@ -455,6 +455,7 @@ namespace Kazuko_FnB.UI.Touch
 
             _bill = res.Bill;
             RenderBill();
+            NotifyPoleDisplayItemAdded(item, qty, customPrice, customName);
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
         }

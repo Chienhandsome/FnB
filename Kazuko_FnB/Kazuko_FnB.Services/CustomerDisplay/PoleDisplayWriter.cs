@@ -6,15 +6,39 @@ using System.Threading;
 namespace Kazuko_FnB.Services.CustomerDisplay
 {
     /// <summary>
+    /// Giao diện nhỏ cho cây hiển thị giá cổng COM để tách phần gọi ở UI khỏi cổng nối tiếp thật
+    /// và cho phép kiểm thử bằng lớp giả không mở cổng COM.
+    /// </summary>
+    public interface IPoleDisplayWriter
+    {
+        void NotifyItemAdded(string itemName, decimal quantity, decimal unitPrice, decimal amount, decimal billTotal);
+        void NotifyBillTotalChanged(decimal billTotal);
+        void NotifyPaymentTotal(decimal totalAmount);
+        void Stop();
+    }
+
+    /// <summary>
     /// Bộ ghi cây hiển thị giá cổng COM (docs/specs/man-hinh-phu/nghiep-vu.md §6):
     /// - Chỉ mở cổng khi CoCayHienThiGia = 30 và CongSuDung không trống.
     /// - Chạy trên một luồng nền duy nhất, mở-ghi-đóng mỗi lần, ghi chồng thì lần sau thắng (không làm chậm quầy).
     /// - Luồng bán hàng nuốt mọi lỗi; chỉ nút Thử cây giá gọi TestWrite để báo rõ lỗi cổng COM.
     /// </summary>
-    public sealed class PoleDisplayWriter : IDisposable
+    public sealed class PoleDisplayWriter : IPoleDisplayWriter, IDisposable
     {
         private static readonly PoleDisplayWriter _instance = new PoleDisplayWriter();
+        private static volatile IPoleDisplayWriter _overrideForTest;
+
         public static PoleDisplayWriter Instance { get { return _instance; } }
+
+        /// <summary>Nguồn ghi hiện hành: trả về lớp giả khi đang chạy selftest, ngược lại trả về <see cref="Instance"/>.</summary>
+        public static IPoleDisplayWriter Current { get { return _overrideForTest ?? _instance; } }
+
+        /// <summary>Chỉ dùng cho selftest thay thế bộ ghi cổng COM bằng lớp giả (nhớ gán lại null trong finally).</summary>
+        public static IPoleDisplayWriter OverrideForTest
+        {
+            get { return _overrideForTest; }
+            set { _overrideForTest = value; }
+        }
 
         private sealed class PendingWrite
         {

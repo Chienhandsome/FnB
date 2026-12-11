@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.CustomerDisplay;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -16,11 +17,11 @@ namespace Kazuko_FnB.UI.Dialogs
         public string BankAccountId { get; set; }
     }
 
-    internal sealed partial class PaymentDialog
+    internal sealed partial class PaymentDialog : ICustomerDisplayPaymentSource
     {
-        internal event EventHandler<PaymentDisplayState> DisplayStateChanged;
+        public event EventHandler<PaymentDisplayState> DisplayStateChanged;
 
-        internal PaymentDisplayState GetCurrentDisplayState()
+        public PaymentDisplayState GetCurrentDisplayState()
         {
             return new PaymentDisplayState
             {

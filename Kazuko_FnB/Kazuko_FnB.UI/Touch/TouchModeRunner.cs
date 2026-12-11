@@ -1,10 +1,12 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.CustomerDisplay;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -107,41 +109,110 @@ namespace Kazuko_FnB.UI.Touch
                 AppSession.Current = session;
                 SystemConfig.Reload(session.DatabasePath);
 
-                bool logout = false;
-                bool exitApp = false;
-                while (!logout && !exitApp)
+                using (Control displayHost = CreateCustomerDisplayUiHost())
                 {
-                    using (var mapForm = new TouchTableMapForm(session))
+                    StartCustomerDisplaySafe(session, displayHost);
+                    try
                     {
-                        Application.Run(mapForm);
-                        if (mapForm.LogoutRequested)
+                        bool logout = false;
+                        bool exitApp = false;
+                        while (!logout && !exitApp)
                         {
-                            logout = true;
-                            break;
-                        }
-                    }
+                            using (var mapForm = new TouchTableMapForm(session))
+                            {
+                                Application.Run(mapForm);
+                                if (mapForm.LogoutRequested)
+                                {
+                                    logout = true;
+                                    break;
+                                }
+                            }
 
-                    SystemConfig.Reload(session.DatabasePath);
-                    using (var menuForm = new TouchMainMenuForm(session))
-                    {
-                        Application.Run(menuForm);
-                        switch (menuForm.ExitResult)
-                        {
-                            case TouchMainMenuResult.OpenTableMap:
-                                SystemConfig.Reload(session.DatabasePath);
-                                break;
-                            case TouchMainMenuResult.Logout:
-                                logout = true;
-                                break;
-                            default:
-                                exitApp = true;
-                                break;
+                            SystemConfig.Reload(session.DatabasePath);
+                            using (var menuForm = new TouchMainMenuForm(session))
+                            {
+                                Application.Run(menuForm);
+                                switch (menuForm.ExitResult)
+                                {
+                                    case TouchMainMenuResult.OpenTableMap:
+                                        SystemConfig.Reload(session.DatabasePath);
+                                        break;
+                                    case TouchMainMenuResult.Logout:
+                                        logout = true;
+                                        break;
+                                    default:
+                                        exitApp = true;
+                                        break;
+                                }
+                            }
                         }
+
+                        if (exitApp)
+                            return 0;
+                    }
+                    finally
+                    {
+                        StopCustomerDisplaySafe();
                     }
                 }
+            }
+        }
 
-                if (exitApp)
-                    return 0;
+        /// <summary>
+        /// Tạo control ẩn đã có sẵn HWND trên luồng UI để <see cref="CustomerDisplayScreenManager"/>
+        /// BeginInvoke xuyên suốt phiên cảm ứng (khi các form cảm ứng bị đóng và tạo lại liên tục,
+        /// kể cả ngay sau khi đăng nhập trước khi Application.Run bắt đầu vòng lặp thông điệp).
+        /// </summary>
+        internal static Control CreateCustomerDisplayUiHost()
+        {
+            return new HiddenUiHostControl();
+        }
+
+        internal static void StartCustomerDisplaySafe(UserSession session, Control uiHost)
+        {
+            if (session == null || string.IsNullOrEmpty(session.DatabasePath) || uiHost == null)
+                return;
+            try
+            {
+                CustomerDisplayScreenManager.Instance.Start(session, uiHost);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("TouchModeRunner.StartCustomerDisplaySafe failed: " + ex.Message);
+            }
+        }
+
+        internal static void StopCustomerDisplaySafe()
+        {
+            try
+            {
+                CustomerDisplayScreenManager.Instance.Stop();
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("TouchModeRunner.StopCustomerDisplaySafe failed: " + ex.Message);
+            }
+        }
+
+        private sealed class HiddenUiHostControl : Control
+        {
+            private const int WS_EX_NOACTIVATE = 0x08000000;
+            private const int WS_EX_TOOLWINDOW = 0x00000080;
+
+            public HiddenUiHostControl()
+            {
+                Visible = false;
+                CreateHandle();
+            }
+
+            protected override CreateParams CreateParams
+            {
+                get
+                {
+                    CreateParams cp = base.CreateParams;
+                    cp.ExStyle |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+                    return cp;
+                }
             }
         }
     }

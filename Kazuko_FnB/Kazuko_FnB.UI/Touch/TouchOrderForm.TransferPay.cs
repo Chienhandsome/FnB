@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.CustomerDisplay;
 using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.UI.Printing;
 
@@ -22,6 +23,7 @@ namespace Kazuko_FnB.UI.Touch
         internal PaymentExecutionResult LastPaymentResultForTest { get; private set; }
         internal Func<string, List<PrintTemplateRecord>> PrintTemplateLoaderForTest { get; set; }
         internal Func<PaymentDialogContext, bool, PaymentExecutionResult> PaymentDialogOverrideForTest { get; set; }
+        internal Action<TouchPaymentDialog> RunPaymentDialogForTest { get; set; }
         internal ServiceTableInfo CurrentTableForTest { get { return _table; } }
 
         private void DoCheckItems()
@@ -313,16 +315,32 @@ namespace Kazuko_FnB.UI.Touch
             {
                 payRes = TouchPaymentDialog.PromptOverrideForTest(ctx);
             }
-            else if (!SuppressPopup)
+            else if (RunPaymentDialogForTest != null || !SuppressPopup)
             {
                 using (var dlg = new TouchPaymentDialog(_service, _session, ctx, dateTransferConfirmed))
+                using (CustomerDisplayPaymentBinder cd = BindPaymentCustomerDisplay(dlg, ctx, _bill))
                 {
                     dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                     dlg.KitchenPrinterStoreForTest = KitchenPrinterStoreForTest;
                     dlg.PrintTemplateLoaderForTest = PrintTemplateLoaderForTest;
                     dlg.ReLoginOverrideForTest = ReLoginOverrideForTest;
-                    if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
+                    DialogResult dr;
+                    if (RunPaymentDialogForTest != null)
+                    {
+                        dlg.SuppressPopup = true;
+                        RunPaymentDialogForTest(dlg);
+                        dr = dlg.DialogResult;
+                    }
+                    else
+                    {
+                        dr = dlg.ShowDialog(this);
+                    }
+                    if (dr == DialogResult.OK && dlg.ExecutionResult != null && dlg.ExecutionResult.Ok)
+                    {
+                        if (cd != null)
+                            cd.MarkPaid(dlg.ExecutionResult);
                         payRes = dlg.ExecutionResult;
+                    }
                     tempPrinted = dlg.TempPrinted;
                 }
             }
