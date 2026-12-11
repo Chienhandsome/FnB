@@ -368,9 +368,9 @@ namespace Kazuko_FnB.Data
                 new TargetSpec(DataWipeTarget.LoyaltyPoints, "TTANGGIAMDIEM", null, false),
                 new TargetSpec(DataWipeTarget.Quotes, "TBAOGIA", null, false,
                     new ChildSpec("TBAOGIACHITIET", "TBAOGIAID")),
-                // Hóa đơn nhà hàng: LOAI = 0 chỉ xóa khi đã thanh toán (= 30); LOAI = 99 (nợ đầu khách) không phụ thuộc DATHANHTOAN.
+                // Hóa đơn nhà hàng: LOAI = 0 (cả chưa thanh toán, như app gốc) và LOAI = 99 (nợ đầu khách).
                 new TargetSpec(DataWipeTarget.RestaurantBills, "TDONHANG",
-                    "(({0}LOAI = 0 AND COALESCE({0}DATHANHTOAN, 0) = 30) OR {0}LOAI = 99)", false, OrderChildren),
+                    "({0}LOAI IN (0, 99))", false, OrderChildren),
                 // Phiếu nhập kho gồm LOAI = 1 và số đầu kỳ LOAI = 97 (tồn đầu), 98 (nợ đầu NCC); không phụ thuộc DATHANHTOAN.
                 new TargetSpec(DataWipeTarget.PurchaseReceipts, "TDONHANG",
                     "({0}LOAI IN (1, 97, 98))", false, OrderChildren),

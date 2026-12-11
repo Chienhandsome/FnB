@@ -167,7 +167,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             _lblOpenBillHint.Font = _smallFont;
-            _lblOpenBillHint.Text = "Hóa đơn chưa thanh toán luôn được giữ lại.";
+            _lblOpenBillHint.Text = "Xóa hóa đơn gồm cả hóa đơn chưa thanh toán.";
             _lblOpenBillHint.SetBounds(padX + colW + colGap, startY + (leftCount - 1) * itemStep, colW, itemH);
             _grpTargets.Controls.Add(_lblOpenBillHint);
 

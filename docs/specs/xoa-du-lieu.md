@@ -83,4 +83,10 @@ Chỗ không suy được, phải thử mới biết: nợ đầu (`LOAI = 98, 9
 
 **Nghiệm thu (trên bản sao CSDL):** mỗi ô chỉ xóa đúng bảng của nó; dòng đúng ngày chọn còn nguyên; bàn đang có khách còn nguyên; sai mật khẩu hoặc sao lưu lỗi thì không đổi dòng nào; danh mục không đổi số bản ghi.
 
+## 8. Đối chiếu app gốc 11/12 (Chiến chốt: sửa giống gốc)
+
+Chạy hộp gốc trên bản chép (19 ô, trước 01/06/2026): **hóa đơn chưa thanh toán trước mốc cũng bị xóa**. Thay luật 4 ở §7: ô "Hóa đơn nhà hàng" xóa mọi `LOAI = 0` trước mốc; câu nghiệm thu "bàn đang có khách còn nguyên" chỉ còn đúng với đơn từ ngày mốc trở đi.
+
+Lúc thoát, app gốc còn tự xóa `TSOINCHEBIEN`, `TSOHOADON` cũ hơn 30 ngày và `TLUUVET` theo số ngày cấu hình. Việc này không thuộc hộp Xóa dữ liệu.
+
 **Chiến chốt thêm 10/12 (bảng lương):** bản mới tạo TBANGLUONG không có NGAY. Bảng lương không có NGAY thì xét theo THANG, NAM: xóa khi cả tháng đó nằm trước ngày chọn (chọn 15/06: tháng 5 trở về trước bị xóa, tháng 6 giữ). Có NGAY thì vẫn theo NGAY.

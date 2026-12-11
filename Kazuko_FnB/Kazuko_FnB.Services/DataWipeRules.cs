@@ -134,7 +134,7 @@ namespace Kazuko_FnB.Services
             }
             sb.AppendLine(".");
             sb.AppendLine();
-            sb.AppendLine("CẢNH BÁO: Tồn kho, quỹ tiền và công nợ sẽ thay đổi theo dữ liệu bị xóa. Hóa đơn nhà hàng chưa thanh toán được giữ lại. Thao tác này không thể hoàn tác.");
+            sb.AppendLine("CẢNH BÁO: Tồn kho, quỹ tiền và công nợ sẽ thay đổi theo dữ liệu bị xóa. Mục hóa đơn nhà hàng xóa cả hóa đơn chưa thanh toán (bàn đang có khách). Thao tác này không thể hoàn tác.");
             if (!string.IsNullOrWhiteSpace(plannedBackupPath))
             {
                 sb.Append("Hệ thống sẽ sao lưu trước vào: ");
