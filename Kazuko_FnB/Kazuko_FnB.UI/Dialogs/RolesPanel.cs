@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Phân quyền của một nhóm người dùng: tab "Quyền sử dụng" (ma trận Khóa/Xem/Thêm/Sửa/Xóa/Tất cả theo chức năng)
     /// và tab "Quyền xem báo cáo". Mỗi lần tích là ghi ngay vào DB (không có nút Lưu), giống app gốc.
     /// </summary>
-    internal sealed class RolesPanel : Panel
+    internal sealed partial class RolesPanel : Panel
     {
         private const int ColName = 0, ColLock = 1, ColView = 2, ColAdd = 3, ColEdit = 4, ColRemove = 5, ColAll = 6;
 

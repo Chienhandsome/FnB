@@ -262,75 +262,50 @@ namespace Kazuko_FnB.UI.Dialogs
             if (!Valid)
                 return;
             string excludeId = _current == null ? null : _current.Id;
-            try
+            var storeIds = new List<string>();
+            foreach (DataGridViewRow r in _stores.Rows)
+                if (Convert.ToBoolean(r.Cells[1].Value ?? false))
+                    storeIds.Add((string)r.Tag);
+
+            var row = new UserRow
             {
-                if (_repo.IsTaken("USERNAME", _user.Text, excludeId))
-                {
-                    Msg.Warning(this, "Tài khoản '" + _user.Text.Trim() + "' đã tồn tại.");
-                    return;
-                }
-                if (_repo.IsTaken("NAME", _name.Text, excludeId))
-                {
-                    Msg.Warning(this, "Họ và tên '" + _name.Text.Trim() + "' đã tồn tại.");
-                    return;
-                }
+                Id = excludeId,
+                Name = _name.Text,
+                UserName = _user.Text,
+                Password = _pass.Text,
+                Email = _mail.Text,
+                GroupId = SelectedKey(_group),
+                EmployeeId = SelectedKey(_emp)
+            };
+            string id = UserAdminActions.TrySaveUser(this, _session, _current, row, storeIds);
+            if (id == null)
+                return;
+            LastSavedId = id;
+            Changed = true;
+            UserRow saved = _repo.Get(id);
+            int idx = _nav.FindIndex(u => u.Id == id);
+            if (idx >= 0)
+                _nav[idx] = saved;
+            else
+                _nav.Add(saved);
+            _navIndex = _nav.FindIndex(u => u.Id == id);
 
-                var storeIds = new List<string>();
-                foreach (DataGridViewRow r in _stores.Rows)
-                    if (Convert.ToBoolean(r.Cells[1].Value ?? false))
-                        storeIds.Add((string)r.Tag);
-                if (storeIds.Count == 0 &&
-                    !Msg.Confirm(this, "Bạn chưa phân quyền cho người dùng vào cửa hàng nào, bạn có muốn tiếp tục không?"))
-                    return;
-
-                var row = new UserRow
-                {
-                    Id = excludeId,
-                    Name = _name.Text,
-                    UserName = _user.Text,
-                    Password = _pass.Text,
-                    Email = _mail.Text,
-                    GroupId = SelectedKey(_group),
-                    EmployeeId = SelectedKey(_emp)
-                };
-                bool isNew = _current == null;
-                bool passwordChanged = !isNew && !string.Equals(_current.Password ?? "", row.Password ?? "", StringComparison.Ordinal);
-                string id = _repo.Save(row, storeIds, AppSession.UserId,
-                    delegate (string savedId)
-                    {
-                        return AuditText.UserSavedEntries(_session, isNew, savedId, row.UserName, passwordChanged);
-                    });
-                LastSavedId = id;
-                Changed = true;
-                UserRow saved = _repo.Get(id);
-                int idx = _nav.FindIndex(u => u.Id == id);
-                if (idx >= 0)
-                    _nav[idx] = saved;
-                else
-                    _nav.Add(saved);
-                _navIndex = _nav.FindIndex(u => u.Id == id);
-
-                if (close)
-                {
-                    _snapshot = Snapshot();
-                    DialogResult = DialogResult.OK;
-                }
-                else if (newAfter)
-                {
-                    LoadUser(null);
-                }
-                else
-                {
-                    LoadUser(saved);
-                }
-                RaiseSaved();
-                if (close)
-                    Close();
-            }
-            catch (DataAccessException ex)
+            if (close)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                _snapshot = Snapshot();
+                DialogResult = DialogResult.OK;
             }
+            else if (newAfter)
+            {
+                LoadUser(null);
+            }
+            else
+            {
+                LoadUser(saved);
+            }
+            RaiseSaved();
+            if (close)
+                Close();
         }
 
         private void CloseDialog()

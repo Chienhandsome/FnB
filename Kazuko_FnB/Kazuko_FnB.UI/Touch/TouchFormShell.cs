@@ -28,6 +28,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _btnFont;
         private readonly Font _textFont;
         private TextBox _active;
+        private Control _sidePanel;
         private bool _built;
 
         protected TouchFormShell(string title, bool withKeyboard)
@@ -116,6 +117,25 @@ namespace Kazuko_FnB.UI.Touch
             return label;
         }
 
+        /// <summary>Dòng nhãn + ô tự tạo (ô chọn, ô nhiều dòng...).</summary>
+        protected T AddControl<T>(string caption, T field) where T : Control
+        {
+            field.Font = _textFont;
+            var box = field as TextBox;
+            if (box != null)
+                box.Enter += delegate { _active = box; };
+            AddRow(CreateLabel(caption), field, null);
+            return field;
+        }
+
+        /// <summary>Cột phụ bên phải các dòng (ví dụ danh sách tích chọn).</summary>
+        protected void SetSidePanel(Control panel)
+        {
+            panel.Font = _textFont;
+            _sidePanel = panel;
+            _body.Controls.Add(panel);
+        }
+
         protected void FocusField(TextBox box)
         {
             _active = box;
@@ -174,6 +194,13 @@ namespace Kazuko_FnB.UI.Touch
             int rowH = (int)(46 * s);
             int content = Math.Min(_body.ClientSize.Width - pad * 4, (int)(960 * s));
             int left = Math.Max(pad, (_body.ClientSize.Width - content) / 2);
+            if (_sidePanel != null)
+            {
+                int panelW = (int)(360 * s);
+                content = _body.ClientSize.Width - panelW - pad * 3;
+                left = pad;
+                _sidePanel.SetBounds(left + content + pad, pad, panelW, _body.ClientSize.Height - pad * 2);
+            }
             int captionW = (int)(250 * s);
             int sideW = (int)(150 * s);
             int y = pad + _body.AutoScrollPosition.Y;
@@ -187,14 +214,21 @@ namespace Kazuko_FnB.UI.Touch
                 {
                     row.Caption.SetBounds(left, y, captionW, rowH);
                     int fieldW = content - captionW - (row.Side == null ? 0 : sideW + pad);
-                    if (row.Field is TextBox)
-                        row.Field.SetBounds(left + captionW, y + (rowH - row.Field.PreferredSize.Height) / 2, fieldW, row.Field.PreferredSize.Height);
+                    var text = row.Field as TextBox;
+                    var combo = row.Field as ComboBox;
+                    if (text != null && text.Multiline)
+                        row.Field.SetBounds(left + captionW, y, fieldW, rowH * 3);
+                    else if (text != null)
+                        row.Field.SetBounds(left + captionW, y + (rowH - text.PreferredHeight) / 2, fieldW, text.PreferredHeight);
+                    else if (combo != null)
+                        row.Field.SetBounds(left + captionW, y + (rowH - combo.PreferredHeight) / 2, fieldW, combo.PreferredHeight);
                     else
                         row.Field.SetBounds(left + captionW, y, fieldW, rowH);
                     if (row.Side != null)
                         row.Side.SetBounds(left + content - sideW, y + (int)(2 * s), sideW, rowH - (int)(4 * s));
                 }
-                y += rowH + (int)(4 * s);
+                var multi = row.Field as TextBox;
+                y += (multi != null && multi.Multiline ? rowH * 3 : rowH) + (int)(4 * s);
             }
         }
 

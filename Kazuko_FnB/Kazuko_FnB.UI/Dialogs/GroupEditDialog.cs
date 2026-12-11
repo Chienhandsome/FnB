@@ -2,10 +2,8 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
-using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.Domain;
-using Kazuko_FnB.Infrastructure;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -13,7 +11,6 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed class GroupEditDialog : ThemedDialog
     {
         private readonly UserSession _session;
-        private readonly GroupRepository _repo;
         private readonly GroupRow _row;
         private readonly TextBox _name = new TextBox();
         private readonly ImageCombo _image = new ImageCombo();
@@ -28,7 +25,6 @@ namespace Kazuko_FnB.UI.Dialogs
             : base(existing == null ? "Thêm mới nhóm người dùng" : "Sửa nhóm người dùng", "Nhóm người dùng", 640, 380)
         {
             _session = session;
-            _repo = new GroupRepository(session.DatabasePath);
             _row = existing ?? new GroupRow();
             float s = Dpi;
 
@@ -91,24 +87,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.Name = _name.Text.Trim();
             _row.Note = _note.Text;
             _row.ImageId = _image.SelectedId;
-            try
-            {
-                if (_repo.IsNameTaken(_row.Name, _row.Id))
-                {
-                    Msg.Warning(this, "Tên nhóm người dùng '" + _row.Name + "' đã tồn tại.");
-                    return;
-                }
-                bool isNew = string.IsNullOrEmpty(_row.Id);
-                SavedId = _repo.Save(
-                    _row,
-                    AppSession.UserId,
-                    id => AuditText.UserGroupSavedEntries(_session.DatabasePath, _session, isNew, id, _row.Name));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+            SavedId = UserAdminActions.TrySaveGroup(this, _session, _row);
+            if (SavedId == null)
                 return;
-            }
             DialogResult = DialogResult.OK;
             Close();
         }

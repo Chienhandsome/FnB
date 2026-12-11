@@ -203,25 +203,8 @@ namespace Kazuko_FnB.UI.Dialogs
             GroupRow g = SelectedGroup;
             if (g == null)
                 return;
-            try
-            {
-                int n = _groups.CountReferences(g.Id);
-                if (n > 0)
-                {
-                    Msg.Warning(this, ReferenceChecker.BlockedMessage("nhóm người dùng", g.Name, n));
-                    return;
-                }
-                if (!Msg.Confirm(this, "Bạn có chắc chắn muốn xóa nhóm người dùng '" + g.Name + "' không?"))
-                    return;
-                _groups.Delete(
-                    g.Id,
-                    name => AuditText.UserGroupDeletedEntries(_session.DatabasePath, _session, g.Id, name));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được: " + ex.Message);
+            if (!UserAdminActions.TryDeleteGroup(this, _session, g))
                 return;
-            }
             ReloadGroups(null);
         }
 
@@ -294,23 +277,8 @@ namespace Kazuko_FnB.UI.Dialogs
             UserRow u = SelectedUser;
             if (u == null)
                 return;
-            try
-            {
-                int n = _users.CountReferences(u.Id);
-                if (n > 0)
-                {
-                    Msg.Warning(this, ReferenceChecker.BlockedMessage("tài khoản", u.UserName, n));
-                    return;
-                }
-                if (!Msg.Confirm(this, "Bạn có chắc chắn muốn xóa tài khoản '" + u.UserName + "' không?"))
-                    return;
-                _users.Delete(u.Id, AuditText.UserDeletedEntries(_session, u.Id, u.UserName));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được: " + ex.Message);
+            if (!UserAdminActions.TryDeleteUser(this, _session, u))
                 return;
-            }
             ReloadUsers(null);
         }
 
