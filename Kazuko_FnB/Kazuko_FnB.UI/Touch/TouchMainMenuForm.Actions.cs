@@ -257,12 +257,8 @@ namespace Kazuko_FnB.UI.Touch
 
         private void DoOpenQuickNote()
         {
-            OpenMenuNode(new MenuNode
-            {
-                Id = "tb.note",
-                Title = "Ghi chú",
-                Action = MenuAction.OpenTab
-            });
+            using (var form = new TouchQuickNoteForm(_session))
+                form.ShowDialog(this);
         }
 
         private void DoLogout()

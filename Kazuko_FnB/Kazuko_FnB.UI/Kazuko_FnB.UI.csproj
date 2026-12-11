@@ -1822,6 +1822,9 @@
     <Compile Include="Touch\TouchPaymentDialog.CustomerDisplay.cs" />
     <Compile Include="Touch\TouchPaymentDialog.TransferCoupon.cs" />
     <Compile Include="Touch\TouchCouponCodeDialog.cs" />
+    <Compile Include="Touch\TouchMessageBox.cs" />
+    <Compile Include="Touch\TouchMessageBox.Input.cs" />
+    <Compile Include="Touch\TouchQuickNoteForm.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />

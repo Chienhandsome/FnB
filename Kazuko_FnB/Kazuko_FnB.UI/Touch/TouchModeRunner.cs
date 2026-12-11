@@ -71,6 +71,20 @@ namespace Kazuko_FnB.UI.Touch
 
         public static int Run(AppSettings settings)
         {
+            // Mọi thông báo trong chế độ cảm ứng dùng hộp nút to (spec man-dot-1 §5).
+            Msg.CustomOpenHandler = TouchMessageBox.ShowBox;
+            try
+            {
+                return RunSessions(settings);
+            }
+            finally
+            {
+                Msg.CustomOpenHandler = null;
+            }
+        }
+
+        private static int RunSessions(AppSettings settings)
+        {
             bool firstRun = true;
             while (true)
             {

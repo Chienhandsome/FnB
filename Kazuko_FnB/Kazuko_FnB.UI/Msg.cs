@@ -1,3 +1,4 @@
+using System;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
@@ -14,6 +15,12 @@ namespace Kazuko_FnB.UI
         internal static bool SilentForTest;
         internal static int CallsForTest;
         internal static string LastTextForTest;
+
+        /// <summary>
+        /// Điểm cắm thay thế hộp thông báo (chế độ cảm ứng gắn TouchMessageBox);
+        /// null = dùng hộp desktop ThemedMessageDialog.
+        /// </summary>
+        internal static Func<IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> CustomOpenHandler;
 
         public static void Warning(IWin32Window owner, string text)
         {
@@ -74,6 +81,9 @@ namespace Kazuko_FnB.UI
         private static DialogResult Open(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
             MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         {
+            Func<IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> handler = CustomOpenHandler;
+            if (handler != null)
+                return handler(owner, text, caption, buttons, icon, defaultButton);
             return ThemedMessageDialog.ShowBox(owner, text, caption, buttons, icon, defaultButton);
         }
     }
