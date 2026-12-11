@@ -31,5 +31,6 @@ nhập cảm ứng, toàn màn hình. "Đóng" thoát chương trình, "Đăng x
 - [ghi-chu.md](ghi-chu.md): hộp ghi chú giống gốc và hai chỗ sửa câu chữ.
 - [man-hinh-phu-cam-ung.md](man-hinh-phu-cam-ung.md): màn hình phụ và cây giá ở chế độ cảm ứng.
 - [chuyen-khoan-coupon.md](chuyen-khoan-coupon.md): ô Chuyển khoản và Coupon trong thanh toán cảm ứng.
+- [giam-gia-nhom-khach.md](giam-gia-nhom-khach.md): tự giảm giá theo nhóm khi chọn khách (desktop và cảm ứng).
 - [nghiep-vu.md](nghiep-vu.md): quy tắc, phần dùng lại, chỗ bản gốc lệch cần chốt.
 - [nghiem-thu.md](nghiem-thu.md): tiêu chí nghiệm thu, kế hoạch, rủi ro.
