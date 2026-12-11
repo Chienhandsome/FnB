@@ -43,3 +43,6 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Menu chính cảm ứng `81aaeee` (11/12, spec menu-chinh.md): xong, thay cho mục "Menu chính" ở phần Còn. Mới xem ảnh bốn nhóm
   và màn Tồn kho trong khung bọc; chưa bấm thử, chưa chạy selftest, chưa thử với tài khoản thiếu quyền. "Sửa mẫu" trong
   Cấu hình không mở được từ cảm ứng.
+- Nút bánh răng `3e5bc36` (11/12, spec banh-rang.md): xong cho 5 lưới. Mới xem ảnh và thử nạp một thiết lập lưới Bàn; chưa bấm
+  thử hộp, chưa chạy selftest. Chưa có bánh răng ở Đang mở, Thống kê, Tìm món. Còn: gõ tiếng Việt có dấu, đối chiếu bản
+  gốc (hủy hóa đơn, ghi chú, đổi giá, giảm giá dòng, chế biến); coupon, trừ điểm để sau.
