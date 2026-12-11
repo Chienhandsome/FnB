@@ -161,7 +161,9 @@ namespace Kazuko_FnB.Infrastructure
         public const string KeyStatsBills = "touch.statsBills";
         public const string KeyStatsLines = "touch.statsLines";
         public const string KeySearchItem = "touch.searchItem";
+        public const string KeyCustomers = "touch.customers";
 
+        public const string FieldMaKhach = "MAKHACH";
         public const string FieldName = "NAME";
         public const string FieldBan = "BAN";
         public const string FieldTongTien = "TONGTIEN";
@@ -193,6 +195,7 @@ namespace Kazuko_FnB.Infrastructure
             else if (config.GridKey == KeyStatsBills) def = CreateStatsBillsDefault();
             else if (config.GridKey == KeyStatsLines) def = CreateStatsLinesDefault();
             else if (config.GridKey == KeySearchItem) def = CreateSearchItemDefault();
+            else if (config.GridKey == KeyCustomers) def = CreateCustomersDefault();
             if (def == null || config.ShowHeader)
                 return true;
 
@@ -362,6 +365,21 @@ namespace Kazuko_FnB.Infrastructure
                 {
                     MakeCol(FieldName, "Mặt hàng", TouchGridColumnAlign.Left, 0, true, 10f),
                     MakeCol(FieldGiaBan, "Giá bán", TouchGridColumnAlign.Right, 1, true, 10f)
+                }
+            };
+        }
+
+        public static TouchGridConfig CreateCustomersDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyCustomers,
+                RowCount = 4,
+                ColumnCount = 4,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol(FieldMaKhach, "Mã khách", TouchGridColumnAlign.Left, 0, true, 10f),
+                    MakeCol(FieldName, "Tên khách hàng", TouchGridColumnAlign.Right, 1, true, 10f)
                 }
             };
         }

@@ -94,10 +94,16 @@ namespace Kazuko_FnB.UI.Touch
             int priceW = 0;
             if (priceText.Length > 0)
             {
-                priceW = Math.Min(face.Width * 40 / 100, TextRenderer.MeasureText(priceText, _titleFont).Width + (int)(8 * s));
+                int availW = Math.Max(20, face.Width - padX * 2);
+                int leftMeasured = string.IsNullOrEmpty(tile.Title)
+                    ? 0
+                    : TextRenderer.MeasureText(tile.Title, _titleFont).Width + (int)(8 * s);
+                int minLeftW = Math.Min(leftMeasured, availW * 35 / 100);
+                int maxRightW = Math.Max(face.Width * 40 / 100, availW - minLeftW - (int)(6 * s));
+                priceW = Math.Min(maxRightW, TextRenderer.MeasureText(priceText, _titleFont).Width + (int)(8 * s));
                 var priceRect = new Rectangle(face.Right - padX - priceW, face.Y + padY, priceW, innerH);
                 TextRenderer.DrawText(g, priceText, _titleFont, priceRect, fore,
-                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
 
             int nameW = Math.Max(20, face.Width - padX * 2 - (priceW > 0 ? priceW + (int)(6 * s) : 0));

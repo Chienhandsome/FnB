@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
@@ -22,9 +21,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private const int BodyHeight96 = 316;
 
         private readonly UserSession _session;
-        private readonly string _databasePath;
-        private readonly CustomerRepository _repo;
-        private readonly FormRepository _formRepo;
+        private readonly CustomerService _service;
         private readonly bool _readOnly;
 
         private CustomerRow _row;
@@ -89,9 +86,7 @@ namespace Kazuko_FnB.UI.Dialogs
             : base("KHÁCH HÀNG - THÊM MỚI", "Thông tin khách hàng", BodyWidth96, 440)
         {
             _session = session ?? AppSession.Current;
-            _databasePath = _session.DatabasePath;
-            _repo = new CustomerRepository(_databasePath);
-            _formRepo = new FormRepository(_databasePath);
+            _service = new CustomerService(_session);
             _presetGroupId = presetGroupId;
             _isNew = string.IsNullOrEmpty(customerId);
             _readOnly = readOnly || (_isNew ? !CustomerRules.Can(session, RoleModes.Add) : !CustomerRules.Can(session, RoleModes.Edit));
@@ -139,30 +134,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            _group.SetItems(SafeLoad(LoadGroupLookupItems));
-            _employee.SetItems(SafeLoad(LoadEmployeeLookupItems));
-            _prepaidCard.SetItems(SafeLoad(LoadPrepaidCardLookupItems));
-        }
-
-        private static IList<LookupItem> SafeLoad(Func<IList<LookupItem>> loader)
-        {
-            try
-            {
-                return loader();
-            }
-            catch (Exception)
-            {
-                return new List<LookupItem>();
-            }
+            _group.SetItems(LoadGroupLookupItems());
+            _employee.SetItems(LoadEmployeeLookupItems());
+            _prepaidCard.SetItems(LoadPrepaidCardLookupItems());
         }
 
         private void InitNewRecord(string presetGroupId)
         {
             _isNew = true;
-            _row = CustomerRow.NewDefault();
-            _row.Code = _repo.NextCode();
-            _row.GroupId = string.IsNullOrEmpty(presetGroupId) ? null : presetGroupId;
-            _row.ProvinceId = DefaultProvinceId();
+            _row = _service.PrepareNewCustomer(presetGroupId);
             SetTitle("KHÁCH HÀNG - THÊM MỚI");
             BindRowToControls();
         }
@@ -170,7 +150,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void LoadExistingRecord(string customerId)
         {
             _isNew = false;
-            _row = _repo.LoadCustomer(customerId);
+            _row = _service.LoadCustomer(customerId);
             if (_row == null)
             {
                 _loadFailed = true;
@@ -193,7 +173,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _phone.Text = _row.Phone ?? "";
                 _email.Text = _row.Email ?? "";
                 _address.Text = _row.Address ?? "";
-                _province.SetItems(SafeLoad(LoadProvinceLookupItems));
+                _province.SetItems(LoadProvinceLookupItems());
                 _province.SelectId(_row.ProvinceId);
                 _taxCode.Text = _row.TaxCode ?? "";
                 _facebook.Text = _row.Facebook ?? "";
@@ -214,8 +194,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void ApplyPermissionsAndConfig()
         {
-            bool allowPrice = !_readOnly && SystemConfig.SuDungGiaTheoKhach;
-            bool allowCard = !_readOnly && SystemConfig.SuDungTheTraTruoc;
+            bool allowPrice = _service.CanEditPriceType(_readOnly);
+            bool allowCard = _service.CanEditPrepaidCard(_readOnly);
 
             _code.ReadOnly = _readOnly;
             _name.ReadOnly = _readOnly;
@@ -358,12 +338,6 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _birthday.Commit();
             decimal rawPoints = _points.Value;
-            if (!CustomerRules.IsValidInitialPoints(rawPoints))
-            {
-                ShowValidationError(CustomerText.PointsInvalid);
-                _points.Focus();
-                return false;
-            }
 
             _row.Code = _code.Text ?? "";
             _row.Name = _name.Text ?? "";
@@ -376,38 +350,24 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.TaxCode = _taxCode.Text ?? "";
             _row.Facebook = _facebook.Text ?? "";
             _row.Birthday = _birthday.NullableValue;
-            _row.InitialPoints = (int)rawPoints;
             if (_priceType.Enabled)
                 _row.PriceType = _priceType.SelectedIndex >= 0 ? _priceType.SelectedIndex : 0;
-            else if (_isNew)
-                _row.PriceType = 0;
             if (_prepaidCard.Enabled)
                 _row.PrepaidCardId = _prepaidCard.SelectedId;
-            else if (_isNew)
-                _row.PrepaidCardId = null;
             _row.Note = _note.Text ?? "";
 
-            CustomerSaveResult res;
-            bool isNew = _isNew;
-            try
-            {
-                var opts = new CustomerSaveOptions { AllowDuplicateName = SystemConfig.ChoPhepTrungTenKhachHang };
-                res = _repo.SaveCustomer(
-                    _row,
-                    AppSession.UserId ?? "admin",
-                    opts,
-                    id => AuditText.CustomerSavedEntries(_databasePath, _session, isNew, id, _row.Name, _row.Code));
-            }
-            catch (DataAccessException ex)
-            {
-                ShowValidationError("Không ghi được dữ liệu: " + ex.Message);
-                return false;
-            }
+            CustomerSaveResult res = _service.SaveCustomer(
+                _row,
+                rawPoints,
+                _isNew,
+                _priceType.Enabled,
+                _prepaidCard.Enabled);
 
             if (!res.Ok)
             {
                 ShowValidationError(res.ErrorMessage);
-                if (res.HasNameError) { _name.Focus(); _name.SelectAll(); }
+                if (res.ErrorMessage == CustomerText.PointsInvalid) { _points.Focus(); }
+                else if (res.HasNameError) { _name.Focus(); _name.SelectAll(); }
                 else if (res.HasCodeError) { _code.Focus(); _code.SelectAll(); }
                 return false;
             }

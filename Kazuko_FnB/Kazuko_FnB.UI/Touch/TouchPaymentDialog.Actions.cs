@@ -19,6 +19,7 @@ namespace Kazuko_FnB.UI.Touch
             _rawCard = "0";
             // Màn cảm ứng gốc KHÔNG tự điền thẻ trả trước gắn hồ sơ khách; chỉ trừ khi thu ngân chạm chọn thẻ.
             ResetPrepaidState();
+            ResetPointsState();
             _cashTendered = PaymentAllocationRules.CalcDefaultCash(netDue, 0m, 0m, 0m, false);
             _rawCash = FormatRaw(_cashTendered);
             _replaceOnNext = true;
@@ -229,7 +230,7 @@ namespace Kazuko_FnB.UI.Touch
             _cardAmount = cardValue;
             _rawCard = FormatRaw(cardValue);
             // Giống PaymentDialog.OnNonCashOrElectronicChanged: nhập tiền thẻ thì gợi ý lại tiền mặt còn lại.
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), CurrentPrepaidForCalc(), _cardAmount, 0m, false);
+            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), CurrentNonCashForCalc(), _cardAmount, 0m, false);
             _rawCash = FormatRaw(_cashTendered);
             SyncBankButtonVisibility();
             RefreshEditableDisplays();
@@ -241,13 +242,14 @@ namespace Kazuko_FnB.UI.Touch
             _btnCashVal.Text = NumberInput.FormatForDisplay(_cashTendered, 0, true);
             _btnCardVal.Text = NumberInput.FormatForDisplay(_cardAmount, 0, true);
             _btnPrepaidVal.Text = NumberInput.FormatForDisplay(_prepaidAmount, 0, true);
+            RefreshPointsDisplay();
         }
 
         private void UpdateChangeAndStatus()
         {
             decimal due = CurrentNetDue();
             decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            decimal nonCash = CurrentPrepaidForCalc();
+            decimal nonCash = CurrentNonCashForCalc();
             FundPaymentResult res = FundRules.SettlePayment(new FundPaymentInput
             {
                 Due = due,
@@ -356,7 +358,7 @@ namespace Kazuko_FnB.UI.Touch
                     Voucher = 0m,
                     PrepaidCard = prepaidToSend,
                     PrepaidCardId = prepaidToSend > 0m ? _prepaidCardId : null,
-                    PointsMoney = 0m,
+                    PointsMoney = CurrentPointsForCalc(),
                     PrintAfterClose = printAfterClose,
                     ConfirmDateTransfer = _dateTransferConfirmed
                 };

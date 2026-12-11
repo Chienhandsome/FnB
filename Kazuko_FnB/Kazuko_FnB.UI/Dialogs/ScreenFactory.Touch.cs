@@ -52,6 +52,12 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchReturnItemsDialog.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-thiet-lap-cot", StringComparison.Ordinal))
                 return TouchColumnChooserForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-chon-khach", StringComparison.Ordinal))
+                return TouchCustomerSearchDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-khach-hang", StringComparison.Ordinal))
+                return TouchCustomerEditDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-tru-diem", StringComparison.Ordinal))
+                return TouchRedeemPointsDialog.CreateForPreview();
             return null;
         }
     }

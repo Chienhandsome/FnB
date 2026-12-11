@@ -1779,6 +1779,9 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.LineNote.Catalog.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.BanhRang2.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.BanhRang2.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.TouchPos.CustomerPoints.Pay.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
@@ -1807,7 +1810,14 @@
     <Compile Include="Touch\TouchPaymentDialog.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Actions.cs" />
     <Compile Include="Touch\TouchPaymentDialog.Prepaid.cs" />
+    <Compile Include="Touch\TouchPaymentDialog.Points.cs" />
+    <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
+    <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />
+    <Compile Include="Touch\TouchLookupPickerDialog.cs" />
+    <Compile Include="Touch\TouchCustomerSearchDialog.cs" />
+    <Compile Include="Touch\TouchCustomerEditDialog.cs" />
+    <Compile Include="Touch\TouchCustomerEditDialog.Actions.cs" />
     <Compile Include="Touch\TouchOpenBillsDialog.cs" />
     <Compile Include="Touch\TouchDatePickerDialog.cs" />
     <Compile Include="Touch\TouchPrintTemplatePickerDialog.cs" />
@@ -1832,6 +1842,7 @@
     <Compile Include="Touch\TouchOrderForm.GridSettings.cs" />
     <Compile Include="Touch\TouchOrderForm.LineActions.cs" />
     <Compile Include="Touch\TouchOrderForm.TransferPay.cs" />
+    <Compile Include="Touch\TouchOrderForm.Customer.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -40,6 +40,7 @@ namespace Kazuko_FnB.UI.Touch
             AttachOutsideTapHide(_groupCol);
             AttachOutsideTapHide(_itemCol);
             AttachOutsideTapHide(_billHeader);
+            WireCustomerEvents();
         }
 
         private void AttachOutsideTapHide(Control container)

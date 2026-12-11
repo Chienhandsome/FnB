@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -16,35 +15,23 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private IList<LookupItem> LoadGroupLookupItems()
         {
-            return _formRepo.LoadAll(CatalogKeys.CustomerGroup);
+            return _service.LoadGroups();
         }
 
         private IList<LookupItem> LoadEmployeeLookupItems()
         {
-            return _formRepo.LoadAll(EmployeeText.TableName);
+            return _service.LoadEmployees();
         }
 
         // Giữ tỉnh khách đang có dù không còn hiện trong danh mục, để lưu lại không mất giá trị.
         private IList<LookupItem> LoadProvinceLookupItems()
         {
-            return new ProvinceRepository(_databasePath).LoadLookup(_row == null ? null : _row.ProvinceId);
-        }
-
-        private string DefaultProvinceId()
-        {
-            try
-            {
-                return new ProvinceRepository(_databasePath).LoadDefaultId();
-            }
-            catch (DataAccessException)
-            {
-                return null;
-            }
+            return _service.LoadProvinces(_row == null ? null : _row.ProvinceId);
         }
 
         private IList<LookupItem> LoadPrepaidCardLookupItems()
         {
-            return _formRepo.LoadAll(PrepaidCardText.TableName);
+            return _service.LoadPrepaidCards();
         }
     }
 }

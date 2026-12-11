@@ -177,7 +177,7 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             ResetPrepaidState();
             decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), 0m, cardForCalc, 0m, false);
+            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), CurrentPointsForCalc(), cardForCalc, 0m, false);
             _rawCash = FormatRaw(_cashTendered);
             if (_activeField == TouchPaymentInputField.Prepaid)
                 SelectInputField(TouchPaymentInputField.Cash);
@@ -205,7 +205,7 @@ namespace Kazuko_FnB.UI.Touch
             _prepaidAmount = amount < 0m ? 0m : amount;
             _rawPrepaid = FormatRaw(_prepaidAmount);
             decimal cardForCalc = SystemConfig.CoThanhToanThe ? _cardAmount : 0m;
-            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), _prepaidAmount, cardForCalc, 0m, false);
+            _cashTendered = PaymentAllocationRules.CalcDefaultCash(CurrentNetDue(), _prepaidAmount + CurrentPointsForCalc(), cardForCalc, 0m, false);
             _rawCash = FormatRaw(_cashTendered);
             SyncPrepaidButtonVisibility();
             RefreshEditableDisplays();
@@ -262,6 +262,12 @@ namespace Kazuko_FnB.UI.Touch
                 captions.Add(_btnPrepaidCaption);
                 vals.Add(_btnPrepaidVal);
                 sides.Add(_btnClearPrepaid);
+            }
+            if (_showPointsRow)
+            {
+                captions.Add(_lblPointsCaption);
+                vals.Add(_btnPointsVal);
+                sides.Add(_btnClearPoints);
             }
             captions.Add(_rowCaptions[5]);
             vals.Add(_lblChangeVal);

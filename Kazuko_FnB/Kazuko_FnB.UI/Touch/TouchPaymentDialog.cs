@@ -151,6 +151,7 @@ namespace Kazuko_FnB.UI.Touch
             _ctx = context;
             _dateTransferConfirmed = dateTransferConfirmed;
             _showPrepaidRow = SystemConfig.SuDungTheTraTruoc;
+            _showPointsRow = SystemConfig.SuDungDiemTichLuyDeThanhToan;
             InitBillIds();
 
             Text = "XÁC NHẬN THANH TOÁN";
@@ -243,6 +244,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnBankAccount.Click += delegate { PickBankAccount(); };
 
             BuildPrepaidControls();
+            BuildPointsControls();
 
             _lblStatus.Font = _statusFont;
             _lblStatus.ForeColor = TouchPalette.LoginErrorFore;

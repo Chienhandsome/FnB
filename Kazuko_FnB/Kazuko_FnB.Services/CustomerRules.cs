@@ -224,5 +224,32 @@ namespace Kazuko_FnB.Services
         {
             return Can(AppSession.Current, bit);
         }
+
+        /// <summary>
+        /// Lọc danh sách khách hàng đang dùng theo tên, mã khách hoặc điện thoại (không phân biệt dấu và hoa thường).
+        /// Dùng chung cho hộp chọn khách POS cảm ứng (khach-hang-tru-diem.md §2).
+        /// </summary>
+        public static List<CustomerLookupItem> FilterLookup(IList<CustomerLookupItem> items, string searchText)
+        {
+            var result = new List<CustomerLookupItem>();
+            if (items == null)
+                return result;
+
+            string query = CustomerText.FoldNoTrim((searchText ?? "").Trim());
+            for (int i = 0; i < items.Count; i++)
+            {
+                CustomerLookupItem item = items[i];
+                if (item == null)
+                    continue;
+                if (query.Length == 0
+                    || CustomerText.FoldNoTrim(item.Name ?? "").IndexOf(query, StringComparison.Ordinal) >= 0
+                    || CustomerText.FoldNoTrim(item.Code ?? "").IndexOf(query, StringComparison.Ordinal) >= 0
+                    || CustomerText.FoldNoTrim(item.Phone ?? "").IndexOf(query, StringComparison.Ordinal) >= 0)
+                {
+                    result.Add(item);
+                }
+            }
+            return result;
+        }
     }
 }
