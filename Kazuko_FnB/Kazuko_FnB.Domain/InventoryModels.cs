@@ -121,6 +121,18 @@ namespace Kazuko_FnB.Domain
         public decimal TotalSellValue { get; set; }
     }
 
+    /// <summary>Một dòng phát sinh nhập/xuất của mặt hàng, kèm tồn lũy kế (màn Chi tiết tồn kho cảm ứng).</summary>
+    public sealed class InventoryLedgerRow
+    {
+        public string DocumentNo { get; set; }
+        public DateTime? Date { get; set; }
+        public DateTime? TimeCreated { get; set; }
+        public string Description { get; set; }
+        public decimal QtyIn { get; set; }
+        public decimal QtyOut { get; set; }
+        public decimal Balance { get; set; }
+    }
+
     /// <summary>Một dòng tồn chi tiết theo từng kho cho mặt hàng đang chọn (màn Tồn nhiều kho, docs/specs/quan-tri-nho.md §4).</summary>
     public sealed class InventoryWarehouseDetailRow
     {

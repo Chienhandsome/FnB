@@ -152,6 +152,19 @@ namespace Kazuko_FnB.UI.Touch
             string dbPathBefore = _session.DatabasePath;
             try
             {
+                if (ScreenFactory.IsInventoryMenu(node) || ScreenFactory.IsAllWarehousesInventoryMenu(node))
+                {
+                    if (!InventoryRules.CanView(_session))
+                    {
+                        ShowWarning(InventoryConstants.NoPermission);
+                        return;
+                    }
+                    using (var stock = new TouchStockForm(_session))
+                        stock.ShowDialog(this);
+                    AfterScreenClosed(dbPathBefore);
+                    return;
+                }
+
                 if (ScreenFactory.TryOpen(this, node, _session))
                 {
                     AfterScreenClosed(dbPathBefore);

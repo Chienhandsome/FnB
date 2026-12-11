@@ -229,6 +229,32 @@ namespace Kazuko_FnB.Services
             return _repo.GetStockBalance(productId, warehouseId, upperExcl);
         }
 
+        /// <summary>
+        /// Sổ chi tiết tồn của một mặt hàng theo ngày tăng dần, kèm tồn lũy kế.
+        /// Mục "tất cả các kho" gộp mọi kho được phép; kho ngoài phạm vi trả rỗng.
+        /// </summary>
+        public List<InventoryLedgerRow> LoadStockLedger(string productId, string warehouseId)
+        {
+            if (!CanView || string.IsNullOrEmpty(productId) || string.IsNullOrEmpty(warehouseId))
+                return new List<InventoryLedgerRow>();
+
+            List<string> ids = LoadAllowedWarehouses().Select(w => w.Id).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            if (!InventoryRules.IsAllWarehousesSelection(warehouseId))
+                ids = ids.FindAll(id => string.Equals(id, warehouseId, StringComparison.Ordinal));
+
+            List<InventoryLedgerRow> rows = _repo.LoadStockLedger(productId, ids)
+                .OrderBy(r => r.Date ?? DateTime.MinValue)
+                .ThenBy(r => r.TimeCreated ?? DateTime.MinValue)
+                .ToList();
+            decimal balance = 0m;
+            foreach (InventoryLedgerRow r in rows)
+            {
+                balance += r.QtyIn - r.QtyOut;
+                r.Balance = balance;
+            }
+            return rows;
+        }
+
         private static void StripPriceFields(List<InventoryItemRow> rows)
         {
             foreach (InventoryItemRow r in rows)

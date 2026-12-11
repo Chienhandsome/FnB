@@ -60,3 +60,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Sơ đồ bàn theo giao diện thiết kế: Chiến bảo bỏ (11/12), cả hiển thị lẫn trình thiết kế. Phần POS cảm ứng còn lại: selftest và bấm thử.
 - Selftest main (11/12, Chiến bảo chạy): lần đầu 2046/1 do ca `GG Nhóm khách` tạo hai đợt KM cùng loại; sửa ca (gộp một đợt hai món) rồi đạt 2059/0.
 - Đợt 1 gói a (11/12, spec man-dot-1.md): hộp thông báo cảm ứng và màn Ghi chú. agy hết hạn mức giữa chừng, Claude viết nốt. Build đạt; không viết ca selftest mới, chưa xem bằng mắt, chưa bấm thử. Còn gói Tồn kho, Báo cáo.
+- Đợt 1 gói b (11/12): Tồn kho cảm ứng và Chi tiết tồn (Claude viết). Build đạt; sổ chi tiết khớp tồn trên bản sao DEMO.FDB (mới có 1 mặt hàng phát sinh). Chưa xem bằng mắt, chưa bấm thử. Lưới mặc định là bảng cột thẳng; đổi cột bằng bánh răng thì sang kiểu ô như các lưới cảm ứng khác. Còn gói Báo cáo.

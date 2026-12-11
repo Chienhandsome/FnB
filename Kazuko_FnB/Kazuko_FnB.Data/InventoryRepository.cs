@@ -263,6 +263,49 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        /// <summary>
+        /// Phát sinh nhập/xuất của một mặt hàng trên các kho, cùng điều kiện lọc với công thức tồn
+        /// nên tổng Nhập - Xuất bằng đúng số tồn trên lưới.
+        /// </summary>
+        public List<InventoryLedgerRow> LoadStockLedger(string productId, IList<string> warehouseIds)
+        {
+            if (string.IsNullOrEmpty(productId) || warehouseIds == null || warehouseIds.Count == 0)
+                return new List<InventoryLedgerRow>();
+
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                var list = new List<InventoryLedgerRow>();
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string whId in warehouseIds)
+                {
+                    if (string.IsNullOrEmpty(whId) || !seen.Add(whId))
+                        continue;
+                    DataTable dt = DbHelper.Table(conn, null,
+                        "SELECT H.NAME, H.NGAY, H.TIMECREATED, " +
+                        "CASE WHEN H.LOAI = 0 AND C.XUATVATTU = 30 THEN 'Xuất vật tư' " +
+                        "WHEN H.LOAI = 0 THEN 'Bán hàng' ELSE H.DIENGIAI END AS DIENGIAI, " +
+                        "COALESCE(C.SLNHAP, 0) AS SLNHAP, COALESCE(C.SLXUAT, 0) AS SLXUAT " +
+                        "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
+                        "WHERE C.DMATHANGID = @P AND C.DKHOHANGID = @W " +
+                        "AND " + ServiceOrderRepository.StockBalanceHeaderFilterSql,
+                        "@P", productId, "@W", whId);
+                    foreach (DataRow r in dt.Rows)
+                    {
+                        list.Add(new InventoryLedgerRow
+                        {
+                            DocumentNo = DbHelper.Str(r["NAME"]) ?? "",
+                            Date = r["NGAY"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(r["NGAY"]),
+                            TimeCreated = r["TIMECREATED"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(r["TIMECREATED"]),
+                            Description = DbHelper.Str(r["DIENGIAI"]) ?? "",
+                            QtyIn = DbHelper.Dec(r["SLNHAP"]),
+                            QtyOut = DbHelper.Dec(r["SLXUAT"])
+                        });
+                    }
+                }
+                return list;
+            });
+        }
+
         /// <summary>Đọc thông tin cơ bản (đơn vị, quy đổi, giá vốn) của một mặt hàng theo dõi tồn kho đang dùng.</summary>
         public InventoryItemRow LoadStockItemById(string productId)
         {

@@ -1825,6 +1825,9 @@
     <Compile Include="Touch\TouchMessageBox.cs" />
     <Compile Include="Touch\TouchMessageBox.Input.cs" />
     <Compile Include="Touch\TouchQuickNoteForm.cs" />
+    <Compile Include="Touch\TouchStockForm.cs" />
+    <Compile Include="Touch\TouchStockForm.Grid.cs" />
+    <Compile Include="Touch\TouchStockDetailForm.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
     <Compile Include="Touch\TouchPrepaidCardDialog.cs" />

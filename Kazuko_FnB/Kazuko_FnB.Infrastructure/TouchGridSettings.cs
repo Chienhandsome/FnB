@@ -163,6 +163,8 @@ namespace Kazuko_FnB.Infrastructure
         public const string KeySearchItem = "touch.searchItem";
         public const string KeyCustomers = "touch.customers";
 
+        public const string KeyStock = "touch.stock";
+
         public const string FieldMaKhach = "MAKHACH";
         public const string FieldName = "NAME";
         public const string FieldBan = "BAN";
@@ -196,6 +198,7 @@ namespace Kazuko_FnB.Infrastructure
             else if (config.GridKey == KeyStatsLines) def = CreateStatsLinesDefault();
             else if (config.GridKey == KeySearchItem) def = CreateSearchItemDefault();
             else if (config.GridKey == KeyCustomers) def = CreateCustomersDefault();
+            else if (config.GridKey == KeyStock) def = CreateStockDefault();
             if (def == null || config.ShowHeader)
                 return true;
 
@@ -380,6 +383,30 @@ namespace Kazuko_FnB.Infrastructure
                 {
                     MakeCol(FieldMaKhach, "Mã khách", TouchGridColumnAlign.Left, 0, true, 10f),
                     MakeCol(FieldName, "Tên khách hàng", TouchGridColumnAlign.Right, 1, true, 10f)
+                }
+            };
+        }
+
+        /// <summary>Lưới Tồn kho cảm ứng: tên cột giống màn desktop.</summary>
+        public static TouchGridConfig CreateStockDefault()
+        {
+            return new TouchGridConfig
+            {
+                GridKey = KeyStock,
+                RowCount = 9,
+                ColumnCount = 1,
+                Columns = new List<TouchGridColumnConfig>
+                {
+                    MakeCol("CODE", "Mã hàng", TouchGridColumnAlign.Left, 0, false, 9.5f),
+                    MakeCol(FieldName, "Tên mặt hàng", TouchGridColumnAlign.Left, 1, true, 10f),
+                    MakeCol("DVT", "ĐVT", TouchGridColumnAlign.Left, 2, false, 9.5f),
+                    MakeCol("TON", "Tồn kho", TouchGridColumnAlign.Right, 3, true, 10f),
+                    MakeCol("TON2", "Tồn 2 ĐVT", TouchGridColumnAlign.Left, 4, false, 9.5f),
+                    MakeCol("TONTOITHIEU", "Tồn tối thiểu", TouchGridColumnAlign.Right, 5, false, 9.5f),
+                    MakeCol("GIANHAP", "Giá nhập", TouchGridColumnAlign.Right, 6, false, 9.5f),
+                    MakeCol("GIAVON", "Giá vốn", TouchGridColumnAlign.Right, 7, false, 9.5f),
+                    MakeCol("GIATRIVON", "Giá trị vốn", TouchGridColumnAlign.Right, 8, false, 9.5f),
+                    MakeCol("GIATRIBAN", "Giá trị bán", TouchGridColumnAlign.Right, 9, false, 9.5f)
                 }
             };
         }
