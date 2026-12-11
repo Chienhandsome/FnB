@@ -1,6 +1,6 @@
 # Màn cảm ứng đợt 2: Hệ thống và Trợ giúp
 
-- Trạng thái: ĐÃ DUYỆT (Chiến 11/12/2026).
+- Trạng thái: **ĐÃ DUYỆT** (Chiến 11/12/2026).
 
 ## 1. Chung
 Theo [man-dot-1.md §1](man-dot-1.md): toàn màn hình, thanh tiêu đề, nút to, theo bảng màu; thoát thì về menu chính.

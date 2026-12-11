@@ -1,6 +1,6 @@
 # Màn cảm ứng đợt 3: Người dùng, phân quyền và Cấu hình
 
-- Trạng thái: ĐÃ DUYỆT (Chiến 11/12/2026). §4 chốt: làm đủ mọi trang như desktop.
+- Trạng thái: **ĐÃ DUYỆT** (Chiến 11/12/2026). §4 chốt: làm đủ mọi trang như desktop.
 
 ## 1. Chung
 Theo [man-dot-1.md §1](man-dot-1.md). Dữ liệu, quyền, kiểm tra và câu thông báo lấy từ màn desktop hiện có.
