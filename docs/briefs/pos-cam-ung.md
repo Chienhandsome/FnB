@@ -53,3 +53,4 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Selftest 11/12 (Chiến yêu cầu, main `5052a49`, bản sao CSDL): 2031 đạt, 0 lỗi, gồm 5 ca bánh răng đợt 2. Thay cho ghi chú "selftest mới chưa chạy" ở dòng trên. Vẫn chưa bấm thử.
 - Khách hàng + trừ điểm (11/12): đã xem app gốc, spec khach-hang-tru-diem.md đã duyệt. Giảm giá theo nhóm khách ở màn bán (desktop và cảm ứng) chưa có, để làm việc riêng.
 - Khách hàng + trừ điểm `b15787f` (11/12, https://github.com/Chienhandsome/FnB/issues/121): xong. Build đạt, selftest mới chưa chạy lần nào, chưa bấm thử, chưa xem ảnh hộp thanh toán có dòng Trừ tích lũy.
+- Selftest 11/12 sau khách hàng + trừ điểm (Chiến đồng ý, main `4d92331`, bản sao CSDL): 2039 đạt, 0 lỗi. Thay cho ghi chú "selftest mới chưa chạy". Vẫn chưa bấm thử, chưa xem ảnh hộp thanh toán có dòng Trừ tích lũy.
