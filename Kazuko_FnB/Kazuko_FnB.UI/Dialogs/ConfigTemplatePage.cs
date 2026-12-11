@@ -33,6 +33,12 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Người dùng bấm Sửa mẫu: (ID mẫu, tên mẫu).</summary>
         public event Action<string, string> EditRequested;
 
+        /// <summary>Cảm ứng không có cửa sổ chính để mở trình sửa mẫu: ẩn nút, chỉ xem danh sách.</summary>
+        internal void HideEditButton()
+        {
+            _edit.Visible = false;
+        }
+
         internal FlatButton EditButtonForTest { get { return _edit; } }
         internal bool IsLockedForTest { get { return !_browse.Visible; } }
         internal TextBox PasswordBoxForTest { get { return _password; } }

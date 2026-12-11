@@ -36,6 +36,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 DialogResult = DialogResult.OK;
                 Close();
             };
+            if (_touchScale > 1f)
+                _templatePage.HideEditButton();
             _flow.Controls.Add(_templatePage);
             _flow.ResumeLayout(true);
             ApplyDialogTheme();
