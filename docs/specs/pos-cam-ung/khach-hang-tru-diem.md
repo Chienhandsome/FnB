@@ -65,6 +65,7 @@
 ## 8. Đã chốt (Chiến duyệt các đề xuất, 11/12/2026)
 1. **(Tiền)** Bản gốc đổi khách thì đặt lại giảm giá từng dòng theo **nhóm khách** (bỏ khách thì về 0%, mất cả giảm
    giá đã chỉnh tay). Màn bán hàng của bản mới hiện không làm việc này, cả desktop lẫn cảm ứng. Đề xuất: giữ như
-   bản mới ở đợt này, làm giảm giá theo nhóm thành việc riêng cho cả hai màn.
+   bản mới ở đợt này, làm giảm giá theo nhóm thành việc riêng cho cả hai màn. Đã làm:
+   [giam-gia-nhom-khach.md](giam-gia-nhom-khach.md) (thay quyết định này).
 2. Chỉnh sửa ở bản gốc sửa khách nào khi hóa đơn chưa có khách: chưa kiểm. Đề xuất như §2.
 3. Có cần các nút Trước, Sau, Tạo mới, Sao chép, Xóa, Lưu & Mới trên form khách không? Đề xuất: không.
