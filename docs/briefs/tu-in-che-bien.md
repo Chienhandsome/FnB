@@ -14,6 +14,6 @@ Spec: [docs/specs/tu-in-che-bien/index.md](../specs/tu-in-che-bien/index.md). Is
 
 ## Còn / lưu ý
 - Câu hỏi mở của spec: 0 giây thì in ngay sau mỗi thay đổi; app gốc máy bàn có vẻ chỉ in lần đầu, chưa xác minh.
-- Chưa có ô cấu hình trên UI cho 2 thiết lập và số giây.
+- Ô cấu hình đã có sẵn: Cấu hình toàn hệ thống, nhóm "In HĐ và in chế biến" (kiểm 11/12 bằng CSDL và ảnh màn; câu "chưa có ô" trước đây sai). CSDL mẫu đang bật sẵn, chờ 10 giây.
 - Gửi bếp từ xa: nếu từ 2 lỗi ghi phiếu cùng lúc, câu báo có thể lặp dòng (đọc code, chưa thử).
 - Kiểm phạm vi chặn 1030 file ngoài worktree bị xóa: Chiến xác nhận đã gỡ Kazuko ERP và KAZUKO FnB trong lúc agy chạy.

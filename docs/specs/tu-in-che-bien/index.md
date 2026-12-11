@@ -38,7 +38,7 @@ Chuyển bàn, gộp bàn trên cảm ứng không tự in (như gốc); món ch
   (như gốc). Desktop: hiện cảnh báo nêu trạm lỗi. Sau đó việc đang làm (thanh toán, rời màn) vẫn tiếp tục.
 
 ## KHÔNG làm
-- Không thêm ô bật/tắt vào hộp Cấu hình (hiện cũng chưa có ô cho "In xuống bếp"); dùng giá trị sẵn có trong CSDL.
+- Không sửa hộp Cấu hình: ba ô (in xuống bếp, tự in sau khi gọi món, số giây chờ) đã có sẵn ở nhóm "In HĐ và in chế biến" (đính chính 11/12).
 - Không đổi đơn từ điện thoại (vẫn chỉ gửi khi bấm, chốt 08/12) và đơn ShopeeFood.
 - Không đổi cách tính món chưa in, quyền giảm món sau khi in, cấu trúc CSDL.
 
