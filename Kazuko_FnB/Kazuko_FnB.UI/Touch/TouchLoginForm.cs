@@ -167,15 +167,11 @@ namespace Kazuko_FnB.UI.Touch
             _btnLogin.Font = _btnFont;
             _btnLogin.FillColor = TouchPalette.LoginSubmitBack;
             _btnLogin.ForeColor = TouchPalette.TextLight;
-            _btnLogin.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnLogin.CornerRadius = 7;
             _btnLogin.Click += delegate { DoLogin(); };
 
             _btnReset.Font = _btnFont;
             _btnReset.FillColor = TouchPalette.LoginResetBack;
             _btnReset.ForeColor = TouchPalette.TextLight;
-            _btnReset.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnReset.CornerRadius = 7;
             _btnReset.Click += delegate { DoReset(); };
 
             SetupFooterLabel(_lblVersion, false);
@@ -183,8 +179,6 @@ namespace Kazuko_FnB.UI.Touch
 
             _btnClose.FillColor = TouchPalette.LoginPowerBack;
             _btnClose.ForeColor = TouchPalette.TextLight;
-            _btnClose.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnClose.CornerRadius = 8;
             _btnClose.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             _keyboard.AttachTarget(() => _activeBox ?? _txtPass);
@@ -211,8 +205,6 @@ namespace Kazuko_FnB.UI.Touch
         {
             btn.FillColor = TouchPalette.LoginKbButtonBack;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 5;
             btn.Click += delegate { ToggleKeyboardFor(target); };
         }
 

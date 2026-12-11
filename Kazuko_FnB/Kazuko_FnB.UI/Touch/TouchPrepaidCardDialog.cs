@@ -136,15 +136,11 @@ namespace Kazuko_FnB.UI.Touch
             _btnOk.Font = _btnFont;
             _btnOk.FillColor = TouchPalette.NumpadOkBack;
             _btnOk.ForeColor = TouchPalette.TextLight;
-            _btnOk.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnOk.CornerRadius = 8;
             _btnOk.Click += delegate { TryAccept(); };
 
             _btnCancel.Font = _btnFont;
             _btnCancel.FillColor = TouchPalette.NumpadCancelBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
-            _btnCancel.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnCancel.CornerRadius = 8;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[]

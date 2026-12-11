@@ -104,26 +104,20 @@ namespace Kazuko_FnB.UI.Touch
             _btnPrepaidCaption.Font = _capFont;
             _btnPrepaidCaption.FillColor = TouchPalette.PayPrepaidCaptionBack;
             _btnPrepaidCaption.ForeColor = TouchPalette.TextLight;
-            _btnPrepaidCaption.BorderColor = TouchPalette.ButtonLightBorder;
             _btnPrepaidCaption.MultiLine = true;
-            _btnPrepaidCaption.CornerRadius = 6;
             _btnPrepaidCaption.Visible = _showPrepaidRow;
             _btnPrepaidCaption.Click += delegate { PickPrepaidCard(); };
 
             _btnPrepaidVal.Font = _valFont;
             _btnPrepaidVal.FillColor = TouchPalette.PayPrepaidBoxBack;
             _btnPrepaidVal.ForeColor = TouchPalette.TextLight;
-            _btnPrepaidVal.BorderColor = TouchPalette.ButtonLightBorder;
             _btnPrepaidVal.SelectedBorderColor = TouchPalette.SelectedAreaBorder;
-            _btnPrepaidVal.CornerRadius = 8;
             _btnPrepaidVal.Visible = _showPrepaidRow;
             _btnPrepaidVal.Click += delegate { OnPrepaidFieldTapped(); };
 
             _btnClearPrepaid.Font = _statusFont;
             _btnClearPrepaid.FillColor = TouchPalette.PayPrepaidClearBack;
             _btnClearPrepaid.ForeColor = TouchPalette.TextLight;
-            _btnClearPrepaid.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnClearPrepaid.CornerRadius = 6;
             _btnClearPrepaid.Visible = false;
             _btnClearPrepaid.Click += delegate { ClearPrepaidCard(); };
 

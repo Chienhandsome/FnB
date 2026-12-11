@@ -66,8 +66,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnOk.Font = _btnFont;
             _btnOk.FillColor = TouchPalette.LineEditPlusBack;
             _btnOk.ForeColor = TouchPalette.TextLight;
-            _btnOk.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnOk.CornerRadius = 6;
             _btnOk.Click += delegate { DialogResult = DialogResult.OK; Close(); };
 
             Controls.AddRange(new Control[] { _header, _iconPanel, _lblMessage, _btnOk });

@@ -180,9 +180,7 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _btnFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
             btn.MultiLine = true;
-            btn.CornerRadius = 6;
         }
 
         public void ReloadData()

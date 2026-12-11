@@ -200,8 +200,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnDate.Font = _dateFont;
             _btnDate.FillColor = TouchPalette.StatsPillBack;
             _btnDate.ForeColor = TouchPalette.TextDark;
-            _btnDate.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnDate.CornerRadius = 6;
             _header.Controls.AddRange(new Control[] { _lblTitle, _lblDateCap, _btnDate });
 
             Label[] caps =
@@ -296,8 +294,6 @@ namespace Kazuko_FnB.UI.Touch
         {
             btn.Font = _tabFont;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 6;
         }
 
         private void SetupBottomBtn(TouchButton btn, Color fill)
@@ -305,8 +301,6 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _bottomBtnFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 8;
         }
 
         protected override void OnLayout(LayoutEventArgs levent)

@@ -170,8 +170,6 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _btnFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 8;
         }
 
         private void ConfirmChoice(decimal? transferQty)

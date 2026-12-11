@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI.Touch
             ForeColor = TouchPalette.TextLight;
             BorderColor = TouchPalette.ButtonLightBorder;
             SelectedBorderColor = TouchPalette.SelectedAreaBorder;
-            CornerRadius = 6;
+            CornerRadius = TouchPalette.ButtonCornerRadius;
             Cursor = Cursors.Hand;
             TabStop = false;
         }
@@ -102,6 +102,8 @@ namespace Kazuko_FnB.UI.Touch
 
         protected override void OnEnabledChanged(EventArgs e)
         {
+            if (!Enabled)
+                _pressed = false;
             base.OnEnabledChanged(e);
             Invalidate();
         }
@@ -115,53 +117,52 @@ namespace Kazuko_FnB.UI.Touch
             Color parentBg = Parent != null ? Parent.BackColor : TouchPalette.OrderBackground;
             g.Clear(parentBg);
 
-            Color fill = !Enabled
-                ? TouchPalette.PagerButtonDisabledBack
-                : _pressed
-                    ? TouchPalette.PressedShade(FillColor)
-                    : _hovered
-                        ? Draw.Lighten(FillColor, 0.06f)
-                        : FillColor;
+            Color baseFill = Enabled ? FillColor : TouchPalette.PagerButtonDisabledBack;
             Color fore = !Enabled
-                ? Draw.Mix(TouchPalette.ReadableForeColor(fill), fill, 0.35f)
+                ? Draw.Mix(TouchPalette.ReadableForeColor(baseFill), baseFill, 0.35f)
                 : ForeColor;
 
-            float penW = IsSelected ? 3f * s : 1.2f * s;
-            Color border = IsSelected ? SelectedBorderColor : BorderColor;
-            float inset = Math.Max(1f, penW / 2f);
-            var rect = new RectangleF(inset, inset, Math.Max(1f, Width - inset * 2f - 0.5f), Math.Max(1f, Height - inset * 2f - 0.5f));
-
-            using (GraphicsPath path = Draw.Rounded(rect, CornerRadius * s))
-            {
-                using (var br = new SolidBrush(fill))
-                    g.FillPath(br, path);
-                using (var pen = new Pen(border, penW))
-                    g.DrawPath(pen, path);
-            }
+            Rectangle faceRect = Touch3DSurface.DrawRaisedSurface(
+                g,
+                new RectangleF(0f, 0f, Width, Height),
+                baseFill,
+                SelectedBorderColor,
+                s,
+                Touch3DStyle.Button,
+                Enabled,
+                _pressed,
+                _hovered,
+                IsSelected,
+                CornerRadius);
 
             if (Glyph == TouchGlyphKind.Keyboard)
             {
-                PaintKeyboardGlyph(g, fore, s);
+                PaintKeyboardGlyph(g, faceRect, fore, s);
                 return;
             }
             if (Glyph == TouchGlyphKind.Power)
             {
-                PaintPowerGlyph(g, fore, s);
+                PaintPowerGlyph(g, faceRect, fore, s);
                 return;
             }
             if (Glyph == TouchGlyphKind.LeftArrow)
             {
-                PaintTriangleGlyph(g, fore, true);
+                PaintTriangleGlyph(g, faceRect, fore, true);
                 return;
             }
             if (Glyph == TouchGlyphKind.RightArrow)
             {
-                PaintTriangleGlyph(g, fore, false);
+                PaintTriangleGlyph(g, faceRect, fore, false);
                 return;
             }
 
-            int pad = (int)((RightAlignText ? 10 : 5) * s);
-            var textRect = new Rectangle(pad, pad / 2, Math.Max(4, Width - pad * 2), Math.Max(4, Height - pad));
+            int padX = (int)((RightAlignText ? 10 : 4) * s);
+            int padY = Math.Max(1, (int)(2 * s));
+            var textRect = new Rectangle(
+                faceRect.X + padX,
+                faceRect.Y + padY,
+                Math.Max(4, faceRect.Width - padX * 2),
+                Math.Max(4, faceRect.Height - padY * 2));
             TextFormatFlags flags = (RightAlignText ? TextFormatFlags.Right : TextFormatFlags.HorizontalCenter)
                 | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
             if (MultiLine)
@@ -172,13 +173,13 @@ namespace Kazuko_FnB.UI.Touch
             TextRenderer.DrawText(g, Text ?? "", Font, textRect, fore, flags);
         }
 
-        private void PaintTriangleGlyph(Graphics g, Color color, bool pointLeft)
+        private void PaintTriangleGlyph(Graphics g, Rectangle face, Color color, bool pointLeft)
         {
-            int size = Math.Max(10, Math.Min(Width, Height) * 52 / 100);
+            int size = Math.Max(10, Math.Min(face.Width, face.Height) * 52 / 100);
             int halfH = size / 2;
             int halfW = Math.Max(6, size * 48 / 100);
-            int cx = Width / 2;
-            int cy = Height / 2;
+            int cx = face.X + face.Width / 2;
+            int cy = face.Y + face.Height / 2;
             Point[] pts = pointLeft
                 ? new[]
                 {
@@ -196,12 +197,12 @@ namespace Kazuko_FnB.UI.Touch
                 g.FillPolygon(br, pts);
         }
 
-        private void PaintKeyboardGlyph(Graphics g, Color color, float s)
+        private void PaintKeyboardGlyph(Graphics g, Rectangle face, Color color, float s)
         {
-            int kw = Math.Min(Width - (int)(12 * s), (int)(26 * s));
-            int kh = Math.Min(Height - (int)(10 * s), (int)(18 * s));
-            int kx = (Width - kw) / 2;
-            int ky = (Height - kh) / 2;
+            int kw = Math.Min(face.Width - (int)(10 * s), (int)(26 * s));
+            int kh = Math.Min(face.Height - (int)(8 * s), (int)(18 * s));
+            int kx = face.X + (face.Width - kw) / 2;
+            int ky = face.Y + (face.Height - kh) / 2;
             using (var pen = new Pen(color, Math.Max(1.4f, 1.5f * s)))
             using (var br = new SolidBrush(color))
             {
@@ -219,11 +220,11 @@ namespace Kazuko_FnB.UI.Touch
             }
         }
 
-        private void PaintPowerGlyph(Graphics g, Color color, float s)
+        private void PaintPowerGlyph(Graphics g, Rectangle face, Color color, float s)
         {
-            int d = Math.Min(Width, Height) * 56 / 100;
-            int cx = Width / 2;
-            int cy = Height / 2;
+            int d = Math.Min(face.Width, face.Height) * 56 / 100;
+            int cx = face.X + face.Width / 2;
+            int cy = face.Y + face.Height / 2;
             var arcRect = new Rectangle(cx - d / 2, cy - d / 2 + (int)(2 * s), d, d);
             using (var pen = new Pen(color, Math.Max(3f, 3.6f * s)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             {

@@ -145,8 +145,6 @@ namespace Kazuko_FnB.UI.Touch
                     Font = _valFont,
                     FillColor = TouchPalette.InputSurface,
                     ForeColor = TouchPalette.TextDark,
-                    BorderColor = TouchPalette.ButtonLightBorder,
-                    CornerRadius = 6,
                     RightAlignText = true
                 };
                 var pct = new Label
@@ -177,15 +175,11 @@ namespace Kazuko_FnB.UI.Touch
             _btnApply.Font = _btnFont;
             _btnApply.FillColor = TouchPalette.LineEditPlusBack;
             _btnApply.ForeColor = TouchPalette.TextLight;
-            _btnApply.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnApply.CornerRadius = 8;
             _btnApply.Click += delegate { TryConfirm(); };
 
             _btnCancel.Font = _btnFont;
             _btnCancel.FillColor = TouchPalette.LineEditCancelBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
-            _btnCancel.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnCancel.CornerRadius = 8;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.Add(_btnApply);

@@ -72,7 +72,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnCancel.Font = _btnFont;
             _btnCancel.FillColor = TouchPalette.PayCancelBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
-            _btnCancel.CornerRadius = 8;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[] { _header, _grid, _btnCancel });

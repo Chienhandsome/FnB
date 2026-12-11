@@ -193,9 +193,7 @@ namespace Kazuko_FnB.UI.Touch
                     Text = NumberInput.FormatForDisplay(denom, 0, true),
                     Font = _denomFont,
                     FillColor = TouchPalette.PayDenomBack,
-                    ForeColor = TouchPalette.TextLight,
-                    BorderColor = TouchPalette.ButtonLightBorder,
-                    CornerRadius = 8
+                    ForeColor = TouchPalette.TextLight
                 };
                 decimal captured = denom;
                 btn.Click += delegate { ApplyDenomination(captured); };
@@ -233,8 +231,6 @@ namespace Kazuko_FnB.UI.Touch
 
             _btnBackspace.FillColor = TouchPalette.PayBackspaceBack;
             _btnBackspace.ForeColor = TouchPalette.TextLight;
-            _btnBackspace.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnBackspace.CornerRadius = 8;
             _btnBackspace.Click += delegate { HandleBackspace(); };
 
             SetupEditableField(_btnCardVal);
@@ -243,8 +239,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnBankAccount.Font = _statusFont;
             _btnBankAccount.FillColor = TouchPalette.PrimaryButtonBack;
             _btnBankAccount.ForeColor = TouchPalette.TextLight;
-            _btnBankAccount.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnBankAccount.CornerRadius = 6;
             _btnBankAccount.MultiLine = true;
             _btnBankAccount.Click += delegate { PickBankAccount(); };
 
@@ -307,9 +301,7 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _valFont;
             btn.FillColor = TouchPalette.InputSurface;
             btn.ForeColor = TouchPalette.TextDark;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
             btn.SelectedBorderColor = TouchPalette.SelectedAreaBorder;
-            btn.CornerRadius = 8;
         }
 
         private TouchButton CreateKeypadButton(string key)
@@ -319,9 +311,7 @@ namespace Kazuko_FnB.UI.Touch
                 Text = key,
                 Font = _keyFont,
                 FillColor = TouchPalette.NumpadKeyBack,
-                ForeColor = TouchPalette.TextLight,
-                BorderColor = TouchPalette.ButtonLightBorder,
-                CornerRadius = 8
+                ForeColor = TouchPalette.TextLight
             };
             string captured = key;
             btn.Click += delegate { HandleDigitKey(captured); };
@@ -335,8 +325,6 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _actionFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 8;
         }
 
         protected override void OnLayout(LayoutEventArgs levent)

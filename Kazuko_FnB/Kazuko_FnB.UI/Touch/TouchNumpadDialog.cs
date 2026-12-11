@@ -218,8 +218,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnBackspace.Font = _keyFont;
             _btnBackspace.FillColor = TouchPalette.NumpadBackspaceBack;
             _btnBackspace.ForeColor = TouchPalette.TextLight;
-            _btnBackspace.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnBackspace.CornerRadius = 6;
             _btnBackspace.Click += delegate { PressBackspace(); };
 
             _txtNote.Font = _subFont;
@@ -258,15 +256,11 @@ namespace Kazuko_FnB.UI.Touch
             _btnOk.Font = _titleFont;
             _btnOk.FillColor = TouchPalette.NumpadOkBack;
             _btnOk.ForeColor = TouchPalette.TextLight;
-            _btnOk.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnOk.CornerRadius = 6;
             _btnOk.Click += delegate { TryConfirm(); };
 
             _btnCancel.Font = _titleFont;
             _btnCancel.FillColor = TouchPalette.NumpadCancelBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
-            _btnCancel.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnCancel.CornerRadius = 6;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.Add(_header);
@@ -287,8 +281,6 @@ namespace Kazuko_FnB.UI.Touch
                 Font = _keyFont,
                 FillColor = TouchPalette.NumpadKeyBack,
                 ForeColor = TouchPalette.TextLight,
-                BorderColor = TouchPalette.ButtonLightBorder,
-                CornerRadius = 6,
                 Enabled = enabled
             };
             string captured = key;

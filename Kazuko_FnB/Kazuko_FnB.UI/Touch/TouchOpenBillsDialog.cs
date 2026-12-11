@@ -127,8 +127,6 @@ namespace Kazuko_FnB.UI.Touch
             _btnClose.Font = _btnFont;
             _btnClose.FillColor = TouchPalette.OpenBillCloseBack;
             _btnClose.ForeColor = TouchPalette.TextLight;
-            _btnClose.BorderColor = TouchPalette.ButtonLightBorder;
-            _btnClose.CornerRadius = 8;
             _btnClose.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.Add(_header);

@@ -58,55 +58,57 @@ namespace Kazuko_FnB.UI.Touch
 
             if (HasPager)
                 PaintPagerBar(g, s);
+            base.OnPaint(e);
         }
 
         /// <summary>Vẽ ô món ăn/đồ uống một hàng ngang: tên căn trái (đậm), giá căn phải (đậm) như ảnh gốc.</summary>
         private void PaintItemRow(Graphics g, Rectangle rect, TouchGridTile tile, int itemIndex, bool pressed, float s)
         {
-            Color fill = ResolvePaintBackColor(tile, itemIndex);
-            if (pressed)
-                fill = TouchPalette.PressedShade(fill);
-            Color fore = tile.ForeColor.IsEmpty ? TouchPalette.ReadableForeColor(fill) : tile.ForeColor;
-            Color border = tile.IsSelected
-                ? SelectedBorderColor
-                : (tile.BorderColor.IsEmpty ? TouchPalette.TableTileBorder : tile.BorderColor);
-            float penW = tile.IsSelected ? 3f * s : 1.2f * s;
+            Color baseFill = ResolvePaintBackColor(tile, itemIndex);
+            Color effectiveFill = pressed ? TouchPalette.PressedShade(baseFill) : baseFill;
+            Color fore = tile.ForeColor.IsEmpty ? TouchPalette.ReadableForeColor(effectiveFill) : tile.ForeColor;
 
-            var rf = new RectangleF(rect.X + 0.5f, rect.Y + 0.5f, rect.Width - 1f, rect.Height - 1f);
-            using (GraphicsPath path = Draw.Rounded(rf, 6f * s))
-            {
-                using (var br = new SolidBrush(fill))
-                    g.FillPath(br, path);
-                using (var pen = new Pen(border, penW))
-                    g.DrawPath(pen, path);
-            }
+            Rectangle face = Touch3DSurface.DrawRaisedSurface(
+                g,
+                new RectangleF(rect.X, rect.Y, rect.Width, rect.Height),
+                baseFill,
+                SelectedBorderColor,
+                s,
+                Touch3DStyle.Tile,
+                true,
+                pressed,
+                false,
+                tile.IsSelected);
 
-            int pad = Math.Max(6, (int)(10 * s));
+            int padX = Math.Max(6, (int)(10 * s));
+            int padY = Math.Max(1, (int)(2 * s));
+            int innerH = Math.Max(14, face.Height - padY * 2);
             string priceText = tile.RightTopText ?? "";
             int priceW = 0;
             if (priceText.Length > 0)
             {
-                priceW = Math.Min(rect.Width * 40 / 100, TextRenderer.MeasureText(priceText, _titleFont).Width + (int)(8 * s));
-                var priceRect = new Rectangle(rect.Right - pad - priceW, rect.Y + 2, priceW, Math.Max(14, rect.Height - 4));
+                priceW = Math.Min(face.Width * 40 / 100, TextRenderer.MeasureText(priceText, _titleFont).Width + (int)(8 * s));
+                var priceRect = new Rectangle(face.Right - padX - priceW, face.Y + padY, priceW, innerH);
                 TextRenderer.DrawText(g, priceText, _titleFont, priceRect, fore,
                     TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
 
-            int nameW = Math.Max(20, rect.Width - pad * 2 - (priceW > 0 ? priceW + (int)(6 * s) : 0));
+            int nameW = Math.Max(20, face.Width - padX * 2 - (priceW > 0 ? priceW + (int)(6 * s) : 0));
             bool hasSub = !string.IsNullOrEmpty(tile.Subtitle);
             if (hasSub)
             {
-                int topH = Math.Max(14, (rect.Height - 4) * 54 / 100);
-                var nameRect = new Rectangle(rect.X + pad, rect.Y + 2, nameW, topH);
+                int topH = Math.Max(14, innerH * 54 / 100);
+                var nameRect = new Rectangle(face.X + padX, face.Y + padY, nameW, topH);
                 TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, nameRect, fore,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                var subRect = new Rectangle(rect.X + pad, nameRect.Bottom, nameW, Math.Max(12, rect.Bottom - nameRect.Bottom - 2));
+                int subBottom = face.Bottom - padY;
+                var subRect = new Rectangle(face.X + padX, nameRect.Bottom, nameW, Math.Max(12, subBottom - nameRect.Bottom));
                 TextRenderer.DrawText(g, tile.Subtitle, _subFont, subRect, fore,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
             else
             {
-                var nameRect = new Rectangle(rect.X + pad, rect.Y + 2, nameW, Math.Max(14, rect.Height - 4));
+                var nameRect = new Rectangle(face.X + padX, face.Y + padY, nameW, innerH);
                 TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, nameRect, fore,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
@@ -154,47 +156,50 @@ namespace Kazuko_FnB.UI.Touch
 
         private void PaintTileCell(Graphics g, Rectangle rect, TouchGridTile tile, int itemIndex, bool pressed, float s)
         {
-            Color fill = ResolvePaintBackColor(tile, itemIndex);
-            if (pressed)
-                fill = TouchPalette.PressedShade(fill);
-            Color fore = tile.ForeColor.IsEmpty ? TouchPalette.ReadableForeColor(fill) : tile.ForeColor;
-            Color border = tile.IsSelected
-                ? SelectedBorderColor
-                : (tile.BorderColor.IsEmpty ? TouchPalette.TableTileBorder : tile.BorderColor);
-            float penW = tile.IsSelected ? 3.2f * s : 1.2f * s;
+            Color baseFill = ResolvePaintBackColor(tile, itemIndex);
+            Color effectiveFill = pressed ? TouchPalette.PressedShade(baseFill) : baseFill;
+            Color fore = tile.ForeColor.IsEmpty ? TouchPalette.ReadableForeColor(effectiveFill) : tile.ForeColor;
 
-            var rf = new RectangleF(rect.X + 0.5f, rect.Y + 0.5f, rect.Width - 1f, rect.Height - 1f);
-            using (GraphicsPath path = Draw.Rounded(rf, 6f * s))
-            {
-                using (var br = new SolidBrush(fill))
-                    g.FillPath(br, path);
-                using (var pen = new Pen(border, penW))
-                    g.DrawPath(pen, path);
-            }
+            Rectangle face = Touch3DSurface.DrawRaisedSurface(
+                g,
+                new RectangleF(rect.X, rect.Y, rect.Width, rect.Height),
+                baseFill,
+                SelectedBorderColor,
+                s,
+                Touch3DStyle.Tile,
+                true,
+                pressed,
+                false,
+                tile.IsSelected);
 
-            int pad = Math.Max(3, (int)(5 * s));
-            int top = rect.Y + pad;
-            int bottom = rect.Bottom - pad;
+            int padX = Math.Max(3, (int)(5 * s));
+            int padY = Math.Max(2, (int)(3 * s));
+            int top = face.Y + padY;
+            int bottom = face.Bottom - padY;
+            int contentW = Math.Max(4, face.Width - padX * 2);
 
-            if (!string.IsNullOrEmpty(tile.CornerBadge) && rect.Height >= (int)(44 * s))
+            if (!string.IsNullOrEmpty(tile.CornerBadge) && face.Height >= (int)(40 * s))
             {
                 int badgeH = Math.Max(15, TextRenderer.MeasureText("Ag", _badgeFont).Height);
-                var badgeRect = new Rectangle(rect.X + pad, top, Math.Max(4, rect.Width - pad * 2), badgeH);
+                var badgeRect = new Rectangle(face.X + padX, top, contentW, badgeH);
                 TextRenderer.DrawText(g, tile.CornerBadge, _badgeFont, badgeRect, fore,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 top += badgeH + 1;
             }
 
-            if (!string.IsNullOrEmpty(tile.Subtitle) && rect.Height >= (int)(36 * s))
+            if (!string.IsNullOrEmpty(tile.Subtitle) && face.Height >= (int)(32 * s))
             {
-                int subH = Math.Max(16, TextRenderer.MeasureText("Ag", _subFont).Height);
-                var subRect = new Rectangle(rect.X + pad, bottom - subH, Math.Max(4, rect.Width - pad * 2), subH);
-                TextRenderer.DrawText(g, tile.Subtitle, _subFont, subRect, fore,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                bottom -= subH + 1;
+                int subH = Math.Max(15, TextRenderer.MeasureText("Ag", _subFont).Height);
+                if (bottom - top >= subH + 14)
+                {
+                    var subRect = new Rectangle(face.X + padX, bottom - subH, contentW, subH);
+                    TextRenderer.DrawText(g, tile.Subtitle, _subFont, subRect, fore,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    bottom -= subH + 1;
+                }
             }
 
-            var titleRect = new Rectangle(rect.X + pad, top, Math.Max(4, rect.Width - pad * 2), Math.Max(14, bottom - top));
+            var titleRect = new Rectangle(face.X + padX, top, contentW, Math.Max(14, bottom - top));
             TextRenderer.DrawText(g, tile.Title ?? "", _titleFont, titleRect, fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
@@ -269,16 +274,20 @@ namespace Kazuko_FnB.UI.Touch
 
         private void PaintPagerBtn(Graphics g, Rectangle rect, string text, bool enabled, bool pressed, float s)
         {
-            Color fill = !enabled
-                ? TouchPalette.PagerButtonDisabledBack
-                : pressed
-                    ? TouchPalette.PressedShade(TouchPalette.PagerButtonBack)
-                    : TouchPalette.PagerButtonBack;
-            Color fore = enabled ? TouchPalette.TextLight : Draw.Mix(TouchPalette.TextLight, fill, 0.45f);
-            using (GraphicsPath path = Draw.Rounded(rect, 5f * s))
-            using (var br = new SolidBrush(fill))
-                g.FillPath(br, path);
-            TextRenderer.DrawText(g, text, _pagerFont, rect, fore,
+            Color baseFill = enabled ? TouchPalette.PagerButtonBack : TouchPalette.PagerButtonDisabledBack;
+            Color fore = enabled ? TouchPalette.TextLight : Draw.Mix(TouchPalette.TextLight, baseFill, 0.45f);
+            Rectangle face = Touch3DSurface.DrawRaisedSurface(
+                g,
+                new RectangleF(rect.X, rect.Y, rect.Width, rect.Height),
+                baseFill,
+                SelectedBorderColor,
+                s,
+                Touch3DStyle.Tile,
+                enabled,
+                pressed,
+                false,
+                false);
+            TextRenderer.DrawText(g, text, _pagerFont, face, fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
     }

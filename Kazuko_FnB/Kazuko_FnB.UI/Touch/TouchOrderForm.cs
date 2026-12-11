@@ -287,6 +287,12 @@ namespace Kazuko_FnB.UI.Touch
             _itemCol.Controls.Add(_itemGrid);
 
             Controls.AddRange(new Control[] { _leftCol, _billCol, _groupCol, _itemCol });
+            Touch3DSurface.AttachBillFrameStyle(
+                _billHeader,
+                _lineGrid,
+                _totalsPanel,
+                _groupCol,
+                _lblTienHangVal, _lblGiamGiaPct, _lblGiamGiaVal, _lblExtraVal, _lblTongCongVal);
         }
 
         private static void SetupPillLabel(Label l, Color back, Font font, ContentAlignment align)
@@ -304,9 +310,7 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _btnFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
             btn.MultiLine = true;
-            btn.CornerRadius = 6;
         }
 
         protected override void OnLayout(LayoutEventArgs levent)

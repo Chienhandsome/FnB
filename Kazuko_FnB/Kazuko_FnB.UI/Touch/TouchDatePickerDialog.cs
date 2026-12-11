@@ -127,9 +127,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 var btn = new TouchButton
                 {
-                    Font = _dayFont,
-                    CornerRadius = 6,
-                    BorderColor = TouchPalette.ButtonLightBorder
+                    Font = _dayFont
                 };
                 int captured = i;
                 btn.Click += delegate { OnDayClicked(captured); };
@@ -159,8 +157,6 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _navFont;
             btn.FillColor = TouchPalette.NumpadKeyBack;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 6;
             btn.Click += onClick;
         }
 
@@ -169,8 +165,6 @@ namespace Kazuko_FnB.UI.Touch
             btn.Font = _btnFont;
             btn.FillColor = fill;
             btn.ForeColor = TouchPalette.TextLight;
-            btn.BorderColor = TouchPalette.ButtonLightBorder;
-            btn.CornerRadius = 8;
             btn.Click += onClick;
         }
 

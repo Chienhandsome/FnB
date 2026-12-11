@@ -93,8 +93,7 @@ namespace Kazuko_FnB.UI.Touch
                     {
                         Text = lbl,
                         Font = _keyFont,
-                        PreventFocus = true,
-                        CornerRadius = 5
+                        PreventFocus = true
                     };
                     StyleKey(btn, lbl);
                     string captured = lbl;

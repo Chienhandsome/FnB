@@ -159,6 +159,29 @@ namespace Kazuko_FnB.Theme
         public static readonly Color BorderColor = Color.FromArgb(220, 228, 236);
         public static readonly Color ButtonLightBorder = Color.FromArgb(228, 234, 240);
 
+        // Thông số và màu khối/bóng 3D dùng chung cho POS cảm ứng (phương án A)
+        public const int ButtonCornerRadius = 10;
+        public const float ButtonDepthPx = 5f;
+        public const float ButtonShadowPx = 3f;
+        public const float ButtonPressShiftPx = 4f;
+        public const float ButtonBorderWidthPx = 2f;
+        public const float SelectedBorderWidthPx = 3f;
+        public const float DisabledMaxDepthPx = 2f;
+        public const float LowButtonHeightThresholdPx = 34f;
+
+        public const int TileCornerRadius = 8;
+        public const float TileDepthPx = 4f;
+        public const float TileShadowPx = 2f;
+        public const float TilePressShiftPx = 3f;
+        public const float TileBorderWidthPx = 2f;
+
+        public static readonly Color ShadowColorOuter = Color.FromArgb(24, 0, 0, 0);
+        public static readonly Color ShadowColorInner = Color.FromArgb(50, 0, 0, 0);
+        public static readonly Color ShadowColorPressed = Color.FromArgb(32, 0, 0, 0);
+        public static readonly Color SoftBoxShadowOuter = Color.FromArgb(18, 0, 0, 0);
+        public static readonly Color SoftBoxShadowInner = Color.FromArgb(40, 0, 0, 0);
+        public static readonly Color BillFrameBorderColor = Color.FromArgb(172, 190, 208);
+
         // Chữ
         public static readonly Color TextDark = Color.FromArgb(22, 32, 46);
         public static readonly Color TextMuted = Color.FromArgb(88, 102, 120);
@@ -199,7 +222,7 @@ namespace Kazuko_FnB.Theme
         /// <summary>Màu nhấn nhẹ khi giữ ngón tay trên nút/ô.</summary>
         public static Color PressedShade(Color baseColor)
         {
-            double lum = (0.299 * baseColor.R + 0.587 * baseColor.G + 0.114 * baseColor.B) / 255.0;
+            double lum = RelativeLuminance(baseColor);
             if (lum > 0.5)
                 return Color.FromArgb(
                     MathMax(0, baseColor.R - 26),
@@ -209,6 +232,56 @@ namespace Kazuko_FnB.Theme
                 MathMin(255, baseColor.R + 28),
                 MathMin(255, baseColor.G + 28),
                 MathMin(255, baseColor.B + 28));
+        }
+
+        /// <summary>Màu sáng nhẹ khi rê chuột lên nút cảm ứng.</summary>
+        public static Color HoverShade(Color baseColor)
+        {
+            return BlendColor(baseColor, Color.White, 0.06f);
+        }
+
+        /// <summary>
+        /// Viền 2px cho nút/ô 3D: suy ra trực tiếp từ màu nền của chính nút (sáng hơn nền).
+        /// Với nền rất sáng gần trắng (ô nhập/phím sáng), giảm nhẹ độ sáng để viền không bị chìm.
+        /// </summary>
+        public static Color ButtonBorderShade(Color fill)
+        {
+            double lum = RelativeLuminance(fill);
+            if (lum > 0.82)
+                return BlendColor(fill, Color.Black, 0.16f);
+            float amount = lum < 0.20 ? 0.36f : 0.28f;
+            return BlendColor(fill, Color.White, amount);
+        }
+
+        /// <summary>Cạnh dưới đậm tạo khối 3D: màu tối hơn suy ra trực tiếp từ màu nền của chính nút.</summary>
+        public static Color ButtonBottomEdgeShade(Color fill)
+        {
+            double lum = RelativeLuminance(fill);
+            if (lum > 0.82)
+                return BlendColor(fill, Color.Black, 0.26f);
+            float amount = lum < 0.22 ? 0.50f : 0.38f;
+            return BlendColor(fill, Color.Black, amount);
+        }
+
+        /// <summary>Viền 1px mảnh cho ô tổng tiền / thẻ phẳng, suy ra từ màu nền ô.</summary>
+        public static Color FlatBoxBorderShade(Color fill)
+        {
+            return BlendColor(fill, Color.Black, 0.24f);
+        }
+
+        private static double RelativeLuminance(Color c)
+        {
+            return (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255.0;
+        }
+
+        private static Color BlendColor(Color a, Color b, float t)
+        {
+            if (t < 0f) t = 0f;
+            if (t > 1f) t = 1f;
+            return Color.FromArgb(
+                (int)(a.R + (b.R - a.R) * t),
+                (int)(a.G + (b.G - a.G) * t),
+                (int)(a.B + (b.B - a.B) * t));
         }
 
         public static Font CreateBodyFont(float sizeDelta = 0f, FontStyle style = FontStyle.Regular)
