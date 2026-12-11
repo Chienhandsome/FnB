@@ -38,3 +38,5 @@ Spec: `docs/specs/pos-cam-ung/` — Chiến duyệt 11/12; đêm 11/12 giao agy 
 - Chuyển món: desktop vẫn cho chuyển dòng combo, cảm ứng chặn theo bản cảm ứng gốc.
 - Thống kê: TỔNG theo bản gốc không cộng voucher, thẻ trả trước, trừ tích lũy, công nợ; mẫu kết ca mới Prepare, chưa in ra giấy.
 - Kiểm đồ: món chưa in bếp mà đã trả thì phiếu chế biến in cả dòng gọi lẫn dòng âm; trả món mua vẫn giữ món tặng khuyến mại.
+- Style nút nổi 3D `2cb7cf4` (11/12, phương án A): Chiến bấm thử, báo ổn. Không chạy selftest, nên ca kiểm màu ô và cắt chữ
+  chưa chạy lại sau khi đổi style.

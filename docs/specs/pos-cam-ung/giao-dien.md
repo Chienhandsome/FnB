@@ -66,3 +66,9 @@ có bánh răng, chưa bấm thử.
 
 ## Chưa xem trên app gốc
 Hủy hóa đơn, ghi chú, đổi giá, giảm giá dòng, chuyển hóa đơn, in chế biến, gộp bàn. Xem trước khi làm từng hộp.
+
+## Kiểu nút nổi 3D (Chiến duyệt 11/12, phương án A)
+
+Khác bản gốc về kiểu vẽ, giữ nguyên màu từng chức năng và bố cục. Nút, ô món, ô bàn, nút lật trang: viền sáng theo màu
+của chính nó, cạnh dưới đậm, bóng mềm, bấm thì lún; ô đang chọn viền vàng dày. Dòng món, dòng bảng giữ phẳng. Khung
+hóa đơn và ô tổng tiền có viền, bóng nhẹ. Vẽ chung ở `Touch/Touch3DSurface.cs`.
