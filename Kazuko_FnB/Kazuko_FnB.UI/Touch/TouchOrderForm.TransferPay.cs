@@ -24,6 +24,48 @@ namespace Kazuko_FnB.UI.Touch
         internal Func<PaymentDialogContext, bool, PaymentExecutionResult> PaymentDialogOverrideForTest { get; set; }
         internal ServiceTableInfo CurrentTableForTest { get { return _table; } }
 
+        private void DoCheckItems()
+        {
+            if (_bill == null || string.IsNullOrEmpty(_bill.Id) || _table == null)
+            {
+                ShowWarning(ServiceOrderConstants.SelectTableFirst);
+                return;
+            }
+
+            UserSession authSession = ResolvePermissionSession(ServiceOrderConstants.FuncXoaGiamMon, "Kiểm đồ / Trả đồ");
+            if (authSession == null)
+                return;
+
+            ServiceOrderHeader freshBill = _service.LoadBill(_bill.Id);
+            if (freshBill == null)
+            {
+                ShowWarning("Hóa đơn đã bị hủy hoặc không còn tồn tại.");
+                return;
+            }
+            if (freshBill.PaidFlag != 0)
+            {
+                ShowWarning(ServiceOrderConstants.BillAlreadyPaid);
+                return;
+            }
+            _bill = freshBill;
+            RenderBill();
+
+            List<ReturnableItemRow> groups = ReturnItemRules.BuildReturnableGroups(_bill.Lines);
+            if (groups.Count == 0)
+            {
+                ShowWarning(SalesManageConstants.NoReturnableItems);
+                return;
+            }
+
+            List<ReturnableItemRow> confirmed = TouchReturnItemsDialog.Ask(
+                this, _bill.Name, _table.Name, groups, _canViewPrice, SuppressPopup);
+            if (confirmed == null || confirmed.Count == 0)
+                return;
+
+            ServiceOpResult res = _service.ReturnItems(_bill.Id, _table.Id, confirmed, authSession);
+            ApplyMutationResult(res, null);
+        }
+
         private void DoMoveTable()
         {
             string earlyErr = TableTransferRules.CheckEarlyMoveOrMergeBlock(

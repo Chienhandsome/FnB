@@ -110,6 +110,7 @@ namespace Kazuko_FnB.UI.Touch
         internal Label GiamGiaLabelForTest { get { return _lblGiamGiaVal; } }
         internal Label TongCongLabelForTest { get { return _lblTongCongVal; } }
         internal TouchButton CancelBillButtonForTest { get { return _btnCancelBill; } }
+        internal TouchButton CheckItemsButtonForTest { get { return _btnCheckItems; } }
         internal TouchButton DiscountButtonForTest { get { return _btnDiscount; } }
         internal TouchButton MoveTableButtonForTest { get { return _btnMoveTable; } }
         internal TouchButton MergeTableButtonForTest { get { return _btnMergeTable; } }
@@ -192,6 +193,11 @@ namespace Kazuko_FnB.UI.Touch
             }
         }
 
+        private bool ShowCheckItemsButton
+        {
+            get { return _showCheckItems && _bill != null && !string.IsNullOrEmpty(_bill.Id); }
+        }
+
         private void BuildControls()
         {
             _leftCol.BackColor = TouchPalette.OrderBackground;
@@ -204,7 +210,7 @@ namespace Kazuko_FnB.UI.Touch
             SetupLeftBtn(_btnPay, TouchPalette.OrderPayBack);
             SetupLeftBtn(_btnClose, TouchPalette.OrderCloseBack);
 
-            _btnCheckItems.Visible = _showCheckItems;
+            _btnCheckItems.Visible = ShowCheckItemsButton;
             _btnPay.Visible = _canViewPrice;
 
             _leftCol.Controls.AddRange(new Control[]
@@ -336,7 +342,9 @@ namespace Kazuko_FnB.UI.Touch
         {
             int bw = Math.Max(56, colW - pad * 2);
             var bottomButtons = new List<TouchButton>();
-            if (_showCheckItems)
+            bool showCheck = ShowCheckItemsButton;
+            _btnCheckItems.Visible = showCheck;
+            if (showCheck)
                 bottomButtons.Add(_btnCheckItems);
             bottomButtons.Add(_btnDiscount);
             bottomButtons.Add(_btnMoveTable);

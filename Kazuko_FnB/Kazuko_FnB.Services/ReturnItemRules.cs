@@ -35,16 +35,13 @@ namespace Kazuko_FnB.Services
                 if (string.Equals(line.ProductTypeId, ProductRules.TypeHourlyService, StringComparison.Ordinal))
                     continue;
 
-                bool isOpen = string.IsNullOrEmpty(line.ProductId)
-                    || string.Equals(line.ProductTypeId, ProductRules.TypeOpen, StringComparison.Ordinal);
-                string key = string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}\u001F{1}\u001F{2}\u001F{3}\u001F{4}",
-                    line.ProductId ?? "",
-                    isOpen ? (line.ItemName ?? "") : "",
+                string key = BuildGroupKey(
+                    line.ProductId,
+                    line.ProductTypeId,
+                    line.ItemName,
                     line.UnitPrice,
                     line.DiscountRate,
-                    line.UnitId ?? "");
+                    line.UnitId);
 
                 ReturnableItemRow group;
                 if (!byKey.TryGetValue(key, out group))
@@ -155,6 +152,36 @@ namespace Kazuko_FnB.Services
             };
             OrderCalculator.RecalcLine(line);
             return line;
+        }
+
+        /// <summary>Tạo khóa gộp nhóm trả đồ theo (mặt hàng, [tên nếu món mở], đơn giá, % giảm, ĐVT).</summary>
+        public static string BuildGroupKey(
+            string productId,
+            string productTypeId,
+            string itemName,
+            decimal unitPrice,
+            decimal discountRate,
+            string unitId)
+        {
+            bool isOpen = string.IsNullOrEmpty(productId)
+                || string.Equals(productTypeId, ProductRules.TypeOpen, StringComparison.Ordinal);
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "{0}\u001F{1}\u001F{2}\u001F{3}\u001F{4}",
+                productId ?? "",
+                isOpen ? (itemName ?? "") : "",
+                unitPrice,
+                discountRate,
+                unitId ?? "");
+        }
+
+        /// <summary>Thông báo khi số lượng trả lại vượt quá số lượng đã gọi còn lại.</summary>
+        public static string FormatReturnQtyExceeded(decimal returnQty, decimal orderQty)
+        {
+            return string.Format(
+                "Số lượng trả lại ({0}) vượt quá số lượng gọi ({1})",
+                NumberInput.FormatForDisplay(returnQty, 2, true),
+                NumberInput.FormatForDisplay(orderQty, 2, true));
         }
 
         /// <summary>Tạo câu nội dung lưu vết Trả đồ theo §2.3: "Trả lại 'x', số lượng: n đơn giá: p".</summary>

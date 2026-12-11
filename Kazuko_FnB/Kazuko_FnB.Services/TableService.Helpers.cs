@@ -33,6 +33,7 @@ namespace Kazuko_FnB.Services
             {
                 ServiceOrderLine match = header.Lines.Find(l =>
                     !l.IsComboChild && !l.IsMaterialExport && !l.IsPromoGift
+                    && l.Quantity > 0m
                     && string.Equals(l.ProductId, product.Id, StringComparison.Ordinal)
                     && (l.IsPromoDiscounted || (l.DiscountRate == 0m && !l.DiscountByMoney))
                     && string.Equals(l.Note ?? "", cleanNote, StringComparison.Ordinal)
@@ -282,6 +283,24 @@ namespace Kazuko_FnB.Services
             return header.Lines.Find(l =>
                 string.Equals(l.Id, lineId, StringComparison.Ordinal)
                 && !l.IsComboChild && !l.IsMaterialExport && !l.IsPromoGift);
+        }
+
+        /// <summary>Tìm dòng cha chỉnh sửa được và chặn dòng trả đồ số lượng âm để tránh làm sai số lượng/giá.</summary>
+        private static ServiceOrderLine FindEditablePositiveParentLine(ServiceOrderHeader header, string lineId, out string errorMessage)
+        {
+            errorMessage = null;
+            ServiceOrderLine line = FindEditableParentLine(header, lineId);
+            if (line == null)
+            {
+                errorMessage = ServiceOrderConstants.SelectLineToReduce;
+                return null;
+            }
+            if (line.Quantity < 0m)
+            {
+                errorMessage = ServiceOrderConstants.NegativeReturnLineEditBlocked;
+                return null;
+            }
+            return line;
         }
 
         private static decimal RateForDrinkType(string drinkTypeId, GroupDiscountInput input)

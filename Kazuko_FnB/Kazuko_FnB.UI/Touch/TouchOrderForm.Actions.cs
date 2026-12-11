@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Touch
         private void WireEvents()
         {
             _btnCancelBill.Click += delegate { ClearLineSelection(); DoCancelBill(); };
-            _btnCheckItems.Click += delegate { ClearLineSelection(); NotifyFeatureInProgress(); };
+            _btnCheckItems.Click += delegate { ClearLineSelection(); DoCheckItems(); };
             _btnDiscount.Click += delegate { ClearLineSelection(); DoApplyGroupDiscount(); };
             _btnMoveTable.Click += delegate { ClearLineSelection(); DoMoveTable(); };
             _btnMergeTable.Click += delegate { ClearLineSelection(); DoMergeTable(); };
@@ -182,6 +182,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void RenderBill()
         {
+            _btnCheckItems.Visible = ShowCheckItemsButton;
             if (_bill == null)
             {
                 _lblDate.Text = "NGÀY --";
@@ -235,7 +236,9 @@ namespace Kazuko_FnB.UI.Touch
                     RightBottomText = _canViewPrice && l.DiscountRate > 0m
                         ? "-" + NumberInput.FormatForDisplay(l.DiscountRate, 2, true) + "%"
                         : "",
-                    ForeColor = l.IsPromoGift ? TouchPalette.PromoFore : TouchPalette.TextDark
+                    ForeColor = l.IsPromoGift
+                        ? TouchPalette.PromoFore
+                        : (l.Quantity < 0m ? TouchPalette.TotalHighlightFore : TouchPalette.TextDark)
                 });
             }
             if (!selectionStillExists)
@@ -423,13 +426,6 @@ namespace Kazuko_FnB.UI.Touch
             RenderBill();
             if (!string.IsNullOrEmpty(res.PromotionWarning))
                 ShowWarning(res.PromotionWarning);
-        }
-
-        private void NotifyFeatureInProgress()
-        {
-            LastMessageForTest = TouchModeRunner.FeatureInProgressMessage;
-            if (!SuppressPopup)
-                Msg.Info(this, TouchModeRunner.FeatureInProgressMessage);
         }
 
         private void ShowWarning(string message)

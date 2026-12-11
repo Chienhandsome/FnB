@@ -82,6 +82,7 @@ namespace Kazuko_FnB.Domain
         public const string DeleteReasonRequired = "Mời bạn nhập lý do xóa món.";
         public const string WrongReducePassword = "Mật khẩu không đúng, vui lòng nhập lại!";
         public const string NoPermission = "Bạn không có quyền thực hiện chức năng này.";
+        public const string NegativeReturnLineEditBlocked = "Không thể chỉnh sửa dòng trả đồ (số lượng âm).";
         public const string NotSupportedYet = "Chức năng này chưa hỗ trợ trong phiên bản hiện tại.";
         public const string InvoiceDataErrorBase = "Tổng tiền hóa đơn bị sai, vui lòng kiểm tra lại";
         public const string InvoiceDataErrorComponent = "Tổng tiền hóa đơn bị sai, vui lòng kiểm tra lại (1)";

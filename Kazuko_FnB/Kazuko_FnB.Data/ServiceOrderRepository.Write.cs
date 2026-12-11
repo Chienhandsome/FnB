@@ -385,6 +385,25 @@ namespace Kazuko_FnB.Data
                 "@I", lineId, "@B", billId);
         }
 
+        /// <summary>Đọc cột STATUS của hóa đơn trong transaction (30 = đang hoạt động).</summary>
+        public static int GetBillStatusIn(FbConnection conn, FbTransaction tx, string billId)
+        {
+            if (string.IsNullOrEmpty(billId))
+                return 0;
+            return DbHelper.Int(DbHelper.Scalar(conn, tx,
+                "SELECT COALESCE(STATUS, 0) FROM TDONHANG WHERE ID = @I",
+                "@I", billId));
+        }
+
+        /// <summary>Ghi TDONHANG.GIOTRADO = giờ máy chủ cho hóa đơn đang mở (DATHANHTOAN = 0) khi Kiểm đồ / Trả đồ.</summary>
+        public static int UpdateOpenBillReturnTimeIn(FbConnection conn, FbTransaction tx, string billId, string actorId, DateTime serverNow)
+        {
+            return DbHelper.Exec(conn, tx,
+                "UPDATE TDONHANG SET GIOTRADO = @GTD, USERMODIFIEDID = @U, TIMEMODIFIED = @GTD " +
+                "WHERE ID = @ID AND COALESCE(DATHANHTOAN, 0) = 0",
+                "@GTD", serverNow, "@U", actorId ?? "", "@ID", billId);
+        }
+
         /// <summary>Chạy một khối công việc ghi DB trong một transaction duy nhất (P1).</summary>
         public void RunInTransaction(Action<FbConnection, FbTransaction> work)
         {

@@ -42,6 +42,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchPrepaidCardDialog.CreateForPreview();
             if (string.Equals(id, "cam-ung-thong-ke", StringComparison.Ordinal))
                 return TouchStatsForm.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-kiem-do", StringComparison.Ordinal))
+                return TouchReturnItemsDialog.CreateForPreview(session);
             return null;
         }
     }

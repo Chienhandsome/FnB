@@ -124,6 +124,11 @@ namespace Kazuko_FnB.Services
                     outcome = TableTransferResult.Fail("Không thể chuyển dòng hàng tặng khuyến mại.");
                     return;
                 }
+                if (rawLine.Quantity < 0m)
+                {
+                    outcome = TableTransferResult.Fail(ServiceOrderConstants.NegativeReturnLineEditBlocked);
+                    return;
+                }
 
                 bool moveAll = !req.TransferQty.HasValue
                     || req.TransferQty.Value < 0m

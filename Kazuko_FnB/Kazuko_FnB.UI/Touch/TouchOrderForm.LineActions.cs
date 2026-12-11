@@ -58,6 +58,11 @@ namespace Kazuko_FnB.UI.Touch
             ServiceOrderLine line = SelectedParentLine();
             if (_bill == null || _table == null || line == null)
                 return;
+            if (line.Quantity < 0m)
+            {
+                ShowWarning(ServiceOrderConstants.NegativeReturnLineEditBlocked);
+                return;
+            }
             ServiceOpResult res = _service.IncreaseLineQty(_bill.Id, _table.Id, line.Id, delta);
             ApplyMutationResult(res, line.Id);
         }
@@ -68,6 +73,11 @@ namespace Kazuko_FnB.UI.Touch
             if (_bill == null || _table == null || line == null)
             {
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
+                return;
+            }
+            if (line.Quantity < 0m)
+            {
+                ShowWarning(ServiceOrderConstants.NegativeReturnLineEditBlocked);
                 return;
             }
             string password;
@@ -179,6 +189,11 @@ namespace Kazuko_FnB.UI.Touch
                 ShowWarning(ServiceOrderConstants.SelectLineToReduce);
                 return;
             }
+            if (line.Quantity < 0m)
+            {
+                ShowWarning(ServiceOrderConstants.NegativeReturnLineEditBlocked);
+                return;
+            }
             string password;
             if (!TryObtainReducePassword("Xóa món: " + line.ItemName, out password))
                 return;
@@ -214,6 +229,11 @@ namespace Kazuko_FnB.UI.Touch
             ServiceOrderLine line = SelectedParentLine();
             if (_bill == null || _table == null || line == null)
                 return;
+            if (line.Quantity < 0m)
+            {
+                ShowWarning(ServiceOrderConstants.NegativeReturnLineEditBlocked);
+                return;
+            }
             TouchLineEditChoice choice = TouchLineEditDialog.Ask(this, line, _canViewPrice, SuppressPopup);
             if (choice == null || choice.Action == TouchLineEditAction.None)
                 return;

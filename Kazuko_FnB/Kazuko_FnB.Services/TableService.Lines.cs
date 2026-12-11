@@ -125,10 +125,11 @@ namespace Kazuko_FnB.Services
                     return;
                 }
                 ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                ServiceOrderLine line = FindEditableParentLine(header, lineId);
+                string lineErr;
+                ServiceOrderLine line = FindEditablePositiveParentLine(header, lineId, out lineErr);
                 if (line == null)
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
+                    outcome = ServiceOpResult.Fail(lineErr);
                     return;
                 }
 
@@ -214,10 +215,11 @@ namespace Kazuko_FnB.Services
                 }
 
                 ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                ServiceOrderLine line = FindEditableParentLine(header, lineId);
+                string lineErr;
+                ServiceOrderLine line = FindEditablePositiveParentLine(header, lineId, out lineErr);
                 if (line == null)
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
+                    outcome = ServiceOpResult.Fail(lineErr);
                     return;
                 }
 
@@ -311,10 +313,11 @@ namespace Kazuko_FnB.Services
                 }
 
                 ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                ServiceOrderLine line = FindEditableParentLine(header, lineId);
+                string lineErr;
+                ServiceOrderLine line = FindEditablePositiveParentLine(header, lineId, out lineErr);
                 if (line == null)
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
+                    outcome = ServiceOpResult.Fail(lineErr);
                     return;
                 }
                 if (newQty == line.Quantity)
@@ -432,10 +435,11 @@ namespace Kazuko_FnB.Services
                 }
 
                 ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                ServiceOrderLine line = FindEditableParentLine(header, lineId);
+                string lineErr;
+                ServiceOrderLine line = FindEditablePositiveParentLine(header, lineId, out lineErr);
                 if (line == null)
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.SelectLineToReduce);
+                    outcome = ServiceOpResult.Fail(lineErr);
                     return;
                 }
 
