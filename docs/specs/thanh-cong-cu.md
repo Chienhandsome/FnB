@@ -21,7 +21,7 @@ Ghi chú, Thoát, Tùy chỉnh nằm sát mép phải (Chiến dặn 03/12).
 
 `[nút người dùng chọn, có vạch ngăn] | Ghi chú · Báo cáo · Thoát · Tùy chỉnh` (Báo cáo thêm lại 08/12, cố định)
 
-Bộ mặc định = các nút đang có hôm nay trừ "Báo cáo": Dịch vụ, Quản lý, Doanh thu, Mặt hàng, Hoạt động, KQKD, Tồn kho (giữ vạch ngăn như hiện tại).
+Bộ mặc định (Chiến chốt 11/12/2026): Dịch vụ, Quản lý, Doanh thu, Mặt hàng, Hoạt động, KQKD, Tồn kho, AppFood, Từ xa, HĐĐT, Nợ KH, Nợ NCC; không có vạch ngăn giữa các nút này.
 
 ## Hộp thoại "Tùy chỉnh thanh công cụ"
 

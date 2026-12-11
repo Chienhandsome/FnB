@@ -129,6 +129,70 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        // Bộ nút mặc định Chiến chốt 11/12/2026: sau các nút lấy từ DB là các nút dưới đây, không có vạch ngăn giữa chúng.
+        private static readonly string[] DefaultAfterDb =
+        {
+            AppFoodUi.MenuId, RemoteOrderUi.MenuId, EInvoiceUi.ListMenuId,
+            "Công nợ khách hàng", "Công nợ nhà cung cấp"
+        };
+
+        private static void CompleteDefaultToolbar(MenuModel model)
+        {
+            // Vạch ngăn trước "Ghi chú" mở đầu khối cố định; mọi vạch ngăn đứng trước nó đều bỏ.
+            int note = model.Toolbar.FindIndex(n => n.Id == "tb.note");
+            int at = note > 0 && model.Toolbar[note - 1].IsSeparator ? note - 1 : Math.Max(note, 0);
+            for (int i = at - 1; i >= 0; i--)
+                if (model.Toolbar[i].IsSeparator)
+                {
+                    model.Toolbar.RemoveAt(i);
+                    at--;
+                }
+
+            foreach (string key in DefaultAfterDb)
+            {
+                MenuNode leaf = null;
+                foreach (MenuNode root in model.Roots) // đã lọc theo quyền và cấu hình
+                {
+                    leaf = FindLeaf(root, key);
+                    if (leaf != null)
+                        break;
+                }
+                if (leaf == null || model.Toolbar.Exists(n => n.Id == leaf.Id))
+                    continue;
+                model.Toolbar.Insert(at++, new MenuNode
+                {
+                    Id = leaf.Id,
+                    Title = ShortToolbarTitle(leaf.Title),
+                    FullTitle = leaf.Title,
+                    RawName = leaf.RawName,
+                    FunctionId = leaf.FunctionId,
+                    Shortcut = leaf.Shortcut,
+                    Action = leaf.Action,
+                    StableDescId = leaf.StableDescId,
+                    FormId = leaf.FormId,
+                    Operation = leaf.Operation,
+                    Loai = leaf.Loai,
+                    VisibleConfigId = leaf.VisibleConfigId
+                });
+            }
+        }
+
+        private static MenuNode FindLeaf(MenuNode n, string idOrTitle)
+        {
+            if (n.IsSeparator)
+                return null;
+            if (n.IsLeaf)
+                return n.Id == idOrTitle || string.Equals((n.Title ?? "").Trim(), idOrTitle, StringComparison.OrdinalIgnoreCase)
+                    ? n : null;
+            foreach (MenuNode c in n.Children)
+            {
+                MenuNode f = FindLeaf(c, idOrTitle);
+                if (f != null)
+                    return f;
+            }
+            return null;
+        }
+
         private static MenuNode FindLeafByTitle(MenuNode n, string title, FunctionPermissions perms, Dictionary<string, int> configById, int? prepaidCardConfigVal)
         {
             if (n.Hidden || n.IsSeparator || !IsVisibleByConfig(n, configById, prepaidCardConfigVal))
