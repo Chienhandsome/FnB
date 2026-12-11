@@ -28,7 +28,7 @@ namespace Kazuko_FnB.Data
             new WarehouseReferenceColumn("TLUUTAM", "DKHOXUATID")
         };
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT K.ID, K.NAME, K.DCUAHANGID, COALESCE(K.CHOPHEPAMKHO, 0) AS CHOPHEPAMKHO, " +
             "K.SIMAGEID, K.NOTE, COALESCE(K.STATUS, 0) AS STATUS, " +
             "K.USERCREATEDID, K.TIMECREATED, K.USERMODIFIEDID, K.TIMEMODIFIED, " +

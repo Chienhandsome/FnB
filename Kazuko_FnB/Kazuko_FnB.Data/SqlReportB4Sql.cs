@@ -8,13 +8,13 @@ namespace Kazuko_FnB.Data
     internal static class SqlReportB4Sql
     {
         // Lookup mặt hàng riêng cho THEKHO (Quy tắc 4: STATUS = 30 và loại '0' hoặc '2').
-        public const string StockCardProductLookup =
+        public static string StockCardProductLookup =>
             "SELECT ID, NAME FROM DMATHANG " +
             "WHERE STATUS = @S AND (COALESCE(DLOAIMATHANGID, '0') = '0' OR DLOAIMATHANGID = '2') " +
             "ORDER BY NAME";
 
         // TONKHO (4b5b6d54): BÁO CÁO HÀNG TỒN KHO — không lọc TDONHANG.STATUS, @ToDate truyền 0 giờ của ngày chọn.
-        public const string InventoryStock = @"
+        public static string InventoryStock => @"
 SELECT A.*, A.GIAVON * TON AS GIATRIVON, A.GIABAN * TON AS GIATRIBAN FROM
     (
         SELECT 
@@ -31,7 +31,7 @@ SELECT A.*, A.GIAVON * TON AS GIATRIVON, A.GIABAN * TON AS GIATRIBAN FROM
     WHERE A.TON <> 0";
 
         // XNT (cc7ff016): BÁO CÁO TỔNG HỢP XUẤT NHẬP TỒN — nguyên văn SQL trong code.cs gốc.
-        public const string StockInOutSummary = @"
+        public static string StockInOutSummary => @"
 SELECT A.*, 
     A.SLNHAP * A.GIAVON AS GTNHAP, 
     A.SLXUAT * A.GIAVON AS GTXUAT, 
@@ -74,7 +74,7 @@ SELECT A.*,
     STATUS = 30 AND (CAST(@DNHOMMATHANGID AS VARCHAR(36)) = '' OR DNHOMMATHANGID = @DNHOMMATHANGID)) A";
 
         // XNT-CT (dc1361e9): BÁO CÁO TỔNG HỢP XUẤT NHẬP TỒN CHI TIẾT — không lọc ngày, giữ nguyên văn SQL gốc.
-        public const string StockInOutDetail = @"
+        public static string StockInOutDetail => @"
 SELECT
     NHOM, CODE, NAME, DVT
     ,SUM(TONDAU) AS TONDAU
@@ -111,13 +111,13 @@ FROM
 )t GROUP BY NHOM, CODE, NAME, DVT, QUYDOI ORDER BY NHOM, NAME";
 
         // THEKHO (e3689095): THẺ KHO — 2 câu SQL trong code.cs gốc.
-        public const string StockCardOpening = @"
+        public static string StockCardOpening => @"
 SELECT COALESCE(SUM(COALESCE(SLNHAP, 0) - COALESCE(SLXUAT, 0)), 0) AS SOLUONG FROM TDONHANGCHITIET INNER JOIN TDONHANG ON TDONHANG.ID = TDONHANGCHITIET.TDONHANGID
     WHERE DMATHANGID = @DMATHANGID AND (CAST(@DKHOID AS VARCHAR(36)) = '' OR TDONHANGCHITIET.DKHOHANGID = @DKHOID)
     AND ((LOAI = 0 AND DATHANHTOAN = 30) OR LOAI IS NULL OR LOAI <> 0)
     AND NGAY < @TUNGAY";
 
-        public const string StockCardMovements = @"
+        public static string StockCardMovements => @"
 SELECT 
     TDONHANG.NAME AS SOPHIEU, NGAY, 
 CASE WHEN LOAI = 0 AND XUATVATTU = 30 THEN 'Xuất vật tư'
@@ -128,7 +128,7 @@ AND NGAY BETWEEN @TUNGAY AND @DENNGAY  AND ((LOAI = 0 AND DATHANHTOAN = 30) OR L
 ORDER BY NGAY, TDONHANG.TIMECREATED";
 
         // HSD-TON (04b53620): BÁO CÁO HÀNG TỒN KHO CÓ HẠN DÙNG — @ToDate truyền 0 giờ của ngày chọn.
-        public const string ExpiryInventoryStock = @"
+        public static string ExpiryInventoryStock => @"
 SELECT DMATHANG.CODE AS MAHANG, DMATHANG.NAME AS TENHANG, 
 (SELECT NAME FROM DDONVITINH WHERE ID = DMATHANG.DDONVITINHID) AS DVT,
 (SELECT NAME FROM DNHOMMATHANG WHERE ID = DMATHANG.DNHOMMATHANGID) AS NHOMHANG,
@@ -145,7 +145,7 @@ WHERE DMATHANG.COHANSUDUNG = 30 AND DMATHANG.STATUS = 30
 HAVING SUM(COALESCE(SLNHAP, 0) - COALESCE(SLXUAT, 0)) <> 0 AND HANSUDUNG IS NOT NULL";
 
         // HSD-HET (bea7422c): BÁO CÁO HÀNG ĐÃ HẾT HẠN — giữ <= DATEADD(1 DAY TO @ToDate), @ToDate truyền 0 giờ.
-        public const string ExpiredStock = @"
+        public static string ExpiredStock => @"
 SELECT DMATHANG.CODE AS MAHANG, DMATHANG.NAME AS TENHANG, 
 (SELECT NAME FROM DDONVITINH WHERE ID = DMATHANG.DDONVITINHID) AS DVT,
 (SELECT NAME FROM DNHOMMATHANG WHERE ID = DMATHANG.DNHOMMATHANGID) AS NHOMHANG,
@@ -162,7 +162,7 @@ WHERE DMATHANG.COHANSUDUNG = 30 AND DMATHANG.STATUS = 30
       HAVING SUM(COALESCE(SLNHAP, 0) - COALESCE(SLXUAT, 0)) <> 0";
 
         // HSD-THEO (791e3b0d): BÁO CÁO THEO HẠN DÙNG — @FromDate 0 giờ, @ToDate 23:59:59.
-        public const string StockByExpiry = @"
+        public static string StockByExpiry => @"
 SELECT DMATHANG.CODE AS MAHANG, DMATHANG.NAME AS TENHANG, 
 (SELECT NAME FROM DDONVITINH WHERE ID = DMATHANG.DDONVITINHID) AS DVT,
 (SELECT NAME FROM DNHOMMATHANG WHERE ID = DMATHANG.DNHOMMATHANGID) AS NHOMHANG,

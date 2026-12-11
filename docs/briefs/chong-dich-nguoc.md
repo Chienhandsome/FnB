@@ -25,3 +25,9 @@ Ngày 11/12/2026, base `9cb8526`. Làm theo bốn bước đã bàn (không có 
 ## Chưa kiểm
 - Chiến cài bộ cài 1.0.0 ngày 11/12, mở lên thấy bình thường. In thử ổn (Chiến). Chưa chạy order điện thoại, KDS, TV, AppFood, HĐĐT trên bản đã làm rối.
 - Chưa quét antivirus. Chưa thử cho AI đọc bản trước và sau. Selftest không chạy.
+
+## Đợt 2 (11/12, base `7299af0`)
+- 102 hằng SQL `const` (41 file) đổi sang thuộc tính hoặc biến cục bộ; 1333 giá trị chuỗi trước và sau giống nhau.
+- Bật `anti tamper`. Trên đĩa: 1530/2000 thân hàm của `Data.dll` không đọc được, chuỗi `FROM T...` còn 0 (trước 76).
+- 47/49 màn giống bản thường (2 màn lệch như đợt 1), màn chính, đăng nhập mở được; `Test-Rules.ps1` đạt.
+- Chiến cài và in thử bản này: ổn. Chưa kiểm phần mạng. Selftest không chạy.

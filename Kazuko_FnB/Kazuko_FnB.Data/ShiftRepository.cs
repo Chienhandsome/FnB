@@ -23,7 +23,7 @@ namespace Kazuko_FnB.Data
             new ShiftReferenceColumn("TBANGLUONGCHITIET", "DCALAMVIECID", "dòng chấm công")
         };
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT C.ID, C.NAME, C.TUGIO, C.DENGIO, COALESCE(C.TILELUONG, 0) AS TILELUONG, " +
             "C.NOTE, COALESCE(C.STATUS, 0) AS STATUS, " +
             "C.USERCREATEDID, C.TIMECREATED, C.USERMODIFIEDID, C.TIMEMODIFIED, " +

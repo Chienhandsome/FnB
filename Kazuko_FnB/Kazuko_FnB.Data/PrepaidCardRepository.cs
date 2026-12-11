@@ -16,7 +16,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = PrepaidCardText.ActiveStatus;
         public const int DeletedStatus = PrepaidCardText.DeletedStatus;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT C.ID, C.NAME, C.NOTE, C.DNHOMTHETRATRUOCID, COALESCE(C.KHOA, 0) AS KHOA, " +
             "C.NGAYHETHAN, COALESCE(C.STATUS, 0) AS STATUS, " +
             "C.USERCREATEDID, C.TIMECREATED, C.USERMODIFIEDID, C.TIMEMODIFIED, " +

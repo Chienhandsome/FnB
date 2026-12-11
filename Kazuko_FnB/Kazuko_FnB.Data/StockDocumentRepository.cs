@@ -16,7 +16,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = StockDocumentConstants.ActiveStatus;
         public const int DeletedStatus = StockDocumentConstants.DeletedStatus;
 
-        private const string SelectColumns =
+        private static string SelectColumns =>
             "H.ID, H.NAME, H.NGAY, COALESCE(H.LOAI, 0) AS LOAI, COALESCE(H.STATUS, 0) AS STATUS, " +
             "COALESCE(H.DATHANHTOAN, 0) AS DATHANHTOAN, H.DKHOXUATID, H.DKHONHAPID, H.DCUAHANGID, " +
             "H.DNHACUNGCAPID, H.DNHANVIENXUATID, H.DNHANVIENNHAPID, H.DIENGIAI, H.NOTE, " +
@@ -30,7 +30,7 @@ namespace Kazuko_FnB.Data
             "COALESCE(NVX.NAME, '') AS EXPEMPNAME, COALESCE(NVN.NAME, '') AS IMPEMPNAME, " +
             "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY";
 
-        private const string SelectFrom =
+        private static string SelectFrom =>
             "FROM TDONHANG H " +
             "LEFT JOIN DKHOHANG KX ON KX.ID = H.DKHOXUATID " +
             "LEFT JOIN DKHOHANG KN ON KN.ID = H.DKHONHAPID " +

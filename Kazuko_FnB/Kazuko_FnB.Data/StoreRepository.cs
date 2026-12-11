@@ -26,7 +26,7 @@ namespace Kazuko_FnB.Data
             new StoreReferenceColumn("TNGUOIDUNGTHEOCUAHANG", "DCUAHANGID", "người dùng")
         };
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT C.ID, C.CODE, C.NAME, C.SIMAGEID, C.DIACHI, C.DIENTHOAI, " +
             "C.DKHOHANGID, C.STEMPLATEID, C.NOTE, COALESCE(C.STATUS, 0) AS STATUS, " +
             "C.USERCREATEDID, C.TIMECREATED, C.USERMODIFIEDID, C.TIMEMODIFIED, " +

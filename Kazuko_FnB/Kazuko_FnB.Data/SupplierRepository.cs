@@ -23,7 +23,7 @@ namespace Kazuko_FnB.Data
             "TTHUCHI"
         };
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT N.ID, N.MANHACUNGCAP, N.NAME, N.DNHOMNHACUNGCAPID, N.DIACHI, N.DIENTHOAI, " +
             "N.EMAIL, N.WEBSITE, N.NOTE, COALESCE(N.STATUS, 0) AS STATUS, " +
             "N.USERCREATEDID, N.TIMECREATED, N.USERMODIFIEDID, N.TIMEMODIFIED, " +

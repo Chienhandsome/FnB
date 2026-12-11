@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
     {
         public const int ActiveStatus = SupplierText.ActiveStatus;
 
-        private const string SelectColumns =
+        private static string SelectColumns =>
             "ID, NAME, NOTE, COALESCE(STATUS, 0) AS STATUS, USERMODIFIEDID, TIMEMODIFIED, TIMECREATED, " +
             "SORTORDER, USERCREATEDID, PARENTID, PARENTDIR, COALESCE(ITEMTYPE, 0) AS ITEMTYPE, " +
             "COALESCE(AUTOID, 0) AS AUTOID, SIMAGEID";

@@ -30,7 +30,7 @@ namespace Kazuko_FnB.Data
             new EmployeeReferenceColumn("TVAORA", "DNHANVIENID", "dòng vào/ra chấm công")
         };
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT E.ID, E.CODE, E.NAME, E.DIENTHOAI, E.DIACHI, E.DCALAMVIECID, " +
             "COALESCE(E.CACHTINHLUONG, 30) AS CACHTINHLUONG, " +
             "COALESCE(E.LUONGCA, 0) AS LUONGCA, COALESCE(E.LUONGTHANG, 0) AS LUONGTHANG, " +

@@ -24,7 +24,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT T.ID, T.NAME, T.NGAY, COALESCE(T.LOAI, 0) AS LOAI, " +
                     "T.TENDOITUONG, T.DIACHI, T.DIENGIAI, T.CHUNGTUGOC, T.NOTE, " +
                     "COALESCE(T.THU, 0) AS THU, COALESCE(T.CHI, 0) AS CHI, " +
@@ -81,7 +81,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string headerSql =
+                string headerSql =
                     "SELECT H.ID, H.NAME, H.NGAY, COALESCE(H.LOAI, 0) AS LOAI, " +
                     "H.DIENGIAI, H.NOTE, " +
                     "COALESCE(H.TIENHANG, 0) AS TIENHANG, COALESCE(H.TILEGIAMGIA, 0) AS TILEGIAMGIA, " +

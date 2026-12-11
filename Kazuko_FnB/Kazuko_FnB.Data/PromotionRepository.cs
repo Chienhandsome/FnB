@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
     {
         public const int ActiveStatus = PromotionText.ActiveStatus;
 
-        private const string SelectHeaderSql =
+        private static string SelectHeaderSql =>
             "SELECT P.ID, P.NAME, P.NOTE, P.DLOAIHINHKHUYENMAIID, P.TUNGAY, P.DENNGAY, " +
             "COALESCE(P.NGUNGAPDUNG, 0) AS NGUNGAPDUNG, COALESCE(P.TILEGIAMGIA, 0) AS TILEGIAMGIA, " +
             "COALESCE(P.STATUS, 0) AS STATUS, P.USERCREATEDID, P.TIMECREATED, P.USERMODIFIEDID, P.TIMEMODIFIED, " +
@@ -27,7 +27,7 @@ namespace Kazuko_FnB.Data
             "LEFT JOIN SUSER UC ON UC.ID = P.USERCREATEDID " +
             "LEFT JOIN SUSER UM ON UM.ID = P.USERMODIFIEDID ";
 
-        private const string SelectDetailSql =
+        private static string SelectDetailSql =>
             "SELECT D.ID, D.DDOTKHUYENMAIID, D.DNHOMMATHANGID, COALESCE(D.TILEGIAMGIA, 0) AS TILEGIAMGIA, " +
             "D.DMATHANGID, COALESCE(D.GIABAN, 0) AS GIABAN, COALESCE(D.GIATRIDONHANG, 0) AS GIATRIDONHANG, " +
             "COALESCE(D.SOLUONGMATHANG, 0) AS SOLUONGMATHANG, COALESCE(D.SOLUONGMUA, 0) AS SOLUONGMUA, " +

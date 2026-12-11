@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
     {
         private const int ActiveStatus = 30;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT L.ID, L.NAME, COALESCE(L.LALYDOTHU, 0) AS LALYDOTHU, L.LOAILYDO, L.NOTE, " +
             "COALESCE(L.STATUS, 0) AS STATUS, L.USERCREATEDID, L.TIMECREATED, L.USERMODIFIEDID, L.TIMEMODIFIED, " +
             "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +

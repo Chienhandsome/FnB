@@ -16,7 +16,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = RepairNoticeText.ActiveStatus;
         public const int DeletedStatus = RepairNoticeText.DeletedStatus;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT T.ID, T.NAME, T.NGAY, T.DBANID, T.DLOAIPHONGID, T.DNHANVIENID, " +
             "T.NOIDUNG, COALESCE(T.DASUAXONG, 0) AS DASUAXONG, " +
             "COALESCE(T.CONSUDUNGDUOC, 0) AS CONSUDUNGDUOC, T.NOTE, " +

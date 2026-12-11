@@ -78,7 +78,7 @@ namespace Kazuko_FnB.Data
         // ------------------------------------------------------------------ Kiểm tồn kho (§6.6) & In bếp (§3.5)
 
         /// <summary>Điều kiện lọc đầu phiếu chuẩn cho công thức tồn kho dùng chung (ton-kho.md §2).</summary>
-        public const string StockBalanceHeaderFilterSql =
+        public static string StockBalanceHeaderFilterSql =>
             "COALESCE(H.STATUS, 0) = 30 " +
             "AND (COALESCE(H.LOAI, 0) <> 0 OR (COALESCE(H.LOAI, 0) = 0 AND COALESCE(H.DATHANHTOAN, 0) = 30))";
 

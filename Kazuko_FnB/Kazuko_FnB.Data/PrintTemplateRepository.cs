@@ -34,7 +34,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
                     "FROM STEMPLATE " +
                     "WHERE SFORMID = @FormId AND STATUS = @Status " +
@@ -59,7 +59,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
                     "FROM STEMPLATE " +
                     "WHERE STABLEDESCID = @TableDescId AND STATUS = @Status AND TEMPLATE IS NOT NULL " +
@@ -84,7 +84,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
                     "FROM STEMPLATE " +
                     "WHERE STABLEDESCID = @TableDescId AND BARCODE = @Barcode AND STATUS = @Status AND TEMPLATE IS NOT NULL " +
@@ -110,7 +110,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT FIRST 1 ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
                     "FROM STEMPLATE " +
                     "WHERE STATUS = @Status AND TEMPLATE IS NOT NULL AND (ID = @Key OR NAME = @Key)";
@@ -136,7 +136,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT FIRST 1 ID, NAME, SFORMID, STABLEDESCID, TEMPLATE, STYLE " +
                     "FROM STEMPLATE " +
                     "WHERE NAME = @Name AND (SFORMID IS NULL OR TRIM(SFORMID) = '') " +
@@ -281,7 +281,7 @@ namespace Kazuko_FnB.Data
             string key = reportId.Trim();
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, NAME, SREPORTID, TEMPLATE " +
                     "FROM SREPORTTEMPLATE " +
                     "WHERE SREPORTID = @ReportId AND TEMPLATE IS NOT NULL " +
@@ -414,7 +414,7 @@ namespace Kazuko_FnB.Data
         {
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT NAME, TEXTVALUE FROM SCONFIG " +
                     "WHERE NAME IN (@K1, @K2, @K3, @K4, @K5)";
 

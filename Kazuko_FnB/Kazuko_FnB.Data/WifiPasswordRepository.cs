@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Data
     {
         public const int ActiveStatus = WifiPasswordText.ActiveStatus;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT W.ID, W.NAME, W.NOTE, W.DNHOMWIFIID, COALESCE(W.STATUS, 0) AS STATUS, " +
             "W.USERCREATEDID, W.TIMECREATED, W.USERMODIFIEDID, W.TIMEMODIFIED, " +
             "COALESCE(G.NAME, '') AS GROUPNAME, " +

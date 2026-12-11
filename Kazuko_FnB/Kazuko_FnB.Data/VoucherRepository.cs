@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = 30;
         public const int DeletedStatus = -30;
 
-        private const string SelectColumns =
+        private static string SelectColumns =>
             "T.ID, T.NAME, T.NGAY, COALESCE(T.LOAI, 0) AS LOAI, COALESCE(T.LOAIDOITUONG, 0) AS LOAIDOITUONG, " +
             "COALESCE(T.LAPHIEUTHUCONGNO, 0) AS LAPHIEUTHUCONGNO, " +
             "COALESCE(T.KHONGTHAYDOICONGNO, 0) AS KHONGTHAYDOICONGNO, " +
@@ -36,7 +36,7 @@ namespace Kazuko_FnB.Data
             "COALESCE(UC.NAME, '') AS CREATEDBY, " +
             "COALESCE(UM.NAME, '') AS MODIFIEDBY";
 
-        private const string SelectFrom =
+        private static string SelectFrom =>
             "FROM TTHUCHI T " +
             "LEFT JOIN DCUAHANG CH ON CH.ID = T.DCUAHANGID " +
             "LEFT JOIN DLYDOTHUCHI LD ON LD.ID = T.DLYDOTHUCHIID " +

@@ -234,7 +234,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT DISTINCT L.CHUCNANG " +
                     "FROM TLUUVET L " +
                     "WHERE L.NGAY >= @From AND L.NGAY < @To " +
@@ -345,7 +345,7 @@ namespace Kazuko_FnB.Data
                 if (string.IsNullOrWhiteSpace(entry.TableName) && !string.IsNullOrEmpty(entry.BillId))
                     entry.TableName = ResolveBillTableName(conn, tx, entry.BillId);
 
-                const string sql =
+                string sql =
                     "INSERT INTO TLUUVET (" +
                     "ID, STATUS, USERCREATEDID, TIMECREATED, " +
                     "NGAY, GIO, SODONHANG, TAIKHOAN, THIETBI, " +

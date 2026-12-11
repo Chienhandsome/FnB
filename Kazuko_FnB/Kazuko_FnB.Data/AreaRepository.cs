@@ -36,7 +36,7 @@ namespace Kazuko_FnB.Data
             "K.USERCREATEDID, K.TIMECREATED, K.USERMODIFIEDID, K.TIMEMODIFIED, " +
             "UC.NAME AS CREATEDBY, UM.NAME AS MODIFIEDBY";
 
-        private const string SelectFrom =
+        private static string SelectFrom =>
             "FROM DKHUVUC K " +
             "LEFT JOIN SUSER UC ON UC.ID = K.USERCREATEDID " +
             "LEFT JOIN SUSER UM ON UM.ID = K.USERMODIFIEDID ";

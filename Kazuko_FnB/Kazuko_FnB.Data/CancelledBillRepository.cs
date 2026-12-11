@@ -103,7 +103,7 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, TDONHANGHUYID, NOTE, MAHANG, TENHANG, DVT, " +
                     "SOLUONG, DONGIA, THANHTIEN, TIMECREATED " +
                     "FROM TDONHANGHUYCHITIET " +

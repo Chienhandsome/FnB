@@ -7,7 +7,7 @@ namespace Kazuko_FnB.Data
     internal static class SqlReportB1Sql
     {
         // CN-KH-KY (3277f782): BÁO CÁO CÔNG NỢ KHÁCH HÀNG — SQL gốc, giữ nguyên kể cả @TODATE.
-        public const string CustomerDebtPeriod = @"
+        public static string CustomerDebtPeriod => @"
 SELECT ID, TENKHACH, NHOMKHACH, MAKHACH, DIACHI, DIENTHOAI, EMAIL,
 MUADAUKY - THANHTOANDAUKY AS NODAU,
 MUATRONGKY AS MUA,
@@ -55,7 +55,7 @@ MUATRONGKY <> 0 OR
 THANHTOANTRONGKY1 + THANHTOANTRONGKY2 <> 0";
 
         // CN-NCC-KY (0fa7c207): BÁO CÁO CÔNG NỢ NHÀ CUNG CẤP — SQL gốc, giữ nguyên kể cả @TODATE và @DNHOMKHACHID.
-        public const string SupplierDebtPeriod = @"
+        public static string SupplierDebtPeriod => @"
 SELECT
 ID, TENKHACH, NHOMKHACH, MAKHACH, DIACHI, DIENTHOAI, EMAIL,
 MUADAUKY - THANHTOANDAUKY AS NODAU,
@@ -104,7 +104,7 @@ MUATRONGKY <> 0 OR
 THANHTOANTRONGKY1 + THANHTOANTRONGKY2 <> 0";
 
         // DC-KH (46022918): ĐỐI CHIẾU CÔNG NỢ KHÁCH HÀNG — query.sql + 5 câu truy vấn code.cs gốc.
-        public const string CustomerDebtReconcile = @"
+        public static string CustomerDebtReconcile => @"
 SELECT * FROM
 (
     SELECT 0 AS LOAI, NGAY, TDONHANG.NAME AS SO, DMATHANG.CODE AS MAHANG, DMATHANG.NAME AS TENHANG,
@@ -125,28 +125,28 @@ SELECT * FROM
 A
 ORDER BY LOAI, NGAY, SO";
 
-        public const string CustomerReconcileOpeningBuy =
+        public static string CustomerReconcileOpeningBuy =>
             "SELECT COALESCE(SUM(TONGCONG - COALESCE(TIENTHANHTOAN, 0)), 0) FROM TDONHANG " +
             "WHERE DKHACHHANGID = @DKHACHHANGID AND ((LOAI = 0 AND DATHANHTOAN = 30) OR LOAI <> 0) AND NGAY < @TUNGAY";
 
-        public const string CustomerReconcilePeriodBuy =
+        public static string CustomerReconcilePeriodBuy =>
             "SELECT COALESCE(SUM(TONGCONG), 0) FROM TDONHANG " +
             "WHERE ((LOAI = 0 AND DATHANHTOAN = 30)) AND DKHACHHANGID = @DKHACHHANGID AND NGAY BETWEEN @TUNGAY AND @DENNGAY";
 
-        public const string CustomerReconcileOpeningPaid =
+        public static string CustomerReconcileOpeningPaid =>
             "SELECT COALESCE(SUM(COALESCE(THU, 0) - COALESCE(CHI, 0)), 0) FROM TTHUCHI " +
             "WHERE DKHACHHANGID = @DKHACHHANGID AND NGAY < @TUNGAY AND COALESCE(KHONGTHAYDOICONGNO, 0) = 0";
 
-        public const string CustomerReconcileClosingBuy =
+        public static string CustomerReconcileClosingBuy =>
             "SELECT COALESCE(SUM((TONGCONG - COALESCE(TIENTHANHTOAN, 0))), 0) FROM TDONHANG " +
             "WHERE ((LOAI = 0 AND DATHANHTOAN = 30) OR LOAI <> 0) AND DKHACHHANGID = @DKHACHHANGID AND NGAY <= @DENNGAY";
 
-        public const string CustomerReconcileClosingPaid =
+        public static string CustomerReconcileClosingPaid =>
             "SELECT COALESCE(SUM(COALESCE(THU, 0) - COALESCE(CHI, 0)), 0) FROM TTHUCHI " +
             "WHERE DKHACHHANGID = @DKHACHHANGID AND NGAY <= @DENNGAY AND COALESCE(KHONGTHAYDOICONGNO, 0) = 0";
 
         // DC-NCC (0d555613): ĐỐI CHIẾU CÔNG NỢ NHÀ CUNG CẤP — query.sql + 5 câu truy vấn code.cs gốc.
-        public const string SupplierDebtReconcile = @"
+        public static string SupplierDebtReconcile => @"
 SELECT * FROM
 (
     SELECT 0 AS LOAI, NGAY, TDONHANG.NAME AS SO, DMATHANG.CODE AS MAHANG, DMATHANG.NAME AS TENHANG,
@@ -166,28 +166,28 @@ SELECT * FROM
 A
 ORDER BY LOAI, NGAY, SO";
 
-        public const string SupplierReconcileOpeningBuy =
+        public static string SupplierReconcileOpeningBuy =>
             "SELECT COALESCE(SUM(CASE WHEN LOAI = 2 THEN -1 ELSE 1 END * (TONGCONG - COALESCE(TIENTHANHTOAN, 0))), 0) FROM TDONHANG " +
             "WHERE DNHACUNGCAPID = @DNHACUNGCAPID AND NGAY < @TUNGAY";
 
-        public const string SupplierReconcilePeriodBuy =
+        public static string SupplierReconcilePeriodBuy =>
             "SELECT COALESCE(SUM(CASE WHEN LOAI = 2 THEN -1 ELSE 1 END * TONGCONG), 0) FROM TDONHANG " +
             "WHERE DNHACUNGCAPID = @DNHACUNGCAPID AND NGAY BETWEEN @TUNGAY AND @DENNGAY";
 
-        public const string SupplierReconcileOpeningPaid =
+        public static string SupplierReconcileOpeningPaid =>
             "SELECT COALESCE(SUM(COALESCE(CHI, 0) - COALESCE(THU, 0)), 0) FROM TTHUCHI " +
             "WHERE DNHACUNGCAPID = @DNHACUNGCAPID AND NGAY < @TUNGAY AND COALESCE(KHONGTHAYDOICONGNO, 0) = 0";
 
-        public const string SupplierReconcileClosingBuy =
+        public static string SupplierReconcileClosingBuy =>
             "SELECT COALESCE(SUM(CASE WHEN LOAI = 2 THEN -1 ELSE 1 END * (TONGCONG - COALESCE(TIENTHANHTOAN, 0))), 0) FROM TDONHANG " +
             "WHERE DNHACUNGCAPID = @DNHACUNGCAPID AND NGAY <= @DENNGAY";
 
-        public const string SupplierReconcileClosingPaid =
+        public static string SupplierReconcileClosingPaid =>
             "SELECT COALESCE(SUM(COALESCE(CHI, 0) - COALESCE(THU, 0)), 0) FROM TTHUCHI " +
             "WHERE DNHACUNGCAPID = @DNHACUNGCAPID AND NGAY <= @DENNGAY AND COALESCE(KHONGTHAYDOICONGNO, 0) = 0";
 
         // TH-KH (2fec6d44): TỔNG HỢP CÔNG NỢ KHÁCH HÀNG — SQL gốc, giữ nguyên.
-        public const string CustomerDebtSummary = @"
+        public static string CustomerDebtSummary => @"
 SELECT NHOMKHACH, MAKHACH, TENKHACH, DIACHI, DIENTHOAI, EMAIL, SUM(TONGNO) AS TONGNO FROM
 (
 SELECT (SELECT NAME FROM DNHOMKHACHHANG WHERE ID = DNHOMKHACHHANGID) AS NHOMKHACH, DKHACHHANG.MAKHACH, DKHACHHANG.NAME AS TENKHACH, DKHACHHANG.DIACHI, DKHACHHANG.DIENTHOAI, DKHACHHANG.EMAIL, COALESCE(TONGCONG, 0) - COALESCE(TIENTHANHTOAN, 0) AS TONGNO FROM TDONHANG INNER JOIN DKHACHHANG ON TDONHANG.DKHACHHANGID = DKHACHHANG.ID
@@ -204,7 +204,7 @@ HAVING SUM(TONGNO) <> 0";
         // TH-NCC (14b4bc7d): TỔNG HỢP CÔNG NỢ NHÀ CUNG CẤP — SỬA BUG (Q2):
         // 1) Nhánh phiếu thu chi đảo dấu sang -(CHI - THU) = COALESCE(THU, 0) - COALESCE(CHI, 0) để trừ khỏi nợ NCC.
         // 2) Thêm điều kiện COALESCE(KHONGTHAYDOICONGNO, 0) = 0 giống 3 báo cáo công nợ còn lại.
-        public const string SupplierDebtSummaryFixed = @"
+        public static string SupplierDebtSummaryFixed => @"
 SELECT NHOMKHACH, MANHACUNGCAP AS MAKHACH, TENKHACH, DIACHI, DIENTHOAI, EMAIL, SUM(TONGNO) AS TONGNO FROM
 (
 SELECT (SELECT NAME FROM DNHOMNHACUNGCAP WHERE ID = DNHOMNHACUNGCAPID) AS NHOMKHACH, DNHACUNGCAP.MANHACUNGCAP, DNHACUNGCAP.NAME AS TENKHACH, DNHACUNGCAP.DIACHI, DNHACUNGCAP.DIENTHOAI, DNHACUNGCAP.EMAIL,
@@ -220,7 +220,7 @@ A GROUP BY NHOMKHACH, MANHACUNGCAP, TENKHACH, DIACHI, DIENTHOAI, EMAIL
 HAVING SUM(TONGNO) <> 0";
 
         // TONQUY (4c7c3a16): BÁO CÁO TỒN QUỸ — query.sql + 2 câu tồn đầu kỳ code.cs gốc (giữ nguyên dấu LOAI = 2 theo Q3).
-        public const string CashFundBalance = @"
+        public static string CashFundBalance => @"
 SELECT A.*, 1 AS LOAI, CAST(0 AS DECIMAL(18, 2)) AS TON FROM
 (
         SELECT NGAY, NAME AS SOPHIEU, DIENGIAI,
@@ -255,7 +255,7 @@ SELECT A.*, 1 AS LOAI, CAST(0 AS DECIMAL(18, 2)) AS TON FROM
 A
 ORDER BY A.NGAY, A.THOIGIAN";
 
-        public const string CashFundVoucherOpening = @"
+        public static string CashFundVoucherOpening => @"
 SELECT SUM(COALESCE(THU, 0) - COALESCE(CHI, 0))
 FROM TTHUCHI WHERE NGAY < @FromDate
 AND (
@@ -265,7 +265,7 @@ AND (
 (CAST(@DLOAIQUYID AS VARCHAR(36)) = '1' AND CHUYENKHOAN = 30 AND (CAST(@DNGANHANGID AS VARCHAR(36)) = '' OR @DNGANHANGID = DTAIKHOANNGANHANGID))
 )";
 
-        public const string CashFundOrderOpening = @"
+        public static string CashFundOrderOpening => @"
 SELECT SUM(CASE WHEN COALESCE(LOAI, 0) = 0 AND DATHANHTOAN = 30 THEN COALESCE(
 CASE WHEN CAST(@DLOAIQUYID AS VARCHAR(36)) = '' THEN TIENTHANHTOAN
 WHEN CAST(@DLOAIQUYID AS VARCHAR(36)) = '0' THEN TIENMAT

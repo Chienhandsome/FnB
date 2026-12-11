@@ -8,6 +8,7 @@
     </protection>
     <protection id="constants" />
     <protection id="ctrl flow" />
+    <protection id="anti tamper" />
   </rule>
   <!-- Giữ tên: lưới, JSON, FastReport và lưu trạng thái màn gọi thuộc tính/trường theo tên. -->
   <rule pattern="member-type('field') or member-type('property') or match('AnonymousType') or match('FastReportFunctions')">

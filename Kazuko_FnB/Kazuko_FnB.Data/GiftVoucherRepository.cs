@@ -17,7 +17,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = GiftVoucherText.ActiveStatus;
         public const int DeletedStatus = GiftVoucherText.DeletedStatus;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT V.ID, V.NAME, V.NOTE, V.DNHOMVOUCHERID, COALESCE(V.GIATRI, 0) AS GIATRI, " +
             "V.NGAYPHATHANH, V.HANSUDUNG, V.DKHACHHANGID, COALESCE(V.STATUS, 0) AS STATUS, " +
             "V.USERCREATEDID, V.TIMECREATED, V.USERMODIFIEDID, V.TIMEMODIFIED, " +

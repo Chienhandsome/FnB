@@ -32,7 +32,7 @@ namespace Kazuko_FnB.Data
             "A.NAME AS AREANAME, G.NAME AS GROUPNAME, T.NAME AS TYPENAME, P.NAME AS PRICENAME, " +
             "UC.NAME AS CREATEDBY, UM.NAME AS MODIFIEDBY";
 
-        private const string SelectFrom =
+        private static string SelectFrom =>
             "FROM DBAN R " +
             "LEFT JOIN DKHUVUC A ON A.ID = R.DKHUVUCID " +
             "LEFT JOIN DNHOMHIENTHI G ON G.ID = R.DNHOMHIENTHIID " +

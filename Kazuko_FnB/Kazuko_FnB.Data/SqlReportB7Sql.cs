@@ -8,7 +8,7 @@ namespace Kazuko_FnB.Data
     internal static class SqlReportB7Sql
     {
         // CÔNG THỨC ĐỊNH LƯỢNG (84e983b5) — nguyên văn query.sql.
-        public const string ProductFormula = @"
+        public static string ProductFormula => @"
 SELECT
 (SELECT NAME FROM DNHOMMATHANG WHERE ID = DMATHANG.DNHOMMATHANGID) AS NHOM,
  DMATHANG.NAME AS MATHANG, B.NAME AS VATTU,
@@ -20,7 +20,7 @@ INNER JOIN DMATHANG B ON B.ID = DDINHLUONG.DVATTUID
 WHERE CAST(@DNHOMMATHANGID AS VARCHAR(36)) = '' OR DMATHANG.DNHOMMATHANGID = @DNHOMMATHANGID";
 
         // BÁO CÁO CHI TIẾT PHÂN QUYỀN HỆ THỐNG (8df4e25d) — nguyên văn query.sql.
-        public const string SystemPermissionDetail = @"
+        public static string SystemPermissionDetail => @"
 SELECT UPPER(SGROUPUSER.NAME) AS NHOM, MODE, UPPER(SFUNCTION.NAME) AS NAME, 'CHỨC NĂNG' AS PHANLOAI,
 SFUNCTION.NOTE,
 GROUPNAME

@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = RewardPenaltyText.ActiveStatus;
         public const int DeletedStatus = RewardPenaltyText.DeletedStatus;
 
-        private const string SelectSql =
+        private static string SelectSql =>
             "SELECT T.ID, T.NAME, T.NGAY, T.DNHANVIENID, " +
             "COALESCE(T.THUONG, 0) AS THUONG, COALESCE(T.PHAT, 0) AS PHAT, " +
             "T.DLYDOTHUONGPHATID, T.NOTE, COALESCE(T.STATUS, 0) AS STATUS, " +

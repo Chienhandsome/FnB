@@ -71,7 +71,7 @@ namespace Kazuko_FnB.Data
         private static List<TouchStatsBillRow> LoadBillsIn(FbConnection conn, DateTime day, string userId)
         {
             DateTime nextDay = day.AddDays(1);
-            const string sql =
+            string sql =
                 "SELECT " +
                 "H.ID, H.NAME, H.NGAY, H.NOTE, H.BATDAU, H.KETTHUC, H.GIOTHANHTOAN, " +
                 "COALESCE(H.SOKHACH, 0) AS SOKHACH, " +
@@ -177,7 +177,7 @@ namespace Kazuko_FnB.Data
         private static List<TouchStatsCashFlowRow> LoadCashFlowsIn(FbConnection conn, DateTime day, string userId)
         {
             DateTime nextDay = day.AddDays(1);
-            const string sql =
+            string sql =
                 "SELECT " +
                 "T.ID, T.NAME, T.NGAY, " +
                 "COALESCE(T.TENDOITUONG, '') AS TENDOITUONG, " +
@@ -222,7 +222,7 @@ namespace Kazuko_FnB.Data
         private static List<TouchStatsItemRow> LoadSoldItemsIn(FbConnection conn, DateTime day, string userId)
         {
             DateTime nextDay = day.AddDays(1);
-            const string sql =
+            string sql =
                 "SELECT " +
                 "U.NAME AS DDONVITINH_NAME, " +
                 "M.CODE AS DMATHANG_CODE, " +

@@ -19,7 +19,7 @@ namespace Kazuko_FnB.Data
             string prefix = formIdPrefix.Trim().ToLowerInvariant();
             return DbHelper.Read(_databasePath, conn =>
             {
-                const string sql =
+                string sql =
                     "SELECT ID, NAME, SFORMID, STABLEDESCID, TEMPLATE " +
                     "FROM STEMPLATE " +
                     "WHERE LOWER(SFORMID) STARTING WITH CAST(@FormPrefix AS VARCHAR(36)) " +

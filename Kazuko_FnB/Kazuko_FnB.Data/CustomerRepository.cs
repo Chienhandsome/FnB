@@ -37,7 +37,7 @@ namespace Kazuko_FnB.Data
             "G.NAME AS GROUPNAME, E.NAME AS EMPLOYEENAME, P.NAME AS PROVINCENAME, " +
             "C.NAME AS CARDNAME, UC.NAME AS CREATEDBY, UM.NAME AS MODIFIEDBY";
 
-        private const string SelectFrom =
+        private static string SelectFrom =>
             "FROM DKHACHHANG K " +
             "LEFT JOIN DNHOMKHACHHANG G ON G.ID = K.DNHOMKHACHHANGID " +
             "LEFT JOIN DNHANVIEN E ON E.ID = K.DNHANVIENID " +

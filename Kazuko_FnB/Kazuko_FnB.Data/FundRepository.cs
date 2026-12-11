@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Data
     public sealed class FundRepository
     {
         // Giống app gốc: bill không ghi cửa hàng thì lấy cửa hàng của kho nhập/xuất.
-        private const string OrderStore =
+        private static string OrderStore =>
             "COALESCE(NULLIF(H.DCUAHANGID, ''), (SELECT K.DCUAHANGID FROM DKHOHANG K " +
             "WHERE K.ID = COALESCE(NULLIF(H.DKHONHAPID, ''), H.DKHOXUATID)))";
 
