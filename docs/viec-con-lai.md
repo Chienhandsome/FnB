@@ -50,6 +50,7 @@ Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, 
 ## 5. Việc gác lại
 - Đọc mã form POS TAP (`POS_TAP_SRC_EXPORT/`) để rút công thức tiền, giá, kho, công nợ làm tài liệu đối chiếu (Chiến dặn nhắc).
 - Bản tablet (MTB) làm sau.
+- Chống dịch ngược, làm khi app xong, 0đ (`briefs/chong-dich-nguoc.md`): dọn mã app gốc trong `TEMPLATE.FDB` của bộ cài (còn khoảng 1,8 MB dạng chữ rõ), bỏ selftest khỏi Release, obfuscate.
 
 ## Đã bỏ, không làm
 - Số phiếu Hóa đơn nhà hàng và Bảng lương: đóng (Chiến, 03/12/2026).
