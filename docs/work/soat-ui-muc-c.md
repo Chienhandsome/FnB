@@ -34,7 +34,7 @@ Lưu ý: nhiều chuỗi giao diện của gốc nằm trong `Application.exe`/`
 | D2/SE3 | Dải tab dưới tràn phải cuộn | Rút chữ tab hoặc co bề rộng tab **Sửa một phần**: `ThemedTabControl` tự nén lề chữ tab 14→10→6px; màn có trên 8 tab vẫn phải cuộn |
 | SM4 | "Không có hóa đơn…" xuống 2 dòng | Một dòng, giữa khung **Đã sửa** (chữ ngắn một dòng) |
 | QE1 | Báo giá: nút Xóa to đứng riêng; Số phiếu không có * | Đưa Xóa về hàng nút; thêm * **Đã sửa** |
-| L2 | Tích điểm: tổng điểm ngoài vùng nhìn | Kiểm lại sau khi cột điểm Fill (nhóm 4), còn thiếu thì sửa **Chưa sửa**: ở 1300px cột điểm vẫn ngoài vùng nhìn; cần chọn đưa cột Điểm lên trước hay thu cột Email/Địa chỉ |
+| L2 | Tích điểm: tổng điểm ngoài vùng nhìn | Kiểm lại sau khi cột điểm Fill (nhóm 4), còn thiếu thì sửa **Đã sửa** (Chiến chọn 12/12): thu Địa chỉ 170→110, Email 150→100 và hiện cột Điểm tích lũy ngay sau Nhóm khách (`DisplayIndex`); thấy cả ở 1380px |
 | P4 | Dòng chọn che số thứ tự | Kiểm lại sau màu chọn đầu dòng (nhóm 3), còn thiếu thì sửa **Đạt** sau màu chọn đầu dòng của nhóm 3 |
 | TV1 | Thư viện ảnh: tiêu đề nhóm màu xanh hệ thống | Tự vẽ tiêu đề nhóm theo theme **Không sửa được đơn giản**: thử LVM_SETGROUPMETRICS nhưng Windows bỏ qua màu khi có visual style; phải tự vẽ cả danh sách ảnh |
 

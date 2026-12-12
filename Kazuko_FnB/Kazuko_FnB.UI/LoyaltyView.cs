@@ -312,15 +312,19 @@ namespace Kazuko_FnB.UI
             DataGridViewColumn nameCol = AddGridColumn(_grid, "colName", "Tên khách", 180, "Nguyễn Văn Mẫu", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             nameCol.MinimumWidth = nameCol.Width;
             AddGridColumn(_grid, "colGroup", "Nhóm khách", 130, "Khách VIP", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colAddress", "Địa chỉ", 170, "123 Nguyễn Văn Cừ", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
+            // Địa chỉ, Email thu hẹp (chữ dài thì cắt, rê chuột/kéo cột để xem) để cột điểm vào vùng nhìn (Chiến chốt 12/12).
+            AddGridColumn(_grid, "colAddress", "Địa chỉ", 110, "123 Nguyễn", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colPhone", "Điện thoại", 115, "0988 123 456", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colEmail", "Email", 150, "khach@example.com", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
+            AddGridColumn(_grid, "colEmail", "Email", 100, "khach@mail", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colInitialPoints", "Điểm tích lũy ban đầu", 145, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_grid, "colRevenue", "Doanh số", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_grid, "colBillCount", "Số hóa đơn", 105, "99.999", typeof(int), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colPoints", "Điểm tích lũy", 125, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            DataGridViewColumn pointsCol = AddGridColumn(_grid, "colPoints", "Điểm tích lũy", 125, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn noteCol = AddGridColumn(_grid, "colNote", "Ghi chú", 140, "Ghi chú khách hàng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             noteCol.MinimumWidth = noteCol.Width;
+            // Hiện cột Điểm tích lũy ngay sau Nhóm khách để màn hẹp (1366) vẫn thấy (Chiến chốt 12/12); chỉ đổi thứ tự hiển thị,
+            // thứ tự cột trong lưới (dùng khi đổ dữ liệu theo vị trí) giữ nguyên.
+            pointsCol.DisplayIndex = 2;
 
             _empty.Font = _bodyFont;
             _grid.Controls.Add(_empty);

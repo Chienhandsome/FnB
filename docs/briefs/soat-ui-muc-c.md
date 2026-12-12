@@ -21,3 +21,6 @@ Build đạt; Test-Rules ĐẠT (cảnh báo FundBalanceView 514→516); chụp 
 
 ## Chưa kiểm
 Bấm tay; chụp trên màn hình thật (lần này cửa sổ khác che); đổi Padding tab làm dựng lại handle: cần bấm thử đổi tab/kéo khung ở màn nhiều tab; selftest chưa chạy.
+
+## Bổ sung L2 (12/12, sau commit `ec63358`)
+`LoyaltyView.cs`: Địa chỉ 170→110, Email 150→100 (mẫu đo ngắn lại); cột Điểm tích lũy hiện ngay sau Nhóm khách bằng `DisplayIndex = 2` (thứ tự cột trong lưới giữ nguyên nên đổ dữ liệu theo vị trí và selftest không đổi). Ảnh `n4-loyalty-l2-sau.png`: thấy điểm và tổng ở 1380px. Chưa kiểm: xuất Excel/in theo thứ tự hiển thị hay thứ tự cột.
