@@ -241,6 +241,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Name = "PC-OVER-" + tag,
                     Date = DateTime.Today,
                     Kind = VoucherKind.Expense,
+                    ObjectName = "NCC Vượt quỹ " + tag,
+                    ReasonId = expReasonId,
+                    Description = "Chi vượt quỹ " + tag,
                     StoreId = storeId,
                     Amount = 200000m,
                     Transfer = false
@@ -256,11 +259,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                 VoucherSaveResult rNoBank = svc.Save(new VoucherRow
                 {
                     Name = "PC-NOBK-" + tag, Date = DateTime.Today, Kind = VoucherKind.Expense,
+                    ObjectName = "NCC " + tag, ReasonId = expReasonId, Description = "Chi " + tag,
                     StoreId = storeId, Amount = 10000m, Transfer = true, BankAccountId = null
                 });
                 VoucherSaveResult rZero = svc.Save(new VoucherRow
                 {
                     Name = "PT-ZERO-" + tag, Date = DateTime.Today, Kind = VoucherKind.Income,
+                    ObjectName = "Khách " + tag, ReasonId = incReasonId, Description = "Thu " + tag,
                     StoreId = storeId, Amount = 0m
                 });
                 Check("Phiếu thu/chi §4 #4 (chặn chuyển khoản thiếu TK & số tiền <= 0 ở Service): đúng thông báo, không ghi DB",
@@ -323,6 +328,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 var rbRow = new VoucherRow
                 {
                     Name = "PT-RB-" + tag, Date = DateTime.Today, Kind = VoucherKind.Income,
+                    ObjectName = "Khách " + tag, ReasonId = incReasonId, Description = "Thu " + tag,
                     StoreId = storeId, Amount = 12345m
                 };
                 try

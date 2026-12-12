@@ -40,6 +40,28 @@ namespace Kazuko_FnB.Data
             return csb.ToString();
         }
 
+        /// <summary>
+        /// Chuỗi kết nối cho dịch vụ sao lưu/khôi phục (FbBackup/FbRestore). API dịch vụ của Firebird
+        /// bắt buộc có mật khẩu khác rỗng dù là embedded; khi chưa đặt mật khẩu thì dùng giá trị giữ chỗ
+        /// (embedded bỏ qua mật khẩu, nên không có tác dụng bảo mật và không phải mật khẩu thật).
+        /// </summary>
+        public static string BuildServiceConnectionString(string databasePath)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath))
+                throw new ArgumentException("Thiếu đường dẫn DATA.FDB", nameof(databasePath));
+
+            var csb = new FbConnectionStringBuilder
+            {
+                ServerType = FbServerType.Embedded,
+                UserID = _userId,
+                Password = _password.Length > 0 ? _password : "kazuko-embedded",
+                Database = databasePath,
+                Charset = "UTF8",
+                Pooling = false
+            };
+            return csb.ToString();
+        }
+
         public static FbConnection Open(string databasePath)
         {
             var conn = new FbConnection(BuildConnectionString(databasePath));

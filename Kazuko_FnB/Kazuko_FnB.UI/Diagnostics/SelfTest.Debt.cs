@@ -196,6 +196,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             string supId = DbHelper.NewId();
             var orderIds = new List<string>();
             var voucherIds = new List<string>();
+            string supReasonId = DbHelper.NewId();
 
             try
             {
@@ -327,16 +328,20 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 // Chi trả nợ NCC qua VoucherService: chặn chi TM vượt quỹ (500k > 250k), cho chi TM hợp lệ 200k -> nợ NCC giảm 200k.
                 orderIds.Add(InsertDebtOrder(db, "PN-TN1-" + tag, 1, 30, 0, null, supId, storeId, 600000m, 0m, DateTime.Today));
+                BookingExec(db, "INSERT INTO DLYDOTHUCHI (ID, NAME, LALYDOTHU, LOAILYDO, STATUS, USERCREATEDID) VALUES (@I, @N, 0, 2, 30, 'selftest_debt')",
+                    "@I", supReasonId, "@N", "LD Chi Nợ " + tag);
                 VoucherSaveResult supOverCash = voucherSvc.Save(new VoucherRow
                 {
                     Name = "PC-OVER-" + tag, Date = DateTime.Today, Kind = VoucherKind.Expense,
                     ObjectType = PhieuThuRules.Supplier, SupplierId = supId, ObjectName = "NCC Trả Nợ " + tag,
+                    ReasonId = supReasonId, Description = "Trả nợ NCC " + tag,
                     StoreId = storeId, Amount = 500000m, Transfer = false
                 });
                 VoucherSaveResult supPayOk = voucherSvc.Save(new VoucherRow
                 {
                     Name = "PC-OK-" + tag, Date = DateTime.Today, Kind = VoucherKind.Expense,
                     ObjectType = PhieuThuRules.Supplier, SupplierId = supId, ObjectName = "NCC Trả Nợ " + tag,
+                    ReasonId = supReasonId, Description = "Trả nợ NCC " + tag,
                     StoreId = storeId, Amount = 200000m, Transfer = false
                 });
                 if (supPayOk.Ok) voucherIds.Add(supPayOk.SavedId);
@@ -360,6 +365,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     BookingExec(db, "DELETE FROM TCHITIETTHANHTOAN WHERE TDONHANGID = @I", "@I", oid);
                     SafeDeleteById(db, "TDONHANG", oid);
                 }
+                SafeDeleteById(db, "DLYDOTHUCHI", supReasonId);
                 SafeDeleteById(db, "DKHACHHANG", custId);
                 SafeDeleteById(db, "DNHACUNGCAP", supId);
                 SafeDeleteById(db, "DTAIKHOANNGANHANG", bankId);

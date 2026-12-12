@@ -7,3 +7,8 @@
 - Kiểm: build MSBuild exit 0; `Test-Rules.ps1` ĐẠT (cảnh báo `ProductRepository.cs` 787 → 800 dòng, file cũ). Bấm thử hộp Phiếu thu trên bản chép: Lưu để trống báo đúng 4 dòng như gốc.
 - Chưa kiểm: hộp Mặt hàng với mã vạch trùng (chỉ build); không chạy selftest. Selftest cũ có thể đang tạo phiếu thiếu ba trường này (chưa chạy nên chưa biết).
 - Còn lại của §12: Khuyến mại Từ/Đến giờ, Đặt hàng, Báo giá, ràng buộc xóa.
+
+## Selftest 12/12 (Chiến đồng ý chạy), 3 lần trên bản chép `POS TAP/Database/DATA.fdb`
+- Lần 1: 2038 đạt, 21 lỗi. Lần 2: 2048 đạt, 11 lỗi. Lần 3: **2059 đạt, 0 lỗi** (khoảng 10 phút; lần 1 chạy hơn 30 phút vì ca cũ bấm nút Thống kê F9 mở hộp modal).
+- Lỗi thật của app tìm ra: từ `89c9d08` (bỏ mật khẩu mặc định) Sao lưu CSDL, Khôi phục và sao lưu tự động báo "No user password was specified". Sửa: `KazukoConnection.BuildServiceConnectionString` dùng mật khẩu giữ chỗ cho FbBackup/FbRestore khi chưa đặt mật khẩu (embedded bỏ qua mật khẩu).
+- Ca thử sửa cho đúng luật mới: dữ liệu phiếu thu/chi thêm đối tượng, lý do, diễn giải (Voucher, Voucher.Ui, Debt, Debt.Ui); ca nút Thống kê F9 chỉ kiểm kích thước (không bấm); ca voucher ở bill chưa trả nay mong bị chặn.

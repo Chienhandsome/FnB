@@ -83,11 +83,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TableTileButton emptyBillTile = map.FindTileForTest(fx.TableEmptyId);
                         emptyBillTile.PerformClick();
                         Application.DoEvents();
-                        view.StatsButtonForTest.PerformClick();
-                        string infoStats = view.LastInfoForTest;
-                        Check("SDDV UI §7 Nút >= 28px và các nút patch sau (In chế biến / Thanh toán) báo chưa hỗ trợ",
-                            touchOk && infoStats == ServiceOrderConstants.NotSupportedYet,
-                            "touch=" + touchOk + ", msg=" + infoStats);
+                        // Nút Thống kê (F9) đã làm thật (mở hộp Thống kê, modal) nên không bấm ở đây.
+                        bool statsOk = view.StatsButtonForTest.Height >= 28;
+                        Check("SDDV UI §7 Nút >= 28px (kể cả nút Thống kê F9)",
+                            touchOk && statsOk,
+                            "touch=" + touchOk + ", stats=" + statsOk);
                         int beforeRows = view.DetailGridForTest.Rows.Count;
                         decimal beforeTotal = view.TongCongBoxForTest.Value;
                         view.MenuPickerForTest.SelectProductById(fx.ProdNormalId);

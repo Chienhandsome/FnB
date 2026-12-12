@@ -412,14 +412,15 @@ namespace Kazuko_FnB.UI.Diagnostics
                     && excludedBadFromList,
                     SingleLine((rFuture.Error ?? "") + " | " + (rExpired.Error ?? "")));
 
-                // 3. Bill hủy (STATUS = -30) và bill chưa thanh toán (DATHANHTOAN = 0) -> voucher VẪN dùng lại được.
+                // 3. Bill hủy (STATUS = -30) -> voucher vẫn dùng lại được; bill chưa thanh toán (DATHANHTOAN = 0) -> bị chặn
+                //    như app gốc (đếm mọi bill chưa xóa có DVOUCHERID, quyết định 12/12/2026).
                 VoucherInfo rCancelled = tableSvc.ValidateVoucherCode(cancelCode, null);
                 VoucherInfo rUnpaid = tableSvc.ValidateVoucherCode(unpaidCode, null);
                 bool includedReusableInList = avail.Exists(x => x.Id == vCancelledBillId)
-                    && avail.Exists(x => x.Id == vUnpaidBillId);
-                Check("Voucher §3/§4 (thanh toán): voucher ở bill hủy hoặc chưa thanh toán vẫn dùng được",
+                    && !avail.Exists(x => x.Id == vUnpaidBillId);
+                Check("Voucher §3/§4 (thanh toán): voucher ở bill hủy dùng lại được; ở bill chưa thanh toán bị chặn như gốc",
                     rCancelled.IsValid && rCancelled.Value == 70000m
-                    && rUnpaid.IsValid && rUnpaid.Value == 80000m
+                    && !rUnpaid.IsValid && rUnpaid.Error == "Mã voucher đã được sử dụng"
                     && includedReusableInList,
                     SingleLine((rCancelled.Error ?? "ok") + " | " + (rUnpaid.Error ?? "ok")));
 

@@ -39,7 +39,7 @@ namespace Kazuko_FnB.Data
             try
             {
                 var backup = new FbBackup();
-                backup.ConnectionString = KazukoConnection.BuildConnectionString(fullSource);
+                backup.ConnectionString = KazukoConnection.BuildServiceConnectionString(fullSource);
                 backup.BackupFiles.Add(new FbBackupFile(fullBackup, DefaultBackupFileLength));
                 backup.Verbose = true; // Verbose=true làm Execute() chờ dịch vụ chạy xong (false thì trả về ngay, tệp chưa ghi xong)
                 backup.Options = FbBackupFlags.IgnoreLimbo;
@@ -100,7 +100,7 @@ namespace Kazuko_FnB.Data
             try
             {
                 var restore = new FbRestore();
-                restore.ConnectionString = KazukoConnection.BuildConnectionString(fullOutput);
+                restore.ConnectionString = KazukoConnection.BuildServiceConnectionString(fullOutput);
                 restore.BackupFiles.Add(new FbBackupFile(fullBackup, DefaultBackupFileLength));
                 restore.Verbose = true; // như sao lưu: phải chờ khôi phục xong rồi mới kiểm mở
                 restore.PageSize = DefaultRestorePageSize;

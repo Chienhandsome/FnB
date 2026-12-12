@@ -56,6 +56,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dlg.StoreComboForTest.SelectId(storeId);
                         dlg.ReasonComboForTest.SelectId(incReasonId);
                         dlg.PartyNameBoxForTest.Text = "Nguyễn Văn Thu " + tag;
+                        dlg.DescriptionBoxForTest.Text = "Diễn giải " + tag;
                         dlg.AmountBoxForTest.Value = 80000m;
                         Application.DoEvents();
 
@@ -68,6 +69,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dlg.StoreComboForTest.SelectId(storeId);
                         dlg.ReasonComboForTest.SelectId(incReasonId);
                         dlg.PartyNameBoxForTest.Text = "Trần Thị Hai " + tag;
+                        dlg.DescriptionBoxForTest.Text = "Diễn giải " + tag;
                         dlg.AmountBoxForTest.Value = 120000m;
                         Application.DoEvents();
 
@@ -93,6 +95,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dlgExp.StoreComboForTest.SelectId(storeId);
                         dlgExp.ReasonComboForTest.SelectId(expReasonId);
                         dlgExp.PartyNameBoxForTest.Text = "Chi điện UI " + tag;
+                        dlgExp.DescriptionBoxForTest.Text = "Diễn giải " + tag;
                         dlgExp.AmountBoxForTest.Value = 30000m;
                         dlgExp.TransferCheckForTest.Checked = true;
                         Application.DoEvents();

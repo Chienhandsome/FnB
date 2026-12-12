@@ -89,6 +89,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 SafeDeleteById(db, "DKHACHHANG", custA);
                 SafeDeleteById(db, "DKHACHHANG", custZero);
                 SafeDeleteById(db, "DNHACUNGCAP", supA);
+                if (!string.IsNullOrEmpty(_supplierUiReasonId)) SafeDeleteById(db, "DLYDOTHUCHI", _supplierUiReasonId);
                 if (!string.IsNullOrEmpty(grpChildId)) SafeDeleteById(db, "DNHOMKHACHHANG", grpChildId);
                 if (!string.IsNullOrEmpty(grpParentId)) SafeDeleteById(db, "DNHOMKHACHHANG", grpParentId);
                 SafeDeleteById(db, "DTAIKHOANNGANHANG", bankId);
@@ -227,10 +228,16 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
+        private static string _supplierUiReasonId;
+
         private static void TestSupplierDebtUi(
             UserSession adminSess, string storeId, string bankId, string supA, string tag,
             string xlsPath, List<string> createdVouchers)
         {
+            // Phiếu chi bắt buộc Phân loại (lý do) và Lý do chi như app gốc: tạo lý do thử, dọn ở hàm gọi.
+            _supplierUiReasonId = DbHelper.NewId();
+            BookingExec(adminSess.DatabasePath, "INSERT INTO DLYDOTHUCHI (ID, NAME, LALYDOTHU, LOAILYDO, STATUS, USERCREATEDID) VALUES (@I, @N, 0, 2, 30, 'selftest_debtui')",
+                "@I", _supplierUiReasonId, "@N", "LD Chi NCC UI " + tag);
             using (var host = MakeOffscreenHost())
             {
                 var view = new DebtListView(adminSess, DebtPartyKind.Supplier) { Dock = DockStyle.Fill, SuppressPopup = true };
@@ -272,6 +279,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                                 && dlg.AmountBoxForTest.Value == 800000m;
 
                             dlg.StoreComboForTest.SelectId(storeId);
+                            dlg.ReasonComboForTest.SelectId(_supplierUiReasonId);
+                            dlg.DescriptionBoxForTest.Text = "Trả nợ NCC UI " + tag;
                             dlg.AmountBoxForTest.Value = 300000m;
                             dlg.TransferCheckForTest.Checked = true;
                             dlg.BankComboForTest.SelectId(bankId);
