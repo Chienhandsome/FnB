@@ -38,7 +38,7 @@ namespace Kazuko_FnB.UI
 
         public LookupItem Selected
         {
-            get { return SelectedItem as LookupItem; }
+            get { return (SelectedItem as LookupItem) ?? FindItemByText(); } // gõ đúng tên mà chưa chọn vẫn tính
         }
 
         public string SelectedId

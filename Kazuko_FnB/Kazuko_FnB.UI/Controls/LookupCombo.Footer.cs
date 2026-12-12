@@ -223,9 +223,35 @@ namespace Kazuko_FnB.UI
             base.OnSelectedIndexChanged(e);
         }
 
+        /// <summary>Mục có tên trùng chữ đang gõ (bỏ khoảng trắng hai đầu, không phân biệt hoa thường); null nếu không có.</summary>
+        private LookupItem FindItemByText()
+        {
+            string typed = (Text ?? "").Trim();
+            if (typed.Length == 0)
+                return null;
+            foreach (object o in Items)
+            {
+                var item = o as LookupItem;
+                if (item != null && string.Equals((item.Name ?? "").Trim(), typed, StringComparison.CurrentCultureIgnoreCase))
+                    return item;
+            }
+            return null;
+        }
+
+        /// <summary>Chữ gõ trùng tên một mục mà combo chưa chọn: chọn mục đó (phát SelectedIndexChanged như khi chọn tay).</summary>
+        private void CommitTypedText()
+        {
+            if (SelectedItem != null)
+                return;
+            LookupItem item = FindItemByText();
+            if (item != null)
+                SelectedItem = item;
+        }
+
         private void ClearUnmatchedText()
         {
-            if (Selected == null && !string.IsNullOrEmpty(Text))
+            CommitTypedText();
+            if (SelectedItem == null && !string.IsNullOrEmpty(Text))
             {
                 Text = "";
                 SelectedIndex = -1;
