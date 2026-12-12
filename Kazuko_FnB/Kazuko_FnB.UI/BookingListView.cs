@@ -691,7 +691,7 @@ namespace Kazuko_FnB.UI
             _count.Font = new Font("Segoe UI", 9.5f);
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_count);
-            flow.Resize += delegate { FitBarButtons(); };
+            ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt ("P...")
         }
 
         private void BuildGrid(float s)

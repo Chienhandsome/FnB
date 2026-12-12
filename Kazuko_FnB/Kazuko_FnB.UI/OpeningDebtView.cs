@@ -167,7 +167,7 @@ namespace Kazuko_FnB.UI
                 Padding = new Padding((int)(10 * s), (int)(8 * s), (int)(10 * s), (int)(6 * s))
             };
 
-            AddInlineLabel(flow, "Ngày:", s);
+            AddInlineLabel(flow, "Ngày", s);
             _dtDate.Inner.Font = _bodyFont;
             _dtDate.Width = (int)(138 * s);
             _dtDate.Height = (int)(34 * s);
@@ -175,7 +175,7 @@ namespace Kazuko_FnB.UI
             _dtDate.Value = OpeningDebtRules.DefaultOpeningDate(DateTime.Today);
             flow.Controls.Add(_dtDate);
 
-            AddInlineLabel(flow, "Tìm kiếm:", s);
+            AddInlineLabel(flow, "Tìm kiếm", s);
             _txtSearch.Placeholder = _kind == DebtPartyKind.Customer
                 ? "Mã, tên khách hàng, địa chỉ, SĐT..."
                 : "Mã, tên nhà cung cấp, địa chỉ, SĐT...";

@@ -217,8 +217,11 @@ namespace Kazuko_FnB.UI
             _topBar.Controls.Add(MakeFlowLabel("Cửa hàng", s));
             _topBar.Controls.Add(_storeFrame);
             _topBar.Controls.Add(_costModePanel);
-            _topBar.Controls.Add(MakeFlowLabel("Lọc", s));
-            _topBar.Controls.Add(_txtFilter);
+            // Nhãn "Lọc" và ô lọc chung một khối: thanh xuống dòng thì cả hai cùng xuống (trước đây nhãn đứng lẻ cuối hàng 1).
+            var filterGroup = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty, BackColor = Color.Transparent };
+            filterGroup.Controls.Add(MakeFlowLabel("Lọc", s));
+            filterGroup.Controls.Add(_txtFilter);
+            _topBar.Controls.Add(filterGroup);
             _topBar.Controls.Add(_btnRefresh);
             _topBar.Controls.Add(_btnPrint);
         }
@@ -607,7 +610,7 @@ namespace Kazuko_FnB.UI
             List<StoreRecord> stores = _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin);
             _cboStore.Items.Clear();
             // Mục trống đầu danh sách (không chọn cửa hàng).
-            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "" });
+            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "Tất cả cửa hàng" }); // Id rỗng: admin mọi cửa hàng, user các cửa hàng của mình
             foreach (StoreRecord st in stores)
                 _cboStore.Items.Add(st);
 

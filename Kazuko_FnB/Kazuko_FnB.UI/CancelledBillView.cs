@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _fromDate = new DateBox(true);
         private readonly DateBox _toDate = new DateBox(true);
         private readonly InputBox _txtFilter = new InputBox();
-        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Refresh", Tag = "primary" };
+        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới", Tag = "primary" }; // gốc ghi "Refresh"; đồng nhất tiếng Việt như các màn khác (màn này không có phím F5)
 
         private readonly Panel _notePanel = new Panel { Dock = DockStyle.Top };
         private readonly Label _noteLabel = new Label
@@ -692,7 +692,7 @@ namespace Kazuko_FnB.UI
             BackColor = t.Background;
 
             _topBar.BackColor = t.Background;
-            _notePanel.BackColor = Draw.Mix(t.Surface, t.Info, 0.08f);
+            _notePanel.BackColor = Draw.Mix(t.Surface, t.Primary, 0.08f); // theo bảng màu theme (Info xanh lệch tông các theme ấm)
             _noteLabel.BackColor = Color.Transparent;
             _noteLabel.ForeColor = t.TextMuted;
 

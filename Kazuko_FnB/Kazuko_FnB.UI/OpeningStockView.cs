@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
 
         private readonly Panel _bottomBar = new Panel { Dock = DockStyle.Bottom };
-        private readonly Label _lblTotalValue = new Label { Text = "Tổng giá trị:", AutoSize = false, TextAlign = ContentAlignment.MiddleRight, UseMnemonic = false };
+        private readonly Label _lblTotalValue = new Label { Text = "Tổng giá trị", AutoSize = false, TextAlign = ContentAlignment.MiddleRight, UseMnemonic = false };
         private readonly NumberBox _numTotalValue = new NumberBox
         {
             Minimum = 0m,
@@ -192,7 +192,7 @@ namespace Kazuko_FnB.UI
                 Padding = new Padding((int)(10 * s), (int)(8 * s), (int)(10 * s), (int)(6 * s))
             };
 
-            AddInlineLabel(flow, "Kho:", s);
+            AddInlineLabel(flow, "Kho", s);
             _warehouse.Font = _bodyFont;
             var whFrame = new FieldFrame(_warehouse, 0)
             {
@@ -203,7 +203,7 @@ namespace Kazuko_FnB.UI
             _frames.Add(whFrame);
             flow.Controls.Add(whFrame);
 
-            AddInlineLabel(flow, "Ngày:", s);
+            AddInlineLabel(flow, "Ngày", s);
             _dtDate.Inner.Font = _bodyFont;
             _dtDate.Width = (int)(138 * s);
             _dtDate.Height = (int)(34 * s);
@@ -211,7 +211,7 @@ namespace Kazuko_FnB.UI
             _dtDate.Value = OpeningStockRules.DefaultOpeningDate(DateTime.Today);
             flow.Controls.Add(_dtDate);
 
-            AddInlineLabel(flow, "Tìm kiếm:", s);
+            AddInlineLabel(flow, "Tìm kiếm", s);
             _txtSearch.Placeholder = "Mã hàng, mã sẵn có, tên mặt hàng...";
             _txtSearch.Inner.Font = _bodyFont;
             _txtSearch.Width = (int)(240 * s);

@@ -211,6 +211,7 @@ namespace Kazuko_FnB.UI
                 b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
                 flow.Controls.Add(b);
             }
+            ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt
 
             _btnFilter.Click += delegate { Reload(); };
             _btnAdd.Click += delegate { AddDocument(); };

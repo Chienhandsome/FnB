@@ -4048,7 +4048,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && !TreeContainsText(view.GroupTreeForTest.Nodes, "Chưa thiết lập");
                         bool storeBlankFirst = view.StoreComboForTest.Items.Count >= 3
                             && ((StoreRecord)view.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "";
+                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
                         bool radioDefaultCost = view.RadioCostPriceForTest.Checked && !view.RadioBuyPriceForTest.Checked
                             && view.RadioCostPriceForTest.Text == "Theo giá vốn" && view.RadioBuyPriceForTest.Text == "Theo giá nhập";
 

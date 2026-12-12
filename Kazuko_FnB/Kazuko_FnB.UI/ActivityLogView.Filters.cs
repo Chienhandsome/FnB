@@ -158,6 +158,12 @@ namespace Kazuko_FnB.UI
             bool isAll = _mode == ActivityLogViewMode.All;
             ThemeApplier.ApplyButton(_btnModeAll, t, isAll ? "selected" : null);
             ThemeApplier.ApplyButton(_btnModeByBill, t, isAll ? null : "selected");
+            // Nút chế độ không chọn: nền nhạt chữ thường (như nút gạt), để thấy rõ đang ở chế độ nào;
+            // nếu cả hai cùng cam 3D thì nút chọn chỉ lún hơn chút, khó nhận ra.
+            FlatButton off = isAll ? _btnModeByBill : _btnModeAll;
+            off.FillColor = Draw.Mix(t.Surface, t.Primary, 0.18f);
+            off.TextColor = t.Text;
+            off.Invalidate();
         }
 
         private void LoadAccountDropdown()

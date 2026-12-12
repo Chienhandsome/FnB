@@ -131,17 +131,18 @@ namespace Kazuko_FnB.UI.Controls
         }
 
         /// <summary>
-        /// Xếp cột trái: tiêu đề, khung ô lọc, cây. Thiếu chiều cao thì khung ô lọc tự cuộn để cây còn thấy ít nhất
-        /// năm nút.
+        /// Xếp cột trái: khung ô lọc, tiêu đề (tên của cây, nên nằm ngay trên cây), cây. Thiếu chiều cao thì khung ô lọc tự cuộn
+        /// để cây còn thấy ít nhất năm nút.
         /// </summary>
         public static void Arrange(Control column, Control title, Control filters, FilterTree tree)
         {
             var box = new Panel { Dock = DockStyle.Top, AutoScroll = true, Height = filters.Height };
             filters.Dock = DockStyle.Top;
             box.Controls.Add(filters);
+            // Dock Top xếp từ control thêm sau cùng: box lên đầu, rồi tiêu đề, cây lấp phần còn lại.
             column.Controls.Add(tree);
-            column.Controls.Add(box);
             column.Controls.Add(title);
+            column.Controls.Add(box);
             column.SizeChanged += delegate
             {
                 int treeMin = tree._toolbar.Height + MinimumVisibleNodes * tree._tree.ItemHeight;

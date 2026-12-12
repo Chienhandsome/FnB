@@ -335,7 +335,7 @@ namespace Kazuko_FnB.UI
             decimal clamped = Math.Max(_numTotalValue.Minimum, Math.Min(_numTotalValue.Maximum, totalAmt));
             _numTotalValue.Value = clamped;
             _summary.Text = string.Format(
-                "{0}/{1} mặt hàng có tồn — Tổng giá trị",
+                "{0}/{1} mặt hàng có tồn", // tổng giá trị đã có ở hộp bên phải; trước đây chữ bị cụt, không có số
                 totals == null ? 0 : totals.EnteredCount,
                 totals == null ? 0 : totals.ItemCount);
             LayoutBottomBar();
