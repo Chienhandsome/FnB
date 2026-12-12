@@ -87,3 +87,16 @@ BH3 (mua x tặng y) **đã sửa theo gốc** tối 11/12, chưa commit, chưa 
 
 ### Màn Tồn quỹ
 - Thiết kế lại theo `specs/quy-tien.md` (có chủ ý), chưa đo số dư so với màn gốc.
+
+## 10. Thử de4dot trên bản cài 12/12 (không phải rà logic, ghi kèm vì cùng đợt)
+Theo sau báo cáo red-team ngoài (`D:\DownLoad\bao-cao-redteam-11-12.md`), thử đo thật việc gỡ obfuscate (Muse chưa đo được vì test trên Linux). Không đụng repo hay bộ cài thật; chạy trên bản chép 5 assembly trong thư mục tạm của phiên, đã xóa sau khi xong.
+
+- Công cụ: de4dot-cex v4.0.0 (bản chính thức, công cụ chuyên gỡ ConfuserEx), tải về và kiểm nội dung zip trước khi giải nén.
+- Tự dò obfuscator: báo cả 5 file "Unknown" (không nhận ra). Ép kiểu `-p crx` (ConfuserEx) thì nhận đúng.
+- `Kazuko_FnB.exe`: crash hẳn (ngoại lệ nội bộ của de4dot), kể cả khi tắt cflow-deobfuscation (`--no-cflow-deob`). Không ra file.
+- 4 DLL còn lại (Data, Domain, Infrastructure, Services): chạy xong nhưng 3.000–8.600 lỗi/cảnh báo mỗi file, dung lượng tụt còn 25–30% bản gốc.
+- Nạp thử bản de4dot xuất ra (reflection-only): phần lớn kiểu không nạp được, nhiều hàm báo "không có RVA" (mất thân hàm, không phải được giải mã). Tên lớp phần lớn vẫn là chuỗi ngẫu nhiên; chỉ vài lớp phụ đổi thành tên chung (`Class0`, `Struct4`).
+- Không có chuỗi SQL nào xuất hiện thêm; số chuỗi đọc được trong bản de4dot xuất ra **ít hơn** bản gốc.
+- `Domain.dll`: tên enum (`AppFoodPlatform`, `AppFoodStatus`...) đọc được, nhưng đây là **chủ ý giữ nguyên** từ lúc obfuscate (để JSON/cấu hình chạy đúng), không phải điều de4dot phục hồi được.
+
+**Kết luận:** với de4dot-cex (công cụ miễn phí phổ biến nhất cho việc này), trên bản build hiện tại, không gỡ được logic nghiệp vụ — nó phá hỏng assembly nhiều hơn là giải mã ra được. Chỉ chứng minh công cụ này thất bại; không loại trừ khả năng công cụ khác hoặc người vá tay làm tốt hơn.
