@@ -302,6 +302,11 @@ namespace Kazuko_FnB.Domain
             return string.Format("Giá trị \"{0}\" ở trường \"Mã hàng\" đã tồn tại!", code);
         }
 
+        public static string BarcodeDuplicate(string barcode)
+        {
+            return string.Format("Giá trị \"{0}\" ở trường \"Mã sẵn có\" đã tồn tại!", barcode);
+        }
+
         /// <summary>Hộp xác nhận xóa vĩnh viễn của framework (2.2, Q22): (1) = số dòng đang chọn.</summary>
         public const string DeleteConfirm = "Bạn có muốn xóa (1) dữ liệu đang chọn vĩnh viễn khỏi hệ thống không?";
 

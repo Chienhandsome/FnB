@@ -339,6 +339,12 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = ProductText.CodeDuplicate(row.Code);
                     return result;
                 }
+                string barcode = (row.Barcode ?? "").Trim();
+                if (barcode.Length > 0 && IsBarcodeTakenIn(conn, tx, barcode, excludeId))
+                {
+                    result.ErrorMessage = ProductText.BarcodeDuplicate(barcode);
+                    return result;
+                }
                 if (!options.AllowDuplicateName && IsNameTakenIn(conn, tx, name, excludeId))
                 {
                     result.ErrorMessage = ProductText.NameDuplicate(name);
@@ -495,6 +501,13 @@ namespace Kazuko_FnB.Data
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
                 "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X", "@C", code, "@X", excludeId ?? "")) > 0;
+        }
+
+        /// <summary>Mã sẵn có (MASANCO, mã vạch) không được trùng giữa các mặt hàng (SCOLUMN gốc: ALLOWDUPLICATE = NO).</summary>
+        public static bool IsBarcodeTakenIn(FbConnection conn, FbTransaction tx, string barcode, string excludeId)
+        {
+            return DbHelper.Int(DbHelper.Scalar(conn, tx,
+                "SELECT COUNT(*) FROM DMATHANG WHERE MASANCO = @C AND ID <> @X", "@C", barcode, "@X", excludeId ?? "")) > 0;
         }
 
         public static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)

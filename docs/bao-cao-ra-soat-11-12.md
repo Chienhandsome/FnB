@@ -113,7 +113,7 @@ Theo sau báo cáo red-team ngoài (`D:\DownLoad\bao-cao-redteam-11-12.md`), th�
 
   Khớp từng dòng 10/11. Dòng thứ 11 chỉ có ở gốc: phiếu thu `PT-TEST-TAMUNG` 20.000 đã **xóa mềm** (`STATUS = -30`). Trả lời Q15 của `deep/cong-no-quy.md`: màn hình Tồn quỹ gốc **cũng không lọc `STATUS`** (như báo cáo), tính cả phiếu đã xóa. App mới không tính (đã chốt, `quy-tien.md` §5 mục 5, Q4). Đây là lệch **có chủ ý**, không phải lỗi. Chưa đo: hai quỹ Ngân hàng/Quẹt thẻ (CSDL mẫu không có giao dịch chuyển khoản hay thẻ), tồn đầu kỳ khi có mốc số dư, phiếu `LOAI = 2` có nhà cung cấp.
 - **Thanh toán chung (nhóm bàn):** chưa đo. Spec `quy-tien.md` §4.8 là thiết kế lại có chủ ý (gốc không ghi `TIENMAT`/`CHUYENKHOAN`/`THE` ở nhánh nhóm), nên so số với gốc không có ý nghĩa; cần kiểm bất biến Σ tiền của nhóm bằng tiền thực thu trên app mới (đã có selftest viết sẵn, chưa chạy, cần Chiến đồng ý).
-- **Ràng buộc lưu/xóa danh mục:** chưa rà. `SCOLUMN.ALLOWEMPTY/ALLOWDUPLICATE` là mã tham chiếu (VARCHAR 36), không phải cờ, nên cần giải mã từng cột rồi đối chiếu từng hộp thêm/sửa của app mới; việc lớn, nên làm theo từng danh mục (khách hàng, mặt hàng, nhà cung cấp, nhân viên...).
+- **Ràng buộc lưu/xóa danh mục:** đã rà phần lưu (§12). Phần xóa (khóa ngoại) chưa rà.
 - **Báo cáo tự sinh (~70): ĐÃ ĐO 4 báo cáo bán hàng trên app gốc và app mới, cùng một bản chép CSDL (01/12–12/12/2026), tất cả KHỚP số từng dòng:**
 
 | Báo cáo | Kết quả |
@@ -132,3 +132,19 @@ Theo sau báo cáo red-team ngoài (`D:\DownLoad\bao-cao-redteam-11-12.md`), th�
   - App mới đọc đúng cấu hình từ DB lúc chạy (máy tự sinh), nên cột, nhóm 1/2, tổng nhóm, tổng cộng, độ rộng, kiểu cột (Number/Text/Date/NotShow) lấy từ chính cấu hình của gốc, không chép tay.
   - Hai thẻ cấu hình app mới **không đọc**: `ALIGN` (căn lề GIỮA/PHẢI, 13 cột trong 13 báo cáo, ví dụ cột ĐVT trong tổng hợp mặt hàng bán) và `SUMINDEX` (vị trí ô tổng trên mẫu in, 84 báo cáo). App mới căn lề theo kiểu dữ liệu (số căn phải, chữ căn trái). Lệch thuần hình thức, không đổi số.
   - Vẫn chưa kiểm được: tính đúng của câu SQL mà bộ dựng sinh ra cho từng báo cáo kho/đặt hàng/quỹ (cần app gốc có bản quyền để so số).
+
+## 12. Ràng buộc lưu danh mục (12/12, đợt 3)
+
+Nguồn: `SCOLUMN.ALLOWEMPTY` / `ALLOWDUPLICATE` (giá trị `NO` = không được trống / không được trùng; riêng `ChoPhepTrungTenKhachHang` và `ChoPhepTrungTenMatHang` là cấu hình bật tắt) và thử trực tiếp trên app gốc. Thư viện gốc tự chặn theo các cờ này khi lưu, nên đây là luật thật của app gốc.
+
+**Giống gốc (đã thấy mã kiểm trong app mới):** 59 bảng có cờ. Gần như mọi danh mục: Tên bắt buộc và không trùng. App mới có mã kiểm tên trùng ở mọi danh mục nó cho ghi: khách hàng, mặt hàng, nhà cung cấp, nhân viên, cửa hàng, kho, khu vực, bàn, ca làm việc, đợt khuyến mại, các nhóm (khách hàng, mặt hàng, NCC, thẻ trả trước, voucher, wifi), lý do thu chi, tài khoản ngân hàng, phương thức đặt, tỉnh thành, voucher, thẻ trả trước. Mã không trùng: khách hàng, nhà cung cấp, cửa hàng, mặt hàng (`CODE`). Hai cấu hình cho phép trùng tên khách/mặt hàng đã nối. Nhóm mặt hàng bắt buộc: hộp mặt hàng có kiểm.
+
+**Lệch (mục 1 và 2 đã sửa 12/12, xem `briefs/rang-buoc-phieu-thu-ma-vach.md`):**
+1. **Phiếu thu/chi** (đã thử trên app gốc: bấm Lưu để trống báo "Tên đối tượng / Phân loại / Số tiền không được trống"): gốc bắt buộc **Tên đối tượng, Phân loại (lý do thu chi), Diễn giải, Ngày**. App mới (`VoucherRules.Validate`) chỉ bắt Số phiếu, Cửa hàng, Số tiền > 0. Hệ quả: phiếu không lý do làm báo cáo theo lý do và Tổng hợp KQKD sai nhóm.
+2. **Mặt hàng, Mã sẵn có (`MASANCO`, mã vạch):** gốc không cho trùng; app mới không kiểm (chỉ kiểm `CODE`). Hệ quả: hai món cùng mã vạch, quét ra nhầm món.
+3. **Đợt khuyến mại `TUGIO`/`DENGIO`:** gốc đánh dấu bắt buộc; app mới cho để trống. Chưa thử trên app gốc nên chưa chắc luật chặn có áp thật (spec khuyến mại có thể quy định khác).
+4. **Đặt hàng (`TDATHANG`):** gốc bắt buộc Tên khách, Từ/Đến ngày và giờ, Giờ đặt; app mới bắt Số phiếu, Tên khách; ngày giờ để mặc định tạm (Q2 trong `BookingRules`). **Báo giá (`TBAOGIA`):** gốc bắt buộc Tên khách, chưa thấy app mới kiểm. Cả hai chưa thử trên app gốc.
+
+**Bảng gốc có cờ nhưng app mới không có chỗ ghi** (không so được): bảng giá, loại phòng, chỉ tiêu doanh thu (+ nhóm), đối tác ký gửi, hãng sản xuất, loại đồ, loại hình khuyến mại, loại mặt hàng, giảm giá mặt hàng, lý do hủy, mục đích đặt, lý do thưởng phạt, nhóm hiển thị, ứng dụng, trạng thái chế biến. Phần lớn thuộc phạm vi bỏ (tính giờ, karaoke) hoặc gốc cũng không có ô sửa (xem `danh-muc-mat-hang.md`). Chưa rà từng bảng xem gốc có màn sửa không.
+
+**Chưa rà:** ràng buộc xóa (khóa ngoại, "đang được tham chiếu"), giới hạn độ dài từng cột, `MAXVALUE`/`MINVALUE` (cột nào có giá trị khác 0 thì chưa liệt kê).

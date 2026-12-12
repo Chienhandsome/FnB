@@ -31,6 +31,7 @@ namespace Kazuko_FnB.Domain
 
         public const string BankAccountMissing = "Mời bạn chọn tài khoản ngân hàng";
         public const string AmountMustBePositive = "Số tiền phải lớn hơn 0.";
+        public static string FieldEmpty(string label) { return "Trường \"" + label + "\" không được trống!"; }
         public const string NumberRequired = "Mời bạn nhập: Số phiếu";
         public const string StoreRequired = "Mời bạn nhập: Cửa hàng";
         public const string VoucherNotFound = "Phiếu không còn tồn tại.";

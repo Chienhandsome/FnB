@@ -11,6 +11,32 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class VoucherRules
     {
+        /// <summary>
+        /// Các trường bắt buộc của phiếu thu/chi theo cấu hình app gốc (SCOLUMN.ALLOWEMPTY = NO trên TTHUCHI):
+        /// Tên đối tượng, Phân loại (lý do thu chi), Lý do thu/chi (diễn giải). Gốc báo gộp mọi trường thiếu,
+        /// kèm "Số tiền" nếu số tiền chưa nhập. Chỉ dùng cho phiếu nhập tay ở màn Phiếu thu/chi.
+        /// Trả null nếu đủ; không đủ thì trả câu báo, mỗi trường một dòng.
+        /// </summary>
+        public static string ValidateRequiredFields(VoucherRow row)
+        {
+            if (row == null)
+                return null;
+
+            var lines = new List<string>();
+            if (string.IsNullOrWhiteSpace(row.ObjectName))
+                lines.Add(VoucherConstants.FieldEmpty("Tên đối tượng"));
+            if (string.IsNullOrWhiteSpace(row.ReasonId))
+                lines.Add(VoucherConstants.FieldEmpty("Phân loại"));
+            if (string.IsNullOrWhiteSpace(row.Description))
+                lines.Add(VoucherConstants.FieldEmpty(row.Kind == VoucherKind.Income ? "Lý do thu" : "Lý do chi"));
+            if (lines.Count == 0)
+                return null;
+
+            if (row.Amount <= 0m)
+                lines.Add(VoucherConstants.FieldEmpty("Số tiền"));
+            return string.Join("\n", lines.ToArray());
+        }
+
         /// <summary>Kiểm tra đầu vào phiếu thu / chi trước khi ghi DB.</summary>
         public static string Validate(VoucherRow row)
         {
