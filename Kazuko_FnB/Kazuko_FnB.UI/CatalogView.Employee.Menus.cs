@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI
             _employeeGridMenu.AddItem("Xem chi tiết", delegate { OpenEmployeeFromGrid(); });
             _employeeGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteEmployee(); });
             _employeeGridMenu.AddSeparator();
-            _employeeGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _employeeGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _employeeGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _employeeGridMenu.AddSeparator();
             _employeeGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -51,7 +51,7 @@ namespace Kazuko_FnB.UI
             _employeeTreeMenu.AddSeparator();
             _employeeTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _employeeTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
-            _employeeTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _employeeTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _employeeTreeMenu.Opening += delegate { UpdateEmployeeTreeMenuState(); };
         }
 

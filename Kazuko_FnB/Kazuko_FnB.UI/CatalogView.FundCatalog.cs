@@ -44,7 +44,7 @@ namespace Kazuko_FnB.UI
             _fundGridMenu.AddItem("Xem chi tiết", delegate { OpenFundCatalogFromGrid(); });
             _fundGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteFundCatalogItem(); });
             _fundGridMenu.AddSeparator();
-            _fundGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _fundGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _fundGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _fundGridMenu.AddSeparator();
             _fundGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

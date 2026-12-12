@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
             AddGiftVoucherSortItem(sort, "Hạn sử dụng (tăng dần)", "gv_expiry", true);
             AddGiftVoucherSortItem(sort, "Hạn sử dụng (giảm dần)", "gv_expiry", false);
             _giftVoucherGridMenu.Items.Add(sort);
-            _giftVoucherGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _giftVoucherGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _giftVoucherGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _giftVoucherGridMenu.AddSeparator();
             _giftVoucherGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -98,7 +98,7 @@ namespace Kazuko_FnB.UI
             _giftVoucherTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedGiftVoucherGroup(); });
             _giftVoucherTreeMenu.AddItem("Xóa", delegate { DeleteGiftVoucherGroup(); });
             _giftVoucherTreeMenu.AddSeparator();
-            _giftVoucherTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _giftVoucherTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _giftVoucherTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _giftVoucherTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _giftVoucherTreeMenu.Opening += delegate { UpdateGiftVoucherTreeMenuState(); };

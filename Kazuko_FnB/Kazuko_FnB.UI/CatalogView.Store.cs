@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI
             _storeGridMenu.AddItem("Xem chi tiết", delegate { OpenStoreFromGrid(); });
             _storeGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteStore(); });
             _storeGridMenu.AddSeparator();
-            _storeGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _storeGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _storeGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _storeGridMenu.AddSeparator();
             _storeGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

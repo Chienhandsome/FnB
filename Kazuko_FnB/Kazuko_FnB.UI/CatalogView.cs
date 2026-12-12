@@ -1738,7 +1738,7 @@ namespace Kazuko_FnB.UI
             AddRoomSortItem(sort, "Tên bàn (A → Z)", "r_name", true);
             AddRoomSortItem(sort, "Tên bàn (Z → A)", "r_name", false);
             _roomGridMenu.Items.Add(sort);
-            _roomGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _roomGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _roomGridMenu.AddItem("In danh sách", delegate { ListPrintCoordinator.PrintGrid(_grid, _title); });
             _roomGridMenu.AddSeparator();
             _roomGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -1778,7 +1778,7 @@ namespace Kazuko_FnB.UI
             _roomTreeMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditArea(); });
             _roomTreeMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteArea(); });
             _roomTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedArea(); });
-            _roomTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _roomTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _roomTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _roomTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _roomTreeMenu.Opening += delegate { UpdateRoomTreeMenuState(); };
@@ -2198,7 +2198,7 @@ namespace Kazuko_FnB.UI
             AddSortItem(sort, "Giá bán (tăng dần)", "p_sell", true);
             AddSortItem(sort, "Giá bán (giảm dần)", "p_sell", false);
             _gridMenu.Items.Add(sort);
-            _gridMenu.AddItem("Refresh", delegate { Reload(); });
+            _gridMenu.AddItem("Làm mới", delegate { Reload(); });
             _gridMenu.AddItem("In danh sách", delegate { if (_productMode) PrintProductList(); else ListPrintCoordinator.PrintGrid(_grid, _title); });
             _gridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
             _gridMenu.AddItem("Sao chép vùng chọn", delegate { CopySelection(); });
@@ -2252,7 +2252,7 @@ namespace Kazuko_FnB.UI
             _treeMenu.AddItem("Thêm con", delegate { AddGroup(SelectedGroupId()); });
             _treeMenu.AddItem("Chỉnh sửa", delegate { EditGroup(); });
             _treeMenu.AddItem("Sắp xếp theo", delegate { Msg.Info(this, UnsupportedText); });
-            _treeMenu.AddItem("Refresh", delegate { Reload(); });
+            _treeMenu.AddItem("Làm mới", delegate { Reload(); });
             _treeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _treeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _treeMenu.AddItem("Xóa", delegate { DeleteGroup(); });

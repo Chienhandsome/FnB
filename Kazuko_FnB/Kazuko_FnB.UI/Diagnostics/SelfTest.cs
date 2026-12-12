@@ -769,9 +769,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 if (menu != null)
                     foreach (System.Windows.Forms.ToolStripItem i in menu.Items)
                         names.Add(i.Text);
-                Check("Lưới Khách đặt hàng có menu chuột phải (Thêm mới/Chỉnh sửa/Xóa/Sắp xếp/Refresh/Sao chép/Cột hiển thị)",
+                Check("Lưới Khách đặt hàng có menu chuột phải (Thêm mới/Chỉnh sửa/Xóa/Sắp xếp/Làm mới/Sao chép/Cột hiển thị)",
                     names.Contains("Thêm mới") && names.Contains("Chỉnh sửa") && names.Contains("Xóa") && names.Contains("Sắp xếp theo")
-                    && names.Contains("Refresh") && names.Contains("Sao chép") && names.Contains("Cột hiển thị"), string.Join(" | ", names.ToArray()));
+                    && names.Contains("Làm mới") && names.Contains("Sao chép") && names.Contains("Cột hiển thị"), string.Join(" | ", names.ToArray()));
             }
             using (var db2 = new Kazuko_FnB.UI.Controls.DateBox())
             {
@@ -3553,7 +3553,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         bool onBill5BeforeMenuRefresh = view.DetailRowCount == 1;
                         System.Windows.Forms.ToolStripItem menuRefreshItem = null;
                         foreach (System.Windows.Forms.ToolStripItem item in view.MasterMenuForTest.Items)
-                            if (string.Equals(item.Text, "Refresh", StringComparison.Ordinal))
+                            if (string.Equals(item.Text, "Làm mới", StringComparison.Ordinal))
                                 menuRefreshItem = item;
                         if (menuRefreshItem != null)
                             menuRefreshItem.PerformClick();
@@ -3588,7 +3588,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         var allButtons = new List<System.Windows.Forms.Control>();
                         CollectAllButtons(view, allButtons);
                         bool onlyRefreshButton = allButtons.Count == 1
-                            && string.Equals(allButtons[0].Text, "Refresh", StringComparison.Ordinal);
+                            && string.Equals(allButtons[0].Text, "Làm mới", StringComparison.Ordinal);
 
                         bool menusReadOnly = !MenuContainsForbiddenWriteAction(view.MasterMenuForTest)
                             && !MenuContainsForbiddenWriteAction(view.DetailMenuForTest);

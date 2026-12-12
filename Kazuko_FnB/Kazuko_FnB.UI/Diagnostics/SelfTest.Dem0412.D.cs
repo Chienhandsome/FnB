@@ -99,7 +99,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && FindMenuItem(menu, "Thêm con") != null
                             && FindMenuItem(menu, "Đổi tên") != null
                             && FindMenuItem(menu, "Xóa") != null
-                            && FindMenuItem(menu, "Refresh") != null;
+                            && FindMenuItem(menu, "Làm mới") != null;
 
                         // Thêm nút gốc
                         dlg.PromptNameOverrideForTest = (t, p, i) => rootName;

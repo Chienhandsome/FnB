@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI
             AddWifiSortItem(sort, "Nhóm wifi (A → Z)", "wp_group", true);
             AddWifiSortItem(sort, "Nhóm wifi (Z → A)", "wp_group", false);
             _wifiGridMenu.Items.Add(sort);
-            _wifiGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _wifiGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _wifiGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _wifiGridMenu.AddSeparator();
             _wifiGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -87,7 +87,7 @@ namespace Kazuko_FnB.UI
             _wifiTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedWifiGroup(); });
             _wifiTreeMenu.AddItem("Xóa", delegate { DeleteWifiGroup(); });
             _wifiTreeMenu.AddSeparator();
-            _wifiTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _wifiTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _wifiTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _wifiTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _wifiTreeMenu.Opening += delegate { UpdateWifiTreeMenuState(); };

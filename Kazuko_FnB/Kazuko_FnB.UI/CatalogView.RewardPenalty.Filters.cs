@@ -72,7 +72,7 @@ namespace Kazuko_FnB.UI
             _rpGridMenu.AddItem("Xem chi tiết", delegate { OpenRewardPenaltyFromGrid(); });
             _rpGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteRewardPenalty(); });
             _rpGridMenu.AddSeparator();
-            _rpGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _rpGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _rpGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _rpGridMenu.AddSeparator();
             _rpGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

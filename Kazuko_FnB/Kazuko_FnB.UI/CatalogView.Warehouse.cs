@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI
             _warehouseGridMenu.AddItem("Xem chi tiết", delegate { OpenWarehouseFromGrid(); });
             _warehouseGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteWarehouse(); });
             _warehouseGridMenu.AddSeparator();
-            _warehouseGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _warehouseGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _warehouseGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _warehouseGridMenu.AddSeparator();
             _warehouseGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

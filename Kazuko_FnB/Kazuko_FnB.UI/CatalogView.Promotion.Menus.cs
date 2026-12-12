@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI
             AddPromotionSortItem(sort, "Từ ngày (mới nhất)", "pm_from", false);
             AddPromotionSortItem(sort, "Từ ngày (cũ nhất)", "pm_from", true);
             _promotionGridMenu.Items.Add(sort);
-            _promotionGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _promotionGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _promotionGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _promotionGridMenu.AddSeparator();
             _promotionGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

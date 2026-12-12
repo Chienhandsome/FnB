@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI
             AddSupplierSortItem(sort, "Mã nhà cung cấp (A → Z)", "s_code", true);
             AddSupplierSortItem(sort, "Mã nhà cung cấp (Z → A)", "s_code", false);
             _supplierGridMenu.Items.Add(sort);
-            _supplierGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _supplierGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _supplierGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _supplierGridMenu.AddSeparator();
             _supplierGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI
             _supplierTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedSupplierGroup(); });
             _supplierTreeMenu.AddItem("Xóa", delegate { DeleteSupplierGroup(); });
             _supplierTreeMenu.AddSeparator();
-            _supplierTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _supplierTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _supplierTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _supplierTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _supplierTreeMenu.Opening += delegate { UpdateSupplierTreeMenuState(); };

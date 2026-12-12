@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Màn "Danh mục hóa đơn hủy" (docs/specs/danh-muc-hoa-don-huy.md): chỉ xem, không có nút Thêm/Sửa/Xóa/Excel/In.
-    /// Thanh trên: Từ, Đến (để trống mặc định, lọc theo NGAYHUY), Lọc (chỉ lọc lưới chi tiết theo TENHANG/MAHANG), Refresh.
+    /// Thanh trên: Từ, Đến (để trống mặc định, lọc theo NGAYHUY), Lọc (chỉ lọc lưới chi tiết theo TENHANG/MAHANG), Làm mới (gốc: Refresh).
     /// Dòng ghi chú Q3; hai lưới master (22 cột cuộn ngang) – detail (7 cột) chỉ đọc, dùng DetailGridMenu.
     /// Không chứa SQL; mọi màu và cỡ chữ lấy từ ThemeTokens / ThemeManager.
     /// </summary>

@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem rename = menu.AddItem("Đổi tên", Keys.F2, delegate { if (tree.SelectedNode != null) tree.SelectedNode.BeginEdit(); });
             ToolStripMenuItem delete = menu.AddItem("Xóa", delegate { DeletePickerGroup(); });
             menu.AddSeparator();
-            menu.AddItem("Refresh", delegate { ReloadPicker(null); });
+            menu.AddItem("Làm mới", delegate { ReloadPicker(null); });
             menu.AddItem("Mở rộng", delegate { if (tree.SelectedNode != null) tree.SelectedNode.ExpandAll(); });
             menu.AddItem("Thu gọn", delegate { if (tree.SelectedNode != null) tree.SelectedNode.Collapse(); });
 
@@ -88,7 +88,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem edit = menu.AddItem("Chỉnh sửa", delegate { EditPickerProduct(); });
             ToolStripMenuItem delete = menu.AddItem("Xóa", delegate { DeletePickerProduct(); });
             menu.AddSeparator();
-            menu.AddItem("Refresh", delegate { ReloadPicker(null); });
+            menu.AddItem("Làm mới", delegate { ReloadPicker(null); });
             ToolStripMenuItem copyCell = menu.AddItem("Sao chép ô", delegate { DetailGridMenu.CopyCell(grid); });
             ToolStripMenuItem copyRow = menu.AddItem("Sao chép dòng", delegate { DetailGridMenu.CopySelection(grid); });
             menu.AddSeparator();

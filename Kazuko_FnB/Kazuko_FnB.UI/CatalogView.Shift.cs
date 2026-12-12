@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI
             _shiftGridMenu.AddItem("Xem chi tiết", delegate { OpenShiftFromGrid(); });
             _shiftGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteShift(); });
             _shiftGridMenu.AddSeparator();
-            _shiftGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _shiftGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _shiftGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _shiftGridMenu.AddSeparator();
             _shiftGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

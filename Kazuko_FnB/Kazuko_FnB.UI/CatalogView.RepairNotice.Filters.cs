@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI
             _rnGridMenu.AddItem("Xem chi tiết", delegate { OpenRepairNoticeFromGrid(); });
             _rnGridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteRepairNotice(); });
             _rnGridMenu.AddSeparator();
-            _rnGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _rnGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _rnGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _rnGridMenu.AddSeparator();
             _rnGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });

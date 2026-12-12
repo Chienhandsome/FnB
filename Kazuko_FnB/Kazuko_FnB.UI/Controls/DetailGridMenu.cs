@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
     /// Menu chuột phải của lưới chỉ-xem ở các pane dưới (menu "mnuReadOnly" của No1DataGrid app gốc, đã decompile):
-    /// Sao chép ▸ (Sao chép ô, Sao chép vùng chọn) · Cột hiển thị ▸ · — · Refresh · Tìm kiếm… (tắt) · In danh sách · — ·
+    /// Sao chép ▸ (Sao chép ô, Sao chép vùng chọn) · Cột hiển thị ▸ · — · Làm mới (gốc: Refresh) · Tìm kiếm… (tắt) · In danh sách · — ·
     /// Tự động dãn cột · Thuộc tính (mở hộp thuộc tính bản ghi khi nháy phải vào ô dữ liệu của bảng hỗ trợ).
     /// </summary>
     internal static class DetailGridMenu
@@ -49,7 +49,7 @@ namespace Kazuko_FnB.UI.Controls
             copy.DropDownItems.Add(Sub(menu, "Sao chép vùng chọn", delegate { CopySelection(grid); }));
             ToolStripMenuItem columns = menu.AddItem("Cột hiển thị", null);
             menu.AddSeparator();
-            ToolStripMenuItem refreshItem = menu.AddItem("Refresh", delegate { if (refresh != null) refresh(); });
+            ToolStripMenuItem refreshItem = menu.AddItem("Làm mới", delegate { if (refresh != null) refresh(); });
             refreshItem.Enabled = refresh != null;
             ToolStripMenuItem searchItem = menu.AddItem("Tìm kiếm...", null);
             searchItem.Enabled = false;

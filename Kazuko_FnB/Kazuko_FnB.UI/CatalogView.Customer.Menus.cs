@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI
             AddCustomerSortItem(sort, "Mã khách (A → Z)", "c_code", true);
             AddCustomerSortItem(sort, "Mã khách (Z → A)", "c_code", false);
             _customerGridMenu.Items.Add(sort);
-            _customerGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _customerGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _customerGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _customerGridMenu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(_grid, _title); });
             _customerGridMenu.AddSeparator();
@@ -97,7 +97,7 @@ namespace Kazuko_FnB.UI
             _customerTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedCustomerGroup(); });
             _customerTreeMenu.AddItem("Xóa", delegate { DeleteCustomerGroup(); });
             _customerTreeMenu.AddSeparator();
-            _customerTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _customerTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _customerTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _customerTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _customerTreeMenu.Opening += delegate { UpdateCustomerTreeMenuState(); };

@@ -24,7 +24,7 @@ namespace Kazuko_FnB.UI
             AddPrepaidCardSortItem(sort, "Còn lại (tăng dần)", "pc_remaining", true);
             AddPrepaidCardSortItem(sort, "Ngày hết hạn (tăng dần)", "pc_expiry", true);
             _prepaidGridMenu.Items.Add(sort);
-            _prepaidGridMenu.AddItem("Refresh", delegate { Reload(); });
+            _prepaidGridMenu.AddItem("Làm mới", delegate { Reload(); });
             _prepaidGridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _prepaidGridMenu.AddSeparator();
             _prepaidGridMenu.AddItem("Sao chép ô", delegate { CopyCell(); });
@@ -97,7 +97,7 @@ namespace Kazuko_FnB.UI
             _prepaidTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedPrepaidCardGroup(); });
             _prepaidTreeMenu.AddItem("Xóa", delegate { DeletePrepaidCardGroup(); });
             _prepaidTreeMenu.AddSeparator();
-            _prepaidTreeMenu.AddItem("Refresh", delegate { Reload(); });
+            _prepaidTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _prepaidTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _prepaidTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _prepaidTreeMenu.Opening += delegate { UpdatePrepaidCardTreeMenuState(); };

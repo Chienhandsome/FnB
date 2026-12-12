@@ -514,7 +514,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem edit = _treeMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditFolder(); });
             ToolStripMenuItem del = _treeMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteFolder(); });
             _treeMenu.AddSeparator();
-            _treeMenu.AddItem("Refresh", delegate { ReloadTree(SelectedFolderId()); });
+            _treeMenu.AddItem("Làm mới", delegate { ReloadTree(SelectedFolderId()); });
             _treeMenu.Opening += delegate
             {
                 bool real = SelectedFolderId() != null;
@@ -561,7 +561,7 @@ namespace Kazuko_FnB.UI
             AddSortItem(sort, "Tên khách (A → Z)", "colCustomer", true);
             AddSortItem(sort, "Tổng cộng (cao → thấp)", "colTotal", false);
             AddSortItem(sort, "Tổng cộng (thấp → cao)", "colTotal", true);
-            _gridMenu.AddItem("Refresh", delegate { Reload(); });
+            _gridMenu.AddItem("Làm mới", delegate { Reload(); });
             _gridMenu.AddItem("In danh sách", delegate { Printing.ListPrintCoordinator.PrintGrid(_grid, "Danh sách đặt hàng"); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);

@@ -112,7 +112,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _miRename = _treeMenu.AddItem("Đổi tên", delegate { RenameSelected(); });
             _miDelete = _treeMenu.AddItem("Xóa", delegate { DeleteSelected(); });
             _treeMenu.AddSeparator();
-            _treeMenu.AddItem("Refresh", delegate { ReloadTree(SelectedNodeId()); });
+            _treeMenu.AddItem("Làm mới", delegate { ReloadTree(SelectedNodeId()); });
 
             _treeMenu.Opening += delegate { UpdateMenuState(); };
             _tree.ContextMenuStrip = _treeMenu;

@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI
             // Chưa làm mở bàn từ phiếu đặt (liên kết TDATHANGID, spec su-dung-dich-vu Q11): báo chưa hỗ trợ.
             _miOpenFromBooking = _tableMenu.AddItem("Mở bàn từ đặt trước", delegate { RaiseUnsupported("Mở bàn từ đặt trước"); });
             _miPay = _tableMenu.AddItem("Thanh toán", Keys.F11, delegate { Raise(PayRequested); });
-            _tableMenu.AddItem("Refresh", delegate { ReloadAll(); });
+            _tableMenu.AddItem("Làm mới", delegate { ReloadAll(); });
             _tableMenu.AddSeparator();
             _miMove = _tableMenu.AddItem("Chuyển bàn", delegate { Raise(MoveTableRequested); });
             _miMerge = _tableMenu.AddItem("Gộp bàn", delegate { Raise(MergeTableRequested); });
