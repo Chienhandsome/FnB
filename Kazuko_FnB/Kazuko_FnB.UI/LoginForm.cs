@@ -142,7 +142,7 @@ namespace Kazuko_FnB.UI
         private void BuildControls()
         {
             _bar.Text = "KAZUKO FNB";
-            _title.Text = "Đăng nhập";
+            _title.Text = LoginTitle;
             _title.Font = new Font("Segoe UI Semibold", 20f);
             _title.AutoSize = false;
 
@@ -292,11 +292,15 @@ namespace Kazuko_FnB.UI
             LayoutAll();
         }
 
-        /// <summary>Tab đăng nhập: 528; tab CSDL cao hơn, thêm hàng IP/Cổng khi chọn máy chủ.</summary>
+        /// <summary>Tab đăng nhập: 504 (vừa ô + nút + dòng lỗi dưới nút); tab CSDL cao hơn, thêm hàng IP/Cổng khi chọn máy chủ.</summary>
+        // Tiêu đề thẻ không lặp chữ của tab và nút ("Đăng nhập" từng hiện 3 lần trong một thẻ).
+        private const string LoginTitle = "Chào mừng bạn";
+        private const string DbTitle = "Thiết lập dữ liệu";
+
         private int CardHeight(float s)
         {
             if (_tabs.SelectedIndex == 0)
-                return (int)(528 * s);
+                return (int)(504 * s);
             int pad = 32, header = 52 + 62, footer = 22 + 8;
             int page = 26 + 34 + 54 + 26 + 54 + 46 + 46;   // nhãn + radio + đường dẫn + tài khoản + trạng thái + nút
             if (_rbServer.Checked)
@@ -345,8 +349,10 @@ namespace Kazuko_FnB.UI
             py += (int)(28 * s);
             _auto.Location = new Point(0, py);
             py += (int)(30 * s);
-            _error.SetBounds(0, py, cw, (int)(38 * s)); py += (int)(42 * s);
-            _btnLogin.SetBounds(0, py, cw, (int)(48 * s)); _btnLogin.Radius = (int)(10 * s);
+            // Nút ngay dưới ô tích; dòng báo lỗi nằm dưới nút (không chừa khoảng trống trên nút khi chưa có lỗi).
+            py += (int)(6 * s);
+            _btnLogin.SetBounds(0, py, cw, (int)(48 * s)); _btnLogin.Radius = (int)(10 * s); py += (int)(54 * s);
+            _error.SetBounds(0, py, cw, (int)(38 * s));
 
             // Trang cơ sở dữ liệu: Kết nối (radio) → [IP/Cổng] → đường dẫn → tài khoản/mật khẩu
             // Firebird → dòng trạng thái → hàng nút.
@@ -609,7 +615,7 @@ namespace Kazuko_FnB.UI
             bool login = _tabs.SelectedIndex == 0;
             _pageLogin.Visible = login;
             _pageDb.Visible = !login;
-            _title.Text = login ? "Đăng nhập" : "Cơ sở dữ liệu";
+            _title.Text = login ? LoginTitle : DbTitle;
             AcceptButton = login ? _btnLogin : _btnConnect;
             LayoutAll();
         }

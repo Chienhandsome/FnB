@@ -183,11 +183,7 @@ namespace Kazuko_FnB
                     }
                 }
 
-                using (var bmp = new Bitmap(form.Width, form.Height))
-                {
-                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                    bmp.Save(args[1], ImageFormat.Png);
-                }
+                SaveSnapshot(form, args[1]);
                 form.Close();
             }
             return 0;
@@ -231,18 +227,23 @@ namespace Kazuko_FnB
                 }
                 form.PerformLayout();
                 Application.DoEvents();
-                using (var bmp = new Bitmap(form.Width, form.Height))
-                {
-                    // KAZUKO_RENDER_ONSCREEN=1: chụp trên màn hình thật, thấy cả viền vẽ ở vùng khung (bo góc ô nhập).
-                    if (Environment.GetEnvironmentVariable("KAZUKO_RENDER_ONSCREEN") == "1")
-                        CaptureOnScreen(form, bmp);
-                    else
-                        form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                    bmp.Save(args[1], ImageFormat.Png);
-                }
+                SaveSnapshot(form, args[1]);
                 form.Close();
             }
             return 0;
+        }
+
+        /// <summary>Lưu ảnh form ra PNG. KAZUKO_RENDER_ONSCREEN=1: chụp trên màn hình thật, thấy cả viền vẽ ở vùng khung (bo góc ô nhập).</summary>
+        private static void SaveSnapshot(Form form, string path)
+        {
+            using (var bmp = new Bitmap(form.Width, form.Height))
+            {
+                if (Environment.GetEnvironmentVariable("KAZUKO_RENDER_ONSCREEN") == "1")
+                    CaptureOnScreen(form, bmp);
+                else
+                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
+                bmp.Save(path, ImageFormat.Png);
+            }
         }
 
         private static void CaptureOnScreen(Form form, Bitmap bmp)
@@ -284,11 +285,7 @@ namespace Kazuko_FnB
                     form.SelectTab(0);
                 form.PerformLayout();
                 Application.DoEvents();
-                using (var bmp = new Bitmap(form.Width, form.Height))
-                {
-                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                    bmp.Save(args[1], ImageFormat.Png);
-                }
+                SaveSnapshot(form, args[1]);
                 form.Close();
             }
             return 0;

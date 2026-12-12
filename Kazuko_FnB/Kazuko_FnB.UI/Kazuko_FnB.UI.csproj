@@ -201,6 +201,9 @@
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Fit.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Detail.cs">
       <SubType>Component</SubType>
     </Compile>

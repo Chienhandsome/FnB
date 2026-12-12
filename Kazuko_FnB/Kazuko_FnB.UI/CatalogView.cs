@@ -141,7 +141,7 @@ namespace Kazuko_FnB.UI
             _grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
             _grid.AccessibleName = _title;
             typeof(DataGridView).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_grid, true, null);
-            _grid.DataBindingComplete += delegate { _grid.ClearSelection(); };
+            _grid.DataBindingComplete += delegate { _grid.ClearSelection(); if (_productMode) WidenColumnToContent("p_type"); };
             _grid.Controls.Add(_empty);
             _grid.Resize += delegate { PositionEmpty(); };
             _grid.RowPostPaint += DrawRowNumber;
@@ -891,8 +891,6 @@ namespace Kazuko_FnB.UI
                 _count.SetBounds(_refresh.Right + pad, pad, Math.Max(0, _bar.ClientSize.Width - _refresh.Right - 2 * pad), h);
                 return;
             }
-            _search.SetBounds(pad, pad + (h - _search.Height) / 2, (int)(260 * s), _search.Height);
-            int x = _search.Right + pad;
             FlatButton[] buttons = _roomMode
                 // Q16: Thêm excel / Xuất excel / In / Tổng hiện ở chế độ bàn nhưng chưa implement.
                 ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnQuickAdd, _btnExcelAdd, _btnExcelExport, _btnPrint, _btnTotal }
@@ -901,17 +899,11 @@ namespace Kazuko_FnB.UI
                     : ((IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
                         ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelExport }
                         : new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode }));
-            using (Graphics g = CreateGraphics())
-            {
-                foreach (FlatButton b in buttons)
-                {
-                    if ((_customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible)
-                        continue;
-                    int w = TextRenderer.MeasureText(g, b.Text, b.Font).Width + (int)(28 * s);
-                    b.SetBounds(x, pad, w, h);
-                    x = b.Right + pad;
-                }
-            }
+            var shown = new List<FlatButton>();
+            foreach (FlatButton b in buttons)
+                if (!((_customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible))
+                    shown.Add(b);
+            int x = PlaceSearchAndButtons(shown, pad, h, s);
             if (_giftVoucherMode && _chkVoucherUsableOnly.Visible)
             {
                 Size chkSz = _chkVoucherUsableOnly.GetPreferredSize(Size.Empty);
