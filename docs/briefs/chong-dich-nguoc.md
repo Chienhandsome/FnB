@@ -31,3 +31,11 @@ Ngày 11/12/2026, base `9cb8526`. Làm theo bốn bước đã bàn (không có 
 - Bật `anti tamper`. Trên đĩa: 1530/2000 thân hàm của `Data.dll` không đọc được, chuỗi `FROM T...` còn 0 (trước 76).
 - 47/49 màn giống bản thường (2 màn lệch như đợt 1), màn chính, đăng nhập mở được; `Test-Rules.ps1` đạt.
 - Chiến cài và in thử bản này: ổn. Chưa kiểm phần mạng. Selftest không chạy.
+
+## Đợt 3 (12/12, sau báo cáo red-team ngoài, base `670a436`, commit `89c9d08`)
+- Bỏ chuỗi mật khẩu Firebird mặc định khỏi app: `AppSettings.DefaultFbPassword` và `KazukoConnection` mặc định rỗng. Firebird embedded bỏ qua mật khẩu nên không mất chức năng; vẫn nhập được ở tab Cơ sở dữ liệu.
+- Đóng lại bộ cài từ working tree (27.096.961 byte), quét 5 assembly: chuỗi mật khẩu cũ 0, `SELECT`/`FROM T`/`INSERT INTO`/`UPDATE T`/`DELETE FROM` 0. Còn `SYSDBA` 1 lần (tên tài khoản mặc định, không phải bí mật).
+- `--login-test` admin mật khẩu rỗng: OK trên DB mẫu (Debug) và trên bản Release đã làm rối với `TEMPLATE.FDB` đã dọn.
+- Bản bị red-team test là bộ cài lúc 22:30 11/12, trước commit `89291d2` (22:43), nên mục "Data.dll còn cột SQL" của họ là bản cũ.
+- Còn lộ, chấp nhận: trigger/procedure/`AELAYOUT`/mẫu in trong `TEMPLATE.FDB` (app cần, schema phải tương thích app gốc); 25 file web nhúng (chạy trên trình duyệt khách).
+- Chưa làm: ký số setup (cần chứng chỉ); test de4dot và license động trên Windows; kiểm API LAN có đòi đăng nhập không; chạy order điện thoại, KDS, TV, AppFood, HĐĐT trên bản đã làm rối.

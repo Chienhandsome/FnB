@@ -81,6 +81,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         view.AddQtyBoxForTest.Value = 2m;
                         view.AddButtonForTest.PerformClick();
                         Application.DoEvents();
+                        // Bill nhà hàng gốc: món tặng phải có trên bill thì mới có dòng KM trừ tiền (1 x 25k, bù đúng 25k món tặng).
+                        view.MenuPickerForTest.SelectProductById(fx.ProdGift1Id);
+                        view.AddQtyBoxForTest.Value = 1m;
+                        view.AddButtonForTest.PerformClick();
+                        Application.DoEvents();
 
                         DataGridView g = view.DetailGridForTest;
                         int discRowIdx = -1;
@@ -99,9 +104,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && g.Rows[discRowIdx].Cells["colItemName"].InheritedStyle.ForeColor == BuiltInThemes.Orange.Primary;
                         bool giftRowOk = giftRowIdx >= 0
                             && Convert.ToString(g.Rows[giftRowIdx].Cells["colItemName"].Value).StartsWith("[KM] ", StringComparison.Ordinal)
-                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colPrice"].Value) == "0"
-                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colAmount"].Value) == "0"
-                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colNote"].Value).Contains("KM: " + promoGiftName)
+                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colPrice"].Value).StartsWith("-", StringComparison.Ordinal)
+                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colAmount"].Value).StartsWith("-", StringComparison.Ordinal)
+                            && Convert.ToString(g.Rows[giftRowIdx].Cells["colNote"].Value).Contains("KM")
                             && g.Rows[giftRowIdx].Cells["colItemName"].InheritedStyle.ForeColor == BuiltInThemes.Orange.Success;
                         bool billPromoOk = view.BillPromoLabelForTest.Text.Contains("KM: " + promoBillName)
                             && view.BillPromoLabelForTest.ForeColor == BuiltInThemes.Orange.Success;

@@ -349,33 +349,36 @@ namespace Kazuko_FnB.UI.Diagnostics
                     && rvBack150.Bill.TileGiamGia == 0m && !rvBack150.Bill.BillDiscountFromPromo
                     && rq2.Bill.TileGiamGia == 0m && rq4.Bill.TileGiamGia == 6m && rq6.Bill.TileGiamGia == 11m);
 
-                // 5. §6.4: Mua 2 tặng 1 (5->2, 1->0, 5->3 còn 1, xóa mua->xóa tặng) + chặn âm kho dòng tặng + trừ kho khi thanh toán.
+                // 5. §6.4 (bill nhà hàng gốc, §4.5): Mua 2 tặng 1 -> dòng KM trừ tiền (không còn dòng tặng giá 0, không trừ kho dòng KM).
+                // Món tặng phải có trên bill: mua 1 -> 0, mua 5 -> trừ 2, mua 3 -> trừ 1, xóa dòng mua -> mất dòng KM.
                 ClearBillLinesForNextScenario(db, svc, opened.Bill, fx.Table1Id);
                 string pBuy2Get1 = SaveTempPromo(promoSvc, fx, "KM2 Mua2Tang1 " + tag, PromotionKind.BuyXGetY, today, today, 0, 0m,
                     new PromotionDetailRow { ProductId = fx.ProdAId, BuyQuantity = 2m, GiftQuantity = 1m, GiftProductId = fx.ProdGift1Id });
-                ServiceOpResult bg1 = svc.AddItem(billId, fx.Table1Id, fx.ProdAId, 1m);
-                bool bg1NoGift = !bg1.Bill.Lines.Exists(x => x.IsPromoGift);
+                ServiceOpResult bg0 = svc.AddItem(billId, fx.Table1Id, fx.ProdAId, 5m);
+                bool bgNoGiftOnBill = !bg0.Bill.Lines.Exists(x => x.IsPromoDeduction);
+                ServiceOpResult bg1 = svc.AddItem(billId, fx.Table1Id, fx.ProdGift1Id, 1m);
+                ServiceOrderLine buyLine = bg1.Bill.Lines.Find(x => x.ProductId == fx.ProdAId);
+                ServiceOrderLine g5 = bg1.Bill.Lines.Find(x => x.IsPromoDeduction);
 
-                ServiceOpResult bg5 = svc.SetLineQty(billId, fx.Table1Id, bg1.Bill.Lines[0].Id, 5m);
-                ServiceOrderLine g5 = bg5.Bill.Lines.Find(x => x.IsPromoGift);
+                ServiceOpResult bg3 = svc.SetLineQty(billId, fx.Table1Id, buyLine.Id, 3m);
+                ServiceOrderLine g3 = bg3.Bill.Lines.Find(x => x.IsPromoDeduction);
 
-                ServiceOpResult bg3 = svc.SetLineQty(billId, fx.Table1Id, bg1.Bill.Lines[0].Id, 3m);
-                ServiceOrderLine g3 = bg3.Bill.Lines.Find(x => x.IsPromoGift);
+                ServiceOpResult bg1Only = svc.SetLineQty(billId, fx.Table1Id, buyLine.Id, 1m);
+                bool bg1NoGift = !bg1Only.Bill.Lines.Exists(x => x.IsPromoDeduction);
 
-                ServiceOpResult bgDel = svc.DeleteLine(billId, fx.Table1Id, bg1.Bill.Lines[0].Id, "del");
-                bool bgDelCleared = bgDel.Bill.Lines.Count == 0;
+                ServiceOpResult bgDel = svc.DeleteLine(billId, fx.Table1Id, buyLine.Id, "del");
+                bool bgDelCleared = bgDel.Bill.Lines.Count == 1 && !bgDel.Bill.Lines.Exists(x => x.IsPromoDeduction);
                 StopPromoDirect(db, pBuy2Get1);
 
-                // Chặn âm kho dòng tặng (GiftLow tồn = 1): mua 5 cần tặng 2 -> không thêm dòng tặng + có cảnh báo; mua 2 cần tặng 1 -> thêm và thanh toán trừ kho về 0.
+                // Mua 2 + 1 món tặng tồn 1 -> trừ 1 (KM -20k); thanh toán: món bán thật trừ kho về 0, dòng KM không trừ kho.
+                ClearBillLinesForNextScenario(db, svc, opened.Bill, fx.Table1Id);
                 string pBuyLow = SaveTempPromo(promoSvc, fx, "KM2 Mua2TangIt " + tag, PromotionKind.BuyXGetY, today, today, 0, 0m,
                     new PromotionDetailRow { ProductId = fx.ProdAId, BuyQuantity = 2m, GiftQuantity = 1m, GiftProductId = fx.ProdGiftLowId });
-                ServiceOpResult lowOver = svc.AddItem(billId, fx.Table1Id, fx.ProdAId, 5m);
-                bool blockedGiftStock = lowOver.Ok && !lowOver.Bill.Lines.Exists(x => x.IsPromoGift) && !string.IsNullOrEmpty(lowOver.PromotionWarning);
+                svc.AddItem(billId, fx.Table1Id, fx.ProdAId, 2m);
+                ServiceOpResult lowFit = svc.AddItem(billId, fx.Table1Id, fx.ProdGiftLowId, 1m);
+                ServiceOrderLine gLow = lowFit.Bill.Lines.Find(x => x.IsPromoDeduction);
 
-                ServiceOpResult lowFit = svc.SetLineQty(billId, fx.Table1Id, lowOver.Bill.Lines[0].Id, 2m);
-                ServiceOrderLine gLow = lowFit.Bill.Lines.Find(x => x.IsPromoGift);
-
-                // Thanh toán bill để kiểm trừ kho thật của dòng tặng VÀ kiểm bất biến bill đã thanh toán (§6.6).
+                // Thanh toán bill để kiểm trừ kho thật VÀ kiểm bất biến bill đã thanh toán (§6.6).
                 PaymentExecutionResult payRes = svc.ExecutePayment(new PaymentRequest
                 {
                     PrimaryBillId = billId,
@@ -392,13 +395,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ServiceOrderHeader paidReload = svc.LoadBill(billId);
                 StopPromoDirect(db, pPostPay);
 
-                Check("KM P2 §6.4 & §6.6 (DB): Mua 2 tặng 1 (1->0, 5->2, 3->1, xóa->xóa), chặn âm kho dòng tặng có cảnh báo, thanh toán trừ kho dòng tặng (1->0), bill đã TT không đổi khi đợt đổi",
-                    bg1NoGift && g5 != null && g5.ProductId == fx.ProdGift1Id && g5.Quantity == 2m && g5.UnitPrice == 0m && g5.Amount == 0m && g5.KhuyenMai == 30
-                    && g3 != null && g3.Quantity == 1m && bgDelCleared
-                    && blockedGiftStock && gLow != null && gLow.Quantity == 1m
+                Check("KM P2 §6.4 & §6.6 (DB): Mua 2 tặng 1 theo bill nhà hàng (thiếu món tặng->0, 5->trừ 2 x 25k, 3->1, 1->0, xóa->mất dòng KM), thanh toán trừ kho món tặng (1->0), bill đã TT không đổi khi đợt đổi",
+                    bgNoGiftOnBill && g5 != null && g5.Quantity == 2m && g5.UnitPrice == -25000m && g5.Amount == -50000m
+                    && g3 != null && g3.Quantity == 1m && bg1NoGift && bgDelCleared
+                    && gLow != null && gLow.Quantity == 1m && gLow.UnitPrice == -20000m
                     && payRes.Ok && stockAfterPay == 0m
                     && paidReload != null && paidReload.PaidFlag == 30 && paidReload.TileGiamGia == 0m && paidReload.TongCong == 100000m,
-                    "warn=" + SingleLine(lowOver.PromotionWarning) + ", stock=" + stockAfterPay + ", paidTc=" + (paidReload == null ? -1 : paidReload.TongCong));
+                    "lowTc=" + lowFit.Bill.TongCong + ", stock=" + stockAfterPay + ", paidTc=" + (paidReload == null ? -1 : paidReload.TongCong));
 
                 // 6. §6.5 & §6.6: Tặng theo trị giá (300k->Gift1x1, 150k->0, 550k->Gift2x2) + đợt ngừng/hết hạn/chưa tới không áp dụng.
                 ServiceOpResult opened2 = svc.OpenTable(fx.Table2Id);

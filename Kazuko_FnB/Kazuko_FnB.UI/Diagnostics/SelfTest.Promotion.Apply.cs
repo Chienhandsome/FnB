@@ -166,20 +166,32 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && q7.EffectiveBillDiscountRate == 12m && q4.EffectiveBillDiscountRate == 5m && q2.EffectiveBillDiscountRate == 0m,
                 "v520=" + v520.EffectiveBillDiscountRate + ", v250=" + v250.EffectiveBillDiscountRate + ", v150=" + v150.EffectiveBillDiscountRate);
 
-            // §6.4: Mua 2 tặng 1 (bán lẻ): mua 5 -> tặng 2, mua 3 -> tặng 1, mua 1 -> không tặng; trống DMATHANGTANGID -> cùng món.
+            // §6.4 (hóa đơn nhà hàng gốc, §4.5): mua 2 tặng 1 -> dòng KM trừ tiền, số tặng nằm trong số đã gọi.
+            // Khác món: gọi mua 5 và món tặng có trên bill -> trừ 2 (không giới hạn theo số đã gọi); món tặng chưa có trên bill -> không trừ.
+            // Cùng món (trống DMATHANGTANGID): gọi 4 -> 1.
             var pBuyGet = MakeBundle("PG1", "Mua 2 tặng 1", "Mua x sản phẩm tặng y sản phẩm", d, d, 0, 0m,
                 new PromotionDetailRow { ProductId = "A", BuyQuantity = 2m, GiftQuantity = 1m, GiftProductId = "GIFT" },
                 new PromotionDetailRow { ProductId = "SAME", BuyQuantity = 2m, GiftQuantity = 1m, GiftProductId = "" });
-            Func<string, decimal, PromotionApplyResult> evalBuy = (pid, qty) => PromotionApplier.Apply(new PromotionApplyInput
+            Func<string, decimal, bool, PromotionApplyResult> evalBuy = (pid, qty, withGift) =>
             {
-                SaleDate = d, RoundStep = 1000m,
-                Promotions = new List<ActivePromotionBundle> { pBuyGet },
-                Lines = new List<PromotionBillLineInput> { new PromotionBillLineInput { LineId = "L1", ProductId = pid, Quantity = qty, UnitPrice = 30000m } }
-            });
-            PromotionApplyResult b5 = evalBuy("A", 5m);
-            PromotionApplyResult b3 = evalBuy("A", 3m);
-            PromotionApplyResult b1 = evalBuy("A", 1m);
-            PromotionApplyResult bSame = evalBuy("SAME", 4m);
+                var buyLines = new List<PromotionBillLineInput>
+                {
+                    new PromotionBillLineInput { LineId = "L1", ProductId = pid, ItemName = pid, Quantity = qty, UnitPrice = 30000m }
+                };
+                if (withGift)
+                    buyLines.Add(new PromotionBillLineInput { LineId = "L2", ProductId = "GIFT", ItemName = "GIFT", Quantity = 1m, UnitPrice = 10000m });
+                return PromotionApplier.Apply(new PromotionApplyInput
+                {
+                    SaleDate = d, RoundStep = 1000m,
+                    Promotions = new List<ActivePromotionBundle> { pBuyGet },
+                    Lines = buyLines
+                });
+            };
+            PromotionApplyResult b5 = evalBuy("A", 5m, true);
+            PromotionApplyResult b3 = evalBuy("A", 3m, true);
+            PromotionApplyResult b1 = evalBuy("A", 1m, true);
+            PromotionApplyResult b5NoGift = evalBuy("A", 5m, false);
+            PromotionApplyResult bSame = evalBuy("SAME", 4m, false);
 
             // §6.5: Tặng theo trị giá: 300k >= 200k -> tặng 1; 150k -> không tặng; 550k vượt 2 mức (200k & 500k) -> chọn mức 500k.
             var pGiftVal = MakeBundle("PG2", "Tặng trị giá", "Tặng theo trị giá", d, d, 0, 0m,
@@ -195,15 +207,16 @@ namespace Kazuko_FnB.UI.Diagnostics
             PromotionApplyResult gv150 = evalGiftVal(150000m);
             PromotionApplyResult gv550 = evalGiftVal(550000m);
 
-            Check("KM P2 §6.4 & §6.5 (thuần): Mua 2 tặng 1 (5->2, 3->1, 1->0, trống=cùng món) và Tặng theo trị giá (300k->G1x1, 150k->0, 550k->G2x2)",
-                b5.Gifts.Count == 1 && b5.Gifts[0].ProductId == "GIFT" && b5.Gifts[0].Quantity == 2m
-                && b3.Gifts.Count == 1 && b3.Gifts[0].Quantity == 1m
-                && b1.Gifts.Count == 0
-                && bSame.Gifts.Count == 1 && bSame.Gifts[0].ProductId == "SAME" && bSame.Gifts[0].Quantity == 2m
+            Check("KM P2 §6.4 & §6.5 (thuần): Mua 2 tặng 1 theo bill nhà hàng gốc (khác món 5->trừ 2, 3->1, 1->0, thiếu món tặng->0; cùng món gọi 4->1; không sinh dòng tặng) và Tặng theo trị giá (300k->G1x1, 150k->0, 550k->G2x2)",
+                b5.Gifts.Count == 0 && b5.Deductions.Count == 1 && b5.Deductions[0].ItemName == "GIFT (Khuyến mại)"
+                && b5.Deductions[0].Quantity == 2m && b5.Deductions[0].UnitPrice == -10000m && b5.Deductions[0].Amount == -20000m
+                && b3.Deductions.Count == 1 && b3.Deductions[0].Quantity == 1m
+                && b1.Deductions.Count == 0 && b5NoGift.Deductions.Count == 0
+                && bSame.Gifts.Count == 0 && bSame.Deductions.Count == 1 && bSame.Deductions[0].ItemName == "SAME (Khuyến mại)" && bSame.Deductions[0].Quantity == 1m
                 && gv300.Gifts.Count == 1 && gv300.Gifts[0].ProductId == "G1" && gv300.Gifts[0].Quantity == 1m
                 && gv150.Gifts.Count == 0
                 && gv550.Gifts.Count == 1 && gv550.Gifts[0].ProductId == "G2" && gv550.Gifts[0].Quantity == 2m,
-                "b5=" + (b5.Gifts.Count == 1 ? b5.Gifts[0].Quantity.ToString() : "0") + ", gv550=" + (gv550.Gifts.Count == 1 ? gv550.Gifts[0].ProductId : "none"));
+                "b5=" + (b5.Deductions.Count == 1 ? b5.Deductions[0].Quantity.ToString() : "0") + ", gv550=" + (gv550.Gifts.Count == 1 ? gv550.Gifts[0].ProductId : "none"));
         }
 
         private static void PromotionApplierPureMaxAndStatusTests()
