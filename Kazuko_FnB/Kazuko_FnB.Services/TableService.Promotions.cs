@@ -38,7 +38,7 @@ namespace Kazuko_FnB.Services
             List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
 
             bool hasExistingPromoState = header.BillDiscountFromPromo
-                || (header.Lines != null && header.Lines.Exists(l => l != null && l.KhuyenMai == 30));
+                || (header.Lines != null && header.Lines.Exists(l => l != null && (l.KhuyenMai == 30 || l.IsPromoDeduction)));
 
             // Nhanh gọn khi không có đợt hiệu lực và bill không mang cờ KM: giữ nguyên hành vi & kết quả cũ 100%.
             if (activePromos.Count == 0 && !hasExistingPromoState)
@@ -61,6 +61,8 @@ namespace Kazuko_FnB.Services
 
             string promoWarning = SyncGiftLinesIn(
                 conn, tx, header, existingGifts, res.Gifts, allowNegativeStock, effectiveActor, now);
+
+            SyncDeductionLinesIn(conn, tx, header, res.Deductions, effectiveActor, now);
 
             header.BillDiscountFromPromo = res.UsePromotionBillDiscount;
             header.GiamTheoTien = res.EffectiveBillDiscountByMoney;
@@ -172,7 +174,7 @@ namespace Kazuko_FnB.Services
                 DateTime saleDate = fresh.Ngay == DateTime.MinValue ? now.Date : fresh.Ngay.Date;
                 List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
                 bool hasPromoState = fresh.BillDiscountFromPromo
-                    || (fresh.Lines != null && fresh.Lines.Exists(l => l != null && l.KhuyenMai == 30));
+                    || (fresh.Lines != null && fresh.Lines.Exists(l => l != null && (l.KhuyenMai == 30 || l.IsPromoDeduction)));
 
                 if (activePromos.Count == 0 && !hasPromoState)
                 {
@@ -219,6 +221,7 @@ namespace Kazuko_FnB.Services
             {
                 SaleDate = saleDate,
                 RoundStep = roundStep,
+                SkipBuyXGetY = SystemConfig.HeThongChayNhieuMayTram && !SystemConfig.KichHoatKhuyenMaiTuDong,
                 GroupParents = groupParents,
                 Promotions = activePromos ?? new List<ActivePromotionBundle>(),
                 ManualBillDiscountRate = header.BillDiscountFromPromo ? 0m : header.TileGiamGia,
@@ -230,7 +233,7 @@ namespace Kazuko_FnB.Services
             {
                 foreach (ServiceOrderLine l in header.Lines)
                 {
-                    if (l == null || l.IsComboChild || l.IsMaterialExport)
+                    if (l == null || l.IsComboChild || l.IsMaterialExport || l.IsPromoDeduction)
                         continue;
                     if (l.IsPromoGift)
                     {
@@ -244,6 +247,10 @@ namespace Kazuko_FnB.Services
                         LineId = l.Id,
                         ProductId = l.ProductId,
                         ProductGroupId = l.ProductGroupId,
+                        ItemName = l.ItemName,
+                        UnitId = l.UnitId,
+                        UnitName = l.UnitName,
+                        TimeCreated = l.TimeCreated,
                         Quantity = l.Quantity,
                         UnitPrice = l.UnitPrice,
                         ManualDiscountRate = lineFromPromo ? 0m : l.DiscountRate,

@@ -132,6 +132,9 @@ namespace Kazuko_FnB.Domain
     /// <summary>Một dòng đợt khuyến mại trong DDOTKHUYENMAI (spec §3, §8; không đụng các cột tiền giờ/giờ).</summary>
     public sealed class PromotionRow
     {
+        /// <summary>TUGIO / DENGIO: khung giờ trong ngày, chỉ mua x tặng y dùng; trống = cả ngày.</summary>
+        public DateTime? TimeFrom { get; set; }
+        public DateTime? TimeTo { get; set; }
         public string Id { get; set; }
         public string Name { get; set; }
         public string Note { get; set; }

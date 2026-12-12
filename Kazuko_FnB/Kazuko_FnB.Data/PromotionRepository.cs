@@ -16,7 +16,7 @@ namespace Kazuko_FnB.Data
         public const int ActiveStatus = PromotionText.ActiveStatus;
 
         private static string SelectHeaderSql =>
-            "SELECT P.ID, P.NAME, P.NOTE, P.DLOAIHINHKHUYENMAIID, P.TUNGAY, P.DENNGAY, " +
+            "SELECT P.ID, P.NAME, P.NOTE, P.DLOAIHINHKHUYENMAIID, P.TUNGAY, P.DENNGAY, P.TUGIO, P.DENGIO, " +
             "COALESCE(P.NGUNGAPDUNG, 0) AS NGUNGAPDUNG, COALESCE(P.TILEGIAMGIA, 0) AS TILEGIAMGIA, " +
             "COALESCE(P.STATUS, 0) AS STATUS, P.USERCREATEDID, P.TIMECREATED, P.USERMODIFIEDID, P.TIMEMODIFIED, " +
             "COALESCE(T.NAME, '') AS TYPENAME, " +
@@ -364,6 +364,8 @@ namespace Kazuko_FnB.Data
                 TypeName = DbHelper.Str(r["TYPENAME"]) ?? "",
                 FromDate = ReadDate(r["TUNGAY"]),
                 ToDate = ReadDate(r["DENNGAY"]),
+                TimeFrom = ReadDate(r["TUGIO"]),
+                TimeTo = ReadDate(r["DENGIO"]),
                 StoppedFlag = DbHelper.Int(r["NGUNGAPDUNG"]),
                 DiscountPercent = DbHelper.Dec(r["TILEGIAMGIA"]),
                 Status = DbHelper.Int(r["STATUS"]),

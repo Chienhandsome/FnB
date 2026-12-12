@@ -63,6 +63,13 @@ namespace Kazuko_FnB.Services
                 line.Amount = 0m;
                 return 0m;
             }
+            if (line.IsPromoDeduction)
+            {
+                // Dòng trừ khuyến mại giữ như gốc: thành tiền âm, không ghi TIENGIAMGIA.
+                line.DiscountAmount = 0m;
+                line.Amount = line.Quantity * line.UnitPrice * (1m - line.DiscountRate / 100m);
+                return line.Amount;
+            }
             decimal outRate;
             decimal outAmt;
             line.Amount = CalcLineAmount(

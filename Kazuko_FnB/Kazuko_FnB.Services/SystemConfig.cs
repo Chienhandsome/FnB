@@ -82,6 +82,8 @@ namespace Kazuko_FnB.Services
 
         // ---- Khóa hay dùng (thêm dần theo từng chức năng) ----
 
+        public static bool KichHoatKhuyenMaiTuDong { get { return GetBool("KichHoatKhuyenMaiTuDong"); } }
+
         public static bool CoTienGio { get { return GetBool("CoTienGio"); } }
         public static bool ChoPhepTrungTenKhachHang { get { return GetBool("ChoPhepTrungTenKhachHang"); } }
         public static bool BatBuocNhapKhachHang { get { return GetBool("BatBuocNhapKhachHang"); } }

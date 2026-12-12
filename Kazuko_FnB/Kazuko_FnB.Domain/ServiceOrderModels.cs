@@ -343,9 +343,18 @@ namespace Kazuko_FnB.Domain
             get { return XuatVatTu == 30; }
         }
 
+        /// <summary>Mặt hàng ảo của app gốc cho dòng trừ tiền mua x tặng y (đơn giá âm).</summary>
+        public const string DeductionProductId = "KM";
+
+        public bool IsPromoDeduction
+        {
+            get { return ProductId == DeductionProductId; }
+        }
+
+        /// <summary>Dòng do khuyến mại sinh ra (tặng 0 đồng hoặc trừ tiền): người bán không sửa, không chuyển được.</summary>
         public bool IsPromoGift
         {
-            get { return KhuyenMai == 30 && UnitPrice == 0m && !IsComboChild && !IsMaterialExport; }
+            get { return IsPromoDeduction || (KhuyenMai == 30 && UnitPrice == 0m && !IsComboChild && !IsMaterialExport); }
         }
 
         public bool IsPromoDiscounted

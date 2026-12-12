@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Services
     /// - Dòng: % sản phẩm, % nhóm (kể cả nhóm cha), giảm tiền mỗi đơn vị (GIABAN, không dưới 0), đồng giá (khi GIABAN &lt; đơn giá);
     ///   chọn mức lớn nhất, không cộng dồn; giữ giảm tay nếu lớn hơn hoặc bằng.
     /// - Tổng bill: tổng bill %, theo giá trị đơn hàng, theo số lượng; chọn mức lớn nhất; giữ giảm tay nếu lớn hơn hoặc bằng.
-    /// - Tặng 0 đồng: Mua x tặng y (bán lẻ: Floor(SL/SOLUONGMUA)*SOLUONGTANG, trống = cùng món) và Tặng theo trị giá.
+    /// - Mua x tặng y: dòng trừ tiền như hóa đơn nhà hàng gốc (BuyXGetYRules). Tặng 0 đồng: Tặng theo trị giá.
     /// - Không thêm công thức tiền thứ hai: mọi tính dòng và làm tròn dùng OrderCalculator.
     /// </summary>
     public static class PromotionApplier
@@ -60,12 +60,31 @@ namespace Kazuko_FnB.Services
                 }
             }
 
+            if (input.Lines != null && !input.SkipBuyXGetY)
+            {
+                var lines = new List<PromotionBillLineInput>();
+                var rates = new List<decimal>();
+                foreach (PromotionBillLineInput line in input.Lines)
+                {
+                    if (line == null)
+                        continue;
+                    rates.Add(result.Lines[lines.Count].EffectiveDiscountRate);
+                    lines.Add(line);
+                }
+                foreach (PromotionDeduction d in BuyXGetYRules.Compute(lines, rates, active))
+                {
+                    result.Deductions.Add(d);
+                    sumAmount += d.Amount;
+                    sumGross += d.Quantity * d.UnitPrice;
+                }
+            }
+
             result.TienHang = OrderCalculator.LamTron(sumAmount, input.RoundStep);
             result.TienHangChuaGiam = OrderCalculator.LamTron(sumGross, input.RoundStep);
             result.TotalQuantity = totalQty;
 
             ApplyBillPromotions(input, active, result);
-            CollectGiftRequests(input.Lines, active, result.TienHang, result.Gifts);
+            CollectGiftRequests(active, result.TienHang, result.Gifts);
             return result;
         }
 
@@ -330,7 +349,6 @@ namespace Kazuko_FnB.Services
         }
 
         private static void CollectGiftRequests(
-            IList<PromotionBillLineInput> lines,
             List<ActivePromotionBundle> activePromos,
             decimal tienHang,
             List<PromotionGiftRequest> gifts)
@@ -342,36 +360,7 @@ namespace Kazuko_FnB.Services
                     continue;
                 PromotionKind kind = bundle.Header.Kind;
 
-                if (kind == PromotionKind.BuyXGetY && lines != null)
-                {
-                    var qtyByProduct = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-                    for (int li = 0; li < lines.Count; li++)
-                    {
-                        PromotionBillLineInput line = lines[li];
-                        if (line == null || line.Quantity <= 0m || string.IsNullOrEmpty(line.ProductId))
-                            continue;
-                        string key = line.ProductId.Trim();
-                        decimal cur;
-                        qtyByProduct.TryGetValue(key, out cur);
-                        qtyByProduct[key] = cur + line.Quantity;
-                    }
-                    for (int j = 0; j < bundle.Details.Count; j++)
-                    {
-                        PromotionDetailRow d = bundle.Details[j];
-                        if (d == null || string.IsNullOrEmpty(d.ProductId) || d.BuyQuantity <= 0m || d.GiftQuantity <= 0m)
-                            continue;
-                        decimal boughtQty;
-                        if (!qtyByProduct.TryGetValue(d.ProductId.Trim(), out boughtQty) || boughtQty < d.BuyQuantity)
-                            continue;
-                        // Công thức bán lẻ (Chiến chốt): Floor(SL / SOLUONGMUA) * SOLUONGTANG.
-                        decimal giftQty = Math.Floor(boughtQty / d.BuyQuantity) * d.GiftQuantity;
-                        if (giftQty <= 0m)
-                            continue;
-                        string giftProdId = string.IsNullOrEmpty(d.GiftProductId) ? d.ProductId : d.GiftProductId;
-                        MergeGiftRequest(gifts, giftProdId, giftQty, bundle.Header.Id, bundle.Header.Name, kind);
-                    }
-                }
-                else if (kind == PromotionKind.GiftByOrderValue && tienHang > 0m)
+                if (kind == PromotionKind.GiftByOrderValue && tienHang > 0m)
                 {
                     PromotionDetailRow bestTier = FindBestOrderValueDetail(bundle.Details, tienHang, true);
                     if (bestTier != null && bestTier.GiftQuantity > 0m && !string.IsNullOrEmpty(bestTier.GiftProductId))

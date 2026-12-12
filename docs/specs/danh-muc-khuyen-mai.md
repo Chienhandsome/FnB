@@ -1,6 +1,6 @@
 # Spec: Danh mục đợt khuyến mại (DDOTKHUYENMAI) và áp dụng khi bán
 
-- Trạng thái: **ĐÃ DUYỆT** (Claude tự duyệt 27/11/2026 theo workflow-agy §10.1.1). Chiến chốt 27/11: Mua x tặng y theo công thức bán lẻ; chặn lưu đợt trùng; cho chạy hai loại gốc không chạy (Tặng theo trị giá, Giảm tiền theo sản phẩm). Điểm **TẠM** ở §9.
+- Trạng thái: **ĐÃ DUYỆT** (Claude tự duyệt 27/11/2026 theo workflow-agy §10.1.1). Chiến chốt 27/11: Mua x tặng y theo công thức bán lẻ (đã đổi ngày 11/12, xem §4.5); chặn lưu đợt trùng; cho chạy hai loại gốc không chạy (Tặng theo trị giá, Giảm tiền theo sản phẩm). Điểm **TẠM** ở §9.
 - Ngày: 2026-11-27. Loại: **nặng** (giảm giá, tặng hàng ảnh hưởng tiền bán). Nguồn: `docs/deep/khach-hang.md` §4 (khuyến mại), `su-dung-dich-vu.md` (cách bán hàng tính tiền, `OrderCalculator`).
 - Menu: KHÁCH HÀNG ▸ Danh mục đợt khuyến mại (menu có sẵn trong `SMENU`).
 - Chia **hai patch**: (P1) Danh mục đợt khuyến mại (xem, thêm, sửa, xóa, chặn trùng); (P2) Áp dụng khi bán ở Sử dụng dịch vụ (tính giảm giá, dòng tặng, hiển thị).
@@ -43,7 +43,11 @@ Cách áp từng loại (theo bán lẻ):
 2. **Giảm giá tiền theo sản phẩm** (T1): đơn giá hiệu dụng của dòng trừ số tiền giảm mỗi đơn vị (không dưới 0); quy ra giảm giá dòng theo % bằng số tiền giảm / đơn giá.
 3. **Đồng giá:** đơn giá hiệu dụng của dòng = `GIABAN` của đợt khi nhỏ hơn đơn giá đang bán (quy ra giảm giá dòng).
 4. **Giảm giá tổng bill, theo giá trị đơn hàng, theo số lượng:** giảm giá **tổng hóa đơn** theo %: tổng bill dùng `TILEGIAMGIA` của đợt; theo giá trị lấy dòng chi tiết có `GIATRIDONHANG` lớn nhất ≤ tiền hàng (sau giảm giá dòng); theo số lượng lấy dòng có `SOLUONGMATHANG` lớn nhất ≤ tổng số lượng mặt hàng trên bill. Chỉ áp khi lớn hơn giảm giá tổng người dùng đã nhập tay (người dùng nhập tay giữ quyền ưu tiên nếu lớn hơn).
-5. **Mua x tặng y:** với mỗi dòng của mặt hàng mua, số tặng = phần nguyên(SL / `SOLUONGMUA`) × `SOLUONGTANG` (**công thức bán lẻ, Chiến chốt**); thêm dòng tặng 0 đồng của `DMATHANGTANGID` (hoặc cùng món nếu để trống) đánh dấu là dòng khuyến mại; đổi số lượng mua thì cập nhật hoặc xóa dòng tặng; dòng tặng vẫn **trừ kho** như dòng bán (cùng chặn âm kho) và không tính tiền.
+5. **Mua x tặng y** (Chiến chốt lại 11/12/2026: theo hóa đơn nhà hàng gốc, thay "công thức bán lẻ" ngày 27/11): số tặng **nằm trong số đã gọi**, lưu thành dòng mặt hàng `KM` đơn giá âm, tên "<món> (Khuyến mại)", không trừ kho. Code: `BuyXGetYRules`.
+   - Cùng món (món tặng trống hoặc trùng món mua): gom theo giá + % giảm; số tặng = `SOLUONGTANG` × phần nguyên(SL / (`SOLUONGMUA` + `SOLUONGTANG`)); phần dư: nếu SL − (số lần mua đủ × `SOLUONGMUA`) nhỏ hơn số lần × `SOLUONGTANG` thì tặng đúng phần đó.
+   - Khác món: số tặng = phần nguyên(SL mua × `SOLUONGTANG` / `SOLUONGMUA`), chỉ khi món tặng có trên bill; trừ đủ số được tặng dù bill gọi ít hơn (Chiến chốt: y hệt gốc).
+   - Chỉ tính món gọi trong khung `TUGIO` đến `DENGIO` (đợt không đặt giờ: cả ngày); số trả lại sau khung giờ bị trừ ra.
+   - Chỉ áp khi `KichHoatKhuyenMaiTuDong` bật hoặc `HeThongChayNhieuMayTram` tắt (như gốc). Khác gốc: tính ngay mỗi lần sửa bill (gốc tính lúc thanh toán); đợt ngừng áp dụng không bao giờ tính; dòng `KM` không in bếp.
 6. **Tặng theo trị giá** (Chiến chốt chạy): tiền hàng ≥ mức `GIATRIDONHANG` lớn nhất đạt thì thêm dòng tặng 0 đồng `SOLUONGTANG` × `DMATHANGTANGID`; dưới mức thì bỏ dòng tặng.
 - Dòng và hóa đơn hiển thị rõ nguồn: cột/nhãn "KM: tên đợt" hoặc biểu tượng trên dòng nhận khuyến mại; người dùng sửa tay giảm giá dòng thì giữ mức lớn hơn giữa tay và khuyến mại. Quyền "Giảm giá" hiện có vẫn áp cho phần tay.
 - Công thức tiền vẫn theo `OrderCalculator` (§3.6): khuyến mại chỉ đổi đầu vào (giảm giá dòng, giảm giá tổng, thêm dòng 0 đồng), không thêm công thức tiền thứ hai.
@@ -62,7 +66,7 @@ Cách áp từng loại (theo bán lẻ):
 1. Giảm % theo sản phẩm 10% cho món A (giá 50.000, SL 2): giảm giá dòng 10%, thành tiền 90.000; món khác không đổi. Theo nhóm: món thuộc nhóm con cũng nhận.
 2. Giảm tiền theo sản phẩm 5.000/đơn vị: món A SL 2 giảm 10.000 tổng; không xuống dưới 0. Đồng giá 30.000 cho món 50.000: thành tiền 60.000 cho SL 2; đồng giá cao hơn giá bán không tác dụng.
 3. Giảm tổng bill 10%: tổng hóa đơn giảm 10% tiền hàng; theo giá trị đơn hàng với mức 200.000 (5%) và 500.000 (8%): tiền hàng 520.000 → 8%, 250.000 → 5%, 150.000 → không giảm; theo số lượng tương tự. Người dùng nhập tay giảm giá tổng lớn hơn thì giữ tay.
-4. Mua 2 tặng 1: mua 5 được tặng 2 (dòng 0 đồng, đúng món tặng); mua 1 không tặng; giảm số lượng từ 5 xuống 3 thì dòng tặng còn 1; xóa món mua thì xóa dòng tặng; dòng tặng trừ kho (kho không cho âm thì chặn khi không đủ tồn).
+4. Mua 2 tặng 1 cùng món, giá 20.000: gọi 3 thu 40.000 (dòng KM -20.000); gọi 2 thu 40.000; giảm từ 3 xuống 2 thì dòng KM mất. Selftest cũ theo công thức bán lẻ đã lỗi thời, chưa sửa.
 5. Tặng theo trị giá: tiền hàng 300.000 ≥ 200.000 tặng 1 món; 150.000 không tặng; vượt cả hai mức thì chọn mức lớn nhất đạt.
 6. Chọn mức giảm lớn nhất giữa các loại giảm % áp cùng dòng; không cộng dồn; đợt ngừng, hết hạn, chưa tới ngày không áp dụng; hóa đơn đã thanh toán không đổi khi đợt đổi.
 7. Công thức tiền vẫn qua `OrderCalculator`: tổng, thuế, phí dịch vụ đúng theo spec bán hàng sau khi có khuyến mại; ca selftest cũ của bán hàng không đổi kết quả khi không có đợt nào hiệu lực.

@@ -338,6 +338,7 @@ namespace Kazuko_FnB.Data
                 "WHERE D.TDONHANGID = @B " +
                 "AND COALESCE(D.XUATVATTU, 0) = 0 " +
                 "AND COALESCE(M.DLOAIMATHANGID, '0') NOT IN ('4', '5', '7') " +
+                "AND COALESCE(D.DMATHANGID, '') <> 'KM' " +
                 "ORDER BY D.TIMECREATED, D.ID",
                 "@B", billId);
 
