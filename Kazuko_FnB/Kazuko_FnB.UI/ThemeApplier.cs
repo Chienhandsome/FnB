@@ -273,6 +273,9 @@ namespace Kazuko_FnB.UI
             g.ColumnHeadersDefaultCellStyle.SelectionBackColor = g.ColumnHeadersDefaultCellStyle.BackColor;
             g.ColumnHeadersDefaultCellStyle.SelectionForeColor = t.Text;
             g.RowHeadersDefaultCellStyle.BackColor = Draw.Mix(t.Surface, t.Primary, 0.10f);
+            // Ô đầu hàng đang chọn: không để màu chọn mặc định (xanh hệ thống) cạnh hàng chọn màu Primary.
+            g.RowHeadersDefaultCellStyle.SelectionBackColor = Draw.Mix(t.Surface, t.Primary, 0.35f);
+            g.RowHeadersDefaultCellStyle.SelectionForeColor = t.Text;
             g.DefaultCellStyle.BackColor = t.Surface;
             g.DefaultCellStyle.ForeColor = t.Text;
             g.DefaultCellStyle.SelectionBackColor = t.Primary;

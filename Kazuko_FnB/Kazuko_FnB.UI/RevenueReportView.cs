@@ -673,8 +673,8 @@ namespace Kazuko_FnB.UI
 
             List<StoreRecord> stores = _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin);
             _cboStore.Items.Clear();
-            // Mục trống đầu danh sách (không chọn cửa hàng).
-            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "" });
+            // Mục đầu danh sách = không chọn cửa hàng (Id rỗng; admin: mọi cửa hàng, user: các cửa hàng của mình).
+            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "Tất cả cửa hàng" });
             foreach (StoreRecord st in stores)
                 _cboStore.Items.Add(st);
 

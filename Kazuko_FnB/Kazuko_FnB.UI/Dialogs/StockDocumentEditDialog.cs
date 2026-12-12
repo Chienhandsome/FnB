@@ -313,8 +313,14 @@ namespace Kazuko_FnB.UI.Dialogs
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, pctBoxW));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, pctSignW));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            // Phiếu xuất (3 hàng) giãn đều cả khung thì các hàng cách xa nhau; dùng hàng cao cố định như cột trái + hàng đệm.
             for (int i = 0; i < rows; i++)
-                grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows));
+                grid.RowStyles.Add(hasTaxShip ? new RowStyle(SizeType.Percent, 100f / rows) : new RowStyle(SizeType.Absolute, 38 * s));
+            if (!hasTaxShip)
+            {
+                grid.RowCount = rows + 1;
+                grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            }
 
             SetupMoneyBox(_numTienHang, true, true, bodyFont);
             SetupPercentBox(_numTileGiamGia, bodyFont);

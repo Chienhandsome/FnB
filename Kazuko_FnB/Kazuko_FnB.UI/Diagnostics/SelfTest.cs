@@ -4636,7 +4636,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Check("Thống kê doanh thu (Calculator định dạng tiền & giảm giá có dấu -): n0 vi-VN",
                 RevenueSummaryCalculator.FormatMoney(175000m) == 175000m.ToString("n0", vi)
                 && RevenueSummaryCalculator.FormatDiscount(40000m) == "-" + 40000m.ToString("n0", vi)
-                && RevenueSummaryCalculator.FormatDiscount(0m) == "-0");
+                && RevenueSummaryCalculator.FormatDiscount(0m) == "0");
 
             // 2. Route ScreenFactory (không vào Map hộp thoại, đi qua CreateView theo MenuId) & phân quyền menu.
             var adminSession = new UserSession
@@ -4999,7 +4999,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                         bool storeBlankFirst = view.StoreComboForTest.Items.Count >= 3
                             && ((StoreRecord)view.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "";
+                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
 
                         bool themeColorOk = view.NetReceiptValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Danger
                             && view.TotalRevenueValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Primary;

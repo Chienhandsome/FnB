@@ -105,7 +105,8 @@ namespace Kazuko_FnB.Services
         /// <summary>Định dạng 3 dòng giảm giá như app gốc: "-" + số n0.</summary>
         public static string FormatDiscount(decimal value)
         {
-            return "-" + value.ToString("n0", ViCulture);
+            // Bằng 0 thì không hiện dấu trừ ("-0" trông như lỗi).
+            return value == 0m ? value.ToString("n0", ViCulture) : "-" + value.ToString("n0", ViCulture);
         }
     }
 }

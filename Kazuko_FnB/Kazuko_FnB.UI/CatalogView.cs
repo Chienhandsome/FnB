@@ -1127,7 +1127,7 @@ namespace Kazuko_FnB.UI
         private void AddAuditLabel(TabPage page, string caption, Label value, int x, int y, int capW)
         {
             float s = DeviceDpi / 96f;
-            var cap = new Label { Text = caption, AutoSize = true };
+            var cap = new Label { Text = caption.TrimEnd(':'), AutoSize = true };
             cap.Location = new Point((int)(x * s), (int)(y * s));
             value.Location = new Point((int)((x + capW) * s), (int)(y * s));
             page.Controls.Add(cap);

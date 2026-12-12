@@ -381,7 +381,7 @@ namespace Kazuko_FnB.UI
 
         private static void AddInfoLabel(TabPage page, string caption, Label value, int x, int y, int capW, float s, Font font)
         {
-            var cap = new Label { Text = caption, AutoSize = true, Font = font };
+            var cap = new Label { Text = caption.TrimEnd(':'), AutoSize = true, Font = font };
             cap.Location = new Point((int)(x * s), (int)(y * s));
             value.Font = font;
             value.Location = new Point((int)((x + capW) * s), (int)(y * s));

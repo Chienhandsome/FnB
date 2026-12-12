@@ -15,14 +15,14 @@ Ghi chú chụp: màn danh sách chụp trong cửa sổ riêng nên tiêu đề
 |---|---|---|
 | K3 | A | **Đã sửa** (như phiếu nhập: 60/40, khung trái 46%). Ô "Tìm (F3)" chỉ khoảng 60px (lỗi E3 của phiếu nhập, chưa áp sang dialog này). |
 | K4 | A | **Đã sửa** (hàng đệm cuối bảng đầu phiếu). Phiếu chuyển kho: khoảng trống lớn trên hàng "Diễn giải / Ghi chú" (lỗi E1 của phiếu nhập: hàng cuối nhận hết chiều cao thừa). Phiếu xuất cũng hở nhẹ trên "Ghi chú". |
-| K5 | B | Phiếu xuất: khung "Tổng tiền" 3 hàng giãn đều cả khung, cách nhau rộng; khác phiếu nhập/chuyển (hàng sát nhau). |
+| K5 | B | **Đã sửa** (3 hàng cao cố định 38 + hàng đệm). Phiếu xuất: khung "Tổng tiền" 3 hàng giãn đều cả khung, cách nhau rộng; khác phiếu nhập/chuyển (hàng sát nhau). |
 | K6 | C | Phiếu xuất có ô "Nhà cung cấp" (xuất trả NCC?). Cần đối chiếu app gốc. |
 
 ## Tồn kho (`n3-inventory.png`)
 | # | Mức | Lỗi |
 |---|---|---|
-| K7 | B | Hàng "Tổng cộng" không có số ở cột Tồn kho (chỉ có chữ). |
-| K8 | B | Ô đầu hàng đang chọn màu xanh hệ thống (không theo theme), cạnh hàng chọn màu cam. |
+| K7 | B | **Không sửa**: tổng nằm ở cột Giá trị vốn/Giá trị bán bên phải (phải cuộn ngang); cộng số lượng các ĐVT khác nhau không có nghĩa. Hàng "Tổng cộng" không có số ở cột Tồn kho (chỉ có chữ). |
+| K8 | B | **Đã sửa** (`ThemeApplier`: màu chọn ô đầu hàng theo theme, áp mọi lưới). Ô đầu hàng đang chọn màu xanh hệ thống (không theo theme), cạnh hàng chọn màu cam. |
 | K9 | C | Cột "Tồn 2 ĐVT" trống với mọi mặt hàng, chiếm bề ngang. |
 
 ## Công nợ khách hàng (`n3-debtcustomer.png`)
@@ -35,16 +35,16 @@ Ghi chú chụp: màn danh sách chụp trong cửa sổ riêng nên tiêu đề
 | # | Mức | Lỗi |
 |---|---|---|
 | Q1 | A | **Đã sửa** (bỏ FullRowSelect của cây quỹ). Cây quỹ: nút "Tất cả" đang chọn có hai màu chồng nhau (xanh hệ thống cả hàng, cam chỉ ở chữ). Cây ở Tồn kho, Công nợ chọn đúng màu cam. |
-| Q2 | B | Lưới có cột Thu ở mép phải bị cắt; chi/tồn phải cuộn ngang mới thấy. Cột "Tài khoản" rộng mà trống. |
-| Q3 | B | Nút "Làm mới (F5)" xuống hàng riêng, để trống cả một dải ngang. |
+| Q2 | B | **Không sửa**: bản chụp rộng 1300px; tab thật ở 1920 rộng khoảng 1580px nên đủ cột. Chỉ cắt khi màn hình hẹp (laptop 1366). Lưới có cột Thu ở mép phải bị cắt; chi/tồn phải cuộn ngang mới thấy. Cột "Tài khoản" rộng mà trống. |
+| Q3 | B | **Không sửa**, cùng lý do Q2. Nút "Làm mới (F5)" xuống hàng riêng, để trống cả một dải ngang. |
 | Q4 | C | 4 ô số liệu không có viền/nền phân biệt rõ với nền; dòng cảnh báo "Chưa nhập số dư đầu kỳ" chữ xám nhỏ, dễ bỏ qua. |
 
 ## Thống kê doanh thu (`n3-revenue.png`)
 | # | Mức | Lỗi |
 |---|---|---|
 | R1 | A | **Đã sửa** (cả `RevenueReportView`, `ItemSalesView`). Nút "Refresh (F5)" tiếng Anh; các màn khác "Làm mới (F5)". Cùng lỗi ở Thống kê mặt hàng bán (`ItemSalesView`). |
-| R2 | B | Giảm giá hiện "-0". |
-| R3 | B | Ô "Cửa hàng" trống khi mở; các màn khác mặc định "Tất cả cửa hàng" hoặc cửa hàng của máy. |
+| R2 | B | **Đã sửa** (`FormatDiscount`: 0 thì không dấu trừ; sửa luôn assert selftest). Giảm giá hiện "-0". |
+| R3 | B | **Đã sửa** (mục đầu ghi "Tất cả cửa hàng", Id vẫn rỗng; sửa assert selftest). Ô "Cửa hàng" trống khi mở; các màn khác mặc định "Tất cả cửa hàng" hoặc cửa hàng của máy. |
 | R4 | B | Nhãn khối tổng hợp viết HOA xám toàn bộ (TIỀN HÀNG, GIẢM GIÁ…), khó đọc; dòng "TỔNG THỰC THU (TIỀN MẶT + THẺ + …)" dài. |
 | R5 | C | Tiêu đề cột "Ngày" căn phải, các tiêu đề khác căn trái. |
 
@@ -61,7 +61,7 @@ Ghi chú chụp: màn danh sách chụp trong cửa sổ riêng nên tiêu đề
 |---|---|---|
 | D1 | B | Hai nút trên cây nhóm (+, bút) không có chữ; nút bút mờ không rõ đang tắt hay bật. |
 | D2 | C | Dải tab dưới tràn, phải dùng mũi tên cuộn (Phiếu thu, Phiếu chi, Phi…). |
-| D3 | C | Tab "Thông tin": nhãn có dấu hai chấm, khác các hộp đã sửa. |
+| D3 | C | **Đã sửa** (bỏ ":" ở tab Thông tin của danh mục và 7 màn danh sách phiếu). Tab "Thông tin": nhãn có dấu hai chấm, khác các hộp đã sửa. |
 
 ## Đề xuất
 1. Sửa trước (A, tự sửa được): K1, K3, K4 (áp cách sửa E1/E3 sang kiểm kê, xuất, chuyển kho), Q1, R1.
