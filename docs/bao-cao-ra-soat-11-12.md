@@ -5,11 +5,11 @@ Chỉ báo, chưa sửa code. Nguồn gốc: `POS_TAP_SRC_EXPORT` + bản chép 
 Cấu hình trong CSDL gốc (ảnh hưởng mức độ lệch): nhiều máy trạm bật, khuyến mại tự động tắt, giá theo giờ tắt, cho nợ tắt, tạm ứng đơn hàng tắt, nâng nhóm khách bật, làm tròn 1000, 20.000đ = 1 điểm, 1 điểm = 1000đ.
 
 ## 0. Tóm tắt
-BH3 (mua x tặng y) **đã sửa theo gốc** tối 11/12, chưa commit, chưa bấm thử trên app mới (`briefs/mua-x-tang-y-theo-goc.md`). Việc còn cần bạn quyết, nặng trước:
-1. **Thống kê (F9)** chưa có ở màn Sử dụng dịch vụ.
-2. **KM2** voucher: hai bill chưa trả có thể cùng gắn một voucher.
-3. **T4, T6** (lương): spec còn ghi chưa chốt.
-4. Lệch nhỏ: **BAN1, KHO3** (mục 9), BH5, BH4, BH1, KHO1, BH2.
+BH3 (mua x tặng y) **đã sửa theo gốc**, đã commit và bấm thử (`briefs/mua-x-tang-y-theo-goc.md`). Quyết định của Chiến 12/12:
+1. **Thống kê (F9)**: làm; spec ở `specs/thong-ke-su-dung-dich-vu/` (chờ duyệt). Gốc có 2 quyền (xem xét tài khoản khác; thấy tiền/tab Mặt hàng, Thu chi), app mới thiếu cả hai.
+2. **KM2** voucher: **CHẶN** như gốc, đã sửa `BuildValidatedVoucherIn` (đếm mọi bill chưa xóa tham chiếu voucher, không chỉ bill đã trả). Chưa commit.
+3. **T4, T6** (lương): đã chốt (28/11, xác nhận 12/12), spec đã sửa.
+4. Lệch nhỏ **BAN1, KHO3, BH5, BH4, BH1, KHO1, BH2** (và KHO2): **giữ như app mới**, không sửa.
 
 **Vẫn chưa so được:** ràng buộc lưu/xóa danh mục (app gốc dựng bằng thư viện, không có mã form; phải bấm từng màn); số liệu báo cáo tự sinh; số dư màn Tồn quỹ; thanh toán chung.
 
@@ -48,14 +48,14 @@ BH3 (mua x tặng y) **đã sửa theo gốc** tối 11/12, chưa commit, chưa 
 - Sổ quỹ: theo `specs/quy-tien.md` (thiết kế lại có chủ ý), đợt này **chưa so lại** với màn Tồn quỹ gốc.
 
 ## 4. Khuyến mãi, thẻ, điểm
-- **KM2. Voucher có ngày phát hành sau hôm nay**: mới chặn, gốc không kiểm. Voucher "đã dùng": gốc tính mọi bill, mới chỉ bill đã thanh toán (hai bill chưa trả có thể cùng gắn một voucher, bill trả sau bị chặn).
+- **KM2. Voucher có ngày phát hành sau hôm nay**: mới chặn, gốc không kiểm. Voucher "đã dùng": gốc tính mọi bill; **đã sửa 12/12 theo gốc** (đếm mọi bill chưa xóa, chặn hai bill chưa trả cùng voucher).
 - **KM3. Điểm khi tính theo tổng doanh số** (cách tính 0; đang dùng cách 1 nên chưa ảnh hưởng): gốc giữ số lẻ và cộng cả bill chưa thanh toán; mới làm tròn xuống, chỉ bill đã thanh toán.
 - **KM1, có chủ ý** (`khach-hang-than-thiet.md`, chốt 27/11 "chỉ nâng, không hạ"): gốc tự đổi nhóm khách theo điểm có thể **hạ** nhóm, mới chỉ nâng.
 - Cách tính điểm theo từng hóa đơn (đang dùng), số dư thẻ trả trước, quy đổi điểm ra tiền: khớp.
 
 ## 5. Lương
 - Công thức lương theo ca, theo tháng, tháng theo ca, ngày nghỉ T7/CN, tỉ lệ ca 0 = 100, nghỉ có phép được tính, thưởng, phạt, tạm ứng, thực nhận: **khớp** (đọc mã).
-- Khác có chủ ý theo spec `nhan-su-tinh-luong.md` (T1 đến T10). Spec còn ghi T4 và T6 "Chiến chưa chốt": cần bạn xác nhận (T4: chế độ Chấm công không lưu tiền; T6: tạm ứng chỉ cộng `CHI`).
+- Khác có chủ ý theo spec `nhan-su-tinh-luong.md` (T1 đến T10). T4 (bỏ: chế độ Chấm công vẫn ghi tiền như gốc) và T6 (tạm ứng chỉ cộng `CHI`) đã chốt, Chiến xác nhận 12/12.
 
 ## 6. Báo cáo
 - Các báo cáo viết bằng SQL (đang bật ở gốc): so chữ từng dòng, **khớp**; khác nhau chỉ ở `CAST` tham số ngày và các điểm đã chốt (công nợ NCC tổng hợp, `STATUS = 30`, trọn ngày cuối, dòng LÃI LỖ của KQKD). "Chi tiết hoạt động trong ngày" viết lại bằng câu SQL riêng, đọc mã thấy cùng điều kiện lọc.
@@ -63,7 +63,7 @@ BH3 (mua x tặng y) **đã sửa theo gốc** tối 11/12, chưa commit, chưa 
 - Các báo cáo **tự sinh** (khoảng 70, SQL gốc nằm trong thư viện, không đọc được): đợt này **chưa so số**.
 
 ## 7. Chức năng app gốc có, app mới còn báo "chưa hỗ trợ"
-- **Màn Sử dụng dịch vụ: nút "Thống kê (F9)"** (`ServiceOrderView.Actions.cs`). Gốc mở bảng thống kê trong ngày: hóa đơn, thu chi, mặt hàng, mở lại bill, in báo cáo; có quyền "Xem thống kê của các tài khoản khác". `viec-con-lai.md` chưa ghi mục này.
+- **Màn Sử dụng dịch vụ: nút "Thống kê (F9)"** (`ServiceOrderView.Actions.cs`). Gốc mở bảng thống kê trong ngày: hóa đơn, thu chi, mặt hàng, mở lại bill, in báo cáo; có 2 quyền: "Xem thống kê của các tài khoản khác" và "Thống kê trong Sử dụng dịch vụ" (không có thì tiền về 0, ẩn tab Mặt hàng, Thu chi, nút In). Spec: `specs/thong-ke-su-dung-dich-vu/`.
 - Menu chuột phải bàn: "Mở bàn từ đặt trước".
 - Danh mục khách hàng: "Thêm nhanh (excel)", "Cập nhật nhanh (excel)".
 - Danh mục: "Đặt giá trị", "Thuộc tính", "Sắp xếp theo", "Biểu tượng"; hộp phòng: nút bật/tắt đèn.

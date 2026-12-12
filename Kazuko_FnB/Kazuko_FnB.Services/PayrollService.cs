@@ -8,7 +8,7 @@ namespace Kazuko_FnB.Services
     /// <summary>
     /// Dịch vụ nghiệp vụ cho màn Tính lương / Chấm công (patch P3a, spec docs/specs/nhan-su-tinh-luong.md §1–§4).
     /// - Chế độ Tính lương: đọc/ghi cả TBANGLUONGTONGHOP và TBANGLUONGCHITIET, hỗ trợ Tải lại toàn bảng &amp; từng nhân viên.
-    /// - Chế độ Chấm công: KHÔNG đọc tiền và TUYỆT ĐỐI KHÔNG tạo/sửa TBANGLUONGTONGHOP khi lưu.
+    /// - Chế độ Chấm công: ẩn cột tiền, nhưng Cập nhật vẫn ghi TBANGLUONGTONGHOP như gốc (Chiến chốt 28/11, xác nhận 12/12).
     /// - Lưu và Xóa bảng lương chạy trong một transaction kèm ghi 1 dòng lưu vết (cắt chuỗi tối đa 255 ký tự).
     /// </summary>
     public sealed class PayrollService

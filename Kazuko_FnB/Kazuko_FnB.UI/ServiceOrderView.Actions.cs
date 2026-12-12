@@ -72,12 +72,12 @@ namespace Kazuko_FnB.UI
             _btnMergeTable.Click += delegate { DoMergeTable(); };
             _btnTransferItem.Click += delegate { DoTransferItem(); };
             _btnCancelBill.Click += delegate { DoCancelBill(); };
-            // Các chức năng patch (d): In chế biến (F10), In tạm tính, In lại bill (F8); Thống kê để sau (§7).
+            // Các chức năng patch (d): In chế biến (F10), In tạm tính, In lại bill (F8); Thống kê (F9) ở ServiceOrderView.Stats.cs.
             _btnKitchenPrint.Click += delegate { DoKitchenPrint(false); };
             _btnTempPrint.Click += delegate { DoTempPrint(); };
             _btnPay.Click += delegate { DoPay(); };
             _btnGroupPay.Click += delegate { DoGroupPay(); };
-            _btnStats.Click += delegate { ShowNotSupported("Thống kê"); };
+            _btnStats.Click += delegate { DoStats(); };
             _btnReprint.Click += delegate { DoReprintBill(); };
 
             _detailGrid.SelectionChanged += delegate { if (!_updatingUi) UpdateControlStates(); };
@@ -108,7 +108,7 @@ namespace Kazuko_FnB.UI
                     DoReprintBill();
                     return true;
                 case Keys.F9:
-                    ShowNotSupported("Thống kê");
+                    DoStats();
                     return true;
                 case Keys.F10:
                     DoKitchenPrint(false);

@@ -23,7 +23,7 @@ Một view `PayrollView` mở bằng hai menu; chế độ **Tính lương** (me
 - **Nhân viên đưa vào lưới:** nhân viên `STATUS = 30` (tất cả, kể cả chưa có dòng tổng hợp), cộng nhân viên đã có dòng tổng hợp của bảng lương này (kể cả nhân viên sau này bị khóa `STATUS <> 30`), mỗi người xuất hiện một lần. Ca đưa vào: `DCALAMVIEC` `STATUS = 30`; nhân viên không có ca nào để chọn thì không có dòng (hộp báo "Chưa có ca làm việc nào").
 - **Chấm công:** chọn một hoặc nhiều ô (kéo chuột, Shift/Ctrl) rồi bấm nút **Đi làm**, **Nghỉ có phép**, **Nghỉ không phép**, **Xóa** (hoặc phím tắt 1, 2, 3, 0); mỗi ô một trạng thái. Có ô hiển thị tổng số ca và số ngày đi làm của nhân viên (xem §3). **Khi sửa ô thì tính lại ngay trong bộ nhớ (chưa ghi DB)**, chỉ ghi khi bấm **Cập nhật**; đóng màn khi còn thay đổi chưa lưu thì hỏi.
 - **Tải lại** (chỉ chế độ Tính lương): hỏi xác nhận "Tải lại sẽ lấy lại lương cơ bản, cách tính lương, thưởng, phạt, tạm ứng hiện tại của nhân viên và tính lại; thay đổi chưa lưu sẽ mất"; lấy lại **Lương ca, Lương tháng, Cách tính, Nghỉ CN, Nghỉ T7 từ `DNHANVIEN`** và Thưởng, Phạt, Tạm ứng từ DB rồi tính lại mọi dòng, giữ nguyên chấm công đang hiện (như gốc B10; T3). Thêm tuỳ chọn tải lại cho **một nhân viên** (menu chuột phải).
-- **Cập nhật** (lưu): một transaction (xem §4). Nút **Cập nhật** hiện ở cả hai chế độ nhưng **ở chế độ Chấm công chỉ ghi chấm công**, không ghi `TBANGLUONGTONGHOP` (đóng lỗ hổng B7; R8 chốt theo đề xuất, T4).
+- **Cập nhật** (lưu): một transaction (xem §4). Nút **Cập nhật** hiện ở cả hai chế độ nhưng **ở chế độ Chấm công vẫn ghi cả `TBANGLUONGTONGHOP` như gốc** (Chiến chốt 28/11 và xác nhận lại 12/12, bỏ T4).
 - Quyền: chỉ Xem thì lưới chỉ đọc, nút chấm công/Cập nhật/Tải lại/Thêm/Xóa không dùng được; người chỉ có quyền Chấm công không thấy lương dù mở menu nào khác.
 
 ## 3. Công thức lương (chế độ Tính lương), đúng `UpdateThucNhan` của gốc
@@ -34,7 +34,7 @@ Với mỗi nhân viên trong bảng lương tháng `m`/năm `y`, `totalDays` = 
 - `CACHTINHLUONG = 30` (theo ca): `TONGLUONG = LUONGCA × soCaDiLam`.
 - `CACHTINHLUONG = 60` (tháng theo ca): `TONGLUONG = soCaDiLam × LUONGTHANG / totalDays`.
 - `CACHTINHLUONG = 0` hoặc giá trị khác (theo tháng): `TONGLUONG = soNgayDiLam × LUONGTHANG / soNgayTrongThang`, với `soNgayTrongThang` = `totalDays` trừ số Chủ nhật nếu `NGHICHUNHAT = 30`, trừ số Thứ 7 nếu `NGHITHU7 = 30`, trừ cả hai nếu cả hai bằng 30 (đếm đúng theo lịch tháng/năm; không trừ ngày nào trùng).
-- `THUONG` = Σ `TTHUONGPHAT.THUONG`, `PHAT` = Σ `TTHUONGPHAT.PHAT` của nhân viên có `NGAY` trong tháng (từ ngày 1 đến hết ngày cuối tháng, so theo ngày); `TAMUNG` = Σ `TTHUCHI.CHI` của nhân viên có `LATAMUNG = 30`, `LOAI = 1`, `STATUS = 30`, `NGAY` trong tháng (chỉ `CHI`, không trừ `THU`: Chiến chưa chốt R1, Claude chọn đề xuất, T6).
+- `THUONG` = Σ `TTHUONGPHAT.THUONG`, `PHAT` = Σ `TTHUONGPHAT.PHAT` của nhân viên có `NGAY` trong tháng (từ ngày 1 đến hết ngày cuối tháng, so theo ngày); `TAMUNG` = Σ `TTHUCHI.CHI` của nhân viên có `LATAMUNG = 30`, `LOAI = 1`, `STATUS = 30`, `NGAY` trong tháng (chỉ `CHI`, không trừ `THU`: Chiến chốt 28/11, xác nhận lại 12/12, T6).
 - `THUCNHAN = TONGLUONG + THUONG − PHAT − TAMUNG` (có thể âm: hiện màu đỏ, vẫn lưu).
 - Tiền: tính bằng `decimal`, **không làm tròn trong công thức**; khi lưu ghi theo độ chính xác của cột (đọc từ CSDL); khi hiện dùng định dạng nghìn không số lẻ (làm tròn hiển thị `MidpointRounding.AwayFromZero`) (T7). Lương cơ bản hiện = `LUONGCA` khi theo ca, `LUONGTHANG` ngược lại.
 - Sau khi mở bảng lương đã lưu: tiền hiện **lấy từ `TBANGLUONGTONGHOP` đã lưu** (snapshot), chấm công từ `TBANGLUONGCHITIET`; tính lại tại chỗ mỗi khi sửa ô chấm công dùng **lương cơ bản/cách tính đã lưu của dòng** (không đọc lại danh mục); nhân viên chưa có dòng tổng hợp thì dùng danh mục nhân viên hiện tại và thưởng/phạt/tạm ứng hiện tại.
@@ -80,9 +80,9 @@ Lưới chấm công là `DataGridView` tự dựng cột ngày (n cột hẹp),
 - **T1** Chặn trùng (tháng, năm) của bảng lương là thêm so với gốc.
 - **T2** Xóa bảng lương xóa cả `TONGHOP` (gốc để mồ côi) và chặn khi đã có phiếu chi lương.
 - **T3** Tải lại đè lương cơ bản bằng danh mục (như gốc) nhưng có hộp xác nhận.
-- **T4** Chế độ Chấm công không lưu tiền (R8: Claude chọn đề xuất, Chiến chưa chốt).
+- **T4** (BỎ, Chiến chốt 28/11, xác nhận 12/12) Chế độ Chấm công vẫn ghi tiền như gốc.
 - **T5** `TILELUONG` âm coi là 0 (gốc không chặn, hành vi âm không định nghĩa).
-- **T6** `TAMUNG = SUM(CHI)` (R1: Chiến chưa chốt).
+- **T6** `TAMUNG = SUM(CHI)` (Chiến chốt 28/11, xác nhận 12/12).
 - **T7** Cách làm tròn tiền (gốc không nêu rõ).
 - **T8** Ô chấm công về trống thì xóa dòng chi tiết (gốc giữ dòng cũ).
 - **T9** Không chốt/khóa bảng lương (như gốc).

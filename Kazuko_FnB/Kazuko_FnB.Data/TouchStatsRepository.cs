@@ -56,6 +56,21 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        /// <summary>Tài khoản đang hoạt động (kể cả admin) cho ô "Tài khoản" của màn Thống kê desktop.</summary>
+        public List<LookupItem> LoadUsers()
+        {
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT ID, NAME FROM SUSER WHERE STATUS = @S ORDER BY NAME",
+                    "@S", TouchStatsConstants.ActiveStatus);
+                var list = new List<LookupItem>(dt.Rows.Count);
+                foreach (DataRow r in dt.Rows)
+                    list.Add(new LookupItem { Id = DbHelper.Str(r["ID"]), Name = DbHelper.Str(r["NAME"]) ?? "" });
+                return list;
+            });
+        }
+
         /// <summary>Đọc danh sách dòng món của một hóa đơn (chỉ đọc, dùng lại cùng quy ước với màn gọi món).</summary>
         public List<ServiceOrderLine> LoadBillLines(string billId)
         {

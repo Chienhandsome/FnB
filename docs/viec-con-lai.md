@@ -6,6 +6,7 @@ Cập nhật 09/12/2026 (main `0cecf7a`). Nguồn: `briefs/`, `specs/QUEUE.md`, 
 - Quản trị: Nhập dữ liệu từ hệ thống cũ (`specs/nhap-du-lieu-he-cu.md`) và Xóa dữ liệu (`specs/xoa-du-lieu.md`). Nhập hệ cũ: gác đến khi có tệp CSDL đời cũ. Xóa dữ liệu: đã code 10/12 (`9f74a68`), còn Chiến bấm thử trên bản sao CSDL.
 - Báo cáo: đã làm 107/108 (B0–B7 xong, `briefs/bao-cao-b7.md`); 1 báo cáo cố ý bỏ.
 - AppFood, Từ xa, HĐĐT đã có màn thật (xem §2).
+- Màn Sử dụng dịch vụ: nút Thống kê (F9) còn báo "chưa hỗ trợ". Đã code 12/12 (`briefs/thong-ke-su-dung-dich-vu.md`), chờ bấm tay.
 
 ## 2. Chức năng đã có nhưng thiếu phần (theo docs)
 | Mảng | Còn thiếu |

@@ -568,6 +568,9 @@
     <Compile Include="ServiceOrderView.Print.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ServiceOrderView.Stats.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ServiceOrderView.AutoKitchenPrint.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -654,6 +657,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ItemSalesDetailDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ServiceStatsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ServiceStatsDialog.Grids.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ItemSalesPreviewForm.cs">

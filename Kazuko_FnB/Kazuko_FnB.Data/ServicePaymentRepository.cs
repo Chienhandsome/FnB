@@ -435,11 +435,15 @@ namespace Kazuko_FnB.Data
                 return info;
             }
 
+            // Chiến chốt 12/12: y hệt gốc ("Nhập coupon", kiểm "SELECT COUNT(*) FROM TDONHANG WHERE DVOUCHERID = ...")
+            // — đếm MỌI bill tham chiếu voucher này, không chỉ bill đã thanh toán, để hai bill chưa trả
+            // không thể cùng gắn một voucher. Vẫn loại bill đã xóa và bill đang sửa (excludeBillIds), vì gốc
+            // không có khái niệm này (gốc gắn voucher vào TDONHANG muộn hơn, ở bước thanh toán).
             var usedArgs = new List<object> { "@V", id, "@Del", DeletedStatus };
             string excludeSql = BuildNotInClause("ID", excludeBillIds, usedArgs, "@EX");
             int usedCount = DbHelper.Int(DbHelper.Scalar(conn, tx,
                 "SELECT COUNT(*) FROM TDONHANG WHERE DVOUCHERID = @V " +
-                "AND COALESCE(DATHANHTOAN, 0) = 30 AND COALESCE(STATUS, 0) <> @Del" + excludeSql,
+                "AND COALESCE(STATUS, 0) <> @Del" + excludeSql,
                 usedArgs.ToArray()));
             if (usedCount > 0)
                 info.Error = ServicePaymentConstants.VoucherAlreadyUsed;

@@ -59,6 +59,8 @@ namespace Kazuko_FnB.Domain
         public const string FuncXemDonGia = "8f35f8c3-f141-4099-a2d2-a3328d3ec949";
         public const string FuncChuyenMatHang = "e35fe6b9-64b9-4461-87be-17a0565e914a";
         public const string FuncThongKe = "43402cbf-c1b8-4a96-b10f-31b233925801";
+        /// <summary>Quyền "Xem thống kê của các tài khoản khác" (màn Thống kê, chọn tài khoản).</summary>
+        public const string FuncXemThongKeTaiKhoanKhac = "6baaab2b-8d9f-4a7c-8644-d50651829421";
 
         public const int TableLockRenewSeconds = 20;
         public const int TableLockExpireSeconds = 120;

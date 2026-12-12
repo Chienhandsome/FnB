@@ -75,6 +75,49 @@ namespace Kazuko_FnB.Services
             return (session.Permissions.ModeById(ServiceOrderConstants.FuncThongKe) & RoleModes.View) == RoleModes.View;
         }
 
+        private static bool HasViewMode(UserSession session, string functionId)
+        {
+            if (session == null)
+                return false;
+            if (session.IsAdmin)
+                return true;
+            if (session.Permissions == null)
+                return false;
+            return (session.Permissions.ModeById(functionId) & RoleModes.View) == RoleModes.View;
+        }
+
+        /// <summary>Gốc nhà hàng: F9 mở được khi có quyền xem ThongKeTrongSuDungDichVu hoặc InLaiBill.</summary>
+        public static bool CanOpenServiceStats(UserSession session)
+        {
+            return HasViewMode(session, ServiceOrderConstants.FuncThongKe)
+                || HasViewMode(session, ServiceOrderConstants.FuncInLaiBill);
+        }
+
+        /// <summary>Quyền xem "Xem thống kê của các tài khoản khác" (hiện ô chọn tài khoản).</summary>
+        public static bool CanViewOtherAccounts(UserSession session)
+        {
+            return HasViewMode(session, ServiceOrderConstants.FuncXemThongKeTaiKhoanKhac);
+        }
+
+        /// <summary>
+        /// Thiếu quyền xem ThongKeTrongSuDungDichVu: các cột tiền của hóa đơn về 0 ngay lúc đọc,
+        /// không có mặt hàng, thu chi và các ô tổng (gốc ẩn 2 tab, khung tổng và nút In).
+        /// </summary>
+        public static void MaskMoney(TouchStatsData data)
+        {
+            if (data == null)
+                return;
+            foreach (TouchStatsBillRow b in data.Bills)
+            {
+                b.TongCong = 0m; b.TienHang = 0m; b.KhachDua = 0m; b.TraLai = 0m;
+                b.TienThanhToan = 0m; b.Voucher = 0m; b.TheTraTruoc = 0m; b.TruTichLuy = 0m;
+                b.TienMat = 0m; b.ChuyenKhoan = 0m; b.The = 0m; b.CongNo = 0m;
+            }
+            data.CashFlows = new List<TouchStatsCashFlowRow>();
+            data.Items = new List<TouchStatsItemRow>();
+            data.Summary = new TouchStatsSummary();
+        }
+
         /// <summary>Quyền DÙNG chức năng ThongKeTrongSuDungDichVu (thiếu thì yêu cầu đăng nhập lại quyền).</summary>
         public static bool CanUseStats(UserSession session)
         {
@@ -131,6 +174,22 @@ namespace Kazuko_FnB.Services
             TouchStatsData data = _repo.LoadData(selectedDate.Date, _session.UserId);
             data.Summary = TouchStatsCalculator.ComputeSummary(data.Bills, data.CashFlows);
             return data;
+        }
+
+        /// <summary>Tải thống kê của một tài khoản bất kỳ (màn desktop). canSeeMoney = quyền xem ThongKeTrongSuDungDichVu.</summary>
+        public TouchStatsData LoadForUser(DateTime selectedDate, string userId, bool canSeeMoney)
+        {
+            TouchStatsData data = _repo.LoadData(selectedDate.Date, userId);
+            if (canSeeMoney)
+                data.Summary = TouchStatsCalculator.ComputeSummary(data.Bills, data.CashFlows);
+            else
+                TouchStatsCalculator.MaskMoney(data);
+            return data;
+        }
+
+        public List<LookupItem> LoadUsers()
+        {
+            return _repo.LoadUsers();
         }
 
         /// <summary>Tải danh sách dòng món của một hóa đơn đã thanh toán để hiển thị ở khung chi tiết.</summary>
