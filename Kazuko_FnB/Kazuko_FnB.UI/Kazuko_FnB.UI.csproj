@@ -1125,6 +1125,9 @@
     <Compile Include="Dialogs\LoyaltyPointDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\PaymentDialog.Preview.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PaymentDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>

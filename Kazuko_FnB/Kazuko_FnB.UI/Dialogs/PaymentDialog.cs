@@ -167,11 +167,19 @@ namespace Kazuko_FnB.UI.Dialogs
             if (ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
                 return "";
             if (ctx.Bills.Count == 1)
-                return string.Format("Bàn {0} — Hóa đơn {1}", ctx.Bills[0].TableName, ctx.Bills[0].BillName);
+                return string.Format("{0} — Hóa đơn {1}", TableCaption(ctx.Bills[0].TableName), ctx.Bills[0].BillName);
             var parts = new List<string>(ctx.Bills.Count);
             foreach (PaymentBillSlice b in ctx.Bills)
                 parts.Add(b.TableName);
             return string.Format("Thanh toán chung {0} bàn: {1}", ctx.Bills.Count, string.Join(", ", parts.ToArray()));
+        }
+
+        /// <summary>"Bàn " + tên bàn, trừ khi tên đã bắt đầu bằng "Bàn"/"Ban" (tránh "Bàn Bàn 2").</summary>
+        private static string TableCaption(string tableName)
+        {
+            string t = (tableName ?? "").Trim();
+            bool hasPrefix = t.StartsWith("Bàn", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Ban", StringComparison.OrdinalIgnoreCase);
+            return hasPrefix ? t : "Bàn " + t;
         }
 
         private void BuildBody(float s)
@@ -188,7 +196,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AddRow(ref row, "Nợ cũ:", _numOldDebt, null, s);
 
             _numNetDue.Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 1f, FontStyle.Bold);
-            AddRow(ref row, "PHẢI THANH TOÁN:", _numNetDue, null, s);
+            AddRow(ref row, "Phải thanh toán", _numNetDue, null, s).Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize, FontStyle.Bold);
 
             if (_showVoucherRow)
             {
@@ -229,12 +237,12 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(560, Math.Max(280, (int)(bodyH / s)));
         }
 
-        private void AddRow(ref int row, string caption, Control main, Control extra, float s)
+        private Label AddRow(ref int row, string caption, Control main, Control extra, float s)
         {
             _grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36 * s));
             var lbl = new Label
             {
-                Text = caption,
+                Text = caption.TrimEnd(':'), // nhãn không dấu hai chấm như các hộp khác
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Font = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize)
@@ -257,6 +265,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _grid.SetColumnSpan(main, 2);
             }
             row++;
+            return lbl;
         }
 
         private void BindData()

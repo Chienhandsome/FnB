@@ -8,6 +8,13 @@ Base `46590b2`. Chưa commit. Danh sách + trạng thái: `docs/work/soat-ui-nho
 - Phiếu nhập kho (`PurchaseEditDialog.Lines.cs`): ô Tìm/ĐVT chia 60/40 phần còn lại; khung trái = max(500, 46% bề ngang).
 - Phiếu thu/chi (`DynamicForm.cs`, chỉ `PhieuThuDialog` dùng): nhãn cùng cột thẳng mép trái; bỏ dấu ":" cuối nhãn.
 
+## Hộp Thanh toán (đợt 2, base `6c9eb10`)
+- `Dialogs/PaymentDialog.Preview.cs` + `preview.payment`: hộp với bill mẫu 125.000đ (không có trong CSDL) để chụp.
+- `Controls/NumberBox.cs`: lề chữ 4px mỗi bên bằng EM_SETMARGINS, đặt lại mỗi lần xếp (áp mọi ô số, không đổi kích thước).
+- `PaymentDialog.cs`: nhãn bỏ ":", "Phải thanh toán" chữ thường đậm, tiêu đề phụ không lặp "Bàn".
+- H3 không sửa (đúng spec nhập số). H2, H6 chờ chốt cách làm nổi bật.
+- Chưa kiểm: hộp ở chế độ thanh toán chung, sửa hóa đơn đã trả; ô số ở các màn khác sau khi thêm lề (đã xem phiếu nhập, Mặt hàng).
+
 ## Không sửa / chờ quyết
 S3 là dữ liệu thử. S2, E4, T2 chờ sếp/Chiến. T1 cần bố cục riêng. S8, P1, P2 phải xem app gốc. Hộp Thanh toán chưa soát.
 

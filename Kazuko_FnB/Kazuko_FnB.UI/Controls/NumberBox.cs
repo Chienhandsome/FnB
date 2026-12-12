@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
 
@@ -80,6 +81,25 @@ namespace Kazuko_FnB.UI.Controls
                 if (!ReferenceEquals(c, edit) && c.Visible)
                     c.Visible = false;
             }
+            SetInnerMargins(edit);
+        }
+
+        private const int EM_SETMARGINS = 0xD3;
+        private const int EC_LEFTMARGIN = 1, EC_RIGHTMARGIN = 2;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        /// <summary>
+        /// Lề chữ trong ô (4px ở 96 DPI mỗi bên). Bỏ spinner làm số căn phải chạm sát viền ("125.000" dính mép ô);
+        /// lề đặt bằng EM_SETMARGINS nên không đổi kích thước ô hay bố cục.
+        /// </summary>
+        private void SetInnerMargins(TextBox edit)
+        {
+            if (edit == null || !edit.IsHandleCreated)
+                return;
+            int px = (int)(4 * DeviceDpi / 96f);
+            SendMessage(edit.Handle, EM_SETMARGINS, (IntPtr)(EC_LEFTMARGIN | EC_RIGHTMARGIN), (IntPtr)((px << 16) | px));
         }
 
         /// <summary>Nút mũi tên đang hiện hay không (kiểm thử).</summary>

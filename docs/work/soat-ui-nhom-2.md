@@ -3,7 +3,7 @@
 Base `46590b2`. Chụp trên màn hình thật, 125%, bằng `--render-screen preview.*` (`KAZUKO_RENDER_ONSCREEN=1`), CSDL bản sao dev.
 Ảnh: `docs/work/soat-ui/n2-*.png`. Khung chụp: Sử dụng dịch vụ 1360x760, các màn khác theo cỡ mặc định.
 Mức: **A** = thấy ngay/khó dùng, **B** = xấu/thiếu đồng nhất, **C** = chi tiết. "Gốc?" = mở app gốc xem trước khi sửa.
-Chưa soát: hộp Thanh toán (cần bill thật, chưa có mục xem trước), phiếu chi (cùng khuôn phiếu thu).
+Phiếu chi cùng khuôn phiếu thu. Hộp Thanh toán soát sau bằng `preview.payment` (bill mẫu 125.000đ, cấu hình CSDL dev: có Thẻ ATM, chưa bật chuyển khoản/voucher/điểm).
 
 ## Sử dụng dịch vụ (`n2-service.png`)
 | # | Mức | Lỗi |
@@ -43,7 +43,19 @@ Chưa soát: hộp Thanh toán (cần bill thật, chưa có mục xem trước)
 | T4 | C | Nút đóng ghi "Đóng", các hộp khác ghi "Thoát". |
 | T5 | C | Mũi tên ô chọn kiểu khác hộp Mặt hàng/Phiếu nhập (thuộc C2 nhóm 1). |
 
+## Hộp Thanh toán (`n2-payment.png`)
+| # | Mức | Lỗi |
+|---|---|---|
+| H1 | A | **Đã sửa**: `NumberBox` có lề chữ 4px mỗi bên (EM_SETMARGINS, áp mọi ô số); nhãn "Phải thanh toán" chữ thường, đậm. Số "PHẢI THANH TOÁN" chạm sát mép phải ô (không có lề), chữ đậm to hơn ô; nhãn viết HOA một mình. |
+| H2 | A | "Trả lại" (số thu ngân cần nhìn nhất) cùng cỡ, cùng kiểu với các ô khác; không nổi bật. |
+| H3 | B | **Không sửa, đúng spec nhập số**: ô đang có con trỏ thì bỏ dấu nghìn để gõ; hộp mở ra con trỏ đặt sẵn ở ô này nên lúc nào cũng thấy. "Khách đưa" hiện "125000" không có dấu chấm nghìn, các ô khác "125.000". |
+| H4 | B | **Đã sửa** (`TableCaption`: tên đã có "Bàn"/"Ban" thì không thêm). Tiêu đề phụ "Bàn Ban 2": lặp chữ khi tên bàn đã có "Bàn"/"Ban" (`BuildSubtitle` luôn thêm "Bàn "). |
+| H5 | B | **Đã sửa** (`AddRow` bỏ ":" cuối nhãn). Nhãn có dấu hai chấm ("Khách hàng:", "Nợ cũ:"), khác các hộp khác đã bỏ. |
+| H6 | B | 4 nút chân cùng kiểu, không có nút chính nổi bật; "Thanh toán & In" không ghi phím tắt, hai nút kia có (F9, F8). |
+| H7 | C | Ô "Tài khoản" hiện dù chưa có tài khoản ngân hàng nào (rỗng). Theo spec §3.7, ghi lại để Chiến xem. |
+| H8 | C | Khoảng trống dưới "Trả lại" trước hàng nút. |
+
 ## Đề xuất
-1. Sửa trước (A, tự sửa được): S1, E1, rồi S3, E3, T1-T3.
+1. Sửa trước (A, tự sửa được): S1, E1, rồi S3, E3, T1-T3. Hộp Thanh toán: H1, H3, H4, H5 tự sửa được; H2, H6 nên hỏi cách làm nổi bật.
 2. Cần sếp/Chiến quyết: S2 (cỡ thẻ bàn, có cho chọn cỡ không), E4 (giữ bao nhiêu nút), T2 (ẩn hay mờ ô không dùng).
 3. Mở app gốc trước: S8, P1, P2.

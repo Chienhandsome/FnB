@@ -26,6 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },
                 { "preview.phieuchi", session => new PhieuThuDialog(session, VoucherKind.Expense) },
                 { "preview.mathang", session => new ProductEditDialog(session, null, null, null) },
+                { "preview.payment", session => PaymentDialog.CreateForPreview(session) },
                 { "sys.password", session => new ChangePasswordDialog(session) },
                 { "help.license", session => new LicenseDialog(session) },
                 { "help.about", session => new AboutDialog(session) },
