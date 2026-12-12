@@ -233,12 +233,30 @@ namespace Kazuko_FnB
                 Application.DoEvents();
                 using (var bmp = new Bitmap(form.Width, form.Height))
                 {
-                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
+                    // KAZUKO_RENDER_ONSCREEN=1: chụp trên màn hình thật, thấy cả viền vẽ ở vùng khung (bo góc ô nhập).
+                    if (Environment.GetEnvironmentVariable("KAZUKO_RENDER_ONSCREEN") == "1")
+                        CaptureOnScreen(form, bmp);
+                    else
+                        form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
                     bmp.Save(args[1], ImageFormat.Png);
                 }
                 form.Close();
             }
             return 0;
+        }
+
+        private static void CaptureOnScreen(Form form, Bitmap bmp)
+        {
+            form.Location = new Point(0, 0);
+            form.TopMost = true;
+            DateTime until = DateTime.Now.AddMilliseconds(700);
+            while (DateTime.Now < until)
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(20);
+            }
+            using (Graphics g = Graphics.FromImage(bmp))
+                g.CopyFromScreen(form.Location, Point.Empty, form.Size);
         }
 
         private static int RenderLogin(string[] args, AppSettings settings)

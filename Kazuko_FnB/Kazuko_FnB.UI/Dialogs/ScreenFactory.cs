@@ -25,6 +25,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 // Phiếu thu / Phiếu chi dựng từ layout gốc (docs/specs/phieu-thu-chi.md).
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },
                 { "preview.phieuchi", session => new PhieuThuDialog(session, VoucherKind.Expense) },
+                { "preview.mathang", session => new ProductEditDialog(session, null, null, null) },
                 { "sys.password", session => new ChangePasswordDialog(session) },
                 { "help.license", session => new LicenseDialog(session) },
                 { "help.about", session => new AboutDialog(session) },

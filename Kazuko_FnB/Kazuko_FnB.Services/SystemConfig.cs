@@ -109,9 +109,19 @@ namespace Kazuko_FnB.Services
         public static bool SuDungGia2 { get { return GetBool("SuDungGia2"); } }
         public static bool SuDungGia3 { get { return GetBool("SuDungGia3"); } }
         public static bool SuDungGia4 { get { return GetBool("SuDungGia4"); } }
-        /// <summary>Nhãn Giá 2/3/4. Chú ý: giá trị seed của DienGiaiGia3 là "Giá 2" (sai chữ của app gốc).</summary>
+        /// <summary>
+        /// Nhãn Giá 2/3/4. Giá trị seed của DienGiaiGia3 là "Giá 2" (sai chữ của app gốc), hiện thành hai nhãn
+        /// "Giá 2" trên hộp Mặt hàng: đúng chữ seed sai đó thì hiện "Giá 3"; người dùng tự đặt tên khác thì giữ.
+        /// </summary>
         public static string DienGiaiGia2 { get { return GetText("DienGiaiGia2", "Giá 2"); } }
-        public static string DienGiaiGia3 { get { return GetText("DienGiaiGia3", "Giá 3"); } }
+        public static string DienGiaiGia3
+        {
+            get
+            {
+                string v = GetText("DienGiaiGia3", "Giá 3");
+                return string.Equals(v.Trim(), "Giá 2", StringComparison.OrdinalIgnoreCase) ? "Giá 3" : v;
+            }
+        }
         public static string DienGiaiGia4 { get { return GetText("DienGiaiGia4", "Giá 4"); } }
         public static bool SuDung2DonViTinh { get { return GetBool("SuDung2DonViTinh"); } }
         public static bool KichHoatSuDungCanDienTu { get { return GetBool("KichHoatSuDungCanDienTu"); } }
