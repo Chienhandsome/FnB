@@ -109,7 +109,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int gap = (int)(10 * s);
 
             _lblDate.Font = _bodyFont;
-            _lblDate.Text = "Xóa dữ liệu trước ngày:";
+            _lblDate.Text = "Xóa dữ liệu trước ngày";
             _lblDate.SetBounds(outer, rowDateY, lblDateW, rowDateH);
             Body.Controls.Add(_lblDate);
 
@@ -177,7 +177,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int txtPwdW = (int)(292 * s);
 
             _lblPassword.Font = _bodyFont;
-            _lblPassword.Text = "Mật khẩu:";
+            _lblPassword.Text = "Mật khẩu";
             _lblPassword.SetBounds(outer, pwdY, lblPwdW, pwdH);
             Body.Controls.Add(_lblPassword);
 

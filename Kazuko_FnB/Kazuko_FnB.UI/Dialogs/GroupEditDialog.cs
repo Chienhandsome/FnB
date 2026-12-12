@@ -32,15 +32,18 @@ namespace Kazuko_FnB.UI.Dialogs
             _save = AddButton("Ghi dữ liệu", "primary", delegate { DoSave(); });
             CancelButton = exit;
 
-            int labelW = (int)(180 * s), pad = (int)(8 * s), rowH = (int)(32 * s);
-            int fieldX = labelW + pad, fieldW = ClientSize.Width - fieldX - (int)(30 * s);
+            // Tọa độ tuyệt đối không theo Body.Padding: tự chừa lề trái 16px như các hộp khác.
+            int m = (int)(16 * s), labelW = (int)(170 * s), pad = (int)(8 * s), rowH = (int)(32 * s);
+            int fieldX = m + labelW, fieldW = ClientSize.Width - fieldX - (int)(30 * s);
+            int imgLabelW = (int)(44 * s), imgW = (int)(170 * s); // ô Ảnh đủ chỗ cho "Chọn..." (trước 110px bị cụt)
             int y = (int)(14 * s);
-            AddLabel("Tên nhóm người dùng", y, labelW, rowH);
-            _name.SetBounds(fieldX, y + (int)(3 * s), fieldW - (int)(190 * s), (int)(26 * s));
-            AddLabel("Ảnh:", y, (int)(40 * s), rowH).Left = fieldX + _name.Width + pad;
-            _image.SetBounds(fieldX + _name.Width + pad + (int)(40 * s), y, (int)(150 * s) - (int)(40 * s), (int)(32 * s));
+            AddLabel("Tên nhóm người dùng", m, y, labelW, rowH);
+            _name.SetBounds(fieldX, y, fieldW - imgLabelW - imgW - pad, rowH);
+            _name.Top = y + (rowH - _name.Height) / 2; // TextBox một dòng tự đặt chiều cao theo font: canh giữa hàng
+            AddLabel("Ảnh", _name.Right + pad, y, imgLabelW, rowH);
+            _image.SetBounds(fieldX + fieldW - imgW, y, imgW, rowH);
             y += rowH + pad;
-            AddLabel("Ghi chú:", y, labelW, rowH);
+            AddLabel("Ghi chú", m, y, labelW, rowH);
             _note.SetBounds(fieldX, y + (int)(3 * s), fieldW, (int)(150 * s));
 
             Body.Controls.Add(_name);
@@ -60,9 +63,9 @@ namespace Kazuko_FnB.UI.Dialogs
             UpdateButton();
         }
 
-        private Label AddLabel(string text, int y, int w, int h)
+        private Label AddLabel(string text, int x, int y, int w, int h)
         {
-            var l = new Label { Text = text, AutoSize = false, Left = 0, Top = y, Width = Math.Max(w, 40), Height = h, TextAlign = ContentAlignment.MiddleLeft };
+            var l = new Label { Text = text, AutoSize = false, Left = x, Top = y, Width = Math.Max(w, 40), Height = h, TextAlign = ContentAlignment.MiddleLeft };
             Body.Controls.Add(l);
             return l;
         }

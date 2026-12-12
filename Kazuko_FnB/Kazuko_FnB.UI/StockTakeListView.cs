@@ -226,6 +226,7 @@ namespace Kazuko_FnB.UI
             _btnRemove.Visible = _service.CanRemove;
 
             _summary.Width = (int)(220 * s);
+            ToolbarFit.FitLabel(_summary); // co theo chữ, phần dư cho hàng nút
             _summary.Dock = DockStyle.Right;
             _summary.Padding = new Padding(0, 0, (int)(12 * s), 0);
             _summary.Font = btnFont;

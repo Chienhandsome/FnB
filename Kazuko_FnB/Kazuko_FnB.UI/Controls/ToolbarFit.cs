@@ -55,5 +55,22 @@ namespace Kazuko_FnB.UI.Controls
                 flow.ResumeLayout();
             };
         }
+
+        /// <summary>
+        /// Nhãn tóm tắt cạnh thanh nút (Dock phải, bề rộng cố định): co theo chữ, tối đa bằng bề rộng hiện tại, để phần
+        /// dư nhường cho hàng nút. Gọi sau khi đặt Width (làm trần).
+        /// </summary>
+        public static void FitLabel(Label label)
+        {
+            int max = label.Width;
+            label.AutoEllipsis = true; // chữ dài hơn trần thì cắt "…" thay vì mất đuôi
+            EventHandler fit = delegate
+            {
+                int w = TextRenderer.MeasureText(label.Text ?? "", label.Font).Width + label.Padding.Horizontal + 4;
+                label.Width = Math.Min(max, w);
+            };
+            label.TextChanged += fit;
+            label.FontChanged += fit;
+        }
     }
 }

@@ -66,15 +66,15 @@ namespace Kazuko_FnB.UI.Dialogs
                 foot += "     Email: " + ProductInfo.Email;
             return new List<string[]>
             {
-                new[] { "Phiên bản:", LicenseDialog.AppVersion },
-                new[] { "Ngày phát hành:", ProductInfo.ReleaseDate },
+                new[] { "Phiên bản", LicenseDialog.AppVersion },
+                new[] { "Ngày phát hành", ProductInfo.ReleaseDate },
                 new[] { null, RegistrationCaption },
-                new[] { "Họ và tên:", license == null ? NotRegistered : license.Name },
-                new[] { "Đơn vị:", license == null ? NotRegistered : license.Unit },
-                new[] { "Mã đăng ký:", license != null ? "Đã đăng ký ngày " + license.IssueDate.ToString(day, invariant)
+                new[] { "Họ và tên", license == null ? NotRegistered : license.Name },
+                new[] { "Đơn vị", license == null ? NotRegistered : license.Unit },
+                new[] { "Mã đăng ký", license != null ? "Đã đăng ký ngày " + license.IssueDate.ToString(day, invariant)
                     : days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử." },
-                new[] { "Phiên bản:", license == null ? "Dùng thử" : "Bản quyền vĩnh viễn" },
-                new[] { "Bảo hành:", license == null ? NotRegistered
+                new[] { "Phiên bản", license == null ? "Dùng thử" : "Bản quyền vĩnh viễn" },
+                new[] { "Bảo hành", license == null ? NotRegistered
                     : license.WarrantyEnd < DateTime.Today ? "Đã hết bảo hành"
                     : "Đến " + license.WarrantyEnd.ToString(day, invariant) },
                 new[] { null, foot }

@@ -78,10 +78,10 @@ namespace Kazuko_FnB.UI.Dialogs
             });
 
             int full = ContentWidth - LabelWidth - 24;
-            AddRow("Họ và tên:", _name, 44, full);
-            AddRow("Đơn vị:", _unit, 80, full);
-            AddRow("Mã máy:", _machine, 116, full - 88);
-            AddRow("Mã đăng ký:", _key, 152, full - 108);
+            AddRow("Họ và tên", _name, 44, full);
+            AddRow("Đơn vị", _unit, 80, full);
+            AddRow("Mã máy", _machine, 116, full - 88);
+            AddRow("Mã đăng ký", _key, 152, full - 108);
             _key.Height = Px(60);
 
             _show.Bounds = new Rectangle(Px(ContentWidth - 12 - 80), Px(112), Px(80), Px(34));

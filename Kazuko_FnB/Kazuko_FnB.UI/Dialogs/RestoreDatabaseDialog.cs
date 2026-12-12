@@ -106,9 +106,9 @@ namespace Kazuko_FnB.UI.Dialogs
             int gap = (int)(8 * s);
             int boxW = Math.Max((int)(180 * s), innerW - labelW - browseW - gap * 2);
 
-            AddFileRow(_lblSource, "File sao lưu:", _txtSource, _btnPickSource, outer, y, labelW, boxW, browseW, gap, s);
+            AddFileRow(_lblSource, "Tệp sao lưu", _txtSource, _btnPickSource, outer, y, labelW, boxW, browseW, gap, s);
             y += (int)(40 * s);
-            AddFileRow(_lblTarget, "File khôi phục:", _txtTarget, _btnPickTarget, outer, y, labelW, boxW, browseW, gap, s);
+            AddFileRow(_lblTarget, "Tệp khôi phục", _txtTarget, _btnPickTarget, outer, y, labelW, boxW, browseW, gap, s);
 
             y += (int)(42 * s);
             _lblStatus.Text = "";

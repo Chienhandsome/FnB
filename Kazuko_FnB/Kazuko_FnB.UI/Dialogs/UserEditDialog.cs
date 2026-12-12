@@ -67,7 +67,8 @@ namespace Kazuko_FnB.UI.Dialogs
             bar.Controls.Add(_btnNext);
             bar.Controls.Add(_btnNewRow);
 
-            int labelW = (int)(150 * s), x = labelW + (int)(8 * s), w = ClientSize.Width - x - (int)(30 * s);
+            // Tọa độ tuyệt đối không theo Body.Padding: nhãn chừa lề trái 16px như các hộp khác.
+            int labelW = (int)(150 * s), x = (int)(16 * s) + labelW + (int)(8 * s), w = ClientSize.Width - x - (int)(30 * s);
             int y = (int)(52 * s), rowH = (int)(38 * s);
             Row("Nhân viên", _emp, x, ref y, rowH, w, labelW, s);
             Row("Họ và tên", _name, x, ref y, rowH, w, labelW, s);
@@ -80,7 +81,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Text = "Cửa hàng truy cập",
                 AutoSize = false,
-                Left = 0,
+                Left = (int)(16 * s),
                 Top = y,
                 Width = labelW,
                 Height = rowH,
@@ -140,7 +141,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void Row(string label, Control input, int x, ref int y, int rowH, int w, int labelW, float s)
         {
-            Body.Controls.Add(new Label { Text = label, AutoSize = false, Left = 0, Top = y, Width = labelW, Height = rowH, TextAlign = ContentAlignment.MiddleLeft });
+            Body.Controls.Add(new Label { Text = label, AutoSize = false, Left = (int)(16 * s), Top = y, Width = labelW, Height = rowH, TextAlign = ContentAlignment.MiddleLeft });
             input.SetBounds(x, y + (int)(4 * s), w, (int)(28 * s));
             Body.Controls.Add(input);
             y += rowH;
@@ -169,6 +170,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = false;
             _snapshot = Snapshot();
             UpdateButtons();
+            // Focus() trước khi hộp hiện không có tác dụng, khi đó con trỏ rơi vào ô Nhân viên (DropDownList) và tô nguyên
+            // dải xanh hệ thống; ActiveControl áp được cả trước lúc hiện.
+            ActiveControl = _user;
             _user.Focus();
         }
 
