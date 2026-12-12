@@ -744,6 +744,7 @@
     <Compile Include="Controls\NumberBox.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\FieldArrow.cs" />
     <Compile Include="Controls\FieldFrame.cs">
       <SubType>Component</SubType>
     </Compile>

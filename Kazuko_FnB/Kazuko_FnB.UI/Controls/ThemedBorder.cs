@@ -108,7 +108,13 @@ namespace Kazuko_FnB.UI.Controls
                 owner.HandleCreated += OnHandleCreated;
                 owner.HandleDestroyed += OnHandleDestroyed;
                 if (rounded)
+                {
                     owner.SizeChanged += delegate { UpdateRegion(); };
+                    // Viền đổi màu chính khi ô (hoặc ô con của NumericUpDown/ComboBox gõ được) đang focus (T5/C2).
+                    owner.Enter += delegate { Redraw(owner); };
+                    owner.Leave += delegate { Redraw(owner); };
+                    owner.EnabledChanged += delegate { Redraw(owner); };
+                }
                 if (owner.IsHandleCreated)
                 {
                     AssignHandle(owner.Handle);
@@ -228,8 +234,14 @@ namespace Kazuko_FnB.UI.Controls
                     return;
                 try
                 {
+                    // Nút mũi tên của ô chọn vẽ lại theo kiểu chung trước, viền vẽ sau để nằm trên cùng.
+                    if (_rounded && _owner is ComboBox)
+                        FieldArrow.PaintComboButton((ComboBox)_owner);
+                    Color border = _rounded && _owner.ContainsFocus && _owner.Enabled
+                        ? ThemeManager.Current.Primary
+                        : CurrentColor;
                     using (Graphics gr = Graphics.FromHdc(hdc))
-                    using (var pen = new Pen(CurrentColor, 1f))
+                    using (var pen = new Pen(border, 1f))
                     {
                         if (_rounded)
                         {

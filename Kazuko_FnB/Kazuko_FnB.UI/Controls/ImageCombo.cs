@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
@@ -138,9 +139,18 @@ namespace Kazuko_FnB.UI.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             ThemeTokens t = ThemeManager.Current;
-            e.Graphics.Clear(BackColor);
-            using (var pen = new Pen(Focused ? t.Primary : Draw.FieldBorder(t)))
-                e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            // Cùng kiểu ô nhập chung (T5/C2): viền mảnh bo góc 8, màu chính khi focus, mũi tên chữ V.
+            float sc = Math.Max(1f, DeviceDpi / 96f);
+            e.Graphics.Clear(Parent != null ? Parent.BackColor : BackColor);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = Draw.Rounded(new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f), 8f * sc))
+            {
+                using (var fill = new SolidBrush(BackColor))
+                    e.Graphics.FillPath(fill, path);
+                using (var pen = new Pen(Focused ? t.Primary : Draw.FieldBorder(t)))
+                    e.Graphics.DrawPath(pen, path);
+            }
+            e.Graphics.SmoothingMode = SmoothingMode.Default;
 
             int side = Math.Max(8, Math.Min(Height, Width) - 6);
             // Ô hẹp (gần vuông) chỉ hiện ảnh; ô rộng hiện thêm tên và mũi tên.
@@ -161,8 +171,7 @@ namespace Kazuko_FnB.UI.Controls
             TextRenderer.DrawText(e.Graphics, empty ? "Chọn ảnh" : en.Name, Font, textRect,
                 empty || !Enabled ? t.TextMuted : ForeColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(e.Graphics, "▾", Font, new Rectangle(Width - arrow, 0, arrow, Height), t.TextMuted,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            FieldArrow.DrawArrow(e.Graphics, new Rectangle(Width - arrow, 0, arrow, Height), FieldArrow.ColorFor(Enabled), sc);
         }
 
         private void DisposeThumbs()

@@ -63,6 +63,7 @@ Lưu ý: nhiều chuỗi giao diện của gốc nằm trong `Application.exe`/`
 | FastReport | Chỉ đổi dấu ngăn nghìn sang dấu chấm; giữ thanh công cụ tiếng Anh | Sửa |
 | M4 | Thẻ số liệu ghi "Chưa gắn cửa hàng" thay "—" | Sửa |
 | | **Đã làm 12/12:** T4 đổi 102 chỗ "Thoát"→"Đóng" (nút hộp, CancelButtonText mẫu in, gợi ý "ESC: Đóng", menu "Đóng (Esc)"); giữ "Thoát" ở thoát hệ thống/thanh công cụ/cảm ứng/TV. SM2 "Đặt SL", +/− rộng 52 theo DPI, chữ to hơn (cả màn Sử dụng dịch vụ). FastReport: `ReportNumberCulture` bọc `Prepare()`. M4: cờ `HomeStats.NoStore`. | |
+| | **T5/C2 đã làm 12/12:** mọi ô viền 1px bo góc 8, focus đổi màu chính (ô thường qua ThemedBorder Enter/Leave); InputBox/FieldFrame/DateBox bỏ viền dày 1,8/2,4px; ô chọn (ComboBox phẳng, combo trong FieldFrame, ImageCombo) cùng mũi tên chữ V `FieldArrow`. | |
 | B3 | Còn treo: cần ảnh cột "Tăng giảm so với tháng trước" ở app gốc | Chờ ảnh |
 | — | Quyết định của sếp (tên sản phẩm, lối vào màn chính, ảnh nền đăng nhập, cỡ thẻ bàn, số nút chân màn bán hàng, ô mờ phiếu thu, làm nổi "Trả lại"/nút thanh toán) | Để buổi gặp sếp |
 

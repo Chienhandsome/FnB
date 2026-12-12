@@ -51,6 +51,7 @@ namespace Kazuko_FnB.UI.Controls
                 Controls.Add(_disabledCover);
                 _disabledCover.BringToFront();
                 child.TextChanged += delegate { SyncCover(); };
+                FieldArrow.Attach((ComboBox)child); // mũi tên chung như mọi ô chọn (T5/C2)
             }
             child.Enter += delegate { _focused = true; Invalidate(); };
             child.Leave += delegate { _focused = false; Invalidate(); };
@@ -117,13 +118,13 @@ namespace Kazuko_FnB.UI.Controls
             float s = DeviceDpi / 96f;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(SurfaceColor);
-            float inset = 1.3f * s;
+            float inset = 0.5f * s; // nét mảnh nằm sát mép như viền ô thường
             var rect = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f);
             using (GraphicsPath path = Draw.Rounded(rect, 8 * s))
             {
                 using (var b = new SolidBrush(EffectiveFill))
                     g.FillPath(b, path);
-                using (var pen = new Pen(_focused ? FocusColor : BorderColor, (_focused ? 2.4f : 1.8f) * s))
+                using (var pen = new Pen(_focused ? FocusColor : BorderColor, 1f * s)) // viền mảnh như ô thường, focus chỉ đổi màu (T5/C2)
                     g.DrawPath(pen, path);
             }
         }
