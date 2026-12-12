@@ -7,7 +7,7 @@ using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Dòng chú thích màu trạng thái dưới sơ đồ bàn; tự xuống dòng khi cột hẹp.</summary>
+    /// <summary>Chú thích màu trạng thái dưới sơ đồ bàn: xếp lưới cột đều (cột hẹp thì nhiều hàng, không để một mục lẻ lệch).</summary>
     internal sealed partial class TableMapView
     {
         private static readonly KeyValuePair<TableStatus, string>[] LegendItems =
@@ -57,16 +57,19 @@ namespace Kazuko_FnB.UI
             using (var font = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize))
             {
                 int lineH = TextRenderer.MeasureText("Ag", font).Height + (int)(4 * s);
-                int x = pad, y = (int)(3 * s);
+                int top = (int)(3 * s), cellW = 0;
                 foreach (KeyValuePair<TableStatus, string> item in LegendItems)
+                    cellW = System.Math.Max(cellW, box + (int)(3 * s) + TextRenderer.MeasureText(item.Value, font, Size.Empty, TextFormatFlags.NoPadding).Width + gap);
+                int n = LegendItems.Length;
+                int cols = System.Math.Max(1, System.Math.Min(n, (_legend.Width - 2 * pad + gap) / System.Math.Max(1, cellW)));
+                if (cols < n)
+                    cols = (n + (n + cols - 1) / cols - 1) / ((n + cols - 1) / cols); // chia đều: 6 mục → 3+3 hoặc 2+2+2
+                int x = pad, y = top;
+                for (int i = 0; i < n; i++)
                 {
-                    int textW = TextRenderer.MeasureText(item.Value, font, Size.Empty, TextFormatFlags.NoPadding).Width;
-                    int itemW = box + (int)(3 * s) + textW;
-                    if (x > pad && x + itemW > _legend.Width - pad)
-                    {
-                        x = pad;
-                        y += lineH;
-                    }
+                    KeyValuePair<TableStatus, string> item = LegendItems[i];
+                    x = pad + (i % cols) * cellW;
+                    y = top + (i / cols) * lineH;
                     if (draw)
                     {
                         Color fill, border, fore;
@@ -80,7 +83,6 @@ namespace Kazuko_FnB.UI
                         }
                         TextRenderer.DrawText(g, item.Value, font, new Point(x + box + (int)(3 * s), y), t.TextMuted, TextFormatFlags.NoPadding);
                     }
-                    x += itemW + gap;
                 }
                 return y + lineH + (int)(2 * s);
             }

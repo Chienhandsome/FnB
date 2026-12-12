@@ -169,6 +169,11 @@ namespace Kazuko_FnB.UI
                     StyleDataRow(_grid.Rows[idx], r, t);
                 }
 
+                // Cột "Tồn 2 ĐVT" chỉ có chữ với mặt hàng 2 ĐVT: không mặt hàng nào có thì ẩn cho đỡ chiếm bề ngang.
+                DataGridViewColumn twoUnitCol = _grid.Columns["colTwoUnit"];
+                if (twoUnitCol != null)
+                    twoUnitCol.Visible = _visibleItems.Exists(x => !string.IsNullOrEmpty(x.TwoUnitDisplay));
+
                 InventoryTotals totals = InventoryRules.ComputeTotals(_visibleItems);
                 if (_visibleItems.Count > 0 && _canViewBuyPrice)
                 {

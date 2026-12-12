@@ -48,7 +48,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnCancelBill = new FlatButton { Text = "Hủy phiếu", Tag = "danger" };
         private readonly FlatButton _btnEInvoice = new FlatButton { Text = "Xuất HĐĐT" };
         private readonly DataGridView _billGrid = new DataGridView { Dock = DockStyle.Fill };
-        private readonly Label _leftEmpty = new Label { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleCenter, Text = "Không có hóa đơn đã thanh toán trong khoảng ngày đã chọn", Visible = false };
+        private readonly Label _leftEmpty = new Label { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleCenter, Text = "Không có hóa đơn trong khoảng ngày đã chọn", AutoEllipsis = true, Visible = false }; // ngắn cho vừa một dòng ở khung trái hẹp
         private readonly Timer _loadTimer = new Timer { Interval = 120 };
 
         // ---- Phải: form hóa đơn theo chế độ ----

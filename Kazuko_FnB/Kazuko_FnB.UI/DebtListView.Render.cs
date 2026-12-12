@@ -148,6 +148,9 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyGrid(_grid, t);
             ThemeApplier.ApplyGrid(_billGrid, t);
             ThemeApplier.ApplyGrid(_voucherGrid, t);
+            // Lưới trong tab: tab đã có viền, bỏ viền lưới để không thành viền đôi.
+            _billGrid.BorderStyle = BorderStyle.None;
+            _voucherGrid.BorderStyle = BorderStyle.None;
 
             foreach (DataGridViewRow r in _grid.Rows)
             {

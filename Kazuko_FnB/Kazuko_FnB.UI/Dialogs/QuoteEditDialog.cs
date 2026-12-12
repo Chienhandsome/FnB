@@ -207,7 +207,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 Padding = new Padding(0),
                 Margin = new Padding(0)
             };
-            foreach (FlatButton b in new[] { _btnShortcuts, _btnPrev, _btnNext, _btnNew })
+            // Xóa đứng cùng hàng nút duyệt (trước là nút to riêng góc phải, khác các hộp phiếu khác).
+            foreach (FlatButton b in new[] { _btnShortcuts, _btnPrev, _btnNext, _btnNew, _btnDelete })
             {
                 b.Font = btnFont;
                 b.Height = (int)(34 * s);
@@ -220,14 +221,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnNext.Click += delegate { Navigate(1); };
             _btnNew.Click += delegate { NewBlank(); };
 
-            _btnDelete.Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-            _btnDelete.Height = (int)(34 * s);
-            _btnDelete.Width = (int)(84 * s);
-            _btnDelete.Dock = DockStyle.Right;
             _btnDelete.Click += delegate { DeleteCurrent(); };
 
             bar.Controls.Add(left);
-            bar.Controls.Add(_btnDelete);
             Body.Controls.Add(bar);
 
             _shortcutsMenu.AddItem("Lưu (Ctrl+L)", delegate { SaveStay(); });
@@ -245,7 +241,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(top);
 
             int col0W = MeasureMaxLabelWidth(new[] { "Ngày", "Khách hàng", "Tên khách", "Địa chỉ", "Ghi chú" }, bodyFont, s);
-            int col2W = MeasureMaxLabelWidth(new[] { "Số phiếu", "Điện thoại", "Email" }, bodyFont, s);
+            int col2W = MeasureMaxLabelWidth(new[] { "Số phiếu *", "Điện thoại", "Email" }, bodyFont, s);
 
             var leftGrid = new TableLayoutPanel
             {
@@ -276,7 +272,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             leftGrid.Controls.Add(FieldLabel("Ngày", bodyFont), 0, 0);
             leftGrid.Controls.Add(_dtNgay, 1, 0);
-            leftGrid.Controls.Add(FieldLabel("Số phiếu", bodyFont), 2, 0);
+            leftGrid.Controls.Add(FieldLabel("Số phiếu *", bodyFont), 2, 0); // bắt buộc như các phiếu khác
             leftGrid.Controls.Add(_txtNumber, 3, 0);
 
             leftGrid.Controls.Add(FieldLabel("Khách hàng", bodyFont), 0, 1);

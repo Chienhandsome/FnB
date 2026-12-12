@@ -32,6 +32,16 @@ namespace Kazuko_FnB.UI.Controls
                 if (col != null)
                     col.Width = (int)((compact ? Compact96[i] : wide96[i]) * s);
             }
+            // Khung hẹp giữ tiêu đề viết tắt như gốc; đủ rộng thì ghi đầy đủ.
+            SetHeader(grid, "colPrice", compact ? "Đ giá" : "Đơn giá");
+            SetHeader(grid, "colAmount", compact ? "T tiền" : "Thành tiền");
+        }
+
+        private static void SetHeader(DataGridView grid, string name, string text)
+        {
+            DataGridViewColumn col = grid.Columns[name];
+            if (col != null)
+                col.HeaderText = text;
         }
     }
 }

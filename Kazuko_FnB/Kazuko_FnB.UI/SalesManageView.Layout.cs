@@ -48,7 +48,7 @@ namespace Kazuko_FnB.UI
 
             BuildBillListGrid(s);
             _leftEmpty.Font = _bodyFont;
-            _leftEmpty.Height = (int)(46 * s);
+            _leftEmpty.Height = (int)(34 * s);
 
             _leftPane.Controls.Add(_billGrid);
             _leftPane.Controls.Add(_leftEmpty);
@@ -239,9 +239,9 @@ namespace Kazuko_FnB.UI
             _detailGrid.Columns["colItemName"].MinimumWidth = (int)(96 * s);
             AddDetailCol("colUnit", "ĐVT", (int)(58 * s), DataGridViewContentAlignment.MiddleCenter, false, false);
             AddDetailCol("colQty", "SL", (int)(54 * s), DataGridViewContentAlignment.MiddleRight, false, false);
-            AddDetailCol("colPrice", "Đ giá", (int)(82 * s), DataGridViewContentAlignment.MiddleRight, false, true);
+            AddDetailCol("colPrice", "Đơn giá", (int)(82 * s), DataGridViewContentAlignment.MiddleRight, false, true);
             AddDetailCol("colDisc", "CK%", (int)(52 * s), DataGridViewContentAlignment.MiddleRight, false, true);
-            AddDetailCol("colAmount", "T tiền", (int)(92 * s), DataGridViewContentAlignment.MiddleRight, false, true);
+            AddDetailCol("colAmount", "Thành tiền", (int)(92 * s), DataGridViewContentAlignment.MiddleRight, false, true);
             AddDetailCol("colNote", "Ghi chú", (int)(96 * s), DataGridViewContentAlignment.MiddleLeft, false, false);
         }
 

@@ -233,7 +233,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_lblStatus);
             Body.Controls.Add(_grid);
 
-            int bodyH = gridH + _lblStatus.Height + (int)(28 * s);
+            int bodyH = gridH + _lblStatus.Height + (int)(8 * s); // trước 28: thừa một dải trống trên hàng nút
             FitBody(560, Math.Max(280, (int)(bodyH / s)));
         }
 

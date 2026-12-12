@@ -222,9 +222,9 @@ namespace Kazuko_FnB.UI
             _detailGrid.Columns["colItemName"].MinimumWidth = (int)(96 * s);
             AddCol("colUnit", "ĐVT", (int)(62 * s), DataGridViewContentAlignment.MiddleCenter, false);
             AddCol("colQty", "SL", (int)(56 * s), DataGridViewContentAlignment.MiddleRight, false);
-            AddCol("colPrice", "Đ giá", (int)(86 * s), DataGridViewContentAlignment.MiddleRight, false);
+            AddCol("colPrice", "Đơn giá", (int)(86 * s), DataGridViewContentAlignment.MiddleRight, false);
             AddCol("colDisc", "CK%", (int)(54 * s), DataGridViewContentAlignment.MiddleRight, false);
-            AddCol("colAmount", "T tiền", (int)(96 * s), DataGridViewContentAlignment.MiddleRight, false);
+            AddCol("colAmount", "Thành tiền", (int)(96 * s), DataGridViewContentAlignment.MiddleRight, false);
             AddCol("colNote", "Ghi chú", (int)(100 * s), DataGridViewContentAlignment.MiddleLeft, false);
 
             if (!_canViewPrice)

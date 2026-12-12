@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                     string[] dlgLabels =
                     {
-                        "Ngày", "Số phiếu", "Khách hàng", "Tên khách", "Điện thoại", "Địa chỉ", "Email", "Ghi chú",
+                        "Ngày", "Số phiếu *", "Khách hàng", "Tên khách", "Điện thoại", "Địa chỉ", "Email", "Ghi chú",
                         "Tiền hàng", "Giảm giá", "Thuế", "Phí vận chuyển", "Tổng cộng", "Tìm (F3)", "Số lượng"
                     };
                     string labelErr;

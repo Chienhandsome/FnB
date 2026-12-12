@@ -181,6 +181,7 @@ namespace Kazuko_FnB.UI
                 Value = new Label { Dock = DockStyle.Fill, Padding = new Padding((int)(8 * s), 0, (int)(8 * s), 0), TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI Semibold", 13f), AutoEllipsis = true }
             };
             card.Box.Controls.Add(card.Value);
+            card.Box.Paint += (o, e) => ControlPaint.DrawBorder(e.Graphics, card.Box.ClientRectangle, Draw.StrongBorder(ThemeManager.Current), ButtonBorderStyle.Solid); // ô số liệu có viền, tách khỏi nền
             card.Box.Controls.Add(card.Caption);
             _summary.Controls.Add(card.Box);
             return card;
@@ -499,6 +500,7 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyGrid(_grid, t);
             _empty.BackColor = t.Background;
             _empty.ForeColor = t.TextMuted;
+            _note.ForeColor = t.Warning; // cảnh báo chưa nhập số dư đầu kỳ: màu cảnh báo, không xám dễ bỏ qua
         }
 
         protected override void Dispose(bool disposing)

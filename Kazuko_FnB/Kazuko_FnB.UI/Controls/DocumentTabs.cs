@@ -14,21 +14,21 @@ namespace Kazuko_FnB.UI.Controls
     {
         public string Key;
         public string Title;
-        /// <summary>Tab cố định (Truy cập nhanh) không đóng được; tab "ghim" không bị "Tắt tất cả".</summary>
+        /// <summary>Tab cố định (Truy cập nhanh) không đóng được; tab "ghim" không bị "Đóng tất cả".</summary>
         public bool Fixed;
         public bool Pinned;
         public Rectangle Bounds;
         public Rectangle CloseBounds;
     }
 
-    /// <summary>Dải tab tài liệu: tab bo góc trên, nút ×, và hai nút bên phải "Ghim" / "Tắt tất cả".</summary>
+    /// <summary>Dải tab tài liệu: tab bo góc trên, nút ×, và hai nút bên phải "Ghim" / "Đóng tất cả".</summary>
     internal sealed class DocumentTabs : Control
     {
         private readonly List<DocTab> _tabs = new List<DocTab>();
         private string _selectedKey;
         private int _hoverTab = -1;
         private bool _hoverClose;
-        private int _hoverButton = -1; // 0 = Ghim, 1 = Tắt tất cả
+        private int _hoverButton = -1; // 0 = Ghim, 1 = Đóng tất cả
         private Rectangle _pinRect, _closeAllRect;
         private readonly Font _font;
         private readonly Font _boldFont;
@@ -169,7 +169,7 @@ namespace Kazuko_FnB.UI.Controls
             // Hai nút bên phải
             int bh = (int)(30 * s);
             int by = Height - bh - (int)(6 * s);
-            int closeAllW = TextRenderer.MeasureText("Tắt tất cả", _smallFont).Width + (int)(40 * s);
+            int closeAllW = TextRenderer.MeasureText("Đóng tất cả", _smallFont).Width + (int)(40 * s);
             int pinW = TextRenderer.MeasureText("Ghim", _smallFont).Width + (int)(40 * s);
             int gap = (int)(8 * s);
             int right = Width - (int)(10 * s);
@@ -306,7 +306,7 @@ namespace Kazuko_FnB.UI.Controls
                 PaintTab(g, selected, true, false, s);
 
             PaintButton(g, _pinRect, "", "Ghim", _hoverButton == 0, IsSelectedPinned(), false, s);
-            PaintButton(g, _closeAllRect, "", "Tắt tất cả", _hoverButton == 1, false, true, s);
+            PaintButton(g, _closeAllRect, "", "Đóng tất cả", _hoverButton == 1, false, true, s);
         }
 
         private bool IsSelectedPinned()

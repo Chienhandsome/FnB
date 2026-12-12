@@ -27,6 +27,61 @@ namespace Kazuko_FnB.UI.Controls
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 
+        private int _fitting;
+
+        /// <summary>
+        /// Nhiều tab không đủ chỗ: nén lề chữ trong tab theo bậc 14 → 10 → 6px để bớt phải bấm mũi tên cuộn.
+        /// Đổi Padding làm TabControl dựng lại handle nên chỉ đổi khi bậc thực sự khác, và giữ tab đang chọn.
+        /// </summary>
+        private void FitPadding()
+        {
+            if (_fitting > 0 || TabCount == 0 || Width <= 0)
+                return;
+            float s = DeviceDpi / 96f;
+            int textSum = 0;
+            foreach (TabPage p in TabPages)
+                textSum += TextRenderer.MeasureText(p.Text, Font).Width;
+            int avail = Width - (int)(40 * s); // chừa chỗ nút cuộn
+            int pad = (int)(6 * s);
+            foreach (int level in new[] { 14, 10 })
+            {
+                if (textSum + TabCount * 2 * (int)(level * s) <= avail)
+                {
+                    pad = (int)(level * s);
+                    break;
+                }
+            }
+            if (Padding.X == pad)
+                return;
+            _fitting++;
+            try
+            {
+                int sel = SelectedIndex;
+                Padding = new Point(pad, Padding.Y);
+                if (sel >= 0 && sel < TabCount && SelectedIndex != sel)
+                    SelectedIndex = sel;
+            }
+            finally { _fitting--; }
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            FitPadding();
+        }
+
+        protected override void OnControlAdded(ControlEventArgs e)
+        {
+            base.OnControlAdded(e);
+            FitPadding();
+        }
+
+        protected override void OnControlRemoved(ControlEventArgs e)
+        {
+            base.OnControlRemoved(e);
+            FitPadding();
+        }
+
         private void OnThemeChanged(object sender, EventArgs e)
         {
             Invalidate(true);

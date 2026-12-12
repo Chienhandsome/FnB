@@ -215,8 +215,8 @@ namespace Kazuko_FnB.UI
             _fbPass.IconImage = Kazuko_FnB.UI.IconCatalog.Named("key");
             _fbPass.Placeholder = "Mật khẩu Firebird";
             _fbPass.IsPassword = true;
-            _btnCreate.Text = "TẠO DATA";
-            _btnPick.Text = "CHỌN DATA";
+            _btnCreate.Text = "TẠO CSDL";
+            _btnPick.Text = "CHỌN CSDL";
             _btnConnect.Text = "KẾT NỐI";
             foreach (FlatButton b in new[] { _btnCreate, _btnPick, _btnConnect })
                 b.Font = new Font("Segoe UI Semibold", 10f);

@@ -291,9 +291,9 @@ namespace Kazuko_FnB.UI
             ConfigureReadOnlyGrid(_grid, s, true);
             AddGridColumn(_grid, "colCode", IsCustomer ? "Mã khách" : "Mã NCC", 110, "KH00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             DataGridViewColumn nameCol = AddGridColumn(_grid, "colName", IsCustomer ? "Tên khách hàng" : "Tên nhà cung cấp", 210, "Công ty TNHH Mẫu", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            nameCol.MinimumWidth = nameCol.Width;
+            nameCol.MinimumWidth = (int)(140 * s); // Tên lấp phần dư; tối thiểu nhỏ để lưới không tràn ngang ở khung hẹp
             nameCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            AddGridColumn(_grid, "colAddress", "Địa chỉ", 200, "123 Nguyễn Văn Cừ, Hà Nội", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
+            AddGridColumn(_grid, "colAddress", "Địa chỉ", 170, "123 Nguyễn Văn Cừ, Hà Nội", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colPhone", "Điện thoại", 120, "0988 123 456", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colDebt", "Còn nợ", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
 
@@ -313,7 +313,7 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_billGrid, "b_paid", "Đã thanh toán", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_billGrid, "b_rem", "Còn nợ", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn billNote = AddGridColumn(_billGrid, "b_desc", "Diễn giải", 180, "Ghi chú hóa đơn", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            billNote.MinimumWidth = billNote.Width;
+            billNote.MinimumWidth = (int)(100 * s);
             billNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             billsPage.Controls.Add(_billGrid);
             _detailTabs.TabPages.Add(billsPage);
@@ -325,7 +325,7 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_voucherGrid, "v_thu", "Thu", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_voucherGrid, "v_chi", "Chi", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn vDesc = AddGridColumn(_voucherGrid, "v_desc", "Diễn giải", 220, "Thu công nợ khách hàng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            vDesc.MinimumWidth = vDesc.Width;
+            vDesc.MinimumWidth = (int)(120 * s);
             vDesc.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             voucherPage.Controls.Add(_voucherGrid);
             _detailTabs.TabPages.Add(voucherPage);
