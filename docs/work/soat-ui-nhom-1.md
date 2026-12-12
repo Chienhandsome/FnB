@@ -46,7 +46,7 @@ Mức: **A** = người dùng thấy ngay/khó dùng, **B** = xấu/thiếu đ�
 | # | Mức | Lỗi |
 |---|---|---|
 | L5 | C | Tab Cơ sở dữ liệu: nút "TẠO DATA", "CHỌN DATA" lẫn tiếng Anh. |
-| C2 | B | Chưa sửa: đụng theme toàn app, làm riêng một đợt. |
+| C2 | B | **Đã sửa 12/12** ở b28bb09 (ô nhập một kiểu, xem docs/briefs/o-nhap-mot-kieu.md). |
 
 ## Đề xuất thứ tự sửa
 1. Hỏi chốt: C1 (tên), M1-M2 (bỏ bớt lối vào nào, đưa gì lên đầu), L1 (ảnh nền) - đều là quyết định của sếp, nên đưa vào buổi gặp.

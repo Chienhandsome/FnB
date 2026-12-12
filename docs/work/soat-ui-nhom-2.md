@@ -37,7 +37,7 @@ Phiếu chi cùng khuôn phiếu thu. Hộp Thanh toán soát sau bằng `previe
 ## Phiếu thu (`n2-phieuthu.png`)
 | # | Mức | Lỗi |
 |---|---|---|
-| T1 | B | Chưa sửa (layout gốc, cần bố cục riêng): "Loại đối tượng" nhãn nằm trên ô và ô thò ra ngoài mép phải các ô khác; mọi ô khác nhãn bên trái. |
+| T1 | B | **Đã sửa 12/12** (`PhieuThuDialog.ObjectTypeRow.cs`: "Loại đối tượng" thành hàng riêng trên "Tên đối tượng", nhãn bên trái, thu bề rộng layout cho ô giãn kín hộp). Trước đó: "Loại đối tượng" nhãn nằm trên ô và ô thò ra ngoài mép phải các ô khác; mọi ô khác nhãn bên trái. |
 | T2 | B | Ba ô Nhân viên / Khách hàng / Nhà cung cấp cùng hiện mờ; chỉ một ô dùng theo Loại đối tượng. |
 | T3 | C | **Đã sửa** nhãn lệch và dấu hai chấm (`DynamicForm`, chỉ phiếu thu/chi dùng); khoảng cách dòng giữ theo layout gốc. Nhãn lệch: "Nhà cung cấp" thụt hơn các nhãn khác; "Số tiền: *" có dấu hai chấm, nhãn khác không. Khoảng cách dòng không đều (trước "Tên đối tượng" rộng hơn). |
 | T4 | C | Nút đóng ghi "Đóng", các hộp khác ghi "Thoát". |

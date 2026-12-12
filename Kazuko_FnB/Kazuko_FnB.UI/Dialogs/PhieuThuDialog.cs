@@ -206,6 +206,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_layout == null || !string.Equals(_layout.Table, "TTHUCHI", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Không đọc được layout form \"" + (_kind == VoucherKind.Expense ? VoucherConstants.ExpenseFormName : FormName) + "\".");
 
+            MoveObjectTypeToOwnRow(_layout); // T1: "Loại đối tượng" thành hàng riêng, nhãn bên trái
             _form = new DynamicForm(_layout) { Dock = DockStyle.Fill, Padding = new Padding((int)(8 * Dpi)) };
             Body.Controls.Add(_form);
 
