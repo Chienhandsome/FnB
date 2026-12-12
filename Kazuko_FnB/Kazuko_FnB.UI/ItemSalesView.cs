@@ -525,26 +525,8 @@ namespace Kazuko_FnB.UI
         {
             if (_canViewCost)
                 return;
-            // Không cho bật lại 5 cột bị ẩn bởi quyền Xem giá nhập qua menu chuột phải.
-            foreach (ToolStripItem item in _gridMenu.Items)
-            {
-                var sub = item as ToolStripMenuItem;
-                if (sub == null || !string.Equals(sub.Text, "Cột hiển thị", StringComparison.Ordinal))
-                    continue;
-                for (int i = sub.DropDownItems.Count - 1; i >= 0; i--)
-                {
-                    string caption = sub.DropDownItems[i].Text;
-                    foreach (string colName in CostProtectedColumns)
-                    {
-                        DataGridViewColumn col = _grid.Columns[colName];
-                        if (col != null && string.Equals(col.HeaderText, caption, StringComparison.Ordinal))
-                        {
-                            sub.DropDownItems.RemoveAt(i);
-                            break;
-                        }
-                    }
-                }
-            }
+            // Không cho bật lại 5 cột bị ẩn bởi quyền Xem giá nhập trong hộp "Chọn cột hiển thị".
+            Dialogs.ColumnChooserDialog.SetLockedColumns(_grid, CostProtectedColumns);
         }
 
         private void PlaceSplit()

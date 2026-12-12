@@ -37,7 +37,7 @@ namespace Kazuko_FnB.UI
             _tree.Nodes.Clear();
             _nodes.Clear();
 
-            _split.Panel1Collapsed = false;
+            _split.Panel1Collapsed = EmployeeFolderPaneHidden;
             _splitPlaced = false;
             PlaceSplit();
 

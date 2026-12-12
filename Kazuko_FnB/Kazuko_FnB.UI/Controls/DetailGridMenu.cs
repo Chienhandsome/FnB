@@ -176,20 +176,11 @@ namespace Kazuko_FnB.UI.Controls
             return item;
         }
 
-        /// <summary>Đổ danh sách cột (đánh dấu = đang hiện) vào menu con "Cột hiển thị".</summary>
+        /// <summary>Gắn mục "Cột hiển thị" mở hộp chọn cột cho lưới này.</summary>
         internal static void FillColumnsMenu(ToolStripMenuItem columns, DataGridView grid, Font font)
         {
-            columns.DropDownItems.Clear();
-            foreach (DataGridViewColumn col in grid.Columns)
-            {
-                if (string.IsNullOrEmpty(col.HeaderText))
-                    continue;
-                DataGridViewColumn target = col;
-                var item = new ToolStripMenuItem(col.HeaderText) { Font = font, CheckOnClick = true, Checked = col.Visible };
-                item.Click += delegate { target.Visible = !target.Visible; };
-                columns.DropDownItems.Add(item);
-            }
-            columns.Enabled = columns.DropDownItems.Count > 0;
+            // Như app gốc: mục này mở hộp "Chọn cột hiển thị" (ẩn/hiện + đổi thứ tự), không còn menu con có ô tích.
+            Dialogs.ColumnChooserDialog.Attach(columns, grid, null);
         }
 
         /// <summary>Dựng chuỗi sao chép cho ô hiện tại; trả null nếu không có ô hoặc cột đang ẩn.</summary>

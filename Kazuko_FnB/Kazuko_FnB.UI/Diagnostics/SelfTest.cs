@@ -588,6 +588,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             StockDocumentTests(db);
             InventoryTests(db);
             DebtTests(db);
+            ColumnChooserTests();
             StockTakeTests(db);
             CostRecalcTests(db);
             WithMenuFlagsOn(db, "LuaChonVoucherTuDanhSach", () => GiftVoucherTests(db));

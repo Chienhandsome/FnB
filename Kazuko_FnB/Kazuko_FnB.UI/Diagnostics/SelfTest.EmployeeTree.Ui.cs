@@ -137,7 +137,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         view.ApplyTheme(tB, tB.Background);
                         Application.DoEvents();
 
-                        bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll && view.TreeForTest.Visible;
+                        bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll
+                            && view.TreeForTest.Visible == !CatalogView.EmployeeFolderPaneHidden; // pane thư mục tạm ẩn (12/12/2026)
                         bool folderDlgOk = false;
                         using (var fdlg = new EmployeeFolderEditDialog(adminSess, null, null, false))
                         {

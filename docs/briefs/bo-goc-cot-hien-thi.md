@@ -1,0 +1,6 @@
+# Bo góc ô nhập, hộp Chọn cột hiển thị, ẩn pane thư mục nhân viên (12/12/2026)
+
+- **Bo góc ô thô:** TextBox/ComboBox/NumericUpDown (ThemeApplier) tự cắt góc + vẽ viền cong 1px bán kính 8 (`ThemedBorder.AttachRounded`). Xóa viền đen hệ thống trước khi vẽ; cắt vùng control con của NumberBox để nét không đứt. Nét dày hơn 1px không làm được với ô thô (bị ô con vẽ đè); muốn dày bằng ô tự vẽ phải đổi sang FieldFrame/InputBox từng màn. ListBox chưa bo.
+- **Hộp "Chọn cột hiển thị"** (`Dialogs/ColumnChooserDialog.cs`) như app gốc (2 danh sách ẩn/hiện, Thêm/Xóa, Chuyển lên/xuống, Khôi phục, nháy đúp). `Attach` thay mọi menu con "Cột hiển thị" (FillColumnsMenu + Mặt hàng/Khách hàng/NCC/Voucher/Thẻ trả trước). Luật thêm: không bỏ hết cột; cột bị khóa quyền (Thống kê MH bán) không bật lại được. Chưa lưu lựa chọn qua lần mở app.
+- **Danh mục nhân viên:** tạm ẩn pane thư mục, Thêm mới mở thẳng hộp Thêm nhân viên (`CatalogView.EmployeeFolderPaneHidden = true`; false để bật lại theo nhan-su-cay.md). App gốc không có thanh nút nhóm ở màn này; gốc có ô "Giá trị mặc định" (nhân viên mặc định) app mới chưa có, chưa tra.
+- Selftest: 2060 đạt, 0 lỗi (thêm ca Chọn cột hiển thị). Lưu ý: mở app thường khi selftest chạy làm 1 ca Thống kê MH bán lỗi (giành focus), chạy lại lúc không mở app thì đạt.

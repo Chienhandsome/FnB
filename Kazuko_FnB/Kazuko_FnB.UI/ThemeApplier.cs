@@ -138,7 +138,7 @@ namespace Kazuko_FnB.UI
                 text.ForeColor = t.Text;
                 // Viền cam theo theme (style-chung ST2), giữ viền 1px nên không đổi bố cục.
                 text.BorderStyle = BorderStyle.FixedSingle;
-                ThemedBorder.AttachNonClient(text);
+                ThemedBorder.AttachRounded(text);
                 return;
             }
 
@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI
                 combo.BackColor = surface;
                 combo.ForeColor = t.Text;
                 combo.FlatStyle = FlatStyle.Flat;
-                ThemedBorder.AttachNonClient(combo); // vẽ đè khung phẳng của combo bằng viền theme
+                ThemedBorder.AttachRounded(combo); // vẽ đè khung phẳng của combo bằng viền theme bo góc
                 return;
             }
 
@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI
                 num.BackColor = num.ReadOnly ? Draw.Mix(surface, t.Background, 0.5f) : surface;
                 num.ForeColor = t.Text;
                 num.BorderStyle = BorderStyle.FixedSingle;
-                ThemedBorder.AttachNonClient(num);
+                ThemedBorder.AttachRounded(num);
                 return;
             }
 

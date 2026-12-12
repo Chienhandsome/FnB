@@ -85,30 +85,7 @@ namespace Kazuko_FnB.UI
             }
 
             if (_customerColSubmenu != null)
-            {
-                _customerColSubmenu.DropDownItems.Clear();
-                foreach (DataGridViewColumn col in _grid.Columns)
-                {
-                    string key = col.Name;
-                    var item = new ToolStripMenuItem(col.HeaderText)
-                    {
-                        Font = _customerGridMenu.Font,
-                        CheckOnClick = true,
-                        Checked = col.Visible
-                    };
-                    item.Click += delegate
-                    {
-                        DataGridViewColumn c = _grid.Columns[key];
-                        if (c != null)
-                        {
-                            c.Visible = !c.Visible;
-                            ApplyFilter();
-                        }
-                    };
-                    _customerColSubmenu.DropDownItems.Add(item);
-                }
-                _customerColSubmenu.Enabled = _customerColSubmenu.DropDownItems.Count > 0;
-            }
+                Dialogs.ColumnChooserDialog.Attach(_customerColSubmenu, _grid, ApplyFilter);
         }
 
         private void BuildCustomerTreeMenu()

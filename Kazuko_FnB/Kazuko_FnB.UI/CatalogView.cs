@@ -2225,23 +2225,6 @@ namespace Kazuko_FnB.UI
             parent.DropDownItems.Add(item);
         }
 
-        private static bool IsToggleableColumn(string name)
-        {
-            switch (name)
-            {
-                case "p_code":
-                case "p_barcode":
-                case "p_english":
-                case "p_sell2":
-                case "p_sell3":
-                case "p_sell4":
-                case "p_buy":
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
         private void UpdateGridMenuState()
         {
             if (_gridMenu == null)
@@ -2267,29 +2250,7 @@ namespace Kazuko_FnB.UI
                 }
             }
             if (_colSubmenu != null)
-            {
-                _colSubmenu.DropDownItems.Clear();
-                foreach (DataGridViewColumn col in _grid.Columns)
-                {
-                    if (!IsToggleableColumn(col.Name))
-                        continue;
-                    string key = col.Name;
-                    var item = new ToolStripMenuItem(col.HeaderText)
-                    {
-                        Font = _gridMenu.Font,
-                        CheckOnClick = true,
-                        Checked = col.Visible
-                    };
-                    item.Click += delegate
-                    {
-                        DataGridViewColumn c = _grid.Columns[key];
-                        if (c != null)
-                            c.Visible = !c.Visible;
-                    };
-                    _colSubmenu.DropDownItems.Add(item);
-                }
-                _colSubmenu.Enabled = _colSubmenu.DropDownItems.Count > 0;
-            }
+                Dialogs.ColumnChooserDialog.Attach(_colSubmenu, _grid, null);
         }
 
         private void BuildTreeMenu()

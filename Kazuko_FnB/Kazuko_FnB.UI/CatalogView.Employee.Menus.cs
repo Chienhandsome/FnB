@@ -55,10 +55,21 @@ namespace Kazuko_FnB.UI
             _employeeTreeMenu.Opening += delegate { UpdateEmployeeTreeMenuState(); };
         }
 
+        /// <summary>
+        /// Tạm ẩn pane thư mục nhân viên (Chiến 12/12/2026): nút Thêm mới mở thẳng hộp Thêm nhân viên, không có menu
+        /// thư mục/phân cách. Đặt false để bật lại cây và menu như spec nhan-su-cay.md.
+        /// </summary>
+        internal const bool EmployeeFolderPaneHidden = true;
+
         private void ShowEmployeeAddMenu()
         {
             if (!_employeeMode || !_canAdd)
                 return;
+            if (EmployeeFolderPaneHidden)
+            {
+                AddEmployee();
+                return;
+            }
             UpdateEmployeeAddMenuState();
             _employeeAddMenu.Show(_btnAdd, new Point(0, _btnAdd.Height));
         }

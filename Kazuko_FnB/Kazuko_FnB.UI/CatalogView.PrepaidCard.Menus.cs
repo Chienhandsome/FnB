@@ -85,27 +85,7 @@ namespace Kazuko_FnB.UI
             }
 
             if (_prepaidColSubmenu != null)
-            {
-                _prepaidColSubmenu.DropDownItems.Clear();
-                foreach (DataGridViewColumn col in _grid.Columns)
-                {
-                    string key = col.Name;
-                    var item = new ToolStripMenuItem(col.HeaderText)
-                    {
-                        Font = _prepaidGridMenu.Font,
-                        CheckOnClick = true,
-                        Checked = col.Visible
-                    };
-                    item.Click += delegate
-                    {
-                        DataGridViewColumn c = _grid.Columns[key];
-                        if (c != null)
-                            c.Visible = !c.Visible;
-                    };
-                    _prepaidColSubmenu.DropDownItems.Add(item);
-                }
-                _prepaidColSubmenu.Enabled = _prepaidColSubmenu.DropDownItems.Count > 0;
-            }
+                Dialogs.ColumnChooserDialog.Attach(_prepaidColSubmenu, _grid, null);
         }
 
         private void BuildPrepaidCardTreeMenu()
