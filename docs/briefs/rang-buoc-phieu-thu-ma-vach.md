@@ -12,3 +12,7 @@
 - Lần 1: 2038 đạt, 21 lỗi. Lần 2: 2048 đạt, 11 lỗi. Lần 3: **2059 đạt, 0 lỗi** (khoảng 10 phút; lần 1 chạy hơn 30 phút vì ca cũ bấm nút Thống kê F9 mở hộp modal).
 - Lỗi thật của app tìm ra: từ `89c9d08` (bỏ mật khẩu mặc định) Sao lưu CSDL, Khôi phục và sao lưu tự động báo "No user password was specified". Sửa: `KazukoConnection.BuildServiceConnectionString` dùng mật khẩu giữ chỗ cho FbBackup/FbRestore khi chưa đặt mật khẩu (embedded bỏ qua mật khẩu).
 - Ca thử sửa cho đúng luật mới: dữ liệu phiếu thu/chi thêm đối tượng, lý do, diễn giải (Voucher, Voucher.Ui, Debt, Debt.Ui); ca nút Thống kê F9 chỉ kiểm kích thước (không bấm); ca voucher ở bill chưa trả nay mong bị chặn.
+
+## Bấm thử app 12/12 (trước bàn giao)
+- Lỗi: nút thanh công cụ có tên ngắn (Nợ KH, Nợ NCC, Nhập kho, Kiểm kê, Thân thiết, Nhân viên...) mở nhầm màn "sẽ được bổ sung" vì ScreenFactory chọn màn theo Title. Sửa: nút giữ Title gốc, nhãn ngắn do IconToolbar rút (`MainMenuBuilder.Toolbar.cs`). Selftest không bắt được vì dựng màn trực tiếp. Selftest sau sửa: 2059 đạt, 0 lỗi.
+- Chưa rõ: bàn 1 trong DATA.fdb mẫu có dòng 234 nhưng Tổng cộng 0 (có thể dữ liệu mẫu).

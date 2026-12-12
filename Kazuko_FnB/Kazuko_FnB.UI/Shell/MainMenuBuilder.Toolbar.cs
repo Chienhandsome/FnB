@@ -28,7 +28,8 @@ namespace Kazuko_FnB.UI
                 var tb = new MenuNode
                 {
                     Id = n.Id,
-                    Title = n.IsSeparator ? "" : ShortToolbarTitle(full),
+                    // Title giữ tên menu gốc: ScreenFactory chọn màn theo Title; nhãn ngắn do IconToolbar rút từ FullTitle.
+                    Title = n.IsSeparator ? "" : n.Title,
                     FullTitle = full,
                     RawName = n.RawName,
                     IsSeparator = n.IsSeparator,
@@ -54,11 +55,6 @@ namespace Kazuko_FnB.UI
             "Dịch vụ MTB",
             "Theo dõi đặt phòng"
         };
-
-        private static string ShortToolbarTitle(string full)
-        {
-            return ToolbarShortTitles.Get(full);
-        }
 
         // Nút cố định trong mã của app đích, nằm sau các nút lấy từ DB: "|" là dải kẻ ngăn nhóm.
         // "@note", "@report", "@exit" là nút không có mục trong SMENU. Tên khác = mục menu có sẵn (theo phân quyền).
@@ -162,7 +158,7 @@ namespace Kazuko_FnB.UI
                 model.Toolbar.Insert(at++, new MenuNode
                 {
                     Id = leaf.Id,
-                    Title = ShortToolbarTitle(leaf.Title),
+                    Title = leaf.Title,
                     FullTitle = leaf.Title,
                     RawName = leaf.RawName,
                     FunctionId = leaf.FunctionId,
