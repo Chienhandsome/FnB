@@ -30,7 +30,7 @@ namespace Kazuko_FnB.Infrastructure
         public string ServerPort { get; set; }
 
         public const string DefaultFbUser = "SYSDBA";
-        public const string DefaultFbPassword = "masterkey";
+        public const string DefaultFbPassword = "";
         public const string DefaultServerPort = "3050";
 
         public static string SettingsDirectory
@@ -146,7 +146,7 @@ namespace Kazuko_FnB.Infrastructure
         private const string EmptyPasswordMarker = "-";
 
         /// <summary>
-        /// Mật khẩu tài khoản Firebird. Chưa từng lưu: dùng mặc định "masterkey".
+        /// Mật khẩu tài khoản Firebird. Chưa từng lưu: dùng mật khẩu rỗng (Firebird embedded bỏ qua mật khẩu; không để sẵn mật khẩu mặc định công khai trong app).
         /// Đã lưu là rỗng: trả về chuỗi rỗng (không tự điền lại mặc định).
         /// </summary>
         public string GetFbPassword()

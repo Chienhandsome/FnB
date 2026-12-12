@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class KazukoConnection
     {
         private static string _userId = "SYSDBA";
-        private static string _password = "masterkey";
+        private static string _password = "";
 
         /// <summary>
         /// Tài khoản Firebird dùng cho mọi kết nối (đặt từ tab "Cơ sở dữ liệu").
