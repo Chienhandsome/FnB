@@ -78,12 +78,14 @@ namespace Kazuko_FnB.UI
             _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
             var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 4 };
+            // Hai ô nhập co giãn theo bề ngang (Percent): khung hẹp thì tổng cột cố định từng vượt bề rộng,
+            // nút "Bắt đầu" đè lên nhãn "Ngày". Cột 3 chỉ là khe nhỏ giữa hai nửa.
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10 * s));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
             float[] rows = { 34 * s, 32 * s, 32 * s, 36 * s };
             float total = 0;
             foreach (float r in rows)

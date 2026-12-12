@@ -282,7 +282,7 @@ namespace Kazuko_FnB.UI
 
                 if (it.Label != null)
                 {
-                    string text = it.Label.Text;
+                    string text = (it.Label.Text ?? "").TrimEnd().TrimEnd(':').TrimEnd(); // "Số tiền:" -> "Số tiền" như nhãn khác
                     if (it.Map != null && it.Map.Required)
                         text += " *";
                     var lbl = new Label
@@ -407,12 +407,16 @@ namespace Kazuko_FnB.UI
 
             // Cột ô nhập đủ chỗ cho nhãn dài nhất của cột đó (đo chữ thật), phần dư lấy từ độ rộng ô nhập.
             var needEx = new Dictionary<int, int>();
+            var labelX = new Dictionary<int, int>(); // nhãn cùng cột ô nhập: thẳng mép trái (layout gốc lệch vài px)
             foreach (Row r in _rows)
                 foreach (Item it in r.Items)
                 {
                     if (it.LabelCtl == null || it.LabelAbove)
                         continue;
                     int lx = Padding.Left + (int)Math.Round(it.Label.X * u);
+                    int minX;
+                    if (!labelX.TryGetValue(it.Edit.X, out minX) || it.Label.X < minX)
+                        labelX[it.Edit.X] = it.Label.X;
                     int need = lx + TextRenderer.MeasureText(it.LabelCtl.Text, _font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Width + gap;
                     int cur;
                     if (!needEx.TryGetValue(it.Edit.X, out cur) || need > cur)
@@ -466,7 +470,8 @@ namespace Kazuko_FnB.UI
                         }
                         else
                         {
-                            int lx = Padding.Left + (int)Math.Round(it.Label.X * u) + pushed;
+                            int colX;
+                            int lx = Padding.Left + (int)Math.Round((labelX.TryGetValue(it.Edit.X, out colX) ? colX : it.Label.X) * u) + pushed;
                             int lw = Math.Max(1, ex - lx - gap);
                             it.LabelCtl.SetBounds(lx, editTop, lw, EditHeight);
                         }

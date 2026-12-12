@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 if (!placed && split.Width > (int)(760 * s))
                 {
-                    split.SplitterDistance = (int)(500 * s);
+                    split.SplitterDistance = Math.Max((int)(500 * s), (int)(split.Width * 0.46));
                     placed = true;
                 }
             };
@@ -48,14 +48,14 @@ namespace Kazuko_FnB.UI.Dialogs
             int lblSearchW = MeasureMaxLabelWidth(new[] { "Tìm (F3)" }, bodyFont, s);
             int lblQtyW = MeasureMaxLabelWidth(new[] { "SL" }, bodyFont, s);
             int qtyBoxW = TextRenderer.MeasureText("9999.99", bodyFont).Width + SystemInformation.VerticalScrollBarWidth + (int)Math.Ceiling(16 * s);
-            int unitW = TextRenderer.MeasureText("Thùng (24)", bodyFont).Width + SystemInformation.VerticalScrollBarWidth + (int)Math.Ceiling(20 * s);
             int btnAddW = TextRenderer.MeasureText(_btnAddProduct.Text, bodyFont).Width + (int)Math.Ceiling(24 * s);
 
             searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblSearchW));
-            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            // Ô tìm và ô ĐVT chia phần còn lại (60/40); ĐVT cố định từng chiếm hết chỗ, ô tìm chỉ còn ~60px.
+            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60f));
             searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblQtyW));
             searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, qtyBoxW));
-            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, unitW));
+            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
             searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, btnAddW + (int)(6 * s)));
             searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
