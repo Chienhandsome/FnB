@@ -109,7 +109,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildTop(float s)
         {
             _topPanel.Height = (int)(46 * s);
-            _dtDate.Width = (int)(150 * s);
+            _dtDate.Inner.Font = _bodyFont;
+            _dtDate.Size = new Size((int)(150 * s), (int)(32 * s));
             _dtDate.Location = new Point((int)(60 * s), (int)(6 * s));
             _dtDate.Value = SafeServerDate();
             _dtDate.ValueChanged += delegate { if (!_loading) Reload(); };
@@ -212,6 +213,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ThemeApplier.ApplyGrid(_gridBills, _theme);
             ThemeApplier.ApplyGrid(_gridItems, _theme);
             ThemeApplier.ApplyGrid(_gridCash, _theme);
+            _dtDate.ApplyTheme(_theme, _theme.Background);
             _tabs.SurfaceColor = _theme.Background;
             _tabs.TrackColor = Draw.Mix(_theme.Background, _theme.Primary, 0.11f);
             _tabs.PillColor = _theme.Primary;
