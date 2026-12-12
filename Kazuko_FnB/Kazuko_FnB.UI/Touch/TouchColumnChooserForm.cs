@@ -51,7 +51,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly TouchButton _btnItalic = new TouchButton { Text = "NGHIÊNG" };
         private readonly TouchButton _btnFontSize = new TouchButton { Text = "CỠ CHỮ: 10" };
         private readonly TouchButton _btnForeColor = new TouchButton { Text = "MÀU CHỮ" };
-        private readonly Label _lblShortCaption = new Label { Text = "Tiêu đề viết tắt:" };
+        private readonly Label _lblShortCaption = new Label { Text = "Tiêu đề viết tắt" };
         private readonly TextBox _txtShortCaption = new TextBox { MaxLength = 60 };
         private readonly TouchButton _btnShortCaptionKb = new TouchButton { Glyph = TouchGlyphKind.Keyboard, PreventFocus = true };
         private readonly TouchButton _btnColCount = new TouchButton { Text = "SỐ CỘT: 1" };

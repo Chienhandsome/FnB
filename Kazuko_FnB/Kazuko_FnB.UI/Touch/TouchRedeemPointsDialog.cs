@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Label _lblTitle = new Label { Text = "TRỪ TÍCH LŨY" };
         private readonly Label _lblCustomer = new Label();
 
-        private readonly Label _lblAvailPointsCap = new Label { Text = "ĐIỂM TÍCH LŨY:" };
+        private readonly Label _lblAvailPointsCap = new Label { Text = "ĐIỂM TÍCH LŨY" };
         private readonly Label _lblAvailPointsVal = new Label();
         private readonly Label _lblAvailMoneyCap = new Label { Text = "QUY ĐỔI GIÁ TRỊ" };
         private readonly Label _lblAvailMoneyVal = new Label();

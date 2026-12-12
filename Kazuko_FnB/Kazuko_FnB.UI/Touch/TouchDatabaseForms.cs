@@ -109,7 +109,7 @@ namespace Kazuko_FnB.UI.Touch
             _session = session;
             AddMessage(DatabaseMaintenanceService.BackupWarningText, true);
             _pick = CreateSideButton("CHỌN FILE", PickTarget);
-            _target = AddField("SAO LƯU TỚI:", readOnly: true, side: _pick);
+            _target = AddField("SAO LƯU TỚI", readOnly: true, side: _pick);
             FinishDatabaseForm();
         }
 
@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Touch
         public TouchNewDatabaseForm() : base("TẠO MỚI CƠ SỞ DỮ LIỆU", true)
         {
             _pick = CreateSideButton("CHỌN FILE", PickTarget);
-            _target = AddField("TỆP MỚI:", side: _pick);
+            _target = AddField("TỆP MỚI", side: _pick);
             string folder = DatabaseMaintenanceService.ResolveInitialDirectory(DatabaseMaintenanceService.NewDatabaseInitialDirectory);
             if (!string.IsNullOrEmpty(folder))
                 _target.Text = folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -202,9 +202,9 @@ namespace Kazuko_FnB.UI.Touch
             _session = session;
             AddMessage(DatabaseMaintenanceService.RestoreWarningText, true);
             _pickSource = CreateSideButton("CHỌN FILE", PickSource);
-            _source = AddField("FILE SAO LƯU:", readOnly: true, side: _pickSource);
+            _source = AddField("TỆP SAO LƯU", readOnly: true, side: _pickSource);
             _pickTarget = CreateSideButton("CHỌN FILE", PickTarget);
-            _target = AddField("FILE KHÔI PHỤC:", readOnly: true, side: _pickTarget);
+            _target = AddField("TỆP KHÔI PHỤC", readOnly: true, side: _pickTarget);
             FinishDatabaseForm();
         }
 

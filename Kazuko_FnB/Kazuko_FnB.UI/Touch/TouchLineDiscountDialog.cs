@@ -21,13 +21,13 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Label _lblTitle = new Label();
         private readonly Label _lblSubtitle = new Label();
 
-        private readonly Label _lblPriceCap = new Label { Text = "Đơn giá gốc:" };
+        private readonly Label _lblPriceCap = new Label { Text = "Đơn giá gốc" };
         private readonly Label _lblPriceVal = new Label();
-        private readonly Label _lblRateCap = new Label { Text = "Giảm giá (%):" };
+        private readonly Label _lblRateCap = new Label { Text = "Giảm giá (%)" };
         private readonly TouchButton _btnRate = new TouchButton();
-        private readonly Label _lblAmtCap = new Label { Text = "Tiền giảm:" };
+        private readonly Label _lblAmtCap = new Label { Text = "Tiền giảm" };
         private readonly TouchButton _btnAmt = new TouchButton();
-        private readonly Label _lblAfterCap = new Label { Text = "Giá sau giảm:" };
+        private readonly Label _lblAfterCap = new Label { Text = "Giá sau giảm" };
         private readonly Label _lblAfterVal = new Label();
         private readonly Label _lblError = new Label();
 

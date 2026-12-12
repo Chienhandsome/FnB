@@ -85,7 +85,7 @@ namespace Kazuko_FnB.UI.Touch
             _lblTitle.TextAlign = ContentAlignment.MiddleLeft;
             _header.Controls.Add(_lblTitle);
 
-            _lblName.Text = "Tên món:";
+            _lblName.Text = "Tên món";
             _lblName.Font = _bodyFont;
             _lblName.ForeColor = TouchPalette.TextDark;
             _lblName.BackColor = TouchPalette.DialogBackground;
@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Touch
             _txtName.BackColor = TouchPalette.InputSurface;
             _txtName.ForeColor = TouchPalette.TextDark;
 
-            _lblPrice.Text = "Đơn giá (chạm để nhập):";
+            _lblPrice.Text = "Đơn giá (chạm để nhập)";
             _lblPrice.Font = _bodyFont;
             _lblPrice.ForeColor = TouchPalette.TextDark;
             _lblPrice.BackColor = TouchPalette.DialogBackground;

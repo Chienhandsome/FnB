@@ -24,9 +24,9 @@ namespace Kazuko_FnB.UI.Touch
         {
             _session = session;
             _row = existing ?? new GroupRow();
-            _name = AddField("TÊN NHÓM:");
-            _image = AddControl("ẢNH:", new ImageCombo { Height = (int)(36 * DeviceDpi / 96f) });
-            _note = AddControl("GHI CHÚ:", new TextBox { Multiline = true });
+            _name = AddField("TÊN NHÓM");
+            _image = AddControl("ẢNH", new ImageCombo { Height = (int)(36 * DeviceDpi / 96f) });
+            _note = AddControl("GHI CHÚ", new TextBox { Multiline = true });
 
             _image.Load(new ImageRepository(session.DatabasePath).LoadAll(), (int)(28 * DeviceDpi / 96f));
             _image.BackColor = TouchPalette.BillSurface;

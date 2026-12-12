@@ -18,9 +18,9 @@ namespace Kazuko_FnB.UI.Touch
         {
             _session = session;
             AddMessage("Để thay đổi mật khẩu, mời bạn nhập mật khẩu cũ");
-            _old = AddField("MẬT KHẨU CŨ:", true);
-            _new = AddField("MẬT KHẨU MỚI:", true);
-            _again = AddField("NHẬP LẠI:", true);
+            _old = AddField("MẬT KHẨU CŨ", true);
+            _new = AddField("MẬT KHẨU MỚI", true);
+            _again = AddField("NHẬP LẠI", true);
             AddButton("HỦY BỎ", TouchPalette.NumpadCancelBack, Close);
             AddButton("ĐỒNG Ý", TouchPalette.NumpadOkBack, Save);
             FinishBuild();

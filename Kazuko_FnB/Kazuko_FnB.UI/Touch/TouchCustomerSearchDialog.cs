@@ -51,7 +51,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Label _lblTitle = new Label { Text = "TÌM KIẾM" };
         private readonly TouchPagedGrid _resultGrid = new TouchPagedGrid(DefaultColumns, DefaultRows, -0.5f);
         private readonly Panel _searchBar = new Panel();
-        private readonly Label _lblQuery = new Label { Text = "Tìm khách:" };
+        private readonly Label _lblQuery = new Label { Text = "Tìm khách" };
         private readonly TextBox _txtQuery = new TextBox { MaxLength = 120 };
         private readonly TouchButton _btnClearQuery = new TouchButton { Text = "Xóa" };
         private readonly TouchQwertyKeyboard _keyboard = new TouchQwertyKeyboard();

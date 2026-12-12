@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private readonly TouchPagedGrid _resultGrid = new TouchPagedGrid(ResultColumns, ResultRows, -0.5f);
         private readonly Panel _searchBar = new Panel();
-        private readonly Label _lblQuery = new Label { Text = "Tìm món:" };
+        private readonly Label _lblQuery = new Label { Text = "Tìm món" };
         private readonly TextBox _txtQuery = new TextBox();
         private readonly TouchButton _btnClear = new TouchButton { Text = "Xóa" };
         private readonly TouchButton _btnCancel = new TouchButton { Text = "Hủy bỏ" };

@@ -19,12 +19,12 @@ namespace Kazuko_FnB.UI.Touch
         private readonly DataWipeService _service;
         private readonly Label _lblTitle = new Label { Text = "XÓA DỮ LIỆU", TextAlign = ContentAlignment.MiddleCenter };
         private readonly Label _lblWarning = new Label { TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-        private readonly Label _lblDate = new Label { Text = "Xóa dữ liệu trước ngày:", TextAlign = ContentAlignment.MiddleLeft };
+        private readonly Label _lblDate = new Label { Text = "Xóa dữ liệu trước ngày", TextAlign = ContentAlignment.MiddleLeft };
         private readonly DateBox _date = new DateBox(true);
         private readonly TouchCheckBox _all = new TouchCheckBox { Text = "Tất cả" };
         private readonly TouchCheckBox _backup = new TouchCheckBox { Text = "Sao lưu trước khi xóa", Checked = true, Enabled = false };
         private readonly List<TouchCheckBox> _targets = new List<TouchCheckBox>();
-        private readonly Label _lblPassword = new Label { Text = "Mật khẩu:", TextAlign = ContentAlignment.MiddleLeft };
+        private readonly Label _lblPassword = new Label { Text = "Mật khẩu", TextAlign = ContentAlignment.MiddleLeft };
         private readonly TextBox _password = new TextBox { UseSystemPasswordChar = true };
         private readonly Label _lblHint = new Label { Text = "Xóa hóa đơn gồm cả hóa đơn chưa thanh toán.", TextAlign = ContentAlignment.MiddleLeft };
         private readonly Label _lblStatus = new Label { TextAlign = ContentAlignment.MiddleLeft };

@@ -23,10 +23,10 @@ namespace Kazuko_FnB.UI.Touch
         {
             _session = session;
             AddMessage("Phiên bản: " + LicenseDialog.AppVersion + "     Ngày phát hành: " + ProductInfo.ReleaseDate);
-            _name = AddField("HỌ VÀ TÊN:");
-            _unit = AddField("ĐƠN VỊ:");
-            _machine = AddField("MÃ MÁY:", readOnly: true, side: CreateSideButton("XEM", ShowMachineCode));
-            _key = AddField("MÃ ĐĂNG KÝ:");
+            _name = AddField("HỌ VÀ TÊN");
+            _unit = AddField("ĐƠN VỊ");
+            _machine = AddField("MÃ MÁY", readOnly: true, side: CreateSideButton("XEM", ShowMachineCode));
+            _key = AddField("MÃ ĐĂNG KÝ");
             // Nhiều dòng để dán mã bị ngắt dòng không mất phần sau.
             _key.Multiline = true;
 

@@ -21,9 +21,9 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Panel _header = new Panel();
         private readonly Label _lblTitle = new Label();
         private readonly Label _lblSubtitle = new Label();
-        private readonly Label _lblUser = new Label { Text = "Tài khoản:" };
+        private readonly Label _lblUser = new Label { Text = "Tài khoản" };
         private readonly TextBox _txtUser = new TextBox();
-        private readonly Label _lblPass = new Label { Text = "Mật khẩu:" };
+        private readonly Label _lblPass = new Label { Text = "Mật khẩu" };
         private readonly TextBox _txtPass = new TextBox { UseSystemPasswordChar = true };
         private readonly Label _lblError = new Label();
         private readonly TouchQwertyKeyboard _keyboard = new TouchQwertyKeyboard();

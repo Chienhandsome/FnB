@@ -127,8 +127,8 @@ namespace Kazuko_FnB.UI.Touch
             _lblBanner.BackColor = TouchPalette.LoginBannerBack;
             _lblBanner.TextAlign = ContentAlignment.MiddleCenter;
 
-            SetupFieldLabel(_lblUser, "TÀI KHOẢN:");
-            SetupFieldLabel(_lblPass, "MẬT KHẨU:");
+            SetupFieldLabel(_lblUser, "TÀI KHOẢN");
+            SetupFieldLabel(_lblPass, "MẬT KHẨU");
 
             _txtUser.Font = _inputFont;
             _txtUser.BackColor = TouchPalette.InputSurface;

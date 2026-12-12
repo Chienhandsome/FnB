@@ -50,21 +50,21 @@ namespace Kazuko_FnB.UI.Touch
             AddMessage("Khách đã đặt trước dư cho hóa đơn " + payment.PaidBillNames + ". Lưu để trừ đúng quỹ tiền.");
             if (!string.IsNullOrWhiteSpace(payment.RefundDepositWarning))
                 AddMessage(payment.RefundDepositWarning, true);
-            _number = AddField("SỐ PHIẾU CHI:", readOnly: true, side: CreateSideButton("SỬA", delegate { EditText(_number, "SỐ PHIẾU CHI"); }));
-            _date = AddField("NGÀY CHI:", readOnly: true, side: CreateSideButton("CHỌN", PickDate));
+            _number = AddField("SỐ PHIẾU CHI", readOnly: true, side: CreateSideButton("SỬA", delegate { EditText(_number, "SỐ PHIẾU CHI"); }));
+            _date = AddField("NGÀY CHI", readOnly: true, side: CreateSideButton("CHỌN", PickDate));
             bool linked = !string.IsNullOrEmpty(payment.CustomerId);
             TouchButton editCustomer = CreateSideButton("SỬA", delegate { EditText(_customer, "NGƯỜI NHẬN"); });
             editCustomer.Enabled = !linked;
-            _customer = AddField("NGƯỜI NHẬN:", readOnly: true, side: editCustomer);
-            _amountBox = AddField("SỐ TIỀN TRẢ LẠI:", readOnly: true, side: CreateSideButton("SỬA", EditAmount));
+            _customer = AddField("NGƯỜI NHẬN", readOnly: true, side: editCustomer);
+            _amountBox = AddField("SỐ TIỀN TRẢ LẠI", readOnly: true, side: CreateSideButton("SỬA", EditAmount));
             _transfer.BackColor = TouchPalette.DialogBackground;
             _transfer.ForeColor = TouchPalette.ReadableForeColor(TouchPalette.DialogBackground);
-            AddControl("HÌNH THỨC:", _transfer);
+            AddControl("HÌNH THỨC", _transfer);
             _pickBank = CreateSideButton("CHỌN", PickBank);
-            _bank = AddField("TÀI KHOẢN CHI:", readOnly: true, side: _pickBank);
-            _reason = AddField("LÝ DO CHI:", readOnly: true, side: CreateSideButton("CHỌN", PickReason));
+            _bank = AddField("TÀI KHOẢN CHI", readOnly: true, side: _pickBank);
+            _reason = AddField("LÝ DO CHI", readOnly: true, side: CreateSideButton("CHỌN", PickReason));
             AddMessage("Công nợ: không thay đổi.");
-            _note = AddField("DIỄN GIẢI:", readOnly: true, side: CreateSideButton("SỬA", delegate { EditText(_note, "DIỄN GIẢI"); }));
+            _note = AddField("DIỄN GIẢI", readOnly: true, side: CreateSideButton("SỬA", delegate { EditText(_note, "DIỄN GIẢI"); }));
 
             RefreshNumber();
             _date.Text = _refundDate.ToString("dd/MM/yyyy");

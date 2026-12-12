@@ -47,12 +47,12 @@ namespace Kazuko_FnB.UI.Touch
             _defaultGroupId = defaultGroupId;
             _nav = navigation == null ? new List<UserRow>() : new List<UserRow>(navigation);
 
-            AddControl("NHÂN VIÊN:", _emp);
-            _name = AddField("HỌ VÀ TÊN:");
-            _user = AddField("TÀI KHOẢN:");
-            _pass = AddField("MẬT KHẨU:");
-            _mail = AddField("EMAIL:");
-            AddControl("NHÓM NGƯỜI DÙNG:", _group);
+            AddControl("NHÂN VIÊN", _emp);
+            _name = AddField("HỌ VÀ TÊN");
+            _user = AddField("TÀI KHOẢN");
+            _pass = AddField("MẬT KHẨU");
+            _mail = AddField("EMAIL");
+            AddControl("NHÓM NGƯỜI DÙNG", _group);
 
             var side = new ThemedGroupBox { Text = "CỬA HÀNG TRUY CẬP" };
             _stores.Dock = DockStyle.Fill;
