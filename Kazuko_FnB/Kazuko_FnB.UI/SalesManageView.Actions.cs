@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
@@ -15,6 +16,10 @@ namespace Kazuko_FnB.UI
             _dtTo.ValueChanged += delegate { if (!_loadingList) OnDateRangeChanged(); };
             _txtFilter.TextChanged += delegate { if (!_loadingList) RenderBillListGrid(_activeBillId); };
             _btnReload.Click += delegate { OnReloadClicked(); };
+            // Menu chuột phải lưới chỉ-xem như các màn khác (Sao chép, Cột hiển thị, Refresh, In danh sách, Tự động dãn cột).
+            // Refresh hỏi bỏ thay đổi chưa lưu như nút Làm mới.
+            DetailGridMenu.Attach(_billGrid, this, OnReloadClicked);
+            DetailGridMenu.Attach(_detailGrid, this, OnReloadClicked);
             _btnCancelBill.Click += delegate { DoCancelBill(); };
             _btnEInvoice.Click += delegate { DoIssueEInvoice(); };
 
