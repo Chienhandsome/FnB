@@ -29,7 +29,7 @@ Số liệu kiểm trên bản chép `DATA.FDB` (không dùng DB gốc). Đối 
 ## 3. Rủi ro và câu hỏi mở
 
 - **Mở bill: Chiến chốt 12/12 "Theo gốc"**: nạp bill vào chính màn Sử dụng dịch vụ ở dạng chỉ xem (không sang Quản lý bán hàng). Rủi ro còn lại: màn mới gắn bill với bàn, có thể phải thêm chế độ "xem bill đã thanh toán"; khi code bước 4 phải đọc `ServiceOrderView` để chọn cách nạp, nếu thay đổi lớn thì báo Chiến trước.
-- **Truy vấn gốc không đọc được** (nằm trong cấu hình lưới ở CSDL). Dùng truy vấn bản cảm ứng đã đối chiếu; cột tab Mặt hàng/Thu chi gốc có thể thừa/thiếu vài cột so với bản đó. Cần bấm app gốc để so khi nghiệm thu.
+- **Truy vấn gốc không đọc được** (nằm trong cấu hình lưới ở CSDL). Dùng truy vấn bản cảm ứng đã đối chiếu; đã so lại, khớp. **Đã giải mã `ViewConfig` 12/12**: tập cột và điều kiện khớp (xem `giao-dien.md` §2); còn lệch thứ tự cột và cột Ngân hàng.
 - **Mẫu in `ThongKe`:** đã nạp được ở cảm ứng; kiểm xem hộp chọn mẫu dùng ở desktop ổn không.
 - **Quyền chưa kiểm trên DB mẫu:** cần bản chép có tài khoản không có quyền để bấm thử §nghiệp vụ 4 (Chiến tạo/hỏi tài khoản thử).
 - **In chế biến trước khi mở:** nếu bàn chưa chọn hay không có phiếu chưa in thì bỏ qua, không lỗi.

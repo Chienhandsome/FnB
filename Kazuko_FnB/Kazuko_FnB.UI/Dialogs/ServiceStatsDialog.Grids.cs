@@ -64,40 +64,49 @@ namespace Kazuko_FnB.UI.Dialogs
                     prop.SetValue(g, true, null);
             }
 
-            AddCol(_gridBills, "Số hóa đơn", 120, false, s);
-            AddCol(_gridBills, "Bàn", 90, false, s);
+            // Cột theo ViewConfig gốc (grHoaDon, grMatHang, grThuChi); thứ tự hiển thị gốc không đọc được, lấy theo thứ tự cấu hình.
+            AddCol(_gridBills, "Ghi chú", 150, false, s);
+            AddCol(_gridBills, "Số phiếu", 120, false, s);
             AddCol(_gridBills, "Ngày", 90, false, s);
-            AddCol(_gridBills, "Bắt đầu", 70, false, s);
-            AddCol(_gridBills, "Kết thúc", 70, false, s);
             AddCol(_gridBills, "Khách hàng", 140, false, s);
-            AddCol(_gridBills, "Tiền hàng", 100, true, s);
+            AddCol(_gridBills, "Địa chỉ", 150, false, s);
+            AddCol(_gridBills, "Điện thoại", 100, false, s);
             AddCol(_gridBills, "Tổng cộng", 100, true, s);
+            AddCol(_gridBills, "Phí vận chuyển", 110, true, s);
+            AddCol(_gridBills, "Tiền giảm giá", 100, true, s);
+            AddCol(_gridBills, "Tỉ lệ giảm giá", 100, true, s);
+            AddCol(_gridBills, "Tiền thuế", 90, true, s);
+            AddCol(_gridBills, "Tỉ lệ thuế", 90, true, s);
+            AddCol(_gridBills, "Tiền hàng", 100, true, s);
+            AddCol(_gridBills, "Giờ thanh toán", 130, false, s);
             AddCol(_gridBills, "Khách đưa", 100, true, s);
             AddCol(_gridBills, "Trả lại", 90, true, s);
             AddCol(_gridBills, "Thanh toán", 100, true, s);
             AddCol(_gridBills, "Voucher", 90, true, s);
-            AddCol(_gridBills, "Thẻ trả trước", 100, true, s);
+            AddCol(_gridBills, "Thẻ tt", 90, true, s);
             AddCol(_gridBills, "Trừ tích lũy", 100, true, s);
             AddCol(_gridBills, "Tiền mặt", 100, true, s);
             AddCol(_gridBills, "Chuyển khoản", 110, true, s);
             AddCol(_gridBills, "Thẻ", 90, true, s);
-            AddCol(_gridBills, "Công nợ", 90, true, s);
-            AddCol(_gridBills, "Ghi chú", 160, false, s);
+            AddCol(_gridBills, "Bàn", 90, false, s);
+            AddCol(_gridBills, "Bắt đầu", 70, false, s);
+            AddCol(_gridBills, "Kết thúc", 70, false, s);
+            AddCol(_gridBills, "Còn nợ", 90, true, s);
 
             AddCol(_gridItems, "Mã hàng", 110, false, s);
-            AddCol(_gridItems, "Tên mặt hàng", 260, false, s);
-            AddCol(_gridItems, "Đơn vị", 90, false, s);
+            AddCol(_gridItems, "Mã sẵn có", 110, false, s);
+            AddCol(_gridItems, "Tên hàng", 260, false, s);
+            AddCol(_gridItems, "ĐVT", 90, false, s);
             AddCol(_gridItems, "Đơn giá", 100, true, s);
             AddCol(_gridItems, "Giảm giá %", 90, true, s);
             AddCol(_gridItems, "Số lượng", 90, true, s);
             AddCol(_gridItems, "Thành tiền", 120, true, s);
 
-            AddCol(_gridCash, "Số phiếu", 120, false, s);
-            AddCol(_gridCash, "Ngày", 100, false, s);
-            AddCol(_gridCash, "Đối tượng", 160, false, s);
-            AddCol(_gridCash, "Diễn giải", 300, false, s);
-            AddCol(_gridCash, "Thu", 110, true, s);
-            AddCol(_gridCash, "Chi", 110, true, s);
+            AddCol(_gridCash, "Số phiếu", 130, false, s);
+            AddCol(_gridCash, "Tên đối tượng", 180, false, s);
+            AddCol(_gridCash, "Diễn giải", 340, false, s);
+            AddCol(_gridCash, "Thu", 120, true, s);
+            AddCol(_gridCash, "Chi", 120, true, s);
 
             _gridBills.SelectionChanged += delegate { _btnOpen.Enabled = _gridBills.CurrentRow != null && _gridBills.Visible; };
             _gridBills.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e) { if (e.RowIndex >= 0) DoOpen(); };
@@ -174,13 +183,15 @@ namespace Kazuko_FnB.UI.Dialogs
             foreach (TouchStatsBillRow b in _data.Bills)
             {
                 int i = _gridBills.Rows.Add(
-                    b.Name, b.TableName, b.Ngay.ToString("dd/MM/yyyy"),
+                    b.Note, b.Name, b.Ngay.ToString("dd/MM/yyyy"), b.CustomerName, b.CustomerAddress, b.CustomerPhone,
+                    M(b.TongCong), M(b.PhiVanChuyen), M(b.TienGiamGia), b.TileGiamGia.ToString("0.##"),
+                    M(b.TienThue), b.TileThue.ToString("0.##"), M(b.TienHang),
+                    b.GioThanhToan.HasValue ? b.GioThanhToan.Value.ToString("dd/MM/yyyy HH:mm") : "",
+                    M(b.KhachDua), M(b.TraLai), M(b.TienThanhToan), M(b.Voucher), M(b.TheTraTruoc),
+                    M(b.TruTichLuy), M(b.TienMat), M(b.ChuyenKhoan), M(b.The), b.TableName,
                     b.BatDau.HasValue ? b.BatDau.Value.ToString("HH:mm") : "",
                     b.KetThuc.HasValue ? b.KetThuc.Value.ToString("HH:mm") : "",
-                    b.CustomerName,
-                    M(b.TienHang), M(b.TongCong), M(b.KhachDua), M(b.TraLai), M(b.TienThanhToan),
-                    M(b.Voucher), M(b.TheTraTruoc), M(b.TruTichLuy), M(b.TienMat), M(b.ChuyenKhoan),
-                    M(b.The), M(b.CongNo), b.Note);
+                    M(b.CongNo));
                 _gridBills.Rows[i].Tag = b;
                 if (keepId != null && b.Id == keepId)
                     keepIdx = i;
@@ -196,7 +207,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _gridItems.Rows.Clear();
             foreach (TouchStatsItemRow r in _data.Items)
-                _gridItems.Rows.Add(r.ProductCode, r.ItemName, r.UnitName, M(r.UnitPrice),
+                _gridItems.Rows.Add(r.ProductCode, r.Barcode, r.ItemName, r.UnitName, M(r.UnitPrice),
                     r.DiscountRate.ToString("0.##"), r.Quantity.ToString("0.##"), M(r.Amount));
         }
 
@@ -204,7 +215,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _gridCash.Rows.Clear();
             foreach (TouchStatsCashFlowRow c in _data.CashFlows)
-                _gridCash.Rows.Add(c.Name, c.Ngay.ToString("dd/MM/yyyy"), c.ObjectName, c.Description, M(c.Thu), M(c.Chi));
+                _gridCash.Rows.Add(c.Name, c.ObjectName, c.Description, M(c.Thu), M(c.Chi));
         }
 
         private void FillSummary()
