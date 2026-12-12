@@ -70,6 +70,7 @@ UninstalledAll=Đã gỡ %1 khỏi máy. Dữ liệu của bạn vẫn được 
 [CustomMessages]
 english.DesktopIcon=Tạo biểu tượng ngoài màn hình (Desktop)
 english.LaunchApp=Mở KAZUKO F&B ngay
+english.DirNotWritable=Không ghi được vào thư mục:%n%1%n%nThư mục này cần quyền quản trị (ví dụ C:\Program Files). Chương trình cần ghi tệp cấu hình cạnh tệp chạy, nên hãy chọn thư mục khác, ví dụ:%n%2
 english.NeedNet48=Chương trình cần .NET Framework 4.8. Máy này chưa có.%n%nWindows 10 (bản 1903 trở lên) và Windows 11 đã có sẵn. Với Windows cũ hơn, hãy cài .NET Framework 4.8 từ trang Microsoft rồi chạy lại bộ cài.
 
 [Tasks]
@@ -95,6 +96,51 @@ var
 begin
   Result := RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', release)
             and (release >= 528040);
+end;
+
+// Bộ cài chạy không quyền quản trị (PrivilegesRequired=lowest): thư mục như Program Files không ghi được.
+// Thử tạo thư mục và ghi một tệp nhỏ; thư mục do phép thử tạo ra thì xóa lại (chưa bấm Cài đặt).
+function IsDirWritable(const Dir: String): Boolean;
+var
+  probe, created: String;
+begin
+  Result := False;
+  created := '';
+  if not DirExists(Dir) then
+  begin
+    if not ForceDirectories(Dir) then
+      Exit;
+    created := Dir;
+  end;
+  probe := AddBackslash(Dir) + '~kazuko-ghi-thu.tmp';
+  Result := SaveStringToFile(probe, 'x', False);
+  if Result then
+    DeleteFile(probe);
+  if created <> '' then
+    RemoveDir(created);
+end;
+
+function DirNotWritableMessage(const Dir: String): String;
+begin
+  Result := FmtMessage(CustomMessage('DirNotWritable'), [Dir, ExpandConstant('{localappdata}\Programs\KAZUKO FnB')]);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpSelectDir) and not IsDirWritable(WizardDirValue) then
+  begin
+    MsgBox(DirNotWritableMessage(WizardDirValue), mbError, MB_OK);
+    Result := False;
+  end;
+end;
+
+// Cài im lặng (/DIR=...) bỏ qua trang chọn thư mục: kiểm lại ở đây để không vỡ giữa chừng.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if not IsDirWritable(ExpandConstant('{app}')) then
+    Result := DirNotWritableMessage(ExpandConstant('{app}'));
 end;
 
 function InitializeSetup(): Boolean;

@@ -20,3 +20,11 @@ Ngày 29/11/2026. Base: main 08a22e5. Chưa commit (chờ Chiến bảo).
 - Chưa ký số: Windows SmartScreen có thể cảnh báo.
 - Không có Inno Setup trên máy khác: cài bằng `winget install JRSoftware.InnoSetup` (đã cài vào `%LOCALAPPDATA%\Programs\Inno Setup 6`). Bản ghi gỡ cài cũ của Inno trong registry trỏ vào `KAZUKO_ERP_JEWELRY` đã hỏng, không đụng tới.
 - 03/12: thêm `installer/Build-Installer.bat` (nhấn đúp, hỏi số phiên bản). Đã commit theo yêu cầu 03/12, chưa chạy thử. Chiến chốt: không đóng gói bộ cài trong đợt này.
+
+## 12/12: chặn thư mục cài không ghi được (base `305deff`, chưa commit)
+- Sếp cài, bấm Chọn sang `C:\Program Files (x86)` -> "Error 5: Access is denied" (bộ cài chạy không quyền quản trị).
+- Không chuyển sang Program Files vì app ghi ~10 tệp cấu hình cạnh exe (máy in, TV, KDS, VietQR, sao lưu...).
+- `KazukoFnB.iss`: `IsDirWritable` thử tạo thư mục + ghi tệp nhỏ rồi dọn; kiểm ở `NextButtonClick` (trang chọn thư mục, báo tiếng Việt, gợi ý `%LOCALAPPDATA%\Programs\KAZUKO FnB`) và `PrepareToInstall` (cài im lặng `/DIR=`).
+- Đã kiểm: ISCC biên dịch đạt; cài im lặng vào Program Files -> mã thoát 7, không tạo thư mục; vào thư mục thường -> cài được, không sót tệp thử, gỡ sạch.
+- Chưa kiểm: bấm tay trang chọn thư mục (hộp báo, bấm OK ở lại trang); máy sạch. Phép thử tạo nhiều cấp thư mục chỉ xóa lại cấp cuối.
+- Patch: `installer-thu-muc-ghi.patch`. `.iss` giữ BOM (Inno cần để đọc chữ Việt).
