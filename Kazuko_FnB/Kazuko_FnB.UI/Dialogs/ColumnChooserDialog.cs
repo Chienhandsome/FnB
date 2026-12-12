@@ -115,22 +115,22 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _hidden.Dock = DockStyle.Fill;
             _shown.Dock = DockStyle.Fill;
-            _hidden.DoubleClick += delegate { Move(_hidden, _hiddenCols, _shownCols); };
-            _shown.DoubleClick += delegate { Move(_shown, _shownCols, _hiddenCols); };
+            _hidden.DoubleClick += delegate { MoveItem(_hidden, _hiddenCols, _shownCols); };
+            _shown.DoubleClick += delegate { MoveItem(_shown, _shownCols, _hiddenCols); };
             _hidden.SelectedIndexChanged += delegate { UpdateButtons(); };
             _shown.SelectedIndexChanged += delegate { UpdateButtons(); };
             layout.Controls.Add(_hidden, 0, 1);
             layout.Controls.Add(_shown, 2, 1);
 
-            _btnAdd = MakeSideButton("Thêm >>", delegate { Move(_hidden, _hiddenCols, _shownCols); });
-            _btnRemove = MakeSideButton("<< Xóa", delegate { Move(_shown, _shownCols, _hiddenCols); });
+            _btnAdd = MakeSideButton("Thêm >>", delegate { MoveItem(_hidden, _hiddenCols, _shownCols); });
+            _btnRemove = MakeSideButton("<< Xóa", delegate { MoveItem(_shown, _shownCols, _hiddenCols); });
             _btnUp = MakeSideButton("Chuyển lên", delegate { Shift(-1); });
             _btnDown = MakeSideButton("Chuyển xuống", delegate { Shift(1); });
             layout.Controls.Add(MakeButtonColumn(_btnAdd, _btnRemove), 1, 1);
             layout.Controls.Add(MakeButtonColumn(_btnUp, _btnDown), 3, 1);
             Body.Controls.Add(layout);
 
-            Load(false);
+            Populate(false);
         }
 
         private Label MakeCaption(string text)
@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI.Dialogs
         }
 
         /// <summary>Nạp hai danh sách từ lưới (hoặc từ bản mặc định khi restore = true).</summary>
-        private void Load(bool restore)
+        private void Populate(bool restore)
         {
             Snapshot snap = null;
             if (restore)
@@ -237,7 +237,7 @@ namespace Kazuko_FnB.UI.Dialogs
             box.EndUpdate();
         }
 
-        private void Move(ListBox from, List<DataGridViewColumn> src, List<DataGridViewColumn> dst)
+        private void MoveItem(ListBox from, List<DataGridViewColumn> src, List<DataGridViewColumn> dst)
         {
             int i = from.SelectedIndex;
             if (i < 0 || i >= src.Count)
@@ -286,7 +286,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void Restore()
         {
-            Load(true);
+            Populate(true);
         }
 
         private void Accept()
@@ -330,8 +330,8 @@ namespace Kazuko_FnB.UI.Dialogs
         internal ListBox HiddenListForTest { get { return _hidden; } }
         internal ListBox ShownListForTest { get { return _shown; } }
         internal void AcceptForTest() { Accept(); }
-        internal void MoveToShownForTest(int index) { _hidden.SelectedIndex = index; Move(_hidden, _hiddenCols, _shownCols); }
-        internal void MoveToHiddenForTest(int index) { _shown.SelectedIndex = index; Move(_shown, _shownCols, _hiddenCols); }
+        internal void MoveToShownForTest(int index) { _hidden.SelectedIndex = index; MoveItem(_hidden, _hiddenCols, _shownCols); }
+        internal void MoveToHiddenForTest(int index) { _shown.SelectedIndex = index; MoveItem(_shown, _shownCols, _hiddenCols); }
         internal void ShiftForTest(int index, int delta) { _shown.SelectedIndex = index; Shift(delta); }
         internal void RestoreForTest() { Restore(); }
     }
