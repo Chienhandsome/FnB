@@ -27,6 +27,7 @@ namespace Kazuko_FnB.Services
 
             var repo = new HomeStatsRepository(_session.DatabasePath);
             string storeId = _session.CurrentStore == null ? null : _session.CurrentStore.Id;
+            stats.NoStore = string.IsNullOrEmpty(storeId);
 
             if (!string.IsNullOrEmpty(storeId))
             {

@@ -47,7 +47,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool titleOk = dlg.Text == PrintConstants.BarcodeTemplateDialogTitle;
                     bool countOk = dlg.TemplateListForTest.Items.Count == 6;
                     bool buttonsOk = dlg.OkButtonForTest.Text == "Chấp nhận"
-                        && dlg.CancelButtonForTest.Text == "Thoát"
+                        && dlg.CancelButtonForTest.Text == "Đóng"
                         && !dlg.OptionsPanelForTest.Visible;
                     bool noForbidden = !ControlTreeHasAnyText(
                         dlg, "Thêm mới", "Chỉnh sửa", "Xóa mẫu", "Thiết kế", "Bartender");

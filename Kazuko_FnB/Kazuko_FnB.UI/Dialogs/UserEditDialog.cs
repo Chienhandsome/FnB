@@ -52,7 +52,7 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
 
             // Chân: Lưu | Lưu & Mới | Lưu & thoát | Thoát (nút đầu tiên thêm nằm ngoài cùng bên phải).
-            FlatButton exit = AddButton("Thoát", null, delegate { CloseDialog(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { CloseDialog(); });
             _btnSaveExit = AddButton("Lưu & thoát", null, delegate { DoSave(true, false); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { DoSave(false, true); });
             _btnSave = AddButton("Lưu", "primary", delegate { DoSave(false, false); });

@@ -69,7 +69,7 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
             _lblHint.Font = new Font(ThemeManager.BodyFontName, Math.Max(8f, ThemeManager.BodyFontSize - 1f));
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });

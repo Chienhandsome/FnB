@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _defaults = defaults;
             FitBody(760, 430);
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             AddButton("Lưu", "primary", delegate { Save(); });
             AddButton("Khôi phục mặc định", null, delegate { Fill(_defaults); });
             CancelButton = exit;

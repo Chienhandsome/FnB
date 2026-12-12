@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(BodyWidth96, BodyHeight96);
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSavePrint = AddButton("Lưu & In", null, delegate { DoSaveAndPrint(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { DoSaveAndNew(); });
             _btnSave = AddButton("Lưu", "primary", delegate { DoSave(); });

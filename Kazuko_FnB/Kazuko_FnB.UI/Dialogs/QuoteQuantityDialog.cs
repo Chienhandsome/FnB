@@ -76,7 +76,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             Body.Controls.Add(grid);
 
-            FlatButton cancel = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            FlatButton cancel = AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             FlatButton ok = AddButton("OK", "primary", delegate { DialogResult = DialogResult.OK; Close(); });
             CancelButton = cancel;
             AcceptButton = ok;

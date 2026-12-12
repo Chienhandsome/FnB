@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _roomRepo = new RoomRepository(session.DatabasePath);
             _areas.AddRange(new AreaRepository(session.DatabasePath).LoadAll());
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _btnRun = AddButton("Thực hiện", "primary", delegate { Run(); });
             CancelButton = exit;
 

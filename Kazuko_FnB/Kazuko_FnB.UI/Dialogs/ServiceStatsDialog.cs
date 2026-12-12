@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_summary);
             Body.Controls.Add(_topPanel);
 
-            AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             _btnPrint = AddButton("In báo cáo", null, delegate { DoPrint(); });
             _btnPrint.Visible = _canSeeMoney;
             _btnOpen = AddButton("Mở", "primary", delegate { DoOpen(); });

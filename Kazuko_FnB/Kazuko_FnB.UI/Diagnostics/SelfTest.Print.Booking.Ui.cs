@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool comboOk = dlg.TemplateComboForTest.Visible
                         && dlg.TemplateComboForTest.Items.Count == 5
                         && string.Equals(Convert.ToString(dlg.TemplateComboForTest.SelectedItem), PrintConstants.DefaultBookingTemplateName, StringComparison.OrdinalIgnoreCase);
-                    bool btnsOk = dlg.OkButtonForTest.Text == "Thực hiện" && dlg.CancelButtonForTest.Text == "Thoát";
+                    bool btnsOk = dlg.OkButtonForTest.Text == "Thực hiện" && dlg.CancelButtonForTest.Text == "Đóng";
                     bool noMailOrDesign = !ContainsTextRecursive(dlg, "Gửi mail") && !ContainsTextRecursive(dlg, "Thiết kế");
                     bool defaultPreviewOk = dlg.RadioPreviewForTest.Checked && !dlg.PrinterComboForTest.Enabled;
                     bool noScrollOk = !dlg.BodyPanelForTest.AutoScroll && !dlg.BodyPanelForTest.VerticalScroll.Visible;

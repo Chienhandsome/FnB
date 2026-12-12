@@ -156,7 +156,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && !dlg.ViewOnlyLabelForTest.Visible;
                         buttonsOk = dlg.RunButtonForTest.Text == "Thực hiện"
                             && dlg.RunButtonForTest.Enabled
-                            && dlg.ExitButtonForTest.Text == "Thoát"
+                            && dlg.ExitButtonForTest.Text == "Đóng"
                             && dlg.ExitButtonForTest.Enabled;
                         progressHiddenInit = !dlg.ProgressForTest.Visible && !dlg.TimerLabelForTest.Visible;
 

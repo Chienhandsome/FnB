@@ -78,6 +78,14 @@ namespace Kazuko_FnB.UI
                 : null;
             _tiles[TileLowStock].Value = stats.LowStockCount.HasValue ? stats.LowStockCount.Value.ToString("n0", ViCulture) + " mặt hàng" : null;
             _tiles[TileDebt].Value = stats.CustomerDebt.HasValue ? BusinessResultCalculator.FormatMoney(stats.CustomerDebt.Value) : null;
+            if (stats.NoStore)
+            {
+                // Chiến chốt 12/12 (M4): ghi rõ lý do thay vì "—" khi phiên chưa gắn cửa hàng (bộ cài mới luôn vậy).
+                const string noStore = "Chưa gắn cửa hàng";
+                _tiles[TileRevenue].Value = noStore;
+                _tiles[TileOrders].Value = noStore;
+                _tiles[TileLowStock].Value = noStore;
+            }
         }
 
         private static readonly System.Globalization.CultureInfo ViCulture = new System.Globalization.CultureInfo("vi-VN");

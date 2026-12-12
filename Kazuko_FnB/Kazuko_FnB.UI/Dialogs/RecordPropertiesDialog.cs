@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_iconBox);
             _iconBox.BringToFront();
 
-            FlatButton btnExit = AddButton("Thoát", "primary", delegate
+            FlatButton btnExit = AddButton("Đóng", "primary", delegate
             {
                 DialogResult = DialogResult.OK;
                 Close();

@@ -49,7 +49,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tree.ImageList = _icons;
             _tree.ItemHeight = (int)(26 * s);
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             CancelButton = exit;
 
             // Chú ý ở chân thân.

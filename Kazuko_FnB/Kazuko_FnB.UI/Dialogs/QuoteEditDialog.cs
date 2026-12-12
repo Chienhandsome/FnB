@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed partial class QuoteEditDialog : ThemedDialog, IScreenPreview
     {
-        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, F10/F11: Trước/Sau, Ctrl+L: Lưu, Ctrl+S: Lưu&Mới, Ctrl+N: Mới, ESC: Thoát)";
+        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, F10/F11: Trước/Sau, Ctrl+L: Lưu, Ctrl+S: Lưu&Mới, Ctrl+N: Mới, ESC: Đóng)";
 
         private readonly UserSession _session;
         private readonly QuoteService _service;
@@ -140,7 +140,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 WindowState = FormWindowState.Maximized;
             AcceptButton = null;
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
@@ -230,7 +230,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _shortcutsMenu.AddItem("Lưu & Mới (Ctrl+S)", delegate { SaveAndNew(); });
             _shortcutsMenu.AddItem("Tạo mới (Ctrl+N)", delegate { NewBlank(); });
             _shortcutsMenu.AddSeparator();
-            _shortcutsMenu.AddItem("Thoát (Esc)", delegate { Close(); });
+            _shortcutsMenu.AddItem("Đóng (Esc)", delegate { Close(); });
         }
 
         private void BuildTopPanel()

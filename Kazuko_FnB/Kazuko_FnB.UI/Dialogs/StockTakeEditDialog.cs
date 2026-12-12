@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed partial class StockTakeEditDialog : ThemedDialog, IScreenPreview
     {
-        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, Ctrl+P: In, ESC: Thoát)";
+        private const string ShortcutsHint = "(F3: Tìm mặt hàng, F8: Xóa dòng, Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, Ctrl+P: In, ESC: Đóng)";
         private const string TitlePrefix = "PHIẾU KIỂM KÊ KHO";
 
         private readonly UserSession _session;
@@ -109,7 +109,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 WindowState = FormWindowState.Maximized;
             AcceptButton = null;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });

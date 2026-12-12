@@ -68,7 +68,7 @@ namespace Kazuko_FnB.UI
         private readonly FlowLayoutPanel _lineBar = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = true, AutoSize = true };
         private readonly FlatButton _btnPlus = new FlatButton { Text = "+" };
         private readonly FlatButton _btnMinus = new FlatButton { Text = "−" };
-        private readonly FlatButton _btnSetQty = new FlatButton { Text = "Đặt sl" };
+        private readonly FlatButton _btnSetQty = new FlatButton { Text = "Đặt SL" };
         private readonly FlatButton _btnPrice = new FlatButton { Text = "Đổi giá" };
         private readonly FlatButton _btnNote = new FlatButton { Text = "Ghi chú (F2)" };
         private readonly FlatButton _btnLineDiscount = new FlatButton { Text = "CK%" };

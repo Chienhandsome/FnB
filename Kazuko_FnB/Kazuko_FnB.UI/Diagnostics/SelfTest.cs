@@ -4242,7 +4242,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                                     bhOk && lhOk && billsOrderAndFirst && linesBillA1Ok && highlightStyleOk
                                     && linesBillB1 == 1 && slXuatRaw == 3m.ToString("#,##0.##", vi)
                                     && dlg.BillsGridForTest.ReadOnly && dlg.LinesGridForTest.ReadOnly
-                                    && dlg.ExitButtonForTest.Text == "Thoát",
+                                    && dlg.ExitButtonForTest.Text == "Đóng",
                                     "bh=" + bhOk + ", lh=" + lhOk + ", ord=" + billsOrderAndFirst + ", linesA1=" + dlg.LineRowCount
                                     + ", hl=" + highlightStyleOk + ", linesB1=" + linesBillB1 + ", slRaw=" + slXuatRaw);
                             }

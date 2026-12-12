@@ -208,8 +208,12 @@ namespace Kazuko_FnB.UI
             // Gọn như màn Sử dụng dịch vụ (35798fd): thanh nút dòng 28 theo DPI, rộng theo chữ.
             _lineBar.Padding = new Padding((int)(4 * s), (int)(3 * s), (int)(4 * s), (int)(3 * s));
             int h = BarHeight(s);
-            SetupBarButton(_btnPlus, h, h, s);
-            SetupBarButton(_btnMinus, h, h, s);
+            // Nút +/− rộng gần gấp đôi trước (dễ chạm, Chiến chốt 12/12, SM2), dấu vẽ cỡ chữ lớn hơn; không rộng bằng
+            // "Đặt SL" để khung hẹp (Quản lý bán hàng ở 1366) không đẩy CK% xuống dòng.
+            int pmW = Math.Max(h, (int)(52 * s));
+            SetupBarButton(_btnPlus, pmW, h, s);
+            SetupBarButton(_btnMinus, pmW, h, s);
+            _btnPlus.Font = _btnMinus.Font = new Font(_bodyFont.FontFamily, _bodyFont.Size + 3f, FontStyle.Bold);
             foreach (FlatButton b in new[] { _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
                 SetupBarButton(b, Math.Max(h, TextRenderer.MeasureText(b.Text, _bodyFont).Width + (int)(20 * s)), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });

@@ -51,5 +51,20 @@ Lưu ý: nhiều chuỗi giao diện của gốc nằm trong `Application.exe`/`
 | — | FastReport: thanh công cụ xem trước tiếng Anh, dấu phân cách hàng nghìn là dấu phẩy |
 | — | Viết tắt SM2 ở màn Quản lý bán hàng |
 
+## 4. Chiến chốt (12/12/2026)
+| Mã | Quyết định | Việc |
+|---|---|---|
+| L4 | Giữ dải chữ chạy màn đăng nhập | Không sửa |
+| M6 | Giữ băng rôn màn chính | Không sửa |
+| T4 | **Mọi hộp ghi "Đóng"** (thay 56 nút "Thoát") | Sửa |
+| T5/C2 | Thống nhất một kiểu ô nhập (viền mảnh bo góc, focus cam, combo cùng viền/mũi tên) | Sửa, một đợt riêng |
+| B4/G3 | Giữ "(TÊN CÔNG TY)", "(ĐỊA CHỈ)" như gốc | Không sửa |
+| SM2 | "Đặt SL"; nút +/− to bằng nút cạnh | Sửa |
+| FastReport | Chỉ đổi dấu ngăn nghìn sang dấu chấm; giữ thanh công cụ tiếng Anh | Sửa |
+| M4 | Thẻ số liệu ghi "Chưa gắn cửa hàng" thay "—" | Sửa |
+| | **Đã làm 12/12:** T4 đổi 102 chỗ "Thoát"→"Đóng" (nút hộp, CancelButtonText mẫu in, gợi ý "ESC: Đóng", menu "Đóng (Esc)"); giữ "Thoát" ở thoát hệ thống/thanh công cụ/cảm ứng/TV. SM2 "Đặt SL", +/− rộng 52 theo DPI, chữ to hơn (cả màn Sử dụng dịch vụ). FastReport: `ReportNumberCulture` bọc `Prepare()`. M4: cờ `HomeStats.NoStore`. | |
+| B3 | Còn treo: cần ảnh cột "Tăng giảm so với tháng trước" ở app gốc | Chờ ảnh |
+| — | Quyết định của sếp (tên sản phẩm, lối vào màn chính, ảnh nền đăng nhập, cỡ thẻ bàn, số nút chân màn bán hàng, ô mờ phiếu thu, làm nổi "Trả lại"/nút thanh toán) | Để buổi gặp sếp |
+
 ## Đề xuất
 Làm nhóm 2 (17 mục) thành một đợt; nhóm 3 cần Chiến trả lời trước.

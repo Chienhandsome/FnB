@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI.Printing
     /// Hộp thoại "Cấu hình trang in" dùng chung cho chức năng "In danh sách" (docs/specs/in-dot-2.md §4.1–§4.2):
     /// Tiêu đề (điền sẵn tên danh sách), Ghi chú, Mẫu in (Mẫu 80, Mẫu A4 nằm ngang, Mẫu A4 thẳng đứng),
     /// danh sách Cột hiển thị cuộn dọc trong khung riêng (không cuộn ngang, mặc định tích hết),
-    /// ô tích "In cột số thứ tự" (mặc định tích), nút "Hiển thị" và "Thoát".
+    /// ô tích "In cột số thứ tự" (mặc định tích), nút "Hiển thị" và "Đóng".
     /// </summary>
     internal sealed class ListPrintConfigDialog : ThemedDialog
     {
@@ -68,7 +68,7 @@ namespace Kazuko_FnB.UI.Printing
             _headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
             _templateFrame = new FieldFrame(_cboTemplate, 0);
 
-            _btnClose = AddButton("Thoát", null, delegate
+            _btnClose = AddButton("Đóng", null, delegate
             {
                 Result = null;
                 DialogResult = DialogResult.Cancel;

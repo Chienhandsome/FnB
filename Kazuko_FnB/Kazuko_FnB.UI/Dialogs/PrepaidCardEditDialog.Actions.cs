@@ -162,7 +162,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnSaveClose.Visible = !_readOnly;
             SubtitleText = _readOnly
                 ? "Chế độ chỉ xem (không có quyền sửa)"
-                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
         }
 
         internal void UpdateTransactionButtons()

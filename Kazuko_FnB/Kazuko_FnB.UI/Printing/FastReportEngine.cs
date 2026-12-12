@@ -154,7 +154,7 @@ namespace Kazuko_FnB.UI.Printing
 
                 ResolveReferencedAssemblies(report);
 
-                bool prepared = report.Prepare();
+                bool prepared = ReportNumberCulture.Run(() => report.Prepare()); // số in "125.000" dù Windows để en-US
                 if (!prepared || report.PreparedPages == null || report.PreparedPages.Count == 0)
                 {
                     report.Dispose();
@@ -165,7 +165,7 @@ namespace Kazuko_FnB.UI.Printing
                 if (job != null && job.RaiseStartReportWithData && job.DataSet != null)
                 {
                     report.OnStartReport(new ReportStartEventArgs(job.DataSet, new Hashtable()));
-                    prepared = report.Prepare();
+                    prepared = ReportNumberCulture.Run(() => report.Prepare());
                     if (!prepared || report.PreparedPages == null || report.PreparedPages.Count == 0)
                     {
                         report.Dispose();

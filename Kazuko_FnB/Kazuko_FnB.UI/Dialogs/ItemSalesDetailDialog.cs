@@ -93,7 +93,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _split.SizeChanged += delegate { PlaceSplit(); };
             Body.Controls.Add(_split);
 
-            _btnExit = AddButton("Thoát", null, delegate
+            _btnExit = AddButton("Đóng", null, delegate
             {
                 DialogResult = DialogResult.Cancel;
                 Close();

@@ -81,7 +81,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
@@ -235,7 +235,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnSaveClose.Visible = !_readOnly;
             SubtitleText = _readOnly
                 ? "Chế độ chỉ xem (không có quyền sửa)"
-                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
         }
 
         private void HookChangeEvents()

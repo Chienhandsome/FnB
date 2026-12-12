@@ -27,7 +27,7 @@ namespace Kazuko_FnB.UI.Dialogs
             : base(DialogTitle, subtitle, 360, 200)
         {
             float s = Dpi;
-            CancelButton = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            CancelButton = AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             AcceptButton = AddButton("Chấp nhận", "primary", delegate { TryAccept(); });
             FitBody(360, 306);
 

@@ -71,7 +71,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _methodFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize, FontStyle.Bold);
 
-            _btnExit = AddButton("Thoát", null, delegate
+            _btnExit = AddButton("Đóng", null, delegate
             {
                 if (IsBusy)
                     return;

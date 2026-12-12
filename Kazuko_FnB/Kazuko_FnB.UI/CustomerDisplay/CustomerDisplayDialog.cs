@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             _headerFont = RemoteOrderUi.Font(10.5f, true);
             _smallFont = RemoteOrderUi.Font(8.5f, false);
 
-            FlatButton btnExit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton btnExit = AddButton("Đóng", null, delegate { Close(); });
             _btnSave = AddButton("Ghi", "primary", delegate { OnSaveClick(); });
             CancelButton = btnExit;
 

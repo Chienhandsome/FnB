@@ -90,7 +90,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(BodyWidth96, BodyHeight96);
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
@@ -287,7 +287,7 @@ namespace Kazuko_FnB.UI.Dialogs
             else if (_isLockedByBill)
                 SubtitleText = "Voucher đã gắn hóa đơn " + (_row.AnyRefBillName ?? "") + " — chỉ sửa được ghi chú";
             else
-                SubtitleText = "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                SubtitleText = "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
         }
 
         private void HookChangeEvents()

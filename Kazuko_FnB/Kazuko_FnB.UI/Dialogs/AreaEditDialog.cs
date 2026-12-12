@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const int ContentWidth96 = 600;
         private const int MinGridHeight96 = 260; // tab phụ là lưới, cần đủ cao khi có hiện
-        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
+        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Đóng)";
 
         private readonly UserSession _session;
         private readonly string _databasePath;
@@ -162,7 +162,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ? !AppSession.Can(RoomRules.FunctionName, RoleModes.Add)
                 : !AppSession.Can(RoomRules.FunctionName, RoleModes.Edit);
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });

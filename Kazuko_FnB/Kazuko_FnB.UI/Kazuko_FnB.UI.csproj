@@ -1037,6 +1037,7 @@
     <Compile Include="Printing\PrintTemplateDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Printing\ReportNumberCulture.cs" />
     <Compile Include="Printing\ReportPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>

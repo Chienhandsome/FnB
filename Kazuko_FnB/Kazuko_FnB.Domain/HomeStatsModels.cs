@@ -23,5 +23,8 @@ namespace Kazuko_FnB.Domain
 
         /// <summary>Σ nợ của các khách đang nợ (&gt; 0), toàn hệ thống.</summary>
         public decimal? CustomerDebt { get; set; }
+
+        /// <summary>Phiên không gắn cửa hàng (admin chưa gắn): 3 ô theo cửa hàng không có số, ô ghi "Chưa gắn cửa hàng".</summary>
+        public bool NoStore { get; set; }
     }
 }

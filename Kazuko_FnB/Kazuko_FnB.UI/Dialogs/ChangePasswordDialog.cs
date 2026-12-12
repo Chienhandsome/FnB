@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _session = session;
             float s = Dpi;
 
-            CancelButton = AddButton("Thoát", null, delegate { Close(); });
+            CancelButton = AddButton("Đóng", null, delegate { Close(); });
             AcceptButton = AddButton("Ghi dữ liệu", "primary", delegate { DoSave(); });
 
             var help = new Label

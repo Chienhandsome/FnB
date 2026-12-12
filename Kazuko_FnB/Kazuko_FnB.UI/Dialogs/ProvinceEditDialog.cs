@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row = existing ?? new ProvinceRow();
             float s = Dpi;
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             FlatButton save = AddButton("Lưu", "primary", delegate { DoSave(); });
             CancelButton = exit;
             AcceptButton = save;

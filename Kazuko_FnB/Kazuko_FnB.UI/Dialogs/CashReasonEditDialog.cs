@@ -69,7 +69,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(500, 212);
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { Save(true); });
             _btnSave = AddButton("Lưu", "primary", delegate { Save(false); });
             CancelButton = _btnClose;
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SubtitleText = _readOnly
                 ? "Chế độ chỉ xem"
                 : (isSys ? "Lý do hệ thống: không được đổi loại và phân loại KQKD."
-                    : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)");
+                    : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)");
         }
 
         private void UpdateReasonTypeEnabled()

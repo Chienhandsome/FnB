@@ -24,7 +24,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public ProductHistoryDialog(string databasePath, string productId, string productName, bool buy)
             : base(buy ? "LỊCH SỬ MUA HÀNG" : "LỊCH SỬ BÁN HÀNG", "Tên mặt hàng: " + productName, 550, 470)
         {
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             CancelButton = exit;
             float s = Dpi;
 

@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && dlg.TemplateComboForTest.Items.Count == 2
                         && string.Equals(Convert.ToString(dlg.TemplateComboForTest.SelectedItem), PrintConstants.DefaultQuoteTemplateName, StringComparison.OrdinalIgnoreCase)
                         && dlg.OkButtonForTest.Text == "Thực hiện"
-                        && dlg.CancelButtonForTest.Text == "Thoát"
+                        && dlg.CancelButtonForTest.Text == "Đóng"
                         && dlg.RadioPreviewForTest.Checked
                         && !ContainsTextRecursive(dlg, "Gửi mail")
                         && !ContainsTextRecursive(dlg, "Thiết kế");

@@ -56,7 +56,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(480, 152);
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { Save(true); });
             _btnSave = AddButton("Lưu", "primary", delegate { Save(false); });
             CancelButton = _btnClose;
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnSaveNew.Visible = !_readOnly;
             SubtitleText = _readOnly
                 ? "Chế độ chỉ xem"
-                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                : "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

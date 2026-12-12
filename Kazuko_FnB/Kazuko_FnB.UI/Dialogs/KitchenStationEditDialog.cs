@@ -85,7 +85,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(440, 224);
             Body.AutoScroll = false;
 
-            _btnClose = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            _btnClose = AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             _btnSave = AddButton("Lưu", "primary", delegate { DoSave(); });
             CancelButton = _btnClose;
             AcceptButton = _btnSave;

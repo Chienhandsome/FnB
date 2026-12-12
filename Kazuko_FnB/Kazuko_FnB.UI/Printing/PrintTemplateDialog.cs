@@ -90,7 +90,7 @@ namespace Kazuko_FnB.UI.Printing
             _templateFrame = new FieldFrame(_cboTemplates, 0);
             _printerFrame = new FieldFrame(_cboPrinter, 0);
 
-            string cancelText = string.IsNullOrWhiteSpace(_options.CancelButtonText) ? "Thoát" : _options.CancelButtonText;
+            string cancelText = string.IsNullOrWhiteSpace(_options.CancelButtonText) ? "Đóng" : _options.CancelButtonText;
             string okText = string.IsNullOrWhiteSpace(_options.OkButtonText) ? "Chấp nhận" : _options.OkButtonText;
 
             _btnCancel = AddButton(cancelText, null, delegate

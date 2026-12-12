@@ -2017,7 +2017,7 @@ namespace Kazuko_FnB.UI
             ShowGroupDialog(null, parentId);
         }
 
-        // Làm mới cây nhóm ngay mỗi lần dialog lưu (nút "Lưu"/"Lưu & Mới" giữ dialog mở, đóng bằng "Thoát" trả Cancel).
+        // Làm mới cây nhóm ngay mỗi lần dialog lưu (nút "Lưu"/"Lưu & Mới" giữ dialog mở, đóng bằng "Đóng" trả Cancel).
         private void ShowGroupDialog(ProductGroupRow group, string parentId)
         {
             using (var dlg = new ProductGroupEditDialog(AppSession.Current, group, parentId))

@@ -47,7 +47,7 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
             MinimumSize = new Size((int)(560 * s), (int)(380 * s));
 
-            _btnClose = AddButton("Thoát", null, delegate
+            _btnClose = AddButton("Đóng", null, delegate
             {
                 DialogResult = DialogResult.Cancel;
                 Close();

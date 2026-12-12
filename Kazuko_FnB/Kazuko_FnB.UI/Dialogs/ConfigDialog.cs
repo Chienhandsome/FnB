@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _vm = new ConfigViewModel(session.DatabasePath);
             float s = Dpi;
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _save = AddButton("Ghi dữ liệu", "primary", delegate { DoSave(); });
             _save.Enabled = false;
             CancelButton = exit;

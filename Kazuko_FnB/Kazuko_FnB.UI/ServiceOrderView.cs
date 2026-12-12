@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI
         private readonly FlowLayoutPanel _lineBar = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = true, AutoSize = true };
         private readonly FlatButton _btnPlus = new FlatButton { Text = "+" };
         private readonly FlatButton _btnMinus = new FlatButton { Text = "−" };
-        private readonly FlatButton _btnSetQty = new FlatButton { Text = "Đặt sl" };
+        private readonly FlatButton _btnSetQty = new FlatButton { Text = "Đặt SL" };
         private readonly FlatButton _btnPrice = new FlatButton { Text = "Đổi giá" };
         private readonly FlatButton _btnNote = new FlatButton { Text = "Ghi chú (F2)" };
         private readonly FlatButton _btnLineDiscount = new FlatButton { Text = "CK%" };
@@ -184,8 +184,12 @@ namespace Kazuko_FnB.UI
         {
             _lineBar.Padding = new Padding((int)(4 * s), (int)(3 * s), (int)(4 * s), (int)(3 * s));
             int h = BarHeight(s);
-            SetupBarButton(_btnPlus, h, h, s);
-            SetupBarButton(_btnMinus, h, h, s);
+            // Nút +/− rộng gần gấp đôi trước (dễ chạm, Chiến chốt 12/12, SM2), dấu vẽ cỡ chữ lớn hơn; không rộng bằng
+            // "Đặt SL" để khung hẹp (Quản lý bán hàng ở 1366) không đẩy CK% xuống dòng.
+            int pmW = Math.Max(h, (int)(52 * s));
+            SetupBarButton(_btnPlus, pmW, h, s);
+            SetupBarButton(_btnMinus, pmW, h, s);
+            _btnPlus.Font = _btnMinus.Font = new Font(_bodyFont.FontFamily, _bodyFont.Size + 3f, FontStyle.Bold);
             foreach (FlatButton b in new[] { _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
                 SetupBarButton(b, Math.Max(h, TextRenderer.MeasureText(b.Text, _bodyFont).Width + (int)(20 * s)), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });

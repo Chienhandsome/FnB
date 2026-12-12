@@ -53,7 +53,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_view);
             _view.BringToFront();
 
-            _btnExit = AddButton("Thoát", null, delegate
+            _btnExit = AddButton("Đóng", null, delegate
             {
                 DialogResult = DialogResult.Cancel;
                 Close();
@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(contentView);
             contentView.BringToFront();
 
-            _btnExit = AddButton("Thoát", null, delegate
+            _btnExit = AddButton("Đóng", null, delegate
             {
                 DialogResult = DialogResult.Cancel;
                 Close();

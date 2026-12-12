@@ -145,9 +145,9 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_readOnly)
                 SubtitleText = "Chế độ chỉ xem (không có quyền sửa)";
             else if (!_isNew && _existingDetailCount > 0)
-                SubtitleText = "Đã có chi tiết nên không đổi loại hình (Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                SubtitleText = "Đã có chi tiết nên không đổi loại hình (Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
             else
-                SubtitleText = "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Thoát)";
+                SubtitleText = "(Ctrl+L: Lưu, Ctrl+S: Lưu & Mới, ESC: Đóng)";
         }
 
         private string Snapshot()

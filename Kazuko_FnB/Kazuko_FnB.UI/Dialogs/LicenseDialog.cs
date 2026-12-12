@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _session = session;
             Text = "Đăng ký";
 
-            CancelButton = AddButton("Thoát", null, delegate { Close(); });
+            CancelButton = AddButton("Đóng", null, delegate { Close(); });
             AcceptButton = AddButton("Cập nhật", "primary", delegate { DoUpdate(); });
 
             BuildRegisterPage();

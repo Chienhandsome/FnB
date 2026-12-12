@@ -116,7 +116,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             btnCount = buttons.Count;
                             foreach (Control b in buttons)
                             {
-                                if (b.Text == "Thoát") hasExitBtn = true;
+                                if (b.Text == "Đóng") hasExitBtn = true;
                                 if ((b.Text ?? "").IndexOf("tham chiếu", StringComparison.OrdinalIgnoreCase) >= 0) hasRefBtn = true;
                             }
                             return false;

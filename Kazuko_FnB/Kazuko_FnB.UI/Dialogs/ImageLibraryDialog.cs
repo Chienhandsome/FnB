@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _thumbs.ImageSize = new Size(px, px);
             _list.LargeImageList = _thumbs;
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _delete = AddButton("Xóa", "danger", delegate { DeleteSelected(); });
             _replace = AddButton("Thay thế", null, delegate { ReplaceSelected(); });
             AddButton("Thêm mới", "primary", delegate { AddNew(); });

@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row = existing ?? new GroupRow();
             float s = Dpi;
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _save = AddButton("Ghi dữ liệu", "primary", delegate { DoSave(); });
             CancelButton = exit;
 

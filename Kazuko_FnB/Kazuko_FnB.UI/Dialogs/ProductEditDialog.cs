@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const int ContentWidth96 = 760;
         private const int ContentHeight96 = 387;
-        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Thoát)";
+        private const string ShortcutsHint = "(Ctrl+S: Lưu&Mới, Ctrl+L: Lưu, Ctrl+N: Mới, ESC: Đóng)";
 
         private readonly UserSession _session;
         private readonly string _databasePath;
@@ -171,7 +171,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ? !AppSession.Can(ProductText.FunctionName, RoleModes.Add)
                 : !AppSession.Can(ProductText.FunctionName, RoleModes.Edit);
 
-            FlatButton exit = AddButton("Thoát", null, delegate { Close(); });
+            FlatButton exit = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
@@ -289,7 +289,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _shortcutsMenu.AddItem("Lưu & Mới (Ctrl+S)", delegate { SaveAndNew(); });
             _shortcutsMenu.AddItem("Tạo mới (Ctrl+N)", delegate { NewBlank(); });
             _shortcutsMenu.AddSeparator();
-            _shortcutsMenu.AddItem("Thoát (Esc)", delegate { Close(); });
+            _shortcutsMenu.AddItem("Đóng (Esc)", delegate { Close(); });
         }
 
         private void ShowShortcutsMenu()

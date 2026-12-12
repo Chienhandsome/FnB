@@ -62,7 +62,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize, FontStyle.Bold);
 
-            _btnExit = AddButton("Thoát", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
+            _btnExit = AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             _btnSave = AddButton("Ghi dữ liệu", "primary", delegate { DoSave(); });
             CancelButton = _btnExit;
             AcceptButton = _btnSave;

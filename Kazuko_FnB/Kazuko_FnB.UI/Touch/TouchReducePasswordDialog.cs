@@ -30,7 +30,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Dictionary<string, TouchButton> _keypadMap = new Dictionary<string, TouchButton>(StringComparer.Ordinal);
         private readonly TouchQwertyKeyboard _keyboard = new TouchQwertyKeyboard { Visible = false };
         private readonly TouchButton _btnOk = new TouchButton { Text = "Chấp nhận" };
-        private readonly TouchButton _btnCancel = new TouchButton { Text = "Thoát" };
+        private readonly TouchButton _btnCancel = new TouchButton { Text = "Đóng" };
 
         private readonly Font _titleFont;
         private readonly Font _subFont;
