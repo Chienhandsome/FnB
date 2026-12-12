@@ -11,7 +11,7 @@ BH3 (mua x tặng y) **đã sửa theo gốc**, đã commit và bấm thử (`br
 3. **T4, T6** (lương): đã chốt (28/11, xác nhận 12/12), spec đã sửa.
 4. Lệch nhỏ **BAN1, KHO3, BH5, BH4, BH1, KHO1, BH2** (và KHO2): **giữ như app mới**, không sửa.
 
-**Vẫn chưa so được:** ràng buộc lưu/xóa danh mục (app gốc dựng bằng thư viện, không có mã form; phải bấm từng màn); số liệu báo cáo tự sinh; số dư màn Tồn quỹ; thanh toán chung.
+**Vẫn chưa so được:** ràng buộc lưu/xóa danh mục (app gốc dựng bằng thư viện, không có mã form; phải bấm từng màn); số liệu báo cáo tự sinh; thanh toán chung. Màn Tồn quỹ đã đo 12/12 (§11).
 
 ## 1. Bán hàng và thanh toán
 
@@ -100,3 +100,35 @@ Theo sau báo cáo red-team ngoài (`D:\DownLoad\bao-cao-redteam-11-12.md`), th�
 - `Domain.dll`: tên enum (`AppFoodPlatform`, `AppFoodStatus`...) đọc được, nhưng đây là **chủ ý giữ nguyên** từ lúc obfuscate (để JSON/cấu hình chạy đúng), không phải điều de4dot phục hồi được.
 
 **Kết luận:** với de4dot-cex (công cụ miễn phí phổ biến nhất cho việc này), trên bản build hiện tại, không gỡ được logic nghiệp vụ — nó phá hỏng assembly nhiều hơn là giải mã ra được. Chỉ chứng minh công cụ này thất bại; không loại trừ khả năng công cụ khác hoặc người vá tay làm tốt hơn.
+
+## 11. Rà phần chưa so (12/12, đợt 2)
+
+- **Tồn quỹ (ĐÃ ĐO trên app gốc và app mới, cùng một bản chép CSDL, từ 01/12/2026 đến nay, tất cả cửa hàng, tất cả quỹ):**
+
+| | Gốc (màn Tồn quỹ) | App mới |
+|---|---|---|
+| Tổng thu | 547.000 | 527.000 |
+| Tổng chi | 400.000 | 400.000 |
+| Tồn cuối kỳ | 147.000 | 127.000 |
+
+  Khớp từng dòng 10/11. Dòng thứ 11 chỉ có ở gốc: phiếu thu `PT-TEST-TAMUNG` 20.000 đã **xóa mềm** (`STATUS = -30`). Trả lời Q15 của `deep/cong-no-quy.md`: màn hình Tồn quỹ gốc **cũng không lọc `STATUS`** (như báo cáo), tính cả phiếu đã xóa. App mới không tính (đã chốt, `quy-tien.md` §5 mục 5, Q4). Đây là lệch **có chủ ý**, không phải lỗi. Chưa đo: hai quỹ Ngân hàng/Quẹt thẻ (CSDL mẫu không có giao dịch chuyển khoản hay thẻ), tồn đầu kỳ khi có mốc số dư, phiếu `LOAI = 2` có nhà cung cấp.
+- **Thanh toán chung (nhóm bàn):** chưa đo. Spec `quy-tien.md` §4.8 là thiết kế lại có chủ ý (gốc không ghi `TIENMAT`/`CHUYENKHOAN`/`THE` ở nhánh nhóm), nên so số với gốc không có ý nghĩa; cần kiểm bất biến Σ tiền của nhóm bằng tiền thực thu trên app mới (đã có selftest viết sẵn, chưa chạy, cần Chiến đồng ý).
+- **Ràng buộc lưu/xóa danh mục:** chưa rà. `SCOLUMN.ALLOWEMPTY/ALLOWDUPLICATE` là mã tham chiếu (VARCHAR 36), không phải cờ, nên cần giải mã từng cột rồi đối chiếu từng hộp thêm/sửa của app mới; việc lớn, nên làm theo từng danh mục (khách hàng, mặt hàng, nhà cung cấp, nhân viên...).
+- **Báo cáo tự sinh (~70): ĐÃ ĐO 4 báo cáo bán hàng trên app gốc và app mới, cùng một bản chép CSDL (01/12–12/12/2026), tất cả KHỚP số từng dòng:**
+
+| Báo cáo | Kết quả |
+|---|---|
+| Báo cáo bán hàng theo ngày | 8 phiếu, tổng tiền hàng 536.000, giảm giá 9.000, tổng cộng 527.000, tiền mặt 262.000; gồm cả dòng lạ của dữ liệu mẫu (tiền mặt 90.000 > tổng 50.000), cả hai giữ nguyên |
+| Tổng hợp bán hàng theo ngày | 07/12 430.000, 08/12 50.000, 11/12 56.000; tổng 536.000 / 9.000 / 527.000 |
+| Tổng hợp mặt hàng bán theo ngày | 5 dòng, tổng 535.000 (Đồ ăn 25.000, Trà sữa 510.000) |
+| Tổng hợp doanh thu chưa thanh toán | 14 phiếu, tổng 155.000 |
+
+  Lệch nhỏ chỉ ở hình thức, không ở số: bản xem trước app mới có thêm cột (Phí dịch vụ, Tiền thuế, Voucher...) và cột Nhóm hàng lặp từng dòng; báo cáo mặt hàng kỳ rỗng gốc in dòng TỔNG CỘNG 0, app mới không in. Còn khoảng 66 báo cáo tự sinh chưa đo (kho, đặt hàng, danh mục, quỹ, theo khu vực/thu ngân...), cần dữ liệu mẫu có nhiều loại phiếu hơn: DB mẫu hiện chưa có phiếu chuyển kho, kiểm kê, xuất khác, đặt hàng.
+
+  **Thử tạo thêm dữ liệu mẫu (12/12):** nhân bản phiếu nhập/xuất/chuyển kho/kiểm kê, thêm 3 đơn đặt hàng và 4 phiếu thu chi trên bản chép riêng (ngoài repo). App gốc bản dùng thử **chặn mở báo cáo** ngay khi dữ liệu tăng (báo "không được phép thêm nhiều dữ liệu" rồi bật hộp Đăng ký bản quyền), kể cả khi chỉ còn 34 phiếu; không nhập khóa đăng ký. Nên 66 báo cáo kho/đặt hàng/quỹ chưa đối chiếu được số bằng app gốc. Cách tiếp: dùng bản có bản quyền của quán, hoặc chấp nhận kiểm bằng đọc cấu hình báo cáo (đã làm ở B5–B7).
+
+- **Đọc cấu hình báo cáo (12/12, thay cho so số):** đọc `SREPORTTEMPLATE.CONFIG` (194 mẫu, 118 mẫu tự sinh) và đối chiếu với mã app mới.
+  - Phủ: cả **108 báo cáo bật** của gốc đều có mã định danh trong app mới (không sót báo cáo nào). Kiểm thô bằng chuỗi id, chưa chứng minh từng báo cáo chạy đúng.
+  - App mới đọc đúng cấu hình từ DB lúc chạy (máy tự sinh), nên cột, nhóm 1/2, tổng nhóm, tổng cộng, độ rộng, kiểu cột (Number/Text/Date/NotShow) lấy từ chính cấu hình của gốc, không chép tay.
+  - Hai thẻ cấu hình app mới **không đọc**: `ALIGN` (căn lề GIỮA/PHẢI, 13 cột trong 13 báo cáo, ví dụ cột ĐVT trong tổng hợp mặt hàng bán) và `SUMINDEX` (vị trí ô tổng trên mẫu in, 84 báo cáo). App mới căn lề theo kiểu dữ liệu (số căn phải, chữ căn trái). Lệch thuần hình thức, không đổi số.
+  - Vẫn chưa kiểm được: tính đúng của câu SQL mà bộ dựng sinh ra cho từng báo cáo kho/đặt hàng/quỹ (cần app gốc có bản quyền để so số).

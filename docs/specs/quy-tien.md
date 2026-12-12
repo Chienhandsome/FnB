@@ -134,7 +134,7 @@ Ví dụ chia: bill 1 = 300.000, bill 2 = 200.000; khách trả 350.000 chuyển
 2. Khách chuyển khoản dư, trả lại tiền mặt: không trừ quỹ tiền mặt (§4.3).
 3. Phiếu nhập không chọn được hình thức trả (§4.5).
 4. Báo cáo Tồn quỹ **đảo dấu** phiếu `LOAI = 2` có nhà cung cấp: trong kỳ tính thu, tồn đầu kỳ tính chi. v1: luôn là tiền vào (Q3).
-5. Báo cáo Tồn quỹ không lọc `STATUS`, tính cả phiếu đã xóa mềm. v1: không tính (Q4).
+5. Báo cáo Tồn quỹ **và màn hình Tồn quỹ** (đã đo 12/12/2026) không lọc `STATUS`, tính cả phiếu đã xóa mềm. v1: không tính (Q4).
 6. Phiếu thu công nợ tick chuyển khoản được nhưng không chọn được tài khoản → v1 bắt buộc chọn.
 7. SQL của màn Tồn quỹ khác SQL báo cáo Tồn quỹ → v1 dùng một công thức (§4.7).
 
