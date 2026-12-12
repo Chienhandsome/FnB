@@ -40,7 +40,8 @@ namespace Kazuko_FnB.UI
         private readonly UserSession _session;
         private readonly FundRepository _repository;
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
-        private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, FullRowSelect = true, ShowLines = false };
+        // Không FullRowSelect: Windows sẽ tô thêm dải xanh hệ thống chồng lên nền cam tự vẽ của nút đang chọn.
+        private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = false };
         private readonly DateBox _from = new DateBox();
         private readonly DateBox _to = new DateBox();
         private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };

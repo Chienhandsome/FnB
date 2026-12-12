@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _toDate = new DateBox(false);
         private readonly ComboBox _cboStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _storeFrame;
-        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Refresh (F5)", Tag = "primary" };
+        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
         private readonly FlatButton _btnPrint = new FlatButton { Text = "In báo cáo" };
 
         // Thân chính: trái lưới bill, phải lưới chi tiết

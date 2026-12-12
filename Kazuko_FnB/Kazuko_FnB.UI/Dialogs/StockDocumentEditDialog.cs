@@ -217,7 +217,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 4,
-                RowCount = 4,
+                RowCount = 5,
                 Padding = new Padding(0, 0, (int)(12 * s), 0)
             };
             leftGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col0W));
@@ -226,6 +226,8 @@ namespace Kazuko_FnB.UI.Dialogs
             leftGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
             for (int i = 0; i < 4; i++)
                 leftGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38 * s));
+            // Hàng đệm nhận phần cao thừa (khung trên cao theo hộp Tổng tiền); thiếu thì hàng cuối bị đẩy xuống, hở một khoảng.
+            leftGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
             _dtNgay.Inner.Font = bodyFont;
             _dtNgay.Height = (int)(30 * s);

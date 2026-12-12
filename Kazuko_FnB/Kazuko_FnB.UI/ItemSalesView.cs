@@ -50,7 +50,7 @@ namespace Kazuko_FnB.UI
         private readonly RadioButton _rbCostPrice = new ThemedRadioButton { Text = "Theo giá vốn", Checked = true, AutoSize = true };
         private readonly RadioButton _rbBuyPrice = new ThemedRadioButton { Text = "Theo giá nhập", Checked = false, AutoSize = true };
         private readonly InputBox _txtFilter = new InputBox();
-        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Refresh (F5)", Tag = "primary" };
+        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
         private readonly FlatButton _btnPrint = new FlatButton { Text = "In báo cáo" };
 
         // Thân chính: trái cây nhóm, phải lưới + khối tổng
