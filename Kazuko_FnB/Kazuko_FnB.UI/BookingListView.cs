@@ -31,8 +31,9 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _dtTo = new DateBox();
         private readonly LookupCombo _customer = new LookupCombo();
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
-        private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill };
+        private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false };
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
+        private readonly FlowLayoutPanel _barFlow = new FlowLayoutPanel();
         private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)" };
         private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
@@ -181,6 +182,7 @@ namespace Kazuko_FnB.UI
                 Font = new Font("Segoe UI Semibold", 10f)
             };
             _split.Panel1.Controls.Add(treeTitle);
+            treeTitle.BringToFront(); // tiêu đề nằm ngay trên cây, dưới các ô lọc
             _tree.AfterSelect += delegate { if (!_loading) Reload(); };
             LoadTreeNodes();
         }
@@ -658,14 +660,12 @@ namespace Kazuko_FnB.UI
         private void BuildBar(float s)
         {
             _bar.Height = (int)(52 * s);
-            var flow = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                // Cùng số đo thanh nút của CatalogView (lề 10, nút cao 32) để các màn danh mục đồng bộ.
-                Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s))
-            };
+            FlowLayoutPanel flow = _barFlow;
+            flow.Dock = DockStyle.Fill;
+            flow.FlowDirection = FlowDirection.LeftToRight;
+            flow.WrapContents = false;
+            // Cùng số đo thanh nút của CatalogView (lề 10, nút cao 32) để các màn danh mục đồng bộ.
+            flow.Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s));
             _btnAdd.Tag = "primary"; // "Thêm mới" là nút chính ở mọi màn danh mục
             _btnRemove.Tag = "danger";
             foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnExcel, _btnPrint, _btnTotal, _btnAnalysis, _refresh })
@@ -691,6 +691,7 @@ namespace Kazuko_FnB.UI
             _count.Font = new Font("Segoe UI", 9.5f);
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_count);
+            flow.Resize += delegate { FitBarButtons(); };
         }
 
         private void BuildGrid(float s)

@@ -339,6 +339,9 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_billGrid, "b_date", "Ngày", 110, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter);
             AddGridColumn(_billGrid, "b_total", "Tổng cộng", 140, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_billGrid, "b_used", "Điểm sử dụng", 130, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            // Cột Số phiếu giãn theo bề ngang: trước đây 5 cột cố định để trống một dải bên phải. Thứ tự cột giữ như gốc (spec §Tab Hóa đơn).
+            _billGrid.Columns["b_num"].MinimumWidth = _billGrid.Columns["b_num"].Width;
+            _billGrid.Columns["b_num"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             billsPage.Controls.Add(_billGrid);
             billsPage.Controls.Add(_billBar);
             _billGrid.BringToFront();

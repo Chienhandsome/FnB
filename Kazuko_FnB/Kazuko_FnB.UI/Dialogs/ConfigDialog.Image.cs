@@ -16,10 +16,10 @@ namespace Kazuko_FnB.UI.Dialogs
             string name = it.Name;
             int h = (int)(96 * s);
             var row = new Panel { Width = full, Height = h, Margin = new Padding(0, 0, 4, 0), Tag = "surface" };
-            row.Controls.Add(new Label { Text = it.Caption, AutoSize = false, Left = 0, Top = 0, Width = (int)(full * 0.5) - 6, Height = (int)(34 * s) });
+            row.Controls.Add(new Label { Text = Caption(it), AutoSize = false, Left = 0, Top = 0, Width = _pageLabelW - 6, Height = (int)(34 * s) });
             var pic = new PictureBox
             {
-                Left = (int)(full * 0.5),
+                Left = _pageLabelW,
                 Top = (int)(3 * s),
                 Width = (int)(110 * s),
                 Height = (int)(86 * s),

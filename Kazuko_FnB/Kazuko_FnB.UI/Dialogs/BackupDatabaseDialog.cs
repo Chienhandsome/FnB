@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int gap = (int)(8 * s);
             int boxW = Math.Max((int)(180 * s), innerW - labelW - browseW - gap * 2);
 
-            _lblTarget.Text = "Sao lưu tới:";
+            _lblTarget.Text = "Sao lưu tới";
             _lblTarget.Font = _bodyFont;
             _lblTarget.SetBounds(outer, y, labelW, (int)(30 * s));
             _lblTarget.TextAlign = ContentAlignment.MiddleLeft;

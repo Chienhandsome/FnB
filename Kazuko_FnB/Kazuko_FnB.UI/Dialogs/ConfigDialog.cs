@@ -229,6 +229,7 @@ namespace Kazuko_FnB.UI.Dialogs
             int half = full / 2 - (int)(4 * s);
             if (showPrinterSetup)
                 _flow.Controls.Add(BuildPrinterSetupRow(full, s));
+            _pageLabelW = PageLabelWidth(items, full, s);
             foreach (ConfigItem it in items)
                 _flow.Controls.Add(BuildRow(it, full, half, s));
             _flow.ResumeLayout(true);
@@ -247,6 +248,24 @@ namespace Kazuko_FnB.UI.Dialogs
             row.Controls.Add(new Label { Text = "Chọn máy in hóa đơn theo khu vực và phiếu chế biến theo trạm", AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Tag = "muted", Left = w + (int)(10 * s), Top = 0, Width = Math.Max(0, full - w - (int)(12 * s)), Height = row.Height, TextAlign = ContentAlignment.MiddleLeft });
             AttachCustomerDisplayButton(row, full, s);
             return row;
+        }
+
+        // Cột nhãn của trang: vừa nhãn dài nhất (trong khoảng 28%-50% bề ngang), thay vì cố định 50% làm ô bị đẩy ra giữa.
+        private int _pageLabelW;
+
+        private int PageLabelWidth(IEnumerable<ConfigItem> items, int full, float s)
+        {
+            int widest = 0;
+            foreach (ConfigItem it in items)
+                if (it.Control != ConfigControl.Check)
+                    widest = Math.Max(widest, TextRenderer.MeasureText(Caption(it), Font).Width);
+            return Math.Max((int)(full * 0.28), Math.Min((int)(full * 0.5), widest + (int)(16 * s)));
+        }
+
+        /// <summary>Nhãn không có dấu ":" cuối (lưu trong CSDL lúc có lúc không), đồng nhất với các hộp khác.</summary>
+        private static string Caption(ConfigItem it)
+        {
+            return (it.Caption ?? "").TrimEnd().TrimEnd(':').TrimEnd();
         }
 
         private Control BuildRow(ConfigItem it, int full, int half, float s)
@@ -283,10 +302,10 @@ namespace Kazuko_FnB.UI.Dialogs
                     bool multi = it.Control == ConfigControl.MultiLine;
                     int h = multi ? (int)(78 * s) : rowH;
                     var row = new Panel { Width = full - indent, Height = h, Margin = new Padding(indent, 0, 4, 0), Tag = "surface" };
-                    int labelW = (int)((full - indent) * 0.5);
+                    int labelW = Math.Max(1, _pageLabelW - indent);
                     row.Controls.Add(new Label
                     {
-                        Text = it.Caption,
+                        Text = Caption(it),
                         AutoSize = false,
                         Left = 0,
                         Top = 0,

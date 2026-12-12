@@ -26,23 +26,28 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Text = "Để thay đổi mật khẩu, mời bạn nhập mật khẩu cũ, điền mật khẩu mới và nhắc lại mật khẩu mới một lần nữa",
                 AutoSize = false,
-                Left = 0,
+                Left = Margin16(s), // tọa độ tuyệt đối không theo Body.Padding: tự chừa lề như các hộp khác
                 Top = (int)(4 * s),
-                Width = ClientSize.Width - (int)(40 * s),
+                Width = ClientSize.Width - Margin16(s) - (int)(40 * s),
                 Height = (int)(48 * s),
                 Tag = "muted"
             };
             Body.Controls.Add(help);
-            int x = (int)(150 * s), w = ClientSize.Width - x - (int)(40 * s), y = (int)(64 * s), rowH = (int)(40 * s);
-            Add("Mật khẩu cũ:", _old, x, ref y, rowH, w, s);
-            Add("Mật khẩu mới:", _new, x, ref y, rowH, w, s);
-            Add("Nhập lại:", _again, x, ref y, rowH, w, s);
+            int x = Margin16(s) + (int)(150 * s), w = ClientSize.Width - x - (int)(40 * s), y = (int)(64 * s), rowH = (int)(40 * s);
+            Add("Mật khẩu cũ", _old, x, ref y, rowH, w, s);
+            Add("Mật khẩu mới", _new, x, ref y, rowH, w, s);
+            Add("Nhập lại", _again, x, ref y, rowH, w, s);
             Shown += delegate { _old.Focus(); };
+        }
+
+        private static int Margin16(float s)
+        {
+            return (int)(16 * s);
         }
 
         private void Add(string label, TextBox box, int x, ref int y, int rowH, int w, float s)
         {
-            Body.Controls.Add(new Label { Text = label, AutoSize = false, Left = 0, Top = y, Width = x - (int)(10 * s), Height = rowH, TextAlign = ContentAlignment.MiddleLeft });
+            Body.Controls.Add(new Label { Text = label, AutoSize = false, Left = Margin16(s), Top = y, Width = x - Margin16(s) - (int)(10 * s), Height = rowH, TextAlign = ContentAlignment.MiddleLeft });
             box.SetBounds(x, y + (int)(6 * s), w, (int)(28 * s));
             Body.Controls.Add(box);
             y += rowH;

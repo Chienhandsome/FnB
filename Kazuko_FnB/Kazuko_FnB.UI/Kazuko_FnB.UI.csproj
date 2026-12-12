@@ -426,6 +426,9 @@
     <Compile Include="BookingListView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="BookingListView.Fit.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="BookingListView.Print.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -599,6 +602,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.CatalogLink.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="SalesManageView.NoBill.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.Compact.cs">
