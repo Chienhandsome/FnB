@@ -72,6 +72,7 @@ namespace Kazuko_FnB.UI
                 b.Font = _bodyFont;
             }
             BuildMoreMenu();
+            SetActionIcons();
 
             _actionCol.Controls.Add(flow);
             _actionCol.SizeChanged += delegate { ArrangeActions(); };
@@ -96,6 +97,28 @@ namespace Kazuko_FnB.UI
             };
             _btnMore.Click += delegate { _moreMenu.Show(_btnMore, new Point(0, _btnMore.Height)); };
             Disposed += delegate { _moreMenu.Dispose(); };
+        }
+
+        /// <summary>Icon trước chữ cho các nút cột thao tác (trừ "Khác ▾"), ảnh dùng chung từ IconCatalog.</summary>
+        private void SetActionIcons()
+        {
+            var map = new Dictionary<FlatButton, string>
+            {
+                { _btnMoveTable, "synchronize" },
+                { _btnMergeTable, "link" },
+                { _btnAdd, "plus" },
+                { _btnReduce, "minus" },
+                { _btnDelete, "delete_row" },
+                { _btnGroupDiscount, "pie_chart" },
+                { _btnKitchenPrint, "print" },
+                { _btnPay, "money_transfer" },
+                { _btnStats, "statistics" }
+            };
+            foreach (KeyValuePair<FlatButton, string> kv in map)
+            {
+                kv.Key.Icon = IconCatalog.Named(kv.Value);
+                kv.Key.IconSize = 16;
+            }
         }
 
         private void AddActionBtn(FlowLayoutPanel flow, FlatButton btn, int w, int h, float s)
@@ -127,8 +150,10 @@ namespace Kazuko_FnB.UI
                     if (c == _actionSpacer || !c.Visible)
                         continue;
                     shown.Add(c);
-                    if (c is FlatButton)
-                        textW = Math.Max(textW, TextRenderer.MeasureText(c.Text, c.Font).Width);
+                    var fb = c as FlatButton;
+                    if (fb != null) // có icon trước chữ thì cộng chỗ cho icon (Chiến 13/12/2026)
+                        textW = Math.Max(textW, TextRenderer.MeasureText(c.Text, c.Font).Width
+                            + (fb.Icon != null ? (int)((fb.IconSize + 6) * s) : 0));
                 }
                 int avail = _actionCol.ClientSize.Height - _actionCol.Padding.Vertical;
                 int oneColumn = 0;
@@ -136,7 +161,7 @@ namespace Kazuko_FnB.UI
                     oneColumn += c.Height + c.Margin.Vertical;
                 bool two = oneColumn > avail;
                 int gap = (int)(4 * s);
-                int minW = _compact ? 96 : 104, maxW = _compact ? 108 : 128;
+                int minW = _compact ? 96 : 104, maxW = _compact ? 132 : 156;
                 int btnW = Math.Min(Math.Max((int)(minW * s), textW + (int)(16 * s)), (int)(maxW * s));
                 int rowW = two ? btnW * 2 + gap : btnW;
 
