@@ -29,6 +29,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 StyleV8_V2_AllowResizeDialogs(db);
                 StyleV8_V2_FooterButtonStyleRules();
                 StyleV8V3Tests(db);
+                StyleV8PTests(db);
             }
             finally
             {

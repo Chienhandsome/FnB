@@ -1,85 +1,269 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
-    /// TabControl vẽ theo theme cho các pane dưới lưới (Thông tin + các tab liên quan): tab chọn nổi lên với vạch
-    /// màu chính ở trên, tab thường nhạt, chữ có lề đủ, không khung nét đứt. Nút cuộn khi quá nhiều tab vẫn là nút
-    /// của hệ điều hành (TabControl không cho vẽ lại).
+    /// TabControl vẽ theo theme (spec style-v8-2 giao-dien.md §1): tab bo góc trên 6px × DPI, cao 30px × DPI,
+    /// cách nhau 4px; tab đang mở nền Surface, chữ đậm, vạch Primary 3px trên đỉnh, che đường kẻ dưới;
+    /// tab khác pha nhẹ màu chính, rê chuột pha về Surface; ẩn hẳn mũi tên ◂▸ của Windows và dùng nút "»" khi tràn.
+    /// Phần bố cục và vẽ nằm ở <c>ThemedTabControl.Paint.cs</c>.
     /// </summary>
-    internal sealed class ThemedTabControl : TabControl
+    internal sealed partial class ThemedTabControl : TabControl
     {
+        private const int WM_SIZE = 0x0005;
+        private const int WM_WINDOWPOSCHANGED = 0x0047;
+        private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDBLCLK = 0x0203;
+        private const int WM_PARENTNOTIFY = 0x0210;
+
+        private readonly Font _bodyFont;
+        private readonly Font _boldFont;
+        private readonly ToolTip _tip = new ToolTip();
+        private readonly HashSet<TabPage> _watchedPages = new HashSet<TabPage>();
+
+        private Rectangle[] _tabRects = new Rectangle[0];
+        private bool[] _tabTruncated = new bool[0];
+        private Rectangle _overflowRect = Rectangle.Empty;
+        private bool _hasOverflow;
+        private int _firstVisible;
+        private int _stripBottom;
+        private int _hoverTab = -1;
+        private bool _hoverOverflow;
+        private string _lastTipText = "";
+        private bool _layoutDirty = true;
+        private bool _updatingItemSize;
+        private int _lastLayoutWidth = -1;
+        private int _lastLayoutDpi = -1;
+        private ThemedContextMenu _overflowMenu;
+
         public ThemedTabControl()
         {
-            // UserPaint: tự vẽ cả dải tab (kể cả phần trống bên phải các tab) để không lộ nền xám mặc định.
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             DrawMode = TabDrawMode.OwnerDrawFixed;
-            float s = DeviceDpi / 96f;
-            SizeMode = TabSizeMode.Normal;
+            float s = DpiScale;
+            SizeMode = TabSizeMode.Fixed;
             Padding = new Point((int)(14 * s), (int)(5 * s));
-            ItemSize = new Size(0, (int)(30 * s));
-            Font = AppFonts.Body(9.5f);
+            ItemSize = new Size(Math.Max(48, (int)Math.Round(80 * s)), Math.Max(24, (int)Math.Round(30 * s)));
+            _bodyFont = AppFonts.Body(9.5f);
+            _boldFont = AppFonts.Bold(9.5f);
+            Font = _bodyFont;
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 
-        private int _fitting;
-
-        /// <summary>
-        /// Nhiều tab không đủ chỗ: nén lề chữ trong tab theo bậc 14 → 10 → 6px để bớt phải bấm mũi tên cuộn.
-        /// Đổi Padding làm TabControl dựng lại handle nên chỉ đổi khi bậc thực sự khác, và giữ tab đang chọn.
-        /// </summary>
-        private void FitPadding()
+        private float DpiScale
         {
-            if (_fitting > 0 || TabCount == 0 || Width <= 0)
-                return;
-            float s = DeviceDpi / 96f;
-            int textSum = 0;
-            foreach (TabPage p in TabPages)
-                textSum += TextRenderer.MeasureText(p.Text, Font).Width;
-            int avail = Width - (int)(40 * s); // chừa chỗ nút cuộn
-            int pad = (int)(6 * s);
-            foreach (int level in new[] { 14, 10 })
+            get { return Math.Max(1f, DeviceDpi / 96f); }
+        }
+
+        /// <summary>Hình chữ nhật hiển thị thật của tab (rỗng nếu tab đang ẩn sau nút "»").</summary>
+        internal Rectangle GetVisualTabRect(int index)
+        {
+            EnsureLayout();
+            if (index < 0 || index >= _tabRects.Length)
+                return Rectangle.Empty;
+            return _tabRects[index];
+        }
+
+        internal bool OverflowButtonVisibleForTest
+        {
+            get
             {
-                if (textSum + TabCount * 2 * (int)(level * s) <= avail)
+                EnsureLayout();
+                return _hasOverflow;
+            }
+        }
+
+        internal Rectangle OverflowButtonRectForTest
+        {
+            get
+            {
+                EnsureLayout();
+                return _overflowRect;
+            }
+        }
+
+        private void MarkLayoutDirty()
+        {
+            _layoutDirty = true;
+        }
+
+        private void EnsureLayout()
+        {
+            if (!_layoutDirty && _lastLayoutWidth == Width && _lastLayoutDpi == DeviceDpi && _tabRects.Length == TabCount)
+                return;
+            ComputeTabLayout();
+        }
+
+        private int HitTestTab(Point p)
+        {
+            for (int i = 0; i < _tabRects.Length; i++)
+                if (!_tabRects[i].IsEmpty && _tabRects[i].Contains(p))
+                    return i;
+            return -1;
+        }
+
+        private void ShowOverflowMenu()
+        {
+            EnsureLayout();
+            if (!_hasOverflow)
+                return;
+            if (_overflowMenu != null)
+            {
+                _overflowMenu.Dispose();
+                _overflowMenu = null;
+            }
+            _overflowMenu = new ThemedContextMenu();
+            for (int i = 0; i < TabCount; i++)
+            {
+                if (i < _tabRects.Length && !_tabRects[i].IsEmpty)
+                    continue;
+                TabPage page = TabPages[i];
+                _overflowMenu.AddItem(page.Text, delegate
                 {
-                    pad = (int)(level * s);
-                    break;
+                    SelectedTab = page;
+                });
+            }
+            if (_overflowMenu.Items.Count == 0)
+                return;
+            _overflowMenu.Show(this, new Point(_overflowRect.Left, _overflowRect.Bottom));
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_LBUTTONDOWN || m.Msg == WM_LBUTTONDBLCLK)
+            {
+                int lp = (int)m.LParam.ToInt64();
+                var pt = new Point((short)(lp & 0xFFFF), (short)((lp >> 16) & 0xFFFF));
+                EnsureLayout();
+                if (pt.Y <= _stripBottom)
+                {
+                    if (_hasOverflow && _overflowRect.Contains(pt))
+                    {
+                        Focus();
+                        ShowOverflowMenu();
+                        return;
+                    }
+                    int hit = HitTestTab(pt);
+                    if (hit >= 0)
+                    {
+                        Focus();
+                        if (SelectedIndex != hit)
+                            SelectedIndex = hit;
+                        return;
+                    }
+                    return;
                 }
             }
-            if (Padding.X == pad)
-                return;
-            _fitting++;
-            try
-            {
-                int sel = SelectedIndex;
-                Padding = new Point(pad, Padding.Y);
-                if (sel >= 0 && sel < TabCount && SelectedIndex != sel)
-                    SelectedIndex = sel;
-            }
-            finally { _fitting--; }
+
+            base.WndProc(ref m);
+
+            if (m.Msg == WM_SIZE || m.Msg == WM_WINDOWPOSCHANGED || m.Msg == WM_PARENTNOTIFY)
+                HideUpDown();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            MarkLayoutDirty();
+            EnsureLayout();
         }
 
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
-            FitPadding();
+            MarkLayoutDirty();
+            EnsureLayout();
+            Invalidate();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            MarkLayoutDirty();
+            EnsureLayout();
+            Invalidate();
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e)
+        {
+            MarkLayoutDirty();
+            EnsureLayout();
+            Invalidate();
+            base.OnSelectedIndexChanged(e);
         }
 
         protected override void OnControlAdded(ControlEventArgs e)
         {
             base.OnControlAdded(e);
-            FitPadding();
+            var page = e.Control as TabPage;
+            if (page != null && _watchedPages.Add(page))
+                page.TextChanged += OnTabPageTextChanged;
+            MarkLayoutDirty();
+            Invalidate();
         }
 
         protected override void OnControlRemoved(ControlEventArgs e)
         {
             base.OnControlRemoved(e);
-            FitPadding();
+            var page = e.Control as TabPage;
+            if (page != null && _watchedPages.Remove(page))
+                page.TextChanged -= OnTabPageTextChanged;
+            MarkLayoutDirty();
+            Invalidate();
+        }
+
+        private void OnTabPageTextChanged(object sender, EventArgs e)
+        {
+            MarkLayoutDirty();
+            Invalidate();
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            EnsureLayout();
+            int hit = HitTestTab(e.Location);
+            bool overOverflow = _hasOverflow && _overflowRect.Contains(e.Location);
+            if (hit != _hoverTab || overOverflow != _hoverOverflow)
+            {
+                _hoverTab = hit;
+                _hoverOverflow = overOverflow;
+                Cursor = (hit >= 0 || overOverflow) ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+
+            string tip = "";
+            if (hit >= 0 && hit < _tabTruncated.Length && _tabTruncated[hit])
+                tip = TabPages[hit].Text ?? "";
+            else if (overOverflow)
+                tip = "Các tab khác";
+            if (!string.Equals(tip, _lastTipText, StringComparison.Ordinal))
+            {
+                _lastTipText = tip;
+                _tip.SetToolTip(this, tip);
+            }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_hoverTab != -1 || _hoverOverflow)
+            {
+                _hoverTab = -1;
+                _hoverOverflow = false;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
+            if (_lastTipText.Length > 0)
+            {
+                _lastTipText = "";
+                _tip.SetToolTip(this, "");
+            }
         }
 
         private void OnThemeChanged(object sender, EventArgs e)
@@ -87,56 +271,23 @@ namespace Kazuko_FnB.UI.Controls
             Invalidate(true);
         }
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            ThemeTokens t = ThemeManager.Current;
-            Graphics g = e.Graphics;
-            g.Clear(t.Background);
-            // Khung quanh vùng nội dung của tab (dải tab ở trên).
-            Rectangle page = DisplayRectangle;
-            page.Inflate(2, 2);
-            // Cùng màu viền với lưới/cây (viền cam theo theme, spec style-chung S4).
-            using (var border = new Pen(Draw.FieldBorder(t)))
-                g.DrawRectangle(border, page.Left, page.Top, page.Width - 1, page.Height - 1);
-            for (int i = 0; i < TabCount; i++)
-            {
-                if (i != SelectedIndex)
-                    DrawTab(g, t, i);
-            }
-            if (SelectedIndex >= 0)
-                DrawTab(g, t, SelectedIndex); // tab chọn vẽ sau cùng để đè lên khung
-        }
-
-        private void DrawTab(Graphics g, ThemeTokens t, int index)
-        {
-            bool selected = index == SelectedIndex;
-            Rectangle r = GetTabRect(index);
-            using (var back = new SolidBrush(selected ? t.Background : Draw.Mix(t.Background, t.Primary, 0.12f)))
-                g.FillRectangle(back, r);
-            using (var line = new Pen(Draw.FieldBorder(t)))
-            {
-                g.DrawLine(line, r.Left, r.Top, r.Left, r.Bottom);
-                g.DrawLine(line, r.Right - 1, r.Top, r.Right - 1, r.Bottom);
-                if (!selected)
-                    g.DrawLine(line, r.Left, r.Bottom - 1, r.Right, r.Bottom - 1);
-            }
-            if (selected)
-            {
-                using (var accent = new SolidBrush(t.Primary))
-                    g.FillRectangle(accent, r.Left, r.Top, r.Width, Math.Max(2, (int)(3 * DeviceDpi / 96f)));
-            }
-            using (var font = new Font(Font, selected ? FontStyle.Bold : FontStyle.Regular))
-            {
-                TextRenderer.DrawText(g, TabPages[index].Text, font, r,
-                    selected ? t.Text : Draw.Mix(t.Text, t.TextMuted, 0.35f), // tab chưa chọn đủ tương phản, không nhìn như bị mờ
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
-            }
-        }
-
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                foreach (TabPage p in _watchedPages)
+                    p.TextChanged -= OnTabPageTextChanged;
+                _watchedPages.Clear();
+                if (_overflowMenu != null)
+                {
+                    _overflowMenu.Dispose();
+                    _overflowMenu = null;
+                }
+                _tip.Dispose();
+                _bodyFont.Dispose();
+                _boldFont.Dispose();
+            }
             base.Dispose(disposing);
         }
     }

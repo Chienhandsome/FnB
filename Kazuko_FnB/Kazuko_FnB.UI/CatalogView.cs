@@ -843,9 +843,9 @@ namespace Kazuko_FnB.UI
             else
             {
                 _count.Text = shown == _total ? _total + " dòng" : shown + " / " + _total + " dòng";
-                _empty.Text = _total == 0 ? "Chưa có dữ liệu" : "Không tìm thấy dòng nào";
+                UpdateGridEmptyText();
             }
-            _empty.Visible = _error != null || shown == 0;
+            _empty.Visible = _error != null;
             _search.Enabled = _error == null;
             PositionEmpty();
         }

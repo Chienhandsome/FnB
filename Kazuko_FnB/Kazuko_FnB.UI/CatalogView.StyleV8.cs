@@ -145,6 +145,13 @@ namespace Kazuko_FnB.UI
             return (rowIndex + 1).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>Cập nhật chữ trạng thái lưới trống theo ô Lọc (style-v8-2 P2).</summary>
+        private void UpdateGridEmptyText()
+        {
+            bool hasSearch = !string.IsNullOrWhiteSpace(_search.Text);
+            GridEmptyState.SetText(_grid, hasSearch ? "Không tìm thấy kết quả" : GridEmptyState.DefaultText);
+        }
+
         /// <summary>Mép phải dành cho nhãn đếm dòng: dừng trước nhãn "Lọc" khi ô lọc nằm bên phải.</summary>
         private int CountRightEdge(int pad)
         {

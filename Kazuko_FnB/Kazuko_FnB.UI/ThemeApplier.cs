@@ -355,6 +355,7 @@ namespace Kazuko_FnB.UI
             ThemedBorder.AttachGrid(g); // viền cam đè lên viền đen của lưới, không đổi bố cục (S4)
             ThemedNativeParts.AttachGridChecks(g);
             AttachHeaderBorder(g);
+            GridEmptyState.Attach(g);
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
@@ -381,6 +382,7 @@ namespace Kazuko_FnB.UI
             g.AlternatingRowsDefaultCellStyle.SelectionBackColor = t.Primary;
             g.AlternatingRowsDefaultCellStyle.SelectionForeColor = t.OnPrimary;
             g.ForeColor = t.Text;
+            GridScrollBars.Attach(g);
             g.Invalidate();
         }
     }

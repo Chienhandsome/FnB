@@ -43,6 +43,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly int _baseFooterHeight;
         private readonly int _shortcutHeight;
         private bool _allowResize;
+        private bool _subtitleShown;
         private bool _shortcutVisible;
         private string _rawSubtitle = "";
         private string _subtitleDisplay = "";
@@ -142,7 +143,8 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Tổng chiều cao khung quanh Body (tiêu đề + dải mô tả nếu hiện + chân + viền 1px trên/dưới).</summary>
         protected int ChromeHeight
         {
-            get { return _header.Height + (_subtitleBar.Visible ? _subtitleBar.Height : 0) + _footer.Height + Padding.Vertical; }
+            // Dùng cờ riêng: Visible của control con luôn false khi form chưa hiện, làm thiếu chiều cao dải mô tả.
+            get { return _header.Height + (_subtitleShown ? _subtitleBar.Height : 0) + _footer.Height + Padding.Vertical; }
         }
 
         // Hook kiểm thử (selftest).
@@ -173,7 +175,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _rawSubtitle = raw ?? "";
             SplitSubtitleAndShortcuts(_rawSubtitle, out _subtitleDisplay, out _shortcutText);
             _subtitleBar.SubtitleText = _subtitleDisplay;
-            _subtitleBar.Visible = !string.IsNullOrWhiteSpace(_subtitleDisplay);
+            _subtitleShown = !string.IsNullOrWhiteSpace(_subtitleDisplay);
+            _subtitleBar.Visible = _subtitleShown;
 
             bool showShortcut = !string.IsNullOrWhiteSpace(_shortcutText);
             _shortcutLabel.Text = _shortcutText;

@@ -57,9 +57,9 @@ namespace Kazuko_FnB.UI
         private readonly TableLayoutPanel _bottomLayout = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, RowCount = 2 };
         private readonly TableLayoutPanel _groupsRow = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3, RowCount = 1 };
 
-        private readonly Panel _cardRevenue = new Panel { Dock = DockStyle.Fill, AutoSize = true };
-        private readonly Panel _cardPayment = new Panel { Dock = DockStyle.Fill, AutoSize = true };
-        private readonly Panel _cardCashFlow = new Panel { Dock = DockStyle.Fill, AutoSize = true };
+        private readonly CardPanel _cardRevenue = new CardPanel { Dock = DockStyle.Fill, AutoSize = true };
+        private readonly CardPanel _cardPayment = new CardPanel { Dock = DockStyle.Fill, AutoSize = true };
+        private readonly CardPanel _cardCashFlow = new CardPanel { Dock = DockStyle.Fill, AutoSize = true };
         private readonly Label _hdrRevenue = new Label { Text = "DOANH THU", Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Label _hdrPayment = new Label { Text = "HÌNH THỨC THANH TOÁN", Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Label _hdrCashFlow = new Label { Text = "THU CHI", Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
@@ -106,7 +106,7 @@ namespace Kazuko_FnB.UI
         private readonly Label _lblOtherExpenseVal = MakeSummaryValue();
 
         // Thanh tổng thực thu nổi bật phía dưới 3 nhóm (full-width để không cắt chữ ở 125% DPI)
-        private readonly Panel _netReceiptPanel = new Panel { Dock = DockStyle.Top, AutoSize = true };
+        private readonly CardPanel _netReceiptPanel = new CardPanel { Dock = DockStyle.Top, AutoSize = true };
         private readonly TableLayoutPanel _netReceiptTable = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = 1 };
         private readonly Label _lblNetReceiptCap = MakeSummaryCaption(RevenueReportConstants.NetActualReceiptCaption);
         private readonly Label _lblNetReceiptVal = MakeSummaryValue();
@@ -298,114 +298,7 @@ namespace Kazuko_FnB.UI
 
         private void BuildSummaryPanel(float s)
         {
-            int padX = (int)(10 * s);
-            int padY = (int)(6 * s);
-            _bottomPanel.Padding = new Padding(padX, padY, padX, padY);
-            _bottomPanel.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                using (var pen = new Pen(Draw.StrongBorder(_theme)))
-                    e.Graphics.DrawLine(pen, 0, 0, _bottomPanel.Width, 0);
-            };
-
-            int rowH = (int)(22 * s);
-            int totalRowH = (int)(30 * s);
-            int moneyW = Math.Max((int)(120 * s), MeasureLabelWidth("-999.999.999", _headingFont, s));
-            int totalMoneyW = Math.Max((int)(150 * s), MeasureLabelWidth("-999.999.999", _totalFont, s));
-
-            _bottomLayout.Margin = Padding.Empty;
-            _bottomLayout.Padding = Padding.Empty;
-            _bottomLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            _bottomLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _bottomLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            _groupsRow.Margin = Padding.Empty;
-            _groupsRow.Padding = Padding.Empty;
-            _groupsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
-            _groupsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33f));
-            _groupsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33f));
-            _groupsRow.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            SetupSummaryCard(_cardRevenue, _hdrRevenue, _tblRevenue, moneyW, s, new Padding(0, 0, (int)(8 * s), 0));
-            SetupSummaryCard(_cardPayment, _hdrPayment, _tblPayment, moneyW, s, new Padding(0, 0, (int)(8 * s), 0));
-            SetupSummaryCard(_cardCashFlow, _hdrCashFlow, _tblCashFlow, moneyW, s, Padding.Empty);
-
-            // Nhóm 1: Doanh thu (Q7: ẩn TIỀN GIỜ và GIẢM GIÁ TIỀN GIỜ, vẫn cộng vào TỔNG GIẢM GIÁ)
-            AddSummaryRow(_tblRevenue, _lblGoodsAmountCap, _lblGoodsAmountVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblRevenue, _lblTimeChargeCap, _lblTimeChargeVal, _bodyFont, _bodyFont, rowH, false);
-            AddSummaryRow(_tblRevenue, _lblGoodsDiscountCap, _lblGoodsDiscountVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblRevenue, _lblTimeDiscountCap, _lblTimeDiscountVal, _bodyFont, _bodyFont, rowH, false);
-            AddSummaryRow(_tblRevenue, _lblTotalDiscountCap, _lblTotalDiscountVal, _bodyFont, _headingFont, rowH, true);
-            AddSummaryRow(_tblRevenue, _lblServiceFeeCap, _lblServiceFeeVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblRevenue, _lblTaxCap, _lblTaxVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblRevenue, _lblTotalRevenueCap, _lblTotalRevenueVal, _headingFont, _headingFont, rowH + (int)(2 * s), true);
-
-            // Nhóm 2: Hình thức thanh toán
-            AddSummaryRow(_tblPayment, _lblCashCap, _lblCashVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblCardCap, _lblCardVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblBankTransferCap, _lblBankTransferVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblVoucherCap, _lblVoucherVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblLoyaltyCap, _lblLoyaltyVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblPrepaidCap, _lblPrepaidVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblPayment, _lblDebtCap, _lblDebtVal, _bodyFont, _bodyFont, rowH, true);
-
-            // Nhóm 3: Thu chi
-            AddSummaryRow(_tblCashFlow, _lblOtherIncomeCap, _lblOtherIncomeVal, _bodyFont, _bodyFont, rowH, true);
-            AddSummaryRow(_tblCashFlow, _lblOtherExpenseCap, _lblOtherExpenseVal, _bodyFont, _bodyFont, rowH, true);
-
-            _groupsRow.Controls.Add(_cardRevenue, 0, 0);
-            _groupsRow.Controls.Add(_cardPayment, 1, 0);
-            _groupsRow.Controls.Add(_cardCashFlow, 2, 0);
-
-            // Thanh TỔNG THỰC THU full-width ở dưới cùng
-            _netReceiptPanel.Margin = new Padding(0, (int)(6 * s), 0, 0);
-            _netReceiptPanel.Padding = new Padding((int)(10 * s), (int)(4 * s), (int)(10 * s), (int)(4 * s));
-            _netReceiptPanel.Paint += PaintCardBorder;
-
-            _netReceiptTable.Margin = Padding.Empty;
-            _netReceiptTable.Padding = Padding.Empty;
-            _netReceiptTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            _netReceiptTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, totalMoneyW));
-            _netReceiptTable.RowStyles.Add(new RowStyle(SizeType.Absolute, totalRowH));
-
-            _lblNetReceiptCap.Font = _totalFont;
-            _lblNetReceiptCap.Height = totalRowH;
-            _lblNetReceiptVal.Font = _totalFont;
-            _lblNetReceiptVal.Height = totalRowH;
-            _netReceiptTable.Controls.Add(_lblNetReceiptCap, 0, 0);
-            _netReceiptTable.Controls.Add(_lblNetReceiptVal, 1, 0);
-            _netReceiptPanel.Controls.Add(_netReceiptTable);
-
-            // Tooltip P2 giải thích rõ khoản được cộng/trừ và khoản không cộng vào TỔNG THỰC THU
-            _tip.SetToolTip(_netReceiptPanel, RevenueReportConstants.NetActualReceiptTooltip);
-            _tip.SetToolTip(_netReceiptTable, RevenueReportConstants.NetActualReceiptTooltip);
-            _tip.SetToolTip(_lblNetReceiptCap, RevenueReportConstants.NetActualReceiptTooltip);
-            _tip.SetToolTip(_lblNetReceiptVal, RevenueReportConstants.NetActualReceiptTooltip);
-
-            _bottomLayout.Controls.Add(_groupsRow, 0, 0);
-            _bottomLayout.Controls.Add(_netReceiptPanel, 0, 1);
-            _bottomPanel.Controls.Add(_bottomLayout);
-        }
-
-        private void SetupSummaryCard(Panel card, Label header, TableLayoutPanel table, int moneyW, float s, Padding margin)
-        {
-            card.Margin = margin;
-            card.Padding = new Padding((int)(10 * s), (int)(5 * s), (int)(10 * s), (int)(5 * s));
-            card.Paint += PaintCardBorder;
-
-            header.Font = _smallHeadingFont;
-            header.Height = (int)(22 * s);
-            header.UseMnemonic = false;
-            header.Margin = Padding.Empty;
-
-            table.Margin = Padding.Empty;
-            table.Padding = Padding.Empty;
-            table.RowCount = 0;
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, moneyW));
-
-            card.Controls.Add(table);
-            card.Controls.Add(header);
-            table.BringToFront();
+            BuildSummaryCards(s);
         }
 
         private static void AddSummaryRow(
@@ -431,15 +324,6 @@ namespace Kazuko_FnB.UI
 
             table.Controls.Add(caption, 0, rowIndex);
             table.Controls.Add(value, 1, rowIndex);
-        }
-
-        private void PaintCardBorder(object sender, PaintEventArgs e)
-        {
-            var p = sender as Control;
-            if (p == null)
-                return;
-            using (var pen = new Pen(Draw.StrongBorder(_theme)))
-                e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1);
         }
 
         private static Label MakeSummaryCaption(string text)
@@ -1102,47 +986,11 @@ namespace Kazuko_FnB.UI
             _detailEmpty.BackColor = t.Background;
             _detailEmpty.ForeColor = t.TextMuted;
 
-            Color summaryBg = Draw.Mix(t.Surface, t.Background, 0.35f);
-            _bottomPanel.BackColor = summaryBg;
-            _bottomLayout.BackColor = summaryBg;
-            _groupsRow.BackColor = summaryBg;
-
-            ApplySummaryCardTheme(_cardRevenue, _hdrRevenue, _tblRevenue, t);
-            ApplySummaryCardTheme(_cardPayment, _hdrPayment, _tblPayment, t);
-            ApplySummaryCardTheme(_cardCashFlow, _hdrCashFlow, _tblCashFlow, t);
-
-            _lblTotalRevenueCap.ForeColor = t.Primary;
-            _lblTotalRevenueVal.ForeColor = t.Primary;
-
-            Color netBg = Draw.Mix(t.Surface, t.Danger, 0.06f);
-            _netReceiptPanel.BackColor = netBg;
-            _netReceiptTable.BackColor = netBg;
-            _lblNetReceiptCap.BackColor = Color.Transparent;
-            _lblNetReceiptVal.BackColor = Color.Transparent;
-            _lblNetReceiptCap.ForeColor = t.Danger;
-            _lblNetReceiptVal.ForeColor = t.Danger;
+            ApplySummaryCardsTheme(t);
 
             _billsGrid.Invalidate();
             _detailGrid.Invalidate();
             _bottomPanel.Invalidate(true);
-        }
-
-        private static void ApplySummaryCardTheme(Panel card, Label header, TableLayoutPanel table, ThemeTokens t)
-        {
-            card.BackColor = t.Surface;
-            header.BackColor = Color.Transparent;
-            header.ForeColor = t.Primary;
-            table.BackColor = t.Surface;
-
-            for (int i = 0; i < table.Controls.Count; i++)
-            {
-                var lbl = table.Controls[i] as Label;
-                if (lbl == null)
-                    continue;
-                lbl.BackColor = Color.Transparent;
-                int col = table.GetColumn(lbl);
-                lbl.ForeColor = col == 0 ? t.TextMuted : t.Text;
-            }
         }
 
         protected override void Dispose(bool disposing)
@@ -1155,6 +1003,7 @@ namespace Kazuko_FnB.UI
                 _headingFont.Dispose();
                 _smallHeadingFont.Dispose();
                 _totalFont.Dispose();
+                DisposeSummaryCardFonts();
             }
             base.Dispose(disposing);
         }
