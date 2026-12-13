@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
     /// Thẻ "Truy cập nhanh": dải tiêu đề nền màu chính (icon tròn trắng + tên canh trái), ô icon lớn minh họa nhóm bên trái,
-    /// các hàng chức năng chữ đậm, icon nhỏ ở mép phải (Chiến chọn theo ảnh mẫu 13/12/2026).
+    /// các hàng chức năng chữ đậm, icon nhỏ trước chữ (Chiến chọn theo ảnh mẫu 13/12/2026).
     /// Vẽ toàn bộ trong một control để bo góc, viền đậm và đổi màu theo theme.
     /// </summary>
     internal sealed class QuickAccessCard : Control
@@ -298,10 +298,10 @@ namespace Kazuko_FnB.UI.Controls
                     }
                 }
 
-                // Icon nhỏ ở mép phải, chữ đậm canh trái.
+                // Icon nhỏ trước chữ (Chiến 13/12/2026), chữ đậm.
                 int bs = Math.Min((int)(22 * s), r.Height - (int)(8 * s));
-                int trail = (int)((ColumnCount > 1 ? 6 : 10) * s);
-                var badge = new Rectangle(r.Right - trail - bs, r.Y + (r.Height - bs) / 2, bs, bs);
+                int lead = (int)((ColumnCount > 1 ? 8 : 10) * s);
+                var badge = new Rectangle(r.X + lead, r.Y + (r.Height - bs) / 2, bs, bs);
                 Image rowIcon = IconCatalog.ForItem(_items[i].Title);
                 if (rowIcon != null)
                 {
@@ -313,8 +313,8 @@ namespace Kazuko_FnB.UI.Controls
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
 
-                int lead = (int)((ColumnCount > 1 ? 8 : 14) * s);
-                var textRect = new Rectangle(r.X + lead, r.Y, Math.Max(0, badge.X - r.X - lead - (int)(4 * s)), r.Height);
+                int textX = badge.Right + (int)(8 * s);
+                var textRect = new Rectangle(textX, r.Y, Math.Max(0, r.Right - textX - (int)(8 * s)), r.Height);
                 TextRenderer.DrawText(g, _items[i].Title, _rowFont, textRect, TextColor,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);

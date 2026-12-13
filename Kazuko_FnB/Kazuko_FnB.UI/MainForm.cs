@@ -99,7 +99,7 @@ namespace Kazuko_FnB.UI
             _tabs.CloseAllRequested += delegate { CloseAllTabs(); };
             _tabs.PinToggleRequested += delegate { TogglePin(); };
 
-            _home = new QuickAccessView(_model.QuickGroups);
+            _home = new QuickAccessView(_model.QuickGroups, _model.Roots); // Roots: 5 ô số liệu mở chức năng tương ứng
             _home.ItemClicked += delegate (object s, MenuNode n) { HandleNode(n); };
             _home.Dock = DockStyle.Fill;
             _views[HomeKey] = _home;

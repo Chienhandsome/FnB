@@ -18,6 +18,9 @@ namespace Kazuko_FnB.UI.Controls
         private string _value = "—";
 
         public string Caption { get; set; }
+        /// <summary>Chức năng mở khi bấm ô (null = ô chỉ hiện số).</summary>
+        public object Target { get; set; }
+        private bool _hot;
         public Image Icon { get; set; }
 
         public Color PageColor { get; set; }
@@ -54,6 +57,24 @@ namespace Kazuko_FnB.UI.Controls
             AccentTo = Color.OrangeRed;
         }
 
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            if (Target == null)
+                return;
+            _hot = true;
+            Cursor = Cursors.Hand;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hot = false;
+            Cursor = Cursors.Default;
+            Invalidate();
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -67,7 +88,7 @@ namespace Kazuko_FnB.UI.Controls
                 using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y, r.Width, r.Height + 1),
                     SurfaceColor, Draw.Mix(SurfaceColor, AccentFrom, 0.10f), LinearGradientMode.Vertical))
                     g.FillPath(b, p);
-                using (var pen = new Pen(BorderColor, 1.8f * s))
+                using (var pen = new Pen(_hot ? AccentFrom : BorderColor, (_hot ? 2.4f : 1.8f) * s))
                     g.DrawPath(pen, p);
             }
 

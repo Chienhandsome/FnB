@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI
 
         public event EventHandler<MenuNode> ItemClicked;
 
-        public QuickAccessView(IEnumerable<QuickGroup> groups)
+        public QuickAccessView(IEnumerable<QuickGroup> groups, IEnumerable<MenuNode> menuRoots = null)
         {
             AutoScroll = true;
             DoubleBuffered = true;
@@ -46,23 +46,54 @@ namespace Kazuko_FnB.UI
             foreach (string[] def in StatDefs)
             {
                 var tile = new StatTile { Caption = def[0], Icon = IconCatalog.Named(def[1]) };
+                tile.Click += delegate (object sender, EventArgs e)
+                {
+                    var node = ((StatTile)sender).Target as MenuNode;
+                    EventHandler<MenuNode> h = ItemClicked;
+                    if (node != null && h != null)
+                        h(this, node);
+                };
                 _tiles.Add(tile);
                 Controls.Add(tile);
             }
+            if (menuRoots != null)
+                LinkTiles(menuRoots);
             ApplyTheme(ThemeManager.Current);
             _statsLoader = new QuickAccessStatsLoader(this, ShowStats);
         }
 
         private const int TileRevenue = 0, TileOrders = 1, TileTables = 2, TileLowStock = 3, TileDebt = 4;
 
+        // Chú thích, icon, chức năng mở khi bấm ô (tên mục menu; Chiến yêu cầu 13/12/2026).
         private static readonly string[][] StatDefs =
         {
-            new[] { "Doanh thu hôm nay", "bar_chart" },
-            new[] { "Số đơn hôm nay", "todo_list" },
-            new[] { "Bàn đang phục vụ", "grid" },
-            new[] { "Tồn kho sắp hết", "package" },
-            new[] { "Công nợ phải thu", "debt" }
+            new[] { "Doanh thu hôm nay", "bar_chart", "Thống kê doanh thu" },
+            new[] { "Số đơn hôm nay", "todo_list", "Quản lý bán hàng" },
+            new[] { "Bàn đang phục vụ", "grid", "Sử dụng dịch vụ" },
+            new[] { "Tồn kho sắp hết", "package", "Tồn kho" },
+            new[] { "Công nợ phải thu", "debt", "Công nợ khách hàng" }
         };
+
+        /// <summary>Gắn mỗi ô số liệu với mục menu cùng tên (chỉ mục người dùng có quyền nằm trong cây menu).</summary>
+        private void LinkTiles(IEnumerable<MenuNode> roots)
+        {
+            for (int i = 0; i < _tiles.Count && i < StatDefs.Length; i++)
+                _tiles[i].Target = FindByTitle(roots, StatDefs[i][2]);
+        }
+
+        private static MenuNode FindByTitle(IEnumerable<MenuNode> nodes, string title)
+        {
+            foreach (MenuNode n in nodes)
+            {
+                if (n.Children.Count == 0 && !n.IsSeparator
+                    && string.Equals((n.Title ?? "").Trim(), title, StringComparison.OrdinalIgnoreCase))
+                    return n;
+                MenuNode hit = FindByTitle(n.Children, title);
+                if (hit != null)
+                    return hit;
+            }
+            return null;
+        }
 
         private readonly List<StatTile> _tiles = new List<StatTile>();
 
