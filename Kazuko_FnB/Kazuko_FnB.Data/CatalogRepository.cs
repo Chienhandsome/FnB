@@ -305,9 +305,13 @@ namespace Kazuko_FnB.Data
         private static List<CatalogNode> ReadTree(FbConnection conn, string table)
         {
             var nodes = new List<CatalogNode>();
-            bool hasSort = ReadTableColumns(conn, table).Contains("SORTORDER");
+            List<string> cols = ReadTableColumns(conn, table);
+            bool hasSort = cols.Contains("SORTORDER");
+            bool hasImage = cols.Contains("SIMAGEID");
             string sql = "SELECT \"ID\", \"NAME\", \"PARENTID\"" + (hasSort ? ", \"SORTORDER\"" : "") +
+                         (hasImage ? ", \"SIMAGEID\"" : "") +
                          " FROM \"" + table + "\" WHERE STATUS = @status";
+            int imageCol = hasSort ? 4 : 3;
             using (FbCommand cmd = DbHelper.Command(conn, null, sql, "@status", ActiveStatus))
             using (FbDataReader r = cmd.ExecuteReader())
                 while (r.Read())
@@ -316,7 +320,8 @@ namespace Kazuko_FnB.Data
                         Id = Convert.ToString(r[0]),
                         Name = r[1] is DBNull ? "" : Convert.ToString(r[1]),
                         ParentId = r[2] is DBNull ? null : Convert.ToString(r[2]),
-                        SortOrder = hasSort && !(r[3] is DBNull) ? Convert.ToString(r[3]) : ""
+                        SortOrder = hasSort && !(r[3] is DBNull) ? Convert.ToString(r[3]) : "",
+                        ImageId = hasImage && !(r[imageCol] is DBNull) ? Convert.ToString(r[imageCol]).Trim() : null
                     });
             return nodes;
         }

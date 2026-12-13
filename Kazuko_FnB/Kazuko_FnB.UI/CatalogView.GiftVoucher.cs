@@ -168,7 +168,7 @@ namespace Kazuko_FnB.UI
             _btnPrint.Visible = false;
             _btnPrintBarcode.Visible = false;
             _btnQuickAdd.Visible = false;
-            _btnTotal.Visible = false;
+            _btnTotal.Visible = true; // Tổng: dòng TỔNG dưới lưới như app gốc
             _chkVoucherUsableOnly.Visible = true;
             _voucherTotalBar.Visible = true;
 

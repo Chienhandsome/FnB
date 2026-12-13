@@ -240,6 +240,26 @@ namespace Kazuko_FnB.UI.Controls
             return null;
         }
 
+        private static readonly ConditionalWeakTable<TreeNode, Image> NodeImages = new ConditionalWeakTable<TreeNode, Image>();
+
+        /// <summary>Gán ảnh riêng cho một nút (ảnh nhóm SIMAGEID); null = bỏ. Ảnh do bên gọi giữ và Dispose.</summary>
+        internal static void SetNodeImage(TreeNode node, Image image)
+        {
+            if (node == null)
+                return;
+            NodeImages.Remove(node);
+            if (image != null)
+                NodeImages.Add(node, image);
+        }
+
+        internal static Image GetNodeImage(TreeNode node)
+        {
+            Image img;
+            if (node != null && NodeImages.TryGetValue(node, out img))
+                return img;
+            return ResolveNodeIcon(node == null ? null : node.Text);
+        }
+
         internal static Image ResolveNodeIcon(string nodeText)
         {
             string iconName = ResolveNodeIconName(nodeText);
@@ -340,7 +360,7 @@ namespace Kazuko_FnB.UI.Controls
 
             int hPad = (int)Math.Round(8 * s);
             int curX = pillLeft + hPad;
-            Image icon = ResolveNodeIcon(e.Node.Text);
+            Image icon = GetNodeImage(e.Node);
             if (icon != null)
             {
                 int iconPx = (int)Math.Round(16 * s);

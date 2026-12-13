@@ -534,9 +534,9 @@ namespace Kazuko_FnB.UI
                     _btnExcelImport.Visible = _productMode;
                     _btnPrint.Visible = _productMode || _roomMode;
                     _btnPrintBarcode.Visible = _productMode;
-                    // Q16: Thêm excel / Xuất excel / In / Tổng có hiện trên toolbar ở chế độ bàn nhưng chưa implement.
+                    // Q16: Thêm nhanh chỉ ở chế độ bàn; Tổng ở mọi danh mục (dòng TỔNG dưới lưới).
                     _btnQuickAdd.Visible = _roomMode;
-                    _btnTotal.Visible = _roomMode;
+                    _btnTotal.Visible = _productMode || _roomMode;
                 }
             }
             catch (Exception ex)
@@ -658,6 +658,7 @@ namespace Kazuko_FnB.UI
                 AddNode(root.Nodes, n, byParent, cmp, 0);
             root.Expand();
 
+            ApplyTreeNodeImages(root);
             TreeNode pick = selectedId == null ? root : FindNode(root, selectedId) ?? root;
             _tree.SelectedNode = pick;
             _tree.EndUpdate();
@@ -877,13 +878,13 @@ namespace Kazuko_FnB.UI
                 return;
             }
             FlatButton[] buttons = _roomMode
-                // Q16: Thêm excel / Xuất excel / In / Tổng hiện ở chế độ bàn nhưng chưa implement.
+                // Q16: Thêm excel / Xuất excel / In / Tổng hiện ở chế độ bàn.
                 ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnQuickAdd, _btnExcelAdd, _btnExcelExport, _btnPrint, _btnTotal }
                 : (_customerMode
-                    ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnPrint }
+                    ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnPrint, _btnTotal }
                     : ((IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
-                        ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelExport }
-                        : new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode }));
+                        ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelExport, _btnTotal }
+                        : new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode, _btnTotal }));
             var shown = new List<FlatButton>();
             foreach (FlatButton b in buttons)
                 if (!((_customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible))
@@ -1283,7 +1284,7 @@ namespace Kazuko_FnB.UI
         {
             _btnQuickAdd.Tag = "primary";
             _btnQuickAdd.Click += delegate { QuickAddRooms(); };
-            _btnTotal.Click += delegate { Msg.Info(this, UnsupportedText); };
+            GridTotalToggle.Wire(_btnTotal, _grid); // mọi chế độ: hiện/ẩn dòng TỔNG dưới lưới như app gốc
             FlatButton[] barButtons = { _btnQuickAdd, _btnTotal };
             foreach (FlatButton b in barButtons)
             {
@@ -2429,6 +2430,7 @@ namespace Kazuko_FnB.UI
         {
             if (disposing)
             {
+                DisposeTreeImages();
                 _search.Inner.Font.Dispose();
                 _count.Font.Dispose();
                 _empty.Font.Dispose();

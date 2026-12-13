@@ -54,6 +54,8 @@ namespace Kazuko_FnB.Domain
         public string Name { get; set; }
         public string ParentId { get; set; }
         public string SortOrder { get; set; }
+        /// <summary>SIMAGEID của nhóm (ảnh hiện trên cây); null khi bảng không có cột này hoặc nhóm chưa chọn ảnh.</summary>
+        public string ImageId { get; set; }
     }
 
     public sealed class CatalogRow

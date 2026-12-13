@@ -44,6 +44,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
         private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
+        private readonly FlatButton _btnTotal = new FlatButton { Text = "Tổng" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
 
@@ -326,7 +327,8 @@ namespace Kazuko_FnB.UI
                 Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s))
             };
             Font btnFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnExcel, _btnRefresh })
+            GridTotalToggle.Wire(_btnTotal, _grid); // hiện/ẩn dòng TỔNG dưới lưới như app gốc
+            foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnExcel, _btnTotal, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);

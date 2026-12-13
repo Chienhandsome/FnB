@@ -682,7 +682,7 @@ namespace Kazuko_FnB.UI
             _btnRemove.Click += delegate { DeleteBooking(); };
             _btnExcel.Click += delegate { ExportGridToExcel(); };
             _btnPrint.Click += delegate { PrintSelectedBooking(); };
-            _btnTotal.Click += delegate { Msg.Info(this, BookingText.Unsupported); };
+            GridTotalToggle.Wire(_btnTotal, _grid); // hiện/ẩn dòng TỔNG dưới lưới như app gốc
             _btnAnalysis.Click += delegate { Msg.Info(this, BookingText.Unsupported); };
             _refresh.Click += delegate { Reload(); };
             _count.Width = (int)(100 * s);

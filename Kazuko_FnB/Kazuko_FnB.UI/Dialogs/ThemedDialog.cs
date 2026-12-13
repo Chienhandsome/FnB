@@ -307,15 +307,21 @@ namespace Kazuko_FnB.UI.Dialogs
             int avail = ClientSize.Width - Padding.Horizontal;
             if (avail > 0 && total > avail)
             {
+                total = padX * 2;
                 foreach (Control c in _buttons.Controls)
                 {
+                    // Chỗ FlatButton cần: lề 8+8, icon 18, cách 6, đệm đo chữ 4, viền 4 (= 48); không icon 24.
                     var fb = c as FlatButton;
-                    int extra = fb != null && fb.Icon != null ? 36 : 20;
+                    int extra = fb != null && fb.Icon != null ? 48 : 24;
                     int natural = (int)Math.Ceiling(TextRenderer.MeasureText(c.Text ?? "", c.Font).Width + extra * s);
                     int target = Math.Max((int)Math.Round(72 * s), natural);
                     if (target < c.Width)
                         c.Width = target;
+                    total += c.Width + gap;
                 }
+                // Co hết cỡ chữ vẫn không vừa: nới hộp thay vì cắt chữ nút.
+                if (total > avail)
+                    ClientSize = new Size(ClientSize.Width + (total - avail), ClientSize.Height);
             }
         }
 
@@ -335,7 +341,7 @@ namespace Kazuko_FnB.UI.Dialogs
             string effectiveTag;
             ResolveFooterButtonStyle(text, kind, out iconName, out effectiveTag);
             Image icon = iconName != null ? IconCatalog.Named(iconName) : null;
-            int extraAt96 = icon != null ? 44 : 28;
+            int extraAt96 = icon != null ? 48 : 28;
             int widthAt96 = (int)Math.Ceiling(Math.Max(110f, TextRenderer.MeasureText(text ?? "", Font).Width / s + extraAt96));
             var b = new FlatButton
             {

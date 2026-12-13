@@ -34,9 +34,21 @@ namespace Kazuko_FnB.UI.Controls
                 if (avail <= 0)
                     return;
                 float s = flow.DeviceDpi / 96f;
+                // Đo lại theo font hiện tại (theme có thể đổi chữ đậm) và chỉ tính nút đang hiện.
+                textSum = 0;
+                int shown = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    textW[i] = TextRenderer.MeasureText(buttons[i].Text, buttons[i].Font).Width;
+                    if (buttons[i].Visible || !flow.Visible) // khung chưa hiện thì Visible con luôn false: tính hết như cũ
+                    {
+                        textSum += textW[i];
+                        shown++;
+                    }
+                }
                 int pad = maxPad, g = maxGap;
-                int minPad = Math.Min(maxPad, (int)(10 * s)), minGap = Math.Min(maxGap, Math.Max(1, (int)(2 * s)));
-                while (textSum + n * (pad + g) > avail)
+                int minPad = Math.Min(maxPad, (int)(6 * s)), minGap = Math.Min(maxGap, Math.Max(1, (int)(2 * s)));
+                while (textSum + shown * (pad + g) > avail)
                 {
                     if (pad > minPad)
                         pad--;
