@@ -196,7 +196,9 @@ namespace Kazuko_FnB.UI.Controls
             int iconPx = (int)Math.Round(IconSize * s);
             int gap = string.IsNullOrEmpty(Text) ? 0 : (int)Math.Round(6 * s);
             int pad = (int)Math.Round(8 * s);
-            int textW = string.IsNullOrEmpty(Text) ? 0 : TextRenderer.MeasureText(g, Text, Font, Size.Empty, flags).Width;
+            int textW = string.IsNullOrEmpty(Text) ? 0 : TextRenderer.MeasureText(g, Text, Font, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width + (int)Math.Ceiling(4 * s);
+            // Đo không có EndEllipsis: với khung rỗng, cờ này làm chữ bị đo thành "L…" (13/12).
             int maxText = Math.Max(0, area.Width - pad * 2 - iconPx - gap);
             textW = Math.Min(textW, maxText);
             int x = area.X + Math.Max(pad, (area.Width - (iconPx + gap + textW)) / 2);
@@ -214,7 +216,7 @@ namespace Kazuko_FnB.UI.Controls
             if (textW > 0)
             {
                 var tr = new Rectangle(x + iconPx + gap, area.Y, textW, area.Height);
-                TextRenderer.DrawText(g, Text, Font, tr, TextColor, flags | TextFormatFlags.Left);
+                TextRenderer.DrawText(g, Text, Font, tr, TextColor, flags | TextFormatFlags.Left | TextFormatFlags.NoPadding);
             }
         }
     }

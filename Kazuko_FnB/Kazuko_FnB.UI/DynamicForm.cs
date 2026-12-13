@@ -487,7 +487,8 @@ namespace Kazuko_FnB.UI
         public void ApplyTheme(ThemeTokens t)
         {
             _theme = t;
-            BackColor = t.Background;
+            Color back = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : t.Background;
+            BackColor = back;
             foreach (Row r in _rows)
                 foreach (Item it in r.Items)
                 {
@@ -506,7 +507,7 @@ namespace Kazuko_FnB.UI
                     }
                     else if (c is DateBox)
                     {
-                        ((DateBox)c).ApplyTheme(t, t.Background);
+                        ((DateBox)c).ApplyTheme(t, back);
                     }
                     else
                     {

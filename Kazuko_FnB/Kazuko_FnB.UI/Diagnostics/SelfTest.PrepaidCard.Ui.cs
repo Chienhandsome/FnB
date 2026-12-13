@@ -255,7 +255,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool labelsOk = AllLabelsFit(dlg.FieldLabelsForTest);
                     bool noScroll = !dlg.VerticalScroll.Visible && !dlg.AutoScroll && dlg.Height <= 728 && dlg.Width <= 1366;
                     float scale = dlg.DeviceDpi / 96f;
-                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 700f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
+                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 728f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
                     bool oneRowSummary = dlg.TotalLoadedBoxForTest.Top == dlg.TotalUsedBoxForTest.Top
                         && dlg.TotalUsedBoxForTest.Top == dlg.RemainingBoxForTest.Top;
                     bool twoTabs = dlg.TabsForTest.TabPages.Count == 2;

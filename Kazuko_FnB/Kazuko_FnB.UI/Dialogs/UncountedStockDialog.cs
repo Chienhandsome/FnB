@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _items = items ?? new List<StockTakeUncountedItem>();
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             float s = Dpi;
             MinimumSize = new Size((int)(560 * s), (int)(380 * s));

@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _previewSession = previewSession;
 
             float s = Dpi;
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimumSize = new Size((int)(820 * s), (int)(500 * s));
 

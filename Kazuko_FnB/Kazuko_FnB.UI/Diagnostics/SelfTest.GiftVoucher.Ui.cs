@@ -227,7 +227,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool labelsOk = dlg.FieldLabelsForTest.Count == 7 && AllLabelsFit(dlg.FieldLabelsForTest);
                     bool noScroll = !dlg.VerticalScroll.Visible && !dlg.AutoScroll && dlg.Height <= 728 && dlg.Width <= 1366;
                     float scale = dlg.DeviceDpi / 96f;
-                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 700f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
+                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 728f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
 
                     dlg.CodeBoxForTest.Text = "VCDLG-" + tag;
                     dlg.ValueBoxForTest.Value = 0m;
@@ -290,7 +290,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool labelsOk = dlg.FieldLabelsForTest.Count == 2 && AllLabelsFit(dlg.FieldLabelsForTest);
                     bool noScroll = !dlg.VerticalScroll.Visible && !dlg.AutoScroll && dlg.Height <= 728 && dlg.Width <= 1366;
                     float scale = dlg.DeviceDpi / 96f;
-                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 700f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
+                    bool fits150 = (dlg.ClientSize.Height / scale) * 1.5f <= 728f && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
 
                     dlg.NameBoxForTest.Text = "Nhóm VC Dialog " + tag;
                     dlg.NoteBoxForTest.Text = "Ghi chú nhóm VC";

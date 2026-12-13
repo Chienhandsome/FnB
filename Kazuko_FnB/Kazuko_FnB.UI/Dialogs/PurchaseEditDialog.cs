@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _readOnly = readOnly || (_isNew ? !_service.CanAdd : !_service.CanEdit);
             _requireSupplier = SystemConfig.GetBool(PurchaseConstants.ConfigRequireSupplier);
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             if (!previewMode)
                 WindowState = FormWindowState.Maximized;

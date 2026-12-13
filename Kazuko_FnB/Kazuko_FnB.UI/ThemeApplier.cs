@@ -20,7 +20,16 @@ namespace Kazuko_FnB.UI
     {
         public static void Apply(Control root, ThemeTokens t)
         {
-            ApplyOne(root, t);
+            Apply(root, t, t.Background);
+        }
+
+        /// <summary>
+        /// Tô cả cây control với màu nền mặc định <paramref name="defaultBack"/> cho vùng không có Tag màu riêng
+        /// (vd. <see cref="ThemeTokens.Surface"/> trong thân <see cref="Dialogs.ThemedDialog"/>).
+        /// </summary>
+        public static void Apply(Control root, ThemeTokens t, Color defaultBack)
+        {
+            ApplyOne(root, t, defaultBack);
             // InputBox tự quản TextBox bên trong (không viền); không tô đè lên nó.
             // FieldFrame/DateBox cũng tự quản control con (khung bo góc + ô nhập không viền).
             // NumericUpDown/NumberBox: ô chữ con và nút mũi tên do control cha quản (màu nền đi theo cha);
@@ -28,15 +37,15 @@ namespace Kazuko_FnB.UI
             if (root is InputBox || root is FieldFrame || root is NumericUpDown)
                 return;
             foreach (Control c in root.Controls)
-                Apply(c, t);
+                Apply(c, t, defaultBack);
         }
 
-        private static Color SurfaceBehind(Control c, ThemeTokens t)
+        private static Color SurfaceBehind(Control c, Color fallback)
         {
             for (Control p = c.Parent; p != null; p = p.Parent)
                 if (p.BackColor.A == 255)
                     return p.BackColor;
-            return t.Background;
+            return fallback;
         }
 
         private static string TagOf(Control c)
@@ -44,7 +53,7 @@ namespace Kazuko_FnB.UI
             return c.Tag as string;
         }
 
-        private static void ApplyOne(Control c, ThemeTokens t)
+        private static void ApplyOne(Control c, ThemeTokens t, Color defaultBack)
         {
             string tag = TagOf(c);
             Color surface = t.Surface;
@@ -71,7 +80,7 @@ namespace Kazuko_FnB.UI
             var input = c as InputBox;
             if (input != null)
             {
-                ApplyInput(input, t, input.Parent != null ? input.Parent.BackColor : t.Background, strong);
+                ApplyInput(input, t, SurfaceBehind(input, defaultBack), strong);
                 return;
             }
 
@@ -79,13 +88,13 @@ namespace Kazuko_FnB.UI
             var date = c as DateBox;
             if (date != null)
             {
-                date.ApplyTheme(t, SurfaceBehind(date, t));
+                date.ApplyTheme(t, SurfaceBehind(date, defaultBack));
                 return;
             }
             var time = c as TimeBox;
             if (time != null)
             {
-                time.ApplyTheme(t, SurfaceBehind(time, t));
+                time.ApplyTheme(t, SurfaceBehind(time, defaultBack));
                 return;
             }
 
@@ -205,7 +214,7 @@ namespace Kazuko_FnB.UI
                         c.BackColor = Draw.Mix(t.Background, t.Primary, 0.06f);
                         break;
                     default:
-                        c.BackColor = t.Background;
+                        c.BackColor = defaultBack;
                         break;
                 }
                 if (!(c is Form))
@@ -220,7 +229,7 @@ namespace Kazuko_FnB.UI
         /// </summary>
         public static void ApplyButton(FlatButton b, ThemeTokens t, string tag)
         {
-            b.SurfaceColor = b.Parent != null ? b.Parent.BackColor : t.Background;
+            b.SurfaceColor = SurfaceBehind(b, t.Background);
             b.BorderColor = Color.Empty;
             bool danger = tag == "danger";
             Color role = RoleColor(t, tag);

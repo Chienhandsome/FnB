@@ -184,6 +184,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         if (b.FillColor != t.Danger || !b.Font.Bold)
                             problems.Add(screen + ":'" + b.Text + "' không đỏ đậm");
                     }
+                    else if ((b.Tag as string) == "neutral")
+                    {
+                        if (b.FillColor != t.Neutral)
+                            problems.Add(screen + ":'" + b.Text + "' không xám trung tính");
+                    }
                     else if (b.FillColor != t.Primary)
                     {
                         problems.Add(screen + ":'" + b.Text + "' không cam");

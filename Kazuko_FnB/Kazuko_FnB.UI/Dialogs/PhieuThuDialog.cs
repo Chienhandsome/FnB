@@ -170,6 +170,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ResolveDialogSubtitle(kind, readOnly, salaryAdvanceMode, salaryPayoutPreset, prepaidCardPreset),
                 720, 640)
         {
+            HeaderIcon = IconCatalog.Named("money_transfer");
             _session = session ?? AppSession.Current;
             _isPrepaidCardMode = prepaidCardPreset != null;
             _prepaidCardPreset = prepaidCardPreset;
@@ -270,7 +271,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ApplyModeState();
             CapturePrintSnapshot();
 
-            ClientSize = new Size(ClientSize.Width, (int)((60 + 56 + 24) * Dpi) + _form.ContentHeight + (int)(16 * Dpi));
+            ClientSize = new Size(ClientSize.Width, ChromeHeight + (int)(24 * Dpi) + _form.ContentHeight + (int)(16 * Dpi));
             Shown += delegate
             {
                 if (_loadFailed)

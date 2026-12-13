@@ -67,7 +67,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _usd = SystemConfig.GiaBanLeUsd;
 
             float s = Dpi;
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimumSize = new Size((int)(860 * s), (int)(520 * s));
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);

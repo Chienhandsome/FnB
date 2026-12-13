@@ -131,7 +131,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _isNew = string.IsNullOrEmpty(documentId);
             _readOnly = readOnly || (_isNew ? !_service.CanAdd : !_service.CanEdit);
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             if (!previewMode)
                 WindowState = FormWindowState.Maximized;

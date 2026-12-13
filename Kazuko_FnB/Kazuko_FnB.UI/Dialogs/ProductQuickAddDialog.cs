@@ -82,7 +82,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (session == null || string.IsNullOrEmpty(session.DatabasePath))
                 throw new ArgumentException("Phiên làm việc không hợp lệ.", "session");
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimumSize = new Size((int)(720 * Dpi), (int)(400 * Dpi));
 

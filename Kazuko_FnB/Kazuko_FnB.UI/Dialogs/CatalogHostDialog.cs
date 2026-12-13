@@ -37,7 +37,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (string.IsNullOrEmpty(stableDescId))
                 throw new ArgumentException("Chưa có mã định nghĩa danh mục (STABLEDESCID).", "stableDescId");
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimizeBox = true;
 
@@ -69,7 +69,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (contentView == null)
                 throw new ArgumentNullException("contentView");
 
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimizeBox = true;
 

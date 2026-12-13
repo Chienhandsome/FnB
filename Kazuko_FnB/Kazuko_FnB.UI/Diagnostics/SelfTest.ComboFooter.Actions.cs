@@ -228,7 +228,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         string expectedTitle = ProductText.FunctionName.ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
                         bool viewFill = dlg.ViewForTest != null && dlg.ViewForTest.Dock == DockStyle.Fill;
                         bool titleUpper = dlg.Text == expectedTitle;
-                        bool windowStyle = dlg.FormBorderStyle == FormBorderStyle.Sizable && dlg.MaximizeBox && dlg.MinimizeBox;
+                        bool windowStyle = dlg.FormBorderStyle == FormBorderStyle.None && dlg.AllowResize && dlg.MaximizeBox && dlg.MinimizeBox;
                         bool exitOk = dlg.ExitButtonForTest != null && dlg.ExitButtonForTest.Text == "Đóng" && dlg.CancelButton == dlg.ExitButtonForTest;
                         bool sizeOk = dlg.Width >= dlg.MinimumSize.Width && dlg.Height >= dlg.MinimumSize.Height;
                         hostOk = viewFill && titleUpper && windowStyle && exitOk && sizeOk;

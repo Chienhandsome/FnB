@@ -58,6 +58,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (service == null) throw new ArgumentNullException("service");
             if (payment == null) throw new ArgumentNullException("payment");
+            HeaderIcon = IconCatalog.Named("money_transfer");
             _service = service;
             _payment = payment;
             float s = Dpi;

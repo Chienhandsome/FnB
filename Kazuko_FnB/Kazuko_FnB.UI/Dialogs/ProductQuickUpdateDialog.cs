@@ -72,7 +72,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FaultAfterRowIndexForTest = -1;
 
             float s = Dpi;
-            FormBorderStyle = FormBorderStyle.Sizable;
+            AllowResize = true;
             MaximizeBox = true;
             MinimumSize = new Size((int)(860 * s), (int)(500 * s));
             Body.Padding = new Padding((int)(12 * s), (int)(8 * s), (int)(12 * s), (int)(6 * s));

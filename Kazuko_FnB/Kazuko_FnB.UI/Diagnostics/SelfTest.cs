@@ -650,6 +650,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             GroupTaxTests(db);
             TouchPosTests(db);
             AutoKitchenPrintTests(db);
+            StyleV8Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

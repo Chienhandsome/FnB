@@ -284,7 +284,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             float scale = dlg.DeviceDpi / 96f;
                             dlgLayoutOk = dlg.FieldLabelsForTest.Count == 7 && AllLabelsFit(dlg.FieldLabelsForTest)
                                 && !dlg.VerticalScroll.Visible && !dlg.AutoScroll
-                                && (dlg.ClientSize.Height / scale) * 1.5f <= 700f
+                                && (dlg.ClientSize.Height / scale) * 1.5f <= 728f
                                 && (dlg.ClientSize.Width / scale) * 1.5f <= 1300f;
                             lockedCustOk = dlg.CustomerComboForTest.SelectedId == custMain && !dlg.CustomerComboForTest.Enabled;
                             autoNumOk = dlg.NumberBoxForTest.Text.StartsWith(

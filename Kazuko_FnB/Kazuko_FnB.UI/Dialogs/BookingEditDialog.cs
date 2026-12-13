@@ -176,8 +176,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 ? !AppSession.Can(BookingText.FunctionName, RoleModes.Add)
                 : !AppSession.Can(BookingText.FunctionName, RoleModes.Edit);
 
-            // K3: FixedDialog (ThemedDialog) không cho phóng to/thu nhỏ → đổi sang Sizable để mở tối đa hóa (§1.2).
-            FormBorderStyle = FormBorderStyle.Sizable;
+            // K3: FixedDialog (ThemedDialog) không cho phóng to/thu nhỏ → bật AllowResize để mở tối đa hóa (§1.2).
+            AllowResize = true;
             MaximizeBox = true;
             WindowState = FormWindowState.Maximized;
 
