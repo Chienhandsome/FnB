@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -71,6 +72,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             base.OnLoad(e);
             UpdateChromePadding();
+            FieldStyle.MarkStarLabels(_body); // style-v8 V4: nhãn "*" → ô nền vàng
         }
 
         protected override void OnShown(EventArgs e)

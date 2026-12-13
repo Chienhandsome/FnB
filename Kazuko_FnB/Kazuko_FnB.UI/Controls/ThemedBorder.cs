@@ -253,6 +253,10 @@ namespace Kazuko_FnB.UI.Controls
                             // Nét 1px nằm gọn trong vùng non-client; nét dày hơn sẽ lấn vào vùng client và bị ô con vẽ đè (vỡ nét).
                             using (GraphicsPath path = Draw.Rounded(new RectangleF(0.5f, 0.5f, w - 1f, h - 1f), Radius))
                                 gr.DrawPath(pen, path);
+                            // style-v8 V4: ô đang nhập viền 2px = thêm một nét trong sát nét ngoài (vẽ lại sau mỗi WM_PAINT).
+                            if (border != CurrentColor && w > 4 && h > 4)
+                                using (GraphicsPath inner = Draw.Rounded(new RectangleF(1.5f, 1.5f, w - 3f, h - 3f), Math.Max(0f, Radius - 1f)))
+                                    gr.DrawPath(pen, inner);
                         }
                         else
                             gr.DrawRectangle(pen, 0, 0, w - 1, h - 1);

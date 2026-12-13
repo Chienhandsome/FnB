@@ -2351,7 +2351,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Check("Màn dựng đủ 17 ô nhập từ layout", count == 17, "n=" + count);
                     Check("Mọi control trong layout đều dựng được (không bỏ sót)", form.Skipped.Count == 0, string.Join(",", new List<string>(form.Skipped).ToArray()));
                     var lblNum = form.LabelOf("txtNAME");
-                    Check("Trường bắt buộc có dấu * ở nhãn", lblNum != null && lblNum.Text.EndsWith("*"));
+                    // style-v8 V4: trường bắt buộc tô nền vàng thay dấu "*" ở nhãn.
+                    Check("Trường bắt buộc: ô gắn bắt buộc, nhãn không còn dấu *", lblNum != null && !lblNum.Text.EndsWith("*") && UI.Controls.FieldStyle.IsRequired(form.Editor("txtNAME")));
                     Check("Ô tra cứu và ô chọn dựng đúng loại", form.Editor("lueDKHACHHANGID") is UI.LookupCombo && form.Editor("cboLOAIDOITUONG") is System.Windows.Forms.ComboBox);
                 }
             }

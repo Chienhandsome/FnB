@@ -135,7 +135,7 @@ namespace Kazuko_FnB.UI.Controls
 
         private Color EffectiveFill
         {
-            get { return _box.ReadOnly ? Draw.Mix(FieldColor, BorderColor, 0.22f) : FieldColor; }
+            get { return _box.ReadOnly || !Enabled ? FieldStyle.LockedFill(ThemeManager.Current) : FieldColor; }
         }
 
         private float DpiScale
@@ -206,13 +206,14 @@ namespace Kazuko_FnB.UI.Controls
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(SurfaceColor);
 
-            float inset = 0.5f * s; // nét mảnh nằm sát mép như viền ô thường
+            float penW = (_focused ? 2f : 1f) * s; // style-v8 V4: ô đang nhập viền màu chính 2px
+            float inset = penW / 2f;
             var rect = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f);
             using (GraphicsPath path = Draw.Rounded(rect, 8 * s))
             {
                 using (var b = new SolidBrush(EffectiveFill))
                     g.FillPath(b, path);
-                using (var pen = new Pen(_focused ? FocusColor : BorderColor, 1f * s)) // viền mảnh như ô thường, focus chỉ đổi màu (T5/C2)
+                using (var pen = new Pen(_focused ? FocusColor : BorderColor, penW))
                     g.DrawPath(pen, path);
             }
 

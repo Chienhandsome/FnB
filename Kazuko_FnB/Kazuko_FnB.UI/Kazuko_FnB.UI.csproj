@@ -748,6 +748,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\FieldArrow.cs" />
+    <Compile Include="Controls\FieldStyle.cs" />
     <Compile Include="Controls\FieldFrame.cs">
       <SubType>Component</SubType>
     </Compile>

@@ -283,8 +283,12 @@ namespace Kazuko_FnB.UI
                 if (it.Label != null)
                 {
                     string text = (it.Label.Text ?? "").TrimEnd().TrimEnd(':').TrimEnd(); // "Số tiền:" -> "Số tiền" như nhãn khác
-                    if (it.Map != null && it.Map.Required)
-                        text += " *";
+                    // style-v8 V4: ô bắt buộc tô nền vàng thay cho dấu "*" ở nhãn; ô chữ trống có gợi ý "Tên nhãn…".
+                    bool starred = text.EndsWith("*", StringComparison.Ordinal);
+                    text = text.TrimEnd('*').TrimEnd();
+                    if (starred || (it.Map != null && it.Map.Required))
+                        FieldStyle.SetRequired(ctl, true);
+                    FieldStyle.SetCue(ctl as TextBox, text.Length > 0 ? text + "…" : null);
                     var lbl = new Label
                     {
                         Text = text,
@@ -514,7 +518,7 @@ namespace Kazuko_FnB.UI
                         var combo = c as ComboBox;
                         if (combo != null)
                             combo.FlatStyle = FlatStyle.Standard;
-                        c.BackColor = c.Enabled ? t.Surface : Draw.Mix(t.Background, t.TextMuted, 0.14f);
+                        FieldStyle.ApplyFill(c, t, t.Surface); // style-v8 V4: bắt buộc vàng, khóa xám chung
                         c.ForeColor = t.Text;
                     }
                 }

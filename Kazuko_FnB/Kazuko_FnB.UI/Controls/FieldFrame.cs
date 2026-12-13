@@ -62,7 +62,7 @@ namespace Kazuko_FnB.UI.Controls
         public void ApplyTheme(ThemeTokens t, Color surface)
         {
             SurfaceColor = surface;
-            FieldColor = Color.White;
+            FieldColor = FieldStyle.OpenFill(this, t, t.Surface);
             BorderColor = Draw.StrongBorder(t);
             FocusColor = t.Primary;
             MutedColor = t.TextMuted;
@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Nền ô: khung hoặc ô con bị khóa thì pha xám để thấy là không sửa được.</summary>
         protected Color EffectiveFill
         {
-            get { return Enabled && _child.Enabled ? FieldColor : Draw.Mix(FieldColor, BorderColor, 0.45f); }
+            get { return Enabled && _child.Enabled ? FieldColor : FieldStyle.LockedFill(ThemeManager.Current); }
         }
 
         protected override void OnEnabledChanged(EventArgs e)
@@ -118,13 +118,14 @@ namespace Kazuko_FnB.UI.Controls
             float s = DeviceDpi / 96f;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(SurfaceColor);
-            float inset = 0.5f * s; // nét mảnh nằm sát mép như viền ô thường
+            float penW = (_focused ? 2f : 1f) * s; // style-v8 V4: ô đang nhập viền màu chính 2px
+            float inset = penW / 2f;
             var rect = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f);
             using (GraphicsPath path = Draw.Rounded(rect, 8 * s))
             {
                 using (var b = new SolidBrush(EffectiveFill))
                     g.FillPath(b, path);
-                using (var pen = new Pen(_focused ? FocusColor : BorderColor, 1f * s)) // viền mảnh như ô thường, focus chỉ đổi màu (T5/C2)
+                using (var pen = new Pen(_focused ? FocusColor : BorderColor, penW))
                     g.DrawPath(pen, path);
             }
         }

@@ -159,7 +159,7 @@ namespace Kazuko_FnB.UI
             var text = c as TextBoxBase;
             if (text != null)
             {
-                text.BackColor = text.ReadOnly ? Draw.Mix(surface, t.Background, 0.5f) : surface;
+                FieldStyle.ApplyFill(text, t, surface); // style-v8 V4: ô khóa xám chung, ô bắt buộc nền vàng
                 text.ForeColor = t.Text;
                 // Viền cam theo theme (style-chung ST2), giữ viền 1px nên không đổi bố cục.
                 text.BorderStyle = BorderStyle.FixedSingle;
@@ -170,7 +170,7 @@ namespace Kazuko_FnB.UI
             var combo = c as ComboBox;
             if (combo != null)
             {
-                combo.BackColor = surface;
+                FieldStyle.ApplyFill(combo, t, surface);
                 combo.ForeColor = t.Text;
                 combo.FlatStyle = FlatStyle.Flat;
                 ThemedBorder.AttachRounded(combo); // vẽ đè khung phẳng của combo bằng viền theme bo góc
@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI
             var num = c as NumericUpDown;
             if (num != null)
             {
-                num.BackColor = num.ReadOnly ? Draw.Mix(surface, t.Background, 0.5f) : surface;
+                FieldStyle.ApplyFill(num, t, surface);
                 num.ForeColor = t.Text;
                 num.BorderStyle = BorderStyle.FixedSingle;
                 ThemedBorder.AttachRounded(num);
@@ -309,7 +309,7 @@ namespace Kazuko_FnB.UI
         public static void ApplyInput(InputBox box, ThemeTokens t, Color surface, Color border)
         {
             box.SurfaceColor = surface;
-            box.FieldColor = Color.White;
+            box.FieldColor = FieldStyle.OpenFill(box, t, t.Surface);
             box.BorderColor = border;
             box.FocusColor = t.Primary;
             box.TextColor = t.Text;
