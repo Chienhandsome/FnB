@@ -143,14 +143,14 @@ namespace Kazuko_FnB.UI
         {
             _bar.Text = "KAZUKO FNB";
             _title.Text = LoginTitle;
-            _title.Font = new Font("Segoe UI Semibold", 20f);
+            _title.Font = AppFonts.Body(20f);
             _title.AutoSize = false;
 
             _tabs.Items = new[] { "Đăng nhập", "Cơ sở dữ liệu" };
             _tabs.SelectedIndexChanged += delegate { OnTabChanged(); };
 
             _version.Text = "KAZUKO FNB v" + Application.ProductVersion;
-            _version.Font = new Font("Segoe UI", 8.5f);
+            _version.Font = AppFonts.Body(8.5f);
             _version.TextAlign = ContentAlignment.MiddleRight;
 
             // Trang đăng nhập
@@ -174,7 +174,7 @@ namespace Kazuko_FnB.UI
             _error.TextAlign = ContentAlignment.MiddleLeft;
 
             _btnLogin.Text = "ĐĂNG NHẬP";
-            _btnLogin.Font = new Font("Segoe UI Semibold", 11f);
+            _btnLogin.Font = AppFonts.Body(11f);
             _btnLogin.Click += delegate { DoLogin(); };
 
             _pageLogin.Controls.AddRange(new Control[]
@@ -219,7 +219,7 @@ namespace Kazuko_FnB.UI
             _btnPick.Text = "CHỌN CSDL";
             _btnConnect.Text = "KẾT NỐI";
             foreach (FlatButton b in new[] { _btnCreate, _btnPick, _btnConnect })
-                b.Font = new Font("Segoe UI Semibold", 10f);
+                b.Font = AppFonts.Body(10f);
             _btnCreate.Click += delegate { DoCreateDatabase(); };
             _btnPick.Click += delegate { DoPickDatabase(); };
             _btnConnect.Click += delegate { DoConnect(); };
@@ -254,7 +254,7 @@ namespace Kazuko_FnB.UI
         {
             l.Text = text;
             l.AutoSize = false;
-            l.Font = new Font("Segoe UI Semibold", 10f);
+            l.Font = AppFonts.Body(10f);
             l.TextAlign = ContentAlignment.BottomLeft;
         }
 
@@ -507,8 +507,8 @@ namespace Kazuko_FnB.UI
                     g.FillEllipse(bubble, area.Width * 0.25f, -area.Height * 0.3f, area.Width * 0.35f, area.Width * 0.35f);
                 }
                 // Tạm thời: tên sản phẩm bên trái, sẽ thay bằng ảnh nền.
-                using (var big = new Font("Segoe UI", 44f, FontStyle.Bold))
-                using (var sub = new Font("Segoe UI", 16f))
+                using (var big = AppFonts.Bold(44f))
+                using (var sub = AppFonts.Body(16f))
                 {
                     var r = new Rectangle((int)(area.Width * 0.08), 0, Math.Max(10, _card.Left - (int)(area.Width * 0.12)), area.Height);
                     Color fg = Color.White;
@@ -664,7 +664,7 @@ namespace Kazuko_FnB.UI
             _dbStatus.Font = kind == StatusKind.Success ? _statusBold : Font;
         }
 
-        private readonly Font _statusBold = new Font("Segoe UI Semibold", 10f);
+        private readonly Font _statusBold = AppFonts.Body(10f);
 
         private void DoLogin()
         {

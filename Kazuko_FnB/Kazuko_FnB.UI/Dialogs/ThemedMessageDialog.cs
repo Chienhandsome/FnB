@@ -100,7 +100,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BuildBody(float s, string caption)
         {
-            _message.Font = new Font("Segoe UI", 10.5f);
+            _message.Font = AppFonts.Body(10.5f);
             _message.Text = _text;
             bool hasIcon = _iconKind != MessageBoxIcon.None;
             int iconSpace = hasIcon ? (int)((IconSize + 14) * s) : 0;
@@ -111,7 +111,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Size natural = Measure(maxText);
             int width = Math.Max((int)(MinWidth * s), natural.Width + iconSpace + pad * 2);
             // Tiêu đề dài (tên chức năng) không bị cắt.
-            using (var titleFont = new Font("Segoe UI Semibold", 12f))
+            using (var titleFont = AppFonts.Body(12f))
                 width = Math.Max(width, TextRenderer.MeasureText(caption ?? "", titleFont).Width + (int)(40 * s));
             width = Math.Min(width, area.Width - (int)(20 * s));
 
@@ -163,7 +163,7 @@ namespace Kazuko_FnB.UI.Dialogs
             var r = new RectangleF(1, 1, _icon.Width - 3, _icon.Height - 3);
             using (var back = new SolidBrush(danger ? t.Danger : t.Primary))
                 e.Graphics.FillEllipse(back, r);
-            using (var font = new Font("Segoe UI", 18f * s * 96f / DeviceDpi, FontStyle.Bold))
+            using (var font = AppFonts.Bold(18f * s * 96f / DeviceDpi))
             using (var fore = new SolidBrush(t.OnPrimary))
             using (var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 e.Graphics.DrawString(glyph, font, fore, r, center);

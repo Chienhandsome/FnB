@@ -32,5 +32,51 @@ namespace Kazuko_FnB.Theme
         public Color Warning { get; set; }
         public Color Success { get; set; }
         public Color Info { get; set; }
+
+        // Màu nút theo việc (spec style-v8 V8-1) và nền ô bắt buộc / nút Đóng (V8-2, §4).
+        // Bảng màu không khai thì lấy màu suy ra (getter), để bảng màu tạo tay vẫn chạy.
+        private Color _roleAdd, _roleEdit, _roleExcel, _rolePrint, _neutral, _requiredFill;
+
+        /// <summary>Nút Thêm / Tạo mới. Mặc định = <see cref="Success"/>.</summary>
+        public Color RoleAdd
+        {
+            get { return _roleAdd.IsEmpty ? Success : _roleAdd; }
+            set { _roleAdd = value; }
+        }
+
+        /// <summary>Nút Chỉnh sửa. Mặc định = <see cref="Info"/>.</summary>
+        public Color RoleEdit
+        {
+            get { return _roleEdit.IsEmpty ? Info : _roleEdit; }
+            set { _roleEdit = value; }
+        }
+
+        /// <summary>Nút Thêm excel / Xuất excel / Nhập excel (xanh rêu). Mặc định = Success tối hơn.</summary>
+        public Color RoleExcel
+        {
+            get { return _roleExcel.IsEmpty ? Color.FromArgb(Success.R * 4 / 5, Success.G * 4 / 5, Success.B * 4 / 5) : _roleExcel; }
+            set { _roleExcel = value; }
+        }
+
+        /// <summary>Nút In / Xem in (tím). Mặc định = <see cref="Accent"/>.</summary>
+        public Color RolePrint
+        {
+            get { return _rolePrint.IsEmpty ? Accent : _rolePrint; }
+            set { _rolePrint = value; }
+        }
+
+        /// <summary>Nút Đóng / Hủy (xám, chữ trắng). Mặc định = <see cref="TextMuted"/>.</summary>
+        public Color Neutral
+        {
+            get { return _neutral.IsEmpty ? TextMuted : _neutral; }
+            set { _neutral = value; }
+        }
+
+        /// <summary>Nền ô bắt buộc (vàng kem nhạt). Mặc định = <see cref="Surface"/>.</summary>
+        public Color RequiredFill
+        {
+            get { return _requiredFill.IsEmpty ? Surface : _requiredFill; }
+            set { _requiredFill = value; }
+        }
     }
 }

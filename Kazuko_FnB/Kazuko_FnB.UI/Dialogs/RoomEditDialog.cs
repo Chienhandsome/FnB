@@ -136,7 +136,7 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildToolbar();
             BuildInfoTab();
             BuildPriceTab();
-            _tabs.Font = new Font("Segoe UI", 10f);
+            _tabs.Font = AppFonts.Body(10f);
             _tabs.TabPages.Add(_tabInfo);
             if (SystemConfig.CoTienGio && SystemConfig.ChoPhepDungNhieuBangGiaTrenBill)
                 _tabs.TabPages.Add(_tabPrice);

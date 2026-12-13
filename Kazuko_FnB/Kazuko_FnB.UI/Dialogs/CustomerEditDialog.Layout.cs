@@ -12,7 +12,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildFields()
         {
             float s = Dpi;
-            _sectionFont = new Font("Segoe UI Semibold", 9.5f);
+            _sectionFont = AppFonts.Body(9.5f);
 
             _points.DecimalPlaces = 0;
             _points.Minimum = 0m;

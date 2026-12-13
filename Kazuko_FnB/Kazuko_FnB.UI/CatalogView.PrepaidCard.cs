@@ -10,6 +10,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI
 {
@@ -94,7 +95,7 @@ namespace Kazuko_FnB.UI
             _prepaidFilterBar.Resize += delegate { LayoutPrepaidFilterBar(); };
             _split.Panel2.Controls.Add(_prepaidFilterBar);
 
-            _prepaidTotalFont = new Font("Segoe UI Semibold", 10f);
+            _prepaidTotalFont = AppFonts.Body(10f);
             _prepaidTotalBar.Height = (int)(32 * s);
             _lblPrepaidTotalCaption.Font = _prepaidTotalFont;
             _lblPrepaidTotalValues.Font = _prepaidTotalFont;

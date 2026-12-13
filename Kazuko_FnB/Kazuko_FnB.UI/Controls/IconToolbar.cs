@@ -7,6 +7,7 @@ using Kazuko_FnB.Services;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -45,7 +46,7 @@ namespace Kazuko_FnB.UI.Controls
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             _iconFont = new Font(Draw.IconFont, 16f);
-            _textFont = new Font("Segoe UI Semibold", 9f);
+            _textFont = AppFonts.Body(9f);
             BarColor = Color.White;
             ButtonColor = Color.White;
             ButtonBorderColor = Color.Gray;
@@ -156,7 +157,7 @@ namespace Kazuko_FnB.UI.Controls
             foreach (float size in sizes)
             {
                 int widest = 0;
-                using (var f = new Font("Segoe UI Semibold", size))
+                using (var f = AppFonts.Body(size))
                     foreach (Entry en in _entries)
                         if (!en.Node.IsSeparator)
                             widest = Math.Max(widest, TextRenderer.MeasureText(en.Label ?? "", f, none,
@@ -170,7 +171,7 @@ namespace Kazuko_FnB.UI.Controls
             if (Math.Abs(_textFont.Size - chosen) > 0.01f)
             {
                 _textFont.Dispose();
-                _textFont = new Font("Segoe UI Semibold", chosen);
+                _textFont = AppFonts.Body(chosen);
             }
         }
 

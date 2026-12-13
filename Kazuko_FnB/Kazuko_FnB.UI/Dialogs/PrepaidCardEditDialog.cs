@@ -160,7 +160,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildFields()
         {
             float s = Dpi;
-            _summaryFont = new Font("Segoe UI Semibold", 9.5f);
+            _summaryFont = AppFonts.Body(9.5f);
             int pad = (int)(12 * s);
             int w = Body.ClientSize.Width;
 

@@ -216,15 +216,17 @@ namespace Kazuko_FnB.UI
         /// <summary>
         /// Tô nút theo spec style-chung: mọi nút cùng kiểu cam 3D (S1) bất kể tag ("primary", "muted", rỗng…);
         /// "danger" = nền đỏ, chữ trắng đậm (S2); "selected" = cam, vẽ lún (nút bật/tắt đang chọn).
+        /// Spec style-v8: tag vai trò "add", "edit", "excel", "print", "neutral" lấy màu theo <see cref="RoleColor"/>, chữ trắng.
         /// </summary>
         public static void ApplyButton(FlatButton b, ThemeTokens t, string tag)
         {
             b.SurfaceColor = b.Parent != null ? b.Parent.BackColor : t.Background;
             b.BorderColor = Color.Empty;
             bool danger = tag == "danger";
-            if (danger)
+            Color role = RoleColor(t, tag);
+            if (!role.IsEmpty)
             {
-                b.FillColor = t.Danger;
+                b.FillColor = role;
                 b.TextColor = Color.White;
             }
             else
@@ -235,6 +237,24 @@ namespace Kazuko_FnB.UI
             b.Selected = tag == "selected";
             SetBold(b, danger);
             b.Invalidate();
+        }
+
+        /// <summary>
+        /// Màu nút theo việc (spec style-v8 V8-1, V8-2): "danger" đỏ, "add" xanh lá, "edit" xanh dương, "excel" xanh rêu,
+        /// "print" tím, "neutral" xám (nút Đóng). Tag khác trả Empty = nút cam như S1.
+        /// </summary>
+        internal static Color RoleColor(ThemeTokens t, string tag)
+        {
+            switch (tag)
+            {
+                case "danger": return t.Danger;
+                case "add": return t.RoleAdd;
+                case "edit": return t.RoleEdit;
+                case "excel": return t.RoleExcel;
+                case "print": return t.RolePrint;
+                case "neutral": return t.Neutral;
+                default: return Color.Empty;
+            }
         }
 
         /// <summary>Đổi đậm/thường cho chữ nút; chỉ tạo Font mới khi kiểu thực sự đổi.</summary>

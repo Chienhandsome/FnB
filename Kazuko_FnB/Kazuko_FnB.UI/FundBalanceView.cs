@@ -72,7 +72,7 @@ namespace Kazuko_FnB.UI
             _repository = new FundRepository(session.DatabasePath);
             DoubleBuffered = true;
             float s = DeviceDpi / 96f;
-            var font = new Font("Segoe UI", 10f);
+            var font = AppFonts.Body(10f);
 
             BuildFilters(s, font);
             _openingCard = AddCard(s, "Tồn đầu kỳ");
@@ -95,7 +95,7 @@ namespace Kazuko_FnB.UI
                 Height = (int)(32 * s),
                 Padding = new Padding((int)(8 * s), 0, 0, 0),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Segoe UI Semibold", 10f)
+                Font = AppFonts.Body(10f)
             };
             _tree.Font = font;
             _tree.ItemHeight = (int)(32 * s); // đủ cao để chạm trên màn cảm ứng
@@ -177,8 +177,8 @@ namespace Kazuko_FnB.UI
             var card = new Card
             {
                 Box = new Panel { Tag = "surface", Size = new Size((int)(168 * s), (int)(58 * s)), Margin = new Padding((int)(4 * s)) },
-                Caption = new Label { Text = caption, Tag = "muted", Dock = DockStyle.Top, Height = (int)(24 * s), Padding = new Padding((int)(8 * s), (int)(4 * s), 0, 0), Font = new Font("Segoe UI", 9f) },
-                Value = new Label { Dock = DockStyle.Fill, Padding = new Padding((int)(8 * s), 0, (int)(8 * s), 0), TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI Semibold", 13f), AutoEllipsis = true }
+                Caption = new Label { Text = caption, Tag = "muted", Dock = DockStyle.Top, Height = (int)(24 * s), Padding = new Padding((int)(8 * s), (int)(4 * s), 0, 0), Font = AppFonts.Body(9f) },
+                Value = new Label { Dock = DockStyle.Fill, Padding = new Padding((int)(8 * s), 0, (int)(8 * s), 0), TextAlign = ContentAlignment.MiddleRight, Font = AppFonts.Body(13f), AutoEllipsis = true }
             };
             card.Box.Controls.Add(card.Value);
             card.Box.Paint += (o, e) => ControlPaint.DrawBorder(e.Graphics, card.Box.ClientRectangle, Draw.StrongBorder(ThemeManager.Current), ButtonBorderStyle.Solid); // ô số liệu có viền, tách khỏi nền

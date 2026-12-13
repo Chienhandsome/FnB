@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Controls
         public ThemedContextMenu()
         {
             float s = DeviceDpi / 96f;
-            Font = new Font("Segoe UI", 10f);
+            Font = AppFonts.Body(10f);
             ShowImageMargin = false;
             ShowCheckMargin = false;
             DropShadowEnabled = true;

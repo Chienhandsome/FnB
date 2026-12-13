@@ -66,6 +66,14 @@ namespace Kazuko_FnB.Theme
             Add(list, "Màu thông tin / Bề mặt", t.Info, t.Surface, TextMinimum);
             Add(list, "Màu thông tin / Nền", t.Info, t.Background, TextMinimum);
             Add(list, "Màu chính / Nền (icon, viền)", t.Primary, t.Background, UiMinimum);
+            // Nút theo việc (spec style-v8): chữ trắng trên nền nút.
+            Add(list, "Chữ trắng / Nút Thêm", Color.White, t.RoleAdd, TextMinimum);
+            Add(list, "Chữ trắng / Nút Sửa", Color.White, t.RoleEdit, TextMinimum);
+            Add(list, "Chữ trắng / Nút Excel", Color.White, t.RoleExcel, TextMinimum);
+            Add(list, "Chữ trắng / Nút In", Color.White, t.RolePrint, TextMinimum);
+            Add(list, "Chữ trắng / Nút Đóng", Color.White, t.Neutral, TextMinimum);
+            Add(list, "Chữ trắng / Nút Xóa", Color.White, t.Danger, TextMinimum);
+            Add(list, "Chữ / Ô bắt buộc", t.Text, t.RequiredFill, TextMinimum);
             return list;
         }
 

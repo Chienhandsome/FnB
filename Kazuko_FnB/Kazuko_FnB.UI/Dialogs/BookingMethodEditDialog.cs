@@ -5,6 +5,7 @@ using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -48,8 +49,8 @@ namespace Kazuko_FnB.UI.Dialogs
             lblNote.TextAlign = ContentAlignment.MiddleLeft;
             _name.SetBounds((int)(126 * s), (int)(14 * s), (int)(280 * s), (int)(32 * s));
             _note.SetBounds((int)(126 * s), (int)(56 * s), (int)(280 * s), (int)(32 * s));
-            _name.Inner.Font = new Font("Segoe UI", 10f);
-            _note.Inner.Font = new Font("Segoe UI", 10f);
+            _name.Inner.Font = AppFonts.Body(10f);
+            _note.Inner.Font = AppFonts.Body(10f);
             _name.Inner.MaxLength = 255;
             _note.Inner.MaxLength = 255;
             _name.TabIndex = 0;

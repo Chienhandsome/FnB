@@ -173,7 +173,7 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildDefaultsTab();
             BuildPriceTab();
             BuildAccessTab();
-            _tabs.Font = new Font("Segoe UI", 10f);
+            _tabs.Font = AppFonts.Body(10f);
             _tabs.TabPages.Add(_tabMain);
             if (SystemConfig.SuDungMatHangMacDinh)
                 _tabs.TabPages.Add(_tabDefaults);

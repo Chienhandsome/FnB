@@ -285,7 +285,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnDelete.Click += delegate { DeleteCurrent(); };
             _btnDelete.Height = (int)(26 * s);
             _btnDelete.Width = (int)(70 * s);
-            _btnDelete.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _btnDelete.Font = AppFonts.Bold(10f);
             _btnDelete.Dock = DockStyle.Right;
             _btnDelete.Margin = new Padding(0, (int)(2 * s), 0, 0);
             bar.Controls.Add(left);
@@ -320,13 +320,13 @@ namespace Kazuko_FnB.UI.Dialogs
             // Hàng 1: Ngày / Số phiếu / Đặt lúc / Đặt tiền trước.
             Place(FieldLabel("Ngày"), top, 0, 7, 86, 20);
             Place(_dtNgay, top, 91, 5, 106, 24);
-            _dtNgay.Inner.Font = new Font("Segoe UI", 10f);
+            _dtNgay.Inner.Font = AppFonts.Body(10f);
             Place(FieldLabel("Số phiếu"), top, 198, 7, 70, 20);
             Place(_txtNumber, top, 272, 7, 108, 20);
-            _txtNumber.Font = new Font("Segoe UI", 10f);
+            _txtNumber.Font = AppFonts.Body(10f);
             Place(FieldLabel("Đặt lúc"), top, 381, 7, 65, 20);
             Place(_dtGioDat, top, 448, 5, 68, 24);
-            _dtGioDat.Inner.Font = new Font("Segoe UI", 10f);
+            _dtGioDat.Inner.Font = AppFonts.Body(10f);
             Place(_btnDeposit, top, 522, 4, 138, 23);
             _btnDeposit.Click += delegate { OpenDeposit(); };
 
@@ -348,33 +348,33 @@ namespace Kazuko_FnB.UI.Dialogs
             // Hàng 3: Phòng/Bàn + Chọn.
             Place(FieldLabel(BookingRules.RoomLabel), top, 0, 60, 86, 20);
             Place(_txtRooms, top, 91, 60, 306, 20);
-            _txtRooms.Font = new Font("Segoe UI", 10f);
+            _txtRooms.Font = AppFonts.Body(10f);
             Place(_btnPickRoom, top, 403, 57, 113, 26);
             _btnPickRoom.Click += delegate { OpenRoomPicker(); };
 
             // Hàng 4–8: khách hàng, người đặt, địa chỉ, phương thức, ghi chú.
             Place(FieldLabel("Khách hàng"), top, 0, 87, 86, 20);
             Place(_customer, top, 92, 87, 424, 21);
-            _customer.Font = new Font("Segoe UI", 10f);
+            _customer.Font = AppFonts.Body(10f);
             _customer.ValueChanged += delegate { OnCustomerChanged(); };
             Place(FieldLabel("Người đặt:"), top, 0, 114, 86, 20);
             Place(_txtTenKhach, top, 92, 114, 114, 20);
-            _txtTenKhach.Font = new Font("Segoe UI", 10f);
+            _txtTenKhach.Font = AppFonts.Body(10f);
             Place(FieldLabel("Điện thoại"), top, 207, 114, 82, 20);
             Place(_txtDienThoai, top, 290, 114, 226, 20);
-            _txtDienThoai.Font = new Font("Segoe UI", 10f);
+            _txtDienThoai.Font = AppFonts.Body(10f);
             Place(FieldLabel("Địa chỉ"), top, 0, 141, 86, 20);
             Place(_txtDiaChi, top, 92, 141, 424, 20);
-            _txtDiaChi.Font = new Font("Segoe UI", 10f);
+            _txtDiaChi.Font = AppFonts.Body(10f);
             Place(FieldLabel("Đặt qua"), top, 0, 167, 86, 20);
             Place(_method, top, 92, 167, 114, 21);
-            _method.Font = new Font("Segoe UI", 10f);
+            _method.Font = AppFonts.Body(10f);
             Place(FieldLabel("Mục đích"), top, 207, 167, 82, 20);
             Place(_purpose, top, 290, 167, 226, 21);
-            _purpose.Font = new Font("Segoe UI", 10f);
+            _purpose.Font = AppFonts.Body(10f);
             Place(FieldLabel("Yêu cầu khác"), top, 0, 194, 86, 40);
             Place(_txtNote, top, 92, 194, 424, 51);
-            _txtNote.Font = new Font("Segoe UI", 10f);
+            _txtNote.Font = AppFonts.Body(10f);
 
             BuildMoneyPanel(top);
         }
@@ -384,7 +384,7 @@ namespace Kazuko_FnB.UI.Dialogs
             dt.CustomFormat = "dd/MM/yyyy HH:mm";
             dt.ShowCheckBox = true;
             dt.Checked = false;
-            dt.Inner.Font = new Font("Segoe UI", 9.5f);
+            dt.Inner.Font = AppFonts.Body(9.5f);
         }
 
         private void BuildMoneyPanel(Panel top)
@@ -395,7 +395,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 Text = "Tiền",
                 Dock = DockStyle.Right,
                 Width = (int)(301 * s),
-                Font = new Font("Segoe UI Semibold", 10f)
+                Font = AppFonts.Body(10f)
             };
             top.Controls.Add(box);
 
@@ -422,7 +422,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Place(FieldLabel("Tổng cộng"), box, 6, 152, 118, 20);
             Place(_numTongCong, box, 129, 148, 163, 26);
             SetupMoneyBox(_numTongCong, true);
-            _numTongCong.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _numTongCong.Font = AppFonts.Bold(10f);
 
             _numTileGiamGia.ValueChanged += delegate { if (!_loading && !_recalc) { _discountByMoney = false; RecalcTotals(); OnDirtyChanged(); } };
             _numTienGiamGia.ValueChanged += delegate { if (!_loading && !_recalc) { _discountByMoney = true; RecalcTotals(); OnDirtyChanged(); } };
@@ -437,7 +437,7 @@ namespace Kazuko_FnB.UI.Dialogs
             num.Minimum = 0m;
             num.Maximum = 999999999999m;
             num.TextAlign = HorizontalAlignment.Right;
-            num.Font = new Font("Segoe UI", 10f);
+            num.Font = AppFonts.Body(10f);
             num.ReadOnly = readOnly;
         }
 
@@ -447,7 +447,7 @@ namespace Kazuko_FnB.UI.Dialogs
             num.Minimum = 0m;
             num.Maximum = 100m;
             num.TextAlign = HorizontalAlignment.Right;
-            num.Font = new Font("Segoe UI", 10f);
+            num.Font = AppFonts.Body(10f);
         }
 
         private void BuildBottom()
@@ -472,7 +472,7 @@ namespace Kazuko_FnB.UI.Dialogs
             var lblSearch = new Label { Text = "Tìm (F3)", AutoSize = true };
             lblSearch.SetBounds(0, (int)(6 * s), (int)(60 * s), (int)(20 * s));
             _txtSearch.SetBounds((int)(64 * s), (int)(4 * s), (int)(160 * s), (int)(24 * s));
-            _txtSearch.Font = new Font("Segoe UI", 10f);
+            _txtSearch.Font = AppFonts.Body(10f);
             _txtSearch.TextChanged += delegate { RebuildProductGrid(); };
             var lblQty = new Label { Text = "Số lượng", AutoSize = true };
             lblQty.SetBounds((int)(230 * s), (int)(6 * s), (int)(68 * s), (int)(20 * s));
@@ -481,7 +481,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _numQty.Minimum = 0m;
             _numQty.Maximum = 1000000m;
             _numQty.Value = 1m;
-            _numQty.Font = new Font("Segoe UI", 10f);
+            _numQty.Font = AppFonts.Body(10f);
             _numQty.TextAlign = HorizontalAlignment.Right;
             _numQty.KeyDown += delegate(object sender, KeyEventArgs e)
             {
@@ -561,8 +561,8 @@ namespace Kazuko_FnB.UI.Dialogs
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = (int)(44 * s);
             grid.RowTemplate.Height = (int)(26 * s);
-            grid.Font = new Font("Segoe UI", 10f);
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            grid.Font = AppFonts.Body(10f);
+            grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
         }
 
         private void AddMoneyColumn(DataGridView grid, string name, string header, int width96)

@@ -56,10 +56,10 @@ namespace Kazuko_FnB.UI.Dialogs
             Text = title;
             ClientSize = new Size((int)(widthAt96 * s), (int)(heightAt96 * s));
 
-            _title.Font = new Font("Segoe UI Semibold", 12f);
+            _title.Font = AppFonts.Body(12f);
             _title.Text = title;
             _title.SetBounds((int)(16 * s), (int)(8 * s), 4000, (int)(26 * s));
-            _subtitle.Font = new Font("Segoe UI", 9f);
+            _subtitle.Font = AppFonts.Body(9f);
             _subtitle.Text = subtitle ?? "";
             _subtitle.SetBounds((int)(16 * s), (int)(34 * s), 4000, (int)(20 * s));
             _header.Height = (int)(60 * s);

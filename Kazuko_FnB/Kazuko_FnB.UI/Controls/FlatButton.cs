@@ -30,6 +30,25 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Màu viền; Empty = tự lấy màu nền tối hơn.</summary>
         public Color BorderColor { get; set; }
 
+        private Image _icon;
+
+        /// <summary>
+        /// Icon vẽ bên trái chữ (spec style-v8 §2), cỡ <see cref="IconSize"/> × DPI, cách chữ 6px; cụm icon + chữ căn giữa nút.
+        /// Null = vẽ như cũ (chỉ chữ). Nút không sở hữu ảnh (ảnh dùng chung từ IconCatalog), không Dispose.
+        /// </summary>
+        public Image Icon
+        {
+            get { return _icon; }
+            set
+            {
+                _icon = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>Cỡ icon ở 96 DPI.</summary>
+        public int IconSize { get; set; } = 18;
+
         /// <summary>Nút bật/tắt đang chọn (vd Lưới/Xem trước, tab vai trò): vẽ lún như đang nhấn.</summary>
         public bool Selected
         {
@@ -156,15 +175,46 @@ namespace Kazuko_FnB.UI.Controls
             Rectangle textRect = Rectangle.Round(body);
             if (sunken)
                 textRect.Offset(0, Math.Max(1, (int)Math.Round(s)));
-            TextRenderer.DrawText(g, Text, Font, textRect, TextColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-                TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+            if (_icon != null)
+                DrawIconAndText(g, textRect, s, flags);
+            else
+                TextRenderer.DrawText(g, Text, Font, textRect, TextColor, flags | TextFormatFlags.HorizontalCenter);
 
             if (Focused && ShowFocusCues)
             {
                 using (var pen = new Pen(Draw.Mix(TextColor, fill, 0.35f), 1f) { DashStyle = DashStyle.Dot })
                 using (GraphicsPath inner = Draw.Rounded(new RectangleF(3.5f, 3.5f, Width - 8f, Height - 8f - shadow), Math.Max(0, Radius - 3)))
                     g.DrawPath(pen, inner);
+            }
+        }
+
+        /// <summary>Vẽ cụm icon + chữ căn giữa; nút hẹp thì chữ co lại (dấu …), icon giữ nguyên cỡ.</summary>
+        private void DrawIconAndText(Graphics g, Rectangle area, float s, TextFormatFlags flags)
+        {
+            int iconPx = (int)Math.Round(IconSize * s);
+            int gap = string.IsNullOrEmpty(Text) ? 0 : (int)Math.Round(6 * s);
+            int pad = (int)Math.Round(8 * s);
+            int textW = string.IsNullOrEmpty(Text) ? 0 : TextRenderer.MeasureText(g, Text, Font, Size.Empty, flags).Width;
+            int maxText = Math.Max(0, area.Width - pad * 2 - iconPx - gap);
+            textW = Math.Min(textW, maxText);
+            int x = area.X + Math.Max(pad, (area.Width - (iconPx + gap + textW)) / 2);
+            int iy = area.Y + (area.Height - iconPx) / 2;
+
+            InterpolationMode old = g.InterpolationMode;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            if (Enabled)
+                g.DrawImage(_icon, new Rectangle(x, iy, iconPx, iconPx));
+            else
+                using (var scaled = new Bitmap(_icon, iconPx, iconPx))
+                    ControlPaint.DrawImageDisabled(g, scaled, x, iy, EffectiveFill());
+            g.InterpolationMode = old;
+
+            if (textW > 0)
+            {
+                var tr = new Rectangle(x + iconPx + gap, area.Y, textW, area.Height);
+                TextRenderer.DrawText(g, Text, Font, tr, TextColor, flags | TextFormatFlags.Left);
             }
         }
     }

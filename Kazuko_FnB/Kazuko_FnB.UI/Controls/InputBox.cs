@@ -8,6 +8,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -78,7 +79,7 @@ namespace Kazuko_FnB.UI.Controls
             SurfaceColor = Color.White;
 
             _box.BorderStyle = BorderStyle.None;
-            _box.Font = new Font("Segoe UI", 11f);
+            _box.Font = AppFonts.Body(11f);
             _box.GotFocus += delegate { _focused = true; Invalidate(); };
             _box.LostFocus += delegate { _focused = false; Invalidate(); };
             _box.TextChanged += delegate { OnTextChanged(EventArgs.Empty); };

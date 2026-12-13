@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -47,7 +47,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnDelete.Click += delegate { DeleteCurrent(); };
             _btnDelete.Height = (int)(26 * s);
             _btnDelete.Width = (int)(70 * s);
-            _btnDelete.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _btnDelete.Font = AppFonts.Bold(10f);
             _btnDelete.Dock = DockStyle.Right;
             _btnDelete.Margin = new Padding(0, (int)(2 * s), 0, 0);
             bar.Controls.Add(left);
@@ -82,7 +82,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BuildMainTab()
         {
-            _lblName.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _lblName.Font = AppFonts.Bold(10f);
             var form = new FieldLayout(_tabMain, Dpi, ContentWidth96 - 76,
                 _lblName, _lblImage, _lblIcon, _lblShowTab, _lblPriceLevel, _lblWarehouse, _lblTemplate, _lblNote);
 
@@ -186,8 +186,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _defaultsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _defaultsGrid.ColumnHeadersHeight = (int)(34 * s);
             _defaultsGrid.RowTemplate.Height = (int)(28 * s);
-            _defaultsGrid.Font = new Font("Segoe UI", 10f);
-            _defaultsGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _defaultsGrid.Font = AppFonts.Body(10f);
+            _defaultsGrid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             var colProduct = new DataGridViewComboBoxColumn
             {
                 Name = "colProduct",
@@ -247,8 +247,8 @@ namespace Kazuko_FnB.UI.Dialogs
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = (int)(34 * s);
             grid.RowTemplate.Height = (int)(28 * s);
-            grid.Font = new Font("Segoe UI", 10f);
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            grid.Font = AppFonts.Body(10f);
+            grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             grid.Columns.Add(new DataGridViewCheckBoxColumn
             {
                 Name = "colSel",

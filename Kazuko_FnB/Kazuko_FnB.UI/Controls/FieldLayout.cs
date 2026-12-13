@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -29,7 +30,7 @@ namespace Kazuko_FnB.UI.Controls
             _s = dpi;
             _right = right;
             int max = 0;
-            using (var normal = new Font("Segoe UI", 10f))
+            using (var normal = AppFonts.Body(10f))
             {
                 foreach (Label l in labels)
                 {
@@ -85,7 +86,7 @@ namespace Kazuko_FnB.UI.Controls
         public void Pair(Label first, Control firstEditor, Label second, Control secondEditor)
         {
             int secondLabel;
-            using (var font = new Font("Segoe UI", 10f))
+            using (var font = AppFonts.Body(10f))
                 secondLabel = (int)Math.Ceiling(TextRenderer.MeasureText(second.Text, font).Width / _s) + 8;
             int editor = (_right - EditorX - secondLabel - 2 * Gap) / 2;
             PlaceLabel(first, Left, _labelWidth);

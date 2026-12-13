@@ -116,13 +116,13 @@ namespace Kazuko_FnB.UI
             _bar.Controls.Add(_refresh);
             _bar.Controls.Add(_count);
 
-            _search.Inner.Font = new Font("Segoe UI", 10f);
+            _search.Inner.Font = AppFonts.Body(10f);
             _search.Placeholder = "Tìm... (F3)";
             _search.Height = (int)(32 * s); // cao bằng nút trên thanh (LayoutBar: bar 52 - 2×lề 10)
             _search.TextChanged += delegate { ApplyFilter(); };
             _refresh.Click += delegate { Reload(); };
-            _count.Font = new Font("Segoe UI", 9.5f);
-            _empty.Font = new Font("Segoe UI", 11f);
+            _count.Font = AppFonts.Body(9.5f);
+            _empty.Font = AppFonts.Body(11f);
 
             _grid.Dock = DockStyle.Fill;
             _grid.ReadOnly = true;
@@ -136,8 +136,8 @@ namespace Kazuko_FnB.UI
             _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _grid.ColumnHeadersHeight = (int)(34 * s);
             _grid.RowTemplate.Height = (int)(28 * s);
-            _grid.Font = new Font("Segoe UI", 10f);
-            _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _grid.Font = AppFonts.Body(10f);
+            _grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
             _grid.AccessibleName = _title;
             typeof(DataGridView).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_grid, true, null);
@@ -269,7 +269,7 @@ namespace Kazuko_FnB.UI
             _tree.HideSelection = false;
             _tree.ShowLines = true;
             _tree.ShowRootLines = true;
-            _tree.Font = new Font("Segoe UI", 10f);
+            _tree.Font = AppFonts.Body(10f);
             _tree.ItemHeight = (int)(26 * s);
             _tree.ShowNodeToolTips = true;
             _tree.DrawMode = TreeViewDrawMode.OwnerDrawText;
@@ -1075,7 +1075,7 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
             _btnAdd.Tag = "primary";
             _btnRemove.Tag = "danger";
-            _removeFont = new Font("Segoe UI Semibold", 10f);
+            _removeFont = AppFonts.Body(10f);
             _btnRemove.Font = _removeFont;
             _btnAdd.Click += delegate { if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (IsFundCatalogMode) AddFundCatalogItem(); else if (_warehouseMode) AddWarehouse(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) ShowEmployeeAddMenu(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddProduct(); };
             _btnEdit.Click += delegate { if (_roomMode) EditRoom(); else if (_customerMode) EditCustomer(); else if (IsFundCatalogMode) EditFundCatalogItem(); else if (_warehouseMode) EditWarehouse(); else if (_storeMode) EditStore(); else if (_supplierMode) EditSupplier(); else if (_giftVoucherMode) EditGiftVoucher(); else if (_promotionMode) EditPromotion(); else if (_employeeMode) EditEmployee(); else if (_shiftMode) EditShift(); else if (_rewardPenaltyMode) EditRewardPenalty(); else if (_repairNoticeMode) EditRepairNotice(); else if (_wifiPasswordMode) EditWifiPassword(); else if (_prepaidCardMode) EditPrepaidCard(); else EditProduct(); };
@@ -1116,7 +1116,7 @@ namespace Kazuko_FnB.UI
 
         private void BuildInfoTab()
         {
-            var page = new TabPage("Thông tin") { Font = new Font("Segoe UI", 10f) }; // cùng cỡ chữ lưới/cây
+            var page = new TabPage("Thông tin") { Font = AppFonts.Body(10f) }; // cùng cỡ chữ lưới/cây
             AddAuditLabel(page, "Khởi tạo:", _lblCreated, 10, 12, 150);
             AddAuditLabel(page, "Khởi tạo bởi:", _lblCreatedBy, 330, 12, 115);
             AddAuditLabel(page, "Sửa đổi gần nhất:", _lblModified, 10, 42, 150);

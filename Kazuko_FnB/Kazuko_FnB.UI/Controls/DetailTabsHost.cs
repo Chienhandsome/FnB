@@ -20,8 +20,8 @@ namespace Kazuko_FnB.UI.Controls
         public static void Configure(DataGridView g)
         {
             float s = g.DeviceDpi / 96f;
-            g.Font = new Font("Segoe UI", 10f);
-            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            g.Font = AppFonts.Body(10f);
+            g.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             g.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             g.ColumnHeadersHeight = (int)(32 * s);
@@ -52,7 +52,7 @@ namespace Kazuko_FnB.UI.Controls
                 Text = text,
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 10.5f),
+                Font = AppFonts.Body(10.5f),
                 Visible = false
             };
             g.Controls.Add(empty);

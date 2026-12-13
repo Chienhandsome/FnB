@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
         // Thông báo "đã lưu": dòng chữ nằm trong thanh nút cuối, bên trái (không chồng lên nội dung).
         private readonly Label _toast = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, Visible = false, Dock = DockStyle.Left };
         private readonly Timer _toastTimer = new Timer { Interval = 2600 };
-        private readonly Font _toastFont = new Font("Segoe UI Semibold", 10f);
+        private readonly Font _toastFont = AppFonts.Body(10f);
         private ThemeTokens _saved;
         private ThemeTokens _selected;
         private int _columns = 4;

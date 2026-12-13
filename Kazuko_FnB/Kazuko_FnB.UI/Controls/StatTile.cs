@@ -6,6 +6,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -42,8 +43,8 @@ namespace Kazuko_FnB.UI.Controls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            _captionFont = new Font("Segoe UI", 10f, FontStyle.Bold);
-            _valueFont = new Font("Segoe UI", 14f, FontStyle.Bold);
+            _captionFont = AppFonts.Bold(10f);
+            _valueFont = AppFonts.Bold(14f);
             PageColor = Color.White;
             SurfaceColor = Color.White;
             BorderColor = Color.Gray;

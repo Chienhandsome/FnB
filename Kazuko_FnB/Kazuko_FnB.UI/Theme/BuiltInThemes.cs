@@ -31,7 +31,13 @@ namespace Kazuko_FnB.Theme
             Danger = Color.FromArgb(176, 32, 22),
             Warning = Color.FromArgb(178, 92, 0),
             Success = Color.FromArgb(22, 116, 44),
-            Info = Color.FromArgb(16, 95, 190)
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214)
         };
 
         public static readonly ThemeTokens Coffee = new ThemeTokens
@@ -51,7 +57,13 @@ namespace Kazuko_FnB.Theme
             Danger = Color.FromArgb(176, 32, 22),
             Warning = Color.FromArgb(178, 92, 0),
             Success = Color.FromArgb(22, 116, 44),
-            Info = Color.FromArgb(16, 95, 190)
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214)
         };
 
         public static readonly ThemeTokens Matcha = new ThemeTokens
@@ -71,7 +83,13 @@ namespace Kazuko_FnB.Theme
             Danger = Color.FromArgb(176, 32, 22),
             Warning = Color.FromArgb(178, 92, 0),
             Success = Color.FromArgb(22, 116, 44),
-            Info = Color.FromArgb(16, 95, 190)
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214)
         };
 
         public static readonly ThemeTokens Ocean = new ThemeTokens
@@ -91,7 +109,13 @@ namespace Kazuko_FnB.Theme
             Danger = Color.FromArgb(176, 32, 22),
             Warning = Color.FromArgb(178, 92, 0),
             Success = Color.FromArgb(22, 116, 44),
-            Info = Color.FromArgb(16, 95, 190)
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214)
         };
 
         /// <summary>Bảng màu mặc định (Cam Nắng).</summary>

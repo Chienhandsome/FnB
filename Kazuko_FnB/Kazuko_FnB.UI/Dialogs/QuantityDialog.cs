@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -34,7 +35,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _odd.Minimum = 0m;
             _odd.Maximum = 1000000m;
             _odd.Value = oddDefault < 0m ? 0m : (oddDefault > _odd.Maximum ? _odd.Maximum : oddDefault);
-            _odd.Font = new Font("Segoe UI", 10f);
+            _odd.Font = AppFonts.Body(10f);
             _odd.TextAlign = HorizontalAlignment.Right;
 
             var lblEven = new Label { Text = "Số lượng chẵn" + (item == null || string.IsNullOrEmpty(item.BigUnitName) ? "" : " (" + item.BigUnitName + ")"), AutoSize = true };
@@ -44,7 +45,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _even.Minimum = 0m;
             _even.Maximum = 1000000m;
             _even.Value = 0m;
-            _even.Font = new Font("Segoe UI", 10f);
+            _even.Font = AppFonts.Body(10f);
             _even.TextAlign = HorizontalAlignment.Right;
             _even.Enabled = item != null && item.HasBigUnit;
 

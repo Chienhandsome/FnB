@@ -7,6 +7,7 @@ using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -31,7 +32,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Text = "MỜI BẠN CHỌN NHÓM NGƯỜI DÙNG BÊN PHÍA TRÁI ĐỂ PHÂN QUYỀN",
             AutoSize = false,
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI Semibold", 12f),
+            Font = AppFonts.Body(12f),
             TextAlign = ContentAlignment.TopLeft
         };
         private readonly RolesPanel _roles;

@@ -7,6 +7,7 @@ using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -72,8 +73,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _grid.ColumnHeadersHeight = (int)(34 * s);
             _grid.RowTemplate.Height = (int)(28 * s);
-            _grid.Font = new Font("Segoe UI", 10f);
-            _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _grid.Font = AppFonts.Body(10f);
+            _grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _grid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colArea",

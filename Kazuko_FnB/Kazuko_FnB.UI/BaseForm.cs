@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI
         public BaseForm()
         {
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 10f);
+            Font = AppFonts.Body(10f);
             if (BrandLogo.AppIcon != null)
                 Icon = BrandLogo.AppIcon;
             ThemeManager.ThemeChanged += HandleThemeChanged;

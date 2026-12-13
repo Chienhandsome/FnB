@@ -94,7 +94,7 @@ namespace Kazuko_FnB.UI
             // panel lọc/tiêu đề đè (trước đây cây bị che nên chỉ thấy nút cuối).
             _treeBar.BringToFront();
             _tree.BringToFront();
-            _tree.Font = new Font("Segoe UI", 10f); // cùng font/chiều cao dòng với cây của CatalogView
+            _tree.Font = AppFonts.Body(10f); // cùng font/chiều cao dòng với cây của CatalogView
             _tree.ItemHeight = (int)(26 * s);
             _split.Panel2.Controls.Add(_grid);
             _split.Panel2.Controls.Add(_bar);
@@ -156,7 +156,7 @@ namespace Kazuko_FnB.UI
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             for (int i = 0; i < 4; i++)
                 panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 36 * s));
-            Font fieldFont = new Font("Segoe UI", 10f);
+            Font fieldFont = AppFonts.Body(10f);
             _txtNumber.Inner.KeyDown += OnKeyDown;
             _dtFrom.Value = DateTime.Today.AddDays(-30);
             _dtFrom.Inner.KeyDown += OnKeyDown;
@@ -179,7 +179,7 @@ namespace Kazuko_FnB.UI
                 Dock = DockStyle.Top,
                 Height = (int)(26 * s),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Segoe UI Semibold", 10f)
+                Font = AppFonts.Body(10f)
             };
             _split.Panel1.Controls.Add(treeTitle);
             treeTitle.BringToFront(); // tiêu đề nằm ngay trên cây, dưới các ô lọc
@@ -620,7 +620,7 @@ namespace Kazuko_FnB.UI
         private void BuildBottom(float s)
         {
             _bottom.Height = (int)(220 * s);
-            var info = new TabPage("Thông tin") { Font = new Font("Segoe UI", 10f) };
+            var info = new TabPage("Thông tin") { Font = AppFonts.Body(10f) };
             AddInfoLabel(info, "Khởi tạo:", _lblCreated, 10, 12, 150, s);
             AddInfoLabel(info, "Khởi tạo bởi:", _lblCreatedBy, 330, 12, 115, s);
             AddInfoLabel(info, "Sửa đổi gần nhất:", _lblModified, 10, 42, 150, s);
@@ -672,7 +672,7 @@ namespace Kazuko_FnB.UI
             {
                 b.Height = (int)(32 * s);
                 b.Margin = new Padding(0, 0, (int)(5 * s), 0);
-                b.Font = new Font("Segoe UI", 9.5f); // cùng cỡ chữ nút các màn danh mục khác → 9 nút vừa một hàng
+                b.Font = AppFonts.Body(9.5f); // cùng cỡ chữ nút các màn danh mục khác → 9 nút vừa một hàng
                 // Rộng theo chữ (trước đây nút bị cắt "Thêm ...", "Chỉnh ...").
                 b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(22 * s);
                 flow.Controls.Add(b);
@@ -688,7 +688,7 @@ namespace Kazuko_FnB.UI
             _count.Width = (int)(100 * s);
             _count.Dock = DockStyle.Right;
             _count.Padding = new Padding(0, 0, (int)(12 * s), 0); // lề phải: nhãn đếm không còn sát mép
-            _count.Font = new Font("Segoe UI", 9.5f);
+            _count.Font = AppFonts.Body(9.5f);
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_count);
             ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt ("P...")
@@ -708,8 +708,8 @@ namespace Kazuko_FnB.UI
             _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _grid.ColumnHeadersHeight = (int)(34 * s);
             _grid.RowTemplate.Height = (int)(28 * s);
-            _grid.Font = new Font("Segoe UI", 10f);
-            _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _grid.Font = AppFonts.Body(10f);
+            _grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
             AddGridColumn("colDate", "Ngày", 90, typeof(DateTime), "dd/MM/yyyy");
             AddGridColumn("colNumber", "Số phiếu", 110, typeof(string), null);

@@ -79,7 +79,7 @@ namespace Kazuko_FnB.UI
             _chkVoucherUsableOnly.CheckedChanged += delegate { ApplyFilter(); };
             _bar.Controls.Add(_chkVoucherUsableOnly);
 
-            _voucherTotalFont = new Font("Segoe UI Semibold", 10f);
+            _voucherTotalFont = AppFonts.Body(10f);
             _voucherTotalBar.Height = (int)(32 * s);
             _lblVoucherTotalCaption.Font = _voucherTotalFont;
             _lblVoucherTotalValue.Font = _voucherTotalFont;

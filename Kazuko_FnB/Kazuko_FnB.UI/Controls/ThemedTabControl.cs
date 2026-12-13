@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI.Controls
             SizeMode = TabSizeMode.Normal;
             Padding = new Point((int)(14 * s), (int)(5 * s));
             ItemSize = new Size(0, (int)(30 * s));
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFonts.Body(9.5f);
             ThemeManager.ThemeChanged += OnThemeChanged;
         }
 

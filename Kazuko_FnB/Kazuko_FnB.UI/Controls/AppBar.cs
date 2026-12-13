@@ -7,6 +7,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -56,9 +57,9 @@ namespace Kazuko_FnB.UI.Controls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
-            _boldFont = new Font("Segoe UI Semibold", 10f);
-            _smallFont = new Font("Segoe UI", 8.5f);
+            Font = AppFonts.Bold(10.5f);
+            _boldFont = AppFonts.Body(10f);
+            _smallFont = AppFonts.Body(8.5f);
             _iconFont = new Font(Draw.IconFont, 9f);
             BarColor = Color.OrangeRed;
             BarTextColor = Color.White;

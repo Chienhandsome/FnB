@@ -6,6 +6,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -30,7 +31,7 @@ namespace Kazuko_FnB.UI.Controls
                      ControlStyles.Selectable, true);
             TabStop = true;
             Cursor = Cursors.Hand;
-            Font = new Font("Segoe UI Semibold", 10.5f);
+            Font = AppFonts.Body(10.5f);
             TrackColor = Color.Gainsboro;
             PillColor = Color.White;
             SelectedTextColor = Color.Black;

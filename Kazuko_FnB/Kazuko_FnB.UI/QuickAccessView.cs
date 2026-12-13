@@ -339,11 +339,11 @@ namespace Kazuko_FnB.UI
         public PlaceholderView(string title)
         {
             _title.Text = title;
-            _title.Font = new Font("Segoe UI Semibold", 18f);
+            _title.Font = AppFonts.Body(18f);
             _title.AutoSize = false;
             _title.TextAlign = ContentAlignment.BottomCenter;
             _note.Text = "Chức năng này sẽ được bổ sung ở các bước sau.";
-            _note.Font = new Font("Segoe UI", 11f);
+            _note.Font = AppFonts.Body(11f);
             _note.AutoSize = false;
             _note.TextAlign = ContentAlignment.TopCenter;
             Controls.Add(_title);

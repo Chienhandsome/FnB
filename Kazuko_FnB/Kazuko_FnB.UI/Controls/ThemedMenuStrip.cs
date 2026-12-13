@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI.Controls
             Dock = DockStyle.None;
             AutoSize = false;
             ShowItemToolTips = false;
-            Font = new Font("Segoe UI Semibold", 10.5f);
+            Font = AppFonts.Body(10.5f);
             Renderer = new ThemedMenuRenderer(ThemeManager.Current);
         }
 
@@ -67,7 +67,7 @@ namespace Kazuko_FnB.UI.Controls
             new[] { 0, 2, 1, 90 }       // quá hẹp: bỏ icon
         };
 
-        private static readonly Font DropDownFont = new Font("Segoe UI Semibold", 10.5f);
+        private static readonly Font DropDownFont = AppFonts.Body(10.5f);
         private float _scale;
         private int _level = -1;
 
@@ -100,7 +100,7 @@ namespace Kazuko_FnB.UI.Controls
             _level = level;
             int[] v = Levels[level];
             Font old = Font;
-            Font = new Font("Segoe UI Semibold", v[3] / 10f);
+            Font = AppFonts.Body(v[3] / 10f);
             foreach (ToolStripItem top in Items)
             {
                 top.Padding = new Padding((int)(4 * _scale), (int)(6 * _scale), (int)(v[1] * _scale), (int)(6 * _scale));

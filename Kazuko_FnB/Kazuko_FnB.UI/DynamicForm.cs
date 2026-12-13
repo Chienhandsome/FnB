@@ -104,7 +104,7 @@ namespace Kazuko_FnB.UI
         private readonly ScreenLayout _layout;
         private readonly List<Row> _rows = new List<Row>();
         private readonly Dictionary<string, Item> _byEditor = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
-        private readonly Font _font = new Font("Segoe UI", 9f);
+        private readonly Font _font = AppFonts.Body(9f);
         private readonly List<string> _skipped = new List<string>();
         private ThemeTokens _theme = ThemeManager.Current;
         private bool _built;

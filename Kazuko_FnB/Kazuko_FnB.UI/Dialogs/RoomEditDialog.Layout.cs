@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnDelete.Click += delegate { DeleteCurrent(); };
             _btnDelete.Height = (int)(26 * s);
             _btnDelete.Width = (int)(70 * s);
-            _btnDelete.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _btnDelete.Font = AppFonts.Bold(10f);
             _btnDelete.Dock = DockStyle.Right;
             _btnDelete.Margin = new Padding(0, (int)(2 * s), 0, 0);
             bar.Controls.Add(left);
@@ -82,8 +82,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BuildInfoTab()
         {
-            _lblName.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-            _lblArea.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _lblName.Font = AppFonts.Bold(10f);
+            _lblArea.Font = AppFonts.Bold(10f);
             var form = new FieldLayout(_tabInfo, Dpi, ContentWidth96 - 12, _lblName, _lblArea, _lblGroup, _lblType, _lblNote);
             form.Row(_lblName, _name);
             form.Row(_lblArea, _area);
@@ -155,8 +155,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _priceGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _priceGrid.ColumnHeadersHeight = (int)(34 * s);
             _priceGrid.RowTemplate.Height = (int)(28 * s);
-            _priceGrid.Font = new Font("Segoe UI", 10f);
-            _priceGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _priceGrid.Font = AppFonts.Body(10f);
+            _priceGrid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _priceGrid.Columns.Add(new DataGridViewCheckBoxColumn
             {
                 Name = "colSel",

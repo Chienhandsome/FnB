@@ -1782,6 +1782,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ThemeApplier.cs" />
+    <Compile Include="Theme\AppFonts.cs" />
     <Compile Include="Theme\BuiltInThemes.cs" />
     <Compile Include="Theme\ContrastChecker.cs" />
     <Compile Include="Theme\ThemeManager.cs" />

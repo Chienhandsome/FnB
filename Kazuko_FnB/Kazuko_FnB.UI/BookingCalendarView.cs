@@ -112,7 +112,7 @@ namespace Kazuko_FnB.UI
                 Location = new Point((int)(1 * s), 0),
                 Size = new Size((int)(112 * s), (int)(23 * s))
             };
-            _dtNgay.Inner.Font = new Font("Segoe UI", 9.5f);
+            _dtNgay.Inner.Font = AppFonts.Body(9.5f);
             _dtNgay.ValueChanged += delegate { _from = _dtNgay.Value.Date; Reload(); };
             _topPanel.Controls.Add(_dtNgay);
 
@@ -126,7 +126,7 @@ namespace Kazuko_FnB.UI
                     Text = op,
                     Location = new Point((int)(dayOpX[i] * s), 0),
                     Size = new Size((int)(27 * s), (int)(23 * s)),
-                    Font = new Font("Segoe UI", 9f),
+                    Font = AppFonts.Body(9f),
                     FillColor = ThemeManager.Current.Primary,
                     TextColor = ThemeManager.Current.OnPrimary,
                     SurfaceColor = ThemeManager.Current.Surface,
@@ -141,7 +141,7 @@ namespace Kazuko_FnB.UI
             {
                 Location = new Point((int)(1 * s), (int)(23 * s)),
                 Size = new Size((int)(216 * s), (int)(21 * s)),
-                Font = new Font("Segoe UI", 10f)
+                Font = AppFonts.Body(10f)
             };
             _cboType.ValueChanged += delegate
             {
@@ -168,13 +168,13 @@ namespace Kazuko_FnB.UI
 
             // Menu chuột phải trên nút số ngày: "Số ngày xem" (spec §2.1).
             _dayMenu = new ThemedContextMenu();
-            _daySubMenu = new ToolStripMenuItem("Số ngày xem") { Font = new Font("Segoe UI", 10f) };
+            _daySubMenu = new ToolStripMenuItem("Số ngày xem") { Font = AppFonts.Body(10f) };
             foreach (int d in new[] { 7, 15, 30, 60, 90 })
             {
                 int days = d;
                 var item = new ToolStripMenuItem(days.ToString(CultureInfo.InvariantCulture) + " ngày")
                 {
-                    Font = new Font("Segoe UI", 10f)
+                    Font = AppFonts.Body(10f)
                 };
                 item.Click += delegate { _days = days; Reload(); };
                 _daySubMenu.DropDownItems.Add(item);
@@ -205,7 +205,7 @@ namespace Kazuko_FnB.UI
 
         private void AddMonthItem(string text, int offsetMonths)
         {
-            var item = new ToolStripMenuItem(text) { Font = new Font("Segoe UI", 10f) };
+            var item = new ToolStripMenuItem(text) { Font = AppFonts.Body(10f) };
             item.Click += delegate
             {
                 DateTime from;
@@ -468,8 +468,8 @@ namespace Kazuko_FnB.UI
             private List<GridRow> _roomRows = new List<GridRow>();
             private bool _rowsDirty = true;
             private readonly ToolTip _tooltip = new ToolTip();
-            private readonly Font _font = new Font("Segoe UI", 10f);
-            private readonly Font _fontBold = new Font("Segoe UI", 10f, FontStyle.Bold);
+            private readonly Font _font = AppFonts.Body(10f);
+            private readonly Font _fontBold = AppFonts.Bold(10f);
 
             private string _selectedBarId;
             private bool _hasRegion;

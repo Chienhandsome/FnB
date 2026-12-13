@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildInfoTab();
             BuildRecipeTab();
             BuildOtherTab();
-            _tabs.Font = new Font("Segoe UI", 10f);
+            _tabs.Font = AppFonts.Body(10f);
             _tabs.TabPages.Add(_tabInfo);
             _tabs.TabPages.Add(_tabRecipe);
             _tabs.TabPages.Add(_tabOther);
@@ -278,7 +278,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnDelete.Click += delegate { DeleteCurrent(); };
             _btnDelete.Height = (int)(26 * s);
             _btnDelete.Width = (int)(70 * s);
-            _btnDelete.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _btnDelete.Font = AppFonts.Bold(10f);
             _btnDelete.Dock = DockStyle.Right;
             _btnDelete.Margin = new Padding(0, (int)(2 * s), 0, 0);
             bar.Controls.Add(left);
@@ -317,7 +317,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildInfoTab()
         {
             // Vị trí/kích thước: ProductEditDialog.InfoLayout.cs.
-            _lblName.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            _lblName.Font = AppFonts.Bold(10f);
             LayoutInfoTab();
 
             _sell.Minimum = -1000000000000m;
@@ -350,9 +350,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _quyDoi.DecimalPlaces = 2;
             _quyDoi.ThousandsSeparator = true;
 
-            _btnPasteImage.Font = new Font("Segoe UI", 9f);
-            _btnPickImage.Font = new Font("Segoe UI", 9f);
-            _btnClearImage.Font = new Font("Segoe UI", 9f);
+            _btnPasteImage.Font = AppFonts.Body(9f);
+            _btnPickImage.Font = AppFonts.Body(9f);
+            _btnClearImage.Font = AppFonts.Body(9f);
             _btnPasteImage.Click += delegate { PasteImage(); };
             _btnPickImage.Click += delegate { PickImage(); };
             _btnClearImage.Click += delegate { ClearImage(); };
@@ -412,8 +412,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _recipeGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _recipeGrid.ColumnHeadersHeight = (int)(44 * s); // đủ hai dòng cho "Thành tiền nhập"
             _recipeGrid.RowTemplate.Height = (int)(28 * s);
-            _recipeGrid.Font = new Font("Segoe UI", 10f);
-            _recipeGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _recipeGrid.Font = AppFonts.Body(10f);
+            _recipeGrid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _recipeGrid.CellValueChanged += RecipeGrid_CellValueChanged;
             _recipeGrid.CellEndEdit += delegate { OnDirtyChanged(); };
             _recipeGrid.CurrentCellDirtyStateChanged += delegate { NumericEditGridCell.HandleDirtyStateChanged(_recipeGrid, OnDirtyChanged); };
@@ -430,7 +430,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _recipeTotals.Dock = DockStyle.Bottom;
             _recipeTotals.Height = (int)(22 * s);
             _recipeTotals.TextAlign = ContentAlignment.MiddleLeft;
-            _recipeTotals.Font = new Font("Segoe UI Semibold", 10f);
+            _recipeTotals.Font = AppFonts.Body(10f);
 
             _tabRecipe.Controls.Add(_recipeGrid);
             _tabRecipe.Controls.Add(_recipeTotals);

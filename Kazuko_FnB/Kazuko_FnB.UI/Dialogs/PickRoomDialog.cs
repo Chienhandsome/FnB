@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI.Dialogs
             var filterRow = new Panel { Dock = DockStyle.Top, Height = (int)(34 * s) };
             var lbl = new Label { Text = "Lọc", AutoSize = true, Location = new Point(0, (int)(8 * s)) };
             _filter.SetBounds((int)(44 * s), (int)(4 * s), (int)(420 * s), (int)(24 * s));
-            _filter.Font = new Font("Segoe UI", 10f);
+            _filter.Font = AppFonts.Body(10f);
             _filter.TextChanged += delegate { RebuildRows(); };
             filterRow.Controls.Add(lbl);
             filterRow.Controls.Add(_filter);
@@ -60,8 +60,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _grid.ColumnHeadersHeight = (int)(30 * s);
             _grid.RowTemplate.Height = (int)(26 * s);
-            _grid.Font = new Font("Segoe UI", 10f);
-            _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
+            _grid.Font = AppFonts.Body(10f);
+            _grid.ColumnHeadersDefaultCellStyle.Font = AppFonts.Body(10f);
             _grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "sel", HeaderText = "Chọn", Width = (int)(56 * s) });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "room", HeaderText = BookingRules.RoomLabel, Width = (int)(150 * s), ReadOnly = true });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "area", HeaderText = "Khu vực", Width = (int)(150 * s), ReadOnly = true });

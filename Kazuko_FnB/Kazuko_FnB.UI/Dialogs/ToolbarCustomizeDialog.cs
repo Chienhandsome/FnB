@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -31,7 +32,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnDown = new FlatButton { Text = "Xuống" };
         private readonly FlatButton _btnSeparator = new FlatButton { Text = "Thêm vạch ngăn" };
         private readonly List<MenuNode> _defaults;
-        private readonly Font _listFont = new Font("Segoe UI", 10.5f);
+        private readonly Font _listFont = AppFonts.Body(10.5f);
 
         /// <summary>Danh sách nút khi bấm Lưu.</summary>
         public List<MenuNode> Result { get; private set; }

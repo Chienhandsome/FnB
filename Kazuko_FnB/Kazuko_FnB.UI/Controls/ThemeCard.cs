@@ -21,10 +21,10 @@ namespace Kazuko_FnB.UI.Controls
         private bool _selected;
         private bool _inUse;
         private bool _hot;
-        private readonly Font _titleFont = new Font("Segoe UI Semibold", 11.5f);
-        private readonly Font _tagFont = new Font("Segoe UI Semibold", 8f);
-        private readonly Font _smallFont = new Font("Segoe UI", 9f);
-        private readonly Font _descFont = new Font("Segoe UI", 8.5f);
+        private readonly Font _titleFont = AppFonts.Body(11.5f);
+        private readonly Font _tagFont = AppFonts.Body(8f);
+        private readonly Font _smallFont = AppFonts.Body(9f);
+        private readonly Font _descFont = AppFonts.Body(8.5f);
         private readonly Font _iconFont = new Font(Draw.IconFont, 10f);
 
         public event EventHandler Chosen;

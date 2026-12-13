@@ -2067,7 +2067,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 }
                 using (var f = new Kazuko_FnB.UI.BaseForm())
                     Check("BaseForm: font Segoe UI 10pt, AutoScaleMode.None",
-                        f.Font.Name == "Segoe UI" && Math.Abs(f.Font.Size - 10f) < 0.01f && f.AutoScaleMode == System.Windows.Forms.AutoScaleMode.None);
+                        f.Font.Name == Kazuko_FnB.Theme.AppFonts.BodyFamily && Math.Abs(f.Font.Size - 10f) < 0.01f && f.AutoScaleMode == System.Windows.Forms.AutoScaleMode.None);
             }
             catch (Exception ex)
             {
