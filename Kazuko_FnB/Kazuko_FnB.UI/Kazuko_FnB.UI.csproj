@@ -1580,6 +1580,7 @@
     <Compile Include="AppFood\AppFoodView.cs" />
     <Compile Include="AppFood\AppFoodPreviewForm.cs" />
     <Compile Include="Dialogs\ScreenFactory.AppFood.cs" />
+    <Compile Include="MainForm.Content.cs" />
     <Compile Include="MainForm.AppFood.cs" />
     <Compile Include="MainForm.AppFoodPoller.cs">
       <SubType>Form</SubType>

@@ -428,7 +428,7 @@ namespace Kazuko_FnB.UI
             _tabs.SetBounds(0, y, w, (int)(44 * s)); y += _tabs.Height;
             int statusH = (int)(28 * s);
             _status.SetBounds(0, h - statusH, w, statusH);
-            _content.SetBounds(0, y, w, Math.Max(0, h - statusH - y));
+            LayoutContent(y, w, Math.Max(0, h - statusH - y));
         }
 
         protected override void OnResize(EventArgs e)

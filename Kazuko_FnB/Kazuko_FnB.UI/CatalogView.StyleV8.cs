@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI
             _bottomCard = WrapChildren(_bottom);
             int g = CardGap;
             _split.SplitterWidth = g;
-            _split.Panel1.Padding = new Padding(g, 0, 0, g);
+            // Lề ngoài do vùng nội dung của MainForm chừa (MainForm.Content.cs); ở đây chỉ còn khoảng hở giữa các khung.
             UpdateCardGaps();
         }
 
@@ -66,11 +66,10 @@ namespace Kazuko_FnB.UI
             get { return (int)Math.Round(8 * DeviceDpi / 96f); }
         }
 
-        /// <summary>Lưới sát mép trái khi ẩn cây: chừa khoảng hở trái bằng khoảng giữa các khung.</summary>
+        /// <summary>Panel2 không chừa lề ngoài (MainForm đã chừa 8px quanh màn).</summary>
         private void UpdateCardGaps()
         {
-            int g = CardGap;
-            var want = new Padding(_split.Panel1Collapsed ? g : 0, 0, g, g);
+            var want = new Padding(0);
             if (_split.Panel2.Padding != want)
                 _split.Panel2.Padding = want;
         }
