@@ -379,12 +379,13 @@ namespace Kazuko_FnB.UI
 
             _tabs.BarColor = pane;
             _tabs.TabColor = Draw.Mix(pane, t.Primary, 0.22f);
-            _tabs.SelectedTabColor = white;
+            _tabs.SelectedTabColor = t.Surface; // style-v8: tab đang mở nền Surface
             _tabs.BorderColor = strong;
             _tabs.AccentColor = t.Primary;
             _tabs.TextColor = t.Text;
             _tabs.MutedTextColor = t.TextMuted;
             _tabs.DangerColor = t.Danger;
+            _tabs.OnDangerColor = t.OnPrimary;
             _tabs.Invalidate();
 
             _content.BackColor = pane;

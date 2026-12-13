@@ -18,6 +18,8 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Tab cố định (Truy cập nhanh) không đóng được; tab "ghim" không bị "Đóng tất cả".</summary>
         public bool Fixed;
         public bool Pinned;
+        /// <summary>Icon 16px của màn (style-v8 giao-dien-them.md §4); ảnh dùng chung từ IconCatalog, không Dispose.</summary>
+        public Image Icon;
         public Rectangle Bounds;
         public Rectangle CloseBounds;
     }
@@ -34,6 +36,7 @@ namespace Kazuko_FnB.UI.Controls
         private readonly Font _font;
         private readonly Font _boldFont;
         private readonly Font _smallFont;
+        private readonly Font _smallBoldFont;
         private readonly Font _iconFont;
 
         public event EventHandler SelectedChanged;
@@ -50,14 +53,17 @@ namespace Kazuko_FnB.UI.Controls
         public Color TextColor { get; set; }
         public Color MutedTextColor { get; set; }
         public Color DangerColor { get; set; }
+        /// <summary>Chữ trên nền <see cref="DangerColor"/> (nút "Đóng tất cả").</summary>
+        public Color OnDangerColor { get; set; }
 
         public DocumentTabs()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             _font = AppFonts.Body(10f);
-            _boldFont = AppFonts.Body(10f);
+            _boldFont = AppFonts.Bold(10f);
             _smallFont = AppFonts.Body(9.5f);
+            _smallBoldFont = AppFonts.Bold(9.5f);
             _iconFont = new Font(Draw.IconFont, 9f);
             BarColor = Color.White;
             TabColor = Color.Gainsboro;
@@ -67,6 +73,7 @@ namespace Kazuko_FnB.UI.Controls
             TextColor = Color.Black;
             MutedTextColor = Color.Gray;
             DangerColor = Color.Red;
+            OnDangerColor = SystemColors.Window; // mặc định; MainForm gán OnPrimary theo theme
         }
 
         private float DpiScale
@@ -100,6 +107,8 @@ namespace Kazuko_FnB.UI.Controls
         public DocTab Add(string key, string title, bool isFixed)
         {
             var t = new DocTab { Key = key, Title = title, Fixed = isFixed };
+            // Tab cố định (Truy cập nhanh) dùng icon cửa hàng; tab màn khác lấy icon của mục menu cùng tên.
+            t.Icon = isFixed ? IconCatalog.Named("shop") : IconCatalog.ForItem(title);
             _tabs.Add(t);
             ComputeLayout();
             Invalidate();
@@ -170,7 +179,7 @@ namespace Kazuko_FnB.UI.Controls
             // Hai nút bên phải
             int bh = (int)(30 * s);
             int by = Height - bh - (int)(6 * s);
-            int closeAllW = TextRenderer.MeasureText("Đóng tất cả", _smallFont).Width + (int)(40 * s);
+            int closeAllW = TextRenderer.MeasureText("Đóng tất cả", _smallBoldFont).Width + (int)(40 * s);
             int pinW = TextRenderer.MeasureText("Ghim", _smallFont).Width + (int)(40 * s);
             int gap = (int)(8 * s);
             int right = Width - (int)(10 * s);
@@ -184,7 +193,8 @@ namespace Kazuko_FnB.UI.Controls
             int total = 0;
             for (int i = 0; i < _tabs.Count; i++)
             {
-                int tw = TextRenderer.MeasureText(_tabs[i].Title, _boldFont).Width + (int)(_tabs[i].Fixed ? 36 : 62) * 1;
+                int tw = TextRenderer.MeasureText(_tabs[i].Title, _boldFont).Width + (int)(_tabs[i].Fixed ? 36 : 62) * 1
+                    + (_tabs[i].Icon != null ? (int)(22 * s) : 0);
                 widths[i] = Math.Max(minW, Math.Min(maxW, tw));
                 total += widths[i] + (int)(4 * s);
             }
@@ -306,8 +316,8 @@ namespace Kazuko_FnB.UI.Controls
             if (selected != null)
                 PaintTab(g, selected, true, false, s);
 
-            PaintButton(g, _pinRect, "", "Ghim", _hoverButton == 0, IsSelectedPinned(), false, s);
-            PaintButton(g, _closeAllRect, "", "Đóng tất cả", _hoverButton == 1, false, true, s);
+            PaintPinButton(g, _pinRect, _hoverButton == 0, IsSelectedPinned(), s);
+            PaintCloseAllButton(g, _closeAllRect, _hoverButton == 1, s);
         }
 
         private bool IsSelectedPinned()
@@ -322,7 +332,9 @@ namespace Kazuko_FnB.UI.Controls
             var r = new RectangleF(b.X + 0.5f, b.Y + 0.5f, b.Width - 1.5f, b.Height + 4);
             using (GraphicsPath p = Draw.Rounded(r, 8 * s))
             {
-                Color fill = selected ? SelectedTabColor : (hover ? Draw.Mix(TabColor, SelectedTabColor, 0.4f) : TabColor);
+                // style-v8: tab đang mở nền Surface; tab Truy cập nhanh pha màu chính 20%; tab khác pha nhẹ.
+                Color rest = tab.Fixed ? Draw.Mix(SelectedTabColor, AccentColor, 0.2f) : TabColor;
+                Color fill = selected ? SelectedTabColor : (hover ? Draw.Mix(rest, SelectedTabColor, 0.4f) : rest);
                 using (var br = new SolidBrush(fill))
                     g.FillPath(br, p);
                 using (var pen = new Pen(selected ? BorderColor : Draw.Mix(BorderColor, BarColor, 0.35f), 1.6f * s))
@@ -345,8 +357,14 @@ namespace Kazuko_FnB.UI.Controls
                     AccentColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
                 left += (int)(18 * s);
             }
+            if (tab.Icon != null)
+            {
+                int ip = (int)Math.Round(16 * s);
+                g.DrawImage(tab.Icon, new Rectangle(left, b.Y + (b.Height - ip) / 2 + (int)(1 * s), ip, ip));
+                left += ip + (int)(6 * s);
+            }
             var textRect = new Rectangle(left, b.Y + (int)(1 * s), Math.Max(0, right - left), b.Height);
-            TextRenderer.DrawText(g, tab.Title, selected || tab.Fixed ? _boldFont : _font, textRect,
+            TextRenderer.DrawText(g, tab.Title, selected ? _boldFont : _font, textRect,
                 selected ? TextColor : MutedTextColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
@@ -362,25 +380,40 @@ namespace Kazuko_FnB.UI.Controls
             }
         }
 
-        private void PaintButton(Graphics g, Rectangle r, string glyph, string text, bool hover, bool active, bool danger, float s)
+        /// <summary>Nút "Ghim" (style-v8 giao-dien-them.md §4): nền Surface, viền Border, icon link.png.</summary>
+        private void PaintPinButton(Graphics g, Rectangle r, bool hover, bool active, float s)
         {
-            Color accent = danger ? DangerColor : AccentColor;
-            Color fill = active ? Draw.Mix(SelectedTabColor, accent, 0.18f)
-                : hover ? Draw.Mix(SelectedTabColor, accent, 0.10f)
+            Color fill = active ? Draw.Mix(SelectedTabColor, AccentColor, 0.18f)
+                : hover ? Draw.Mix(SelectedTabColor, AccentColor, 0.10f)
                 : SelectedTabColor;
             var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1.5f, r.Height - 1.5f);
             using (GraphicsPath p = Draw.Rounded(rf, 8 * s))
             {
                 using (var br = new SolidBrush(fill))
                     g.FillPath(br, p);
-                using (var pen = new Pen(danger ? DangerColor : BorderColor, 1.5f * s))
+                using (var pen = new Pen(BorderColor, 1.5f * s))
                     g.DrawPath(pen, p);
             }
-            TextRenderer.DrawText(g, glyph, _iconFont, new Rectangle(r.X + (int)(10 * s), r.Y, (int)(18 * s), r.Height),
-                accent, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, text, _smallFont, new Rectangle(r.X + (int)(30 * s), r.Y, r.Width - (int)(34 * s), r.Height),
-                danger ? DangerColor : TextColor,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            Image icon = IconCatalog.Named("link");
+            int ip = (int)Math.Round(16 * s);
+            if (icon != null)
+                g.DrawImage(icon, new Rectangle(r.X + (int)(11 * s), r.Y + (r.Height - ip) / 2, ip, ip));
+            TextRenderer.DrawText(g, "Ghim", _smallFont, new Rectangle(r.X + (int)(30 * s), r.Y, r.Width - (int)(34 * s), r.Height),
+                TextColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        }
+
+        /// <summary>Nút "Đóng tất cả" (style-v8 giao-dien-them.md §4): nền Danger, chữ trắng đậm, dấu X.</summary>
+        private void PaintCloseAllButton(Graphics g, Rectangle r, bool hover, float s)
+        {
+            Color fill = hover ? Draw.Darken(DangerColor, 0.12f) : DangerColor;
+            var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1.5f, r.Height - 1.5f);
+            using (GraphicsPath p = Draw.Rounded(rf, 8 * s))
+            using (var br = new SolidBrush(fill))
+                g.FillPath(br, p);
+            TextRenderer.DrawText(g, "", _iconFont, new Rectangle(r.X + (int)(10 * s), r.Y, (int)(18 * s), r.Height),
+                OnDangerColor, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "Đóng tất cả", _smallBoldFont, new Rectangle(r.X + (int)(30 * s), r.Y, r.Width - (int)(34 * s), r.Height),
+                OnDangerColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
         }
 
         protected override void Dispose(bool disposing)
@@ -390,6 +423,7 @@ namespace Kazuko_FnB.UI.Controls
                 _font.Dispose();
                 _boldFont.Dispose();
                 _smallFont.Dispose();
+                _smallBoldFont.Dispose();
                 _iconFont.Dispose();
             }
             base.Dispose(disposing);
