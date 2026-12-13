@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI.Controls
     /// Khung chính (ShowUser = true): thêm chip người dùng (avatar, tên, vai trò), nút Đăng xuất,
     /// nút phóng to; kéo thanh để di chuyển cửa sổ, nhấp đúp để phóng to / thu lại.
     /// </summary>
-    internal class AppBar : Control
+    internal partial class AppBar : Control
     {
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
@@ -136,7 +136,7 @@ namespace Kazuko_FnB.UI.Controls
             x -= btnW;
             _minRect = new Rectangle(x, 0, btnW, Height);
 
-            _logoutRect = _chipRect = _avatarRect = _roleRect = _nameRect = Rectangle.Empty;
+            _logoutRect = _chipRect = _avatarRect = _roleRect = _nameRect = _bellRect = Rectangle.Empty;
             if (!_showUser)
                 return;
 
@@ -149,6 +149,9 @@ namespace Kazuko_FnB.UI.Controls
             x -= gap;
             x -= lw;
             _logoutRect = new Rectangle(x, (Height - lh) / 2, lw, lh);
+
+            // Nút chuông (AppFood) giữa chip người dùng và Đăng xuất.
+            x = LayoutBell(x, s);
 
             // Chip người dùng: avatar + tên + huy hiệu vai trò
             Size nameSize = TextRenderer.MeasureText(_userName, _boldFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
@@ -173,6 +176,7 @@ namespace Kazuko_FnB.UI.Controls
             if (!_maxRect.IsEmpty && _maxRect.Contains(p)) return HotMax;
             if (_minRect.Contains(p)) return HotMin;
             if (!_logoutRect.IsEmpty && _logoutRect.Contains(p)) return HotLogout;
+            if (!_bellRect.IsEmpty && _bellRect.Contains(p)) return HotBell;
             return HotNone;
         }
 
@@ -182,6 +186,8 @@ namespace Kazuko_FnB.UI.Controls
             int hot = Hit(e.Location);
             if (hot != _hot)
             {
+                if (hot == HotBell || _hot == HotBell)
+                    UpdateBellTip(hot == HotBell);
                 _hot = hot;
                 Cursor = hot != HotNone ? Cursors.Hand : Cursors.Default;
                 Invalidate();
@@ -191,6 +197,8 @@ namespace Kazuko_FnB.UI.Controls
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+            if (_hot == HotBell)
+                UpdateBellTip(false);
             _hot = HotNone;
             Invalidate();
         }
@@ -230,6 +238,9 @@ namespace Kazuko_FnB.UI.Controls
                     break;
                 case HotMax:
                     ToggleMaximize();
+                    break;
+                case HotBell:
+                    RaiseBellClicked();
                     break;
                 case HotLogout:
                     EventHandler h = LogoutClicked;
@@ -276,7 +287,10 @@ namespace Kazuko_FnB.UI.Controls
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
             if (_showUser)
+            {
                 PaintUser(g, s);
+                PaintBell(g, s);
+            }
 
             // Nút cửa sổ
             if (_hot == HotMin)
@@ -361,6 +375,7 @@ namespace Kazuko_FnB.UI.Controls
                 _boldFont.Dispose();
                 _smallFont.Dispose();
                 _iconFont.Dispose();
+                DisposeBell();
             }
             base.Dispose(disposing);
         }

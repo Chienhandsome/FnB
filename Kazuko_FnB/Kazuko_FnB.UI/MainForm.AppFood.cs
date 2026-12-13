@@ -8,8 +8,9 @@ using Kazuko_FnB.Theme;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Báo đơn AppFood mới trên thanh menu (docs/specs/appfood/giao-dien.md §3): khi tab AppFood không đang xem mà có đơn Mới,
-    /// mục "AppFood" nhấp nháy kèm số đơn; số chuyển đỏ khi có đơn quá hạn cảnh báo. Quét mỗi 10 giây bằng đồng hồ 1 giây của form;
+    /// Báo đơn AppFood mới bằng nút chuông trên thanh tiêu đề (Chiến chốt 13/12/2026, thay cho nhấp nháy mục menu
+    /// ở docs/specs/appfood/giao-dien.md §3): huy hiệu số đơn Mới khi tab AppFood không đang xem; huy hiệu đỏ khi có đơn
+    /// quá hạn cảnh báo hoặc nền tảng mất kết nối; bấm chuông mở tab AppFood. Quét mỗi 10 giây bằng đồng hồ 1 giây của form;
     /// không tạo file AppFood nếu chưa có.
     /// </summary>
     internal sealed partial class MainForm
@@ -18,7 +19,7 @@ namespace Kazuko_FnB.UI
         private int _appFoodTicks;
         private int _appFoodNew;
         private DateTime? _appFoodOldest;
-        private bool _appFoodBlink;
+        private bool _appFoodBellWired;
 
         private void AppFoodTick()
         {
@@ -37,38 +38,43 @@ namespace Kazuko_FnB.UI
                 RefreshAppFoodDisconnectState();
             }
             ToolStripItem item = FindAppFoodItem();
+            _bar.ShowBell = item != null; // không có quyền / không có menu AppFood thì không hiện chuông
             if (item == null)
                 return;
-            if (_appFoodNew <= 0 && !_appFoodHasDisconnect)
+            if (!_appFoodBellWired)
             {
-                if (item.Text != AppFoodUi.Title || !string.IsNullOrEmpty(item.ToolTipText))
-                {
-                    item.Text = AppFoodUi.Title;
-                    item.ForeColor = ThemeManager.Current.Text;
-                    item.ToolTipText = "";
-                    _menu.PerformLayout();
-                }
-                return;
+                _appFoodBellWired = true;
+                _bar.BellClicked += delegate { OpenAppFoodFromBell(); };
             }
-            if (_appFoodNew <= 0 && _appFoodHasDisconnect)
+            // Mục menu giữ chữ thường (bỏ nhấp nháy, bỏ số đếm trên menu).
+            if (item.Text != AppFoodUi.Title || !string.IsNullOrEmpty(item.ToolTipText))
             {
-                string discText = "● " + AppFoodUi.Title;
-                if (item.Text != discText || item.ToolTipText != _appFoodDisconnectTip)
-                {
-                    item.Text = discText;
-                    item.ForeColor = ThemeManager.Current.Danger;
-                    item.ToolTipText = _appFoodDisconnectTip;
-                    _menu.PerformLayout();
-                }
-                return;
+                item.Text = AppFoodUi.Title;
+                item.ForeColor = ThemeManager.Current.Text;
+                item.ToolTipText = "";
+                _menu.PerformLayout();
             }
-            _appFoodBlink = !_appFoodBlink;
-            bool late = _appFoodHasDisconnect || (_appFoodOldest.HasValue
-                && DateTime.Now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes));
-            item.Text = ((_appFoodBlink || _appFoodHasDisconnect) ? "● " : "") + AppFoodUi.Title + " (" + _appFoodNew + ")";
-            item.ForeColor = late ? ThemeManager.Current.Danger : ThemeManager.Current.Text;
-            item.ToolTipText = _appFoodHasDisconnect ? _appFoodDisconnectTip : "";
-            _menu.PerformLayout();
+            bool late = _appFoodNew > 0 && _appFoodOldest.HasValue
+                && DateTime.Now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes);
+            _bar.SetBell(_appFoodNew, late || _appFoodHasDisconnect, BellTip(late));
+        }
+
+        private string BellTip(bool late)
+        {
+            string tip = _appFoodNew > 0
+                ? AppFoodUi.Title + ": " + _appFoodNew + " đơn mới chờ xử lý" + (late ? " (có đơn quá hạn)" : "")
+                : AppFoodUi.Title + ": không có đơn mới";
+            if (_appFoodHasDisconnect && !string.IsNullOrEmpty(_appFoodDisconnectTip))
+                tip += "\r\n" + _appFoodDisconnectTip;
+            return tip;
+        }
+
+        private void OpenAppFoodFromBell()
+        {
+            ToolStripItem item = FindAppFoodItem();
+            var node = item == null ? null : item.Tag as MenuNode;
+            if (node != null)
+                HandleNode(node);
         }
 
         private ToolStripItem FindAppFoodItem()

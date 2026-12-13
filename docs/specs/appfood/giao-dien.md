@@ -29,9 +29,9 @@ Theo [`../style-chung.md`](../style-chung.md): dùng design token và `ThemeMana
 
 ## 3. Thông báo đơn mới
 
-- Khi có đơn Mới (nhập tay hoặc giả lập) và tab AppFood không đang mở: nhấp nháy mục menu "AppFood" kèm số đơn Mới chờ xử lý, tắt khi mở tab.
+- Khi có đơn Mới (nhập tay hoặc giả lập) và tab AppFood không đang mở: nút chuông trên thanh tiêu đề (giữa chip người dùng và Đăng xuất) hiện huy hiệu số đơn Mới chờ xử lý, mất khi mở tab; bấm chuông mở tab AppFood. Mục menu "AppFood" không nhấp nháy, không kèm số (Chiến đổi 13/12/2026).
 - Âm báo ngắn khi có đơn Mới, bật/tắt ở tab Cấu hình, lưu theo máy ([`ToolbarSettings`](../../../Kazuko_FnB/Kazuko_FnB.Infrastructure/ToolbarSettings.cs) hoặc `AppSettings`).
-- Cảnh báo quá hạn: đơn Mới quá `ThoiGianCanhBaoDonMoi` tô đỏ, số đếm trên menu chuyển đỏ.
+- Cảnh báo quá hạn: đơn Mới quá `ThoiGianCanhBaoDonMoi` tô đỏ, huy hiệu trên chuông chuyển đỏ; nền tảng mất kết nối: chấm đỏ trên chuông, lý do trong gợi ý khi rê chuột.
 
 ## 4. Hộp "Nhập đơn"
 

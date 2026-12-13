@@ -706,6 +706,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Choice.cs" />
+    <Compile Include="Controls\AppBar.Bell.cs" />
     <Compile Include="Controls\AppBar.cs">
       <SubType>Component</SubType>
     </Compile>
