@@ -1802,6 +1802,7 @@
     <Compile Include="Shell\GlyphMap.cs" />
     <Compile Include="Shell\IconCatalog.cs" />
     <Compile Include="Shell\ToolbarShortTitles.cs" />
+    <Compile Include="Shell\MainMenuBuilder.QuickBorrow.cs" />
     <Compile Include="Shell\MainMenuBuilder.cs" />
     <Compile Include="Shell\MainMenuBuilder.Toolbar.cs" />
     <Compile Include="Shell\ReportMenuTreeBuilder.cs" />

@@ -79,6 +79,7 @@ namespace Kazuko_FnB.UI
             BuildToolbar(model, dbRoots, perms, configById, prepaidCardConfigVal);
             BuildQuickGroups(model, dbPruned);
             ExtraMenu.Add(model, session.IsAdmin);
+            FillQuickBorrowed(model, dbPruned); // thẻ chưa đủ 4 mục mượn mục liên quan
             CompleteDefaultToolbar(model);
             return model;
         }
