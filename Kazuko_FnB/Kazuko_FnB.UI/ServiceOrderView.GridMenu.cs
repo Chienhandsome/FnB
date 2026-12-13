@@ -53,25 +53,15 @@ namespace Kazuko_FnB.UI
             _detailMenu = menu;
         }
 
-        /// <summary>Như DetailGridMenu.FillColumnsMenu nhưng bỏ các cột giá khi thiếu quyền (không cho bật lại).</summary>
+        /// <summary>
+        /// "Cột hiển thị" mở hộp Chọn cột hiển thị như các màn khác (Chiến 13/12/2026, thay menu con ô tích);
+        /// thiếu quyền xem giá thì khóa các cột giá (không bật lại được).
+        /// </summary>
         private void FillDetailColumnsMenu(ToolStripMenuItem columns, ThemedContextMenu menu)
         {
-            columns.DropDownItems.Clear();
-            foreach (DataGridViewColumn col in _detailGrid.Columns)
-            {
-                if (string.IsNullOrEmpty(col.HeaderText) || (!_canViewPrice && IsPriceColumn(col.Name)))
-                    continue;
-                DataGridViewColumn target = col;
-                var item = new ToolStripMenuItem(col.HeaderText) { Font = menu.Font, CheckOnClick = true, Checked = col.Visible };
-                item.Click += delegate { target.Visible = !target.Visible; };
-                columns.DropDownItems.Add(item);
-            }
-            columns.Enabled = columns.DropDownItems.Count > 0;
-        }
-
-        private static bool IsPriceColumn(string name)
-        {
-            return name == "colPrice" || name == "colDisc" || name == "colAmount";
+            if (!_canViewPrice)
+                Dialogs.ColumnChooserDialog.SetLockedColumns(_detailGrid, new[] { "colPrice", "colDisc", "colAmount" });
+            Dialogs.ColumnChooserDialog.Attach(columns, _detailGrid, null);
         }
     }
 }

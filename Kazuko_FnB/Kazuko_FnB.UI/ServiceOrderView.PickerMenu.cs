@@ -122,20 +122,12 @@ namespace Kazuko_FnB.UI
             _productMenu = menu;
         }
 
-        /// <summary>Cột hiển thị của lưới mặt hàng; bỏ cột giá khi thiếu quyền xem giá (không cho bật lại).</summary>
+        /// <summary>Cột hiển thị của lưới mặt hàng: mở hộp Chọn cột hiển thị; thiếu quyền xem giá thì khóa cột giá.</summary>
         private void FillPickerColumnsMenu(ToolStripMenuItem columns, DataGridView grid, ThemedContextMenu menu)
         {
-            columns.DropDownItems.Clear();
-            foreach (DataGridViewColumn col in grid.Columns)
-            {
-                if (string.IsNullOrEmpty(col.HeaderText) || (!_canViewPrice && col.Name == "colProdPrice"))
-                    continue;
-                DataGridViewColumn target = col;
-                var item = new ToolStripMenuItem(col.HeaderText) { Font = menu.Font, CheckOnClick = true, Checked = col.Visible };
-                item.Click += delegate { target.Visible = !target.Visible; };
-                columns.DropDownItems.Add(item);
-            }
-            columns.Enabled = columns.DropDownItems.Count > 0;
+            if (!_canViewPrice)
+                Dialogs.ColumnChooserDialog.SetLockedColumns(grid, new[] { "colProdPrice" });
+            Dialogs.ColumnChooserDialog.Attach(columns, grid, null);
         }
 
         /// <summary>Tải lại cây nhóm và lưới mặt hàng, giữ nhóm đang chọn; chọn lại mặt hàng vừa lưu nếu có.</summary>
