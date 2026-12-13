@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
@@ -34,10 +35,19 @@ namespace Kazuko_FnB.UI
             // FieldFrame/DateBox cũng tự quản control con (khung bo góc + ô nhập không viền).
             // NumericUpDown/NumberBox: ô chữ con và nút mũi tên do control cha quản (màu nền đi theo cha);
             // tô ô con như TextBox thường sẽ thêm viền thứ hai bên trong.
-            if (root is InputBox || root is FieldFrame || root is NumericUpDown)
+            if (root is InputBox || root is FieldFrame || root is NumericUpDown || root is FilterTree)
                 return;
+            Color childBack = root is CardPanel ? t.Surface : defaultBack;
             foreach (Control c in root.Controls)
-                Apply(c, t, defaultBack);
+                Apply(c, t, childBack);
+        }
+
+        private static bool InsideCard(Control c)
+        {
+            for (Control p = c.Parent; p != null; p = p.Parent)
+                if (p is CardPanel)
+                    return true;
+            return false;
         }
 
         private static Color SurfaceBehind(Control c, Color fallback)
@@ -111,8 +121,14 @@ namespace Kazuko_FnB.UI
                 tree.BackColor = surface;
                 tree.ForeColor = t.Text;
                 tree.LineColor = strong;
-                tree.BorderStyle = BorderStyle.FixedSingle;
-                ThemedBorder.AttachNonClient(tree);
+                // Cây nằm trong khung thẻ bo góc (style-v8 V3): khung đã có viền, không vẽ thêm viền thứ hai.
+                if (InsideCard(tree))
+                    tree.BorderStyle = BorderStyle.None;
+                else
+                {
+                    tree.BorderStyle = BorderStyle.FixedSingle;
+                    ThemedBorder.AttachNonClient(tree);
+                }
                 ThemedNativeParts.AttachTreeSelection(tree);
                 return;
             }
@@ -196,6 +212,20 @@ namespace Kazuko_FnB.UI
             if (c is PictureBox)
             {
                 c.BackColor = surface;
+                return;
+            }
+
+            var card = c as CardPanel;
+            if (card != null)
+            {
+                card.ApplyTheme(t);
+                return;
+            }
+
+            var filterTree = c as FilterTree;
+            if (filterTree != null)
+            {
+                filterTree.ApplyTheme(t);
                 return;
             }
 
@@ -287,20 +317,58 @@ namespace Kazuko_FnB.UI
             box.ApplyColors();
         }
 
+        private static readonly ConditionalWeakTable<DataGridView, object> HeaderBorderAttached =
+            new ConditionalWeakTable<DataGridView, object>();
+
+        private static void AttachHeaderBorder(DataGridView grid)
+        {
+            object ignored;
+            if (HeaderBorderAttached.TryGetValue(grid, out ignored))
+                return;
+            HeaderBorderAttached.Add(grid, new object());
+            grid.CellPainting += PaintHeaderBorder;
+        }
+
+        private static void PaintHeaderBorder(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex != -1)
+                return;
+            var grid = (DataGridView)sender;
+            if (grid.ColumnHeadersBorderStyle == DataGridViewHeaderBorderStyle.None)
+                return;
+            e.Paint(e.CellBounds, e.PaintParts & ~DataGridViewPaintParts.Border);
+            Color baseColor = e.CellStyle != null && !e.CellStyle.BackColor.IsEmpty
+                ? e.CellStyle.BackColor
+                : ThemeManager.Current.Primary;
+            using (var pen = new Pen(Draw.Darken(baseColor, 0.15f), 1f))
+            {
+                e.Graphics.DrawLine(pen, e.CellBounds.Right - 1, e.CellBounds.Top, e.CellBounds.Right - 1, e.CellBounds.Bottom - 1);
+                e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right - 1, e.CellBounds.Bottom - 1);
+            }
+            e.Handled = true;
+        }
+
         public static void ApplyGrid(DataGridView g, ThemeTokens t)
         {
             g.EnableHeadersVisualStyles = false;
             g.BorderStyle = BorderStyle.FixedSingle;
             ThemedBorder.AttachGrid(g); // viền cam đè lên viền đen của lưới, không đổi bố cục (S4)
             ThemedNativeParts.AttachGridChecks(g);
+            AttachHeaderBorder(g);
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            g.ColumnHeadersDefaultCellStyle.BackColor = Draw.Mix(t.Surface, t.Primary, 0.18f);
-            g.ColumnHeadersDefaultCellStyle.ForeColor = t.Text;
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = g.ColumnHeadersDefaultCellStyle.BackColor;
-            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = t.Text;
+            g.ColumnHeadersDefaultCellStyle.BackColor = t.Primary;
+            g.ColumnHeadersDefaultCellStyle.ForeColor = t.OnPrimary;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = t.Primary;
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = t.OnPrimary;
+            g.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Font hdrFont = g.ColumnHeadersDefaultCellStyle.Font ?? g.Font;
+            if (hdrFont == null)
+                g.ColumnHeadersDefaultCellStyle.Font = AppFonts.Bold(ThemeManager.BodyFontSize);
+            else if (!hdrFont.Bold)
+                g.ColumnHeadersDefaultCellStyle.Font = AppFonts.Bold(hdrFont.Size);
             g.RowHeadersDefaultCellStyle.BackColor = Draw.Mix(t.Surface, t.Primary, 0.10f);
             // Ô đầu hàng đang chọn: không để màu chọn mặc định (xanh hệ thống) cạnh hàng chọn màu Primary.
             g.RowHeadersDefaultCellStyle.SelectionBackColor = Draw.Mix(t.Surface, t.Primary, 0.35f);

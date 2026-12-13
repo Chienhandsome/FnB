@@ -105,7 +105,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_employeeMode)
                 return;
-            _btnAdd.Text = "Thêm mới ▾";
+            _btnAdd.Text = "Thêm mới (Insert) ▾";
             _btnAdd.Visible = _canAdd;
             _btnEdit.Visible = _canEdit;
             _btnRemove.Visible = _canRemove;

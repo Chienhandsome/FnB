@@ -65,9 +65,9 @@ namespace Kazuko_FnB.UI
         private bool _canEdit;
         private bool _canRemove;
         private bool _canViewBuyPrice;
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa" };
-        private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa", Tag = "danger" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)" };
+        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
+        private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
         private readonly FlatButton _btnExcelAdd = new FlatButton { Text = "Thêm excel" };
         private readonly FlatButton _btnExcelExport = new FlatButton { Text = "Xuất excel" };
         private readonly FlatButton _btnExcelImport = new FlatButton { Text = "Import định lượng" };
@@ -272,8 +272,6 @@ namespace Kazuko_FnB.UI
             _tree.Font = AppFonts.Body(10f);
             _tree.ItemHeight = (int)(26 * s);
             _tree.ShowNodeToolTips = true;
-            _tree.DrawMode = TreeViewDrawMode.OwnerDrawText;
-            _tree.DrawNode += DrawTreeNode;
             _tree.AfterSelect += delegate
             {
                 ApplyFilter();
@@ -323,6 +321,7 @@ namespace Kazuko_FnB.UI
             BuildRepairNoticeUi();
             BuildWifiPasswordUi();
             BuildPrepaidCardUi();
+            InitStyleV8();
             Reload();
             ApplyTheme(_theme, _page);
         }
@@ -468,7 +467,7 @@ namespace Kazuko_FnB.UI
                     _rnFilterBar.Visible = false;
                 if (!_employeeMode)
                 {
-                    _btnAdd.Text = "Thêm mới";
+                    _btnAdd.Text = "Thêm mới (Insert)";
                 }
                 if (_customerMode)
                 {
@@ -690,21 +689,6 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        /// <summary>Tô dòng đang chọn bằng màu của theme (mặc định của Windows là xanh dương, lạc tông).</summary>
-        private void DrawTreeNode(object sender, DrawTreeNodeEventArgs e)
-        {
-            if (e.Node == null || e.Bounds.IsEmpty)
-                return;
-            bool selected = (e.State & TreeNodeStates.Selected) != 0;
-            Color back = selected ? _theme.Primary : _tree.BackColor;
-            Color fore = selected ? _theme.OnPrimary : _theme.Text;
-            using (var b = new SolidBrush(back))
-                e.Graphics.FillRectangle(b, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, e.Node.Text, e.Node.NodeFont ?? _tree.Font, e.Bounds, fore,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
-                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
-        }
-
         private static TreeNode FindNode(TreeNode from, string id)
         {
             foreach (TreeNode c in from.Nodes)
@@ -887,6 +871,7 @@ namespace Kazuko_FnB.UI
             {
                 int btnW = (int)(100 * s);
                 _search.SetBounds(pad, pad + (h - _search.Height) / 2, (int)(340 * s), _search.Height);
+                _filterLabel.Visible = false;
                 _refresh.SetBounds(_search.Right + pad, pad, btnW, h);
                 _count.SetBounds(_refresh.Right + pad, pad, Math.Max(0, _bar.ClientSize.Width - _refresh.Right - 2 * pad), h);
                 return;
@@ -911,7 +896,8 @@ namespace Kazuko_FnB.UI
                 _chkVoucherUsableOnly.SetBounds(x, pad + (h - chkH) / 2, chkSz.Width, chkH);
                 x = _chkVoucherUsableOnly.Right + pad;
             }
-            _count.SetBounds(x, pad, Math.Max(0, _bar.ClientSize.Width - x - pad), h);
+            _count.SetBounds(x, pad, Math.Max(0, CountRightEdge(pad) - x), h);
+            UpdateCardGaps();
         }
 
         protected override void OnLayout(LayoutEventArgs levent)
@@ -1065,6 +1051,7 @@ namespace Kazuko_FnB.UI
                 }
             }
             ApplyBarcodeTheme(t, page);
+            ApplyStyleV8Theme(t, page);
             Invalidate(true);
         }
 
@@ -1127,9 +1114,11 @@ namespace Kazuko_FnB.UI
         private void AddAuditLabel(TabPage page, string caption, Label value, int x, int y, int capW)
         {
             float s = DeviceDpi / 96f;
-            var cap = new Label { Text = caption.TrimEnd(':'), AutoSize = true };
+            // style-v8 giao-dien-them.md §5: "Nhãn: giá trị" liền một dòng, nhãn chữ mảnh màu phụ, giá trị ngay sau nhãn.
+            var cap = new Label { Text = caption, AutoSize = true, Tag = "muted", Font = AppFonts.Light(10f) };
             cap.Location = new Point((int)(x * s), (int)(y * s));
-            value.Location = new Point((int)((x + capW) * s), (int)(y * s));
+            value.Font = AppFonts.Body(10f);
+            value.Location = new Point(cap.Left + cap.PreferredWidth + (int)Math.Round(6 * s), cap.Top);
             page.Controls.Add(cap);
             page.Controls.Add(value);
         }
@@ -1810,9 +1799,17 @@ namespace Kazuko_FnB.UI
                 return;
             if (_employeeMode && IsEmployeeSeparatorRowIndex(e.RowIndex))
                 return;
-            string text = (e.RowIndex + 1).ToString(CultureInfo.InvariantCulture);
+            string text = FormatRowNumber(e.RowIndex);
             var bounds = new Rectangle(0, e.RowBounds.Top, _grid.RowHeadersWidth, e.RowBounds.Height);
-            TextRenderer.DrawText(e.Graphics, text, _grid.Font, bounds, _grid.RowHeadersDefaultCellStyle.ForeColor,
+            Color fore = _grid.RowHeadersDefaultCellStyle.ForeColor;
+            if ((e.State & DataGridViewElementStates.Selected) != 0)
+            {
+                // Ô STT của dòng đang chọn tô màu chính (style-v8 giao-dien.md §5).
+                using (var b = new SolidBrush(_theme.Primary))
+                    e.Graphics.FillRectangle(b, bounds);
+                fore = _theme.OnPrimary;
+            }
+            TextRenderer.DrawText(e.Graphics, text, _grid.Font, bounds, fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
 
