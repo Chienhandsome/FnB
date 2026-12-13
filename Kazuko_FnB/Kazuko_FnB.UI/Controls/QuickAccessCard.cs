@@ -12,7 +12,8 @@ using Kazuko_FnB.Theme;
 namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
-    /// Thẻ "Truy cập nhanh": tiêu đề nhóm (icon + tên) và các hàng chức năng bấm được.
+    /// Thẻ "Truy cập nhanh": dải tiêu đề nền màu chính (icon tròn trắng + tên canh trái), ô icon lớn minh họa nhóm bên trái,
+    /// các hàng chức năng chữ đậm, icon nhỏ ở mép phải (Chiến chọn theo ảnh mẫu 13/12/2026).
     /// Vẽ toàn bộ trong một control để bo góc, viền đậm và đổi màu theo theme.
     /// </summary>
     internal sealed class QuickAccessCard : Control
@@ -32,6 +33,8 @@ namespace Kazuko_FnB.UI.Controls
         public Color SurfaceColor { get; set; }
         public Color PageColor { get; set; }
         public Color HeaderColor { get; set; }
+        /// <summary>Màu chữ trên dải tiêu đề (nền màu chính).</summary>
+        public Color HeaderTextColor { get; set; }
         public Color BorderColor { get; set; }
         public Color RowColor { get; set; }
         public Color RowHoverColor { get; set; }
@@ -55,7 +58,8 @@ namespace Kazuko_FnB.UI.Controls
 
         private int ColumnCount
         {
-            get { return Math.Max(1, Columns); }
+            // Có ô icon lớn thì hàng hẹp lại: xếp một cột để chữ không bị cắt.
+            get { return PanelWidth(DpiScale) > 0 ? 1 : Math.Max(1, Columns); }
         }
 
         public QuickAccessCard()
@@ -63,12 +67,13 @@ namespace Kazuko_FnB.UI.Controls
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             _titleFont = AppFonts.Body(12.5f);
-            _rowFont = AppFonts.Body(10.5f);
+            _rowFont = AppFonts.Bold(10f);
             _iconFont = new Font(Draw.IconFont, 13f);
             _badgeFont = new Font(Draw.IconFont, 11f);
             SurfaceColor = Color.White;
             PageColor = Color.White;
             HeaderColor = Color.Khaki;
+            HeaderTextColor = Color.White;
             BorderColor = Color.Gray;
             RowColor = Color.White;
             RowHoverColor = Color.LightGray;
@@ -123,11 +128,34 @@ namespace Kazuko_FnB.UI.Controls
         private Rectangle RowRect(int i, float s)
         {
             int pad = (int)(14 * s);
+            int left = pad + PanelWidth(s);
+            left += left > pad ? (int)(12 * s) : 0;
             int cols = ColumnCount;
             int gap = (int)(8 * s);
-            int w = (Width - pad * 2 - gap * (cols - 1)) / cols;
+            int w = (Width - left - pad - gap * (cols - 1)) / cols;
             int y = HeaderHeight(s) + TopGap(s) + (i / cols) * (RowHeight(s) + RowGap(s));
-            return new Rectangle(pad + (i % cols) * (w + gap), y, w, RowHeight(s));
+            return new Rectangle(left + (i % cols) * (w + gap), y, w, RowHeight(s));
+        }
+
+        /// <summary>Bề ngang ô icon lớn bên trái (0 = thẻ hẹp, bỏ ô).</summary>
+        private int PanelWidth(float s)
+        {
+            if (Width < (int)(320 * s))
+                return 0;
+            return Math.Min((int)(84 * s), Width / 5);
+        }
+
+        private Rectangle PanelRect(float s)
+        {
+            int pw = PanelWidth(s);
+            if (pw <= 0)
+                return Rectangle.Empty;
+            int pad = (int)(14 * s);
+            int top = HeaderHeight(s) + TopGap(s);
+            int rows = (_items.Count + ColumnCount - 1) / ColumnCount;
+            int rowsH = rows * (RowHeight(s) + RowGap(s)) - RowGap(s);
+            int h = Math.Max(rowsH, Height - top - pad);
+            return new Rectangle(pad, top, pw, Math.Max(0, h));
         }
 
         private int HitRow(Point p)
@@ -192,8 +220,6 @@ namespace Kazuko_FnB.UI.Controls
                 g.SetClip(card, CombineMode.Intersect);
                 using (var hb = new SolidBrush(HeaderColor))
                     g.FillRectangle(hb, 0, 0, Width, hh);
-                using (var pen = new Pen(Draw.Mix(HeaderColor, GradientTo, 0.35f), 1.2f * s))
-                    g.DrawLine(pen, 0, hh, Width, hh);
                 g.Clip = old;
 
                 // Viền thẻ: gradient cùng tông, đậm.
@@ -201,12 +227,10 @@ namespace Kazuko_FnB.UI.Controls
                     g.DrawPath(pen, card);
             }
 
-            // Tiêu đề: icon (trong vòng tròn mờ) + tên, căn giữa
+            // Tiêu đề: icon (vòng tròn trắng) + tên, canh trái
             string title = Title ?? "";
-            Size ts = TextRenderer.MeasureText(title, _titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
-            int iconW = (int)(34 * s);
-            int totalW = iconW + ts.Width;
-            int x = Math.Max((int)(12 * s), (Width - totalW) / 2);
+            int iconW = (int)(38 * s);
+            int x = (int)(14 * s);
             int hdr = HeaderHeight(s);
             int dia = (int)(28 * s);
             var circle = new Rectangle(x, (hdr - dia) / 2, dia, dia);
@@ -216,8 +240,6 @@ namespace Kazuko_FnB.UI.Controls
                 // Icon màu: nền tròn trắng, viền cam nhạt.
                 using (var cb = new SolidBrush(Color.White))
                     g.FillEllipse(cb, circle);
-                using (var cp = new Pen(Draw.Mix(HeaderColor, GradientTo, 0.45f), 1.4f * s))
-                    g.DrawEllipse(cp, circle);
                 DrawIcon(g, groupIcon, circle, (int)(20 * s));
             }
             else
@@ -243,9 +265,11 @@ namespace Kazuko_FnB.UI.Controls
                 badgeReserve = bw + (int)(10 * s);
             }
             var titleRect = new Rectangle(x + iconW, 0, Math.Max(0, Width - x - iconW - (int)(10 * s) - badgeReserve), hdr);
-            TextRenderer.DrawText(g, title, _titleFont, titleRect, TextColor,
+            TextRenderer.DrawText(g, title, _titleFont, titleRect, HeaderTextColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+
+            PaintPanel(g, s, groupIcon);
 
             for (int i = 0; i < _items.Count; i++)
             {
@@ -274,39 +298,49 @@ namespace Kazuko_FnB.UI.Controls
                     }
                 }
 
-                int bs = Math.Min((int)(30 * s), r.Height - (int)(6 * s));
-                // Nhiều cột thì ô hẹp: thu lề quanh icon để chữ đủ chỗ.
-                int lead = (int)((ColumnCount > 1 ? 6 : 10) * s);
-                var badge = new Rectangle(r.X + lead, r.Y + (r.Height - bs) / 2, bs, bs);
+                // Icon nhỏ ở mép phải, chữ đậm canh trái.
+                int bs = Math.Min((int)(22 * s), r.Height - (int)(8 * s));
+                int trail = (int)((ColumnCount > 1 ? 6 : 10) * s);
+                var badge = new Rectangle(r.Right - trail - bs, r.Y + (r.Height - bs) / 2, bs, bs);
                 Image rowIcon = IconCatalog.ForItem(_items[i].Title);
                 if (rowIcon != null)
                 {
-                    // Icon màu trên ô trắng viền nhạt.
-                    using (GraphicsPath bp = Draw.Rounded(badge, 8 * s))
-                    {
-                        using (var bb = new SolidBrush(Color.White))
-                            g.FillPath(bb, bp);
-                        using (var bpen = new Pen(Draw.Mix(BorderColor, Color.White, 0.55f), 1.2f * s))
-                            g.DrawPath(bpen, bp);
-                    }
-                    DrawIcon(g, rowIcon, badge, (int)(22 * s));
+                    DrawIcon(g, rowIcon, badge, bs);
                 }
                 else
                 {
-                    using (GraphicsPath bp = Draw.Rounded(badge, 8 * s))
-                    using (var bb = new LinearGradientBrush(badge, GradientFrom, GradientTo, LinearGradientMode.ForwardDiagonal))
-                        g.FillPath(bb, bp);
-                    TextRenderer.DrawText(g, GlyphMap.ForItem(_items[i].Title), _badgeFont, badge, Color.White,
+                    TextRenderer.DrawText(g, GlyphMap.ForItem(_items[i].Title), _badgeFont, badge, AccentColor,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
 
-                int textGap = (int)((ColumnCount > 1 ? 6 : 12) * s);
-                var textRect = new Rectangle(badge.Right + textGap, r.Y,
-                    r.Right - badge.Right - textGap - (int)((ColumnCount > 1 ? 4 : 8) * s), r.Height);
+                int lead = (int)((ColumnCount > 1 ? 8 : 14) * s);
+                var textRect = new Rectangle(r.X + lead, r.Y, Math.Max(0, badge.X - r.X - lead - (int)(4 * s)), r.Height);
                 TextRenderer.DrawText(g, _items[i].Title, _rowFont, textRect, TextColor,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             }
+        }
+
+        /// <summary>Ô nền nhạt bên trái với icon lớn của nhóm.</summary>
+        private void PaintPanel(Graphics g, float s, Image groupIcon)
+        {
+            Rectangle pr = PanelRect(s);
+            if (pr.IsEmpty || pr.Height <= 0)
+                return;
+            using (GraphicsPath pp = Draw.Rounded(new RectangleF(pr.X + 0.5f, pr.Y + 0.5f, pr.Width - 1f, pr.Height - 1f), 9 * s))
+            {
+                using (var b = new SolidBrush(Draw.Mix(SurfaceColor, AccentColor, 0.07f)))
+                    g.FillPath(b, pp);
+                using (var pen = new Pen(Draw.Mix(SurfaceColor, AccentColor, 0.22f), 1.2f * s))
+                    g.DrawPath(pen, pp);
+            }
+            int size = (int)(Math.Min(pr.Width, pr.Height) * 0.72f);
+            if (groupIcon != null)
+                DrawIcon(g, groupIcon, pr, size);
+            else
+                using (var f = new Font(Draw.IconFont, Math.Max(8f, size * 0.55f / s)))
+                    TextRenderer.DrawText(g, Glyph ?? "", f, pr, AccentColor,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
 
         private static void DrawIcon(Graphics g, Image icon, Rectangle area, int size)

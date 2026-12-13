@@ -125,7 +125,8 @@ namespace Kazuko_FnB.UI
             {
                 c.PageColor = page;
                 c.SurfaceColor = Color.White;
-                c.HeaderColor = Draw.Mix(t.Surface, t.Primary, 0.20f);
+                c.HeaderColor = t.Primary; // dải tiêu đề nền màu chính, chữ trắng (ảnh mẫu 13/12)
+                c.HeaderTextColor = t.OnPrimary;
                 c.BorderColor = strong;
                 c.RowColor = t.Background;
                 c.RowHoverColor = Draw.Mix(t.Surface, t.Primary, 0.16f);
