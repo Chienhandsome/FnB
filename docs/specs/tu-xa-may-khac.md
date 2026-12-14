@@ -1,6 +1,6 @@
 # Spec: Từ xa không vào được khi cài trên máy khác
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Báo lỗi của sếp 14/12/2026. Base `b227e5a`. Loại: sửa lỗi + điều tra.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Báo lỗi của sếp 14/12/2026. Base `b227e5a`. Loại: sửa lỗi + điều tra.
 - Hiện tượng (Chiến): cài trên máy khác, **bật máy chủ được**, điện thoại **cùng mạng** quét QR **không vào**; nghi IP sai.
 
 ## 1. Nghi vấn từ đọc code (`Kazuko_FnB.UI/Remote/RemoteNetworkHelper.cs`)

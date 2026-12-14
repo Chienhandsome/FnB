@@ -18,6 +18,7 @@ namespace Kazuko_FnB.UI
         public string Ip { get; set; }
         public string AdapterName { get; set; }
         public bool HasDefaultGateway { get; set; }
+        public bool IsPhysical { get; set; }
         public string DisplayText { get; set; }
 
         public override string ToString()
@@ -53,6 +54,7 @@ namespace Kazuko_FnB.UI
         public static List<NetworkIpOption> GetLocalIpv4Options()
         {
             var result = new List<NetworkIpOption>();
+            var virtuals = new List<NetworkIpOption>();
             try
             {
                 NetworkInterface[] nics = NetworkInterface.GetAllNetworkInterfaces();
@@ -64,9 +66,16 @@ namespace Kazuko_FnB.UI
                     if (nic.NetworkInterfaceType == NetworkInterfaceType.Loopback ||
                         nic.NetworkInterfaceType == NetworkInterfaceType.Tunnel)
                         continue;
+                    // tu-xa-may-khac §2: bỏ card ảo (Hyper-V, VirtualBox, VMware, WSL, VPN...) để QR không in IP card ảo.
+                    // Máy quầy là máy ảo thì mọi card đều ảo: khi đó vẫn dùng danh sách card ảo.
+                    bool isVirtual = IsVirtualAdapter(nic);
 
                     IPInterfaceProperties props = nic.GetIPProperties();
                     bool hasGateway = HasIpv4Gateway(props);
+                    bool physical = nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ||
+                                    nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
+                                    nic.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
+                                    nic.NetworkInterfaceType == NetworkInterfaceType.FastEthernetT;
                     foreach (UnicastIPAddressInformation ua in props.UnicastAddresses)
                     {
                         if (ua.Address == null || ua.Address.AddressFamily != AddressFamily.InterNetwork)
@@ -74,11 +83,12 @@ namespace Kazuko_FnB.UI
                         string ip = ua.Address.ToString();
                         if (ip.StartsWith("169.254.", StringComparison.Ordinal) || ip == "127.0.0.1")
                             continue;
-                        result.Add(new NetworkIpOption
+                        (isVirtual ? virtuals : result).Add(new NetworkIpOption
                         {
                             Ip = ip,
                             AdapterName = nic.Name ?? "",
                             HasDefaultGateway = hasGateway,
+                            IsPhysical = physical,
                             DisplayText = hasGateway
                                 ? ip + " (" + nic.Name + " — mặc định)"
                                 : ip + " (" + nic.Name + ")"
@@ -89,14 +99,36 @@ namespace Kazuko_FnB.UI
             catch
             {
             }
+            if (result.Count == 0)
+                result = virtuals;
 
             result.Sort((a, b) =>
             {
                 int gw = b.HasDefaultGateway.CompareTo(a.HasDefaultGateway);
                 if (gw != 0) return gw;
+                int phy = b.IsPhysical.CompareTo(a.IsPhysical);
+                if (phy != 0) return phy;
                 return string.Compare(a.Ip, b.Ip, StringComparison.Ordinal);
             });
             return result;
+        }
+
+        private static readonly string[] VirtualAdapterKeywords =
+        {
+            "hyper-v", "vethernet", "virtualbox", "vmware", "wsl", "tap-", "tap ", "npcap", "loopback",
+            "bluetooth", "vpn", "virtual", "tunnel", "wintun", "zerotier", "hamachi", "tailscale", "wireguard"
+        };
+
+        /// <summary>Card mạng ảo nhận theo tên hoặc mô tả (không phân biệt hoa thường).</summary>
+        internal static bool IsVirtualAdapter(NetworkInterface nic)
+        {
+            string text = ((nic.Name ?? "") + " | " + (nic.Description ?? "")).ToLowerInvariant();
+            for (int i = 0; i < VirtualAdapterKeywords.Length; i++)
+            {
+                if (text.IndexOf(VirtualAdapterKeywords[i], StringComparison.Ordinal) >= 0)
+                    return true;
+            }
+            return false;
         }
 
         public static string GetDefaultIpv4(IList<NetworkIpOption> options)
@@ -155,48 +187,110 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        /// <summary>Tên luật tường lửa của cổng (dùng chung cho cài đặt và tự kiểm).</summary>
+        public static string FirewallRuleName(int port)
+        {
+            return "Kazuko FnB Order tu xa " + RemoteOrderSettings.NormalizePort(port);
+        }
+
         /// <summary>
-        /// Chạy 2 lệnh netsh qua UAC (Verb="runas"): đăng ký URL ACL bằng SDDL (không phụ thuộc ngôn ngữ Windows)
-        /// và mở cổng tường lửa cho mạng Private/Domain. Từ chối UAC thì báo, không văng lỗi.
+        /// Cài mạng cho cổng qua MỘT lần UAC (tu-xa-may-khac §2, Chiến chốt 14/12): chạy file .cmd quyền quản trị gồm
+        /// (1) đăng ký lại URL ACL bằng SDDL Everyone (không phụ thuộc ngôn ngữ Windows);
+        /// (2) xóa luật tường lửa cũ cùng tên rồi thêm luật mở cổng cho MỌI profile (kể cả Public) với remoteip=localsubnet (chỉ máy cùng LAN).
+        /// Mã trả của từng bước ghi ra file kết quả; bước nào hỏng thì báo đúng bước đó. Từ chối UAC thì báo, không văng lỗi.
         /// </summary>
         public static NetworkSetupResult RunNetworkSetupElevated(int port)
         {
             int p = RemoteOrderSettings.NormalizePort(port);
-            string ruleName = "Kazuko FnB Order tu xa " + p;
+            string ruleName = FirewallRuleName(p);
             string urlPrefix = "http://+:" + p + "/";
-
-            // Bước 1: đăng ký urlacl (dùng SDDL cho Everyone để hoạt động cả trên Windows tiếng Việt/Anh).
-            NetworkSetupResult r1 = RunElevatedNetsh(
-                "http add urlacl url=" + urlPrefix + " sddl=D:(A;;GX;;;WD)",
-                "đăng ký địa chỉ nghe HTTP");
-            if (r1.CancelledByUser)
-                return r1;
-
-            // Bước 2: mở cổng tường lửa Windows cho Private và Domain.
-            NetworkSetupResult r2 = RunElevatedNetsh(
-                "advfirewall firewall add rule name=\"" + ruleName + "\" dir=in action=allow protocol=TCP localport=" + p + " profile=private,domain",
-                "mở cổng tường lửa Windows");
-            if (r2.CancelledByUser)
-                return r2;
-
-            if (!r2.Ok)
-                return r2;
-
-            // Lưu ý: urlacl có thể trả mã 1 nếu đã được đăng ký sẵn từ lần trước; báo rõ để người dùng bật thử server.
-            string msg = r1.Ok
-                ? "Đã cài đặt mạng thành công cho cổng " + p + " (URL ACL + tường lửa Private/Domain)."
-                : "Đã mở tường lửa cho cổng " + p + ". Đăng ký URL ACL trả mã khác 0 (có thể cổng đã được đăng ký trước đó); bạn hãy thử bật server.";
-            return new NetworkSetupResult { Ok = true, Message = msg };
+            string stamp = Guid.NewGuid().ToString("N");
+            string script = Path.Combine(Path.GetTempPath(), "kazuko-net-" + stamp + ".cmd");
+            string resultFile = Path.Combine(Path.GetTempPath(), "kazuko-net-" + stamp + ".txt");
+            var sb = new StringBuilder();
+            sb.AppendLine("@echo off");
+            sb.AppendLine("netsh http delete urlacl url=" + urlPrefix + " >nul 2>&1");
+            sb.AppendLine("netsh http add urlacl url=" + urlPrefix + " sddl=D:(A;;GX;;;WD) >nul 2>&1");
+            sb.AppendLine(">\"" + resultFile + "\" echo urlacl=%errorlevel%");
+            sb.AppendLine("netsh advfirewall firewall delete rule name=\"" + ruleName + "\" >nul 2>&1");
+            sb.AppendLine("netsh advfirewall firewall add rule name=\"" + ruleName + "\" dir=in action=allow protocol=TCP localport=" + p +
+                          " profile=any remoteip=localsubnet >nul 2>&1");
+            sb.AppendLine(">>\"" + resultFile + "\" echo firewall=%errorlevel%");
+            try
+            {
+                File.WriteAllText(script, sb.ToString(), Encoding.ASCII);
+                NetworkSetupResult run = RunElevatedScript(script);
+                if (!run.Ok)
+                    return run;
+                return ReadSetupResult(resultFile, p);
+            }
+            catch (Exception ex)
+            {
+                return new NetworkSetupResult { Ok = false, Message = "Lỗi cài đặt mạng: " + ex.Message };
+            }
+            finally
+            {
+                TryDelete(script);
+                TryDelete(resultFile);
+            }
         }
 
-        private static NetworkSetupResult RunElevatedNetsh(string arguments, string stepLabel)
+        private static NetworkSetupResult ReadSetupResult(string resultFile, int port)
         {
+            if (!File.Exists(resultFile))
+                return new NetworkSetupResult { Ok = false, Message = "Không đọc được kết quả cài đặt mạng (lệnh quản trị không chạy hết). Bấm \"Cài đặt mạng\" để thử lại với quyền quản trị." };
+            int urlacl = -1, firewall = -1;
+            foreach (string line in File.ReadAllLines(resultFile))
+            {
+                string[] kv = line.Trim().Split('=');
+                int code;
+                if (kv.Length != 2 || !int.TryParse(kv[1].Trim(), out code))
+                    continue;
+                if (kv[0] == "urlacl") urlacl = code;
+                else if (kv[0] == "firewall") firewall = code;
+            }
+            var errors = new List<string>();
+            if (urlacl != 0)
+                errors.Add("Bước 1 (đăng ký địa chỉ nghe HTTP) lỗi, mã " + urlacl + ".");
+            if (firewall != 0)
+                errors.Add("Bước 2 (mở cổng " + port + " trên tường lửa Windows) lỗi, mã " + firewall + ".");
+            if (errors.Count > 0)
+            {
+                return new NetworkSetupResult
+                {
+                    Ok = false,
+                    Message = "Cài đặt mạng chưa xong:\r\n" + string.Join("\r\n", errors) +
+                              "\r\nBấm \"Cài đặt mạng\" để thử lại với quyền quản trị."
+                };
+            }
+            return new NetworkSetupResult
+            {
+                Ok = true,
+                Message = "Đã cài đặt mạng cho cổng " + port + ": đăng ký địa chỉ nghe HTTP và mở tường lửa cho mọi loại mạng (chỉ máy cùng mạng LAN)."
+            };
+        }
+
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch
+            {
+            }
+        }
+
+        private static NetworkSetupResult RunElevatedScript(string scriptPath)
+        {
+            const string stepLabel = "cài đặt mạng";
             try
             {
                 var psi = new ProcessStartInfo
                 {
-                    FileName = "netsh",
-                    Arguments = arguments,
+                    FileName = "cmd.exe",
+                    Arguments = "/c \"\"" + scriptPath + "\"\"",
                     Verb = "runas",
                     UseShellExecute = true,
                     WindowStyle = ProcessWindowStyle.Hidden
@@ -204,15 +298,10 @@ namespace Kazuko_FnB.UI
                 using (Process proc = Process.Start(psi))
                 {
                     if (proc == null)
-                        return new NetworkSetupResult { Ok = false, Message = "Không khởi chạy được lệnh netsh (" + stepLabel + ")." };
-                    proc.WaitForExit(30000);
-                    return new NetworkSetupResult
-                    {
-                        Ok = proc.ExitCode == 0,
-                        Message = proc.ExitCode == 0
-                            ? "OK"
-                            : "Lệnh netsh (" + stepLabel + ") kết thúc với mã lỗi " + proc.ExitCode + "."
-                    };
+                        return new NetworkSetupResult { Ok = false, Message = "Không khởi chạy được lệnh " + stepLabel + "." };
+                    if (!proc.WaitForExit(60000))
+                        return new NetworkSetupResult { Ok = false, Message = "Lệnh " + stepLabel + " chạy quá lâu (quá 60 giây). Bấm \"Cài đặt mạng\" để thử lại." };
+                    return new NetworkSetupResult { Ok = true, Message = "OK" };
                 }
             }
             catch (Win32Exception ex)

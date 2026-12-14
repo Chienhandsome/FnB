@@ -127,7 +127,8 @@ namespace Kazuko_FnB.UI
             _btnPing.Enabled = false;
             _btnPing.Text = "Đang thử…";
 
-            Task.Run(() => RemoteNetworkHelper.TestPing(host, port)).ContinueWith(t =>
+            // tu-xa-may-khac §2: kiểm 3 mục (máy chủ qua IP LAN, tường lửa theo profile hiện tại, cùng dải gateway).
+            Task.Run(() => RemoteNetworkDiagnostics.Run(host, port)).ContinueWith(t =>
             {
                 PostToUi(() =>
                 {
@@ -139,11 +140,12 @@ namespace Kazuko_FnB.UI
                         Msg.Error(FindForm(), "Lỗi kiểm tra kết nối.");
                         return;
                     }
-                    PingTestResult res = t.Result;
-                    if (res.Ok)
-                        Msg.Info(FindForm(), res.Message);
+                    ConnectionCheckReport res = t.Result;
+                    if (res.AllOk)
+                        Msg.Info(FindForm(), "Kiểm tra kết nối:\r\n" + res.Message +
+                            "\r\nĐiện thoại vẫn không vào được: dùng Wi-Fi nội bộ (không 4G, không Wi-Fi khách) và kiểm phần mềm diệt virus/tường lửa khác.");
                     else
-                        Msg.Warning(FindForm(), res.Message);
+                        Msg.Warning(FindForm(), "Kiểm tra kết nối:\r\n" + res.Message);
                 });
             });
         }
@@ -331,7 +333,7 @@ namespace Kazuko_FnB.UI
             Color noticeColor = t.Accent;
             if (_isPublicNetwork == true)
             {
-                notice = "Mạng Windows đang ở chế độ Public: điện thoại không kết nối được. Cần chuyển sang Private.";
+                notice = "Mạng Windows đang ở chế độ Công cộng (Public). Điện thoại không vào được thì bấm \"Cài đặt mạng\" (mở cổng cho mọi loại mạng, chỉ máy cùng mạng LAN), rồi bấm \"Kiểm tra\".";
             }
             else if (!_canManage)
             {

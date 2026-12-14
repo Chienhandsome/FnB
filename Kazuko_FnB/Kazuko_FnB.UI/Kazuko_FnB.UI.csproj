@@ -1692,6 +1692,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Remote\RemoteOrderUi.cs" />
+    <Compile Include="Remote\RemoteNetworkDiagnostics.cs" />
     <Compile Include="Remote\RemoteNetworkHelper.cs" />
     <Compile Include="Remote\RemoteOrderHost.cs" />
     <Compile Include="Remote\RemoteOrderHost.Kds.cs" />
