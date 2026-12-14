@@ -277,7 +277,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // Info giống nhau giữa hai theme nên ô phòng chỉ cần khớp token; tiêu đề và cột hôm nay phải đổi.
                 ok = h1 != h2 && t1 != t2
                     && r1 == BuiltInThemes.Orange.Info && r2 == BuiltInThemes.Ocean.Info
-                    && h2 == Draw.Darken(BuiltInThemes.Ocean.Primary, 0.25f);
+                    && h2 == Draw.Mix(BuiltInThemes.Ocean.Surface, BuiltInThemes.Ocean.Primary, 0.14f);
                 detail = "header " + h1.Name + "→" + h2.Name + ", room " + r1.Name + "→" + r2.Name;
             }
             catch (Exception ex)

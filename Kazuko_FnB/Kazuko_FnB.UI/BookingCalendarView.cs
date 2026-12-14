@@ -39,14 +39,15 @@ namespace Kazuko_FnB.UI
 
         // Màu lịch lấy từ theme token (style-chung S6), đổi theme thì lịch đổi theo. Màu từng thanh/loại phòng do DB quy định, giữ nguyên.
         private static ThemeTokens Tk { get { return ThemeManager.Current; } }
-        private static Color MonthHeaderBack { get { return Draw.Darken(Tk.Primary, 0.25f); } }
-        private static Color HeaderFore { get { return Tk.OnPrimary; } }
-        private static Color SundayFore { get { return Draw.Lighten(Tk.Accent, 0.4f); } }
-        private static Color GroupRowBack { get { return Draw.Mix(Tk.Text, Tk.Background, 0.35f); } }
-        private static Color GroupRowFore { get { return Tk.Background; } }
-        private static Color TotalRowBack { get { return Draw.Mix(Tk.Surface, Tk.Primary, 0.10f); } }
-        private static Color TotalRowFore { get { return Draw.Darken(Tk.Danger, 0.2f); } }
-        private static Color TodayBack { get { return Draw.Mix(Tk.Background, Tk.Primary, 0.28f); } }
+        // Màu nhẹ theo theme (14/12): đầu cột nền nhạt chữ đậm, dòng nhóm tô nhạt, dòng tổng bỏ chữ đỏ.
+        private static Color MonthHeaderBack { get { return Draw.Mix(Tk.Surface, Tk.Primary, 0.14f); } }
+        private static Color HeaderFore { get { return Draw.Darken(Tk.Primary, 0.35f); } }
+        private static Color SundayFore { get { return Tk.Danger; } }
+        private static Color GroupRowBack { get { return Draw.Mix(Tk.Surface, Tk.Primary, 0.28f); } }
+        private static Color GroupRowFore { get { return Draw.Darken(Tk.Primary, 0.45f); } }
+        private static Color TotalRowBack { get { return Tk.Background; } }
+        private static Color TotalRowFore { get { return Tk.Text; } }
+        private static Color TodayBack { get { return Draw.Mix(Tk.Surface, Tk.Accent, 0.18f); } }
         private static Color RoomNameBack { get { return Tk.Info; } }
         private static Color DragGhostBack { get { return Draw.Mix(Tk.Info, Tk.Background, 0.55f); } }
 
@@ -1132,7 +1133,7 @@ namespace Kazuko_FnB.UI
                     {
                         DateTime day = _from.AddDays(i);
                         Color fore = day.DayOfWeek == DayOfWeek.Sunday ? SundayFore : HeaderFore;
-                        TextRenderer.DrawText(g, BookingCalendarRules.WeekdayLabel(day), _font,
+                        TextRenderer.DrawText(g, BookingCalendarRules.WeekdayLabel(day), _fontBold,
                             DayRect(i, HeaderH), fore,
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                             TextFormatFlags.SingleLine);
