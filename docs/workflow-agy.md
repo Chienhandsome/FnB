@@ -141,7 +141,7 @@ Tiêu chí chỉ dựa vào tên ca test, chưa đọc ca đó, không được 
 
 ## 8. Quy ước nghiệp vụ đã chốt (không hỏi lại)
 
-Xóa cứng (không thùng rác) · tiền `decimal`, `LamTron` bội 1000 AwayFromZero · F&B thuần COFFEE + POS, không tính tiền giờ · không dùng cột `LOAIDINHLUONG` · khóa chính GUID, `STATUS = 30` · SQL tham số hóa, không ghép chuỗi · không SQL trong View · màu, cỡ chữ lấy từ design token và `ThemeManager` · không đổi cấu trúc DB · UI và luồng như app gốc, chỗ khác ghi rõ để Chiến quyết · quỹ theo [`specs/quy-tien.md`](specs/quy-tien.md) · spec và code commit riêng.
+Xóa cứng (không thùng rác) · tiền `decimal`, `LamTron` bội 1000 AwayFromZero · F&B thuần COFFEE + POS, không tính tiền giờ · không dùng cột `LOAIDINHLUONG` · khóa chính GUID, `STATUS = 30` · SQL tham số hóa, không ghép chuỗi · không SQL trong View · màu, cỡ chữ lấy từ design token và `ThemeManager` · không đổi cấu trúc DB (trừ 6 cột của nang-cap-csdl §2) · UI và luồng như app gốc, chỗ khác ghi rõ để Chiến quyết · quỹ theo [`specs/quy-tien.md`](specs/quy-tien.md) · spec và code commit riêng.
 
 ## 10. Chạy tự động (Chiến chốt 25/11: không đụng tay; spec loại nhẹ Claude tự duyệt)
 

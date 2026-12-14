@@ -118,6 +118,16 @@ namespace Kazuko_FnB
                         }
                     }
 
+                    // nang-cap-csdl-va-du-lieu-pos-tap §2; cần hỏi thì đóng cửa sổ chờ (TopMost) để hộp hỏi không bị che.
+                    MainDbUpgradeStep.Run(session, () =>
+                    {
+                        if (splash != null)
+                        {
+                            splash.CloseQuietly();
+                            splash = null;
+                        }
+                    });
+
                     using (var main = new MainForm(session))
                     {
                         main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(

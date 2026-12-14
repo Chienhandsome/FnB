@@ -13,7 +13,7 @@ description: Quy trình làm patch cho Kazuko_FnB (repo FnB). Dùng khi Chiến 
 ## 2. Sửa code
 - Đọc `CLAUDE.md`, spec và brief liên quan trước.
 - 1 patch = 1 task.
-- Không đổi cấu trúc CSDL. Không sửa `POS TAP/`. Không commit file DB.
+- Không đổi cấu trúc CSDL (trừ 6 cột ở `nang-cap-csdl-va-du-lieu-pos-tap.md` §2). Không sửa `POS TAP/`. Không commit file DB.
 - Không commit, push khi chưa được bảo (ngoại lệ ghi trong `CLAUDE.md`).
 
 ## 3. BOM và line ending

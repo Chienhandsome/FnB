@@ -6,7 +6,7 @@ Trước khi viết/sửa spec, đối chiếu app gốc, hỏi nghiệp vụ, b
 
 ## Dự án
 
-Viết lại nội bộ phần mềm quản lý F&B **KAZUKO F&B** (sản phẩm của chính công ty, sếp giao làm lại). Stack: **WinForms** desktop (Windows-only), **.NET Framework 4.8**, chạy **32-bit** (AnyCPU + `Prefer32Bit`), **Firebird 2.5 Embedded** (`fbembed.dll` 32-bit), SQL viết tay (không ORM), FastReport, MVP/MVVM nhẹ. Nghiệp vụ giữ **y hệt** app gốc; UI làm lại hiện đại hơn, có tính năng đổi bảng màu; dùng chung schema `DATA.FDB` (không đổi cấu trúc).
+Viết lại nội bộ phần mềm quản lý F&B **KAZUKO F&B** (sản phẩm của chính công ty, sếp giao làm lại). Stack: **WinForms** desktop (Windows-only), **.NET Framework 4.8**, chạy **32-bit** (AnyCPU + `Prefer32Bit`), **Firebird 2.5 Embedded** (`fbembed.dll` 32-bit), SQL viết tay (không ORM), FastReport, MVP/MVVM nhẹ. Nghiệp vụ giữ **y hệt** app gốc; UI làm lại hiện đại hơn, có tính năng đổi bảng màu; dùng chung schema `DATA.FDB` (không đổi cấu trúc, trừ 6 cột thêm theo `docs/specs/nang-cap-csdl-va-du-lieu-pos-tap.md` §2, Chiến chốt 14/12).
 
 Trong repo:
 - `Kazuko_FnB/` — solution đang viết lại (WinForms net48, chạy 32-bit), tách 5 project classic (đã tách 19/11/2026): `Kazuko_FnB.UI` (exe, WinForms + theme), `Kazuko_FnB.Services` (luật nghiệp vụ), `Kazuko_FnB.Data` (repository Firebird), `Kazuko_FnB.Domain` (DTO/entity), `Kazuko_FnB.Infrastructure` (cấu hình). Tham chiếu một chiều UI → Services → Data → Domain. Mở `Kazuko_FnB/Kazuko_FnB.slnx`, startup = `Kazuko_FnB.UI`. `bin/obj/.vs` đã gitignore.

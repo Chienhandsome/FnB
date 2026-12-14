@@ -1,6 +1,6 @@
 # Spec: Nâng cấp cột cho CSDL chính + dùng dữ liệu POS TAP cũ
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt 14/12/2026. Base `b227e5a`.
 - Loại: **nặng** (đổi cấu trúc `DATA.FDB` lần đầu). Làm **trước** `mst-nha-cung-cap.md`, `quet-cccd-nhan-vien.md`, `tra-no-ncc-theo-phieu.md` (cần cột mới).
 - Thay quy ước "không đổi cấu trúc DATA.FDB" trong `CLAUDE.md`/`kazuko-tea-clone.md` **chỉ cho các cột liệt kê ở §2** (Chiến chốt 14/12: MST, CCCD và liên kết phiếu xuất trả → phiếu nhập thêm cột vào DATA.FDB). Sửa `CLAUDE.md` phải trình diff cho Chiến trước.
 
