@@ -1,6 +1,6 @@
 # Spec: Sửa nhỏ theo feedback sếp 14/12/2026
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Nghiệp vụ Chiến đã trả lời 14/12 (`docs/work/feedback-sep-14-12.md`). Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Nghiệp vụ Chiến đã trả lời 14/12 (`docs/work/feedback-sep-14-12.md`). Base `b227e5a`.
 - Loại: nhẹ, không đổi tiền/giá/kho. Mỗi mục là **một patch riêng** (skill `kazuko-patch`), làm theo thứ tự dưới.
 - Không đổi cấu trúc DB. Không hard-code màu: dùng token + `ThemeManager`.
 
