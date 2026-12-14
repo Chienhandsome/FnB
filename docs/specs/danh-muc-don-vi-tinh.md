@@ -1,0 +1,28 @@
+# Spec: Danh mục Đơn vị tính
+
+- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026: luật **như app gốc**. Base `b227e5a`.
+- Loại: vừa. Không đổi cấu trúc DB.
+
+## 1. Dữ liệu (đo trên bản chép DEMO.FDB 14/12)
+- Bảng `DDONVITINH`: `ID, NAME, NOTE, STATUS, SORTORDER, PARENTID, PARENTDIR, ITEMTYPE, AUTOID, SIMAGEID` + cột audit. Có `PARENTID/ITEMTYPE` → engine gốc cho dạng cây (thư mục).
+- Cột tham chiếu ĐVT: `DMATHANG.DDONVITINHID`, `DMATHANG.DDONVITINHCHANID`, `TBAOGIACHITIET.DDONVITINHID`, `TDATHANGCHITIET.DDONVITINHID`, `TDONHANGCHITIET.DDONVITINHID`, `TINCHEBIEN.DDONVITINHID`, `TLUUTAMCHITIET.DDONVITINHID`.
+- `POS_TAP_SRC_EXPORT/STABLEDESC` **không có** thư mục `DDONVITINH` → app gốc có thể không có màn danh mục ĐVT riêng (ĐVT thêm trong hộp mặt hàng). **Việc đầu tiên:** mở app gốc (báo Chiến trước, memory "Xin quyền bị app gốc che") tìm màn/menu ĐVT; tra `SMENU`, `STABLEDESC.NAME = 'DDONVITINH'`, `SCOLUMN` trên bản chép DATA.FDB.
+  - Gốc **có** màn: làm theo đúng cột, hộp, luật xóa/trùng của gốc (ghi bằng chứng vào §3).
+  - Gốc **không có** màn: dùng luật dưới (§2) và ghi vào `docs/khac-app-goc.md`.
+
+## 2. Luật mặc định (khi gốc không có màn)
+- Menu: Danh mục → "Đơn vị tính" (cạnh Danh mục mặt hàng); dạng lưới phẳng như các danh mục nhỏ (vd Tỉnh thành `specs/danh-muc-tinh-thanh`).
+- Cột: Tên, Ghi chú, Số mặt hàng đang dùng.
+- Hộp: Tên (bắt buộc, không trùng, so `UNICODE_CI_AI` như các danh mục khác), Ghi chú.
+- Sửa tên: cho phép; mọi nơi hiển thị đọc theo ID nên tự đổi. Bill đã in giữ nguyên.
+- Xóa: theo luật thùng rác (`thung-rac-danh-muc.md`). Xóa vĩnh viễn chặn khi còn bất kỳ tham chiếu ở §1, nêu số dòng từng nơi.
+- Quyền: dùng quyền của Danh mục mặt hàng.
+- Combo ĐVT trong hộp mặt hàng: thêm mục "Thêm đơn vị tính..." mở hộp này (nếu chưa có cách thêm).
+
+## 3. Bằng chứng app gốc
+- (người làm điền)
+
+## 4. Nghiệm thu
+- [ ] Thêm "Ly lớn", trùng "ly lớn" bị chặn.
+- [ ] Đổi tên ĐVT đang dùng: hộp mặt hàng hiện tên mới.
+- [ ] Xóa ĐVT đang dùng ở mặt hàng/bill: bị chặn ở bước xóa vĩnh viễn (hoặc theo gốc), nêu nơi dùng.
