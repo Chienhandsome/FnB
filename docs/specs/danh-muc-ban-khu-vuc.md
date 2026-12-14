@@ -202,7 +202,7 @@ Theo khuôn 2.1 (`mapper_BeforeSave` → framework → `mapper_AfterSave`). **Kh
 ### 3.6 Trùng tên và mã
 
 - **Mã**: `DBAN` và `DKHUVUC` **không có cột `CODE`** [DB]. Không có sinh mã. Khóa là `ID` (GUID) và tên. Xác nhận ở Q7.
-- **Tên bắt buộc, không trùng**: `SCOLUMN.NAME` có `ALLOWEMPTY = NO`, `ALLOWDUPLICATE = NO` cho cả bàn và khu vực [DB]. Phạm vi kiểm trùng (toàn bảng hay trong khu vực) **chưa xác minh** (Q5).
+- **Tên bắt buộc, không trùng**: `SCOLUMN.NAME` có `ALLOWEMPTY = NO`, `ALLOWDUPLICATE = NO` cho cả bàn và khu vực [DB]. Phạm vi kiểm trùng (toàn bảng hay trong khu vực) **chưa xác minh** (Q5). **Đổi 14/12 (Chiến chốt, `trung-ten-ban-khu-vuc.md`):** tên bàn chỉ không trùng **trong cùng khu vực**; tên khu vực vẫn không trùng toàn bảng.
 - Thêm nhanh bàn kiểm trùng **toàn bảng**, không phân biệt hoa thường [CODE]. Đây là nguồn mặc định tạm cho Q5.
 
 ### 3.7 Cách tính giờ — `CACHTINHGIO` [DB + CODE]
@@ -321,7 +321,7 @@ Chưa thử (cần tài khoản khác / dữ liệu đơn): Q4, Q6, Q9, Q13, Q14
 | Q2 | Cây khu vực: có "Tất cả" và "Chưa thiết lập" không? Điểm mở **+ / ✎** nằm ở đâu? (`DKHUVUC` là `TABLETYPE = 0`, phẳng) | Không có "Chưa thiết lập" (bàn bắt buộc có khu vực); có "Tất cả" như khuôn | Mở app gốc, xem panel trái |
 | Q3 | Xóa bàn / khu vực: xóa cứng hay xóa mềm `STATUS = 0`? Có thùng rác không? | **Đã chốt: xóa cứng** khi không tham chiếu; **chặn** khi tham chiếu (Q4). Không thùng rác, không xóa mềm (Chiến 21/11/2026, áp dụng chung như danh mục mặt hàng) | Xóa bàn trống và bàn đã có đơn trên bản sao |
 | Q4 | Chặn tham chiếu: bảng nào, điều kiện nào? (`TDONHANG.DBANID` đã thanh toán có chặn không? `DBANGGIATHEOBAN`, `DTKTHEOKHUVUC` xóa theo bàn/khu vực?) | Chặn khi còn `TDONHANG` **chưa thanh toán** (`DATHANHTOAN = 0`) trỏ tới bàn, hoặc bàn đang có `TDONHANGID`. Khu vực chặn khi còn bàn. Bảng giá/truy cập gắn kèm bị xóa theo | Xóa bàn có đơn chưa thanh toán và đã thanh toán trên bản sao |
-| Q5 | Trùng tên: phạm vi (toàn bảng hay trong khu vực)? Hoa thường? Khoảng trắng? | Toàn bảng, không phân biệt hoa thường, cắt khoảng trắng đầu cuối (như Thêm nhanh) | Thêm "B01" ở khu vực khác; "b01"; "B01 " |
+| Q5 | Trùng tên: phạm vi (toàn bảng hay trong khu vực)? Hoa thường? Khoảng trắng? | Toàn bảng, không phân biệt hoa thường, cắt khoảng trắng đầu cuối (như Thêm nhanh). **Đổi 14/12:** tên bàn xét trong cùng khu vực (`trung-ten-ban-khu-vuc.md`) | Thêm "B01" ở khu vực khác; "b01"; "B01 " |
 | Q6 | `Thêm nhanh`: `TUSO = DENSO` làm gì? (5.1) | Báo lỗi "Khoảng số không hợp lệ" | Thử TUSO = DENSO trên bản sao |
 | Q7 | Có mã bàn/khu vực không? (DB không có cột `CODE`) | **Không có mã**; khóa theo tên | — |
 | Q8 | Mã số của `CachTinhGiaGio` (`THEOGIO`, `THEOBANGGIA`, `THEOKHUVUC`) | **Không đoán.** Giữ đúng giá trị DB hiện có; Muse không ghi số mới cho đến khi có enum | Đọc enum từ mã nguồn `No1Lib` (ngoài export) hoặc đối chiếu bàn tạo bằng Thêm nhanh (`THEOKHUVUC`) |

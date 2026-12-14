@@ -1,6 +1,6 @@
 # Spec: Cho trùng tên bàn giữa các khu vực
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt 14/12/2026. Base `b227e5a`.
 - Loại: vừa (đụng báo cáo doanh thu theo bàn, không đổi tiền).
 
 ## 1. Chốt

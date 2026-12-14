@@ -92,7 +92,7 @@ namespace Kazuko_FnB.Data
                 string sql =
                     "SELECT " +
                     "H.ID, H.NAME, H.NGAY, " +
-                    "B.NAME AS TENBAN, " +
+                    "CASE WHEN B.ID IS NULL THEN NULL WHEN COALESCE(KV.NAME, '') = '' THEN B.NAME ELSE KV.NAME || ' - ' || B.NAME END AS TENBAN, " + // trung-ten-ban-khu-vuc §3
                     "H.BATDAU, H.KETTHUC, H.GIOTHANHTOAN, " +
                     "K.NAME AS TENKHACHHANG, K.DIACHI, K.MAKHACH, " +
                     "U.NAME AS THANHTOANBOI, " +
@@ -115,6 +115,7 @@ namespace Kazuko_FnB.Data
                     "COALESCE(H.CONGNO, 0) AS CONGNO " +
                     "FROM TDONHANG H " +
                     "LEFT JOIN DBAN B ON B.ID = H.DBANID " +
+                    "LEFT JOIN DKHUVUC KV ON KV.ID = B.DKHUVUCID " +
                     "LEFT JOIN DKHACHHANG K ON K.ID = H.DKHACHHANGID " +
                     "LEFT JOIN SUSER U ON U.ID = H.USERTHANHTOANID " +
                     "WHERE " + string.Join(" AND ", conditions.ToArray()) + " " +

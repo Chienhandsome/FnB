@@ -92,18 +92,21 @@ namespace Kazuko_FnB.Data
             });
         }
 
-        /// <summary>Tên bàn đã tồn tại chưa (không phân biệt hoa/thường, cắt khoảng trắng, trùng toàn bảng — Q5)?</summary>
-        public bool IsNameTaken(string name, string excludeId)
+        /// <summary>
+        /// Tên bàn đã có trong cùng khu vực chưa (không phân biệt hoa/thường, cắt khoảng trắng)?
+        /// trung-ten-ban-khu-vuc (Chiến chốt 14/12): khác khu vực thì được trùng.
+        /// </summary>
+        public bool IsNameTaken(string name, string excludeId, string areaId)
         {
             string norm = ProductText.NormalizeName(name);
             if (norm.Length == 0)
                 return false;
-            return DbHelper.Read(_databasePath, conn => IsNameTakenIn(conn, null, norm, excludeId));
+            return DbHelper.Read(_databasePath, conn => IsNameTakenIn(conn, null, norm, excludeId, areaId));
         }
 
-        private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
+        private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId, string areaId)
         {
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DBAN WHERE STATUS = 30");
+            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DBAN WHERE STATUS = 30 AND DKHUVUCID = @A", "@A", areaId ?? "");
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -113,6 +116,13 @@ namespace Kazuko_FnB.Data
                     return true;
             }
             return false;
+        }
+
+        /// <summary>Tên khu vực để ghép câu báo trùng tên bàn.</summary>
+        private static string AreaNameIn(FbConnection conn, FbTransaction tx, string areaId)
+        {
+            object v = DbHelper.Scalar(conn, tx, "SELECT NAME FROM DKHUVUC WHERE ID = @A", "@A", areaId ?? "");
+            return v == null || v is DBNull ? "" : Convert.ToString(v);
         }
 
         private static object[] RoomParams(RoomRow row)

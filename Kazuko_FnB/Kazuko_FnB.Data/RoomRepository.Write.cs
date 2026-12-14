@@ -52,9 +52,9 @@ namespace Kazuko_FnB.Data
                         return;
                     }
                     string excludeId = isNew ? "" : row.Id;
-                    if (IsNameTakenIn(conn, tx, name, excludeId))
+                    if (IsNameTakenIn(conn, tx, name, excludeId, row.AreaId))
                     {
-                        result.ErrorMessage = RoomText.RoomNameDuplicate(name);
+                        result.ErrorMessage = RoomText.RoomNameDuplicateInArea(AreaNameIn(conn, tx, row.AreaId), name);
                         return;
                     }
 
@@ -244,14 +244,14 @@ namespace Kazuko_FnB.Data
                         string name = ProductText.NormalizeName(raw);
                         if (name.Length == 0)
                             continue;
-                        if (!seen.Add(name))
+                        if (!seen.Add((req.AreaId ?? "") + "|" + name))
                         {
                             result.ErrorMessage = RoomText.QuickAddDuplicate(name);
                             return;
                         }
-                        if (IsNameTakenIn(conn, tx, name, ""))
+                        if (IsNameTakenIn(conn, tx, name, "", req.AreaId))
                         {
-                            result.ErrorMessage = RoomText.QuickAddExists(name);
+                            result.ErrorMessage = RoomText.RoomNameDuplicateInArea(AreaNameIn(conn, tx, req.AreaId), name);
                             return;
                         }
                     }

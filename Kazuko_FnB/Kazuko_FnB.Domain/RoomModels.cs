@@ -271,6 +271,12 @@ namespace Kazuko_FnB.Domain
             return string.Format("Giá trị \"{0}\" ở trường \"Tên bàn\" đã tồn tại!", name);
         }
 
+        /// <summary>trung-ten-ban-khu-vuc §2: tên bàn chỉ không được trùng trong cùng khu vực.</summary>
+        public static string RoomNameDuplicateInArea(string areaName, string name)
+        {
+            return string.Format("Khu vực '{0}' đã có bàn '{1}'", areaName ?? "", name);
+        }
+
         public static string AreaNameDuplicate(string name)
         {
             return string.Format("Giá trị \"{0}\" ở trường \"Tên khu vực\" đã tồn tại!", name);

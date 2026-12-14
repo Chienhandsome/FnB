@@ -55,8 +55,8 @@ namespace Kazuko_FnB.Services.Remote
             }
 
             string confirmText = kind == "move"
-                ? ServiceTransferConstants.MoveTableConfirm(srcTable.Name, dstTable.Name)
-                : ServiceTransferConstants.MergeTableConfirm(srcTable.Name, dstTable.Name);
+                ? ServiceTransferConstants.MoveTableConfirm(srcTable.NameWithArea, dstTable.NameWithArea)
+                : ServiceTransferConstants.MergeTableConfirm(srcTable.NameWithArea, dstTable.NameWithArea);
 
             WriteJson(res, 200, true, new
             {

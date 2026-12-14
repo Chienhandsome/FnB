@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI.Touch
                 if (!TouchConfirmDialog.Ask(
                     this,
                     "CHUYỂN BÀN",
-                    ServiceTransferConstants.MoveTableConfirm(_table.Name, target.Name),
+                    ServiceTransferConstants.MoveTableConfirm(_table.NameWithArea, target.NameWithArea),
                     SuppressPopup))
                 {
                     return;
@@ -140,7 +140,7 @@ namespace Kazuko_FnB.UI.Touch
                 if (!TouchConfirmDialog.Ask(
                     this,
                     "GỘP BÀN",
-                    ServiceTransferConstants.MergeTableConfirm(_table.Name, target.Name),
+                    ServiceTransferConstants.MergeTableConfirm(_table.NameWithArea, target.NameWithArea),
                     SuppressPopup))
                 {
                     return;

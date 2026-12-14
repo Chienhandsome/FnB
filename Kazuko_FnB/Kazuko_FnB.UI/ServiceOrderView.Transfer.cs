@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI
             if (target == null)
                 return;
 
-            if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MoveTableConfirm(_currentTable.Name, target.Name)))
+            if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MoveTableConfirm(_currentTable.NameWithArea, target.NameWithArea)))
                 return;
 
             FlushAutoKitchenPrintIfPending();
@@ -86,7 +86,7 @@ namespace Kazuko_FnB.UI
             if (target == null)
                 return;
 
-            if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MergeTableConfirm(_currentTable.Name, target.Name)))
+            if (!SuppressPopup && !Msg.Confirm(this, ServiceTransferConstants.MergeTableConfirm(_currentTable.NameWithArea, target.NameWithArea)))
                 return;
 
             FlushAutoKitchenPrintIfPending();

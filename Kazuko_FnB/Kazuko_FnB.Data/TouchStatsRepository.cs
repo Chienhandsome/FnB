@@ -113,7 +113,7 @@ namespace Kazuko_FnB.Data
                 "COALESCE(H.TIENMAT, 0) AS TIENMAT, " +
                 "COALESCE(H.CHUYENKHOAN, 0) AS CHUYENKHOAN, " +
                 "COALESCE(H.THE, 0) AS THE, " +
-                "H.DBANID, COALESCE(B.NAME, '') AS DBAN_NAME, " +
+                "H.DBANID, CASE WHEN COALESCE(KV.NAME, '') = '' THEN COALESCE(B.NAME, '') ELSE KV.NAME || ' - ' || B.NAME END AS DBAN_NAME, " + // trung-ten-ban-khu-vuc §3
                 "H.DKHACHHANGID, " +
                 "COALESCE(K.NAME, '') AS DKHACHHANG_NAME, " +
                 "COALESCE(K.MAKHACH, '') AS DKHACHHANG_MAKHACH, " +
@@ -121,6 +121,7 @@ namespace Kazuko_FnB.Data
                 "COALESCE(K.DIENTHOAI, '') AS DKHACHHANG_DIENTHOAI " +
                 "FROM TDONHANG H " +
                 "LEFT OUTER JOIN DBAN B ON B.ID = H.DBANID " +
+                "LEFT OUTER JOIN DKHUVUC KV ON KV.ID = B.DKHUVUCID " +
                 "LEFT OUTER JOIN DKHACHHANG K ON K.ID = H.DKHACHHANGID " +
                 "WHERE H.LOAI = @Loai " +
                 "AND H.STATUS = @Status " +

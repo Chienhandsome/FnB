@@ -231,6 +231,8 @@ namespace Kazuko_FnB.Domain
         public string Name { get; set; }
         public string AreaId { get; set; }
         public string AreaName { get; set; }
+        /// <summary>"Khu vực - Bàn" để phân biệt bàn trùng tên ở khu vực khác (trung-ten-ban-khu-vuc §3).</summary>
+        public string NameWithArea { get { return string.IsNullOrEmpty(AreaName) ? (Name ?? "") : AreaName + " - " + (Name ?? ""); } }
         public string AreaWarehouseId { get; set; }
         public string AreaPriceLevelId { get; set; }
         public string DisplayGroupId { get; set; }
