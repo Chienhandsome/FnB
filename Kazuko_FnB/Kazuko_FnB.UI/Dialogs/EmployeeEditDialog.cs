@@ -190,6 +190,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _shiftSalary.Value = ClampNumber(_row.ShiftSalary);
                 _monthlySalary.Value = ClampNumber(_row.MonthlySalary);
                 _note.Text = _row.Note ?? "";
+                BindIdCard();
                 ClearError();
             }
             finally
@@ -239,6 +240,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _rdByMonth.Enabled = !_readOnly;
             _rdMonthByShift.Enabled = !_readOnly;
             _note.ReadOnly = _readOnly;
+            ApplyIdCardPermissions();
 
             _btnSave.Visible = !_readOnly;
             _btnSaveNew.Visible = !_readOnly;
@@ -280,6 +282,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _shiftSalary.ValueChanged += onChanged;
             _monthlySalary.ValueChanged += onChanged;
             _note.TextChanged += onChanged;
+            HookIdCardChanges(onChanged);
         }
 
         private string Snapshot()
@@ -295,7 +298,7 @@ namespace Kazuko_FnB.UI.Dialogs
             sb.Append(_chkOffSunday.Checked).Append('|');
             sb.Append(_shiftSalary.Value).Append('|');
             sb.Append(_monthlySalary.Value).Append('|');
-            sb.Append(_note.Text);
+            sb.Append(_note.Text).Append('|').Append(IdCardSnapshot());
             return sb.ToString();
         }
 
@@ -388,6 +391,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _row.IsOffSunday = _chkOffSunday.Checked;
             }
             _row.Note = _note.Text ?? "";
+            ReadIdCardInto();
 
             EmployeeSaveResult res;
             try

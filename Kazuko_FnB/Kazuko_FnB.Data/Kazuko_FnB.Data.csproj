@@ -140,6 +140,7 @@
     <Compile Include="WarehouseRepository.cs" />
     <Compile Include="StoreRepository.cs" />
     <Compile Include="EmployeeRepository.cs" />
+    <Compile Include="EmployeeRepository.IdCard.cs" />
     <Compile Include="EmployeeRepository.Tree.cs" />
     <Compile Include="ShiftRepository.cs" />
     <Compile Include="RewardPenaltyRepository.cs" />

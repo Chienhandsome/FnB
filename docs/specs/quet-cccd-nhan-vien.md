@@ -1,6 +1,6 @@
 # Spec: Quét CCCD cho nhân viên
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt 14/12/2026. Base `b227e5a`.
 - Phụ thuộc: `nang-cap-csdl-va-du-lieu-pos-tap.md` (cột `SOCCCD`, `NGAYSINH`, `GIOITINH`, `NGAYCAPCCCD` của `DNHANVIEN`).
 
 ## 1. Cách quét (Chiến chốt: mã QR)

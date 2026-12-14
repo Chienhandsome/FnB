@@ -46,6 +46,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 "Điện thoại",
                 "Địa chỉ",
                 "Ca làm việc *",
+                "Ngày sinh",
                 "Lương ca",
                 "Ghi chú"
             };
@@ -81,6 +82,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
             PlaceRow("Địa chỉ", _address, leftPad, y, maxCap, editX, editW, rowH, ref tab);
             y += step;
+
+            BuildIdCardRows(leftPad, maxCap, editX, editW, rowH, step, ref y, ref tab); // quet-cccd-nhan-vien
 
             _lblShift = PlaceRow("Ca làm việc *", _shift, leftPad, y, maxCap, editX, editW, rowH, ref tab);
             _lblShift.Visible = _useTimekeeper;

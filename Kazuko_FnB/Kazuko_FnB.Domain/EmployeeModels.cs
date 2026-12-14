@@ -41,6 +41,13 @@ namespace Kazuko_FnB.Domain
         public string ImageId { get; set; }
         public string Note { get; set; }
 
+        // Giấy tờ (quet-cccd-nhan-vien.md; cột thêm 14/12).
+        public string IdCardNumber { get; set; }
+        public DateTime? BirthDate { get; set; }
+        /// <summary>1 nam, 0 nữ, null chưa rõ.</summary>
+        public int? Gender { get; set; }
+        public DateTime? IdCardIssueDate { get; set; }
+
         /// <summary>Loại dòng: null/0 = nhân viên, 1 = thư mục, 2 = phân cách (spec nhan-su-cay.md §1).</summary>
         public int? ItemType { get; set; }
         public string ParentId { get; set; }

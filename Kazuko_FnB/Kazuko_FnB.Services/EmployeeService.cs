@@ -71,6 +71,9 @@ namespace Kazuko_FnB.Services
             return _repo.CheckReferences(id);
         }
 
+        /// <summary>CSDL có các cột giấy tờ (quet-cccd-nhan-vien.md §2: không có thì ẩn nút và 4 ô).</summary>
+        public bool IdCardSupported { get { return _repo.IdCardSupported; } }
+
         public EmployeeSaveResult Save(EmployeeRow row)
         {
             if (row == null)
@@ -83,6 +86,9 @@ namespace Kazuko_FnB.Services
                 return EmployeeSaveResult.Fail(EmployeeText.NoPermission);
 
             bool useTimekeeper = ReadUseTimekeeper();
+            bool idCard = _repo.IdCardSupported;
+            if (idCard && !IdCardQrParser.IsValidNumber(row.IdCardNumber))
+                return EmployeeSaveResult.Fail(IdCardQrParser.InvalidNumberMessage);
             EmployeeSaveResult precheck = EmployeeRules.Validate(row, useTimekeeper, false, false);
             if (!precheck.Ok)
                 return precheck;
@@ -141,6 +147,12 @@ namespace Kazuko_FnB.Services
                         outcome = EmployeeSaveResult.Fail(EmployeeText.CodeDuplicate(row.Code), false, true, false);
                         return;
                     }
+                    string idCardOwner = idCard ? EmployeeRepository.FindIdCardOwnerIn(conn, tx, row.IdCardNumber, excludeId) : null;
+                    if (idCardOwner != null)
+                    {
+                        outcome = EmployeeSaveResult.Fail("Số CCCD đã dùng cho nhân viên '" + idCardOwner + "'.");
+                        return;
+                    }
 
                     row.ShiftSalary = Math.Round(row.ShiftSalary, 2, MidpointRounding.AwayFromZero);
                     row.MonthlySalary = Math.Round(row.MonthlySalary, 2, MidpointRounding.AwayFromZero);
@@ -176,6 +188,8 @@ namespace Kazuko_FnB.Services
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
                         EmployeeRepository.InsertIn(conn, tx, row);
+                        if (idCard)
+                            EmployeeRepository.SaveIdCardIn(conn, tx, row);
                     }
                     else
                     {
@@ -198,6 +212,8 @@ namespace Kazuko_FnB.Services
                             outcome = EmployeeSaveResult.Fail(EmployeeText.NotFound);
                             return;
                         }
+                        if (idCard)
+                            EmployeeRepository.SaveIdCardIn(conn, tx, row);
                     }
 
                     string note = (isNew ? "Thêm mới nhân viên: " : "Cập nhật nhân viên: ") + (row.Name ?? "");

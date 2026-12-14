@@ -72,6 +72,7 @@ namespace Kazuko_FnB.Data
                 var list = new List<EmployeeRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     list.Add(RowFrom(r));
+                FillIdCards(conn, list);
                 return list;
             });
         }
@@ -81,7 +82,13 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrEmpty(id))
                 return null;
-            return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                EmployeeRow row = LoadByIdIn(conn, null, id);
+                if (row != null)
+                    FillIdCards(conn, new List<EmployeeRow> { row });
+                return row;
+            });
         }
 
         public static EmployeeRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)

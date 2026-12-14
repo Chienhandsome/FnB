@@ -1299,6 +1299,12 @@
     <Compile Include="Dialogs\EmployeeEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\EmployeeEditDialog.IdCard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\IdCardScanDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\EmployeeEditDialog.Layout.cs">
       <SubType>Form</SubType>
     </Compile>
