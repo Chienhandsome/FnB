@@ -38,13 +38,15 @@ namespace Kazuko_FnB.UI
             _refresh.Icon = IconCatalog.Named("refresh");
 
             float s = DeviceDpi / 96f;
-            int sq = (int)Math.Round(26 * s);
-            int top = (_groupBar.Height - sq) / 2;
             _groupAdd.Tag = "add";
             _groupEdit.Tag = "edit";
-            _groupAdd.Radius = _groupEdit.Radius = (int)Math.Round(6 * s);
-            _groupAdd.SetBounds((int)Math.Round(8 * s), top, sq, sq);
-            _groupEdit.SetBounds(_groupAdd.Right + (int)Math.Round(6 * s), top, sq, sq);
+            _groupDelete.Tag = "danger";
+            _groupAdd.Radius = _groupEdit.Radius = _groupDelete.Radius = (int)Math.Round(6 * s);
+            _barTips.SetToolTip(_groupAdd, "Thêm mới");
+            _barTips.SetToolTip(_groupEdit, "Chỉnh sửa");
+            _barTips.SetToolTip(_groupDelete, "Xóa");
+            LayoutGroupBar(true, true, true);
+            _groupBar.Visible = false;
 
             _search.IconGlyph = "";
             _filterLabel.Font = AppFonts.Body(10f);
@@ -59,6 +61,31 @@ namespace Kazuko_FnB.UI
             _split.SplitterWidth = g;
             // Lề ngoài do vùng nội dung của MainForm chừa (MainForm.Content.cs); ở đây chỉ còn khoảng hở giữa các khung.
             UpdateCardGaps();
+        }
+
+        private void LayoutGroupBar(bool showAdd, bool showEdit, bool showDelete)
+        {
+            float s = DeviceDpi / 96f;
+            int sq = (int)Math.Round(26 * s);
+            int top = (_groupBar.Height - sq) / 2;
+            int gap = (int)Math.Round(6 * s);
+            int x = (int)Math.Round(8 * s);
+            _groupAdd.Visible = showAdd;
+            if (showAdd)
+            {
+                _groupAdd.SetBounds(x, top, sq, sq);
+                x += sq + gap;
+            }
+            _groupEdit.Visible = showEdit;
+            if (showEdit)
+            {
+                _groupEdit.SetBounds(x, top, sq, sq);
+                x += sq + gap;
+            }
+            _groupDelete.Visible = showDelete;
+            if (showDelete)
+                _groupDelete.SetBounds(x, top, sq, sq);
+            _groupBar.Visible = showAdd || showEdit || showDelete;
         }
 
         private int CardGap
@@ -127,7 +154,7 @@ namespace Kazuko_FnB.UI
             _grid.BorderStyle = BorderStyle.None;
             _tree.BorderStyle = BorderStyle.None;
             _groupBar.BackColor = t.Surface;
-            foreach (FlatButton b in new[] { _groupAdd, _groupEdit })
+            foreach (FlatButton b in new[] { _groupAdd, _groupEdit, _groupDelete })
             {
                 b.SurfaceColor = t.Surface;
                 b.Invalidate();

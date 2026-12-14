@@ -56,38 +56,43 @@ namespace Kazuko_FnB.UI.Controls
         private readonly Panel _toolbar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _add = Glyph("\uE710", "Thêm mới", "add");
         private readonly FlatButton _edit = Glyph("\uE70F", "Chỉnh sửa", "edit");
+        private readonly FlatButton _delete = Glyph("\uE74D", "Xóa", "danger");
         private readonly FlatButton _refresh = Glyph("\uE72C", "Làm mới", null);
         private readonly ToolTip _tips = new ToolTip();
         private bool _canAdd;
         private bool _canEdit;
+        private bool _canDelete;
         private bool _filling;
         private ThemeTokens _theme = ThemeManager.Current;
 
         public event EventHandler GroupChanged;
         public event EventHandler AddRequested;
         public event EventHandler EditRequested;
+        public event EventHandler DeleteRequested;
         public event EventHandler RefreshRequested;
+
+        /// <summary>Kiểm tra mục đang chọn (theo ID) có xóa được không (vd. chặn mục hệ thống); null = xóa được mọi mục thật.</summary>
+        public Func<string, bool> CanDeleteItem { get; set; }
 
         public FilterTree()
         {
             Dock = DockStyle.Fill;
             float s = DeviceDpi / 96f;
             int btnSize = (int)Math.Round(26 * s);
-            int gap = (int)Math.Round(6 * s);
             int padY = (int)Math.Round(4 * s);
             _toolbar.Height = btnSize + padY * 2;
-            int x = (int)Math.Round(8 * s);
             int radius = (int)Math.Round(6 * s);
-            foreach (FlatButton b in new[] { _add, _edit, _refresh })
+            _delete.Visible = false;
+            foreach (FlatButton b in new[] { _add, _edit, _delete, _refresh })
             {
                 b.Radius = radius;
-                b.SetBounds(x, padY, btnSize, btnSize);
                 _tips.SetToolTip(b, b.AccessibleName);
                 _toolbar.Controls.Add(b);
-                x += btnSize + gap;
             }
+            LayoutToolbar();
             _add.Click += delegate { Raise(AddRequested); };
             _edit.Click += delegate { if (!string.IsNullOrEmpty(GroupId)) Raise(EditRequested); };
+            _delete.Click += delegate { if (CanDeleteSelected()) Raise(DeleteRequested); };
             _refresh.Click += delegate { Raise(RefreshRequested); };
 
             _tree.Font = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
@@ -120,14 +125,23 @@ namespace Kazuko_FnB.UI.Controls
         internal TreeView TreeForTest { get { return _tree; } }
         internal FlatButton AddButtonForTest { get { return _add; } }
         internal FlatButton EditButtonForTest { get { return _edit; } }
+        internal FlatButton DeleteButtonForTest { get { return _delete; } }
         internal FlatButton RefreshButtonForTest { get { return _refresh; } }
 
         public void SetPermissions(bool canAdd, bool canEdit)
         {
+            SetPermissions(canAdd, canEdit, false);
+        }
+
+        public void SetPermissions(bool canAdd, bool canEdit, bool canDelete)
+        {
             _canAdd = canAdd;
             _canEdit = canEdit;
+            _canDelete = canDelete;
             _add.Visible = canAdd;
             _edit.Visible = canEdit;
+            _delete.Visible = canDelete;
+            LayoutToolbar();
             UpdateButtons();
         }
 
@@ -167,7 +181,7 @@ namespace Kazuko_FnB.UI.Controls
             _tree.BackColor = t.Surface;
             _tree.ForeColor = t.Text;
             _tree.LineColor = t.Border;
-            foreach (FlatButton b in new[] { _add, _edit, _refresh })
+            foreach (FlatButton b in new[] { _add, _edit, _delete, _refresh })
             {
                 ThemeApplier.ApplyButton(b, t, b.Tag as string);
                 b.SurfaceColor = hostBack;
@@ -411,13 +425,37 @@ namespace Kazuko_FnB.UI.Controls
             };
         }
 
+        private void LayoutToolbar()
+        {
+            float s = DeviceDpi / 96f;
+            int btnSize = (int)Math.Round(26 * s);
+            int gap = (int)Math.Round(6 * s);
+            int padY = (int)Math.Round(4 * s);
+            int x = (int)Math.Round(8 * s);
+            foreach (FlatButton b in new[] { _add, _edit, _delete, _refresh })
+            {
+                if (!b.Visible)
+                    continue;
+                b.SetBounds(x, padY, btnSize, btnSize);
+                x += btnSize + gap;
+            }
+        }
+
+        private bool CanDeleteSelected()
+        {
+            string id = GroupId;
+            if (!_canDelete || string.IsNullOrEmpty(id))
+                return false;
+            return CanDeleteItem == null || CanDeleteItem(id);
+        }
+
         private static FlatButton Glyph(string glyph, string name, string roleTag)
         {
             return new FlatButton
             {
                 Text = glyph,
                 Tag = roleTag,
-                Font = new Font("Segoe MDL2 Assets", 10f),
+                Font = new Font(Draw.IconFont, 10f),
                 BorderWidth = 1.2f,
                 AccessibleName = name
             };
@@ -427,6 +465,7 @@ namespace Kazuko_FnB.UI.Controls
         {
             _add.Enabled = _canAdd;
             _edit.Enabled = _canEdit && !string.IsNullOrEmpty(GroupId);
+            _delete.Enabled = CanDeleteSelected();
         }
 
         private void Raise(EventHandler handler)

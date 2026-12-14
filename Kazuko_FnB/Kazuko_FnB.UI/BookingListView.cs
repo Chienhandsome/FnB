@@ -58,6 +58,8 @@ namespace Kazuko_FnB.UI
         private readonly Panel _treeBar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _folderAdd = new FlatButton { Text = "", Font = new Font("Segoe MDL2 Assets", 10f), BorderWidth = 1.2f };
         private readonly FlatButton _folderEdit = new FlatButton { Text = "", Font = new Font("Segoe MDL2 Assets", 10f), BorderWidth = 1.2f };
+        private readonly FlatButton _folderDelete = new FlatButton { Text = "\uE74D", Tag = "danger", Font = new Font(Draw.IconFont, 10f), BorderWidth = 1.2f, AccessibleName = "Xóa" };
+        private readonly ToolTip _treeTips = new ToolTip();
         private BookingMethodRepository _methodRepo;
         private DetailTabsHost _detail;
 
@@ -489,24 +491,29 @@ namespace Kazuko_FnB.UI
             bool real = SelectedFolderId() != null;
             _folderAdd.Enabled = _canAdd;
             _folderEdit.Enabled = _canEdit && real;
+            _folderDelete.Enabled = _canRemove && real;
         }
 
         private ThemedContextMenu _treeMenu;
 
         private void BuildFolderUi(float s)
         {
-            // Thanh nút nhỏ trên cây: chỉ thêm và sửa, đồng nhất với màn mặt hàng/bàn (xóa/làm mới nằm ở menu chuột phải và phím Del).
+            // Thanh nút nhỏ trên cây: thêm, sửa, xóa đồng nhất với màn danh mục (làm mới ở menu chuột phải).
             _treeBar.Height = (int)(36 * s);
             int x = (int)(6 * s);
             int size = (int)(28 * s);
-            foreach (FlatButton b in new[] { _folderAdd, _folderEdit })
+            foreach (FlatButton b in new[] { _folderAdd, _folderEdit, _folderDelete })
             {
                 b.SetBounds(x, (int)(4 * s), size, size);
                 x += size + (int)(6 * s);
                 _treeBar.Controls.Add(b);
             }
+            _treeTips.SetToolTip(_folderAdd, "Thêm mới");
+            _treeTips.SetToolTip(_folderEdit, "Chỉnh sửa");
+            _treeTips.SetToolTip(_folderDelete, "Xóa");
             _folderAdd.Click += delegate { AddFolder(false); };
             _folderEdit.Click += delegate { EditFolder(); };
+            _folderDelete.Click += delegate { DeleteFolder(); };
 
             _treeMenu = new ThemedContextMenu();
             ToolStripMenuItem add = _treeMenu.AddItem("Thêm thư mục", Keys.Insert, delegate { AddFolder(false); });
@@ -1028,6 +1035,7 @@ namespace Kazuko_FnB.UI
             {
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 _treeIcons.Dispose();
+                _treeTips.Dispose();
                 if (_gridMenu != null)
                     _gridMenu.Dispose();
                 if (_treeMenu != null)

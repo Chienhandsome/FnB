@@ -43,6 +43,7 @@ namespace Kazuko_FnB.UI
         internal FlatButton PrintButtonForTest { get { return _btnPrint; } }
         internal FlatButton GroupAddButtonForTest { get { return _groupAdd; } }
         internal FlatButton GroupEditButtonForTest { get { return _groupEdit; } }
+        internal FlatButton GroupDeleteButtonForTest { get { return _groupDelete; } }
         internal Panel GroupBarForTest { get { return _groupBar; } }
         internal TreeView TreeForTest { get { return _tree; } }
         internal InputBox SearchBoxForTest { get { return _search; } }
@@ -94,18 +95,7 @@ namespace Kazuko_FnB.UI
             _btnQuickAdd.Visible = false;
             _btnTotal.Visible = true; // Tổng: dòng TỔNG dưới lưới như app gốc
 
-            float s = DeviceDpi / 96f;
-            int gx = (int)(6 * s);
-            _groupAdd.Visible = _canAdd;
-            if (_groupAdd.Visible)
-            {
-                _groupAdd.SetBounds(gx, (int)(4 * s), (int)(28 * s), (int)(28 * s));
-                gx += (int)(34 * s);
-            }
-            _groupEdit.Visible = _canEdit;
-            if (_groupEdit.Visible)
-                _groupEdit.SetBounds(gx, (int)(4 * s), (int)(28 * s), (int)(28 * s));
-            _groupBar.Visible = _canAdd || _canEdit;
+            LayoutGroupBar(_canAdd, _canEdit, _canRemove);
 
             _bottom.Visible = true;
             _paneSplitter.Visible = true;
@@ -298,6 +288,7 @@ namespace Kazuko_FnB.UI
             bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
             _groupAdd.Enabled = _canAdd;
             _groupEdit.Enabled = _canEdit && realGroup;
+            _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
         }
 

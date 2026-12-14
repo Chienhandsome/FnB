@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
@@ -12,17 +13,22 @@ namespace Kazuko_FnB.UI
     internal sealed partial class VoucherListView
     {
         private readonly FilterTree _groupTree = new FilterTree();
+        private readonly HashSet<string> _systemReasonIds = new HashSet<string>(StringComparer.Ordinal);
         private DetailTabsHost _detail;
 
         internal FilterTree GroupTreeForTest { get { return _groupTree; } }
 
         private void BuildReasonTree(Label title, Control filters)
         {
-            _groupTree.SetPermissions(VoucherRules.CanReasonCatalog(_session, RoleModes.Add),
-                VoucherRules.CanReasonCatalog(_session, RoleModes.Edit));
+            _groupTree.SetPermissions(
+                VoucherRules.CanReasonCatalog(_session, RoleModes.Add),
+                VoucherRules.CanReasonCatalog(_session, RoleModes.Edit),
+                VoucherRules.CanReasonCatalog(_session, RoleModes.Remove));
+            _groupTree.CanDeleteItem = delegate(string id) { return !_systemReasonIds.Contains(id); };
             _groupTree.GroupChanged += delegate { if (!_loading) Reload(); };
             _groupTree.AddRequested += delegate { EditReasonFromTree(null); };
             _groupTree.EditRequested += delegate { EditReasonFromTree(_groupTree.GroupId); };
+            _groupTree.DeleteRequested += delegate { DeleteReasonFromTree(_groupTree.GroupId); };
             _groupTree.RefreshRequested += delegate { LoadReasonTree(); Reload(); };
             title.Text = "Lý do thu chi";
             FilterTree.Arrange(_split.Panel1, title, filters, _groupTree);
@@ -33,10 +39,15 @@ namespace Kazuko_FnB.UI
         private void LoadReasonTree()
         {
             var items = new List<LookupItem>();
+            _systemReasonIds.Clear();
             try
             {
                 foreach (CashReasonRow r in new CashReasonRepository(_session.DatabasePath).LoadAll())
+                {
                     items.Add(new LookupItem { Id = r.Id, Name = r.Name });
+                    if (r.IsSystem && !string.IsNullOrEmpty(r.Id))
+                        _systemReasonIds.Add(r.Id);
+                }
             }
             catch (DataAccessException)
             {
@@ -56,6 +67,37 @@ namespace Kazuko_FnB.UI
                 };
                 dlg.ShowDialog(FindForm());
             }
+        }
+
+        private void DeleteReasonFromTree(string reasonId)
+        {
+            if (string.IsNullOrEmpty(reasonId) || _systemReasonIds.Contains(reasonId))
+                return;
+            if (!VoucherRules.CanReasonCatalog(_session, RoleModes.Remove))
+                return;
+            if (!SuppressPopup && !Msg.Confirm(this, VoucherConstants.DeleteConfirm))
+                return;
+            SimpleCatalogDeleteResult res;
+            try
+            {
+                res = new CashReasonRepository(_session.DatabasePath).Delete(
+                    reasonId,
+                    name => AuditText.CashReasonDeletedEntries(_session.DatabasePath, _session, reasonId, name));
+            }
+            catch (DataAccessException ex)
+            {
+                if (!SuppressPopup)
+                    Msg.Warning(this, "Không xóa được dữ liệu: " + ex.Message);
+                return;
+            }
+            if (!res.Ok)
+            {
+                if (!SuppressPopup)
+                    Msg.Warning(this, res.ErrorMessage);
+                return;
+            }
+            LoadReasonTree();
+            Reload();
         }
     }
 }

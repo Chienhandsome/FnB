@@ -78,6 +78,7 @@ namespace Kazuko_FnB.UI
         // Nút icon nhỏ: glyph 10 pt, viền mảnh 1.2 để khỏi nặng hơn các nút chữ trên thanh.
         private readonly FlatButton _groupAdd = new FlatButton { Text = "", Font = new Font("Segoe MDL2 Assets", 10f), BorderWidth = 1.2f };
         private readonly FlatButton _groupEdit = new FlatButton { Text = "", Font = new Font("Segoe MDL2 Assets", 10f), BorderWidth = 1.2f };
+        private readonly FlatButton _groupDelete = new FlatButton { Text = "\uE74D", Tag = "danger", Font = new Font(Draw.IconFont, 10f), BorderWidth = 1.2f, AccessibleName = "Xóa" };
         private readonly Panel _bottom = new Panel { Dock = DockStyle.Bottom, Visible = false };
         private readonly PaneSplitter _paneSplitter = new PaneSplitter { Visible = false };
         private readonly TabControl _infoTabs = new ThemedTabControl { Dock = DockStyle.Fill };
@@ -523,7 +524,10 @@ namespace Kazuko_FnB.UI
                 }
                 else
                 {
-                    _groupBar.Visible = _productMode || _roomMode;
+                    if (_productMode || _roomMode)
+                        LayoutGroupBar(true, true, true);
+                    else
+                        _groupBar.Visible = false;
                     _bottom.Visible = _productMode || _roomMode;
                     _paneSplitter.Visible = _bottom.Visible;
                     _btnAdd.Visible = _productMode || _roomMode;
@@ -1085,10 +1089,13 @@ namespace Kazuko_FnB.UI
             _groupBar.Height = (int)(36 * s);
             _groupAdd.SetBounds((int)(6 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));
             _groupEdit.SetBounds((int)(40 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));
+            _groupDelete.SetBounds((int)(74 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));
             _groupAdd.Click += delegate { if (_roomMode) AddArea(null); else if (_customerMode) AddCustomerGroup(null); else if (_supplierMode) AddSupplierGroup(null); else if (_giftVoucherMode) AddGiftVoucherGroup(null); else if (_wifiPasswordMode) AddWifiGroup(null); else if (_prepaidCardMode) AddPrepaidCardGroup(null); else AddGroup(null); };
             _groupEdit.Click += delegate { if (_roomMode) EditArea(); else if (_customerMode) EditCustomerGroup(); else if (_supplierMode) EditSupplierGroup(); else if (_giftVoucherMode) EditGiftVoucherGroup(); else if (_wifiPasswordMode) EditWifiGroup(); else if (_prepaidCardMode) EditPrepaidCardGroup(); else EditGroup(); };
+            _groupDelete.Click += delegate { if (_roomMode) DeleteArea(); else if (_customerMode) DeleteCustomerGroup(); else if (_supplierMode) DeleteSupplierGroup(); else if (_giftVoucherMode) DeleteGiftVoucherGroup(); else if (_wifiPasswordMode) DeleteWifiGroup(); else if (_prepaidCardMode) DeletePrepaidCardGroup(); else DeleteGroup(); };
             _groupBar.Controls.Add(_groupAdd);
             _groupBar.Controls.Add(_groupEdit);
+            _groupBar.Controls.Add(_groupDelete);
             _split.Panel1.Controls.Add(_groupBar);
 
             _bottom.Height = (int)(220 * s);
@@ -1687,6 +1694,7 @@ namespace Kazuko_FnB.UI
             bool realArea = !string.IsNullOrEmpty(areaId) && areaId != UnsetTag;
             _groupAdd.Enabled = _canAdd;
             _groupEdit.Enabled = _canEdit && realArea;
+            _groupDelete.Enabled = _canRemove && realArea;
             _tree.LabelEdit = _canEdit;
         }
 
@@ -1976,6 +1984,7 @@ namespace Kazuko_FnB.UI
             bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
             _groupAdd.Enabled = _canAdd;
             _groupEdit.Enabled = _canEdit && realGroup;
+            _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
         }
 

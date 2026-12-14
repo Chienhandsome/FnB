@@ -85,10 +85,11 @@ namespace Kazuko_FnB.UI
         private void BuildWarehouseTree()
         {
             var warehouses = new WarehouseService(_session);
-            _groupTree.SetPermissions(warehouses.CanAdd, warehouses.CanEdit);
+            _groupTree.SetPermissions(warehouses.CanAdd, warehouses.CanEdit, warehouses.CanRemove);
             _groupTree.GroupChanged += delegate { if (!_loading) Reload(); };
             _groupTree.AddRequested += delegate { EditWarehouseFromTree(null); };
             _groupTree.EditRequested += delegate { EditWarehouseFromTree(_groupTree.GroupId); };
+            _groupTree.DeleteRequested += delegate { DeleteWarehouseFromTree(_groupTree.GroupId); };
             _groupTree.RefreshRequested += delegate { RefreshFilters(); };
         }
 
@@ -99,6 +100,35 @@ namespace Kazuko_FnB.UI
                 dlg.Saved += delegate { RefreshFilters(); };
                 dlg.ShowDialog(FindForm());
             }
+        }
+
+        private void DeleteWarehouseFromTree(string warehouseId)
+        {
+            if (string.IsNullOrEmpty(warehouseId))
+                return;
+            var warehouses = new WarehouseService(_session);
+            if (!warehouses.CanRemove)
+                return;
+            if (!SuppressPopup && !Msg.Confirm(this, WarehouseText.DeleteConfirm))
+                return;
+            WarehouseDeleteResult res;
+            try
+            {
+                res = warehouses.Delete(warehouseId);
+            }
+            catch (DataAccessException ex)
+            {
+                if (!SuppressPopup)
+                    Msg.Warning(this, "Không xóa được dữ liệu: " + ex.Message);
+                return;
+            }
+            if (!res.Ok)
+            {
+                if (!SuppressPopup)
+                    Msg.Warning(this, res.ErrorMessage);
+                return;
+            }
+            RefreshFilters();
         }
 
         private void LoadFilterLookups()

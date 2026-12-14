@@ -115,18 +115,7 @@ namespace Kazuko_FnB.UI
             _btnQuickAdd.Visible = false;
             _btnTotal.Visible = true; // Tổng: dòng TỔNG dưới lưới như app gốc
 
-            float s = DeviceDpi / 96f;
-            int gx = (int)(6 * s);
-            _groupBar.Visible = _canAdd || _canEdit;
-            _groupAdd.Visible = _canAdd;
-            if (_canAdd)
-            {
-                _groupAdd.SetBounds(gx, (int)(4 * s), (int)(28 * s), (int)(28 * s));
-                gx += (int)(34 * s);
-            }
-            _groupEdit.Visible = _canEdit;
-            if (_canEdit)
-                _groupEdit.SetBounds(gx, (int)(4 * s), (int)(28 * s), (int)(28 * s));
+            LayoutGroupBar(_canAdd, _canEdit, _canRemove);
 
             _bottom.Visible = true;
             _paneSplitter.Visible = true;
@@ -252,6 +241,7 @@ namespace Kazuko_FnB.UI
             bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
             _groupAdd.Enabled = _canAdd;
             _groupEdit.Enabled = _canEdit && realGroup;
+            _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
         }
 

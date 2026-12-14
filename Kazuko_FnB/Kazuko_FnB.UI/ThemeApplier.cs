@@ -296,13 +296,16 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        /// <summary>Đổi đậm/thường cho chữ nút; chỉ tạo Font mới khi kiểu thực sự đổi.</summary>
+        /// <summary>Đổi đậm/thường cho chữ nút; chỉ tạo Font mới khi kiểu thực sự đổi và font hỗ trợ kiểu đó (icon font chỉ có Regular).</summary>
         private static void SetBold(FlatButton b, bool bold)
         {
             Font f = b.Font;
             if (f == null || f.Bold == bold)
                 return;
-            b.Font = new Font(f, bold ? (f.Style | FontStyle.Bold) : (f.Style & ~FontStyle.Bold));
+            FontStyle style = bold ? (f.Style | FontStyle.Bold) : (f.Style & ~FontStyle.Bold);
+            if (!f.FontFamily.IsStyleAvailable(style))
+                return;
+            b.Font = new Font(f, style);
         }
 
         /// <summary>Tô một ô nhập bo góc: surface = màu nền phía sau (lộ ra ở góc bo), border = màu viền khi chưa focus.</summary>
