@@ -86,7 +86,11 @@ namespace Kazuko_FnB.UI.Printing
             if (!exported)
                 return false;
 
-            if (output.ConfirmOpenFile(owner, targetPath))
+            if (kind == PrintActionKind.ExportExcel && output is WinFormsPrintOutputHandler)
+            {
+                ExportedFileOpener.AskAndOpen(owner, targetPath);
+            }
+            else if (output.ConfirmOpenFile(owner, targetPath))
             {
                 RunGuarded(owner, output, templateName, "mở file đã xuất", delegate
                 {

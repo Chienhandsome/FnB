@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Forms;
 using Aspose.Cells;
-using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Printing
 {
@@ -39,14 +37,12 @@ namespace Kazuko_FnB.UI.Printing
 
         public bool ConfirmOpenFile(IWin32Window owner, string filePath)
         {
-            return Msg.Confirm(owner, PrintConstants.ConfirmOpenExportedFileMessage);
+            return ExportedFileOpener.ConfirmOpen(owner, filePath);
         }
 
         public void OpenFile(string filePath)
         {
-            if (string.IsNullOrWhiteSpace(filePath))
-                return;
-            Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+            ExportedFileOpener.StartShellOpen(filePath);
         }
 
         public void ShowError(IWin32Window owner, string message)
@@ -103,7 +99,11 @@ namespace Kazuko_FnB.UI.Printing
                     owner.Cursor = oldCursor;
             }
 
-            if (output.ConfirmOpenFile(winOwner, targetPath))
+            if (outputOverride == null)
+            {
+                ExportedFileOpener.AskAndOpen(winOwner, targetPath, recordMessage);
+            }
+            else if (output.ConfirmOpenFile(winOwner, targetPath))
             {
                 try
                 {

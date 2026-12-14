@@ -1055,6 +1055,7 @@
     <Compile Include="Printing\FastReportEngine.cs" />
     <Compile Include="Printing\MonthlySalesTemplateFix.cs" />
     <Compile Include="Printing\DocumentPrintTemplateFix.cs" />
+    <Compile Include="Printing\ExportedFileOpener.cs" />
     <Compile Include="Printing\FastReportFunctions.cs" />
     <Compile Include="Printing\GridExcelExporter.cs" />
     <Compile Include="Printing\IPrintOutputHandler.cs" />

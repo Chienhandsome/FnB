@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Drawing.Printing;
 using System.Windows.Forms;
 using FastReport;
@@ -75,14 +74,12 @@ namespace Kazuko_FnB.UI.Printing
 
         public bool ConfirmOpenFile(IWin32Window owner, string filePath)
         {
-            return Msg.Confirm(owner, PrintConstants.ConfirmOpenExportedFileMessage);
+            return ExportedFileOpener.ConfirmOpen(owner, filePath);
         }
 
         public void OpenFile(string filePath)
         {
-            if (string.IsNullOrWhiteSpace(filePath))
-                return;
-            Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+            ExportedFileOpener.StartShellOpen(filePath);
         }
 
         public void ShowError(IWin32Window owner, string message)

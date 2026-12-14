@@ -10,6 +10,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -190,7 +191,9 @@ namespace Kazuko_FnB.UI.Dialogs
                 try
                 {
                     WriteTemplateFile(sfd.FileName, _useCode);
-                    ShowInfo("Đã xuất file mẫu thành công.");
+                    LastMessageForTest = "Đã xuất file mẫu thành công.";
+                    if (!SuppressPopup)
+                        ExportedFileOpener.AskAndOpen(this, sfd.FileName);
                 }
                 catch (Exception ex)
                 {

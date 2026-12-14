@@ -6,6 +6,7 @@ using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -44,7 +45,11 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (sfd.ShowDialog(this) != DialogResult.OK)
                     return;
                 if (ExportTemplateToFile(allColumns, sfd.FileName))
-                    ShowInfo("Đã xuất file mẫu: " + sfd.FileName);
+                {
+                    LastInfoForTest = "Đã xuất file mẫu: " + sfd.FileName;
+                    if (!SuppressPopup)
+                        ExportedFileOpener.AskAndOpen(this, sfd.FileName);
+                }
             }
         }
 
