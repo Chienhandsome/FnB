@@ -212,6 +212,9 @@ namespace Kazuko_FnB.Domain
 
         public List<StockDocumentLine> Lines { get; set; }
 
+        /// <summary>TDONHANG.TDONHANGGOCID: phiếu nhập gốc của phiếu xuất trả NCC (tra-no-ncc-theo-phieu.md §2b).</summary>
+        public string SourceOrderId { get; set; }
+
         public static StockDocumentRow NewDefault(StockDocumentKind kind)
         {
             return new StockDocumentRow
@@ -251,6 +254,8 @@ namespace Kazuko_FnB.Domain
         public bool Ok { get; set; }
         public string SavedId { get; set; }
         public string SavedNumber { get; set; }
+        /// <summary>Cảnh báo sau khi lưu (vd tiền trả hàng vượt Còn nợ phiếu nhập gốc); phiếu vẫn đã lưu.</summary>
+        public string Warning { get; set; }
         public string ErrorMessage { get; set; }
 
         public static StockDocumentSaveResult Fail(string message)

@@ -1,6 +1,6 @@
 # Spec: Trả nợ nhà cung cấp theo từng phiếu nhập
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt hướng 14/12/2026 (sếp: "thanh toán từng đơn còn nợ" = trả nợ NCC theo từng phiếu nhập). Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt hướng 14/12/2026 (sếp: "thanh toán từng đơn còn nợ" = trả nợ NCC theo từng phiếu nhập). Base `b227e5a`.
 - Loại: **nặng** (công nợ, quỹ). Làm theo mẫu đã có của khách: hộp "Thu nợ theo đơn" (`CustomerDebtCollectDialog*`, `docs/specs/cong-no.md` T1, code `eafcc4e`).
 
 ## 1. Hiện tại

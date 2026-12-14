@@ -210,7 +210,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 : new[] { "Ngày", "Kho xuất *", "Nhân viên xuất", "Ghi chú" };
             string[] col2Labels = _kind == StockDocumentKind.Transfer
                 ? new[] { "Số phiếu *", "Kho nhập *", "Nhân viên nhập", "Ghi chú" }
-                : new[] { "Số phiếu *", "Nhà cung cấp", "Diễn giải" };
+                : new[] { "Số phiếu *", "Nhà cung cấp", "Diễn giải", ReturnSourceCaption };
 
             int col0W = MeasureMaxLabelWidth(col0Labels, bodyFont, s);
             int col2W = MeasureMaxLabelWidth(col2Labels, bodyFont, s);
@@ -276,7 +276,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
                 leftGrid.Controls.Add(FieldLabel("Ghi chú", bodyFont), 0, 3);
                 leftGrid.Controls.Add(_txtNote, 1, 3);
-                leftGrid.SetColumnSpan(_txtNote, 3);
+                if (!PlaceReturnSource(leftGrid, bodyFont))
+                    leftGrid.SetColumnSpan(_txtNote, 3);
             }
 
             top.Controls.Add(leftGrid);

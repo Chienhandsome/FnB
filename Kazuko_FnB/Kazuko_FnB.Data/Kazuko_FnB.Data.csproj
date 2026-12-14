@@ -51,6 +51,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="StockDocumentRepository.ReturnLink.cs" />
+    <Compile Include="DebtRepository.SupplierPay.cs" />
     <Compile Include="AppFoodStore.cs" />
     <Compile Include="AppFoodRepository.cs" />
     <Compile Include="AppFoodRepository.Support.cs" />

@@ -285,6 +285,26 @@ namespace Kazuko_FnB.UI
             bool hasPartner = CurrentPartner() != null;
             _btnAction.Visible = canAct;
             _btnAction.Enabled = canAct && hasPartner;
+            _btnPayByDoc.Visible = canAct && !IsCustomer;
+            _btnPayByDoc.Enabled = canAct && !IsCustomer && hasPartner;
+        }
+
+        /// <summary>Nút "Trả nợ theo phiếu" (tra-no-ncc-theo-phieu.md §2); "Chi trả nợ" cũ giữ nguyên.</summary>
+        private void OpenPayByDocDialog()
+        {
+            if (IsCustomer || !_service.CanPaySupplier)
+                return;
+            DebtPartnerRow supplier = CurrentPartner();
+            if (supplier == null || string.IsNullOrEmpty(supplier.Id))
+                return;
+            using (var dlg = new SupplierDebtPayDialog(_session, supplier))
+            {
+                if (SuppressPopup)
+                    dlg.SuppressPopup = true;
+                dlg.ShowDialog(this);
+                if (dlg.SavedOk)
+                    ReloadDebtsAndSelect(supplier.Id);
+            }
         }
 
         private void ExecuteDebtAction()

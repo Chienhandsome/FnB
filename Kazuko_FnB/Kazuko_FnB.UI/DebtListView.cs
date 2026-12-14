@@ -41,6 +41,7 @@ namespace Kazuko_FnB.UI
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
         private readonly FlatButton _btnAction = new FlatButton { Tag = "primary" };
+        private readonly FlatButton _btnPayByDoc = new FlatButton { Text = "Trả nợ theo phiếu", Tag = "primary" };
         private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
@@ -262,7 +263,7 @@ namespace Kazuko_FnB.UI
             };
 
             _btnAction.Text = IsCustomer ? "Thu tiền nợ" : "Chi trả nợ";
-            foreach (FlatButton b in new[] { _btnFilter, _btnAction, _btnExcel, _btnRefresh })
+            foreach (FlatButton b in new[] { _btnFilter, _btnAction, _btnPayByDoc, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
@@ -274,6 +275,7 @@ namespace Kazuko_FnB.UI
 
             _btnFilter.Click += delegate { ReloadDebts(); };
             _btnAction.Click += delegate { ExecuteDebtAction(); };
+            _btnPayByDoc.Click += delegate { OpenPayByDocDialog(); };
             _btnExcel.Click += delegate { ExportGridToExcel(); };
             _btnRefresh.Click += delegate { ReloadAll(); };
 

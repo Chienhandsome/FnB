@@ -149,6 +149,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 else
                 {
                     SelectOptionalLookup(_supplier, _row.SupplierId);
+                    FillReturnSource();
                 }
                 SelectOptionalLookup(_exportEmployee, _row.ExportEmployeeId);
                 _txtDesc.Text = _row.Description ?? "";
@@ -186,6 +187,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _sourceWarehouse.Enabled = !_readOnly;
             _destWarehouse.Enabled = !_readOnly;
             _supplier.Enabled = !_readOnly;
+            ApplyReturnSourcePermission();
             _exportEmployee.Enabled = !_readOnly;
             _importEmployee.Enabled = !_readOnly;
             _txtDesc.ReadOnly = _readOnly;
@@ -273,6 +275,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.DestWarehouseId = _kind == StockDocumentKind.Transfer ? _destWarehouse.SelectedId : null;
             string suppId = _supplier.SelectedId;
             _row.SupplierId = _kind == StockDocumentKind.Export && !string.IsNullOrEmpty(suppId) ? suppId : null;
+            _row.SourceOrderId = CollectReturnSource();
             string expEmp = _exportEmployee.SelectedId;
             _row.ExportEmployeeId = string.IsNullOrEmpty(expEmp) ? null : expEmp;
             string impEmp = _importEmployee.SelectedId;
@@ -322,6 +325,10 @@ namespace Kazuko_FnB.UI.Dialogs
                     _txtNumber.Focus();
                     _txtNumber.SelectAll();
                 }
+                else if (res.ErrorMessage == SupplierPayText.ReturnSourceRequired || res.ErrorMessage == SupplierPayText.ReturnSourceInvalid)
+                {
+                    _returnSource.Focus();
+                }
                 else if (res.ErrorMessage == StockDocumentConstants.SourceWarehouseRequired)
                 {
                     _sourceWarehouse.Focus();
@@ -335,6 +342,8 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             LastWarningMessageForTest = null;
+            if (!string.IsNullOrEmpty(res.Warning))
+                ShowWarning(res.Warning);
             SavedId = res.SavedId;
             _row.Id = res.SavedId;
             AnySaved = true;
@@ -429,6 +438,7 @@ namespace Kazuko_FnB.UI.Dialogs
             sb.Append(_sourceWarehouse.SelectedId ?? "").Append('|');
             sb.Append(_destWarehouse.SelectedId ?? "").Append('|');
             sb.Append(_supplier.SelectedId ?? "").Append('|');
+            sb.Append(ReturnSourceSnapshot()).Append('|');
             sb.Append(_exportEmployee.SelectedId ?? "").Append('|');
             sb.Append(_importEmployee.SelectedId ?? "").Append('|');
             sb.Append(_txtDesc.Text).Append('|');

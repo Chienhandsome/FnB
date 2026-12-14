@@ -61,7 +61,9 @@ namespace Kazuko_FnB.Services
         {
             if (!CanView || string.IsNullOrEmpty(id))
                 return null;
-            return _repo.LoadById(id, _kind);
+            StockDocumentRow row = _repo.LoadById(id, _kind);
+            FillReturnSource(row);
+            return row;
         }
 
         public List<StockDocumentLine> LoadLines(string orderId)
@@ -121,6 +123,7 @@ namespace Kazuko_FnB.Services
 
             StockDocumentSaveResult outcome = null;
             bool assignedNewId = false;
+            bool linkSupported = ReturnLinkSupported;
             try
             {
                 _repo.RunInTransaction((conn, tx) =>
@@ -222,6 +225,13 @@ namespace Kazuko_FnB.Services
                     row.Status = StockDocumentConstants.ActiveStatus;
                     row.PaidFlag = StockDocumentConstants.PaidFlag;
 
+                    string linkError = CheckReturnSourceIn(conn, tx, row, linkSupported);
+                    if (linkError != null)
+                    {
+                        outcome = StockDocumentSaveResult.Fail(linkError);
+                        return;
+                    }
+
                     string stockErr = CheckStockOnSaveIn(conn, tx, existing, sourceWh, row);
                     if (stockErr != null)
                     {
@@ -265,6 +275,8 @@ namespace Kazuko_FnB.Services
                             row.Lines, _session.UserId ?? "", serverNow);
                     }
 
+                    string linkWarning = SaveReturnSourceIn(conn, tx, row, linkSupported);
+
                     string label = _kind == StockDocumentKind.Transfer ? "phiếu chuyển kho" : "phiếu xuất kho";
                     string actionPrefix = isNew ? "Thêm mới " + label + ": " : "Cập nhật " + label + ": ";
                     WriteActivityLogIn(conn, tx, row.Id, row.Name, actionPrefix + row.Name, row.TongCong, serverNow);
@@ -276,7 +288,8 @@ namespace Kazuko_FnB.Services
                     {
                         Ok = true,
                         SavedId = row.Id,
-                        SavedNumber = row.Name
+                        SavedNumber = row.Name,
+                        Warning = linkWarning
                     };
                 });
             }

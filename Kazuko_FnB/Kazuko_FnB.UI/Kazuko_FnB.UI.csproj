@@ -181,6 +181,9 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Dialogs\StockDocumentEditDialog.ReturnLink.cs" />
+    <Compile Include="Dialogs\SupplierDebtPayDialog.Actions.cs" />
+    <Compile Include="Dialogs\SupplierDebtPayDialog.cs" />
     <Compile Include="MainForm.Reload.cs">
       <SubType>Form</SubType>
     </Compile>

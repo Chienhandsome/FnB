@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Services
     ///   kèm các dòng TCHITIETTHANHTOAN và lưu vết TLUUVET trong MỘT transaction duy nhất;
     ///   KHÔNG sửa TDONHANG.TIENTHANHTOAN; kiểm tra live không thu quá Còn nợ của từng đơn; lỗi thì rollback.
     /// </summary>
-    public sealed class DebtService
+    public sealed partial class DebtService
     {
         private readonly UserSession _session;
         private readonly DebtRepository _repo;
