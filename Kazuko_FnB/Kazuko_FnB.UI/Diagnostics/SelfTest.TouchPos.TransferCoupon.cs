@@ -55,7 +55,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             try
             {
                 SetTcConfigInt(db, cfgRepo, fx, "BatBuocInKhiThanhToan", 0);
-                SetTcConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 30);
+                SetWarehouseNegStock(db, fx.WarehouseId, true);
                 SetTcConfigInt(db, cfgRepo, fx, "BatBuocNhapNhanVienBanHang", 0);
                 SetTcConfigInt(db, cfgRepo, fx, "BatChucNangKiemSoatOrder", 0);
                 SetTcConfigInt(db, cfgRepo, fx, "CachTinhDiem", 1);

@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dotOk && commaOk,
                         "dotText=" + typingDot + ", val=" + decBox.Value + ", commaText=" + typingComma);
 
-                    // A2 + A3: 1600 -> rời ô hiện "1.600", vào lại hiện "1600"; ô tắt ThousandsSeparator hiện "1600"; ô ReadOnly hiện "150.000".
+                    // A2 + A3: 1600 -> rời ô hiện "1.600", vào lại vẫn "1.600" (S5 fb1412: tách nghìn cả lúc sửa); ô tắt ThousandsSeparator hiện "1600"; ô ReadOnly hiện "150.000".
                     TypeCharsIntoNumberBox(form, decBox, "1600", true);
                     FocusControlReal(form, other);
                     bool disp1600Ok = decBox.Value == 1600m && decBox.Text == "1.600";
@@ -204,8 +204,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool noSepOk = noSepBox.Value == 1600m && noSepBox.Text == "1600";
                     bool roOk = roBox.Text == "150.000";
 
-                    Check("Nhập số P1 [A2/A3 " + cultureTag + "]: 1600 hiện '1.600' khi rời và '1600' khi vào lại; tắt ngăn nghìn & chỉ đọc đúng",
-                        disp1600Ok && reEdit1600 == "1600" && noSepOk && roOk,
+                    Check("Nhập số P1 [A2/A3 " + cultureTag + "]: 1600 hiện '1.600' khi rời và cả khi vào lại (S5); tắt ngăn nghìn & chỉ đọc đúng",
+                        disp1600Ok && reEdit1600 == "1.600" && noSepOk && roOk,
                         "disp=" + decBox.Text + ", reEdit=" + reEdit1600 + ", noSep=" + noSepBox.Text + ", ro=" + roBox.Text);
 
                     // A1/A2b/A6: 15.000 -> 15; gõ 1.500.000 không nuốt dấu phẩy thứ hai và rời ô giữ 15; dán 2.5 -> '2,5'; dán 1.500.000 / 'abc' / '' giữ số cũ.
@@ -252,14 +252,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                     FocusControlReal(form, other);
                     bool n4Ok = decBox.Value == 1.13m && decBox.Text == "1,13";
 
-                    // A10 (N5): ô số nguyên gõ 2.5 giữ số cũ 2, không gọi ValueChanged.
+                    // A10 (N5) đổi theo S5 fb1412: ô số nguyên bỏ qua phím chấm -> gõ 2.5 thành 25, ValueChanged gọi 1 lần.
                     int intChanges = 0;
                     intBox.ValueChanged += delegate { intChanges++; };
                     TypeCharsIntoNumberBox(form, intBox, "2.5", true);
                     FocusControlReal(form, other);
-                    bool n5Ok = intBox.Value == 2m && intBox.Text == "2" && intChanges == 0;
+                    bool n5Ok = intBox.Value == 25m && intBox.Text == "25" && intChanges == 1;
 
-                    Check("Nhập số P1 [A10 N4/N5 " + cultureTag + "]: 1.128->1,13 (AwayFromZero); ô số nguyên gõ 2.5 giữ 2 & không gọi ValueChanged",
+                    Check("Nhập số P1 [A10 N4/N5 " + cultureTag + "]: 1.128->1,13 (AwayFromZero); ô số nguyên bỏ phím chấm: gõ 2.5 ra 25 (S5)",
                         n4Ok && n5Ok, "n4=" + decBox.Value + "/" + decBox.Text + ", n5=" + intBox.Value + "/" + intBox.Text + ", ch=" + intChanges);
 
                     // A3/A4: gán 33.333333m bằng code -> giữ nguyên Value, vào ra không sửa thì Value còn nguyên & ValueChanged không gọi.
@@ -391,7 +391,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             decimal val = qtyBox.Value;
                             FocusControlReal(dlg, qtyBox);
                             string reEdit = qtyBox.Text;
-                            bookingOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1600";
+                            bookingOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1.600";
                             bookingDetail = afterLeave + "/" + reEdit + "/" + val;
                         }
                     }
@@ -419,14 +419,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                         decimal val = qtyBox.Value;
                         FocusControlReal(dlg, qtyBox);
                         string reEdit = qtyBox.Text;
-                        quoteOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1600";
+                        quoteOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1.600";
                         quoteDetail = afterLeave + "/" + reEdit + "/" + val;
                     }
                 }
                 finally { dlg.Close(); }
             }
 
-            // 3. QuantityDialog tạo với 1600: hiện "1.600" khi không đang sửa, "1600" khi đang sửa.
+            // 3. QuantityDialog tạo với 1600: hiện "1.600" cả khi đang sửa (S5 fb1412).
             bool qtyDlgOk = false;
             string qtyDlgDetail = "";
             var sampleItem = new BookingSaleItem { Name = "SP", UnitName = "Ly", BigUnitId = "U2", BigUnitName = "Thùng" };
@@ -449,7 +449,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             FocusControlReal(qdlg, other);
                         string afterLeave = oddBox.Text;
                         qtyDlgOk = other != null && oddBox.ThousandsSeparator && oddBox.Value == 1600m
-                            && beforeShow == "1.600" && whileFocused == "1600" && afterLeave == "1.600";
+                            && beforeShow == "1.600" && whileFocused == "1.600" && afterLeave == "1.600";
                         qtyDlgDetail = beforeShow + "/" + whileFocused + "/" + afterLeave;
                     }
                 }
@@ -487,7 +487,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 finally { host.Close(); }
             }
 
-            Check("Nhập số P1 [N2 ngăn nghìn dialog " + cultureTag + "]: Booking/Quote SL 1600->'1.600'/'1600', QuantityDialog 1600->'1.600', DynamicForm False->'15.000'",
+            Check("Nhập số P1 [N2 ngăn nghìn dialog " + cultureTag + "]: Booking/Quote SL 1600->'1.600' cả lúc sửa (S5), QuantityDialog 1600->'1.600', DynamicForm False->'15.000'",
                 bookingOk && quoteOk && qtyDlgOk && dynOk,
                 "bk=" + bookingDetail + ", qt=" + quoteDetail + ", qd=" + qtyDlgDetail + ", df=" + dynDetail);
         }

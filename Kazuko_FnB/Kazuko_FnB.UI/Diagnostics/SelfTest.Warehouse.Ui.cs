@@ -171,7 +171,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ShowDialogOffscreen(dlg);
                 try
                 {
-                    bool hasNoCheckBox = !HasControlOfType<CheckBox>(dlg);
+                    bool hasNoCheckBox = dlg.AllowNegBoxForTest.Visible && !dlg.AllowNegBoxForTest.Checked; // am-kho-theo-kho: có ô, mặc định tắt
                     bool storePreset = dlg.StoreComboForTest.SelectedId == storeId;
                     bool labelsOk = dlg.FieldLabelsForTest.Count == 4;
                     foreach (Label lbl in dlg.FieldLabelsForTest)
@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     savedId = dlg.SavedId;
 
                     WarehouseRow back = savedId == null ? null : repo.LoadById(savedId);
-                    Check("Kho §7/Q2 (AC1/AC3/AC6 WarehouseEditDialog thêm mới): không có ô âm kho, Cửa hàng chọn sẵn, không cắt nhãn/cuộn dọc 1366×768, bấm Lưu ghi CHOPHEPAMKHO=0",
+                    Check("Kho §7 (AC1/AC3/AC6 WarehouseEditDialog thêm mới): ô âm kho mặc định tắt, Cửa hàng chọn sẵn, không cắt nhãn/cuộn dọc 1366×768, bấm Lưu ghi CHOPHEPAMKHO=0",
                         hasNoCheckBox && storePreset && labelsOk && noScroll && fits150
                         && back != null && back.Status == 30 && back.StoreId == storeId && back.AllowNegativeStock == 0,
                         SingleLine(dlg.LastErrorForTest ?? ("noChk=" + hasNoCheckBox + ", preset=" + storePreset + ", lbl=" + labelsOk + ", fits150=" + fits150)));

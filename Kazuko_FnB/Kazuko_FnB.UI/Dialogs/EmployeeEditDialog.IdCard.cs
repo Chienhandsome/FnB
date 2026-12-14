@@ -1,5 +1,7 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
+using Kazuko_FnB.Theme;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 
@@ -15,8 +17,8 @@ namespace Kazuko_FnB.UI.Dialogs
         internal const string IdCardOverwriteQuestion = "Ghi đè Tên/Địa chỉ đang có bằng thông tin trên CCCD?";
 
         private readonly TextBox _idCard = new TextBox { MaxLength = 12 };
-        private readonly DateTimePicker _issueDate = NewDatePicker();
-        private readonly DateTimePicker _birthDate = NewDatePicker();
+        private readonly DateBox _issueDate = new DateBox(true);
+        private readonly DateBox _birthDate = new DateBox(true);
         private readonly ComboBox _gender = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private FlatButton _btnScan;
         private bool _idCardSupported;
@@ -24,20 +26,9 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Selftest/tay: thay hộp quét, trả chuỗi QR (null = bỏ).</summary>
         internal Func<string> ScanInputForTest { get; set; }
         internal TextBox IdCardBoxForTest { get { return _idCard; } }
-        internal DateTimePicker BirthDateForTest { get { return _birthDate; } }
-        internal DateTimePicker IssueDateForTest { get { return _issueDate; } }
+        internal DateBox BirthDateForTest { get { return _birthDate; } }
+        internal DateBox IssueDateForTest { get { return _issueDate; } }
         internal ComboBox GenderComboForTest { get { return _gender; } }
-
-        private static DateTimePicker NewDatePicker()
-        {
-            return new DateTimePicker
-            {
-                Format = DateTimePickerFormat.Custom,
-                CustomFormat = "dd/MM/yyyy",
-                ShowCheckBox = true,
-                Checked = false
-            };
-        }
 
         private void BuildIdCardRows(int leftPad, int labelW, int editX, int editW, int rowH, int step, ref int y, ref int tab)
         {
@@ -82,8 +73,8 @@ namespace Kazuko_FnB.UI.Dialogs
             if (!_idCardSupported)
                 return;
             _row.IdCardNumber = (_idCard.Text ?? "").Trim();
-            _row.BirthDate = _birthDate.Checked ? _birthDate.Value.Date : (DateTime?)null;
-            _row.IdCardIssueDate = _issueDate.Checked ? _issueDate.Value.Date : (DateTime?)null;
+            _row.BirthDate = _birthDate.NullableValue;
+            _row.IdCardIssueDate = _issueDate.NullableValue;
             _row.Gender = _gender.SelectedIndex == 1 ? 1 : _gender.SelectedIndex == 2 ? 0 : (int?)null;
         }
 
@@ -91,8 +82,8 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (!_idCardSupported)
                 return "";
-            return _idCard.Text + "|" + (_birthDate.Checked ? _birthDate.Value.Date.ToString("yyyyMMdd") : "")
-                + "|" + (_issueDate.Checked ? _issueDate.Value.Date.ToString("yyyyMMdd") : "") + "|" + _gender.SelectedIndex;
+            return _idCard.Text + "|" + DateKey(_birthDate.NullableValue)
+                + "|" + DateKey(_issueDate.NullableValue) + "|" + _gender.SelectedIndex;
         }
 
         private void HookIdCardChanges(EventHandler onChanged)
@@ -150,17 +141,30 @@ namespace Kazuko_FnB.UI.Dialogs
             ClearError();
         }
 
-        private static void SetDate(DateTimePicker dtp, DateTime? value)
+        private static string DateKey(DateTime? d)
         {
-            if (value.HasValue && value.Value >= dtp.MinDate && value.Value <= dtp.MaxDate)
+            return d.HasValue ? d.Value.ToString("yyyyMMdd") : "";
+        }
+
+        private static void SetDate(DateBox box, DateTime? value)
+        {
+            box.NullableValue = value.HasValue ? value.Value.Date : (DateTime?)null;
+        }
+
+        /// <summary>Ô ngày dùng DateBox theo theme (ST4-3: không tạo DateTimePicker thô).</summary>
+        private void ApplyIdCardTheme(ThemeTokens t, Color disabledBack)
+        {
+            if (!_idCardSupported)
+                return;
+            foreach (DateBox box in new[] { _birthDate, _issueDate })
             {
-                dtp.Value = value.Value.Date;
-                dtp.Checked = true;
-            }
-            else
-            {
-                dtp.Value = DateTime.Today;
-                dtp.Checked = false;
+                box.ApplyTheme(t, t.Background);
+                if (!box.Enabled)
+                {
+                    box.FieldColor = disabledBack;
+                    box.Inner.BackColor = disabledBack;
+                    box.Invalidate();
+                }
             }
         }
     }

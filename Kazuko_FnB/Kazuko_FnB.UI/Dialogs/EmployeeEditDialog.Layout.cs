@@ -181,6 +181,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _monthlySalary.ForeColor = t.Text;
             _lblError.BackColor = Color.Transparent;
             _lblError.ForeColor = t.Danger;
+            ApplyIdCardTheme(t, disabledBack);
         }
     }
 }

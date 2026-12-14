@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string editDiscountText = dlg.TienGiamGiaBoxForTest.Text;
                     FocusControlReal(dlg, dlg.TileGiamGiaBoxForTest);
                     FocusControlReal(dlg, dlg.QtyBoxForTest);
-                    bool leaveCleanOk = startClean && editDiscountText == "3000"
+                    bool leaveCleanOk = startClean && editDiscountText == "3.000"
                         && !dlg.DirtyForTest && !dlg.DiscountByMoneyForTest
                         && dlg.TienGiamGiaBoxForTest.Value == 3000m && dlg.TienGiamGiaBoxForTest.Text == "3.000";
 
@@ -215,7 +215,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void TestIntegerDialogsNumberBox(UserSession session, string cultureTag)
         {
-            // QuickAddRoomDialog: ô số chữ số là số nguyên (N5), gõ 2.5 giữ số cũ 2.
+            // QuickAddRoomDialog: ô số chữ số là số nguyên; S5 fb1412 bỏ phím chấm -> gõ 2.5 thành 25, kẹp theo Maximum.
             using (var dlg = new QuickAddRoomDialog(session))
             {
                 dlg.StartPosition = FormStartPosition.Manual;
@@ -230,14 +230,15 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string typing = digits.Text;
                     if (other != null)
                         FocusControlReal(dlg, other);
-                    bool ok = other != null && typing == "2,5" && digits.DecimalPlaces == 0 && digits.Value == 2m && digits.Text == "2";
-                    Check("Nhập số P1 [QuickAddRoomDialog " + cultureTag + " A10 N5]: ô số nguyên gõ 2.5 giữ số cũ 2",
+                    decimal want = Math.Min(25m, digits.Maximum);
+                    bool ok = other != null && typing == "25" && digits.DecimalPlaces == 0 && digits.Value == want;
+                    Check("Nhập số P1 [QuickAddRoomDialog " + cultureTag + " A10 N5]: ô số nguyên bỏ phím chấm: gõ 2.5 ra 25 (S5)",
                         ok, "typing=" + typing + ", val=" + digits.Value + ", text=" + digits.Text + ", other=" + (other != null));
                 }
                 finally { dlg.Close(); }
             }
 
-            // ConfigDialog: ô số cấu hình kiểu số nguyên (N5), gõ 2.5 giữ số cũ, không đánh dấu dirty.
+            // ConfigDialog: ô số cấu hình kiểu số nguyên; S5 fb1412 bỏ phím chấm -> gõ 2.5 thành 25 (kẹp theo Maximum).
             using (var cfg = new ConfigDialog(session))
             {
                 cfg.StartPosition = FormStartPosition.Manual;
@@ -254,8 +255,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TypeCharsIntoNumberBox(cfg, num, "2.5", true);
                         if (other != null)
                             FocusControlReal(cfg, other);
-                        bool ok = other != null && num.DecimalPlaces == 0 && num.Value == oldVal;
-                        Check("Nhập số P1 [ConfigDialog " + cultureTag + " A10 N5]: ô cấu hình số nguyên gõ 2.5 giữ số cũ",
+                        bool ok = other != null && num.DecimalPlaces == 0 && num.Value == Math.Min(25m, num.Maximum);
+                        Check("Nhập số P1 [ConfigDialog " + cultureTag + " A10 N5]: ô cấu hình số nguyên bỏ phím chấm: gõ 2.5 ra 25 (S5)",
                             ok, "old=" + oldVal + ", cur=" + num.Value + ", dp=" + num.DecimalPlaces);
                     }
                     else
@@ -333,7 +334,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         FocusControlReal(host, iBox);
                         TypeCharsIntoNumberBox(host, iBox, "2.5", true);
                         FocusControlReal(host, mBox);
-                        behOk = mBox.Value == 15.5m && iBox.Value == 3m;
+                        behOk = mBox.Value == 15.5m && iBox.Value == 25m; // S5: ô số nguyên bỏ phím chấm
                     }
                     Check("Nhập số P1 [DynamicForm " + cultureTag + " N3/N5]: ô tiền khai 0 thành 2 số lẻ, ô không phải tiền khai 0 là số nguyên",
                         typesOk && behOk,

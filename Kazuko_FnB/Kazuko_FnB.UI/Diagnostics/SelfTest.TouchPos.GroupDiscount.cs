@@ -55,7 +55,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             try
             {
                 PoleDisplayWriter.OverrideForTest = fakePole;
-                SetGdConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 30);
+                SetWarehouseNegStock(db, fx.WarehouseId, true);
                 SetGdConfigInt(db, cfgRepo, fx, "NhapMotMatHangNhieuLanTrongPhieu", 0);
                 SetGdConfigInt(db, cfgRepo, fx, "BatBuocInKhiThanhToan", 0);
                 SetGdConfigInt(db, cfgRepo, fx, "BatBuocNhapNhanVienBanHang", 0);

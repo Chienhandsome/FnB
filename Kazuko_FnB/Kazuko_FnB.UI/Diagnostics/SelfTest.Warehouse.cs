@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 w1.StoreId = storeA;
                 w1.ImageId = imgId;
                 w1.Note = "Ghi chú UTF-8 thử nghiệm";
-                w1.AllowNegativeStock = 30; // Q2: kho mới luôn lưu 0, không nhận 30 từ đầu vào.
+                // am-kho-theo-kho 14/12: cờ lưu theo ô trên hộp; kho mới (NewDefault) mặc định chặn = 0.
 
                 WarehouseSaveResult r1 = svc.Save(w1);
                 if (r1.Ok) createdWarehouseIds.Add(r1.SavedId);

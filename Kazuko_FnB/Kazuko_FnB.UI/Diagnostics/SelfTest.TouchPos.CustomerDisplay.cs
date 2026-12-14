@@ -75,6 +75,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     new ConfigChange { Name = "ChoPhepAmKho", DataType = 3, IntValue = 30 }
                 }, "selftest");
                 SystemConfig.Reload(db);
+                SetWarehouseNegStock(db, fx.WarehouseId, true);
 
                 RunTouchCdLifecycleAndNoWindowTests(db, cfgRepo, admin, fakePole);
                 RunTouchCdPoleDisplayParityTests(admin, fx, fakePole);

@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ScrollBars = ScrollBars.Vertical
         };
         // am-kho-theo-kho §2: ô "Cho phép âm kho" (CHOPHEPAMKHO 30/0), ai sửa được kho thì sửa được ô này.
-        private readonly CheckBox _allowNeg = new CheckBox { Text = "Cho phép âm kho", AutoSize = false, UseMnemonic = false };
+        private readonly CheckBox _allowNeg = new ThemedCheckBox { Text = "Cho phép âm kho", AutoSize = false, UseMnemonic = false };
         private readonly Label _lblError = new Label { AutoSize = false, Visible = false, UseMnemonic = false };
 
         private readonly FlatButton _btnSave;
@@ -65,6 +65,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal ImageCombo ImageComboForTest { get { return _image; } }
         internal LookupCombo StoreComboForTest { get { return _store; } }
         internal TextBox NoteBoxForTest { get { return _note; } }
+        internal CheckBox AllowNegBoxForTest { get { return _allowNeg; } }
         internal Label ErrorLabelForTest { get { return _lblError; } }
         internal FlatButton SaveButtonForTest { get { return _btnSave; } }
         internal FlatButton SaveNewButtonForTest { get { return _btnSaveNew; } }

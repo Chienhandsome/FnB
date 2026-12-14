@@ -90,7 +90,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             PaidBillDetail detail1 = svc.LoadPaidBillDetail(fx.Bill1Id);
 
             // 1. Âm kho (§6.6): ChoPhepAmKho = 0 chặn vượt tồn (tồn ProdLowStock = 2, đặt 5); ChoPhepAmKho = 30 cho phép.
-            SetSalesManageConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 0);
+            SetWarehouseNegStock(db, fx.WarehouseId, false);
             ServiceOrderHeader workStock = BillAdjustService.CloneWorkingBill(detail1.Header);
             workStock.Lines.Add(new ServiceOrderLine
             {
@@ -103,7 +103,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Mode = BillManageMode.Manage, WorkingBill = workStock, OriginalDate = workStock.Ngay, CashTendered = workStock.TongCong
             }, admin);
 
-            SetSalesManageConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 30);
+            SetWarehouseNegStock(db, fx.WarehouseId, true);
             PaymentExecutionResult stockAllowed = svc.UpdatePaidBill(new BillUpdateRequest
             {
                 Mode = BillManageMode.Manage, WorkingBill = workStock, OriginalDate = workStock.Ngay, CashTendered = workStock.TongCong
@@ -115,7 +115,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             {
                 Mode = BillManageMode.Manage, WorkingBill = workStock, OriginalDate = workStock.Ngay, CashTendered = workStock.TongCong
             }, admin);
-            SetSalesManageConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 0);
+            SetWarehouseNegStock(db, fx.WarehouseId, false);
 
             Check("QLBH §6.6/§7 Chặn âm kho khi ChoPhepAmKho=0 và cho phép khi ChoPhepAmKho=30",
                 !stockBlocked.Ok && !string.IsNullOrEmpty(stockBlocked.ErrorMessage) && stockAllowed.Ok,

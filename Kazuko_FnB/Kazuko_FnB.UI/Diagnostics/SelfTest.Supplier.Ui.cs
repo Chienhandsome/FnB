@@ -120,7 +120,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     DataGridView grid = view.GridForTest;
                     string[] expectedHeaders =
                     {
-                        "Mã nhà cung cấp", "Tên nhà cung cấp", "Nhóm nhà cung cấp",
+                        "Mã nhà cung cấp", "Tên nhà cung cấp", "Mã số thuế", "Nhóm nhà cung cấp", // + MST (mst-nha-cung-cap 14/12)
                         "Địa chỉ", "Điện thoại", "Email", "Website", "Ghi chú"
                     };
                     bool colsOk = view.IsSupplierModeForTest && grid.Columns.Count == expectedHeaders.Length;
@@ -133,7 +133,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         if (need > grid.Columns[i].Width)
                             noClipHeader = false;
                     }
-                    Check("NCC §7 (AC5/AC8 lưới CatalogView 8 cột): đúng thứ tự cột, tiêu đề không cắt chữ",
+                    Check("NCC §7 (AC5/AC8 lưới CatalogView 9 cột, có Mã số thuế): đúng thứ tự cột, tiêu đề không cắt chữ",
                         colsOk && noClipHeader,
                         "cols=" + colsOk + ", clip=" + noClipHeader + ", count=" + grid.Columns.Count);
 

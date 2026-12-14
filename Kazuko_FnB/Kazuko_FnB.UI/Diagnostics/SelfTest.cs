@@ -1817,7 +1817,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 dupRoom.AreaId = areaId;
                 RoomSaveResult dup = roomRepo.SaveRoom(dupRoom, new List<PriceAssignment>(), "selftest");
                 Check("Trùng tên bàn không phân biệt hoa thường → chặn",
-                    !dup.Ok && dup.ErrorMessage == RoomText.RoomNameDuplicate("b01"), dup.ErrorMessage);
+                    !dup.Ok && dup.ErrorMessage == RoomText.RoomNameDuplicateInArea("KHU VỰC THỬ BKV", "b01"), dup.ErrorMessage); // trung-ten-ban-khu-vuc 14/12
 
                 // Thêm nhanh: B02, B03 vào cùng khu vực; trùng trong DB → không ghi dòng nào.
                 QuickAddResult qa = roomRepo.QuickAddRooms(new List<QuickAddRequest>
@@ -1831,7 +1831,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     new QuickAddRequest { AreaId = areaId, Names = new List<string> { "B04", "B01" } }
                 }, "selftest");
                 Check("3.11 Thêm nhanh trùng tên trong DB → lỗi, không ghi dòng nào",
-                    !qaDup.Ok && qaDup.ErrorMessage == RoomText.QuickAddExists("B01")
+                    !qaDup.Ok && qaDup.ErrorMessage == RoomText.RoomNameDuplicateInArea("KHU VỰC THỬ BKV", "B01")
                     && roomRepo.LoadRooms().Count == countBefore, qaDup.ErrorMessage);
                 QuickAddResult qaBatch = roomRepo.QuickAddRooms(new List<QuickAddRequest>
                 {

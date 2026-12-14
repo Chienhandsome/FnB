@@ -107,6 +107,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     new ConfigChange { Name = "ThoiGianChoPhepHuyBill", DataType = 3, IntValue = 120 }
                 }, "selftest");
                 SystemConfig.Reload(db);
+                SetWarehouseNegStock(db, fx.WarehouseId, true);
 
                 TouchPosReturnServiceCoreTests(db, admin, noReturnUser, fx);
                 TouchPosReturnNegativeLineAndGuardTests(db, admin, fx);

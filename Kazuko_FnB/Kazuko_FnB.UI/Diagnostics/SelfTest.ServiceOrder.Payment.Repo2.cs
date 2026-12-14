@@ -140,7 +140,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             var svc = new TableService(admin);
             // Tồn Bot Tra = 5. Tra Dao ('1') -> Cot Tra ('1') -> 2 Bot Tra ('2').
             // Tắt âm kho (ChoPhepAmKho = 0): gọi 2 Tra Dao (= 4 Bot Tra <= 5), rồi hạ tồn xuống 3 trước khi thanh toán.
-            SetTestConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 0);
+            SetWarehouseNegStock(db, fx.WarehouseId, false);
 
             ServiceOrderHeader bBrew = OpenSeededBill(svc, fx, fx.Table1Id, fx.ProdBrewId, 2m); // cần 4 Bot Tra
             // Thêm dòng TINCHEBIEN để kiểm tra thanh toán xóa sạch TINCHEBIEN.
@@ -176,8 +176,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "SELECT COUNT(*) FROM TINCHEBIEN WHERE TDONHANGID = @B", "@B", bBrew.Id)));
             decimal stockLeft = DbHelper.Read(db, conn => ServiceOrderRepository.GetStockBalanceIn(conn, null, fx.ProdRawMatId, fx.WarehouseId, ""));
 
-            // Bật ChoPhepAmKho = 30 -> bán thêm 1 Tra Dao (cần 2, tồn 1) -> được phép, tồn về -1.
-            SetTestConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 30);
+            // Bật "Cho phép âm kho" của kho thử (am-kho-theo-kho 14/12) -> bán thêm 1 Tra Dao (cần 2, tồn 1) -> được phép, tồn về -1.
+            SetWarehouseNegStock(db, fx.WarehouseId, true);
             ServiceOrderHeader bNeg = OpenSeededBill(svc, fx, fx.Table1Id, fx.ProdBrewId, 1m);
             PaymentExecutionResult negOk = svc.ExecutePayment(new PaymentRequest
             {
@@ -186,7 +186,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 CashTendered = 50000m
             });
             decimal stockAfterNeg = DbHelper.Read(db, conn => ServiceOrderRepository.GetStockBalanceIn(conn, null, fx.ProdRawMatId, fx.WarehouseId, ""));
-            SetTestConfigInt(db, cfgRepo, fx, "ChoPhepAmKho", 0);
+            SetWarehouseNegStock(db, fx.WarehouseId, false);
 
             Check("SDDV ThanhToan DB §3.7/§6.6 Xuất vật tư 2 tầng & chặn âm kho (tồn 3 cần 4 chặn; tồn 5 xuất 4 còn 1 & xóa TINCHEBIEN; ChoPhepAmKho=30 cho xuống -1)",
                 !blockedStock.Ok && blockedStock.ErrorMessage != null && blockedStock.ErrorMessage.Contains("PAY Bot Tra") && blockedStock.ErrorMessage.Contains("3")
