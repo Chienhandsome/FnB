@@ -1183,6 +1183,9 @@
     <Compile Include="Dialogs\StockDocumentEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\SupplierEditDialog.TaxCode.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\SupplierEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -1,6 +1,6 @@
 # Spec: Mã số thuế nhà cung cấp, tự tra thông tin
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt 14/12/2026. Base `b227e5a`.
 - Phụ thuộc: `nang-cap-csdl-va-du-lieu-pos-tap.md` (cột `DNHACUNGCAP.MASOTHUE`).
 - Không thêm MST vào phiếu nhập kho (Chiến sửa lại ý ban đầu). Hình thức thanh toán phiếu nhập: **gác**.
 

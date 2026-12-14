@@ -59,6 +59,7 @@ namespace Kazuko_FnB.Data
                 var list = new List<SupplierRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     list.Add(RowFrom(r));
+                FillTaxCodes(conn, list);
                 return list;
             });
         }
@@ -68,7 +69,13 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrEmpty(id))
                 return null;
-            return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                SupplierRow row = LoadByIdIn(conn, null, id);
+                if (row != null)
+                    FillTaxCodes(conn, new List<SupplierRow> { row });
+                return row;
+            });
         }
 
         public static SupplierRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
@@ -235,6 +242,36 @@ namespace Kazuko_FnB.Data
                 "@UM", row.ModifiedById ?? "",
                 "@TM", row.ModifiedAt,
                 "@ID", row.Id);
+        }
+
+        /// <summary>CSDL có cột DNHACUNGCAP.MASOTHUE chưa (nang-cap-csdl §2; không ALTER được thì ẩn ô).</summary>
+        public bool TaxCodeSupported
+        {
+            get { return MainDbUpgrade.HasSupplierTaxCode(_databasePath); }
+        }
+
+        /// <summary>Ghi MASOTHUE (đã cắt khoảng trắng; rỗng → NULL). Chỉ gọi khi <see cref="TaxCodeSupported"/>.</summary>
+        public static void SaveTaxCodeIn(FbConnection conn, FbTransaction tx, string id, string taxCode)
+        {
+            string v = (taxCode ?? "").Trim();
+            DbHelper.Exec(conn, tx, "UPDATE DNHACUNGCAP SET MASOTHUE = @M WHERE ID = @ID",
+                "@M", v.Length == 0 ? null : v, "@ID", id);
+        }
+
+        private void FillTaxCodes(FbConnection conn, List<SupplierRow> rows)
+        {
+            if (rows.Count == 0 || !TaxCodeSupported)
+                return;
+            var byId = new Dictionary<string, SupplierRow>(StringComparer.Ordinal);
+            foreach (SupplierRow r in rows)
+                byId[r.Id ?? ""] = r;
+            DataTable dt = DbHelper.Table(conn, null, "SELECT ID, MASOTHUE FROM DNHACUNGCAP WHERE MASOTHUE IS NOT NULL");
+            foreach (DataRow r in dt.Rows)
+            {
+                SupplierRow row;
+                if (byId.TryGetValue(DbHelper.Str(r["ID"]) ?? "", out row))
+                    row.TaxCode = DbHelper.Str(r["MASOTHUE"]) ?? "";
+            }
         }
 
         public static int DeleteIn(FbConnection conn, FbTransaction tx, string id)

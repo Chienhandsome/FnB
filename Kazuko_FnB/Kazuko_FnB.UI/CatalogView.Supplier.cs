@@ -126,7 +126,7 @@ namespace Kazuko_FnB.UI
             LayoutBar();
         }
 
-        /// <summary>8 cột lưới theo giao-dien.md: Mã, Tên nhà cung cấp, Nhóm, Địa chỉ, Điện thoại, Email, Website, Ghi chú.</summary>
+        /// <summary>9 cột lưới theo giao-dien.md (+ Mã số thuế, mst-nha-cung-cap): Mã, Tên nhà cung cấp, MST, Nhóm, Địa chỉ, Điện thoại, Email, Website, Ghi chú.</summary>
         private void BuildSupplierColumns()
         {
             float s = DeviceDpi / 96f;
@@ -139,6 +139,7 @@ namespace Kazuko_FnB.UI
 
             AddSupplierColumn("s_code", "Mã nhà cung cấp", 135);
             AddSupplierColumn("s_name", "Tên nhà cung cấp", 190);
+            AddSupplierColumn("s_taxcode", "Mã số thuế", 120); // mst-nha-cung-cap
             AddSupplierColumn("s_group", "Nhóm nhà cung cấp", 155);
             AddSupplierColumn("s_address", "Địa chỉ", 170);
             AddSupplierColumn("s_phone", "Điện thoại", 110);
@@ -172,6 +173,7 @@ namespace Kazuko_FnB.UI
             var dt = new DataTable();
             dt.Columns.Add("s_code", typeof(string));
             dt.Columns.Add("s_name", typeof(string));
+            dt.Columns.Add("s_taxcode", typeof(string));
             dt.Columns.Add("s_group", typeof(string));
             dt.Columns.Add("s_address", typeof(string));
             dt.Columns.Add("s_phone", typeof(string));
@@ -189,6 +191,7 @@ namespace Kazuko_FnB.UI
                 sb.Length = 0;
                 sb.Append(r.Code).Append(' ');
                 sb.Append(r.Name).Append(' ');
+                sb.Append(r.TaxCode).Append(' ');
                 sb.Append(r.GroupName).Append(' ');
                 sb.Append(r.Address).Append(' ');
                 sb.Append(r.Phone).Append(' ');
@@ -199,6 +202,7 @@ namespace Kazuko_FnB.UI
                 dt.Rows.Add(
                     r.Code ?? "",
                     r.Name ?? "",
+                    r.TaxCode ?? "",
                     r.GroupName ?? "",
                     r.Address ?? "",
                     r.Phone ?? "",

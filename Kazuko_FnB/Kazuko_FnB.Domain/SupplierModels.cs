@@ -15,6 +15,8 @@ namespace Kazuko_FnB.Domain
         public string Email { get; set; }
         public string Website { get; set; }
         public string Note { get; set; }
+        /// <summary>DNHACUNGCAP.MASOTHUE (cột thêm 14/12, mst-nha-cung-cap.md); rỗng = NULL.</summary>
+        public string TaxCode { get; set; }
 
         public int Status { get; set; }
         public string CreatedById { get; set; }
@@ -39,6 +41,7 @@ namespace Kazuko_FnB.Domain
                 Email = "",
                 Website = "",
                 Note = "",
+                TaxCode = "",
                 Status = SupplierText.ActiveStatus
             };
         }

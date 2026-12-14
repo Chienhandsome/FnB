@@ -60,6 +60,9 @@ namespace Kazuko_FnB.Services
             return _repo.CheckReferences(id);
         }
 
+        /// <summary>CSDL có cột Mã số thuế (mst-nha-cung-cap.md §3: không có thì ẩn ô).</summary>
+        public bool TaxCodeSupported { get { return _repo.TaxCodeSupported; } }
+
         public SupplierSaveResult Save(SupplierRow row)
         {
             if (row == null)
@@ -70,6 +73,9 @@ namespace Kazuko_FnB.Services
                 return SupplierSaveResult.Fail(SupplierText.NoPermission);
             if (!isNew && !CanEdit)
                 return SupplierSaveResult.Fail(SupplierText.NoPermission);
+
+            if (_repo.TaxCodeSupported && !TaxCodeLookupService.IsValidFormat(row.TaxCode))
+                return SupplierSaveResult.Fail(TaxCodeLookupService.InvalidFormatMessage);
 
             SupplierSaveResult precheck = SupplierRules.ValidateSupplier(row, false, false);
             if (!precheck.Ok)
@@ -112,6 +118,8 @@ namespace Kazuko_FnB.Services
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
                         SupplierRepository.InsertIn(conn, tx, row);
+                        if (_repo.TaxCodeSupported)
+                            SupplierRepository.SaveTaxCodeIn(conn, tx, row.Id, row.TaxCode);
                     }
                     else
                     {
@@ -122,6 +130,8 @@ namespace Kazuko_FnB.Services
                             outcome = SupplierSaveResult.Fail(SupplierText.NotFound);
                             return;
                         }
+                        if (_repo.TaxCodeSupported)
+                            SupplierRepository.SaveTaxCodeIn(conn, tx, row.Id, row.TaxCode);
                     }
 
                     string note = (isNew ? "Thêm mới nhà cung cấp: " : "Cập nhật nhà cung cấp: ")

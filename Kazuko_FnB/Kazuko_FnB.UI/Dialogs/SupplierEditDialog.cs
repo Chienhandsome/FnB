@@ -155,6 +155,7 @@ namespace Kazuko_FnB.UI.Dialogs
             PlaceRow(leftCaps[1], _group, leftX, (int)(66 * s), leftLabelW, leftX + leftLabelW + fieldGap, leftEditW, (int)(26 * s), ref tab);
             PlaceRow(leftCaps[2], _code, leftX, (int)(100 * s), leftLabelW, leftX + leftLabelW + fieldGap, leftEditW, (int)(26 * s), ref tab);
             PlaceRow(leftCaps[3], _address, leftX, (int)(134 * s), leftLabelW, leftX + leftLabelW + fieldGap, leftEditW, (int)(26 * s), ref tab);
+            BuildTaxCodeRow(leftX, (int)(168 * s), leftLabelW, leftX + leftLabelW + fieldGap, leftEditW, ref tab); // mst-nha-cung-cap
 
             AddSection("Liên hệ & ghi chú", rightX, (int)(8 * s), halfW);
             PlaceRow(rightCaps[0], _phone, rightX, (int)(32 * s), rightLabelW, rightX + rightLabelW + fieldGap, rightEditW, (int)(26 * s), ref tab);
@@ -263,6 +264,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _email.Text = _row.Email ?? "";
                 _website.Text = _row.Website ?? "";
                 _note.Text = _row.Note ?? "";
+                BindTaxCode();
                 ClearError();
             }
             finally
@@ -308,6 +310,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _email.TextChanged += onChanged;
             _website.TextChanged += onChanged;
             _note.TextChanged += onChanged;
+            _taxCode.TextChanged += onChanged;
         }
 
         private string Snapshot()
@@ -320,7 +323,7 @@ namespace Kazuko_FnB.UI.Dialogs
             sb.Append(_phone.Text).Append('|');
             sb.Append(_email.Text).Append('|');
             sb.Append(_website.Text).Append('|');
-            sb.Append(_note.Text);
+            sb.Append(_note.Text).Append('|').Append(_taxCode.Text);
             return sb.ToString();
         }
 
@@ -397,6 +400,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.Email = _email.Text ?? "";
             _row.Website = _website.Text ?? "";
             _row.Note = _note.Text ?? "";
+            _row.TaxCode = _taxSupported ? (_taxCode.Text ?? "").Trim() : _row.TaxCode;
 
             SupplierSaveResult res;
             try
@@ -477,12 +481,15 @@ namespace Kazuko_FnB.UI.Dialogs
             _group.ForeColor = t.Text;
             _lblError.BackColor = Color.Transparent;
             _lblError.ForeColor = t.Danger;
+            ApplyTaxStatusColor();
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing && _sectionFont != null)
                 _sectionFont.Dispose();
+            if (disposing)
+                CancelTaxLookup();
             base.Dispose(disposing);
         }
     }
