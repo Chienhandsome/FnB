@@ -274,42 +274,6 @@ namespace Kazuko_FnB.UI.Dialogs
         }
     }
 
-    /// <summary>Hộp chọn mức giá khi khu vực đặt DGIAMATHANGID = '0' (HIENTHILUACHON) và bật giá 2/3/4 (§3.4, §6.5).</summary>
-    internal sealed class ServicePriceChoiceDialog : ThemedDialog
-    {
-        public decimal SelectedPrice { get; private set; }
-
-        public ServicePriceChoiceDialog(ServiceMenuItem item)
-            : base("CHỌN LOẠI GIÁ", item != null ? item.Name : "", 380, 290)
-        {
-            float s = Dpi;
-            CancelButton = AddButton("Hủy", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
-
-            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-            List<ServicePriceOption> choices = ServiceOrderItemRules.BuildPriceChoices(item);
-            for (int i = 0; i < choices.Count; i++)
-                AddPriceButton(flow, choices[i].Label, choices[i].Price, s);
-            Body.Controls.Add(flow);
-        }
-
-        private void AddPriceButton(FlowLayoutPanel flow, string label, decimal price, float s)
-        {
-            var btn = new FlatButton
-            {
-                Text = label + " — " + NumberInput.FormatForDisplay(price, 2, true),
-                Size = new Size((int)(320 * s), (int)(44 * s)),
-                Margin = new Padding(0, 0, 0, (int)(6 * s))
-            };
-            btn.Click += delegate
-            {
-                SelectedPrice = price;
-                DialogResult = DialogResult.OK;
-                Close();
-            };
-            flow.Controls.Add(btn);
-        }
-    }
-
     /// <summary>Khung chứa màn "Sử dụng dịch vụ" để chụp bằng <c>--render-screen preview.service</c>.</summary>
     internal sealed class ServicePreviewForm : Form, IScreenPreview
     {

@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI
 
         private void SetActionFont(Control button, bool compact)
         {
-            float size = compact ? 9f : _bodyFont.Size;
+            float size = compact ? 8.2f : 8.5f;
             FontStyle style = button.Font.Style;
             string key = size + "|" + style;
             Font font;

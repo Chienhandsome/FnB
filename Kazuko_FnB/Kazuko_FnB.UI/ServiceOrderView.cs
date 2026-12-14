@@ -169,11 +169,11 @@ namespace Kazuko_FnB.UI
             if (_splitPlaced || _mainSplit.Width < 500)
                 return;
             float s = DeviceDpi / 96f;
-            // Màn hẹp: sơ đồ bàn giữ mức tối thiểu, nhường chỗ cho lưới và cột nút (có thể xếp hai cột).
-            double share = _mainSplit.Width < 1500 * s ? 0 : 0.30;
-            // Sơ đồ bàn chỉ được rộng thêm khi bên phải còn đủ 1110 cho lưới món, cột nút và cột chọn món.
-            int want = Math.Max((int)((_compact ? 200 : 300) * s),
-                Math.Min((int)(_mainSplit.Width * share), _mainSplit.Width - (int)(1110 * s)));
+            // Cột nút giữa gọn (icon trên chữ) nên tăng bề rộng ban đầu cho sơ đồ bàn bên trái.
+            double share = _mainSplit.Width < 1400 * s ? 0 : 0.33;
+            // Sơ đồ bàn rộng thêm khi bên phải còn đủ 1030 cho lưới món, cột nút gọn và cột chọn món.
+            int want = Math.Max((int)((_compact ? 284 : 368) * s),
+                Math.Min((int)(_mainSplit.Width * share), _mainSplit.Width - (int)(1030 * s)));
             if (_mainSplit.Width > want + 320)
             {
                 _mainSplit.SplitterDistance = want;

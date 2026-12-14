@@ -34,6 +34,10 @@ namespace Kazuko_FnB.UI.Touch
         public bool PreventFocus { get; set; }
         public bool RightAlignText { get; set; }
         public TouchGlyphKind Glyph { get; set; }
+        /// <summary>Dòng chữ thứ hai (vd. số tiền lớn bên dưới nhãn); rỗng thì vẽ 1 dòng như cũ.</summary>
+        public string SubText { get; set; }
+        /// <summary>Font riêng cho <see cref="SubText"/>; null thì dùng cùng Font.</summary>
+        public Font SubFont { get; set; }
 
         public TouchButton()
         {
@@ -163,6 +167,23 @@ namespace Kazuko_FnB.UI.Touch
                 faceRect.Y + padY,
                 Math.Max(4, faceRect.Width - padX * 2),
                 Math.Max(4, faceRect.Height - padY * 2));
+            if (!string.IsNullOrEmpty(SubText))
+            {
+                Font subFont = SubFont ?? Font;
+                const TextFormatFlags lineFlags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                    | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+                int topH = TextRenderer.MeasureText(g, "Ag", Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+                int subH = TextRenderer.MeasureText(g, "0", subFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+                int lineGap = Math.Max(2, (int)(3 * s));
+                int blockH = topH + lineGap + subH;
+                int startY = textRect.Y + Math.Max(0, (textRect.Height - blockH) / 2);
+                var topRect = new Rectangle(textRect.X, startY, textRect.Width, topH + (int)(2 * s));
+                var subRect = new Rectangle(textRect.X, startY + topH + lineGap, textRect.Width, subH + (int)(2 * s));
+                TextRenderer.DrawText(g, Text ?? "", Font, topRect, fore, lineFlags);
+                TextRenderer.DrawText(g, SubText, subFont, subRect, fore, lineFlags);
+                return;
+            }
+
             TextFormatFlags flags = (RightAlignText ? TextFormatFlags.Right : TextFormatFlags.HorizontalCenter)
                 | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
             if (MultiLine)

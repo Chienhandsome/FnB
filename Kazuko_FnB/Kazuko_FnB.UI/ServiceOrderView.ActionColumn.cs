@@ -27,10 +27,12 @@ namespace Kazuko_FnB.UI
 
         private void BuildActionColumn(float s)
         {
-            int colW = (int)(116 * s);
-            int btnH = TouchHeight(s);
+            int colW = (int)(80 * s);
+            int btnH = (int)Math.Round(42 * s);
+            int tallBtnH = (int)Math.Round(54 * s);
+            int moreH = (int)Math.Round(28 * s);
             _actionCol.Width = colW;
-            _actionCol.Padding = new Padding((int)(4 * s));
+            _actionCol.Padding = new Padding((int)(3 * s));
 
             var flow = new FlowLayoutPanel
             {
@@ -40,12 +42,12 @@ namespace Kazuko_FnB.UI
                 AutoScroll = true
             };
             _actionFlow = flow;
-            int innerW = colW - (int)(12 * s);
-            _lblAddQty = new Label { Text = "Số lượng", Size = new Size(innerW, (int)(22 * s)), Font = _bodyFont, TextAlign = ContentAlignment.BottomLeft };
+            int innerW = colW - (int)(8 * s);
+            _lblAddQty = new Label { Text = "Số lượng", Size = new Size(innerW, (int)(20 * s)), Font = _bodyFont, TextAlign = ContentAlignment.BottomLeft };
             _numAddQty.Font = _bodyFont;
             Control addQty = Framed(_numAddQty);
             addQty.Dock = DockStyle.None;
-            addQty.Size = new Size(innerW, (int)(30 * s));
+            addQty.Size = new Size(innerW, (int)(28 * s));
 
             AddActionBtn(flow, _btnMoveTable, innerW, btnH, s);
             AddActionBtn(flow, _btnMergeTable, innerW, btnH, s);
@@ -61,11 +63,11 @@ namespace Kazuko_FnB.UI
             flow.Controls.Add(_actionSpacer);
 
             AddActionBtn(flow, _btnGroupDiscount, innerW, btnH, s);
-            AddActionBtn(flow, _btnKitchenPrint, innerW, btnH, s);
-            AddActionBtn(flow, _btnMore, innerW, btnH, s);
-            AddActionBtn(flow, _btnPay, innerW, Math.Max((int)(36 * s), btnH), s);
+            AddActionBtn(flow, _btnKitchenPrint, innerW, tallBtnH, s);
+            AddActionBtn(flow, _btnMore, innerW, moreH, s);
+            AddActionBtn(flow, _btnPay, innerW, tallBtnH, s);
             _btnPay.Font = _headingFont;
-            AddActionBtn(flow, _btnStats, innerW, btnH, s);
+            AddActionBtn(flow, _btnStats, innerW, tallBtnH, s);
 
             // Nút chỉ còn là lệnh của menu "Khác ▾": giữ kích thước chạm để dùng lại khi cần đặt lại lên màn.
             foreach (FlatButton b in new[] { _btnTempPrint, _btnReprint, _btnGroupPay, _btnCancelBill, _btnTransferItem })
@@ -75,6 +77,9 @@ namespace Kazuko_FnB.UI
             }
             BuildMoreMenu();
             SetActionIcons();
+            foreach (Control c in flow.Controls)
+                if (c is FlatButton)
+                    SetActionFont(c, _compact);
 
             _actionCol.Controls.Add(flow);
             _actionCol.SizeChanged += delegate { ArrangeActions(); };
@@ -120,15 +125,33 @@ namespace Kazuko_FnB.UI
             foreach (KeyValuePair<FlatButton, string> kv in map)
             {
                 kv.Key.Icon = IconCatalog.Named(kv.Value);
-                kv.Key.IconSize = 16;
+                kv.Key.IconSize = 14;
+                kv.Key.IconAboveText = true;
             }
+            ApplyActionButtonRoles();
+        }
+
+        /// <summary>Gán vai trò màu theo Phương án B (Chiến chốt 14/12): bàn/phụ xám xanh, Thêm xanh lá, Giảm/Thanh toán cam, Xóa đỏ, In tím, Thống kê xanh dương.</summary>
+        private void ApplyActionButtonRoles()
+        {
+            _btnMoveTable.Tag = "neutral";
+            _btnMergeTable.Tag = "neutral";
+            _btnSplitTable.Tag = "neutral";
+            _btnAdd.Tag = "add";
+            _btnReduce.Tag = "primary";
+            _btnDelete.Tag = "danger";
+            _btnGroupDiscount.Tag = "neutral";
+            _btnKitchenPrint.Tag = "print";
+            _btnMore.Tag = "neutral";
+            _btnPay.Tag = "primary";
+            _btnStats.Tag = "edit";
         }
 
         private void AddActionBtn(FlowLayoutPanel flow, FlatButton btn, int w, int h, float s)
         {
             btn.Size = new Size(w, h);
             btn.Font = _bodyFont;
-            btn.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
+            btn.Margin = new Padding(0, (int)Math.Round(2 * s), 0, (int)Math.Round(2 * s));
             btn.VisibleChanged += delegate { ArrangeActions(); };
             flow.Controls.Add(btn);
         }
@@ -154,9 +177,22 @@ namespace Kazuko_FnB.UI
                         continue;
                     shown.Add(c);
                     var fb = c as FlatButton;
-                    if (fb != null) // có icon trước chữ thì cộng chỗ cho icon (Chiến 13/12/2026)
-                        textW = Math.Max(textW, TextRenderer.MeasureText(c.Text, c.Font).Width
-                            + (fb.Icon != null ? (int)((fb.IconSize + 6) * s) : 0));
+                    if (fb != null)
+                    {
+                        if (fb.IconAboveText && fb.Icon != null)
+                        {
+                            string l1, l2;
+                            FlatButton.SplitStackedLines(fb.Text, out l1, out l2);
+                            int w1 = string.IsNullOrEmpty(l1) ? 0 : TextRenderer.MeasureText(l1, fb.Font).Width;
+                            int w2 = string.IsNullOrEmpty(l2) ? 0 : TextRenderer.MeasureText(l2, fb.Font).Width;
+                            textW = Math.Max(textW, Math.Max(w1, w2));
+                        }
+                        else
+                        {
+                            textW = Math.Max(textW, TextRenderer.MeasureText(c.Text, c.Font).Width
+                                + (fb.Icon != null ? (int)((fb.IconSize + 6) * s) : 0));
+                        }
+                    }
                 }
                 int avail = _actionCol.ClientSize.Height - _actionCol.Padding.Vertical;
                 int oneColumn = 0;
@@ -164,8 +200,8 @@ namespace Kazuko_FnB.UI
                     oneColumn += c.Height + c.Margin.Vertical;
                 bool two = oneColumn > avail;
                 int gap = (int)(4 * s);
-                int minW = _compact ? 96 : 104, maxW = _compact ? 132 : 156;
-                int btnW = Math.Min(Math.Max((int)(minW * s), textW + (int)(16 * s)), (int)(maxW * s));
+                int minW = _compact ? 66 : 70, maxW = _compact ? 84 : 92;
+                int btnW = Math.Min(Math.Max((int)(minW * s), textW + (int)(8 * s)), (int)(maxW * s));
                 int rowW = two ? btnW * 2 + gap : btnW;
 
                 flow.SuspendLayout();

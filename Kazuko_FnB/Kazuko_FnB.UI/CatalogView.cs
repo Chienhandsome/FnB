@@ -112,7 +112,7 @@ namespace Kazuko_FnB.UI
             DoubleBuffered = true;
             float s = DeviceDpi / 96f;
 
-            _bar.Height = (int)(52 * s);
+            _bar.Height = (int)(44 * s);
             _bar.Controls.Add(_search);
             _bar.Controls.Add(_refresh);
             _bar.Controls.Add(_count);
@@ -673,7 +673,7 @@ namespace Kazuko_FnB.UI
         {
             if (_splitPlaced || _split.Panel1Collapsed)
                 return;
-            int want = (int)(300 * DeviceDpi / 96f);
+            int want = (int)(250 * DeviceDpi / 96f);
             if (_split.Width > want + (int)(200 * DeviceDpi / 96f))
             {
                 _split.SplitterDistance = want;
@@ -870,7 +870,7 @@ namespace Kazuko_FnB.UI
         private void LayoutBar()
         {
             float s = DeviceDpi / 96f;
-            int pad = (int)(10 * s);
+            int pad = (int)(6 * s);
             int h = _bar.ClientSize.Height - 2 * pad;
             if (!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_warehouseMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_rewardPenaltyMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode)
             {
@@ -1086,7 +1086,7 @@ namespace Kazuko_FnB.UI
 
             BuildBarcodeUi();
 
-            _groupBar.Height = (int)(36 * s);
+            _groupBar.Height = (int)(44 * s);
             _groupAdd.SetBounds((int)(6 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));
             _groupEdit.SetBounds((int)(40 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));
             _groupDelete.SetBounds((int)(74 * s), (int)(4 * s), (int)(28 * s), (int)(28 * s));

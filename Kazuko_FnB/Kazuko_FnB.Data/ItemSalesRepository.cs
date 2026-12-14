@@ -107,8 +107,10 @@ namespace Kazuko_FnB.Data
         {
             return DbHelper.Read(_databasePath, conn =>
             {
+                // CSDL cũ có thể chưa có cột ảnh nhóm: chỉ đọc khi có.
+                bool hasImage = CatalogRepository.ReadTableColumns(conn, "DNHOMMATHANG").Contains("SIMAGEID");
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, PARENTID, SORTORDER " +
+                    "SELECT ID, NAME, PARENTID, SORTORDER" + (hasImage ? ", SIMAGEID " : " ") +
                     "FROM DNHOMMATHANG " +
                     "WHERE STATUS = @S AND COALESCE(DLOAIDOID, '') <> @MatDrink " +
                     "ORDER BY SORTORDER, NAME",
@@ -123,11 +125,17 @@ namespace Kazuko_FnB.Data
                         Id = DbHelper.Str(r["ID"]) ?? "",
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
-                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
+                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
+                        ImageId = hasImage ? NullIfBlank(DbHelper.Str(r["SIMAGEID"])) : null
                     });
                 }
                 return list;
             });
+        }
+
+        private static string NullIfBlank(string v)
+        {
+            return string.IsNullOrWhiteSpace(v) ? null : v.Trim();
         }
 
         /// <summary>

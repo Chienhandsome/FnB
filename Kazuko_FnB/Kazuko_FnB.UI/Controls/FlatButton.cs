@@ -49,6 +49,9 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Cỡ icon ở 96 DPI.</summary>
         public int IconSize { get; set; } = 18;
 
+        /// <summary>Đặt icon phía trên chữ (nút dọc gọn bề ngang, vd. cột thao tác Sử dụng dịch vụ); phím tắt "(F10)" tự xuống dòng nhỏ.</summary>
+        public bool IconAboveText { get; set; }
+
         /// <summary>Nút bật/tắt đang chọn (vd Lưới/Xem trước, tab vai trò): vẽ lún như đang nhấn.</summary>
         public bool Selected
         {
@@ -178,7 +181,12 @@ namespace Kazuko_FnB.UI.Controls
             const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
             if (_icon != null)
-                DrawIconAndText(g, textRect, s, flags);
+            {
+                if (IconAboveText)
+                    DrawIconAboveText(g, textRect, s);
+                else
+                    DrawIconAndText(g, textRect, s, flags);
+            }
             else
                 TextRenderer.DrawText(g, Text, Font, textRect, TextColor, flags | TextFormatFlags.HorizontalCenter);
 
@@ -217,6 +225,85 @@ namespace Kazuko_FnB.UI.Controls
             {
                 var tr = new Rectangle(x + iconPx + gap, area.Y, textW, area.Height);
                 TextRenderer.DrawText(g, Text, Font, tr, TextColor, flags | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+            }
+        }
+
+        /// <summary>Tách phần phím tắt "(…)" ở cuối chữ nút (vd. "Thanh toán (F11)" → "Thanh toán" + "(F11)").</summary>
+        internal static void SplitStackedLines(string text, out string line1, out string line2)
+        {
+            string raw = (text ?? "").Trim();
+            int nl = raw.IndexOf('\n');
+            if (nl >= 0)
+            {
+                line1 = raw.Substring(0, nl).Trim();
+                line2 = raw.Substring(nl + 1).Trim();
+                return;
+            }
+            if (raw.EndsWith(")", StringComparison.Ordinal))
+            {
+                int open = raw.LastIndexOf('(');
+                if (open > 0)
+                {
+                    line1 = raw.Substring(0, open).TrimEnd();
+                    line2 = raw.Substring(open).Trim();
+                    return;
+                }
+            }
+            line1 = raw;
+            line2 = "";
+        }
+
+        /// <summary>Vẽ icon phía trên, chữ căn giữa bên dưới (nếu có phím tắt trong ngoặc thì tách xuống dòng nhỏ thứ hai).</summary>
+        private void DrawIconAboveText(Graphics g, Rectangle area, float s)
+        {
+            int iconPx = (int)Math.Round(IconSize * s);
+            string line1, line2;
+            SplitStackedLines(Text, out line1, out line2);
+            bool hasLine1 = !string.IsNullOrEmpty(line1);
+            bool hasLine2 = !string.IsNullOrEmpty(line2);
+            const TextFormatFlags measureFlags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+            const TextFormatFlags drawFlags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+
+            int gap1 = hasLine1 ? Math.Max(1, (int)Math.Round(1 * s)) : 0;
+            int h1 = hasLine1 ? TextRenderer.MeasureText(g, line1, Font, Size.Empty, measureFlags).Height : 0;
+            Font subFont = hasLine2 ? new Font(Font.FontFamily, Math.Max(7.0f, Font.Size - 1.0f), FontStyle.Regular) : null;
+            try
+            {
+                int h2 = hasLine2 ? TextRenderer.MeasureText(g, line2, subFont, Size.Empty, measureFlags).Height : 0;
+                int gap2 = hasLine2 ? -(int)Math.Round(1 * s) : 0;
+                int totalH = iconPx + gap1 + h1 + (hasLine2 ? gap2 + h2 : 0);
+                int y = area.Y + Math.Max(0, (area.Height - totalH) / 2);
+                int ix = area.X + (area.Width - iconPx) / 2;
+
+                InterpolationMode old = g.InterpolationMode;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                if (Enabled)
+                    g.DrawImage(_icon, new Rectangle(ix, y, iconPx, iconPx));
+                else
+                    using (var scaled = new Bitmap(_icon, iconPx, iconPx))
+                        ControlPaint.DrawImageDisabled(g, scaled, ix, y, EffectiveFill());
+                g.InterpolationMode = old;
+
+                int padX = Math.Max(2, (int)Math.Round(3 * s));
+                int tw = Math.Max(8, area.Width - padX * 2);
+                int ty = y + iconPx + gap1;
+                if (hasLine1)
+                {
+                    int drawH1 = Math.Max(1, Math.Min(h1, area.Bottom - ty));
+                    TextRenderer.DrawText(g, line1, Font, new Rectangle(area.X + padX, ty, tw, drawH1), TextColor, drawFlags);
+                    ty += h1 + gap2;
+                }
+                if (hasLine2 && ty < area.Bottom)
+                {
+                    int drawH2 = Math.Max(1, Math.Min(h2, area.Bottom - ty));
+                    TextRenderer.DrawText(g, line2, subFont, new Rectangle(area.X + padX, ty, tw, drawH2), TextColor, drawFlags);
+                }
+            }
+            finally
+            {
+                if (subFont != null)
+                    subFont.Dispose();
             }
         }
     }

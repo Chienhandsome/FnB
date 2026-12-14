@@ -469,6 +469,7 @@
     <Compile Include="ItemSalesView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ItemSalesView.TreeImages.cs" />
     <Compile Include="RevenueReportView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -727,6 +728,12 @@
     </Compile>
     <Compile Include="Controls\ToolbarFit.cs" />
     <Compile Include="Controls\FlatButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\PriceChoiceButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\PaneHeaderStrip.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\IconToolbar.cs">
@@ -1625,6 +1632,9 @@
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.EInvoice.cs" />
     <Compile Include="Dialogs\ServiceOrderDialogs.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ServicePriceChoiceDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\SplitTableDialog.cs">

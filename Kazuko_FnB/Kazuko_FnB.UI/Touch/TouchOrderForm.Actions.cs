@@ -433,7 +433,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 decimal? picked = PriceChoiceOverrideForTest != null
                     ? PriceChoiceOverrideForTest(item)
-                    : TouchPriceChoiceDialog.Ask(this, item, SuppressPopup);
+                    : TouchPriceChoiceDialog.Ask(this, item, plan.DefaultPrice, SuppressPopup);
                 if (!picked.HasValue)
                     return;
                 customPrice = picked.Value;

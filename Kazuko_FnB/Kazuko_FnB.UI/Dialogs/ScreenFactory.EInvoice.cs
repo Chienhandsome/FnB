@@ -30,6 +30,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 case "preview.msgbox": return ThemedMessageDialog.CreateForPreview();
                 case "preview.reducepass": return ReducePasswordDialog.CreateForPreview();
                 case "preview.bookingedit": return new BookingEditDialog(session, null, null);
+                case "preview.pricechoice": return ServicePriceChoiceDialog.CreateForPreview();
                 default: return null;
             }
         }

@@ -21,8 +21,8 @@ Cột khung (`SORTORDER`, `PARENTID`, `PARENTDIR`, `ITEMTYPE`, `AUTOID`) có tro
 
 ## 3. Quyền
 
-`SMENU.SFUNCTIONID` và `STABLEDESC.SFUNCTIONID` của mục này đều **trống**, và `SFUNCTION` không có chức năng "Danh mục loại phòng". Chưa có bằng chứng khung xử lý trường hợp trống thế nào (Q2).
+`SMENU.SFUNCTIONID` và `STABLEDESC.SFUNCTIONID` của mục này đều **trống**, và `SFUNCTION` không có chức năng "Danh mục loại phòng". Chưa có bằng chứng khung xử lý trường hợp trống thế nào. **Chốt 14/12 (Q2):** dùng quyền "Danh mục bàn khu vực".
 
 ## 4. Xóa
 
-Quy ước dự án: xóa cứng. Cột tham chiếu: `DBAN.DLOAIPHONGID`, `TSUACHUA.DLOAIPHONGID`. Form gốc không có mã xử lý xóa. Luật khi loại đang được tham chiếu chưa xác định (Q1). Lưu ý: màn Theo dõi đặt phòng bản mới chỉ hiện phòng có loại còn `STATUS = 30`, nên xóa loại đang gắn sẽ làm phòng biến khỏi lịch.
+Quy ước dự án: xóa cứng. Cột tham chiếu: `DBAN.DLOAIPHONGID`, `TSUACHUA.DLOAIPHONGID`. Form gốc không có mã xử lý xóa. **Chốt 14/12 (Q1):** chặn xóa khi còn tham chiếu. Lưu ý: màn Theo dõi đặt phòng bản mới chỉ hiện phòng có loại còn `STATUS = 30`, nên xóa loại đang gắn sẽ làm phòng biến khỏi lịch.

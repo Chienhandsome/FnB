@@ -668,6 +668,7 @@ namespace Kazuko_FnB.UI
 
             foreach (ItemSalesGroupNode top in tops)
                 AddGroupTreeNode(root.Nodes, top, byParent, 0);
+            ApplyGroupTreeImages(root, byId); // ảnh nhóm (SIMAGEID) như cây Danh mục
 
             root.ExpandAll();
 

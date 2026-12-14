@@ -20,7 +20,9 @@
 - Combo ĐVT trong hộp mặt hàng: thêm mục "Thêm đơn vị tính..." mở hộp này (nếu chưa có cách thêm).
 
 ## 3. Bằng chứng app gốc
-- (người làm điền)
+- 14/12 (Claude, bản chép DATA.FDB): `STABLEDESC` **có** dòng `DDONVITINH` (ID `e66503ab-cde7-4e9d-a3ff-be63506d1283`), trái với ghi chú §1 dựa trên POS_TAP_SRC_EXPORT. `SMENU` **không có** mục nào tên chứa "vị tính" hoặc thao tác trỏ ĐVT.
+- Chưa xem được giao diện app gốc: điều khiển chuột bị chặn ("pointer is not where Claude moved it"), lần thứ hai trong ngày. Cần Chiến xem tay: menu Kho hàng / Danh mục có màn ĐVT không; hộp mặt hàng thêm ĐVT thế nào; xóa ĐVT đang dùng báo gì.
+- Chưa đủ bằng chứng nên **chưa giao agy**.
 
 ## 4. Nghiệm thu
 - [ ] Thêm "Ly lớn", trùng "ly lớn" bị chặn.

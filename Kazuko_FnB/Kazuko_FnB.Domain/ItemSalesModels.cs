@@ -43,6 +43,8 @@ namespace Kazuko_FnB.Domain
         public string Name { get; set; }
         public string ParentId { get; set; }
         public string SortOrder { get; set; }
+        /// <summary>SIMAGEID của nhóm (ảnh hiện trên cây), null nếu không có.</summary>
+        public string ImageId { get; set; }
     }
 
     /// <summary>Một dòng đã gộp trên lưới "Mặt hàng bán" (đúng trường gộp và 11 cột spec §2.0).</summary>

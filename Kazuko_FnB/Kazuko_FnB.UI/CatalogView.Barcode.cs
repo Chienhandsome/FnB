@@ -45,11 +45,12 @@ namespace Kazuko_FnB.UI
             Controls.Add(_barcodePanel);
 
             // Thứ tự dock (từ ngoài vào trong: chỉ số lớn nhất ra ngoài cùng):
-            // _bar (Top) -> _barcodePanel (Right) -> _barcodeSplitter (Right) -> _split (Fill).
+            // _barcodePanel (Right) -> _barcodeSplitter (Right) -> _split (Fill).
             Controls.SetChildIndex(_split, 0);
             Controls.SetChildIndex(_barcodeSplitter, 1);
             Controls.SetChildIndex(_barcodePanel, 2);
-            Controls.SetChildIndex(_bar, 3);
+            if (_bar.Parent == this)
+                Controls.SetChildIndex(_bar, 3);
         }
 
         internal void OpenBarcodePanel()

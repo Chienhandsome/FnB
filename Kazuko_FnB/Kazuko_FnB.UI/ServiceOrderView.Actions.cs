@@ -253,7 +253,7 @@ namespace Kazuko_FnB.UI
                 }
                 else if (plan.PromptKind == ServiceAddItemPromptKind.PriceChoice)
                 {
-                    using (var dlg = new ServicePriceChoiceDialog(item))
+                    using (var dlg = new ServicePriceChoiceDialog(item, plan.DefaultPrice))
                     {
                         if (dlg.ShowDialog(this) != DialogResult.OK)
                             return;
