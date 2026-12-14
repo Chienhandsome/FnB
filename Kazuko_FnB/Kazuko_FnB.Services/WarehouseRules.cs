@@ -25,7 +25,13 @@ namespace Kazuko_FnB.Services
             return WarehouseText.AllowNegativeOff;
         }
 
-        /// <summary>Giá trị CHOPHEPAMKHO khi sửa kho cũ theo Q2: giữ nguyên giá trị đang có trong DB.</summary>
+        /// <summary>am-kho-theo-kho §1: CHOPHEPAMKHO lưu theo ô trên hộp kho, chỉ 30 (cho âm) hoặc 0 (chặn).</summary>
+        public static int NormalizeAllowNegative(int value)
+        {
+            return value != 0 ? WarehouseText.AllowNegativeOn : WarehouseText.AllowNegativeOff;
+        }
+
+        /// <summary>Giá trị CHOPHEPAMKHO khi sửa kho cũ theo Q2 cũ (giữ nguyên). Không còn dùng từ 14/12.</summary>
         public static int AllowNegativeOnEdit(int existingValue)
         {
             return existingValue;

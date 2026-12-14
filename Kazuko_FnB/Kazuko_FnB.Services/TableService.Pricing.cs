@@ -48,7 +48,7 @@ namespace Kazuko_FnB.Services
                 }
                 OrderCalculator.RecalcLine(line);
                 ServiceOrderRepository.UpdateLineIn(conn, tx, line, actor.UserId, now);
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {
@@ -146,7 +146,7 @@ namespace Kazuko_FnB.Services
                 line.DiscountAmount = discountAmount;
                 OrderCalculator.RecalcLine(line);
                 ServiceOrderRepository.UpdateLineIn(conn, tx, line, actor.UserId, now);
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {
@@ -205,7 +205,7 @@ namespace Kazuko_FnB.Services
                     OrderCalculator.RecalcLine(line);
                     ServiceOrderRepository.UpdateLineIn(conn, tx, line, actor.UserId, now);
                 }
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
                 ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
                 outcome = ServiceOpResult.Success(loaded, promoWarning);
@@ -266,7 +266,7 @@ namespace Kazuko_FnB.Services
                 header.PhiDichVuTheoTien = phiDichVuTheoTien;
                 header.TileThue = Math.Max(0m, tileThue);
 
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
                 ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
                 outcome = ServiceOpResult.Success(loaded, promoWarning);
@@ -280,7 +280,7 @@ namespace Kazuko_FnB.Services
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
             bool gopChungGiamGia = SystemConfig.GopChungGiamGiaTienGioVaTienHang;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             _repo.RunInTransaction((conn, tx) =>
             {

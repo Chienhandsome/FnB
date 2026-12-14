@@ -172,6 +172,7 @@ namespace Kazuko_FnB.Data
                 int sep = kv.Key.IndexOf('|');
                 string warehouseId = kv.Key.Substring(0, sep);
                 string productId = kv.Key.Substring(sep + 1);
+                if (WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId)) continue; // am-kho-theo-kho: kho cho âm không chặn
                 decimal available = GetStockBalanceExcludingBillsIn(conn, tx, productId, warehouseId, excludeIds);
                 if (available < kv.Value)
                     return ServiceOrderConstants.InsufficientStock(names[kv.Key], available, kv.Value);

@@ -50,7 +50,7 @@ namespace Kazuko_FnB.Services
 
             bool includeAdvance = SystemConfig.SuDungChucNangTamUngTrongDonHang;
             bool allowDebt = SystemConfig.ChoPhepKhachNo;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
             int pointCalcMode = SystemConfig.CachTinhDiem;
             int revenuePerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
             decimal pointRate = SystemConfig.QuyDoi1DiemSangTien;

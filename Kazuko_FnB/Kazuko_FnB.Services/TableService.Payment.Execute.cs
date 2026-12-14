@@ -38,7 +38,7 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
             bool includeAdvance = SystemConfig.SuDungChucNangTamUngTrongDonHang;
             bool allowDebt = SystemConfig.ChoPhepKhachNo;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
             int businessDateMode = SystemConfig.CachChonNgayGiaoDich;
             int pointCalcMode = SystemConfig.CachTinhDiem;
             int revenuePerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;

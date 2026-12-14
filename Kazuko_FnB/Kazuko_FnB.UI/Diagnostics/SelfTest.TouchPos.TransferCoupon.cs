@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             int oldPtMode = SystemConfig.CachTinhDiem;
             int oldRevPerPt = SystemConfig.DoanhSoTuongUngVoi1Diem;
             bool oldMustPrint = SystemConfig.BatBuocInKhiThanhToan;
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldEmpReq = SystemConfig.BatBuocNhapNhanVienBanHang;
             bool oldOrderCtrl = SystemConfig.BatChucNangKiemSoatOrder;
 

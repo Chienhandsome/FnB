@@ -195,7 +195,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         private static void PromotionApplyDbIntegrationTests(string db)
         {
             var cfgRepo = new ConfigRepository(db);
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldFee = SystemConfig.CoPhiDichVu;
             bool oldTax = SystemConfig.CoThueSuat;
             bool oldAllowDisc = SystemConfig.ChoPhepNhapGiamGia;

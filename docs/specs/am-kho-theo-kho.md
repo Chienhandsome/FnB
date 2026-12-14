@@ -1,6 +1,6 @@
 # Spec: Âm kho theo từng kho
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt 14/12/2026. Base `b227e5a`.
 - Loại: **nặng** (kho). Thay chốt 26/11 ("cấu hình toàn hệ thống, mặc định chặn") và Q2 của `danh-muc-kho-hang` ("không có ô trên hộp kho").
 
 ## 1. Chốt

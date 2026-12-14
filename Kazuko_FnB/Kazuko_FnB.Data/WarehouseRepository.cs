@@ -93,6 +93,18 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn => IsNameTakenIn(conn, null, name, excludeId));
         }
 
+        /// <summary>
+        /// Kho có cho phép âm kho không (DKHOHANG.CHOPHEPAMKHO khác 0), đọc trong cùng giao dịch với việc kiểm tồn
+        /// (spec am-kho-theo-kho §3). Không có kho → false (chặn).
+        /// </summary>
+        public static bool AllowsNegativeStockIn(FbConnection conn, FbTransaction tx, string warehouseId)
+        {
+            if (string.IsNullOrEmpty(warehouseId))
+                return false;
+            WarehouseRow wh = LoadByIdIn(conn, tx, warehouseId);
+            return wh != null && wh.AllowNegativeStock != 0;
+        }
+
         public static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -170,18 +182,19 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>
-        /// Cập nhật các cột trên hộp thoại + dấu vết sửa. Không đụng CHOPHEPAMKHO (giữ nguyên giá trị hiện có theo Q2)
+        /// Cập nhật các cột trên hộp thoại (gồm CHOPHEPAMKHO, am-kho-theo-kho 14/12) + dấu vết sửa
         /// và không đụng các cột khung (SORTORDER, PARENTID, PARENTDIR, ITEMTYPE, AUTOID).
         /// </summary>
         public static int UpdateIn(FbConnection conn, FbTransaction tx, WarehouseRow row)
         {
             return DbHelper.Exec(conn, tx,
-                "UPDATE DKHOHANG SET NAME = @NAME, DCUAHANGID = @STORE, SIMAGEID = @IMG, NOTE = @NOTE, " +
+                "UPDATE DKHOHANG SET NAME = @NAME, DCUAHANGID = @STORE, SIMAGEID = @IMG, NOTE = @NOTE, CHOPHEPAMKHO = @ALLOWNEG, " +
                 "USERMODIFIEDID = @UM, TIMEMODIFIED = @TM WHERE ID = @ID",
                 "@NAME", row.Name ?? "",
                 "@STORE", NullIfEmpty(row.StoreId),
                 "@IMG", NullIfEmpty(row.ImageId),
                 "@NOTE", NullIfEmpty(row.Note),
+                "@ALLOWNEG", row.AllowNegativeStock,
                 "@UM", row.ModifiedById ?? "",
                 "@TM", row.ModifiedAt,
                 "@ID", row.Id);

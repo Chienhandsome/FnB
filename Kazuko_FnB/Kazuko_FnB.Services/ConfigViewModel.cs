@@ -20,7 +20,8 @@ namespace Kazuko_FnB.Services
         // Hai khóa thuộc giao diện cũ (Office Blue/Silver/Black, độ to chữ): bản mới dùng ThemeManager + DPI.
         private static readonly HashSet<string> NotShown = new HashSet<string>(StringComparer.Ordinal)
         {
-            "GiaoDienChuongTrinh", "DoToChuHienThi"
+            "GiaoDienChuongTrinh", "DoToChuHienThi",
+            "ChoPhepAmKho" // am-kho-theo-kho: âm kho chỉ theo từng kho, bỏ ô ở cấu hình toàn hệ thống
         };
 
         private readonly string _databasePath;

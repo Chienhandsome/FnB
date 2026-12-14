@@ -367,8 +367,6 @@ namespace Kazuko_FnB.Services
         {
             if (existing == null || existing.Lines == null || existing.Lines.Count == 0)
                 return null;
-            if (SystemConfig.ChoPhepAmKho)
-                return null;
 
             var oldNetByKey = new Dictionary<string, decimal>(StringComparer.Ordinal);
             var keyMeta = new Dictionary<string, Tuple<string, string, string>>(StringComparer.Ordinal);

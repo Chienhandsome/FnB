@@ -19,8 +19,6 @@ namespace Kazuko_FnB.Services
             WarehouseRow sourceWh,
             StockDocumentRow newRow)
         {
-            if (SystemConfig.ChoPhepAmKho)
-                return null;
 
             string excludeId = existing == null ? "" : (existing.Id ?? "");
 
@@ -65,7 +63,7 @@ namespace Kazuko_FnB.Services
 
         private string CheckStockOnDeleteIn(FbConnection conn, FbTransaction tx, StockDocumentRow existing)
         {
-            if (SystemConfig.ChoPhepAmKho || existing == null)
+            if (existing == null)
                 return null;
             // Xóa phiếu Xuất khác chỉ tăng tồn kho xuất, không thể gây âm kho.
             if (_kind != StockDocumentKind.Transfer)

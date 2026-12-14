@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool oldCheckItems = SystemConfig.GetBool(SalesManageConstants.ConfigEnableCheckItems);
             bool oldLuuVet = SystemConfig.KichHoatLuuVetHoatDong;
             bool oldMultiLine = SystemConfig.NhapMotMatHangNhieuLanTrongPhieu;
-            bool oldAllowNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldAllowNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldReducePwd = SystemConfig.NhapMatKhauGiamDo;
             bool oldFee = SystemConfig.CoPhiDichVu;
             bool oldTax = SystemConfig.CoThueSuat;

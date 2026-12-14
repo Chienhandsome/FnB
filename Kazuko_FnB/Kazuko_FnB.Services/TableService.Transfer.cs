@@ -117,7 +117,7 @@ namespace Kazuko_FnB.Services
 
                 // Cập nhật giá theo khu vực đích (GiaMatHangKhiChuyenBan) và tính lại khuyến mại + tổng bằng OrderCalculator.
                 ApplyAreaPriceUpdateIn(conn, tx, bill, dstTable.AreaPriceLevelId, priceMode, actor.UserId, now);
-                ApplyPromotionsAndRecalcIn(conn, tx, bill, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, bill, roundStep, now, false, actor.UserId);
 
                 int updated = ServiceTransferRepository.UpdateBillTableIn(conn, tx, bill.Id, dstTable.Id, actor.UserId, now);
                 if (updated != 1)
@@ -297,7 +297,7 @@ namespace Kazuko_FnB.Services
                 ServiceTransferRepository.HardDeleteBillIn(conn, tx, srcBill.Id);
 
                 ServiceOrderHeader mergedTarget = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
-                ApplyPromotionsAndRecalcIn(conn, tx, mergedTarget, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, mergedTarget, roundStep, now, false, actor.UserId);
 
                 ServiceTransferRepository.TransferTableLockIn(conn, tx, srcTable.Id, dstTable.Id, actor.UserName, checkLock);
 

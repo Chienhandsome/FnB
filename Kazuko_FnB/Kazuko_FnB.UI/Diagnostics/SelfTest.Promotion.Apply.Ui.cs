@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         {
             ThemeTokens savedTheme = ThemeManager.Current;
             var cfgRepo = new ConfigRepository(db);
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldDefItems = SystemConfig.SuDungMatHangMacDinh;
             decimal oldDefDisc = SystemConfig.MacDinhGiamGia;
             decimal oldDefFee = SystemConfig.MacDinhPhiDichVu;

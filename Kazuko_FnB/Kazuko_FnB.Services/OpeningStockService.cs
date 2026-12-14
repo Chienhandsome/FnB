@@ -330,8 +330,6 @@ namespace Kazuko_FnB.Services
         {
             if (targetWh == null || targetWh.AllowNegativeStock != 0)
                 return null;
-            if (SystemConfig.ChoPhepAmKho)
-                return null;
 
             var oldQtyByProduct = new Dictionary<string, decimal>(StringComparer.Ordinal);
             var oldNameByProduct = new Dictionary<string, string>(StringComparer.Ordinal);

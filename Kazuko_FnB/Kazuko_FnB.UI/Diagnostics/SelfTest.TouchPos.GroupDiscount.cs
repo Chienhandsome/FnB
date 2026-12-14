@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             int oldPtMode = SystemConfig.CachTinhDiem;
             int oldRevPerPt = SystemConfig.DoanhSoTuongUngVoi1Diem;
             bool oldMustPrint = SystemConfig.BatBuocInKhiThanhToan;
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldMultiLine = SystemConfig.NhapMotMatHangNhieuLanTrongPhieu;
             bool oldPole = SystemConfig.CoCayHienThiGia;
             bool oldCd = SystemConfig.CoManHinhPhu;

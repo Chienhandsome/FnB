@@ -163,8 +163,8 @@ namespace Kazuko_FnB.Services
 
                 ServiceOrderHeader freshSrc = ServiceOrderRepository.LoadBillIn(conn, tx, srcBill.Id);
                 ServiceOrderHeader freshDst = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
-                ApplyPromotionsAndRecalcIn(conn, tx, freshSrc, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
-                ApplyPromotionsAndRecalcIn(conn, tx, freshDst, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, freshSrc, roundStep, now, false, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, freshDst, roundStep, now, false, actor.UserId);
 
                 decimal movedGross = moveQty * rawLine.UnitPrice;
                 _activityLogger.WriteBatch(conn, tx, new[]

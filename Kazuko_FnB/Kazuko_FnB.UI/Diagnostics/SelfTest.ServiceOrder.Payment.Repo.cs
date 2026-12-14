@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         {
             var cfgRepo = new ConfigRepository(db);
             bool oldDebt = SystemConfig.ChoPhepKhachNo;
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             int oldDateMode = SystemConfig.CachChonNgayGiaoDich;
             bool oldCard = SystemConfig.CoThanhToanThe;
             bool oldCk = SystemConfig.CoThanhToanChuyenKhoan;

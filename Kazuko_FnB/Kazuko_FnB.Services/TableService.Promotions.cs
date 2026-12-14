@@ -148,7 +148,7 @@ namespace Kazuko_FnB.Services
                 return ServiceOpResult.Success(bill);
 
             decimal roundStep = SystemConfig.LamTronTien;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             ServiceOpResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>

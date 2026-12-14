@@ -8,7 +8,7 @@ namespace Kazuko_FnB.Services
     /// <summary>
     /// Dịch vụ nghiệp vụ cho Danh mục kho hàng (DKHOHANG, docs/specs/danh-muc-kho-hang/):
     /// kiểm quyền theo SFUNCTION, kiểm bắt buộc Tên &amp; Cửa hàng, kiểm trùng Tên (UNICODE_CI_AI),
-    /// lưu CHOPHEPAMKHO = 0 khi tạo mới và giữ nguyên khi sửa (Q2), xóa cứng chỉ khi 6 cột tham chiếu
+    /// lưu CHOPHEPAMKHO theo ô "Cho phép âm kho" (30/0, am-kho-theo-kho), xóa cứng chỉ khi 6 cột tham chiếu
     /// không còn dòng nào và không phải kho cuối cùng (Q1), ghi lưu vết TLUUVET trong cùng transaction.
     /// </summary>
     public sealed class WarehouseService
@@ -101,7 +101,7 @@ namespace Kazuko_FnB.Services
                         row.Id = DbHelper.NewId();
                         assignedNewId = true;
                         row.Status = WarehouseRepository.ActiveStatus;
-                        row.AllowNegativeStock = WarehouseRules.AllowNegativeOnCreate();
+                        row.AllowNegativeStock = WarehouseRules.NormalizeAllowNegative(row.AllowNegativeStock);
                         row.CreatedById = _session.UserId ?? "";
                         row.CreatedAt = serverNow;
                         row.ModifiedById = null;
@@ -110,7 +110,7 @@ namespace Kazuko_FnB.Services
                     }
                     else
                     {
-                        row.AllowNegativeStock = WarehouseRules.AllowNegativeOnEdit(existing.AllowNegativeStock);
+                        row.AllowNegativeStock = WarehouseRules.NormalizeAllowNegative(row.AllowNegativeStock);
                         row.ModifiedById = _session.UserId ?? "";
                         row.ModifiedAt = serverNow;
                         if (WarehouseRepository.UpdateIn(conn, tx, row) == 0)

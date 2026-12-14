@@ -14,14 +14,14 @@ namespace Kazuko_FnB.UI.Dialogs
     /// <summary>
     /// Hộp thoại Thêm / Sửa / Xem chi tiết Danh mục kho hàng (DKHOHANG, spec docs/specs/danh-muc-kho-hang/).
     /// Theo quyết định Chiến chốt 26/11:
-    /// - Không có ô "Cho phép âm kho" trên hộp thoại (Q2: kho mới lưu 0, sửa giữ nguyên giá trị cũ).
+    /// - Có ô "Cho phép âm kho" (am-kho-theo-kho 14/12, thay Q2 cũ): kho mới mặc định bỏ tích (0 = chặn).
     /// - Chế độ chỉ đọc khi chỉ có quyền Xem (Q4): khóa mọi ô, ẩn các nút Lưu.
     /// - Gọn, không cuộn dọc ở 1366×768 (100–150% DPI), nhãn đo bằng chữ thật để không bị cắt.
     /// </summary>
     internal sealed partial class WarehouseEditDialog : ThemedDialog
     {
         private const int BodyWidth96 = 520;
-        private const int BodyHeight96 = 232;
+        private const int BodyHeight96 = 266;
 
         private readonly UserSession _session;
         private readonly WarehouseService _service;
@@ -45,6 +45,8 @@ namespace Kazuko_FnB.UI.Dialogs
             MaxLength = WarehouseText.MaxTextLength,
             ScrollBars = ScrollBars.Vertical
         };
+        // am-kho-theo-kho §2: ô "Cho phép âm kho" (CHOPHEPAMKHO 30/0), ai sửa được kho thì sửa được ô này.
+        private readonly CheckBox _allowNeg = new CheckBox { Text = "Cho phép âm kho", AutoSize = false, UseMnemonic = false };
         private readonly Label _lblError = new Label { AutoSize = false, Visible = false, UseMnemonic = false };
 
         private readonly FlatButton _btnSave;
@@ -140,9 +142,12 @@ namespace Kazuko_FnB.UI.Dialogs
             PlaceRow(captions[0], _name, leftPad, (int)(14 * s), maxCap, editX, editW, (int)(26 * s), ref tab);
             PlaceRow(captions[1], _image, leftPad, (int)(48 * s), maxCap, editX, editW, (int)(28 * s), ref tab);
             PlaceRow(captions[2], _store, leftPad, (int)(84 * s), maxCap, editX, editW, (int)(26 * s), ref tab);
-            PlaceRow(captions[3], _note, leftPad, (int)(118 * s), maxCap, editX, editW, (int)(74 * s), ref tab);
+            _allowNeg.SetBounds(editX, (int)(118 * s), editW, (int)(26 * s));
+            _allowNeg.TabIndex = tab++;
+            Body.Controls.Add(_allowNeg);
+            PlaceRow(captions[3], _note, leftPad, (int)(152 * s), maxCap, editX, editW, (int)(74 * s), ref tab);
 
-            _lblError.SetBounds(leftPad, (int)(200 * s), Body.ClientSize.Width - 2 * leftPad, (int)(24 * s));
+            _lblError.SetBounds(leftPad, (int)(234 * s), Body.ClientSize.Width - 2 * leftPad, (int)(24 * s));
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
             Body.Controls.Add(_lblError);
         }
@@ -236,6 +241,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _image.SelectedId = _row.ImageId ?? "";
                 _store.SelectId(_row.StoreId);
                 _note.Text = _row.Note ?? "";
+            _allowNeg.Checked = _row.AllowNegativeStock != 0;
                 ClearError();
             }
             finally
@@ -250,6 +256,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _image.Enabled = !_readOnly;
             _store.Enabled = !_readOnly;
             _note.ReadOnly = _readOnly;
+            _allowNeg.Enabled = !_readOnly;
 
             _btnSave.Visible = !_readOnly;
             _btnSaveNew.Visible = !_readOnly;
@@ -273,6 +280,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _store.SelectedIndexChanged += onChanged;
             _store.TextChanged += onChanged;
             _note.TextChanged += onChanged;
+            _allowNeg.CheckedChanged += onChanged;
         }
 
         private string Snapshot()
@@ -281,7 +289,8 @@ namespace Kazuko_FnB.UI.Dialogs
             sb.Append(_name.Text).Append('|');
             sb.Append(_image.SelectedId).Append('|');
             sb.Append(_store.SelectedId).Append('|');
-            sb.Append(_note.Text);
+            sb.Append(_note.Text).Append('|');
+            sb.Append(_allowNeg.Checked);
             return sb.ToString();
         }
 
@@ -354,6 +363,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row.ImageId = string.IsNullOrEmpty(_image.SelectedId) ? null : _image.SelectedId;
             _row.StoreId = _store.SelectedId;
             _row.Note = _note.Text ?? "";
+            _row.AllowNegativeStock = _allowNeg.Checked ? WarehouseText.AllowNegativeOn : WarehouseText.AllowNegativeOff;
 
             WarehouseSaveResult res;
             try
@@ -434,6 +444,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _store.BackColor = _store.Enabled ? t.Surface : disabledBack;
             _store.ForeColor = t.Text;
 
+            _allowNeg.BackColor = Color.Transparent;
+            _allowNeg.ForeColor = t.Text;
             _lblError.BackColor = Color.Transparent;
             _lblError.ForeColor = t.Danger;
         }

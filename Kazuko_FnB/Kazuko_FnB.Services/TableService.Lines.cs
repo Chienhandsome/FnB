@@ -27,7 +27,7 @@ namespace Kazuko_FnB.Services
 
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -114,7 +114,7 @@ namespace Kazuko_FnB.Services
 
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -256,7 +256,7 @@ namespace Kazuko_FnB.Services
                 OrderCalculator.RecalcLine(line);
                 ServiceOrderRepository.UpdateLineIn(conn, tx, line, actor.UserId, now);
                 ServiceOrderRepository.UpdateComboChildrenQtyIn(conn, tx, billId, line.ComboId, line.Quantity, actor.UserId, now);
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {
@@ -301,7 +301,7 @@ namespace Kazuko_FnB.Services
             UserSession actor = overrideSession ?? _session;
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -453,7 +453,7 @@ namespace Kazuko_FnB.Services
                 DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 ServiceOrderRepository.DeleteLineAndComboChildrenIn(conn, tx, billId, line.Id, line.ComboId);
                 header.Lines.RemoveAll(x => x.Id == line.Id || (!string.IsNullOrEmpty(line.ComboId) && x.ComboParentId == line.ComboId));
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, false, actor.UserId);
 
                 string note = string.IsNullOrWhiteSpace(reason)
                     ? "Xóa món " + line.ItemName

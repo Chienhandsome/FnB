@@ -325,7 +325,7 @@ namespace Kazuko_FnB.Services
         /// Kiểm tra âm kho khi sửa hoặc xóa phiếu nhập (spec §4 T3).
         /// Với mỗi (mặt hàng, kho) có mặt trên phiếu cũ: tính tồn hiện có và tồn sau khi thay đổi qua
         /// ServiceOrderRepository.GetStockBalanceIn. Chặn nếu tồn giảm xuống &lt; 0 khi kho không cho âm
-        /// và cấu hình toàn hệ thống ChoPhepAmKho cũng không bật.
+        /// (am-kho-theo-kho: chỉ xét cờ từng kho, bỏ cấu hình toàn hệ thống).
         /// </summary>
         private static string CheckNegativeStockOnChangeIn(
             FbConnection conn,
@@ -335,8 +335,6 @@ namespace Kazuko_FnB.Services
             List<PurchaseLine> newLines)
         {
             if (existing == null || existing.Lines == null || existing.Lines.Count == 0)
-                return null;
-            if (SystemConfig.ChoPhepAmKho)
                 return null;
 
             // Gom tổng SLNHAP cũ theo (WarehouseId, ProductId).

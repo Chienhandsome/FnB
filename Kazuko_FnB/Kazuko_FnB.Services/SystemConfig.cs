@@ -174,8 +174,6 @@ namespace Kazuko_FnB.Services
         /// <summary>Chế độ POS cảm ứng: bật (30) thì mở bàn phím số nhập số lượng khi chọn mặt hàng.</summary>
         public static bool NhapSoLuongKhiChonMatHang { get { return GetBool("NhapSoLuongKhiChonMatHang"); } }
         public static bool BatBuocNhapNhanVienBanHang { get { return GetBool("BatBuocNhapNhanVienBanHang"); } }
-        /// <summary>Cấu hình toàn hệ thống cho phép âm kho (§6.6). Mặc định tắt (chặn âm kho).</summary>
-        public static bool ChoPhepAmKho { get { return GetBool("ChoPhepAmKho"); } }
         /// <summary>Tự động tính lại giá vốn sau khi lưu/sửa/xóa phiếu nhập kho (docs/specs/tinh-lai-gia-von.md §4). Mặc định tắt.</summary>
         public static bool TuDongTinhGiaVon { get { return GetBool("TuDongTinhGiaVon"); } }
         /// <summary>Tính lương sử dụng máy chấm công (docs/specs/nhan-su-danh-muc.md §4): 30 = bật, rỗng hoặc khác = tắt.</summary>

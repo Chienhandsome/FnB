@@ -157,6 +157,8 @@ namespace Kazuko_FnB.Services
         {
             if (product == null || string.IsNullOrEmpty(warehouseId) || addQty <= 0m)
                 return null;
+            if (WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
+                return null; // am-kho-theo-kho: kho trừ tồn cho phép âm
 
             var needed = new Dictionary<string, decimal>(StringComparer.Ordinal);
             var names = new Dictionary<string, string>(StringComparer.Ordinal);

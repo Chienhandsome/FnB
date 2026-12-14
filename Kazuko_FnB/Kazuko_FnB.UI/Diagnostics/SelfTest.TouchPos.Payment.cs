@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool oldMustPrint = SystemConfig.BatBuocInKhiThanhToan;
             bool oldTempPrint = SystemConfig.ChoPhepInTamTinh;
             int oldDateMode = SystemConfig.CachChonNgayGiaoDich;
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
             bool oldPreview = SystemConfig.HienThiTruocKhiIn;
             bool oldSelectTpl = SystemConfig.LuaChonMauKhiIn;
             int oldCopies = SystemConfig.SoLanIn;

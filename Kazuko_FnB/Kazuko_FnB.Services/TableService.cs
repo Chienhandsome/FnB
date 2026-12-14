@@ -291,7 +291,7 @@ namespace Kazuko_FnB.Services
             decimal defaultTaxRate = SystemConfig.CoThueSuat ? SystemConfig.MacDinhThueSuat : 0m;
             decimal defaultDiscountRate = SystemConfig.MacDinhGiamGia;
             bool addDefaults = SystemConfig.SuDungMatHangMacDinh;
-            bool allowNegativeStock = SystemConfig.ChoPhepAmKho;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
             _repo.RunInTransaction((conn, tx) =>
             {

@@ -199,7 +199,7 @@ namespace Kazuko_FnB.Services
                     }
 
                     string promoWarning = ApplyPromotionsAndRecalcIn(
-                        conn, tx, header, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                        conn, tx, header, roundStep, now, false, actor.UserId);
 
                     int updatedTime = ServiceOrderRepository.UpdateOpenBillReturnTimeIn(conn, tx, header.Id, actor.UserId, now);
                     if (updatedTime != 1)

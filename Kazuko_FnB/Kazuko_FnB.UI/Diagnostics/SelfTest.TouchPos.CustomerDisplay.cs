@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool oldAskQty = SystemConfig.NhapSoLuongKhiChonMatHang;
             bool oldMultiLine = SystemConfig.NhapMotMatHangNhieuLanTrongPhieu;
             bool oldMustPrint = SystemConfig.BatBuocInKhiThanhToan;
-            bool oldNegStock = SystemConfig.ChoPhepAmKho;
+            bool oldNegStock = (SystemConfig.GetInt("ChoPhepAmKho") != 0);
 
             string qrFile = VietQrAccountStore.ResolveFilePath(db);
             bool qrFileExisted = File.Exists(qrFile);
