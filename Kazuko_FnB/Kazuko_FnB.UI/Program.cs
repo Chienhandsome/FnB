@@ -106,11 +106,18 @@ namespace Kazuko_FnB
                     {
                         using (var login = new LoginForm(settings, autoError))
                         {
-                            // FormClosing chạy trước khi hộp đăng nhập ẩn: hiện cửa sổ chờ ngay lúc đó.
+                            // Đăng xuất xong, cửa sổ app khác dễ nằm trên: kéo màn đăng nhập lên trước (yeu-cau-14-12-toi #11).
+                            login.Shown += (s, e) =>
+                            {
+                                login.TopMost = true;
+                                login.Activate();
+                                login.TopMost = false;
+                            };
+                            // FormClosing chạy trước khi hộp đăng nhập ẩn: giữ hình màn đăng nhập tới khi khung chính vẽ xong.
                             login.FormClosing += (s, e) =>
                             {
                                 if (!e.Cancel && login.DialogResult == DialogResult.OK && splash == null)
-                                    splash = StartupSplash.ShowNow();
+                                    splash = StartupSplash.ShowFrozen(login);
                             };
                             if (login.ShowDialog() != DialogResult.OK)
                                 return 0;
