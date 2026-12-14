@@ -354,6 +354,7 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             if (onClick != null)
                 b.Click += onClick;
+            NoteFooterButtonForEnterNav(text);
             _buttons.Controls.Add(b);
             return b;
         }

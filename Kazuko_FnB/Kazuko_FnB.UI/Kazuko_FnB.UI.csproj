@@ -1902,6 +1902,9 @@
     <Compile Include="Touch\TouchDataWipeForm.cs" />
     <Compile Include="Touch\TouchRefundDepositForm.cs" />
     <Compile Include="Dialogs\DataWipeAction.cs" />
+    <Compile Include="Dialogs\ThemedDialog.EnterNav.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ThemedDialog.Touch.cs" />
     <Compile Include="Dialogs\UserAdminActions.cs" />
     <Compile Include="Dialogs\RolesPanel.Touch.cs" />

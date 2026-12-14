@@ -61,7 +61,7 @@ namespace Kazuko_FnB.UI
             get { return _catalogLink != null && Enabled && !_readOnly; }
         }
 
-        private bool IsPopupOpen
+        internal bool IsPopupOpen
         {
             get { return _popup != null && !_popup.IsDisposed && _popup.Visible; }
         }

@@ -80,6 +80,7 @@ namespace Kazuko_FnB.UI.Dialogs
             base.OnShown(e);
             UpdateMaximizedBounds();
             UpdateChromePadding();
+            FocusFirstInputIfEnabled(); // fb1412-sua-nho S2
         }
 
         protected override void OnLocationChanged(EventArgs e)

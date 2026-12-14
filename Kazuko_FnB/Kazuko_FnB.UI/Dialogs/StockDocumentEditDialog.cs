@@ -140,6 +140,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSaveClose = AddButton("Lưu & thoát", "primary", delegate { SaveAndClose(); });
             _btnSaveNew = AddButton("Lưu & Mới", null, delegate { SaveAndNew(); });
+            // Enter ở ô số lượng = thêm món: giữ luật Enter riêng của hộp (fb1412-sua-nho S2).
+            EnterMovesToNextField = false;
             _btnSave = AddButton("Lưu", null, delegate { SaveStay(); });
             AddPrintButtons();
             _btnDelete = AddButton("Xóa", "danger", delegate { DeleteCurrent(); });
