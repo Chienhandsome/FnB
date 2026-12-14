@@ -18,6 +18,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnDiscount.Click += delegate { ClearLineSelection(); DoApplyGroupDiscount(); };
             _btnMoveTable.Click += delegate { ClearLineSelection(); DoMoveTable(); };
             _btnMergeTable.Click += delegate { ClearLineSelection(); DoMergeTable(); };
+            _btnSplitTable.Click += delegate { ClearLineSelection(); DoSplitTable(); };
             _btnKitchen.Click += delegate { ClearLineSelection(); DoKitchenPrint(false); };
             _btnPay.Click += delegate { ClearLineSelection(); DoPay(); };
             _btnSearch.Click += delegate { ClearLineSelection(); DoOpenSearchDialog(); };

@@ -49,6 +49,8 @@ namespace Kazuko_FnB.UI
 
             AddActionBtn(flow, _btnMoveTable, innerW, btnH, s);
             AddActionBtn(flow, _btnMergeTable, innerW, btnH, s);
+            AddActionBtn(flow, _btnSplitTable, innerW, btnH, s);
+            WireSplitTable();
             flow.Controls.Add(_lblAddQty);
             flow.Controls.Add(addQty);
             AddActionBtn(flow, _btnAdd, innerW, btnH, s);
@@ -106,6 +108,7 @@ namespace Kazuko_FnB.UI
             {
                 { _btnMoveTable, "synchronize" },
                 { _btnMergeTable, "link" },
+                { _btnSplitTable, "export" },
                 { _btnAdd, "plus" },
                 { _btnReduce, "minus" },
                 { _btnDelete, "delete_row" },

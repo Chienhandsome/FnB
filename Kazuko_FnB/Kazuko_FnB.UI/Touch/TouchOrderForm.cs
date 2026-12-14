@@ -208,6 +208,7 @@ namespace Kazuko_FnB.UI.Touch
             SetupLeftBtn(_btnDiscount, TouchPalette.OrderDiscountBack);
             SetupLeftBtn(_btnMoveTable, TouchPalette.OrderMoveBack);
             SetupLeftBtn(_btnMergeTable, TouchPalette.OrderMergeBack);
+            SetupLeftBtn(_btnSplitTable, TouchPalette.OrderMergeBack);
             SetupLeftBtn(_btnKitchen, TouchPalette.OrderKitchenBack);
             SetupLeftBtn(_btnPay, TouchPalette.OrderPayBack);
             SetupLeftBtn(_btnClose, TouchPalette.OrderCloseBack);
@@ -218,7 +219,7 @@ namespace Kazuko_FnB.UI.Touch
             _leftCol.Controls.AddRange(new Control[]
             {
                 _btnCancelBill, _btnCheckItems, _btnDiscount, _btnMoveTable,
-                _btnMergeTable, _btnKitchen, _btnPay, _btnClose
+                _btnMergeTable, _btnSplitTable, _btnKitchen, _btnPay, _btnClose
             });
 
             _billCol.BackColor = TouchPalette.BillSurface;
@@ -355,6 +356,7 @@ namespace Kazuko_FnB.UI.Touch
             bottomButtons.Add(_btnDiscount);
             bottomButtons.Add(_btnMoveTable);
             bottomButtons.Add(_btnMergeTable);
+            bottomButtons.Add(_btnSplitTable);
             bottomButtons.Add(_btnKitchen);
             if (_canViewPrice)
                 bottomButtons.Add(_btnPay);

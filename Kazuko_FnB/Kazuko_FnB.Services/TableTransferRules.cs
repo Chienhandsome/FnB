@@ -138,6 +138,8 @@ namespace Kazuko_FnB.Services
                 || targetTable.Status == TableStatus.InUse
                 || targetTable.Status == TableStatus.TempPrinted;
 
+            if (mode == TableTransferMode.SplitTable)
+                return null;
             if (mode == TableTransferMode.MoveTable)
                 return targetHasBill ? ServiceTransferConstants.DestTableInUseForMove : null;
             if (mode == TableTransferMode.MergeTable)

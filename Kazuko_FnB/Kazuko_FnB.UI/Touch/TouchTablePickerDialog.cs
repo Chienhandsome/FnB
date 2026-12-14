@@ -64,7 +64,9 @@ namespace Kazuko_FnB.UI.Touch
             _mode = mode;
             _sourceTableId = sourceTableId ?? "";
 
-            Text = mode == TableTransferMode.MergeTable
+            Text = mode == TableTransferMode.SplitTable
+                ? "TÁCH BÀN - " + (sourceTableName ?? "")
+                : mode == TableTransferMode.MergeTable
                 ? "GỘP BÀN - " + (sourceTableName ?? "")
                 : (mode == TableTransferMode.TransferItem
                     ? "CHUYỂN HÓA ĐƠN - " + (sourceTableName ?? "")

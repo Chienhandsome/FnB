@@ -7,7 +7,9 @@ namespace Kazuko_FnB.Domain
     {
         MoveTable = 0,
         MergeTable = 1,
-        TransferItem = 2
+        TransferItem = 2,
+        /// <summary>Tách bàn (tach-ban.md): bàn đích trống hay đang có khách đều được.</summary>
+        SplitTable = 3
     }
 
     /// <summary>Cách cập nhật giá khi chuyển/gộp bàn theo SCONFIG.GiaMatHangKhiChuyenBan (ban-khu-vuc.md §2).</summary>

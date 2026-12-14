@@ -1,6 +1,6 @@
 # Spec: Tách bàn (khách muốn ra bàn riêng)
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT**. Chiến chốt hướng 14/12/2026. Base `b227e5a`.
+- Trạng thái: **ĐÃ DUYỆT 14/12**. Chiến chốt hướng 14/12/2026. Base `b227e5a`.
 - Loại: **nặng** (tiền bill, kho in bếp). Viết test trước cho phần tính tiền (§4).
 - Tham chiếu: khám phá KZPOS [`../reference/tach-bill-kzpos-14-12.md`](../reference/tach-bill-kzpos-14-12.md) (Chiến cung cấp). App gốc POS TAP: nút "Tách bàn" là stub rỗng (`pos-tap-nghiep-vu-ban-khu-vuc.md` dòng 50) → đây là thiết kế mới, ghi vào `docs/khac-app-goc.md`.
 

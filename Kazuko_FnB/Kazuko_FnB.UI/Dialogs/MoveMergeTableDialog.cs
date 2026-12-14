@@ -209,6 +209,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 case TableTransferMode.MergeTable: return "GỘP BÀN";
                 case TableTransferMode.TransferItem: return "CHUYỂN MẶT HÀNG";
+                case TableTransferMode.SplitTable: return "TÁCH BÀN";
                 default: return "CHUYỂN BÀN";
             }
         }
@@ -224,6 +225,8 @@ namespace Kazuko_FnB.UI.Dialogs
                     string itemName = line != null ? (line.ItemName ?? "") : "";
                     string qty = line != null ? NumberInput.FormatForDisplay(line.Quantity, 2, true) : "0";
                     return string.Format("Chọn bàn đang có khách để chuyển món '{0}' (SL: {1}) từ bàn '{2}'.", itemName, qty, tbl);
+                case TableTransferMode.SplitTable:
+                    return string.Format("Chọn bàn trống hoặc đang có khách để tách món từ bàn '{0}' (double-click để chọn).", tbl);
                 default:
                     return string.Format("Chọn bàn trống để chuyển hóa đơn từ bàn '{0}' (double-click để chọn).", tbl);
             }

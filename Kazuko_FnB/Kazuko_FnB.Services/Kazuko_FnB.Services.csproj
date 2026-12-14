@@ -60,6 +60,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="TableService.SplitTable.cs" />
+    <Compile Include="TableSplitRules.cs" />
     <Compile Include="StockDocumentService.ReturnLink.cs" />
     <Compile Include="DebtService.SupplierPay.cs" />
     <Compile Include="Licensing\LicenseKeys.cs" />

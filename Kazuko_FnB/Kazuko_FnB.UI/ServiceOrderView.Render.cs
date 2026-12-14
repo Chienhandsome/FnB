@@ -157,6 +157,7 @@ namespace Kazuko_FnB.UI
             _btnGroupDiscount.Enabled = hasBill && _canViewPrice && _service.CanEditLineDiscount();
             _btnMoveTable.Enabled = hasBill;
             _btnMergeTable.Enabled = hasBill;
+            _btnSplitTable.Enabled = hasBill;
             _btnTransferItem.Enabled = hasLine;
             _btnCancelBill.Enabled = hasBill;
             _btnKitchenPrint.Enabled = hasBill;
