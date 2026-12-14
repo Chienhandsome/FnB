@@ -34,7 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public ThemeChooserDialog(UserSession session)
             : base("GIAO DIỆN CHƯƠNG TRÌNH",
                 "Bấm một bảng màu để xem thử ngay trên toàn chương trình, rồi bấm Áp dụng & Lưu để giữ lại.",
-                900, 420)
+                1080, 420) // 5 thẻ một hàng (thêm Tím 14/12)
         {
             _saved = BuiltInThemes.Find(AppSettings.Load().ThemeName);
             _selected = ThemeManager.Current;

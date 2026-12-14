@@ -8,7 +8,7 @@ using Kazuko_FnB.Data;
 namespace Kazuko_FnB.Theme
 {
     /// <summary>
-    /// 4 bảng màu dựng sẵn, đều nền sáng (không có nền tối). Tên, nhãn, mô tả đặt theo F&amp;B.
+    /// 5 bảng màu dựng sẵn (thêm Tím 14/12), đều nền sáng (không có nền tối). Tên, nhãn, mô tả đặt theo F&amp;B.
     /// Mọi cặp chữ/nền chính đạt tương phản tối thiểu AA (kiểm trong SelfTest bằng ContrastChecker).
     /// Chỉnh màu thì chạy lại selftest để kiểm tương phản.
     /// </summary>
@@ -126,6 +126,34 @@ namespace Kazuko_FnB.Theme
             GridEditingFill = Color.White
         };
 
+        public static readonly ThemeTokens Lavender = new ThemeTokens
+        {
+            Name = "Tím Oải Hương",
+            Tag = "SANG TRỌNG",
+            Audience = "Tiệm bánh, quán dessert, cửa hàng quà tặng",
+            Description = "Tím dịu trên nền trắng ngà tím nhạt, nhẹ nhàng và tinh tế.",
+            Background = Color.FromArgb(248, 246, 254),
+            Surface = Color.FromArgb(253, 252, 255),
+            Text = Color.FromArgb(32, 24, 52),
+            TextMuted = Color.FromArgb(104, 94, 128),
+            Primary = Color.FromArgb(91, 63, 176),
+            OnPrimary = Color.White,
+            Accent = Color.FromArgb(123, 91, 214),
+            Border = Color.FromArgb(230, 222, 250),
+            Danger = Color.FromArgb(176, 32, 22),
+            Warning = Color.FromArgb(178, 92, 0),
+            Success = Color.FromArgb(22, 116, 44),
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(238, 232, 252),
+            GridEditingFill = Color.White
+        };
+
         /// <summary>Bảng màu mặc định (Cam Nắng).</summary>
         public static ThemeTokens Default
         {
@@ -138,6 +166,7 @@ namespace Kazuko_FnB.Theme
             yield return Coffee;
             yield return Matcha;
             yield return Ocean;
+            yield return Lavender;
         }
 
         /// <summary>Tìm theo tên; không thấy (kể cả tên cũ "Cam", "Sáng", "Nền tối") thì trả bảng mặc định.</summary>

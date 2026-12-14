@@ -2477,7 +2477,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         private static void ThemeTests()
         {
             var all = new List<Theme.ThemeTokens>(Theme.BuiltInThemes.All());
-            Check("Có đúng 4 bảng màu", all.Count == 4, "n=" + all.Count);
+            Check("Có đúng 5 bảng màu (thêm Tím 14/12)", all.Count == 5, "n=" + all.Count);
 
             var names = new HashSet<string>();
             bool unique = true;
