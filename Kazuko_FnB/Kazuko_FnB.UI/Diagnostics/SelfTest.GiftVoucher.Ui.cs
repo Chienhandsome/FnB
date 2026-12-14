@@ -423,9 +423,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     DataGridView g = view.GridForTest;
                     bool cellColorOk = g.Rows.Count == 0
-                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == tB.Surface
-                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == tB.Primary);
-                    bool gridColorOk = g.BackgroundColor == tB.Surface && g.DefaultCellStyle.SelectionBackColor == tB.Primary && cellColorOk;
+                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
+                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
+                    bool gridColorOk = g.BackgroundColor == tB.Surface && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB) && cellColorOk;
                     bool treeColorOk = view.TreeForTest.BackColor == tB.Surface && view.TreeForTest.ForeColor == tB.Text;
                     bool totalBarOk = view.VoucherTotalValueLabelForTest.ForeColor == tB.Primary;
                     bool dlgColorOk = dlg.BackColor == tB.Background && dlg.ErrorLabelForTest.ForeColor == tB.Danger && dlg.GroupComboForTest.BackColor == tB.Surface;

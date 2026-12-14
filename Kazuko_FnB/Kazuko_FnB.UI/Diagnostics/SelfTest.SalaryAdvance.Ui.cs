@@ -234,8 +234,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     DataGridView g = view.GridForTest;
                     bool cellColorOk = g.Rows.Count == 0
-                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == tB.Surface
-                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == tB.Primary);
+                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
+                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
 
                     Check("Tạm ứng lương §4 #10 (lưới lọc Từ/Đến ngày & NV, tổng 650k/400k, tìm không dấu, xuất Excel, màu theme thật): đạt",
                         bothRows == 2 && bothTotal == 650000m

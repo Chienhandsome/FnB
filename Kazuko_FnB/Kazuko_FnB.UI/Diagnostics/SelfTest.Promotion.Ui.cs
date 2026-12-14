@@ -448,7 +448,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
 
                     DataGridView g = view.GridForTest;
-                    bool gridOk = g.BackgroundColor == tB.Surface && g.DefaultCellStyle.SelectionBackColor == tB.Primary;
+                    bool gridOk = g.BackgroundColor == tB.Surface && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB);
                     bool statusColorsOk = CheckPromoStatusCell(view, idActive, PromotionText.StatusActive, tB.Success)
                         && CheckPromoStatusCell(view, idStopped, PromotionText.StatusStopped, tB.Danger);
                     bool filterBarOk = view.PromoFilterBarForTest.BackColor == tB.Background

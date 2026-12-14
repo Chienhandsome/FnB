@@ -232,21 +232,21 @@ namespace Kazuko_FnB.UI.Diagnostics
                             if (g1.Columns[c].HeaderText != expectedTabs[0].Columns[c].Header)
                                 cols1Ok = false;
                         bool theme1Ok = g1 != null && g1.BackgroundColor == tA.Surface
-                            && g1.DefaultCellStyle.SelectionBackColor == tA.Primary;
+                            && g1.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tA);
                         bool tab2StillLazy = tabs.TabPages.Count > 2 && tabs.TabPages[2].Controls.Count == 0;
 
                         // Đổi bảng màu rồi mới bấm sang tab 2: cả tab đã mở và tab mới mở đều đúng màu mới.
                         ThemeManager.Apply(tB);
                         detailHost.ApplyTheme(tB);
                         bool g1ReThemed = g1 != null && g1.BackgroundColor == tB.Surface
-                            && g1.DefaultCellStyle.SelectionBackColor == tB.Primary;
+                            && g1.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB);
                         tabs.SelectedIndex = 2;
                         Application.DoEvents();
                         DataGridView g2 = tabs.TabPages.Count > 2 ? FindGridInTab(tabs.TabPages[2]) : null;
                         bool g2BuiltWithThemeB = g2 != null && expectedTabs.Count > 1
                             && g2.Columns.Count == expectedTabs[1].Columns.Count
                             && g2.BackgroundColor == tB.Surface
-                            && g2.DefaultCellStyle.SelectionBackColor == tB.Primary;
+                            && g2.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB);
 
                         Check("Tab dưới (DetailTabsHost dựng lưới trễ): chỉ dựng lưới khi bấm tab, đúng cột và đúng bảng màu",
                             pageCountOk && allLazyInitially && cols1Ok && theme1Ok && tab2StillLazy && g1ReThemed && g2BuiltWithThemeB,

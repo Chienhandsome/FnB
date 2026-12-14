@@ -210,9 +210,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     DataGridView g = view.GridForTest;
                     bool cellColorOk = g.Rows.Count == 0
-                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == tB.Surface
-                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == tB.Primary);
-                    bool gridColorOk = g.DefaultCellStyle.SelectionBackColor == tB.Primary
+                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
+                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
+                    bool gridColorOk = g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB)
                         && g.BackgroundColor == tB.Surface
                         && cellColorOk;
                     bool treeColorOk = view.TreeForTest.BackColor == tB.Surface

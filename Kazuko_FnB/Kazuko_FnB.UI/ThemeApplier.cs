@@ -357,6 +357,12 @@ namespace Kazuko_FnB.UI
             e.Handled = true;
         }
 
+        /// <summary>Nền dòng dữ liệu của mọi bảng: trắng (Chiến chốt 14/12).</summary>
+        public static Color GridRowBack(ThemeTokens t) { return Draw.Lighten(t.Surface, 1f); }
+
+        /// <summary>Nền dòng đang chọn: màu chính nhạt đi một chút (14/12), chữ trắng vẫn đọc được.</summary>
+        public static Color GridSelectionBack(ThemeTokens t) { return Draw.Lighten(t.Primary, 0.12f); }
+
         public static void ApplyGrid(DataGridView g, ThemeTokens t)
         {
             g.EnableHeadersVisualStyles = false;
@@ -384,12 +390,12 @@ namespace Kazuko_FnB.UI
             // Ô đầu hàng đang chọn: không để màu chọn mặc định (xanh hệ thống) cạnh hàng chọn màu Primary.
             g.RowHeadersDefaultCellStyle.SelectionBackColor = Draw.Mix(t.Surface, t.Primary, 0.35f);
             g.RowHeadersDefaultCellStyle.SelectionForeColor = t.Text;
-            g.DefaultCellStyle.BackColor = t.Surface;
+            g.DefaultCellStyle.BackColor = GridRowBack(t);
             g.DefaultCellStyle.ForeColor = t.Text;
-            g.DefaultCellStyle.SelectionBackColor = t.Primary;
+            g.DefaultCellStyle.SelectionBackColor = GridSelectionBack(t);
             g.DefaultCellStyle.SelectionForeColor = t.OnPrimary;
-            g.AlternatingRowsDefaultCellStyle.BackColor = Draw.Mix(t.Surface, t.Primary, 0.05f);
-            g.AlternatingRowsDefaultCellStyle.SelectionBackColor = t.Primary;
+            g.AlternatingRowsDefaultCellStyle.BackColor = GridRowBack(t);
+            g.AlternatingRowsDefaultCellStyle.SelectionBackColor = GridSelectionBack(t);
             g.AlternatingRowsDefaultCellStyle.SelectionForeColor = t.OnPrimary;
             g.ForeColor = t.Text;
             GridScrollBars.Attach(g);

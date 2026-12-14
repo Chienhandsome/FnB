@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && g.BackgroundColor == ocean.Surface
                         && g.ColumnHeadersDefaultCellStyle.BackColor == Draw.Mix(ocean.Surface, ocean.Primary, 0.18f)
                         && g.Rows[0].Cells["colNumber"].InheritedStyle.ForeColor == ocean.Text
-                        && g.Rows[0].Cells["colNumber"].InheritedStyle.SelectionBackColor == ocean.Primary;
+                        && g.Rows[0].Cells["colNumber"].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(ocean);
                     Check("Báo giá UI §7 đổi theme cập nhật màu thật trên nền và ô lưới từ ThemeTokens", themeOk);
                 }
                 finally { host.Close(); }
