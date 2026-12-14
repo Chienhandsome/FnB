@@ -104,6 +104,11 @@ namespace Kazuko_FnB.UI
                     {
                         SetMoneyValues(0m, 0m, 0m, 0m, 0m, 0m, 0m, 0m);
                     }
+                    if (_currentBill.PaidFlag == 0)
+                    {
+                        string targetTableId = _currentTable != null ? _currentTable.Id : _currentBill.TableId;
+                        _tableMap.UpdateTableBillTotal(targetTableId, _currentBill.TongCong);
+                    }
                 }
             }
             finally { _updatingUi = false; }

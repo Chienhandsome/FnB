@@ -16,6 +16,9 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal sealed partial class TableMapView : Panel
     {
+        internal const int DefaultTileWidth = 120;
+        internal const int DefaultTileHeight = 90;
+
         private readonly SplitContainer _split = new SplitContainer
         {
             Dock = DockStyle.Fill,
@@ -35,6 +38,7 @@ namespace Kazuko_FnB.UI
         private string _selectedTableId;
         private ServiceTableInfo _contextTable;
         private bool _showBillNote;
+        private bool _canViewPrice = true;
         private int _sizeMode;
         private ThemeTokens _theme = ThemeManager.Current;
         private readonly TableIconCache _icons = new TableIconCache();
@@ -163,6 +167,24 @@ namespace Kazuko_FnB.UI
                 kv.Value.SetSelected(string.Equals(kv.Key, tableId, StringComparison.Ordinal));
         }
 
+        public void SetCanViewPrice(bool canView)
+        {
+            if (_canViewPrice == canView)
+                return;
+            _canViewPrice = canView;
+            foreach (TableTileButton tile in _tilesById.Values)
+                tile.SetShowBillTotal(_canViewPrice);
+        }
+
+        public void UpdateTableBillTotal(string tableId, decimal billTotal)
+        {
+            if (string.IsNullOrEmpty(tableId))
+                return;
+            TableTileButton tile;
+            if (_tilesById.TryGetValue(tableId, out tile))
+                tile.UpdateBillTotal(billTotal);
+        }
+
         public ServiceTableInfo FindTable(string tableId)
         {
             if (string.IsNullOrEmpty(tableId))
@@ -223,7 +245,6 @@ namespace Kazuko_FnB.UI
                     BackColor = _theme.Background,
                     Padding = new Padding((int)(4 * s))
                 };
-                flow.SizeChanged += delegate { FitTiles(flow, tileSize); };
 
                 List<ServiceTableInfo> areaTables = _tables.FindAll(tb => string.Equals(tb.AreaId, area.Id, StringComparison.Ordinal));
                 areaTables.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
@@ -233,7 +254,7 @@ namespace Kazuko_FnB.UI
                     // Như app gốc: bàn trống hiện biểu tượng xám.
                     Image icon = _icons.Get(area, table.Status == TableStatus.Empty);
                     Size size = icon == null ? tileSize : new Size(tileSize.Width, tileSize.Height + (int)(28 * s));
-                    var tile = new TableTileButton(table, _showBillNote, size, _theme) { Icon = icon };
+                    var tile = new TableTileButton(table, _showBillNote, size, _theme, _canViewPrice) { Icon = icon };
                     tile.SetSelected(string.Equals(table.Id, _selectedTableId, StringComparison.Ordinal));
                     ServiceTableInfo captured = table;
                     tile.Click += delegate
@@ -261,31 +282,10 @@ namespace Kazuko_FnB.UI
 
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
-                FitTiles(flow, tileSize);
             }
 
             if (tabs.TabPages.Count > 0)
                 tabs.SelectedIndex = Math.Min(selectedIndex, tabs.TabPages.Count - 1);
-        }
-
-        /// <summary>
-        /// Giãn đều ô bàn cho kín bề rộng: tính số ô vừa một hàng theo cỡ cấu hình rồi chia đều phần thừa.
-        /// Luôn chừa chỗ thanh cuộn dọc để bề rộng không nhảy qua lại khi thanh cuộn hiện/ẩn.
-        /// </summary>
-        private static void FitTiles(FlowLayoutPanel flow, Size baseSize)
-        {
-            if (flow.Controls.Count == 0 || flow.ClientSize.Width <= 0)
-                return;
-            int margin = flow.Controls[0].Margin.Horizontal;
-            int avail = flow.Width - flow.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - 2;
-            int cols = Math.Max(1, avail / (baseSize.Width + margin));
-            int w = Math.Max(baseSize.Width, avail / cols - margin);
-            if (flow.Controls[0].Width == w)
-                return;
-            flow.SuspendLayout();
-            foreach (Control c in flow.Controls)
-                c.Width = w;
-            flow.ResumeLayout(true);
         }
 
         private static string SelectedAreaId(TabControl tabs)
@@ -293,15 +293,16 @@ namespace Kazuko_FnB.UI
             return tabs.SelectedTab != null ? tabs.SelectedTab.Tag as string : null;
         }
 
-        private static Size TileSizeFor(int sizeMode, float s)
+        internal static Size TileSizeFor(int sizeMode, float s)
         {
-            // Cỡ ô theo KichThuocHienThiOGiaoDienDichVu (0..3), đảm bảo tối thiểu 44px cho cảm ứng (§7).
+            // Cỡ ô cố định theo KichThuocHienThiOGiaoDienDichVu (0..3), nhân theo DPI (DeviceDpi / 96), không giãn ngang.
+            // Mặc định (0 / chưa cấu hình): 120 × 90 px ở 100% DPI (S8).
             switch (sizeMode)
             {
-                case 1: return new Size((int)(108 * s), Math.Max((int)(72 * s), (int)(48 * s)));
-                case 2: return new Size((int)(96 * s), Math.Max((int)(60 * s), (int)(46 * s)));
-                case 3: return new Size((int)(88 * s), Math.Max((int)(52 * s), (int)(44 * s)));
-                default: return new Size((int)(122 * s), (int)(86 * s));
+                case 1: return new Size((int)Math.Round(108 * s), Math.Max((int)Math.Round(72 * s), (int)Math.Round(48 * s)));
+                case 2: return new Size((int)Math.Round(96 * s), Math.Max((int)Math.Round(60 * s), (int)Math.Round(46 * s)));
+                case 3: return new Size((int)Math.Round(88 * s), Math.Max((int)Math.Round(52 * s), (int)Math.Round(44 * s)));
+                default: return new Size((int)Math.Round(DefaultTileWidth * s), (int)Math.Round(DefaultTileHeight * s));
             }
         }
 

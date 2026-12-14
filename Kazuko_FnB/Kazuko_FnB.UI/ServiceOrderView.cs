@@ -151,6 +151,7 @@ namespace Kazuko_FnB.UI
             ThemeManager.ThemeChanged += OnThemeChanged;
             ApplyTheme(ThemeManager.Current);
 
+            _tableMap.SetCanViewPrice(_canViewPrice);
             _menuPicker.SetCanViewPrice(_canViewPrice);
             _totalsGrid.Visible = _canViewPrice;
             _btnPay.Visible = _canViewPrice;
