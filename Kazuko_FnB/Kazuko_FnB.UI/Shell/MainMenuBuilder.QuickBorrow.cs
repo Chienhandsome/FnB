@@ -6,7 +6,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Thẻ Truy cập nhanh chưa đủ 4 mục thì mượn mục liên quan ở nhóm khác (Chiến duyệt 13/12/2026).
-    /// Chỉ mượn mục người dùng có quyền và đang bật theo cấu hình (lấy từ cây đã lọc), không trùng mục đã có.
+    /// Chỉ mượn mục người dùng có quyền và đang bật theo cấu hình (lấy từ cây đã lọc và mục menu ngoài), không trùng mục đã có.
     /// </summary>
     public static partial class MainMenuBuilder
     {
@@ -16,8 +16,8 @@ namespace Kazuko_FnB.UI
             { "Khách hàng", new[] { "Khách đặt hàng" } },
             // Xem các lần thu nợ khách / trả nợ nhà cung cấp (nhóm Quỹ, thẻ Quỹ chưa có).
             { "Công nợ", new[] { "Danh mục phiếu thu", "Danh mục phiếu chi" } },
-            // Sửa / hủy hóa đơn đã bán liên quan việc phát hành lại hoặc hủy HĐĐT.
-            { "Hóa đơn điện tử", new[] { "Điều chỉnh hóa đơn", "Danh mục hóa đơn hủy" } }
+            // Điều chỉnh hóa đơn (liên quan phát hành lại HĐĐT) và mục menu ngoài "Từ xa" (S9, 14/12/2026).
+            { "Hóa đơn điện tử", new[] { "Điều chỉnh hóa đơn", RemoteOrderUi.MenuId } }
         };
 
         private static void FillQuickBorrowed(MenuModel model, List<MenuNode> prunedRoots)
@@ -34,14 +34,28 @@ namespace Kazuko_FnB.UI
                 {
                     if (group.Items.Count >= QuickItemsPerGroup)
                         break;
-                    MenuNode hit = leaves.Find(delegate (MenuNode l)
-                    {
-                        return string.Equals((l.Title ?? "").Trim(), want, StringComparison.OrdinalIgnoreCase);
-                    });
+                    MenuNode hit = FindBorrowedLeaf(leaves, model.Roots, want);
                     if (hit != null && !group.Items.Contains(hit))
                         group.Items.Add(hit);
                 }
             }
+        }
+
+        private static MenuNode FindBorrowedLeaf(List<MenuNode> dbLeaves, List<MenuNode> menuRoots, string idOrTitle)
+        {
+            MenuNode hit = dbLeaves.Find(delegate (MenuNode l)
+            {
+                return l.Id == idOrTitle || string.Equals((l.Title ?? "").Trim(), idOrTitle, StringComparison.OrdinalIgnoreCase);
+            });
+            if (hit != null || menuRoots == null)
+                return hit;
+            foreach (MenuNode root in menuRoots)
+            {
+                hit = FindLeaf(root, idOrTitle);
+                if (hit != null)
+                    return hit;
+            }
+            return null;
         }
     }
 }
