@@ -37,7 +37,9 @@ namespace Kazuko_FnB.Theme
             RoleExcel = Color.FromArgb(21, 94, 62),
             RolePrint = Color.FromArgb(112, 58, 170),
             Neutral = Color.FromArgb(96, 108, 122),
-            RequiredFill = Color.FromArgb(255, 248, 214)
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(255, 240, 218),
+            GridEditingFill = Color.White
         };
 
         public static readonly ThemeTokens Coffee = new ThemeTokens
@@ -63,7 +65,9 @@ namespace Kazuko_FnB.Theme
             RoleExcel = Color.FromArgb(21, 94, 62),
             RolePrint = Color.FromArgb(112, 58, 170),
             Neutral = Color.FromArgb(96, 108, 122),
-            RequiredFill = Color.FromArgb(255, 248, 214)
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(245, 234, 220),
+            GridEditingFill = Color.White
         };
 
         public static readonly ThemeTokens Matcha = new ThemeTokens
@@ -89,7 +93,9 @@ namespace Kazuko_FnB.Theme
             RoleExcel = Color.FromArgb(21, 94, 62),
             RolePrint = Color.FromArgb(112, 58, 170),
             Neutral = Color.FromArgb(96, 108, 122),
-            RequiredFill = Color.FromArgb(255, 248, 214)
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(230, 246, 220),
+            GridEditingFill = Color.White
         };
 
         public static readonly ThemeTokens Ocean = new ThemeTokens
@@ -115,7 +121,9 @@ namespace Kazuko_FnB.Theme
             RoleExcel = Color.FromArgb(21, 94, 62),
             RolePrint = Color.FromArgb(112, 58, 170),
             Neutral = Color.FromArgb(96, 108, 122),
-            RequiredFill = Color.FromArgb(255, 248, 214)
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(224, 239, 255),
+            GridEditingFill = Color.White
         };
 
         /// <summary>Bảng màu mặc định (Cam Nắng).</summary>

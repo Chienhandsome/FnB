@@ -74,6 +74,8 @@ namespace Kazuko_FnB.Theme
             Add(list, "Chữ trắng / Nút Đóng", Color.White, t.Neutral, TextMinimum);
             Add(list, "Chữ trắng / Nút Xóa", Color.White, t.Danger, TextMinimum);
             Add(list, "Chữ / Ô bắt buộc", t.Text, t.RequiredFill, TextMinimum);
+            Add(list, "Chữ / Ô sửa trên lưới", t.Text, t.GridInputFill, TextMinimum);
+            Add(list, "Chữ / Ô đang nhập trên lưới", t.Text, t.GridEditingFill, TextMinimum);
             return list;
         }
 

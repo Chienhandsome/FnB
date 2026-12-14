@@ -38,8 +38,14 @@ namespace Kazuko_FnB.UI
             if (root is InputBox || root is FieldFrame || root is NumericUpDown || root is FilterTree)
                 return;
             Color childBack = root is CardPanel ? t.Surface : defaultBack;
+            var grid = root as DataGridView;
             foreach (Control c in root.Controls)
+            {
+                // Không tô đè EditingPanel/EditingControl đang mở trong lưới (GridInputStyle quản màu và viền nhấn riêng).
+                if (grid != null && ReferenceEquals(c, grid.EditingPanel))
+                    continue;
                 Apply(c, t, childBack);
+            }
         }
 
         private static bool InsideCard(Control c)
@@ -359,6 +365,7 @@ namespace Kazuko_FnB.UI
             ThemedNativeParts.AttachGridChecks(g);
             AttachHeaderBorder(g);
             GridEmptyState.Attach(g);
+            GridInputStyle.Attach(g, t);
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;

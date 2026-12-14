@@ -768,6 +768,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\GridEmptyState.cs" />
+    <Compile Include="Controls\GridInputStyle.cs" />
     <Compile Include="Controls\GridTotalFooter.cs" />
     <Compile Include="Controls\GridTotalToggle.cs" />
     <Compile Include="Controls\ThinScrollBar.cs">

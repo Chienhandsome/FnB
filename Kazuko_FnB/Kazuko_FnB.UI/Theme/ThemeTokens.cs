@@ -35,7 +35,7 @@ namespace Kazuko_FnB.Theme
 
         // Màu nút theo việc (spec style-v8 V8-1) và nền ô bắt buộc / nút Đóng (V8-2, §4).
         // Bảng màu không khai thì lấy màu suy ra (getter), để bảng màu tạo tay vẫn chạy.
-        private Color _roleAdd, _roleEdit, _roleExcel, _rolePrint, _neutral, _requiredFill;
+        private Color _roleAdd, _roleEdit, _roleExcel, _rolePrint, _neutral, _requiredFill, _gridInputFill, _gridEditingFill;
 
         /// <summary>Nút Thêm / Tạo mới. Mặc định = <see cref="Success"/>.</summary>
         public Color RoleAdd
@@ -77,6 +77,28 @@ namespace Kazuko_FnB.Theme
         {
             get { return _requiredFill.IsEmpty ? Surface : _requiredFill; }
             set { _requiredFill = value; }
+        }
+
+        /// <summary>Nền ô sửa được trên lưới (phân biệt với ô chỉ đọc). Mặc định = pha Surface về Primary 12%.</summary>
+        public Color GridInputFill
+        {
+            get
+            {
+                if (!_gridInputFill.IsEmpty)
+                    return _gridInputFill;
+                return Color.FromArgb(
+                    (int)(Surface.R + (Primary.R - Surface.R) * 0.12f),
+                    (int)(Surface.G + (Primary.G - Surface.G) * 0.12f),
+                    (int)(Surface.B + (Primary.B - Surface.B) * 0.12f));
+            }
+            set { _gridInputFill = value; }
+        }
+
+        /// <summary>Nền ô đang gõ trên lưới (sáng hơn <see cref="GridInputFill"/>). Mặc định = trắng.</summary>
+        public Color GridEditingFill
+        {
+            get { return _gridEditingFill.IsEmpty ? Color.White : _gridEditingFill; }
+            set { _gridEditingFill = value; }
         }
     }
 }
