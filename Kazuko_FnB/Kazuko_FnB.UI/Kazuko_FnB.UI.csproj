@@ -1796,6 +1796,9 @@
     <Compile Include="LicenseUi.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="StartupSplash.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="QuickAccessStatsLoader.cs" />
     <Compile Include="QuickAccessView.cs">
       <SubType>Component</SubType>

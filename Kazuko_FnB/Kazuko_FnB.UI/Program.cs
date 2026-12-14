@@ -82,38 +82,62 @@ namespace Kazuko_FnB
             {
                 UserSession session = null;
                 string autoError = null;
-                if (firstRun && settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName)
-                    && File.Exists(settings.DatabasePath ?? ""))
+                // Cửa sổ chờ (fb1412-sua-nho S1): luôn có một cửa sổ của app từ lúc đăng nhập xong tới khi khung chính vẽ xong.
+                StartupSplash splash = null;
+                try
                 {
-                    LoginResult r = new LoginService().Login(settings.DatabasePath, settings.UserName, settings.GetPassword() ?? "");
-                    if (r.Success)
-                        session = r.Session;
-                    else
-                        autoError = "Tự động đăng nhập không thành công: " + r.Message;
-                }
-                firstRun = false;
-
-                if (session == null)
-                {
-                    using (var login = new LoginForm(settings, autoError))
+                    if (firstRun && settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName)
+                        && File.Exists(settings.DatabasePath ?? ""))
                     {
-                        if (login.ShowDialog() != DialogResult.OK)
+                        splash = StartupSplash.ShowNow();
+                        LoginResult r = new LoginService().Login(settings.DatabasePath, settings.UserName, settings.GetPassword() ?? "");
+                        if (r.Success)
+                            session = r.Session;
+                        else
+                        {
+                            autoError = "Tự động đăng nhập không thành công: " + r.Message;
+                            splash.CloseQuietly();
+                            splash = null;
+                        }
+                    }
+                    firstRun = false;
+
+                    if (session == null)
+                    {
+                        using (var login = new LoginForm(settings, autoError))
+                        {
+                            // FormClosing chạy trước khi hộp đăng nhập ẩn: hiện cửa sổ chờ ngay lúc đó.
+                            login.FormClosing += (s, e) =>
+                            {
+                                if (!e.Cancel && login.DialogResult == DialogResult.OK && splash == null)
+                                    splash = StartupSplash.ShowNow();
+                            };
+                            if (login.ShowDialog() != DialogResult.OK)
+                                return 0;
+                            session = login.Session;
+                        }
+                    }
+
+                    using (var main = new MainForm(session))
+                    {
+                        main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(
+                            settings.UseServer, settings.ServerHost, session.DatabasePath);
+                        main.EnableAutoBackupOnShown = true;
+                        main.EnableRemoteServerOnShown = true;
+                        main.EnableEInvoiceAutoOnShown = true;
+                        main.EnableAppFoodPollerOnShown = true;
+                        if (splash != null)
+                            splash.CloseWhenShown(main);
+                        Application.Run(main);
+                        if (!main.LogoutRequested)
                             return 0;
-                        session = login.Session;
                     }
                 }
-
-                using (var main = new MainForm(session))
+                finally
                 {
-                    main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(
-                        settings.UseServer, settings.ServerHost, session.DatabasePath);
-                    main.EnableAutoBackupOnShown = true;
-                    main.EnableRemoteServerOnShown = true;
-                    main.EnableEInvoiceAutoOnShown = true;
-                    main.EnableAppFoodPollerOnShown = true;
-                    Application.Run(main);
-                    if (!main.LogoutRequested)
-                        return 0;
+                    // Lỗi khi tạo khung chính vẫn văng như cũ; chỉ cần cửa sổ chờ không che hộp báo lỗi.
+                    if (splash != null)
+                        splash.CloseQuietly();
                 }
             }
         }
