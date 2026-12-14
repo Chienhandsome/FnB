@@ -749,6 +749,7 @@
     <Compile Include="Controls\TimeBox.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\NumberBoxGrouping.cs" />
     <Compile Include="Controls\NumberBox.cs">
       <SubType>Component</SubType>
     </Compile>

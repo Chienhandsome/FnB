@@ -112,7 +112,7 @@ Làm theo thứ tự; "chưa có spec" thì viết spec nháp và tự duyệt t
 | – | `in-xuat-excel/index.md` | **ĐÃ DUYỆT** 26/11; P0 `8a9c0ee`, P1a `100513f`, P1b `2be56da`, P2 `29fdaa8`, P3a `f9874e2`, P4 `bdbf7b0` đã code; còn P3b | nặng | In, xuất Excel, mã vạch; dùng FastReport |
 
 ## Ghi chú
-- 26/11: Chiến chốt quy tắc nhập số cho **mọi ô số** (`khach-dat-hang.md`, đợt 2, điểm 5): chấm hay phẩy đều là dấu thập phân, dấu ngăn nghìn chỉ để hiển thị. Mới áp cho lưới Khách đặt hàng (`bf45f06`); các ô còn lại cần spec riêng.
+- 26/11: Chiến chốt quy tắc nhập số cho **mọi ô số** (`khach-dat-hang.md`, đợt 2, điểm 5): chấm hay phẩy đều là dấu thập phân, dấu ngăn nghìn chỉ để hiển thị. Mới áp cho lưới Khách đặt hàng (`bf45f06`); các ô còn lại cần spec riêng. **Đổi 14/12** (`fb1412-sua-nho.md` S5): ở ô `NumberBox` lúc gõ thì phẩy là thập phân, chấm chỉ là dấu nghìn (tự chèn khi gõ); phím chấm ở ô có số lẻ ra phẩy. Dán chuỗi vẫn đọc như cũ.
 - Đã làm 26/11: Khách đặt hàng theo `bao-gia-ban-hang.md` §5.0.2, code `cc928e9` (issue #23). Việc chờ làm (Chiến chốt 26/11): sau này thêm cấu hình toàn hệ thống cho phép âm kho.
 - 25/11 (vòng lặp): #8 và #9 tạm bỏ qua vì phụ thuộc #7 đang chờ (#7 tạo lớp truy vấn khách cho màn hóa đơn; #9 dùng bộ máy của #8). Bỏ qua "Danh mục bảng giá" vì là bảng giá tiền giờ, ngoài phạm vi.
 - 26/11: `danh-muc-loai-phong/index.md` tạm bỏ (menu chỉ hiện ở bản HOTEL); "Thông báo sửa chữa" bỏ cùng lý do.
