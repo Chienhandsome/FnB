@@ -20,7 +20,7 @@ Spec: [tach-ban.md](../specs/tach-ban.md) (ĐÃ DUYỆT 14/12). Patch `tach-ban.
 - Chưa có selftest cho tách bàn (đề xuất viết + chạy khi Chiến đồng ý).
 - Màn cảm ứng: có nút Tách bàn (cột trái, dưới Gộp bàn), dùng cùng hộp Tách món; chưa chụp ảnh màn cảm ứng. Order từ xa (§5) chưa làm (spec: làm sau khi qua nghiệm thu §4).
 - Nhân viên bán hàng: bill dịch vụ bản viết lại chưa lưu nhân viên nên không có gì để chép.
-- Nếu apply cùng `am-kho-theo-kho`: `SystemConfig.ChoPhepAmKho` trong `TableService.SplitTable.cs` (2 chỗ) đổi thành `false` như patch đó làm với các hàm khác.
+- Đã gộp với am-kho-theo-kho: tính lại KM sau tách dùng `false` như các hàm chuyển/gộp khác (âm kho kiểm theo từng kho).
 
 ## Checklist bấm tay
 1. Bàn có 3 món, Tách bàn → chọn bàn trống → tách 1 món: bàn đích có bill mới, giá giữ nguyên.

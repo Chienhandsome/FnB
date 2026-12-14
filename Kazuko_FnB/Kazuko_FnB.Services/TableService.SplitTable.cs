@@ -214,8 +214,8 @@ namespace Kazuko_FnB.Services
 
                 ServiceOrderHeader freshSrc = ServiceOrderRepository.LoadBillIn(conn, tx, srcBill.Id);
                 ServiceOrderHeader freshDst = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
-                ApplyPromotionsAndRecalcIn(conn, tx, freshSrc, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
-                ApplyPromotionsAndRecalcIn(conn, tx, freshDst, roundStep, now, SystemConfig.ChoPhepAmKho, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, freshSrc, roundStep, now, false, actor.UserId);
+                ApplyPromotionsAndRecalcIn(conn, tx, freshDst, roundStep, now, false, actor.UserId);
 
                 string note = string.Format("Tách bàn từ {0} sang {1}: {2}", srcTable.Name, dstTable.Name, summary);
                 _activityLogger.WriteBatch(conn, tx, new[]
