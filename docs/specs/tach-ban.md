@@ -24,7 +24,7 @@
 | Phí dịch vụ, VAT | Bill tách lấy cùng **% phí dịch vụ và thuế suất** của bill gốc, tính lại trên tiền của mình (OrderCalculator) |
 | Khuyến mại | Tính lại cả hai bill sau khi tách theo luật hiện hành (tính KM mỗi lần sửa bill) |
 | Tạm ứng (cọc) | **Ở lại bill gốc**. Cho tách một phần; **chặn tách hết** khi bill gốc còn tạm ứng ("Bàn có tạm ứng, phải còn ít nhất một món ở bàn gốc") |
-| Tách hết món | **Cho phép**, bàn gốc về trống. Cách làm đề xuất (Q1): đích trống → thực hiện như **Chuyển bàn** (bill giữ nguyên, kể cả giảm bill); đích có khách → như **Gộp bàn**. Dùng lại luật và chặn của hai hàm đó |
+| Tách hết món | **Cho phép**, bàn gốc về trống. Đích trống → thực hiện như **Chuyển bàn** (bill giữ mã, giảm bill đi theo; Chiến chốt 14/12); đích có khách → như **Gộp bàn**. Dùng lại luật và chặn của hai hàm đó |
 | Bill đã thanh toán / đã in tạm tính / nhóm thanh toán chung (`NHOMGUID`) / bàn đang bị máy khác giữ | Chặn như `TransferItem` hiện có |
 | In bếp | Điều chỉnh `TINCHEBIEN` hai chiều theo `GetChenhLechInCheBienChuyenDo` cho từng dòng, như Chuyển mặt hàng |
 | Kho | Không trừ/hoàn kho lúc tách (kho trừ khi thanh toán). Bill đã trừ kho thì đã bị chặn vì đã thanh toán |
@@ -45,6 +45,10 @@
 - [ ] Lỗi giữa chừng (vd bàn đích bị máy khác giữ): không bill nào thay đổi.
 - [ ] Combo: tách dòng cha thì con đi theo; không chọn riêng con được.
 
-## 5. Câu hỏi còn mở
-- **Q1** Tách hết sang bàn trống: làm như Chuyển bàn (giảm bill đi theo, bill giữ mã) hay như KZPOS (bill mới, giảm bill mất)? Đề xuất: như Chuyển bàn, ít luật mới nhất.
-- **Q2** Order từ xa / máy tính bảng có cần nút tách bàn không (`RemoteOrderRouter.Transfer.cs` đã có chuyển)? Đề xuất: v1 chỉ desktop + cảm ứng.
+## 5. Order từ xa (Chiến chốt 14/12: làm luôn)
+- Trang order từ xa (điện thoại/máy tính bảng) có nút **Tách bàn** cạnh chuyển/gộp, cùng hai bước (chọn bàn đích, chọn SL từng dòng) theo giao diện web hiện có.
+- Server: thêm đường gọi trong `RemoteOrderRouter.Transfer.cs`, gọi **cùng hàm service** với desktop (không viết luật riêng); quyền theo tài khoản đăng nhập trên thiết bị như các thao tác chuyển hiện có.
+- Làm sau khi phần desktop + cảm ứng xong và qua nghiệm thu §4; thêm ca nghiệm thu: tách từ điện thoại, desktop thấy hai bàn cập nhật trong chu kỳ làm tươi.
+
+## 6. Đã chốt (14/12)
+- Q1 tách hết sang bàn trống: như Chuyển bàn. Q2 order từ xa: có (§5).

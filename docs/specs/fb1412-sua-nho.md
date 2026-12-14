@@ -32,7 +32,8 @@
 
 ## S5. Số tách hàng nghìn ngay lúc gõ
 - `Kazuko_FnB.UI/Controls/NumberBox.cs`: đang hiện `FormatForEdit` (không dấu chấm) khi focus, chỉ đổi sang `FormatForDisplay` khi rời ô.
-- Làm: trong lúc focus, mỗi lần chữ đổi thì định dạng lại phần nguyên có dấu chấm hàng nghìn (`1.000.000`), giữ phần thập phân người dùng đang gõ (dấu phẩy hay chấm đều là thập phân theo `specs/nhap-so`: cần chọn một ký tự thập phân khi đang gõ để không lẫn với dấu nghìn, đề xuất: **phẩy** là thập phân, chấm chỉ là dấu nghìn khi hiển thị; gõ phím chấm khi ô có `DecimalPlaces > 0` thì hiểu là phẩy).
+- Làm: trong lúc focus, mỗi lần chữ đổi thì định dạng lại phần nguyên có dấu chấm hàng nghìn (`1.000.000`), giữ phần thập phân người dùng đang gõ.
+- **Chiến chốt 14/12: phẩy là thập phân**, chấm chỉ là dấu nghìn khi hiển thị. Bấm phím chấm (hoặc chấm bàn phím số) ở ô có `DecimalPlaces > 0` thì chèn phẩy thập phân (gõ `1.5` ra `1,5`); ô không có số lẻ thì bỏ qua phím chấm/phẩy. Dán chuỗi vẫn đọc theo `NumberInput` như cũ. Đổi chốt 26/11 ("chấm hay phẩy đều là thập phân") ở **lúc gõ**: sửa dòng "Đọc số" trong `docs/khac-app-goc.md` và ghi chú `QUEUE.md` 26/11.
 - Con trỏ phải giữ đúng vị trí tương đối với các chữ số (đếm số chữ số bên trái con trỏ trước và sau khi định dạng). Xóa/Backspace qua dấu chấm thì xóa chữ số bên cạnh.
 - Ô dán, ô âm, ô có giới hạn min/max giữ luật cũ của `NumberInput`.
 - AC: gõ `1234567` thấy lần lượt `1`, `12`, `123`, `1.234`, ... `1.234.567`; con trỏ luôn ở cuối; sửa chữ số giữa không nhảy con trỏ; giá trị lưu không đổi so với trước.
@@ -48,7 +49,7 @@
 - Làm ở lớp chung (lưới theme hoặc helper áp cho `DataGridView`), không sửa từng màn. Thêm token mới vào bảng màu nếu cần, có đủ cho mọi bảng màu.
 
 ## S8. Ô bàn cố định cỡ + tổng tiền
-- `TableMapView.cs` / `TableTileButton.cs`: ô bàn đang dãn theo bề ngang. Đổi thành **cỡ cố định, không dãn** (Chiến chốt); màn rộng thì thêm cột. Cỡ mặc định nhỏ hơn hiện nay; nếu cấu hình `KichThuocHienThiOGiaoDienDichVu` có giá trị thì vẫn theo cấu hình, chỉ bỏ phần dãn.
+- `TableMapView.cs` / `TableTileButton.cs`: ô bàn đang dãn theo bề ngang. Đổi thành **cỡ cố định, không dãn** (Chiến chốt); màn rộng thì thêm cột. Cỡ mặc định **120 × 90 px ở 100% DPI** (nhân theo DPI; Chiến chốt 14/12); nếu cấu hình `KichThuocHienThiOGiaoDienDichVu` có giá trị thì vẫn theo cấu hình, chỉ bỏ phần dãn.
 - Bàn đang có bill: hiện **tổng tiền bill** (định dạng `#.##0`) trên ô, dưới tên bàn. Tổng tiền lấy từ dữ liệu đã nạp cho sơ đồ bàn (không thêm truy vấn mỗi ô); tự làm tươi theo chu kỳ 20 giây sẵn có.
 - Màn cảm ứng: áp cùng luật nếu dùng chung `TableTileButton`; nếu không, ghi lại là chưa làm.
 - AC: ở 1280, 1366, 1920 ngang, ô bàn cùng cỡ; tên bàn dài thì cắt "...", không tràn.

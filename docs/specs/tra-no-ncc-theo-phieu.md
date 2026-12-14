@@ -9,7 +9,13 @@
 
 ## 2. Hộp "Trả nợ theo phiếu" (mới)
 - Mở từ màn Công nợ NCC (nút **Trả nợ theo phiếu**, cạnh Chi trả nợ; Chi trả nợ cũ giữ nguyên).
-- Lưới các phiếu còn nợ của NCC: Số phiếu, Ngày, Kho, Tổng cộng, Đã trả lúc nhập (`TIENTHANHTOAN`), Đã trả sau (Σ phân bổ trước), **Còn nợ**, **Lần này** (nhập). Phiếu nợ đầu `LOAI = 98` là một dòng. Phiếu xuất trả `LOAI = 2` không hiện thành dòng trả; chỉ hiện số tổng "Đã trừ do trả hàng" ở đầu hộp (xem §5 Q1).
+- Lưới các phiếu còn nợ của NCC: Số phiếu, Ngày, Kho, Tổng cộng, Đã trả lúc nhập (`TIENTHANHTOAN`), **Đã trả hàng** (Σ phiếu xuất trả gắn phiếu này, §2b), Đã trả sau (Σ phân bổ trước), **Còn nợ**, **Lần này** (nhập). Phiếu nợ đầu `LOAI = 98` là một dòng. Phiếu xuất trả **chưa gắn** phiếu nhập (dữ liệu cũ) hiện số tổng "Trả hàng chưa gắn phiếu" ở đầu hộp và Số tiền trả không vượt nợ tổng.
+
+## 2b. Xuất trả NCC gắn phiếu nhập gốc (Chiến chốt 14/12)
+- Cột mới `TDONHANG.TDONHANGGOCID` (thêm qua `nang-cap-csdl-va-du-lieu-pos-tap.md` §2).
+- Hộp phiếu xuất trả NCC (`LOAI = 2`): thêm ô **"Trả cho phiếu nhập"** (chọn trong các phiếu nhập `LOAI = 1` của cùng NCC, mới nhất trước; bắt buộc khi phiếu có NCC). Lưu ID vào `TDONHANGGOCID`.
+- Còn nợ của phiếu nhập = `TONGCONG − TIENTHANHTOAN − Σ TONGCONG phiếu xuất trả gắn nó (đã tính TIENTHANHTOAN của phiếu trả) − Σ phân bổ trả nợ`. Tiền trả hàng vượt Còn nợ của phiếu nhập: cảnh báo, vẫn lưu (phần vượt làm giảm tổng nợ như hiện nay).
+- Công thức **tổng nợ NCC không đổi** (`cong-no.md` §2); liên kết chỉ để phân bổ theo phiếu.
 - Ô **Số tiền trả**: nhập thì phân bổ từ phiếu cũ nhất tới hết (sửa tay cột Lần này được). Tổng Lần này phải bằng Số tiền trả, lệch thì không lưu.
 - Ô **Hình thức**: Tiền mặt / Chuyển khoản (theo luật quỹ của hộp Phiếu chi hiện có: loại quỹ, tài khoản ngân hàng); chi tiền mặt vượt quỹ bị chặn như Quỹ.
 - Lý do, Ghi chú, Ngày: như hộp Phiếu chi.
@@ -26,6 +32,8 @@
 - [ ] Mở lại hộp: Còn nợ từng phiếu đã trừ lần trả trước.
 - [ ] Báo cáo công nợ NCC và Quỹ khớp số trước/sau.
 
-## 5. Câu hỏi còn mở (người làm hỏi Chiến khi tới, không đoán)
-- Q1: Phiếu xuất trả NCC (`LOAI = 2`) trừ vào phiếu nhập nào? Đề xuất: không gắn phiếu, chỉ giảm tổng nợ; khi phân bổ, tổng Còn nợ các phiếu có thể lớn hơn nợ tổng → giới hạn Số tiền trả ≤ nợ tổng.
-- Q2: App gốc có ghi `TCHITIETTHANHTOAN` cho phiếu chi NCC không? Đối chiếu app gốc (mở bản chép, báo Chiến trước).
+- [ ] Phiếu nhập 5.000.000, xuất trả 1.000.000 gắn phiếu đó: Còn nợ phiếu = 4.000.000; tổng nợ NCC giảm 1.000.000 như cũ.
+
+## 5. Còn phải kiểm
+- Q1 đã chốt 14/12: xuất trả chọn phiếu nhập gốc (§2b).
+- Q2: App gốc có ghi `TCHITIETTHANHTOAN` cho phiếu chi NCC không? Đối chiếu app gốc (mở bản chép, báo Chiến trước); khác thì ghi vào `docs/khac-app-goc.md`.
