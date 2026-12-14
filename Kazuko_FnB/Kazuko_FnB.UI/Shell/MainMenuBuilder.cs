@@ -232,13 +232,13 @@ namespace Kazuko_FnB.UI
                 ordered.Add(initial);
             AddIfAllowed(ordered, perms, Item("admin.wipe", "Xóa dữ liệu", "Xóa dữ liệu", MenuAction.OpenTab));
             AddIfAllowed(ordered, perms, Item("admin.users", "Người dùng và phân quyền", "Quản lý người dùng", MenuAction.OpenTab));
-            AddIfAllowed(ordered, perms, Item("admin.config", "Cấu hình toàn hệ thống", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
             // Cấu hình máy in (hóa đơn theo khu vực + phiếu chế biến theo trạm), cùng quyền với Cấu hình toàn hệ thống.
             AddIfAllowed(ordered, perms, Item("admin.areaprinters", "Cấu hình máy in", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
             // TV quảng cáo (thư viện media, danh sách phát, TV), cùng quyền với Cấu hình toàn hệ thống.
             AddIfAllowed(ordered, perms, Item("admin.tv", "TV quảng cáo", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
             // Đổi bảng màu chỉ lưu cục bộ theo người dùng Windows (không đụng DB) nên không gắn quyền chức năng.
             ordered.Add(Item("admin.themes", "Giao diện chương trình", null, MenuAction.OpenTab));
+            AddIfAllowed(ordered, perms, Item("admin.config", "Cấu hình toàn hệ thống", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
 
             admin.Children.Clear();
             admin.Children.AddRange(ordered);

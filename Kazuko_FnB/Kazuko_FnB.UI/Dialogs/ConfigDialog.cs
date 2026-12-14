@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
-using System.Linq;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
@@ -79,7 +78,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(right);
             Body.Controls.Add(_groups);
 
-            _search.TextChanged += delegate { ShowCurrent(); };
+            InitSearchAndRowCache();
             _search.HandleCreated += delegate { SendMessage(_search.Handle, EM_SETCUEBANNER, (IntPtr)1, "Tìm kiếm (Ctrl + F)"); };
             // Rộng vùng nội dung: tính từ kích thước hộp thoại (ổn định cả khi chưa hiển thị).
             _pageWidth = ClientSize.Width - (int)(200 * s) - (int)(24 * s) - (int)(10 * s) - (int)(24 * s);
@@ -87,6 +86,7 @@ namespace Kazuko_FnB.UI.Dialogs
             FormClosing += OnFormClosing;
             if (_groups.Items.Count > 0)
                 _groups.SelectedIndex = 0;
+            ApplyDialogTheme();
             _search.Select();
         }
 
@@ -98,18 +98,23 @@ namespace Kazuko_FnB.UI.Dialogs
             if (string.IsNullOrWhiteSpace(groupName)) return false;
             int idx = _vm.Groups.FindIndex(g => string.Equals(g.Name, groupName.Trim(), StringComparison.OrdinalIgnoreCase));
             if (idx < 0 || idx >= _groups.Items.Count) return false;
-            _search.Text = "";
-            _groups.SelectedIndex = idx;
+            SetSearchTextWithoutDebounce("");
+            if (_groups.SelectedIndex == idx)
+                ShowCurrent();
+            else
+                _groups.SelectedIndex = idx;
             return true;
         }
 
         private void ShowCurrent()
         {
+            if (_searchTimer != null)
+                _searchTimer.Stop();
             _btnPrinterSetup = null;
             if (!string.IsNullOrWhiteSpace(_search.Text))
             {
                 SubtitleText = "Kết quả tìm \"" + _search.Text.Trim() + "\" trong mọi nhóm";
-                BuildPage(_vm.Search(_search.Text));
+                ShowConfigItems(_vm.Search(_search.Text));
                 return;
             }
             SubtitleText = "Thông tin cấu hình toàn bộ hệ thống";
@@ -121,121 +126,101 @@ namespace Kazuko_FnB.UI.Dialogs
                 else if (_vm.IsNumberTemplatesGroup(selected))
                     BuildNumberTemplatesPage();
                 else
-                    BuildPage(_vm.ItemsOf(selected), _vm.IsInvoicePrintGroup(selected));
+                    ShowConfigItems(_vm.ItemsOf(selected), _vm.IsInvoicePrintGroup(selected));
             }
             else
-                BuildPage(new List<ConfigItem>());
+                ShowConfigItems(new List<ConfigItem>());
         }
 
         private void BuildNumberTemplatesPage()
         {
             _building = true;
             _flow.SuspendLayout();
-            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
+            _flow.AutoScroll = false;
+            try
             {
-                _flow.Controls.Remove(c);
-                c.Dispose();
-            }
-            _numBoxes.Clear();
-            _numButtons.Clear();
-            _numLabels.Clear();
+                HideCachedRows();
+                ClearTransientPages();
 
-            float s = PageScale;
-            int full = _pageWidth - (int)(8 * s);
-            int rowH = (int)(36 * s);
-            int labelW = (int)(full * 0.40);
-            int btnW = (int)(44 * s);
-            int gap = (int)(6 * s);
-            int inputW = Math.Max((int)(140 * s), full - labelW - btnW - gap - (int)(4 * s));
+                float s = PageScale;
+                int full = _pageWidth - (int)(8 * s);
+                int rowH = (int)(36 * s);
+                int labelW = (int)(full * 0.40);
+                int btnW = (int)(44 * s);
+                int gap = (int)(6 * s);
+                int inputW = Math.Max((int)(140 * s), full - labelW - btnW - gap - (int)(4 * s));
+                ThemeTokens tokens = ThemeManager.Current;
 
-            foreach (NumberTemplateItem item in _vm.NumberTemplates)
-            {
-                NumberTemplateItem current = item;
-                var row = new Panel { Width = full, Height = rowH, Margin = new Padding(0, 0, 4, (int)(2 * s)), Tag = "surface" };
-                row.Controls.Add(new Label
+                foreach (NumberTemplateItem item in _vm.NumberTemplates)
                 {
-                    Text = current.Label,
-                    AutoSize = false,
-                    UseMnemonic = false,
-                    Left = 0,
-                    Top = 0,
-                    Width = labelW - gap,
-                    Height = rowH,
-                    TextAlign = ContentAlignment.MiddleLeft
-                });
-                var tb = new TextBox
-                {
-                    ReadOnly = true,
-                    Text = current.Template ?? "",
-                    Left = labelW,
-                    Top = (int)(4 * s),
-                    Width = inputW
-                };
-                row.Controls.Add(tb);
-
-                var btn = new FlatButton
-                {
-                    Text = "…",
-                    Left = tb.Right + gap,
-                    Top = (int)(3 * s),
-                    Width = btnW,
-                    Height = (int)(28 * s),
-                    Radius = (int)(6 * s),
-                    Enabled = current.IsEditable
-                };
-                if (current.IsEditable)
-                {
-                    btn.Click += delegate
+                    NumberTemplateItem current = item;
+                    var row = new Panel { Width = full, Height = rowH, Margin = new Padding(0, 0, 4, (int)(2 * s)), Tag = "surface" };
+                    row.Controls.Add(new Label
                     {
-                        using (var dlg = new NumberTemplateDialog(_vm, current, _session))
-                        {
-                            ScaleSubDialog(dlg);
-                            DialogResult dr = NumberDialogOpenerForTest != null
-                                ? NumberDialogOpenerForTest(dlg)
-                                : dlg.ShowDialog(this);
-                            if (dr == DialogResult.OK)
-                            {
-                                _vm.ReloadNumberTemplates();
-                                ShowCurrent();
-                            }
-                        }
+                        Text = current.Label,
+                        AutoSize = false,
+                        UseMnemonic = false,
+                        Left = 0,
+                        Top = 0,
+                        Width = labelW - gap,
+                        Height = rowH,
+                        TextAlign = ContentAlignment.MiddleLeft
+                    });
+                    var tb = new TextBox
+                    {
+                        ReadOnly = true,
+                        Text = current.Template ?? "",
+                        Left = labelW,
+                        Top = (int)(4 * s),
+                        Width = inputW
                     };
+                    row.Controls.Add(tb);
+
+                    var btn = new FlatButton
+                    {
+                        Text = "…",
+                        Left = tb.Right + gap,
+                        Top = (int)(3 * s),
+                        Width = btnW,
+                        Height = (int)(28 * s),
+                        Radius = (int)(6 * s),
+                        Enabled = current.IsEditable
+                    };
+                    if (current.IsEditable)
+                    {
+                        btn.Click += delegate
+                        {
+                            using (var dlg = new NumberTemplateDialog(_vm, current, _session))
+                            {
+                                ScaleSubDialog(dlg);
+                                DialogResult dr = NumberDialogOpenerForTest != null
+                                    ? NumberDialogOpenerForTest(dlg)
+                                    : dlg.ShowDialog(this);
+                                if (dr == DialogResult.OK)
+                                {
+                                    _vm.ReloadNumberTemplates();
+                                    ShowCurrent();
+                                }
+                            }
+                        };
+                    }
+                    row.Controls.Add(btn);
+
+                    _numLabels.Add(current.Label);
+                    _numBoxes[current.Kind] = tb;
+                    _numButtons[current.Kind] = btn;
+                    _numberTemplateRows.Add(row);
+                    _flow.Controls.Add(row);
+                    ThemeApplier.Apply(row, tokens, tokens.Surface);
+                    HookTouchKeyboard(row);
                 }
-                row.Controls.Add(btn);
-
-                _numLabels.Add(current.Label);
-                _numBoxes[current.Kind] = tb;
-                _numButtons[current.Kind] = btn;
-                _flow.Controls.Add(row);
             }
-
-            _flow.ResumeLayout(true);
-            ApplyDialogTheme();
-            HookTouchKeyboard(_flow);
-            _building = false;
-        }
-
-        private void BuildPage(List<ConfigItem> items, bool showPrinterSetup = false)
-        {
-            _building = true;
-            _flow.SuspendLayout();
-            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
+            finally
             {
-                _flow.Controls.Remove(c);
-                c.Dispose();
+                _flow.AutoScroll = true;
+                _flow.ResumeLayout(true);
+                _building = false;
             }
-            float s = PageScale;
-            int full = _pageWidth - (int)(8 * s);
-            int half = full / 2 - (int)(4 * s);
-            if (showPrinterSetup)
-                _flow.Controls.Add(BuildPrinterSetupRow(full, s));
-            _pageLabelW = PageLabelWidth(items, full, s);
-            foreach (ConfigItem it in items)
-                _flow.Controls.Add(BuildRow(it, full, half, s));
-            _flow.ResumeLayout(true);
-            ApplyDialogTheme();
-            HookTouchKeyboard(_flow);
-            _building = false;
         }
 
         private Control BuildPrinterSetupRow(int full, float s)
@@ -412,8 +397,8 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             UpdateSaveButton();
             NotifyCustomerDisplayConfigSaved();
-            ShowCurrent();
-            SubtitleText = "Đã ghi dữ liệu lúc " + DateTime.Now.ToString("HH:mm:ss");
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)
@@ -423,12 +408,30 @@ namespace Kazuko_FnB.UI.Dialogs
                 e.Cancel = true;
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            DisposeSearchTimer();
+            base.OnFormClosed(e);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                DisposeSearchTimer();
+            base.Dispose(disposing);
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == (Keys.Control | Keys.F))
             {
                 _search.Focus();
                 _search.SelectAll();
+                return true;
+            }
+            if (keyData == Keys.Enter && _search.Focused)
+            {
+                ApplySearchImmediately();
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -453,7 +456,8 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             else if (option.StartsWith("search=", StringComparison.Ordinal))
             {
-                _search.Text = option.Substring(7);
+                SetSearchTextWithoutDebounce(option.Substring(7));
+                ShowCurrent();
             }
         }
     }

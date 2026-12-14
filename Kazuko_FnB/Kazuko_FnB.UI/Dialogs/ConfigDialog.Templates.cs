@@ -1,6 +1,4 @@
 using System;
-using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -20,28 +18,33 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _building = true;
             _flow.SuspendLayout();
-            foreach (Control c in _flow.Controls.Cast<Control>().ToList())
+            _flow.AutoScroll = false;
+            try
             {
-                _flow.Controls.Remove(c);
-                c.Dispose();
+                HideCachedRows();
+                ClearTransientPages();
+                float s = PageScale;
+                int full = _pageWidth - (int)(8 * s);
+                int h = Math.Max((int)(300 * s), _flow.ClientSize.Height - (int)(8 * s));
+                _templatePage = new ConfigTemplatePage(_session, full, h) { Margin = new Padding(0) };
+                _templatePage.EditRequested += delegate(string id, string name)
+                {
+                    TemplateToEditId = id;
+                    TemplateToEditName = name;
+                    DialogResult = DialogResult.OK;
+                    Close();
+                };
+                if (_touchScale > 1f)
+                    _templatePage.HideEditButton();
+                _flow.Controls.Add(_templatePage);
+                ThemeApplier.Apply(_templatePage, Theme.ThemeManager.Current, Theme.ThemeManager.Current.Surface);
             }
-            float s = PageScale;
-            int full = _pageWidth - (int)(8 * s);
-            int h = Math.Max((int)(300 * s), _flow.ClientSize.Height - (int)(8 * s));
-            _templatePage = new ConfigTemplatePage(_session, full, h) { Margin = new Padding(0) };
-            _templatePage.EditRequested += delegate(string id, string name)
+            finally
             {
-                TemplateToEditId = id;
-                TemplateToEditName = name;
-                DialogResult = DialogResult.OK;
-                Close();
-            };
-            if (_touchScale > 1f)
-                _templatePage.HideEditButton();
-            _flow.Controls.Add(_templatePage);
-            _flow.ResumeLayout(true);
-            ApplyDialogTheme();
-            _building = false;
+                _flow.AutoScroll = true;
+                _flow.ResumeLayout(true);
+                _building = false;
+            }
         }
     }
 }

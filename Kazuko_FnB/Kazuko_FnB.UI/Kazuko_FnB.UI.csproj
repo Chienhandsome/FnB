@@ -1906,6 +1906,7 @@
     <Compile Include="Touch\TouchUserManagerForm.cs" />
     <Compile Include="Dialogs\ConfigDialog.Touch.cs" />
     <Compile Include="Dialogs\ConfigDialog.Image.cs" />
+    <Compile Include="Dialogs\ConfigDialog.Search.cs" />
     <Compile Include="Touch\TouchReportForm.Parameters.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.cs" />
     <Compile Include="Touch\TouchRedeemPointsDialog.Actions.cs" />
