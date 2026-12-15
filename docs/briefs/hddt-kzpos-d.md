@@ -9,7 +9,7 @@ Spec: `docs/specs/hddt-appfood-kzpos/index.md` §3.2–3.5, AC7–AC10. Issue #1
 - §3.5 Tab Cấu hình: 4 thẻ nền tảng (chấm màu, "Đã bật · <tài khoản>"/"Chưa bật", ON/OFF). Ô chọn Cửa hàng đầu tab giữ như P2; ô Cửa hàng nhận đơn chỉ hiện khi chia cửa hàng và đang sửa kết nối dùng chung. Schema _APPFOOD 2→3 (AF_KETNOI.CUAHANGNHANDONID).
 - Vòng 2 do Claude bắt khi đọc diff: agy bỏ ô chọn Cửa hàng; Đã hủy luôn rỗng; bỏ âm báo poller; cột món chưa định dạng.
 
-## Cần Chiến xác nhận
+## Định nghĩa Báo cáo (Chiến chốt 15/12, ghi ở spec §3.4)
 - Tiền hãng thu = tổng TONGTHU của đơn không hủy; Món hủy = số món của đơn Từ chối/Hủy (AF_DONCHITIET không có cột hủy từng món).
 
 ## Chưa kiểm

@@ -79,6 +79,7 @@ Cột "Có rồi" kiểm trên `67bec37` (code + brief). "Việc" là phần thi
 ### 3.4. Màn đơn và báo cáo (điểm 11)
 - Tab Đơn hàng thêm 4 nút lọc nhanh trên lưới: **Tất cả**, **Chờ nhận** (Mới), **Đã nhận** (Đã nhận → Hoàn tất), **Đã hủy** (Từ chối + Đã hủy). Bộ lọc trạng thái chi tiết giữ.
 - Tab mới **Báo cáo** (ai xem được tab Đơn hàng thì xem được): lọc kỳ + cửa hàng; ô Tổng đơn, Tổng tiền hãng thu, Tổng món, Đơn hủy/món hủy; bảng theo nền tảng (số đơn, tiền, % hủy); xuất Excel. Nguồn: `_APPFOOD.FDB`, không đọc `TDONHANG`.
+  - Định nghĩa (Chiến chốt 15/12/2026): **Tiền hãng thu** = tổng `AF_DONHANG.TONGTHU` của đơn không hủy (không cộng đơn Từ chối/Hủy). **Đơn hủy** = đơn trạng thái Từ chối hoặc Hủy. **Món hủy** = tổng `AF_DONCHITIET.SOLUONG` của các đơn hủy (chưa có cột hủy từng món). **% hủy** = đơn hủy / tổng đơn.
 - Tạo bill Bán nhanh cho mỗi đơn: chờ §4 Q4.
 
 ### 3.5. Thẻ nền tảng và cửa hàng nhận đơn (điểm 12)
