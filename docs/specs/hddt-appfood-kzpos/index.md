@@ -1,6 +1,6 @@
 # Spec: HĐĐT và AppFood học theo flow KZPOS (12 điểm)
 
-- Trạng thái: **CHỜ CHIẾN DUYỆT** (viết 14/12/2026). Chưa code.
+- Trạng thái: **ĐÃ DUYỆT** (Chiến duyệt 15/12/2026; Q1–Q5 chốt theo đề xuất, xem §4). Giao agy theo §6.
 - Base: `main` @ `67bec37`.
 - Loại: **nặng** (phát hành hóa đơn thật; các điểm 10, 11 chạm tiền/kho nên tách câu hỏi ở §4; điểm 7 đã có sẵn, chỉ hỏi công tắc hiển thị, chưa có luật thì không làm).
 - Nguồn: `temp/lien-ket-hddt-appfood-kzpos-14-12.md` §4 (khám phá KZPOS 14/12). Chiến chốt 14/12 (`docs/work/yeu-cau-14-12-toi.md` #10): phủ **cả 12 điểm**; điểm 8 (webhook AppFood) thay bằng đường offline đã có (polling, [`../appfood-polling/`](../appfood-polling/index.md)).
@@ -86,6 +86,8 @@ Cột "Có rồi" kiểm trên `67bec37` (code + brief). "Việc" là phần thi
 - Ô **Cửa hàng nhận đơn** cho mỗi nền tảng (chỉ hiện khi chia cửa hàng; P1 Q6). Đơn hãng ghi cửa hàng theo ô này.
 
 ## 4. Câu hỏi cho Chiến (chạm tiền/thuế/kho, hỏi lần lượt)
+
+**Chiến chốt 15/12/2026:** cả 5 câu theo đề xuất — Q1 lấy người mua từ khách gắn bill, không gắn khách thì mở hộp người mua nhỏ trước khi ghi bill; Q2 không làm công tắc; Q3 bỏ ánh xạ NVL; Q4 giữ như cũ (không tạo bill, không trừ kho); Q5 MobiFone dòng chỉ đọc "Hóa đơn có mã khởi tạo từ máy tính tiền".
 
 - **Q1 (điểm 5) Người mua khi bật Xuất HĐĐT ở hộp Thanh toán.** Ví dụ: bàn 5 gắn khách "Cty ABC", MST 0101234567, địa chỉ có sẵn. Đề xuất: lấy thẳng từ khách gắn bill; bill không gắn khách thì mở hộp người mua nhỏ (Tên đơn vị, MST, Địa chỉ, Email) **trước** khi ghi bill, chỉ lưu vào file HĐĐT. Không thêm cột "Tên công ty" vào `DKHACHHANG` (giữ schema).
 - **Q2 (điểm 7) Công tắc "Hiển thị VAT theo nhóm".** Thuế theo nhóm **đã có** (bản nháp trước ghi nhầm là chưa có, đã sửa): nhóm đặt thuế suất riêng thì bill và HĐĐT tính theo nhóm, nhóm không đặt thì theo % của bill. Ví dụ bill Cà phê 50.000 (nhóm 8%) + Bia 100.000 (nhóm 10%), giá đã gồm thuế, không giảm giá: thuế theo nhóm 3.704 + 9.091 = 12.795; cả bill 8% là 11.111. KZPOS có thêm công tắc "Hiển thị VAT theo nhóm" trong Cài đặt quy trình bán hàng; chưa rõ nó chỉ ẩn/hiện ô thuế ở hộp nhóm hay bật/tắt cả cách tính. Đề xuất: **không làm** đợt này (đặt thuế suất ở nhóm đã là công tắc thật); nếu cần thì chỉ ẩn/hiện ô "Thuế suất riêng" ở hộp nhóm, không đổi cách tính.
