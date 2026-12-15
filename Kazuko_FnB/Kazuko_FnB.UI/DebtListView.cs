@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
         private readonly FlatButton _btnAction = new FlatButton { Tag = "primary" };
         private readonly FlatButton _btnPayByDoc = new FlatButton { Text = "Trả nợ theo phiếu", Tag = "primary" };
-        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
+        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
 
@@ -82,6 +82,7 @@ namespace Kazuko_FnB.UI
         internal TreeView GroupTreeForTest { get { return _tree; } }
         internal FlatButton FilterButtonForTest { get { return _btnFilter; } }
         internal FlatButton ActionButtonForTest { get { return _btnAction; } }
+        internal FlatButton PayByDocButtonForTest { get { return _btnPayByDoc; } }
         internal FlatButton ExcelButtonForTest { get { return _btnExcel; } }
         internal FlatButton RefreshButtonForTest { get { return _btnRefresh; } }
         internal Label SummaryLabelForTest { get { return _summary; } }
@@ -263,12 +264,14 @@ namespace Kazuko_FnB.UI
             };
 
             _btnAction.Text = IsCustomer ? "Thu tiền nợ" : "Chi trả nợ";
+            ApplyToolbarButtonRoles();
             foreach (FlatButton b in new[] { _btnFilter, _btnAction, _btnPayByDoc, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
                 b.Font = _bodyFont;
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(26 * s);
                 flow.Controls.Add(b);
             }
             ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt
@@ -286,6 +289,18 @@ namespace Kazuko_FnB.UI
             _summary.Font = _bodyFont;
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_summary);
+        }
+
+        private void ApplyToolbarButtonRoles()
+        {
+            SetButtonRole(_btnExcel, "export", "excel");
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+        }
+
+        private static void SetButtonRole(FlatButton button, string iconName, string roleTag)
+        {
+            button.Icon = IconCatalog.Named(iconName);
+            button.Tag = roleTag;
         }
 
         private void BuildMasterGrid(float s)

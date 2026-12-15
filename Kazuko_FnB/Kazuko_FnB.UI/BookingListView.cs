@@ -34,11 +34,11 @@ namespace Kazuko_FnB.UI
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false };
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlowLayoutPanel _barFlow = new FlowLayoutPanel();
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)", Tag = "add" };
+        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)", Tag = "edit" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
-        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
-        private readonly FlatButton _btnPrint = new FlatButton { Text = "In" };
+        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In", Tag = "print" };
         private readonly FlatButton _btnTotal = new FlatButton { Text = "Tổng" };
         private readonly FlatButton _btnAnalysis = new FlatButton { Text = "P.tích" };
         private readonly FlatButton _refresh = new FlatButton { Text = "Làm mới" };
@@ -673,15 +673,15 @@ namespace Kazuko_FnB.UI
             flow.WrapContents = false;
             // Cùng số đo thanh nút của CatalogView (lề 10, nút cao 32) để các màn danh mục đồng bộ.
             flow.Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s));
-            _btnAdd.Tag = "primary"; // "Thêm mới" là nút chính ở mọi màn danh mục
-            _btnRemove.Tag = "danger";
+            ApplyToolbarButtonRoles();
             foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnExcel, _btnPrint, _btnTotal, _btnAnalysis, _refresh })
             {
                 b.Height = (int)(32 * s);
                 b.Margin = new Padding(0, 0, (int)(5 * s), 0);
                 b.Font = AppFonts.Body(9.5f); // cùng cỡ chữ nút các màn danh mục khác → 9 nút vừa một hàng
-                // Rộng theo chữ (trước đây nút bị cắt "Thêm ...", "Chỉnh ...").
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(22 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                // Rộng theo chữ + icon (trước đây nút bị cắt "Thêm ...", "Chỉnh ...").
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(22 * s);
                 flow.Controls.Add(b);
             }
             _btnAdd.Click += delegate { AddBooking(); };
@@ -699,6 +699,22 @@ namespace Kazuko_FnB.UI
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_count);
             ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt ("P...")
+        }
+
+        private void ApplyToolbarButtonRoles()
+        {
+            SetButtonRole(_btnAdd, "plus", "add");
+            SetButtonRole(_btnEdit, "view_details", "edit");
+            SetButtonRole(_btnRemove, "delete_row", "danger");
+            SetButtonRole(_btnExcel, "export", "excel");
+            SetButtonRole(_btnPrint, "print", "print");
+            _refresh.Icon = IconCatalog.Named("refresh");
+        }
+
+        private static void SetButtonRole(FlatButton button, string iconName, string roleTag)
+        {
+            button.Icon = IconCatalog.Named(iconName);
+            button.Tag = roleTag;
         }
 
         private void BuildGrid(float s)

@@ -16,8 +16,15 @@ namespace Kazuko_FnB.UI
         internal bool SuppressPopup { get; set; }
         internal string LastInfoMessageForTest { get; private set; }
         internal DataGridView GridForTest { get { return _grid; } }
+        internal FlatButton FilterButtonForTest { get { return _btnFilter; } }
+        internal FlatButton AddButtonForTest { get { return _btnAdd; } }
+        internal FlatButton EditButtonForTest { get { return _btnEdit; } }
+        internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
         internal FlatButton ExcelButtonForTest { get { return _btnExcel; } }
         internal FlatButton PrintButtonForTest { get { return _btnPrint; } }
+        internal FlatButton TotalButtonForTest { get { return _btnTotal; } }
+        internal FlatButton AnalysisButtonForTest { get { return _btnAnalysis; } }
+        internal FlatButton RefreshButtonForTest { get { return _refresh; } }
         internal InputBox NumberBoxForTest { get { return _txtNumber; } }
         internal DateBox FromDateBoxForTest { get { return _dtFrom; } }
         internal DateBox ToDateBoxForTest { get { return _dtTo; } }
