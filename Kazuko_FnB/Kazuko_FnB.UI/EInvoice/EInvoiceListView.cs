@@ -48,6 +48,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnAbandon;
         private readonly FlatButton _btnRetryAuto;
         private readonly FlatButton _btnLog;
+        private readonly FlatButton _btnExcel;
 
         private List<EInvoiceListRow> _rows = new List<EInvoiceListRow>();
         private bool _loading = true;
@@ -69,8 +70,15 @@ namespace Kazuko_FnB.UI
             _btnAbandon = AddAction(s, font, "Đánh dấu bỏ", "danger", delegate { DoAbandon(); });
             _btnRetryAuto = AddAction(s, font, "Thử tự động lại", null, delegate { DoRetryAuto(); });
             _btnLog = AddAction(s, font, "Nhật ký", null, delegate { DoLog(); });
+            _btnExcel = AddAction(s, font, "Xuất Excel", "excel", delegate { DoExportExcel(); });
+            // Đặt cạnh "Tải lại" ở hàng lọc (còn chỗ) để hàng nút thao tác không xuống dòng, lưới không bị đẩy thấp.
+            _actions.Controls.Remove(_btnExcel);
+            _btnExcel.Height = _reload.Height;
+            _btnExcel.Margin = new Padding((int)(8 * s), (int)(2 * s), 0, (int)(2 * s));
+            _filters.Controls.Add(_btnExcel);
             _btnAbandon.Visible = session.IsAdmin;
             _actions.Padding = new Padding((int)(8 * s), 0, (int)(8 * s), (int)(4 * s));
+            BuildSummaryStrip(s);
             _note.Height = (int)(26 * s);
             _note.Padding = new Padding((int)(10 * s), 0, (int)(10 * s), 0);
             _note.Font = font;
@@ -82,6 +90,7 @@ namespace Kazuko_FnB.UI
             Controls.Add(_grid);
             Controls.Add(_footer);
             Controls.Add(_note);
+            Controls.Add(_summaryStrip);
             Controls.Add(_actions);
             Controls.Add(_filters);
             _grid.BringToFront();
@@ -303,9 +312,9 @@ namespace Kazuko_FnB.UI
         {
             string keep = Selected() == null ? null : Selected().Bill.Id;
             _grid.Rows.Clear();
-            int count = 0, ok = 0, needsManual = 0;
-            decimal issued = 0m;
-            foreach (EInvoiceListRow r in Filtered())
+            List<EInvoiceListRow> visibleRows = Filtered().ToList();
+            int count = 0, needsManual = 0;
+            foreach (EInvoiceListRow r in visibleRows)
             {
                 EInvoiceRecord rec = r.Record;
                 string status = EInvoiceStatusText.Of(r.Status) + (r.BillChanged ? " · Bill đã đổi" : "");
@@ -332,11 +341,6 @@ namespace Kazuko_FnB.UI
                 row.Cells[AutoColumn].ToolTipText = EInvoiceAutoRules.FormatAutoTooltip(r.AutoItem);
                 row.Cells[ErrorColumn].ToolTipText = rec != null ? rec.LastError : (r.AutoItem != null ? r.AutoItem.Reason : "");
                 count++;
-                if (r.Status == EInvoiceStatus.Succeeded)
-                {
-                    ok++;
-                    issued += rec.Total;
-                }
                 if (r.AutoItem != null && r.AutoItem.State == EInvoiceAutoState.NeedsManual)
                     needsManual++;
                 if (keep != null && r.Bill.Id == keep)
@@ -346,8 +350,10 @@ namespace Kazuko_FnB.UI
                     _grid.CurrentCell = row.Cells[0];
                 }
             }
-            _footer.Text = "Số bill: " + count + "     Đã xuất thành công: " + ok
-                + "     Tổng tiền đã xuất: " + EInvoiceUi.Money(issued)
+            EInvoiceListSummary summary = EInvoiceListSummaryCalculator.Calculate(visibleRows);
+            UpdateSummaryCards(summary);
+            _footer.Text = "Số bill: " + count + "     Đã xuất thành công: " + summary.IssuedBillCount
+                + "     Tổng tiền đã xuất: " + EInvoiceUi.Money(summary.Total)
                 + "     Cần xuất tay: " + needsManual;
             PaintRows(ThemeManager.Current);
             UpdateButtons();
@@ -384,6 +390,7 @@ namespace Kazuko_FnB.UI
             _note.ForeColor = t.Danger;
             _footer.BackColor = t.Surface;
             _footer.ForeColor = t.Text;
+            ApplySummaryTheme(t);
             PaintRows(t);
         }
 
@@ -410,7 +417,10 @@ namespace Kazuko_FnB.UI
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 ThemeManager.ThemeChanged -= OnThemeChanged;
+                DisposeSummaryStrip();
+            }
             base.Dispose(disposing);
         }
     }

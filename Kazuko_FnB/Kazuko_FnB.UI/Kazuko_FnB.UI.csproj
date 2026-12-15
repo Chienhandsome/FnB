@@ -698,6 +698,9 @@
     <Compile Include="EInvoice\EInvoiceListView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="EInvoice\EInvoiceListView.Summary.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="EInvoice\EInvoiceListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -980,6 +983,7 @@
     <Compile Include="Diagnostics\SelfTest.HddtKzposA.cs" />
     <Compile Include="Diagnostics\SelfTest.HddtKzposB.cs" />
     <Compile Include="Diagnostics\SelfTest.HddtKzposB.Flow.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposC.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceEasy.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceViettel.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceMobifone.cs" />

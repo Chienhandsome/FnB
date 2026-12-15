@@ -551,6 +551,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             EInvoiceAutoTests();
             HddtKzposATests();
             HddtKzposBTests(db);
+            HddtKzposCTests(db);
             FundRepositoryTests(db);
             CatalogTests(db);
             PhieuThuTests(db);

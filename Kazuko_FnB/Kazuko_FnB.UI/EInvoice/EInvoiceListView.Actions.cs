@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI
             _btnAbandon.Enabled = free && st == EInvoiceStatus.Rejected && _session.IsAdmin;
             _btnRetryAuto.Enabled = free && r != null && EInvoiceAutoRules.CanRetryAuto(r.AutoItem, r.Record);
             _btnLog.Enabled = free && r != null && r.Record != null;
+            _btnExcel.Enabled = free;
             _reload.Enabled = free;
         }
 
