@@ -265,12 +265,15 @@ namespace Kazuko_FnB.UI
             _detailGrid.Columns.Add(col);
         }
 
+        private FlowLayoutPanel _actionFlow;
+        private bool _arrangingActions;
+
         private void BuildActionColumn(float s)
         {
-            int colW = (int)(112 * s);
-            int btnH = TouchHeight(s);
+            int colW = SalesActionColumnStyle.InitialColumnWidth(s);
+            int btnH = SalesActionColumnStyle.SingleLineHeight(s);
             _actionCol.Width = colW;
-            _actionCol.Padding = new Padding((int)(4 * s));
+            _actionCol.Padding = new Padding((int)(3 * s));
 
             var flow = new FlowLayoutPanel
             {
@@ -279,27 +282,51 @@ namespace Kazuko_FnB.UI
                 WrapContents = false,
                 AutoScroll = true
             };
-            int innerW = colW - (int)(12 * s);
-            _lblAddQty.Size = new Size(innerW, (int)(22 * s));
+            _actionFlow = flow;
+            int innerW = colW - (int)(8 * s);
+            _lblAddQty.Size = new Size(innerW, (int)(20 * s));
             _lblAddQty.Font = _bodyFont;
             _numAddQty.Font = _bodyFont;
             Control addQty = Framed(_numAddQty);
             addQty.Dock = DockStyle.None;
-            addQty.Size = new Size(innerW, (int)(30 * s));
+            addQty.Size = new Size(innerW, (int)(28 * s));
             // Lề ngang 0: lề mặc định làm ô rộng hơn cột và sinh thanh cuộn ngang.
             _lblAddQty.Margin = new Padding(0, (int)(3 * s), 0, 0);
             addQty.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
 
             flow.Controls.Add(_lblAddQty);
             flow.Controls.Add(addQty);
+            SalesActionColumnStyle.ConfigureButton(_btnAdd, "plus", "add");
+            SalesActionColumnStyle.ConfigureButton(_btnReduce, "minus", "primary");
+            SalesActionColumnStyle.ConfigureButton(_btnDelete, "delete_row", "danger");
+            SalesActionColumnStyle.ConfigureButton(_btnGroupDiscount, "pie_chart", "neutral");
+            SalesActionColumnStyle.ConfigureButton(_btnReturn, _mode == Domain.BillManageMode.Manage ? "inspection" : "import", "neutral");
             foreach (FlatButton b in new[] { _btnAdd, _btnReduce, _btnDelete, _btnGroupDiscount, _btnReturn })
             {
                 b.Size = new Size(innerW, btnH);
                 b.Font = _bodyFont;
-                b.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
+                b.Margin = SalesActionColumnStyle.ButtonMargin(s);
+                b.VisibleChanged += delegate { ArrangeActions(); };
                 flow.Controls.Add(b);
             }
+            SalesActionColumnStyle.ApplyFlowButtonFonts(flow, _bodyFont, _compact, _actionFonts);
             _actionCol.Controls.Add(flow);
+            _actionCol.SizeChanged += delegate { ArrangeActions(); };
+        }
+
+        private void ArrangeActions()
+        {
+            if (_arrangingActions)
+                return;
+            _arrangingActions = true;
+            try
+            {
+                SalesActionColumnStyle.Arrange(_actionCol, _actionFlow, null, null, _compact, DeviceDpi / 96f);
+            }
+            finally
+            {
+                _arrangingActions = false;
+            }
         }
 
         private void BuildBottomPanel(float s)
@@ -407,12 +434,6 @@ namespace Kazuko_FnB.UI
             btn.Size = new Size(w, h);
             btn.Font = _bodyFont;
             btn.Margin = new Padding(0, 0, (int)(4 * s), 0);
-        }
-
-        /// <summary>Nút cột thao tác: 30 theo DPI như màn Sử dụng dịch vụ (Chiến 08/12 bỏ sàn 44px).</summary>
-        private static int TouchHeight(float s)
-        {
-            return (int)(30 * s);
         }
 
         /// <summary>Thanh nút dòng trên lưới: 28 theo DPI.</summary>

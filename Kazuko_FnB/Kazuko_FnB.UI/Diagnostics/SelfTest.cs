@@ -658,6 +658,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             RecycleGroup3Tests(db);
             RecycleGroup4Tests(db);
             RecycleGroup5Tests(db);
+            ViecNhe1512Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

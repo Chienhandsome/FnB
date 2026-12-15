@@ -30,6 +30,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnRun;
 
         internal NumberBox DigitLengthBoxForTest { get { return _digitLength; } }
+        internal DataGridView GridForTest { get { return _grid; } }
+        internal FlatButton RunButtonForTest { get { return _btnRun; } }
 
         /// <summary>Số bàn đã tạo (0 nếu hủy/lỗi).</summary>
         public int CreatedCount { get; private set; }
@@ -196,7 +198,6 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _grid.EndEdit();
             var requests = new List<QuickAddRequest>();
-            var allNames = new List<string>();
             int digits = (int)_digitLength.Value;
             foreach (DataGridViewRow r in _grid.Rows)
             {
@@ -228,7 +229,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 string prefix = Convert.ToString(r.Cells["colPrefix"].Value, CultureInfo.InvariantCulture) ?? "";
                 List<string> names = RoomRules.GenerateNames(prefix.Trim(), from, to, digits);
-                allNames.AddRange(names);
                 requests.Add(new QuickAddRequest { AreaId = areaId, Names = names });
             }
             if (requests.Count == 0)
@@ -236,8 +236,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 Msg.Warning(this, "Chưa nhập khoảng số cho khu vực nào.");
                 return;
             }
-            // Trùng trong chính lần sinh → dừng trước khi ghi (2.2).
-            string dup = RoomRules.FindBatchDuplicate(allNames);
+            // Trùng trong cùng khu vực của lần sinh → dừng trước khi ghi (khác khu vực được phép trùng).
+            string dup = RoomRules.FindBatchDuplicate(requests);
             if (dup != null)
             {
                 Msg.Warning(this, RoomText.QuickAddDuplicate(dup));

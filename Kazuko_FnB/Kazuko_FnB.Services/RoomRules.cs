@@ -88,6 +88,32 @@ namespace Kazuko_FnB.Services
             return null;
         }
 
+        /// <summary>
+        /// Tên đầu tiên bị trùng trong cùng một khu vực của lần sinh (khóa AreaId|tên, không phân biệt hoa/thường);
+        /// khác khu vực được phép trùng tên (khớp RoomRepository.QuickAddRooms). Trả null nếu không trùng.
+        /// </summary>
+        public static string FindBatchDuplicate(List<QuickAddRequest> requests)
+        {
+            if (requests == null)
+                return null;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (QuickAddRequest req in requests)
+            {
+                if (req == null || req.Names == null)
+                    continue;
+                string areaKey = req.AreaId ?? "";
+                foreach (string raw in req.Names)
+                {
+                    string name = ProductText.NormalizeName(raw);
+                    if (name.Length == 0)
+                        continue;
+                    if (!seen.Add(areaKey + "|" + name))
+                        return name;
+                }
+            }
+            return null;
+        }
+
         // ------------------------------------------------------------------ Cách tính giờ (Q8)
 
         /// <summary>Chữ hiển thị của CACHTINHGIO trên lưới (chỉ hiện khi CoTienGio bật). Giá trị lạ → ghi rõ số để không giấu dữ liệu.</summary>

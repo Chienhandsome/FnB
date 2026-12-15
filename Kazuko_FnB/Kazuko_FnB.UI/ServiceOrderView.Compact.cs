@@ -24,28 +24,14 @@ namespace Kazuko_FnB.UI
             _menuPicker.SetCompact(compact);
             UpdatePickerWidth();
             CompactSalesColumns.Apply(_detailGrid, compact, s, WideColumns96);
-            foreach (Control c in _actionFlow.Controls)
-                if (c is FlatButton)
-                    SetActionFont(c, compact);
+            SalesActionColumnStyle.ApplyFlowButtonFonts(_actionFlow, _bodyFont, compact, _actionFonts);
             ArrangeActions();
             _splitPlaced = false;
         }
 
-        private void SetActionFont(Control button, bool compact)
-        {
-            float size = compact ? 8.2f : 8.5f;
-            FontStyle style = button.Font.Style;
-            string key = size + "|" + style;
-            Font font;
-            if (!_actionFonts.TryGetValue(key, out font))
-                _actionFonts[key] = font = new Font(_bodyFont.FontFamily, size, style);
-            button.Font = font;
-        }
-
         private void DisposeCompactFonts()
         {
-            foreach (Font f in _actionFonts.Values)
-                f.Dispose();
+            SalesActionColumnStyle.DisposeFonts(_actionFonts);
         }
     }
 }

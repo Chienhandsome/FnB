@@ -78,11 +78,11 @@ namespace Kazuko_FnB.UI
         private readonly Panel _actionCol = new Panel { Dock = DockStyle.Right };
         private readonly NumberBox _numAddQty = new NumberBox { Minimum = 0.01m, Maximum = 99999m, DecimalPlaces = 2, Value = 1m };
         private readonly Label _lblAddQty = new Label { Text = "Số lượng", TextAlign = ContentAlignment.BottomLeft };
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "<< Thêm", Tag = "primary" };
-        private readonly FlatButton _btnReduce = new FlatButton { Text = "Giảm >>" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "<< Thêm", Tag = "add" };
+        private readonly FlatButton _btnReduce = new FlatButton { Text = "Giảm >>", Tag = "primary" };
         private readonly FlatButton _btnDelete = new FlatButton { Text = "Xóa", Tag = "danger" };
-        private readonly FlatButton _btnGroupDiscount = new FlatButton { Text = "% theo nhóm" };
-        private readonly FlatButton _btnReturn = new FlatButton { Text = "Trả đồ" };
+        private readonly FlatButton _btnGroupDiscount = new FlatButton { Text = "% theo nhóm", Tag = "neutral" };
+        private readonly FlatButton _btnReturn = new FlatButton { Text = "Trả đồ", Tag = "neutral" };
 
         private readonly MenuPickerView _menuPicker = new MenuPickerView { Dock = DockStyle.Right };
 
@@ -158,6 +158,8 @@ namespace Kazuko_FnB.UI
         internal FlatButton LineDiscountButtonForTest { get { return _btnLineDiscount; } }
         internal FlatButton GroupDiscountButtonForTest { get { return _btnGroupDiscount; } }
         internal FlatButton ReturnButtonForTest { get { return _btnReturn; } }
+        internal FlowLayoutPanel ActionFlowForTest { get { return _actionFlow; } }
+        internal Panel ActionColumnForTest { get { return _actionCol; } }
         internal FlatButton UpdateButtonForTest { get { return _btnUpdate; } }
         internal FlatButton ReprintButtonForTest { get { return _btnReprint; } }
         internal NumberBox TileGiamBoxForTest { get { return _numTileGiam; } }
@@ -233,6 +235,7 @@ namespace Kazuko_FnB.UI
                 _loadTimer.Dispose();
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 _bodyFont.Dispose();
+                DisposeCompactFonts();
                 _headingFont.Dispose();
                 _smallFont.Dispose();
             }

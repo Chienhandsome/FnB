@@ -24,7 +24,7 @@ namespace Kazuko_FnB.Theme
             Surface = Color.FromArgb(254, 252, 251),
             Text = Color.FromArgb(46, 31, 20),
             TextMuted = Color.FromArgb(118, 99, 86),
-            Primary = Color.FromArgb(189, 82, 5),
+            Primary = Color.FromArgb(226, 106, 28),
             OnPrimary = Color.White,
             Accent = Color.FromArgb(180, 150, 45),
             Border = Color.FromArgb(251, 211, 182),

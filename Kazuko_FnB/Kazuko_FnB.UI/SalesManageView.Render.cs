@@ -243,6 +243,7 @@ namespace Kazuko_FnB.UI
             _btnUpdate.Enabled = caps.UpdateButtonEnabled;
             _btnReprint.Visible = caps.ShowReprintButton;
             _btnReprint.Enabled = caps.ReprintButtonEnabled;
+            ArrangeActions();
         }
 
         private void SetMoneyValues(decimal tienHang, decimal tileGiam, decimal tienGiam, decimal tilePhi, decimal phi, decimal tileThue, decimal thue, decimal tong)

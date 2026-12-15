@@ -9,7 +9,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Dựng bố cục như app gốc: bốn cột chạy hết chiều cao (sơ đồ bàn | hóa đơn | cột nút | chọn món).
-    /// Cột hóa đơn: đầu phiếu (giờ vào + Bắt đầu bên trái; Ngày, Số phiếu, Số khách xếp dọc bên phải; Khách hàng một dòng),
+    /// Cột hóa đơn: đầu phiếu 3 hàng (giờ vào + Bắt đầu và Khách hàng bên trái; Ngày, Số phiếu, Số khách xếp dọc bên phải),
     /// thanh nút dòng, lưới chi tiết, đáy có hai tab dọc TỔNG / GHI CHÚ; tổng tiền xếp dọc canh phải.
     /// </summary>
     internal sealed partial class ServiceOrderView
@@ -18,10 +18,13 @@ namespace Kazuko_FnB.UI
         private readonly VerticalTabStrip _bottomTabs = new VerticalTabStrip { Dock = DockStyle.Left };
         private readonly Panel _totalsPage = new Panel { Dock = DockStyle.Fill };
         private readonly Panel _notePage = new Panel { Dock = DockStyle.Fill, Visible = false };
+        private TableLayoutPanel _headerGrid;
         private Font _totalFont;
 
         internal VerticalTabStrip BottomTabsForTest { get { return _bottomTabs; } }
         internal TextBox BillNoteBoxForTest { get { return _txtBillNote; } }
+        internal Panel HeaderPanelForTest { get { return _headerPanel; } }
+        internal TableLayoutPanel HeaderGridForTest { get { return _headerGrid; } }
 
         /// <summary>
         /// Chiều cao nút trên màn bán hàng, gọn như app gốc: 30 theo DPI (125% là 37px).
@@ -77,16 +80,24 @@ namespace Kazuko_FnB.UI
         {
             _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
-            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 4 };
-            // Hai ô nhập co giãn theo bề ngang (Percent): khung hẹp thì tổng cột cố định từng vượt bề rộng,
-            // nút "Bắt đầu" đè lên nhãn "Ngày". Cột 3 chỉ là khe nhỏ giữa hai nửa.
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            float[] rows = { 34 * s, 32 * s, 32 * s, 36 * s };
+            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 3 };
+            _headerGrid = tbl;
+            // Cột nhãn đo theo chữ thật để "Khách hàng (F12)" không bị cắt ở 1366×768 @ 125% DPI;
+            // hai ô nhập co giãn theo bề ngang (Percent); cột 3 là khe nhỏ giữa hai nửa.
+            float leftLabelW = Math.Max(74 * s,
+                TextRenderer.MeasureText("Khách hàng (F12)", _bodyFont).Width + 10 * s);
+            float rightLabelW = Math.Max(74 * s,
+                Math.Max(TextRenderer.MeasureText("Số phiếu", _bodyFont).Width,
+                    TextRenderer.MeasureText("Số khách", _bodyFont).Width) + 10 * s);
+            float startBtnW = Math.Max(82 * s,
+                TextRenderer.MeasureText(_btnStart.Text, _headingFont).Width + 20 * s);
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, leftLabelW));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, startBtnW));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 8 * s));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, rightLabelW));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
+            float[] rows = { 34 * s, 34 * s, 32 * s };
             float total = 0;
             foreach (float r in rows)
             {
@@ -112,16 +123,15 @@ namespace Kazuko_FnB.UI
             tbl.Controls.Add(_btnStart, 2, 0);
             tbl.Controls.Add(MakeLabel("Ngày"), 4, 0);
             tbl.Controls.Add(date, 5, 0);
+
+            tbl.Controls.Add(MakeLabel("Khách hàng (F12)"), 0, 1);
+            tbl.Controls.Add(customer, 1, 1);
+            tbl.SetColumnSpan(customer, 2);
             tbl.Controls.Add(MakeLabel("Số phiếu"), 4, 1);
             tbl.Controls.Add(billNo, 5, 1);
+
             tbl.Controls.Add(MakeLabel("Số khách"), 4, 2);
             tbl.Controls.Add(guests, 5, 2);
-
-            var lblCustomer = MakeLabel("Khách hàng (F12)");
-            tbl.Controls.Add(lblCustomer, 0, 3);
-            tbl.SetColumnSpan(lblCustomer, 2);
-            tbl.Controls.Add(customer, 2, 3);
-            tbl.SetColumnSpan(customer, 4);
 
             _headerPanel.Controls.Add(tbl);
         }

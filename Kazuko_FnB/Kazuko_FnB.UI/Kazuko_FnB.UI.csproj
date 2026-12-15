@@ -604,6 +604,7 @@
     <Compile Include="ServiceOrderView.Compact.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="SalesActionColumnStyle.cs" />
     <Compile Include="ServiceOrderView.ActionColumn.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1973,6 +1974,7 @@
     <Compile Include="Diagnostics\SelfTest.RecycleGroup4.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup5.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup5.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.ViecNhe1512.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />
