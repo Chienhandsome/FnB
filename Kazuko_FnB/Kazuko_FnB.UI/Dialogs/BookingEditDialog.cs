@@ -288,10 +288,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnDelete.Height = (int)(26 * s);
             _btnDelete.Width = (int)(70 * s);
             _btnDelete.Font = AppFonts.Bold(10f);
-            _btnDelete.Dock = DockStyle.Right;
-            _btnDelete.Margin = new Padding(0, (int)(2 * s), 0, 0);
+            _btnDelete.Margin = new Padding((int)(18 * s), (int)(2 * s), 0, 0); // cạnh Tạo mới, cách một khoảng
+            left.Controls.Add(_btnDelete);
             bar.Controls.Add(left);
-            bar.Controls.Add(_btnDelete);
             Body.Controls.Add(bar);
 
             _shortcutsMenu.AddItem("Lưu (Ctrl+L)", delegate { SaveStay(); });
@@ -387,69 +386,6 @@ namespace Kazuko_FnB.UI.Dialogs
             dt.ShowCheckBox = true;
             dt.Checked = false;
             dt.Inner.Font = AppFonts.Body(9.5f);
-        }
-
-        private void BuildMoneyPanel(Panel top)
-        {
-            float s = Dpi;
-            var box = new ThemedGroupBox
-            {
-                Text = "Tiền",
-                Dock = DockStyle.Right,
-                Width = (int)(301 * s),
-                Font = AppFonts.Body(10f)
-            };
-            top.Controls.Add(box);
-
-            Place(FieldLabel("Tiền hàng"), box, 6, 24, 118, 20);
-            Place(_numTienHang, box, 129, 20, 163, 26);
-            SetupMoneyBox(_numTienHang, true);
-            Place(FieldLabel("Giảm giá"), box, 6, 56, 118, 20);
-            Place(_numTileGiamGia, box, 129, 52, 42, 26);
-            SetupPercentBox(_numTileGiamGia);
-            var pct1 = new Label { Text = "%", AutoSize = true };
-            Place(pct1, box, 175, 56, 20, 20);
-            Place(_numTienGiamGia, box, 204, 52, 88, 26);
-            SetupMoneyBox(_numTienGiamGia, false);
-            Place(FieldLabel("Thuế"), box, 6, 88, 118, 20);
-            Place(_numTileThue, box, 129, 84, 42, 26);
-            SetupPercentBox(_numTileThue);
-            var pct2 = new Label { Text = "%", AutoSize = true };
-            Place(pct2, box, 175, 88, 20, 20);
-            Place(_numTienThue, box, 204, 84, 88, 26);
-            SetupMoneyBox(_numTienThue, true);
-            Place(FieldLabel("Phí vận chuyển"), box, 6, 120, 118, 20);
-            Place(_numPhiVanChuyen, box, 129, 116, 163, 26);
-            SetupMoneyBox(_numPhiVanChuyen, false);
-            Place(FieldLabel("Tổng cộng"), box, 6, 152, 118, 20);
-            Place(_numTongCong, box, 129, 148, 163, 26);
-            SetupMoneyBox(_numTongCong, true);
-            _numTongCong.Font = AppFonts.Bold(10f);
-
-            _numTileGiamGia.ValueChanged += delegate { if (!_loading && !_recalc) { _discountByMoney = false; RecalcTotals(); OnDirtyChanged(); } };
-            _numTienGiamGia.ValueChanged += delegate { if (!_loading && !_recalc) { _discountByMoney = true; RecalcTotals(); OnDirtyChanged(); } };
-            _numTileThue.ValueChanged += delegate { if (!_loading && !_recalc) { RecalcTotals(); OnDirtyChanged(); } };
-            _numPhiVanChuyen.ValueChanged += delegate { if (!_loading && !_recalc) { RecalcTotals(); OnDirtyChanged(); } };
-        }
-
-        private static void SetupMoneyBox(NumericUpDown num, bool readOnly)
-        {
-            num.DecimalPlaces = 2;
-            num.ThousandsSeparator = true;
-            num.Minimum = 0m;
-            num.Maximum = 999999999999m;
-            num.TextAlign = HorizontalAlignment.Right;
-            num.Font = AppFonts.Body(10f);
-            num.ReadOnly = readOnly;
-        }
-
-        private static void SetupPercentBox(NumericUpDown num)
-        {
-            num.DecimalPlaces = 2;
-            num.Minimum = 0m;
-            num.Maximum = 100m;
-            num.TextAlign = HorizontalAlignment.Right;
-            num.Font = AppFonts.Body(10f);
         }
 
         private void BuildBottom()
@@ -1499,6 +1435,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ThemeApplier.ApplyGrid(_detailGrid, ThemeManager.Current);
             if (_btnColor != null)
                 ApplyColorButton();
+            ApplyMoneyPaneTheme(ThemeManager.Current);
         }
 
         protected override void OnLoad(EventArgs e)
