@@ -451,7 +451,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool gridOk = g.BackgroundColor == tB.Surface && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB);
                     bool statusColorsOk = CheckPromoStatusCell(view, idActive, PromotionText.StatusActive, tB.Success)
                         && CheckPromoStatusCell(view, idStopped, PromotionText.StatusStopped, tB.Danger);
-                    bool filterBarOk = view.PromoFilterBarForTest.BackColor == tB.Background
+                    // Từ f124920 thanh lọc phụ nằm trong khung lưới nền Surface.
+                    bool filterBarOk = view.PromoFilterBarForTest.BackColor == tB.Surface
                         && view.PromoTypeFilterForTest.BackColor == tB.Surface;
                     bool dlgOk = dlg.BackColor == tB.Background
                         && dlg.ErrorLabelForTest.ForeColor == tB.Danger

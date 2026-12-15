@@ -68,6 +68,14 @@ namespace Kazuko_FnB.UI
 
         public UserSession Session { get; private set; }
 
+        /// <summary>
+        /// Bật thì đăng nhập thành công không đóng form mà báo <see cref="LoggedIn"/>; form vẫn hiện
+        /// tới khi khung chính vẽ xong (AppStartFlow, Chiến chốt 15/12).
+        /// </summary>
+        internal bool KeepOpenOnSuccess { get; set; }
+
+        internal event EventHandler LoggedIn;
+
         public LoginForm(AppSettings settings, string initialError)
         {
             _settings = settings;
@@ -731,6 +739,13 @@ namespace Kazuko_FnB.UI
             }
 
             Session = result.Session;
+            if (KeepOpenOnSuccess)
+            {
+                EventHandler h = LoggedIn;
+                if (h != null)
+                    h(this, EventArgs.Empty);
+                return;
+            }
             DialogResult = DialogResult.OK;
             Close();
         }

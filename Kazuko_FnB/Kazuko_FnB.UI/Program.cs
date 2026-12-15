@@ -75,88 +75,9 @@ namespace Kazuko_FnB
             if (UI.Touch.TouchModeRunner.IsTouchArgs(args))
                 return UI.Touch.TouchModeRunner.Run(settings);
 
-            // Vòng lặp: đăng nhập → khung chính → (Đăng xuất) quay lại đăng nhập.
-            // Tự động đăng nhập chỉ áp dụng lần mở app đầu tiên, không áp dụng sau khi bấm Đăng xuất.
-            bool firstRun = true;
-            while (true)
-            {
-                UserSession session = null;
-                string autoError = null;
-                // Cửa sổ chờ (fb1412-sua-nho S1): luôn có một cửa sổ của app từ lúc đăng nhập xong tới khi khung chính vẽ xong.
-                StartupSplash splash = null;
-                try
-                {
-                    if (firstRun && settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName)
-                        && File.Exists(settings.DatabasePath ?? ""))
-                    {
-                        splash = StartupSplash.ShowNow();
-                        LoginResult r = new LoginService().Login(settings.DatabasePath, settings.UserName, settings.GetPassword() ?? "");
-                        if (r.Success)
-                            session = r.Session;
-                        else
-                        {
-                            autoError = "Tự động đăng nhập không thành công: " + r.Message;
-                            splash.CloseQuietly();
-                            splash = null;
-                        }
-                    }
-                    firstRun = false;
-
-                    if (session == null)
-                    {
-                        using (var login = new LoginForm(settings, autoError))
-                        {
-                            // Đăng xuất xong, cửa sổ app khác dễ nằm trên: kéo màn đăng nhập lên trước (yeu-cau-14-12-toi #11).
-                            login.Shown += (s, e) =>
-                            {
-                                login.TopMost = true;
-                                login.Activate();
-                                login.TopMost = false;
-                            };
-                            // FormClosing chạy trước khi hộp đăng nhập ẩn: giữ hình màn đăng nhập tới khi khung chính vẽ xong.
-                            login.FormClosing += (s, e) =>
-                            {
-                                if (!e.Cancel && login.DialogResult == DialogResult.OK && splash == null)
-                                    splash = StartupSplash.ShowFrozen(login);
-                            };
-                            if (login.ShowDialog() != DialogResult.OK)
-                                return 0;
-                            session = login.Session;
-                        }
-                    }
-
-                    // nang-cap-csdl-va-du-lieu-pos-tap §2; cần hỏi thì đóng cửa sổ chờ (TopMost) để hộp hỏi không bị che.
-                    MainDbUpgradeStep.Run(session, () =>
-                    {
-                        if (splash != null)
-                        {
-                            splash.CloseQuietly();
-                            splash = null;
-                        }
-                    });
-
-                    using (var main = new MainForm(session))
-                    {
-                        main.IsLocalDatabaseForAutoBackup = AutoBackupService.IsLocalDatabase(
-                            settings.UseServer, settings.ServerHost, session.DatabasePath);
-                        main.EnableAutoBackupOnShown = true;
-                        main.EnableRemoteServerOnShown = true;
-                        main.EnableEInvoiceAutoOnShown = true;
-                        main.EnableAppFoodPollerOnShown = true;
-                        if (splash != null)
-                            splash.CloseWhenShown(main);
-                        Application.Run(main);
-                        if (!main.LogoutRequested)
-                            return 0;
-                    }
-                }
-                finally
-                {
-                    // Lỗi khi tạo khung chính vẫn văng như cũ; chỉ cần cửa sổ chờ không che hộp báo lỗi.
-                    if (splash != null)
-                        splash.CloseQuietly();
-                }
-            }
+            // Đăng nhập → khung chính → (Đăng xuất) quay lại đăng nhập: một vòng thông điệp (AppStartFlow).
+            Application.Run(new AppStartFlow(settings));
+            return 0;
         }
 
         private static int RunDbSmoke(string[] args)

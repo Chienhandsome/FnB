@@ -1862,9 +1862,8 @@
     <Compile Include="Msg.cs" />
     <Compile Include="MainDbUpgradeStep.cs" />
     <Compile Include="Program.cs" />
-    <Compile Include="StartupSplash.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="AppStartFlow.cs" />
+    <Compile Include="WindowCloak.cs" />
     <Compile Include="QuickAccessStatsLoader.cs" />
     <Compile Include="QuickAccessView.cs">
       <SubType>Component</SubType>

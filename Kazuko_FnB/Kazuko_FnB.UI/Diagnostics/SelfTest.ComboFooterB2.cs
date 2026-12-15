@@ -254,8 +254,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                     VerifyComboLink(dlg.AreaComboForTest, CatalogKeys.Area, expectAdd, expectView, checkIds, failures, "Room.Area." + tag);
                     if (dlg.GroupComboForTest.CatalogLink != null)
                         failures.Add("Room.GroupMustBeNull." + tag);
-                    if (dlg.TypeComboForTest.CatalogLink != null)
-                        failures.Add("Room.TypeMustBeNull." + tag);
+                    // Loại phòng có Thêm/Tải/Danh mục từ patch danh-muc-loai-phong (15/12).
+                    if (dlg.TypeComboForTest.CatalogLink == null)
+                        failures.Add("Room.TypeMustHaveLink." + tag);
                     if (dlg.PriceListComboForTest.CatalogLink != null)
                         failures.Add("Room.PriceListMustBeNull." + tag);
                     checkedCount++;
@@ -269,8 +270,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     VerifyComboLink(dlg.RoomComboForTest, CatalogKeys.Room, expectAdd, expectView, checkIds, failures, "Repair.Room." + tag);
-                    if (dlg.RoomTypeComboForTest.CatalogLink != null)
-                        failures.Add("Repair.RoomTypeMustBeNull." + tag);
+                    if (dlg.RoomTypeComboForTest.CatalogLink == null)
+                        failures.Add("Repair.RoomTypeMustHaveLink." + tag);
                     checkedCount++;
                 }
                 finally { dlg.Close(); }
@@ -367,8 +368,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     VerifyComboLink(dlg.MethodComboForTest, CatalogKeys.BookingMethod, expectAdd, expectView, checkIds, failures, "Booking.Method." + tag);
-                    if (dlg.PurposeComboForTest.CatalogLink != null)
-                        failures.Add("Booking.PurposeMustBeNull." + tag);
+                    // Mục đích đặt có Thêm/Tải/Danh mục từ patch muc-dich-dat-danh-muc (15/12).
+                    if (dlg.PurposeComboForTest.CatalogLink == null)
+                        failures.Add("Booking.PurposeMustHaveLink." + tag);
                     checkedCount++;
                 }
                 finally { dlg.Close(); }
