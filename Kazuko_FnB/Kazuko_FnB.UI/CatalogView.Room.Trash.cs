@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
             {
                 res = _roomRepo.MoveRoomToRecycle(
                     row.Id, ActorId,
-                    name => AuditText.RoomDeletedEntries(_databasePath, AppSession.Current, row.Id, name));
+                    name => AuditText.RoomRecycledEntries(_databasePath, AppSession.Current, row.Id, name));
             }
             catch (DataAccessException ex)
             {

@@ -150,7 +150,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 result = _repo.MoveRoomToRecycle(
                     _row.Id,
                     actorId,
-                    name => AuditText.RoomDeletedEntries(_databasePath, _session, _row.Id, name));
+                    name => AuditText.RoomRecycledEntries(_databasePath, _session, _row.Id, name));
             }
             catch (DataAccessException ex)
             {

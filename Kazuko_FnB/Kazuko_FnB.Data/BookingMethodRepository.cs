@@ -10,9 +10,10 @@ namespace Kazuko_FnB.Data
     /// Thư mục "Phương thức đặt" (DPHUONGTHUCDAT) của màn Khách đặt hàng: đọc cây, thêm / sửa / xóa thư mục.
     /// Thư mục mới: STATUS = 30, SORTORDER xếp sau thư mục cuối, PARENTID/PARENTDIR như nhóm mặt hàng
     /// (con của nút cha: PARENTDIR = "&lt;PARENTDIR cha&gt;&lt;id cha&gt;:"), AUTOID = MAX + 1.
-    /// Xóa cứng (không thùng rác), bị chặn khi còn thư mục con hoặc còn phiếu đặt (TDATHANG) thuộc thư mục.
+    /// Xóa thường đưa vào thùng rác (STATUS = -30, chặn khi còn thư mục con đang dùng);
+    /// xóa vĩnh viễn bị chặn khi còn thư mục con hoặc còn phiếu đặt (TDATHANG) thuộc thư mục.
     /// </summary>
-    public sealed class BookingMethodRepository
+    public sealed partial class BookingMethodRepository
     {
         private const int ActiveStatus = 30;
         private const string Columns =

@@ -1354,7 +1354,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 result = _repo.MoveProductToRecycle(_row.Id, actorId,
                     delegate (string deletedName)
                     {
-                        return AuditText.ProductDeletedEntries(_session, _row.Id, deletedName);
+                        return AuditText.ProductRecycledEntries(_session, _row.Id, deletedName);
                     });
             }
             catch (DataAccessException ex)

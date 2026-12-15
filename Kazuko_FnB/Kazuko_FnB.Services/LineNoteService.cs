@@ -107,7 +107,7 @@ namespace Kazuko_FnB.Services
             int moved = _repo.MoveToRecycle(
                 id,
                 actor.UserId,
-                rootName => AuditText.LineNoteDeletedEntries(_databasePath, actor, id, rootName));
+                rootName => AuditText.LineNoteRecycledEntries(_databasePath, actor, id, rootName));
             if (moved <= 0)
                 return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
             return new LineNoteOpResult { Ok = true, DeletedCount = moved };

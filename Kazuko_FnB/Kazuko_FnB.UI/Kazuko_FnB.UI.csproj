@@ -472,6 +472,7 @@
     <Compile Include="BookingListView.Print.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="BookingListView.Trash.cs" />
     <Compile Include="QuoteListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1970,6 +1971,8 @@
     <Compile Include="Diagnostics\SelfTest.RecycleGroup3.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup4.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup4.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup5.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup5.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

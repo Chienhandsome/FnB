@@ -75,7 +75,46 @@ namespace Kazuko_FnB.UI
                 return;
             if (!VoucherRules.CanReasonCatalog(_session, RoleModes.Remove))
                 return;
-            if (!SuppressPopup && !Msg.Confirm(this, VoucherConstants.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
+                return;
+            SimpleCatalogDeleteResult res;
+            try
+            {
+                string actorId = _session == null ? AppSession.UserId : _session.UserId;
+                res = new CashReasonRepository(_session.DatabasePath).MoveCashReasonToRecycle(
+                    reasonId,
+                    actorId,
+                    name => AuditText.CashReasonRecycledEntries(_session.DatabasePath, _session, reasonId, name));
+            }
+            catch (DataAccessException ex)
+            {
+                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                return;
+            }
+            if (!res.Ok)
+            {
+                ShowWarning(res.ErrorMessage);
+                return;
+            }
+            LastWarningMessageForTest = null;
+            LoadReasonTree();
+            Reload();
+        }
+
+        private void DeleteReasonPermanentlyFromTree(string reasonId)
+        {
+            if (string.IsNullOrEmpty(reasonId) || _systemReasonIds.Contains(reasonId))
+                return;
+            if (!VoucherRules.CanReasonCatalog(_session, RoleModes.Remove))
+                return;
+            bool isAdmin = (_session != null && _session.IsAdmin)
+                && (AppSession.Current == null || AppSession.Current.IsAdmin);
+            if (!isAdmin)
+            {
+                ShowWarning(RecycleText.PermanentDeleteAdminOnly);
+                return;
+            }
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.PermanentConfirm(1)))
                 return;
             SimpleCatalogDeleteResult res;
             try
@@ -86,18 +125,50 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                if (!SuppressPopup)
-                    Msg.Warning(this, "Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
                 return;
             }
             if (!res.Ok)
             {
-                if (!SuppressPopup)
-                    Msg.Warning(this, res.ErrorMessage);
+                ShowWarning(res.ErrorMessage);
                 return;
             }
+            LastWarningMessageForTest = null;
             LoadReasonTree();
             Reload();
+        }
+
+        internal bool ProcessTreeKeyForTest(Keys keyData)
+        {
+            Message m = new Message();
+            return ProcessCmdKey(ref m, keyData);
+        }
+
+        private bool IsReasonTreeActive()
+        {
+            if (_groupTree.ContainsFocus)
+                return true;
+            Form form = FindForm();
+            Control active = form == null ? null : form.ActiveControl;
+            return active != null && (active == _groupTree || _groupTree.Contains(active));
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (IsReasonTreeActive())
+            {
+                if (keyData == (Keys.Shift | Keys.Delete))
+                {
+                    DeleteReasonPermanentlyFromTree(_groupTree.GroupId);
+                    return true;
+                }
+                if (keyData == Keys.Delete)
+                {
+                    DeleteReasonFromTree(_groupTree.GroupId);
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }

@@ -127,6 +127,7 @@
     <Compile Include="AuditText.Province.cs" />
     <Compile Include="AuditText.Unit.cs" />
     <Compile Include="AuditText.BookingPurpose.cs" />
+    <Compile Include="AuditText.Recycle.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />
     <Compile Include="DeveloperGate.cs" />

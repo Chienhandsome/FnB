@@ -460,30 +460,7 @@ namespace Kazuko_FnB.UI
 
         private void DeleteFolder()
         {
-            string id = SelectedFolderId();
-            if (!_canRemove || id == null)
-                return;
-            string name = _tree.SelectedNode.Text;
-            if (!Msg.Confirm(this, "Bạn có muốn xóa thư mục '" + name + "' vĩnh viễn khỏi hệ thống không?"))
-                return;
-            string error;
-            try
-            {
-                error = _methodRepo.Delete(
-                    id,
-                    deletedName => AuditText.BookingMethodDeletedEntries(_databasePath, AppSession.Current, id, deletedName));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (error != null)
-            {
-                Msg.Warning(this, error);
-                return;
-            }
-            ReloadTree(null);
+            MoveSelectedFolderToTrash();
         }
 
         private void UpdateTreeButtons()
@@ -502,7 +479,7 @@ namespace Kazuko_FnB.UI
             _treeBar.Height = (int)(36 * s);
             int x = (int)(6 * s);
             int size = (int)(28 * s);
-            foreach (FlatButton b in new[] { _folderAdd, _folderEdit, _folderDelete })
+            foreach (FlatButton b in new[] { _folderAdd, _folderEdit, _folderDelete, _folderTrash })
             {
                 b.SetBounds(x, (int)(4 * s), size, size);
                 x += size + (int)(6 * s);
@@ -511,6 +488,7 @@ namespace Kazuko_FnB.UI
             _treeTips.SetToolTip(_folderAdd, "Thêm mới");
             _treeTips.SetToolTip(_folderEdit, "Chỉnh sửa");
             _treeTips.SetToolTip(_folderDelete, "Xóa");
+            WireFolderTrashButton();
             _folderAdd.Click += delegate { AddFolder(false); };
             _folderEdit.Click += delegate { EditFolder(); };
             _folderDelete.Click += delegate { DeleteFolder(); };
@@ -985,7 +963,12 @@ namespace Kazuko_FnB.UI
                 else if (e.KeyCode == Keys.F4)
                     EditFolder();
                 else if (e.KeyCode == Keys.Delete)
-                    DeleteFolder();
+                {
+                    if (e.Shift)
+                        DeleteSelectedFolderPermanently();
+                    else
+                        DeleteFolder();
+                }
                 else
                     return;
                 e.Handled = true;

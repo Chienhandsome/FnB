@@ -13,9 +13,9 @@ namespace Kazuko_FnB.UI
     /// <summary>
     /// Menu chuột phải cột chọn món (như app gốc: sửa danh mục ngay trên màn bán hàng).
     /// Cây nhóm: Thêm mới, Thêm con, Chỉnh sửa, Đổi tên, Xóa · Refresh, Mở rộng, Thu gọn.
-    /// Lưới mặt hàng: Thêm mới, Chỉnh sửa, Xóa · Refresh, Sao chép ô/dòng · Tự động dãn cột, Cột hiển thị · Xuất Excel, In danh sách.
-    /// Dùng lại hộp sửa và hàm xóa của Danh mục mặt hàng; quyền theo chức năng "Danh mục mặt hàng".
-    /// Mặt hàng không có thùng rác (Chiến chốt 21/11: xóa hẳn) nên một mục "Xóa" thay cho hai mục thùng rác của gốc.
+    /// Lưới mặt hàng: Thêm mới, Chỉnh sửa, Chuyển thùng rác, Xóa khỏi hệ thống · Refresh, Sao chép ô/dòng · Tự động dãn cột, Cột hiển thị · Xuất Excel, In danh sách.
+    /// Dùng lại hộp sửa và hàm thùng rác/xóa của Danh mục mặt hàng; quyền theo chức năng "Danh mục mặt hàng"
+    /// ("Xóa khỏi hệ thống" chỉ quản trị).
     /// </summary>
     internal sealed partial class ServiceOrderView
     {
@@ -86,7 +86,8 @@ namespace Kazuko_FnB.UI
             var menu = new ThemedContextMenu();
             ToolStripMenuItem add = menu.AddItem("Thêm mới", delegate { AddPickerProduct(); });
             ToolStripMenuItem edit = menu.AddItem("Chỉnh sửa", delegate { EditPickerProduct(); });
-            ToolStripMenuItem delete = menu.AddItem("Xóa", delegate { DeletePickerProduct(); });
+            ToolStripMenuItem recycle = menu.AddItem("Chuyển thùng rác", delegate { MovePickerProductToRecycle(); });
+            ToolStripMenuItem permanentDelete = menu.AddItem("Xóa khỏi hệ thống", delegate { DeletePickerProductPermanently(); });
             menu.AddSeparator();
             menu.AddItem("Làm mới", delegate { ReloadPicker(null); });
             ToolStripMenuItem copyCell = menu.AddItem("Sao chép ô", delegate { DetailGridMenu.CopyCell(grid); });
@@ -101,9 +102,11 @@ namespace Kazuko_FnB.UI
             menu.Opening += delegate
             {
                 bool hasItem = _menuPicker.SelectedItem != null;
+                bool canRemove = CanCatalog(RoleModes.Remove) && hasItem;
                 add.Enabled = CanCatalog(RoleModes.Add);
                 edit.Enabled = CanCatalog(RoleModes.Edit) && hasItem;
-                delete.Enabled = CanCatalog(RoleModes.Remove) && hasItem;
+                recycle.Enabled = canRemove;
+                permanentDelete.Enabled = canRemove && CanDeletePickerProductPermanently();
                 copyCell.Enabled = DetailGridMenu.BuildCellCopyText(grid) != null;
                 copyRow.Enabled = DetailGridMenu.BuildSelectionCopyText(grid) != null;
                 FillPickerColumnsMenu(columns, grid, menu);
@@ -280,12 +283,61 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void DeletePickerProduct()
+        private bool CanDeletePickerProductPermanently()
+        {
+            bool sessionAdmin = _session != null && _session.IsAdmin;
+            bool currentAdmin = AppSession.Current == null || AppSession.Current.IsAdmin;
+            return sessionAdmin && currentAdmin;
+        }
+
+        private void MovePickerProductToRecycle()
         {
             ServiceMenuItem item = _menuPicker.SelectedItem;
             if (item == null || !CanCatalog(RoleModes.Remove))
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
+                return;
+            ProductDeleteResult result;
+            try
+            {
+                string actorId = _session == null ? null : _session.UserId;
+                result = new ProductRepository(_session.DatabasePath).MoveProductToRecycle(item.Id, actorId,
+                    delegate (string deletedName)
+                    {
+                        return AuditText.ProductRecycledEntries(_session, item.Id, deletedName);
+                    });
+            }
+            catch (DataAccessException ex)
+            {
+                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                if (!SuppressPopup)
+                    Msg.Error(this, LastWarningForTest);
+                return;
+            }
+            if (!result.Ok)
+            {
+                LastWarningForTest = result.ErrorMessage;
+                if (!SuppressPopup)
+                    Msg.Warning(this, result.ErrorMessage);
+                return;
+            }
+            LastWarningForTest = null;
+            ReloadPicker(null);
+        }
+
+        private void DeletePickerProductPermanently()
+        {
+            ServiceMenuItem item = _menuPicker.SelectedItem;
+            if (item == null || !CanCatalog(RoleModes.Remove))
+                return;
+            if (!CanDeletePickerProductPermanently())
+            {
+                LastWarningForTest = RecycleText.PermanentDeleteAdminOnly;
+                if (!SuppressPopup)
+                    Msg.Warning(this, RecycleText.PermanentDeleteAdminOnly);
+                return;
+            }
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.PermanentConfirm(1)))
                 return;
             ProductDeleteResult result;
             try
@@ -298,14 +350,19 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                if (!SuppressPopup)
+                    Msg.Error(this, LastWarningForTest);
                 return;
             }
             if (!result.Ok)
             {
-                Msg.Warning(this, result.ErrorMessage);
+                LastWarningForTest = result.ErrorMessage;
+                if (!SuppressPopup)
+                    Msg.Warning(this, result.ErrorMessage);
                 return;
             }
+            LastWarningForTest = null;
             ReloadPicker(null);
         }
     }

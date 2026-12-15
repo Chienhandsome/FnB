@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
             {
                 res = _customerRepo.MoveCustomerToRecycle(
                     row.Id, ActorId,
-                    (name, code) => AuditText.CustomerDeletedEntries(_databasePath, AppSession.Current, row.Id, name, code));
+                    (name, code) => AuditText.CustomerRecycledEntries(_databasePath, AppSession.Current, row.Id, name, code));
             }
             catch (DataAccessException ex)
             {

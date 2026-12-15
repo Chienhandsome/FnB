@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI
             {
                 res = _reasonRepo.MoveCashReasonToRecycle(
                     id, ActorId,
-                    name => AuditText.CashReasonDeletedEntries(_databasePath, AppSession.Current, id, name));
+                    name => AuditText.CashReasonRecycledEntries(_databasePath, AppSession.Current, id, name));
             }
             catch (DataAccessException ex)
             {
@@ -215,7 +215,7 @@ namespace Kazuko_FnB.UI
             {
                 res = _bankRepo.MoveBankAccountToRecycle(
                     id, ActorId,
-                    name => AuditText.BankAccountDeletedEntries(_databasePath, AppSession.Current, id, name));
+                    name => AuditText.BankAccountRecycledEntries(_databasePath, AppSession.Current, id, name));
             }
             catch (DataAccessException ex)
             {

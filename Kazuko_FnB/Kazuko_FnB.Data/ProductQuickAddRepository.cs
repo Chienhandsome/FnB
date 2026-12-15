@@ -36,13 +36,14 @@ namespace Kazuko_FnB.Data
             _formRepo = new FormRepository(databasePath);
         }
 
-        /// <summary>Đọc bản chụp tra cứu hiện có: tên/mã mặt hàng (toàn bảng), nhóm, đơn vị, loại, đối tác ký gửi (STATUS = 30).</summary>
+        /// <summary>Đọc bản chụp tra cứu hiện có: tên/mã mặt hàng, nhóm, đơn vị, loại, đối tác ký gửi (STATUS = 30).</summary>
         public ProductQuickAddLookupSnapshot LoadSnapshot()
         {
             var snap = new ProductQuickAddLookupSnapshot();
             DbHelper.Read(_databasePath, conn =>
             {
-                DataTable dt = DbHelper.Table(conn, null, "SELECT CODE, NAME FROM DMATHANG");
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT CODE, NAME FROM DMATHANG WHERE STATUS = @S", "@S", ActiveStatus);
                 foreach (DataRow r in dt.Rows)
                 {
                     string normName = ProductText.NormalizeName(DbHelper.Str(r["NAME"]));
