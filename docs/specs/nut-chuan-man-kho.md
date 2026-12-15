@@ -22,7 +22,9 @@ Các màn kho đang để mọi nút cam, "Thêm mới" dùng `Tag = "primary"` 
 - **Nhóm 1, danh sách phiếu kho** (`nut-chuan-kho-phieu`): `PurchaseListView` (Nhập kho), `StockDocumentListView` (Xuất khác và Chuyển kho, cùng một lớp), `StockTakeListView` (Kiểm kê). Mỗi màn 8 nút: Lọc, Thêm mới, Chỉnh sửa, Xóa, In, Xuất excel, Tổng, Làm mới.
 - **Nhóm 2, tồn kho** (`nut-chuan-kho-ton`): `InventoryView` (Lọc, In danh sách, Xuất excel, Làm mới (F5) đang `Tag = "primary"`), `OpeningStockView` (Lưu, Xuất excel, Làm mới (F5)).
 
-Ngoài phạm vi (ghi để làm sau): danh sách phiếu ở Hoạt động (`BookingListView`, `QuoteListView`, `DebtListView`, `SalaryAdvanceListView`, `VoucherListView`) lệch cùng kiểu.
+- **Nhóm 3, danh sách phiếu ở Hoạt động** (`nut-chuan-hoat-dong`, Chiến giao 15/12 "làm tiếp các danh sách phiếu ở Hoạt động luôn"): `BookingListView` (Lọc, Thêm mới, Chỉnh sửa, Xóa, Xuất excel, In, Tổng, P.tích), `QuoteListView`, `SalaryAdvanceListView` (không có In), `VoucherListView` (8 nút như nhóm 1), `DebtListView` (chỉ Xuất excel và Làm mới (F5) theo bảng; nút thu/trả nợ `_btnAction` và "Trả nợ theo phiếu" giữ `primary` vì là thao tác tiền, không đổi).
+
+Đã làm: nhóm 1 main `35f08fb`, nhóm 2 main `392cde1` (cách làm mẫu cho nhóm sau: `ApplyToolbarButtonRoles`, cộng bề rộng icon, `Controls/ToolbarFit.cs`).
 
 ## 3. Yêu cầu
 - Gán `Tag` và icon theo bảng §1 cho các nút của màn trong nhóm. Nút không có trong bảng giữ nguyên.
