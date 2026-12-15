@@ -18,7 +18,7 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 | Bàn đang sửa chữa | mở bill không báo | hỏi xác nhận trước khi mở | Đề xuất P7 | Có |
 | Giữ bàn | hết hạn 120 giây | tự gia hạn khi đang mở, nhả khi đóng tab | Đề xuất P4 | Có (chưa kiểm chu kỳ) |
 | Sơ đồ bàn | tải lại cả lưới | tự làm tươi nền 20 giây | Đề xuất P8 | Có |
-| Menu chọn món | Chuyển thùng rác + Xóa khỏi hệ thống | một mục Xóa (xóa hẳn) | Chốt 21/11 | Có |
+| Menu chọn món | Chuyển thùng rác + Xóa khỏi hệ thống | như gốc (Xóa khỏi hệ thống chỉ quản trị); đảo chốt 21/11 | Chốt 15/12 | Có (nhóm 5) |
 
 ## Khuyến mại (`danh-muc-khuyen-mai.md`)
 | Điểm | Gốc | Bản mới | Loại | Code |
@@ -47,7 +47,7 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 ## Danh mục
 | Điểm | Gốc | Bản mới | Loại | Code |
 |---|---|---|---|---|
-| Thùng rác (mọi danh mục) | có | có lại (Chiến 14/12); danh mục có màn riêng dùng nút "Thùng rác" cuối cây kể cả Kho, Lý do thu chi (gốc là hộp nhỏ có nút Thùng rác) cho đồng bộ; xóa vĩnh viễn tạm chỉ quản trị | Chốt 15/12 | Đang làm |
+| Thùng rác (mọi danh mục) | có, cả nhóm và khu vực (menu cây "Thùng rác") | có lại (Chiến 14/12); danh mục có màn riêng dùng nút "Thùng rác" cuối cây kể cả Kho, Lý do thu chi (gốc là hộp nhỏ có nút Thùng rác) cho đồng bộ; nhóm và khu vực: mục "Thùng rác" trên menu cây như gốc (`thung-rac-nhom.md`); xóa vĩnh viễn (Shift+Delete) tạm chỉ quản trị | Chốt 15/12 | Có (nhóm 1–6, chưa thử tay) |
 | Đơn vị tính | hộp danh mục có thư mục, phân cách | danh sách phẳng (Tên, Ảnh, Ghi chú, giá trị mặc định, thùng rác), không thư mục/phân cách | Chốt 15/12 | Có |
 | Sao chép mặt hàng | có | bỏ | Chốt 21/11 | Có |
 | Sinh mã mặt hàng | MAX theo chuỗi | tiền tố nhóm + số ngẫu nhiên | Chốt 21/11 | Có |

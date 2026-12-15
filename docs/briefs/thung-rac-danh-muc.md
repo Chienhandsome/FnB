@@ -15,11 +15,13 @@ Spec: `docs/specs/thung-rac-danh-muc.md` (đã duyệt 15/12, bằng chứng app
 
 - Nhóm 3 (agy 1 vòng, commit 9bf94d9): Mục đích đặt, Loại phòng, Tỉnh thành dùng `RecycleBinDialog` (nút "Thùng rác" trên thanh nút, Shift+Del xóa vĩnh viễn chỉ quản trị); tỉnh mặc định đưa vào thùng rác thì bỏ mặc định. Build đạt, chưa thử tay.
 - Nhóm 4 (agy 1 vòng + fix(claude), commit 61fc735): Khuyến mại, Voucher, Thẻ trả trước, Mật khẩu wifi (nút cuối cây), Ghi chú pha chế (nút Thùng rác trên hộp; xóa nhánh đưa cả con vào). Thẻ/voucher giữ số dư, mệnh giá. Claude thêm chặn khôi phục đợt KM giao ngày với đợt cùng loại. Bán hàng/thanh toán đã lọc STATUS = 30 (agy rà). Màn cảm ứng ghi chú pha chế vẫn xóa hẳn. Build đạt, chưa thử tay.
-- Nhóm 5 (agy 1 vòng, commit 025d62f): menu chọn món có "Chuyển thùng rác" + "Xóa khỏi hệ thống" (chỉ quản trị); Phương thức đặt có nút Thùng rác trên cây, chặn khi còn con, khôi phục chặn trùng tên, cha mất thì về gốc; lý do thu chi trên cây Phiếu thu chi: Delete vào thùng rác, Shift+Delete xóa hẳn (quản trị); thêm nhanh mặt hàng bỏ qua bản -30; lưu vết ghi "Chuyển ... vào thùng rác". Build đạt, chưa thử tay. Code thùng rác danh mục xong.
+- Nhóm 5 (agy 1 vòng, commit 025d62f): menu chọn món có "Chuyển thùng rác" + "Xóa khỏi hệ thống" (chỉ quản trị); Phương thức đặt có nút Thùng rác trên cây, chặn khi còn con, khôi phục chặn trùng tên, cha mất thì về gốc; lý do thu chi trên cây Phiếu thu chi: Delete vào thùng rác, Shift+Delete xóa hẳn (quản trị); thêm nhanh mặt hàng bỏ qua bản -30; lưu vết ghi "Chuyển ... vào thùng rác". Build đạt, chưa thử tay.
+- Nhóm 6 (agy 1 vòng dừng giữa chừng vì hết hạn mức + fix(claude), commit af8948b; spec `thung-rac-nhom.md`): 7 bảng nhóm (nhóm MH, khu vực, nhóm khách, NCC, voucher, thẻ, wifi) và cây nhóm menu chọn món SDDV có mục "Thùng rác" trên menu cây; Xóa/Delete chuyển vào thùng rác, vẫn chặn khi còn mục/nhóm con đang dùng; Shift+Delete xóa vĩnh viễn chỉ quản trị; khôi phục chặn trùng tên, cha mất thì về gốc; Save bỏ qua cha -30; nút Xóa hộp sửa khu vực chuyển vào thùng rác. Claude sửa 2 lỗi biên dịch selftest. Build đạt, chưa thử tay. Code thùng rác danh mục xong.
 
 ## Còn lại
-- Tài liệu theo spec §4: nhan-su-cay.md, chien-chot-28-11.md mục 3, khac-app-goc.md (Menu chọn món; nhóm không có thùng rác; xóa vĩnh viễn chỉ quản trị). Một lần selftest (chờ Chiến đồng ý), Chiến test tay.
-- Nhóm (MH, khách, NCC, voucher, thẻ, wifi) và khu vực: Chiến chốt 15/12 không có thùng rác, bỏ luật "xóa thư mục kèm con". Thư mục nhân viên giữ ẩn như cũ (Chiến 15/12).
+- Chiến test tay (nhóm 1–6). Tài liệu spec §4 đã sửa 15/12 (nhan-su-cay, chien-chot-28-11 mục 3, khac-app-goc).
+- Thư mục nhân viên giữ ẩn như cũ (Chiến 15/12). Không có luật "xóa thư mục kèm con".
+- Ô tham chiếu trong hộp Cấu hình (`ConfigRepository`, trừ nhân viên) còn đọc cả bản -30: chưa sửa, có từ trước.
 
 ## Chưa kiểm
 - Quyền xóa vĩnh viễn của user không phải admin ở app gốc.
