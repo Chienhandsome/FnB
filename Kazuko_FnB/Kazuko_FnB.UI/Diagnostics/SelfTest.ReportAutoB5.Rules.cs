@@ -134,8 +134,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 decimal totalUnpaid = SumColumn(rUnp.Table, "TONGCONG");
                 bool hasUnpaidCond = rUnp.BuiltQuery != null
                     && rUnp.BuiltQuery.Sql.IndexOf("DATHANHTOAN", StringComparison.OrdinalIgnoreCase) >= 0;
-                unpaidOk = hasUnpaidCond && totalUnpaid == 115000m;
-                unpaidDetail = "unpTotal=" + totalUnpaid + ",cond=" + hasUnpaidCond;
+                unpaidOk = hasUnpaidCond && totalUnpaid - fx.UnpaidBaseline == 115000m;
+                unpaidDetail = "unpTotal=" + totalUnpaid + ",base=" + fx.UnpaidBaseline + ",cond=" + hasUnpaidCond;
             }
 
             AutoReportContext ctxKm = svc.LoadContext(svc.FindReportIdByPrefix(AutoReportRegistry.PromotionItemDetailPrefix));
@@ -326,6 +326,17 @@ namespace Kazuko_FnB.UI.Diagnostics
                     return ctx.Filters[i];
             }
             return null;
+        }
+
+        /// <summary>Tổng cột TONGCONG của be2fae41 (không lọc) ở trạng thái DB hiện tại.</summary>
+        private static decimal MeasureUnpaidRevenueTotal(AutoReportService svc, UserSession session)
+        {
+            AutoReportContext ctx = svc.LoadContext(svc.FindReportIdByPrefix(AutoReportRegistry.UnpaidRevenueSummaryPrefix));
+            using (AutoReportResult r = svc.Execute(ctx, ctx.Definition.DefaultTemplate,
+                new Dictionary<string, AutoReportFilterValue>(StringComparer.OrdinalIgnoreCase), "be2fae41-base", session))
+            {
+                return SumColumn(r.Table, "TONGCONG");
+            }
         }
 
         private static decimal SumColumn(DataTable dt, string colName)

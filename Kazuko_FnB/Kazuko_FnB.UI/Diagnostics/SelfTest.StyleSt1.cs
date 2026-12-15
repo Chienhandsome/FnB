@@ -184,14 +184,17 @@ namespace Kazuko_FnB.UI.Diagnostics
                         if (b.FillColor != t.Danger || !b.Font.Bold)
                             problems.Add(screen + ":'" + b.Text + "' không đỏ đậm");
                     }
-                    else if ((b.Tag as string) == "neutral")
+                    else
                     {
-                        if (b.FillColor != t.Neutral)
-                            problems.Add(screen + ":'" + b.Text + "' không xám trung tính");
-                    }
-                    else if (b.FillColor != t.Primary)
-                    {
-                        problems.Add(screen + ":'" + b.Text + "' không cam");
+                        // style-v8 V8-1 (Chiến duyệt 13/12, thay S1): nút thanh công cụ mang màu theo việc qua Tag;
+                        // Tag không có màu riêng thì vẫn cam như S1.
+                        Color roleColor = ThemeApplier.RoleColor(t, b.Tag as string);
+                        Color expectedFill = roleColor.IsEmpty ? t.Primary : roleColor;
+                        // Nút "Làm mới" dạng icon trên cây nhóm (FilterTree) tô t.Info theo style-v8 V3.
+                        if (roleColor.IsEmpty && b.AccessibleName == "Làm mới" && b.Parent != null && IsInsideFilterTree(b))
+                            expectedFill = t.Info;
+                        if (b.FillColor != expectedFill)
+                            problems.Add(screen + ":'" + b.Text + "' sai màu theo việc (tag=" + (b.Tag as string) + ")");
                     }
                     continue;
                 }
@@ -208,6 +211,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                     }
                 }
             }
+        }
+
+        private static bool IsInsideFilterTree(Control c)
+        {
+            for (Control p = c.Parent; p != null; p = p.Parent)
+                if (p is FilterTree)
+                    return true;
+            return false;
         }
 
         private static BorderStyle BorderStyleOf(Control c)
@@ -255,13 +266,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                     using (var bmp = new Bitmap(tabs.Width, tabs.Height))
                     {
                         tabs.DrawToBitmap(bmp, new Rectangle(0, 0, tabs.Width, tabs.Height));
+                        // style-v8-2 §1: khung trang tab vẽ 1px màu Border sát mép control (x = 0), lấy mẫu giữa chiều cao trang.
                         Rectangle page = tabs.DisplayRectangle;
-                        page.Inflate(2, 2);
-                        tabEdge = bmp.GetPixel(Math.Max(0, page.Left), Math.Min(tabs.Height - 1, page.Top + page.Height / 2));
+                        tabEdge = bmp.GetPixel(0, Math.Min(tabs.Height - 1, page.Top + page.Height / 2));
                     }
                 }
-                ok = SameRgb(gridEdge, expected) && SameRgb(tabEdge, expected);
-                detail = "expected=" + Hex(expected) + ", grid=" + Hex(gridEdge) + ", tab=" + Hex(tabEdge);
+                Color expectedTab = t.Border; // style-v8-2 §1 (đường kẻ dải tab/khung trang màu Border)
+                ok = SameRgb(gridEdge, expected) && SameRgb(tabEdge, expectedTab);
+                detail = "expected=" + Hex(expected) + ", grid=" + Hex(gridEdge) + ", expectedTab=" + Hex(expectedTab) + ", tab=" + Hex(tabEdge);
             }
             catch (Exception ex)
             {

@@ -84,6 +84,29 @@ namespace Kazuko_FnB.UI.Diagnostics
             public List<XlsCellInfo[]> Rows = new List<XlsCellInfo[]>();
         }
 
+        /// <summary>Chuỗi ngắn mô tả một ô (kiểu + giá trị) để ghi vào chi tiết ca lỗi.</summary>
+        /// <summary>Chỉ số cột có tiêu đề (dòng 0) đúng <paramref name="header"/>; không có trả -1.</summary>
+        private static int XlsHeaderIndex(XlsSheetSnapshot snap, string header)
+        {
+            if (snap == null || snap.Rows.Count == 0 || snap.Rows[0] == null)
+                return -1;
+            XlsCellInfo[] head = snap.Rows[0];
+            for (int i = 0; i < head.Length; i++)
+                if (head[i] != null && string.Equals((head[i].StringValue ?? "").Trim(), header, StringComparison.Ordinal))
+                    return i;
+            return -1;
+        }
+
+        private static string XlsCellDebug(XlsSheetSnapshot snap, int row, int col)
+        {
+            if (snap == null || row < 0 || col < 0 || row >= snap.Rows.Count || snap.Rows[row] == null || col >= snap.Rows[row].Length)
+                return "none";
+            XlsCellInfo c = snap.Rows[row][col];
+            if (c == null)
+                return "null";
+            return c.Type + ":" + (c.DoubleValue.HasValue ? c.DoubleValue.Value.ToString(CultureInfo.InvariantCulture) : (c.StringValue ?? ""));
+        }
+
         private static XlsSheetSnapshot ReadFirstXlsSheet(string filePath)
         {
             var snap = new XlsSheetSnapshot();

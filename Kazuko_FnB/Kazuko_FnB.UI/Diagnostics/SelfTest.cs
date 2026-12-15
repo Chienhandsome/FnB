@@ -5012,7 +5012,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && ((StoreRecord)view.StoreComboForTest.Items[0]).Id == ""
                             && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
 
-                        bool themeColorOk = view.NetReceiptValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Danger
+                        bool themeColorOk = view.NetReceiptValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Primary // style-v8-2 §3: TỔNG THỰC THU màu chính
                             && view.TotalRevenueValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Primary;
 
                         Check("Thống kê doanh thu UI (§6 mở màn, Q7 ẩn dòng giờ, P2 tooltip, token màu): ngày DB, đúng 14+7 cột không cắt chữ, nhãn in hoa nguyên văn, 2 dòng giờ Visible=false",
@@ -5022,7 +5022,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && view.BillsGridForTest.ScrollBars == System.Windows.Forms.ScrollBars.Both
                             && view.BillsGridForTest.RowTemplate.Height >= 32
                             && view.DetailGridForTest.RowTemplate.Height >= 32,
-                            "bh=" + bhOk + ", dh=" + dhOk + ", clip=" + noHeaderClip + ", cap=" + captionsOk + ", hid=" + timeRowsHidden + ", tip=" + tooltipOk);
+                            "bh=" + bhOk + ", dh=" + dhOk + ", clip=" + noHeaderClip + ", cap=" + captionsOk + ", hid=" + timeRowsHidden + ", tip=" + tooltipOk + ", date=" + (view.FromDateValue.Date == dbToday && view.ToDateValue.Date == dbToday) + ", store=" + storeBlankFirst + ", color=" + themeColorOk + ", rowH=" + view.BillsGridForTest.RowTemplate.Height + "/" + view.DetailGridForTest.RowTemplate.Height);
 
                         // Đổi Từ/Đến qua sự kiện thật Inner.Text + Commit() → tải 4 bill theo thứ tự NGAY, GIOTHANHTOAN và đúng từng nhãn khối tổng Admin.
                         view.FromDateBoxForTest.Inner.Text = "10/08/2003";

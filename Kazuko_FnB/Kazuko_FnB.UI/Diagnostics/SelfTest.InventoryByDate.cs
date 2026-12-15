@@ -105,6 +105,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool uiT1Ok = false;
                 bool labelsOk = false;
                 bool excelOk = false;
+                string xlsDetail = "";
                 bool printOk = false;
                 using (Form host = MakeOffscreenHost())
                 {
@@ -150,12 +151,20 @@ namespace Kazuko_FnB.UI.Diagnostics
                         view.ExcelButtonForTest.PerformClick();
                         Application.DoEvents();
                         XlsSheetSnapshot snap = File.Exists(xlsPath) ? ReadFirstXlsSheet(xlsPath) : null;
-                        bool xlsValuesOk = snap != null && snap.Rows.Count >= 2 && snap.ColCount >= 10
-                            && snap.Rows[1][3] != null && snap.Rows[1][3].DoubleValue.HasValue && Math.Abs(snap.Rows[1][3].DoubleValue.Value - 10d) < 0.001d
-                            && snap.Rows[1][8] != null && snap.Rows[1][8].DoubleValue.HasValue && Math.Abs(snap.Rows[1][8].DoubleValue.Value - 120000d) < 0.01d;
+                        // Tìm cột theo tiêu đề: cột "Tồn 2 ĐVT" tự ẩn khi không mặt hàng nào có 2 ĐVT (mục C 12/12) nên vị trí cột thay đổi.
+                        int cStock = XlsHeaderIndex(snap, "Tồn kho");
+                        int cCost = XlsHeaderIndex(snap, "Giá trị vốn");
+                        bool xlsValuesOk = snap != null && snap.Rows.Count >= 2 && cStock >= 0 && cCost >= 0
+                            && snap.Rows[1][cStock] != null && snap.Rows[1][cStock].DoubleValue.HasValue && Math.Abs(snap.Rows[1][cStock].DoubleValue.Value - 10d) < 0.001d
+                            && snap.Rows[1][cCost] != null && snap.Rows[1][cCost].DoubleValue.HasValue && Math.Abs(snap.Rows[1][cCost].DoubleValue.Value - 120000d) < 0.01d;
                         excelOk = xlsValuesOk && rec.PromptSaveCount == 1
                             && XlsSheetContainsSubstring(snap, "TN-" + tag)
                             && !XlsSheetContainsSubstring(snap, "163");
+                        xlsDetail = snap == null ? "noFile"
+                            : "rows=" + snap.Rows.Count + "/cols=" + snap.ColCount
+                                + "/stock=" + XlsCellDebug(snap, 1, cStock) + "/cost=" + XlsCellDebug(snap, 1, cCost)
+                                + "/save=" + rec.PromptSaveCount + "/tag=" + XlsSheetContainsSubstring(snap, "TN-" + tag)
+                                + "/has163=" + XlsSheetContainsSubstring(snap, "163");
 
                         // In danh sách khi đang xem D-2 -> tiêu đề mặc định chứa "Tồn đến hết ngày ...", bản in có số 10 & không có 163.
                         var cap = new ListPrintCapture();
@@ -179,7 +188,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 Check("Tồn theo ngày T1: UI màn Tồn kho xem D-4=0, D-2=10, D-1=6, mặc định=163; nhãn Tồn đến hết ngày & ghi chú giá hiện tại; Xuất Excel & In danh sách đúng số đang xem",
                     uiT1Ok && labelsOk && excelOk && printOk,
-                    SingleLine("ui=" + uiT1Ok + ", lbl=" + labelsOk + ", xls=" + excelOk + ", prt=" + printOk));
+                    SingleLine("ui=" + uiT1Ok + ", lbl=" + labelsOk + ", xls=" + excelOk + "(" + xlsDetail + "), prt=" + printOk));
 
                 // T3: Tồn nhiều kho và bảng chi tiết theo kho cùng đổi theo ngày đã chọn.
                 bool multiWhOk = false;

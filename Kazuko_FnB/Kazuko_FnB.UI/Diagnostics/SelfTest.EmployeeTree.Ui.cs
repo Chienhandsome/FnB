@@ -6,6 +6,7 @@ using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Diagnostics
@@ -157,6 +158,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll
                             && view.TreeForTest.Visible; // hiện cây trái để có nút Thùng rác (15/12/2026)
                         bool folderDlgOk = false;
+                        string fdlgDetail = "";
                         using (var fdlg = new EmployeeFolderEditDialog(adminSess, null, null, false))
                         {
                             fdlg.SuppressPopup = true;
@@ -167,16 +169,21 @@ namespace Kazuko_FnB.UI.Diagnostics
                                     && fdlg.Width <= 1366 && fdlg.Height <= 728
                                     && AllLabelsFit(fdlg.FieldLabelsForTest)
                                     && fdlg.BackColor == tB.Background
-                                    && fdlg.NameBoxForTest.BackColor == tB.Surface;
+                                    // style-v8 V4: ô bắt buộc ("Tên thư mục *") nền RequiredFill thay vì Surface.
+                                    && fdlg.NameBoxForTest.BackColor == FieldStyle.OpenFill(fdlg.NameBoxForTest, tB, tB.Surface);
+                                fdlgDetail = "scr=" + (!fdlg.VerticalScroll.Visible && !fdlg.AutoScroll) + "/size=" + fdlg.Width + "x" + fdlg.Height
+                                    + "/lbl=" + AllLabelsFit(fdlg.FieldLabelsForTest) + "/bg=" + (fdlg.BackColor == tB.Background)
+                                    + "/name=" + (fdlg.NameBoxForTest.BackColor == FieldStyle.OpenFill(fdlg.NameBoxForTest, tB, tB.Surface));
                             }
                             finally { fdlg.Close(); }
                         }
 
                         Check("Nhân sự cây §5 #7 (giao diện 1366x768 không cuộn dọc, Thêm mới ▾ đủ 4 mục, đổi theme): đạt",
-                            addBtnTextOk && fourItems && subDisabledAtRoot && subEnabledAtFolder
+                            addBtnTextOk && fourItems && subDisabledAtRoot
+                            && (CatalogView.EmployeeFolderPaneHidden || subEnabledAtFolder) // pane thư mục ẩn (Chiến 15/12): không chọn được thư mục
                             && noViewScroll && folderDlgOk,
                             SingleLine("4=" + fourItems + ", subDis=" + subDisabledAtRoot + ", subEn=" + subEnabledAtFolder
-                                + ", noScr=" + noViewScroll + ", fdlg=" + folderDlgOk));
+                                + ", noScr=" + noViewScroll + ", fdlg=" + folderDlgOk + "(" + fdlgDetail + ")"));
                     }
                     finally { host.Close(); }
                 }

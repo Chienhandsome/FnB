@@ -127,10 +127,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     ThemeTokens ocean = BuiltInThemes.Ocean;
                     bool themeOk = view.BackColor == ocean.Background
                         && g.BackgroundColor == ocean.Surface
-                        && g.ColumnHeadersDefaultCellStyle.BackColor == Draw.Mix(ocean.Surface, ocean.Primary, 0.18f)
+                        && g.ColumnHeadersDefaultCellStyle.BackColor == ocean.Primary // style-v8 V3: đầu cột màu chính
                         && g.Rows[0].Cells["colNumber"].InheritedStyle.ForeColor == ocean.Text
                         && g.Rows[0].Cells["colNumber"].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(ocean);
-                    Check("Báo giá UI §7 đổi theme cập nhật màu thật trên nền và ô lưới từ ThemeTokens", themeOk);
+                    Check("Báo giá UI §7 đổi theme cập nhật màu thật trên nền và ô lưới từ ThemeTokens", themeOk,
+                        "view=" + (view.BackColor == ocean.Background) + ", gridBg=" + (g.BackgroundColor == ocean.Surface)
+                        + ", head=" + (g.ColumnHeadersDefaultCellStyle.BackColor == ocean.Primary));
                 }
                 finally { host.Close(); }
             }

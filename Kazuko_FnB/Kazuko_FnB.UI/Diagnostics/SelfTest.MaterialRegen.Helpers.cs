@@ -17,7 +17,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 if (c is ComboBox) hasCombo = true;
                 if ((c is ButtonBase || c is FlatButton) && (c.Text ?? "").IndexOf("Xem trước", StringComparison.OrdinalIgnoreCase) >= 0)
                     hasPreviewBtn = true;
-                if (c is Panel && string.Equals(c.Tag as string, "surface", StringComparison.Ordinal))
+                // Dải mô tả dưới tiêu đề của khung hộp (style-v8 V2) cũng gắn Tag "surface" nhưng không phải thẻ kết quả.
+                if (c is Panel && string.Equals(c.Tag as string, "surface", StringComparison.Ordinal)
+                    && c.GetType().Name != "SubtitleStripPanel")
                     hasResultCard = true;
                 AuditMaterialRegenControls(c, ref hasCombo, ref hasPreviewBtn, ref hasResultCard);
             }

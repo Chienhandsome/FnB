@@ -57,6 +57,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             public string OrderHd005Status0Id;
             public string OrderUnpaidNullId;
             public string OrderUnpaidZeroId;
+            /// <summary>Tổng be2fae41 đo trước khi gieo dữ liệu thử: phần chưa thanh toán có sẵn trong DB nguồn.</summary>
+            public decimal UnpaidBaseline;
             public string OrderEndDay15hId;
 
             public readonly List<string> OrderIds = new List<string>();

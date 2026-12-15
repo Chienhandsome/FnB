@@ -56,7 +56,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 var svc = new AutoReportService(db);
                 var repo = new AutoReportRepository(db);
 
+                // be2fae41 không có ô lọc nên cộng cả hóa đơn chưa thanh toán có sẵn trong DB nguồn: đo trước để trừ ra.
+                decimal unpaidBaseline = MeasureUnpaidRevenueTotal(svc, adminSession);
                 fx = SeedReportAutoB5Fixture(db);
+                fx.UnpaidBaseline = unpaidBaseline;
 
                 ReportAutoB5_TestMenuAndRouting_B5_1(db);
                 ReportAutoB5_TestSqlBuilderAndAll24_B5_2(repo, svc, adminSession, fx);
