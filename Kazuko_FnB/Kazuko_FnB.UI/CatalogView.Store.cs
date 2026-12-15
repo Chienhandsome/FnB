@@ -76,9 +76,10 @@ namespace Kazuko_FnB.UI
             _canEdit = _storeService.CanEdit;
             _canRemove = _storeService.CanRemove;
 
-            _storeRows = _storeService.LoadAll();
-            _total = _storeRows.Count;
             BuildTree(data);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _storeRows = _trashShown ? _storeService.LoadRecycled() : _storeService.LoadAll();
+            _total = _storeRows.Count;
             BuildStoreColumns();
             BuildStoreTable();
 
@@ -234,9 +235,15 @@ namespace Kazuko_FnB.UI
             if (!_storeMode)
                 return;
             bool hasRow = CurrentStoreId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
         }
 
         private void UpdateStoreAuditPanel()
@@ -296,14 +303,14 @@ namespace Kazuko_FnB.UI
 
         private void AddStore()
         {
-            if (!_storeMode || !_canAdd)
+            if (!_storeMode || !_canAdd || _trashShown)
                 return;
             ShowStoreDialog(null, false);
         }
 
         private void EditStore()
         {
-            if (!_storeMode || !_canEdit)
+            if (!_storeMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentStoreId();
             if (string.IsNullOrEmpty(id))
@@ -314,7 +321,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng cửa hàng: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (Q4).</summary>
         private void OpenStoreFromGrid()
         {
-            if (!_storeMode)
+            if (!_storeMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -343,30 +350,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_storeMode || !_canRemove)
                 return;
-            string id = CurrentStoreId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressStorePopupForTest && !Msg.Confirm(this, StoreText.DeleteConfirm))
-                return;
-
-            StoreDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _storeService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowStoreWarning("Không xóa được dữ liệu: " + ex.Message);
+                DeleteStorePermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowStoreWarning(res.ErrorMessage);
+            StoreRow row = CurrentStoreRow();
+            if (row == null)
                 return;
-            }
-            LastStoreMessageForTest = null;
-            Reload();
+            MoveStoreToTrash(row);
         }
 
         private DialogResult OpenStoreDialog(StoreEditDialog dlg)

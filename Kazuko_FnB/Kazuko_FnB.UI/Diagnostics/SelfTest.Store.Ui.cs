@@ -220,15 +220,23 @@ namespace Kazuko_FnB.UI.Diagnostics
                         "n=" + hitName + ", a=" + hitAddr + ", p=" + hitPhone + ", nt=" + hitNote + ", c=" + hitCode
                         + ", f3=" + searchActive + ", xls=" + (snap == null ? -1 : snap.RowCount) + "x" + (snap == null ? -1 : snap.ColCount));
 
-                    // Bấm Xóa trên dòng còn kho tham chiếu -> chặn, thông báo nêu "1 kho" và giữ nguyên dòng.
+                    // Bấm Xóa trên lưới thường -> thùng rác; xóa vĩnh viễn trên dòng còn kho tham chiếu -> chặn, báo "1 kho".
                     bool selRef = view.SelectStoreRowByIdForTest(storeBId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (trashNode != null)
+                        view.TreeForTest.SelectedNode = trashNode;
+                    Application.DoEvents();
+                    bool selTrash = view.SelectStoreRowByIdForTest(storeBId);
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
                     string warn = view.LastStoreMessageForTest;
                     bool stillThere = new StoreRepository(db).LoadById(storeBId) != null;
                     Check("Cửa hàng §7/Q1 (AC7 UI nút Xóa chặn cửa hàng còn kho): hiện cảnh báo nêu rõ '1 kho' và giữ nguyên dòng",
-                        selRef && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 kho", StringComparison.Ordinal) >= 0,
+                        selRef && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 kho", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }

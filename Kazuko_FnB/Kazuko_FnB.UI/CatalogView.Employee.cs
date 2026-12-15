@@ -87,9 +87,12 @@ namespace Kazuko_FnB.UI
             _canRemove = _employeeService.CanRemove;
 
             _employeeFolders = _employeeService.LoadActiveFolders();
-            _employeeRows = _employeeService.LoadActiveGridItems();
-            _total = _employeeRows.Count;
             BuildEmployeeTree();
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _employeeRows = _trashShown
+                ? _employeeService.LoadRecycledEmployees()
+                : _employeeService.LoadActiveGridItems();
+            _total = _employeeRows.Count;
             BuildEmployeeColumns();
             BuildEmployeeTable();
 
@@ -286,9 +289,15 @@ namespace Kazuko_FnB.UI
             bool hasRow = row != null;
             bool hasRealFolder = !string.IsNullOrEmpty(SelectedEmployeeFolderId());
             bool canEditTarget = hasRow ? !row.IsSeparator : hasRealFolder;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && canEditTarget;
-            _btnRemove.Enabled = _canRemove && (hasRow || hasRealFolder);
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && canEditTarget && !_trashShown;
+            _btnRemove.Enabled = _canRemove && (_trashShown ? (hasRow && CanDeletePermanently) : (hasRow || hasRealFolder));
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
             _tree.LabelEdit = _canEdit;
             UpdateEmployeeAddMenuState();
         }
@@ -322,7 +331,7 @@ namespace Kazuko_FnB.UI
 
         private void AddEmployee()
         {
-            if (!_employeeMode || !_canAdd)
+            if (!_employeeMode || !_canAdd || _trashShown)
                 return;
             string parentId = SelectedEmployeeFolderId();
             ShowEmployeeDialog(null, false, parentId);
@@ -330,7 +339,7 @@ namespace Kazuko_FnB.UI
 
         private void EditEmployee()
         {
-            if (!_employeeMode || !_canEdit)
+            if (!_employeeMode || !_canEdit || _trashShown)
                 return;
             EmployeeRow row = CurrentEmployeeRow();
             if (row == null)
@@ -347,7 +356,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng nhân viên: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc; phân cách bỏ qua.</summary>
         private void OpenEmployeeFromGrid()
         {
-            if (!_employeeMode)
+            if (!_employeeMode || _trashShown)
                 return;
             EmployeeRow row = CurrentEmployeeRow();
             if (row == null || row.IsSeparator)
@@ -376,6 +385,11 @@ namespace Kazuko_FnB.UI
         {
             if (!_employeeMode || !_canRemove)
                 return;
+            if (_trashShown)
+            {
+                DeleteEmployeePermanently();
+                return;
+            }
             EmployeeRow row = CurrentEmployeeRow();
             if (row == null)
             {
@@ -383,8 +397,12 @@ namespace Kazuko_FnB.UI
                     DeleteEmployeeFolder();
                 return;
             }
-            string label = row.IsSeparator ? "dòng phân cách" : (row.Name ?? "");
-            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.HardDeleteConfirm(label)))
+            if (!row.IsSeparator)
+            {
+                MoveEmployeeToTrash(row);
+                return;
+            }
+            if (!SuppressEmployeePopupForTest && !Msg.Confirm(this, EmployeeText.HardDeleteConfirm("dòng phân cách")))
                 return;
 
             EmployeeDeleteResult res;

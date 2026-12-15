@@ -654,6 +654,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             NutChuanKhoTests(db);
             NutChuanHoatDongTests(db);
             RecycleProductRoomTests(db);
+            RecycleGroup2Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

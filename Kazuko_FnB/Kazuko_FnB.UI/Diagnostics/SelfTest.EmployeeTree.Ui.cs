@@ -109,26 +109,43 @@ namespace Kazuko_FnB.UI.Diagnostics
                         bool cExcludesParent = !GridContainsId(view.GridForTest, rEP.SavedId);
                         bool cExcludesRoot = !GridContainsId(view.GridForTest, rER.SavedId);
 
-                        Check("Nhân sự cây §5 #2 (cây lọc thư mục cha gồm con, Tất cả hiện hết, phân cách là dòng riêng chỉ xóa được): đạt",
+                        // Pane thư mục đang ẩn (12/12) thì cây chỉ có "Tất cả" + "Thùng rác" (Chiến chốt 15/12), không lọc theo thư mục.
+                        bool paneHidden = CatalogView.EmployeeFolderPaneHidden;
+                        TreeNodeCollection topNodes = view.TreeForTest.Nodes;
+                        bool onlyAllAndTrash = topNodes.Count == 1 && topNodes[0].Nodes.Count == 1
+                            && (topNodes[0].Nodes[0].Tag as string) == CatalogView.TrashTag;
+                        bool folderFilterOk = paneHidden
+                            ? onlyAllAndTrash && !selParentOk && !selChildOk
+                            : selParentOk && pHasParent && pHasChild && pHasSep && pExcludesRoot
+                                && selChildOk && cHasChild && cExcludesParent && cExcludesRoot;
+                        Check("Nhân sự cây §5 #2 (Tất cả hiện hết, phân cách là dòng riêng chỉ xóa được; pane thư mục ẩn thì cây chỉ có Tất cả + Thùng rác, hiện thì lọc thư mục cha gồm con): đạt",
                             allHasRoot && allHasParent && allHasChild && allHasSep
-                            && selParentOk && pHasParent && pHasChild && pHasSep && pExcludesRoot
-                            && sepReadOnlyEdit
-                            && selChildOk && cHasChild && cExcludesParent && cExcludesRoot,
+                            && sepReadOnlyEdit && folderFilterOk,
                             SingleLine("all=" + allHasRoot + "/" + allHasParent + "/" + allHasChild + "/" + allHasSep
                                 + ", par=" + pHasParent + "/" + pHasChild + "/" + pHasSep + "/" + pExcludesRoot
                                 + ", sepRO=" + sepReadOnlyEdit + ", chi=" + cHasChild + "/" + cExcludesParent));
 
-                        // UI xóa hẳn qua nút Xóa.
+                        // UI xóa: nút Xóa ở lưới thường đưa vào thùng rác (-30), nút Xóa ở thùng rác xóa hẳn khỏi DB.
                         view.SelectEmployeeFolderByIdForTest(null);
                         Application.DoEvents();
                         bool selER = view.SelectEmployeeRowByIdForTest(rER.SavedId);
                         Application.DoEvents();
                         view.RemoveButtonForTest.PerformClick();
                         Application.DoEvents();
+                        EmployeeRow trashedER = repo.LoadById(rER.SavedId);
+                        TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                        if (trashNode != null)
+                            view.TreeForTest.SelectedNode = trashNode;
+                        Application.DoEvents();
+                        bool selTrashER = view.SelectEmployeeRowByIdForTest(rER.SavedId);
+                        Application.DoEvents();
+                        view.RemoveButtonForTest.PerformClick();
+                        Application.DoEvents();
 
                         Check("Nhân sự cây §5 #4 UI (nút Xóa xóa hẳn dòng): hoạt động qua sự kiện nút thật",
-                            selER && repo.LoadById(rER.SavedId) == null && !GridContainsId(view.GridForTest, rER.SavedId),
-                            SingleLine("sel=" + selER));
+                            selER && trashedER != null && trashedER.Status == RecycleBin.RecycledStatus
+                            && selTrashER && repo.LoadById(rER.SavedId) == null && !GridContainsId(view.GridForTest, rER.SavedId),
+                            SingleLine("sel=" + selER + ", trash=" + (trashedER == null ? 0 : trashedER.Status)));
 
                         // §5 #7: Kiểm giao diện 1366x768 không cuộn dọc, hộp thư mục gọn, đổi theme thật không lỗi.
                         var themes = new List<ThemeTokens>(BuiltInThemes.All());
@@ -138,7 +155,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
 
                         bool noViewScroll = !view.VerticalScroll.Visible && !view.AutoScroll
-                            && view.TreeForTest.Visible == !CatalogView.EmployeeFolderPaneHidden; // pane thư mục tạm ẩn (12/12/2026)
+                            && view.TreeForTest.Visible; // hiện cây trái để có nút Thùng rác (15/12/2026)
                         bool folderDlgOk = false;
                         using (var fdlg = new EmployeeFolderEditDialog(adminSess, null, null, false))
                         {

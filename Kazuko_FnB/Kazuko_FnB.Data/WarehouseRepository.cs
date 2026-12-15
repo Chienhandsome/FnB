@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Data
     /// TDONHANGCHITIET.DKHOHANGID, TLUUTAM.DKHOXUATID); xóa cứng; không DDL.
     /// Khi UPDATE giữ nguyên CHOPHEPAMKHO theo quyết định Chiến chốt 26/11 (Q2).
     /// </summary>
-    public sealed class WarehouseRepository
+    public sealed partial class WarehouseRepository
     {
         public const int ActiveStatus = WarehouseText.ActiveStatus;
 
@@ -110,7 +110,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = WarehouseText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DKHOHANG WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DKHOHANG WHERE NAME IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

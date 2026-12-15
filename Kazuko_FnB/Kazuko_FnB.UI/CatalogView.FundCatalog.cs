@@ -64,9 +64,10 @@ namespace Kazuko_FnB.UI
                 _canEdit = VoucherRules.CanReasonCatalog(sess, RoleModes.Edit);
                 _canRemove = VoucherRules.CanReasonCatalog(sess, RoleModes.Remove);
 
-                _reasonRows = _reasonRepo.LoadAll();
-                _total = _reasonRows.Count;
                 BuildTree(data);
+                _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+                _reasonRows = _trashShown ? _reasonRepo.LoadRecycledCashReasons() : _reasonRepo.LoadAll();
+                _total = _reasonRows.Count;
                 BuildReasonColumns();
                 BuildReasonTable();
             }
@@ -78,9 +79,10 @@ namespace Kazuko_FnB.UI
                 _canEdit = VoucherRules.CanBankAccountCatalog(sess, RoleModes.Edit);
                 _canRemove = VoucherRules.CanBankAccountCatalog(sess, RoleModes.Remove);
 
-                _bankRows = _bankRepo.LoadAll();
-                _total = _bankRows.Count;
                 BuildTree(data);
+                _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+                _bankRows = _trashShown ? _bankRepo.LoadRecycledBankAccounts() : _bankRepo.LoadAll();
+                _total = _bankRows.Count;
                 BuildBankAccountColumns();
                 BuildBankAccountTable();
             }
@@ -235,9 +237,15 @@ namespace Kazuko_FnB.UI
             if (!IsFundCatalogMode)
                 return;
             bool hasRow = CurrentFundCatalogId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
         }
 
         private void UpdateFundCatalogAuditPanel()
@@ -315,14 +323,14 @@ namespace Kazuko_FnB.UI
 
         private void AddFundCatalogItem()
         {
-            if (!IsFundCatalogMode || !_canAdd)
+            if (!IsFundCatalogMode || !_canAdd || _trashShown)
                 return;
             ShowFundCatalogDialog(null, false);
         }
 
         private void EditFundCatalogItem()
         {
-            if (!IsFundCatalogMode || !_canEdit)
+            if (!IsFundCatalogMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentFundCatalogId();
             if (string.IsNullOrEmpty(id))
@@ -332,7 +340,7 @@ namespace Kazuko_FnB.UI
 
         private void OpenFundCatalogFromGrid()
         {
-            if (!IsFundCatalogMode)
+            if (!IsFundCatalogMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -373,32 +381,21 @@ namespace Kazuko_FnB.UI
         {
             if (!IsFundCatalogMode || !_canRemove)
                 return;
+            if (_trashShown)
+            {
+                if (_reasonMode)
+                    DeleteReasonPermanently();
+                else
+                    DeleteBankAccountPermanently();
+                return;
+            }
             string id = CurrentFundCatalogId();
             if (string.IsNullOrEmpty(id))
                 return;
-            if (!SuppressFundCatalogPopupForTest && !Msg.Confirm(this, VoucherConstants.DeleteConfirm))
-                return;
-
-            SimpleCatalogDeleteResult res;
-            try
-            {
-                res = _reasonMode
-                    ? _reasonRepo.Delete(id, name => AuditText.CashReasonDeletedEntries(_databasePath, AppSession.Current, id, name))
-                    : _bankRepo.Delete(id, name => AuditText.BankAccountDeletedEntries(_databasePath, AppSession.Current, id, name));
-            }
-            catch (DataAccessException ex)
-            {
-                ShowFundCatalogWarning("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-
-            if (!res.Ok)
-            {
-                ShowFundCatalogWarning(res.ErrorMessage);
-                return;
-            }
-            LastFundCatalogMessageForTest = null;
-            Reload();
+            if (_reasonMode)
+                MoveReasonToTrash(id);
+            else
+                MoveBankAccountToTrash(id);
         }
 
         private DialogResult OpenCashReasonDialog(CashReasonEditDialog dlg)

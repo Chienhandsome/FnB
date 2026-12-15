@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// (DNHANVIEN.DCALAMVIECID, TBANGLUONGCHITIET.DCALAMVIECID, kiểm tồn tại qua RDB$RELATION_FIELDS);
     /// xóa cứng; không DDL; để trống ITEMTYPE khi thêm mới và giữ nguyên khi sửa.
     /// </summary>
-    public sealed class ShiftRepository
+    public sealed partial class ShiftRepository
     {
         public const int ActiveStatus = ShiftText.ActiveStatus;
 
@@ -90,7 +90,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = ShiftText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DCALAMVIEC WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DCALAMVIEC WHERE NAME IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

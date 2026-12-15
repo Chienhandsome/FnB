@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// Kiểm trùng Mã/Tên theo collation UNICODE_CI_AI (không cắt khoảng trắng); sinh mã tự động NCC + 5 chữ số;
     /// đếm tham chiếu ở 2 bảng TDONHANG.DNHACUNGCAPID và TTHUCHI.DNHACUNGCAPID; xóa cứng; không DDL.
     /// </summary>
-    public sealed class SupplierRepository
+    public sealed partial class SupplierRepository
     {
         public const int ActiveStatus = SupplierText.ActiveStatus;
 
@@ -144,7 +144,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(code))
                 return false;
             string target = SupplierText.FoldNoTrim(code);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, MANHACUNGCAP FROM DNHACUNGCAP WHERE MANHACUNGCAP IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, MANHACUNGCAP FROM DNHACUNGCAP WHERE MANHACUNGCAP IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -168,7 +170,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = SupplierText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DNHACUNGCAP WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DNHACUNGCAP WHERE NAME IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

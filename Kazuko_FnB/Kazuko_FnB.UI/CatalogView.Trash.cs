@@ -29,10 +29,15 @@ namespace Kazuko_FnB.UI
             return SuppressTrashConfirmForTest || Msg.Confirm(this, text);
         }
 
-        /// <summary>Chế độ danh mục có cây đã làm thùng rác (nhóm sau bật thêm ở đây).</summary>
+        /// <summary>Chế độ danh mục có nút "Thùng rác" cuối cây nhóm.</summary>
         private bool SupportsTreeTrash
         {
-            get { return _customerMode || _productMode || _roomMode; }
+            get
+            {
+                return _customerMode || _productMode || _roomMode
+                    || _employeeMode || _supplierMode || _warehouseMode || _storeMode
+                    || _shiftMode || _reasonMode || _bankAccountMode;
+            }
         }
 
         private bool IsTrashNodeSelected
@@ -76,6 +81,20 @@ namespace Kazuko_FnB.UI
                 ReloadProductRowsForTrash();
             else if (_roomMode)
                 ReloadRoomRowsForTrash();
+            else if (_employeeMode)
+                ReloadEmployeeRowsForTrash();
+            else if (_supplierMode)
+                ReloadSupplierRowsForTrash();
+            else if (_warehouseMode)
+                ReloadWarehouseRowsForTrash();
+            else if (_storeMode)
+                ReloadStoreRowsForTrash();
+            else if (_shiftMode)
+                ReloadShiftRowsForTrash();
+            else if (_reasonMode)
+                ReloadReasonRowsForTrash();
+            else if (_bankAccountMode)
+                ReloadBankAccountRowsForTrash();
             return true;
         }
 
@@ -88,21 +107,8 @@ namespace Kazuko_FnB.UI
             {
                 if (!_tree.Focused)
                 {
-                    if (_customerMode)
-                    {
-                        DeleteCustomerPermanently();
-                        return true;
-                    }
-                    if (_productMode)
-                    {
-                        DeleteProductPermanently();
-                        return true;
-                    }
-                    if (_roomMode)
-                    {
-                        DeleteRoomPermanently();
-                        return true;
-                    }
+                    DeleteSelectedPermanently();
+                    return true;
                 }
             }
             return false;
@@ -143,6 +149,20 @@ namespace Kazuko_FnB.UI
                 RestoreProductFromTrash();
             else if (_roomMode)
                 RestoreRoomFromTrash();
+            else if (_employeeMode)
+                RestoreEmployeeFromTrash();
+            else if (_supplierMode)
+                RestoreSupplierFromTrash();
+            else if (_warehouseMode)
+                RestoreWarehouseFromTrash();
+            else if (_storeMode)
+                RestoreStoreFromTrash();
+            else if (_shiftMode)
+                RestoreShiftFromTrash();
+            else if (_reasonMode)
+                RestoreReasonFromTrash();
+            else if (_bankAccountMode)
+                RestoreBankAccountFromTrash();
         }
 
         private void DeleteSelectedPermanently()
@@ -153,6 +173,20 @@ namespace Kazuko_FnB.UI
                 DeleteProductPermanently();
             else if (_roomMode)
                 DeleteRoomPermanently();
+            else if (_employeeMode)
+                DeleteEmployeePermanently();
+            else if (_supplierMode)
+                DeleteSupplierPermanently();
+            else if (_warehouseMode)
+                DeleteWarehousePermanently();
+            else if (_storeMode)
+                DeleteStorePermanently();
+            else if (_shiftMode)
+                DeleteShiftPermanently();
+            else if (_reasonMode)
+                DeleteReasonPermanently();
+            else if (_bankAccountMode)
+                DeleteBankAccountPermanently();
         }
     }
 }

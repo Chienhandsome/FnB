@@ -156,10 +156,18 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
+                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (trashNode != null)
+                        view.TreeForTest.SelectedNode = trashNode;
+                    Application.DoEvents();
+                    bool selTrash = view.SelectShiftRowByIdForTest(shiftBId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
                     string warn = view.LastShiftMessageForTest;
                     bool stillThere = new ShiftRepository(db).LoadById(shiftBId) != null;
                     Check("Nhân sự §5 #7 (UI nút Xóa chặn ca còn nhân viên): báo rõ '1 nhân viên' và giữ nguyên dòng",
-                        sel && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 nhân viên", StringComparison.Ordinal) >= 0,
+                        sel && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 nhân viên", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }

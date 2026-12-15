@@ -146,6 +146,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal TabPage RecipeTabForTest { get { return _tabRecipe; } }
         internal FlatButton AddRecipeLineButtonForTest { get { return _btnAddLine; } }
         internal FlatButton DeleteRecipeLineButtonForTest { get { return _btnDelLine; } }
+        internal FlatButton DeleteButtonForTest { get { return _btnDelete; } }
         internal bool DirtyForTest { get { return Dirty; } }
 
         /// <param name="productId">null = thêm mới.</param>
@@ -1344,12 +1345,13 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (_isNew || _readOnly || !_canRemove)
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
                 return;
             ProductDeleteResult result;
             try
             {
-                result = _repo.DeleteProduct(_row.Id,
+                string actorId = _session == null ? null : _session.UserId;
+                result = _repo.MoveProductToRecycle(_row.Id, actorId,
                     delegate (string deletedName)
                     {
                         return AuditText.ProductDeletedEntries(_session, _row.Id, deletedName);

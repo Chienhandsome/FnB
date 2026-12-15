@@ -175,10 +175,18 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
+                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (trashNode != null)
+                        view.TreeForTest.SelectedNode = trashNode;
+                    Application.DoEvents();
+                    bool selTrash = view.SelectEmployeeRowByIdForTest(empBId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
                     string warn = view.LastEmployeeMessageForTest;
                     bool stillThere = new EmployeeRepository(db).LoadById(empBId) != null;
                     Check("Nhân sự §5 #4 (UI nút Xóa chặn NV còn phiếu thu chi): báo rõ '1 phiếu thu chi' và giữ nguyên dòng",
-                        sel && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 phiếu thu chi", StringComparison.Ordinal) >= 0,
+                        sel && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 phiếu thu chi", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }

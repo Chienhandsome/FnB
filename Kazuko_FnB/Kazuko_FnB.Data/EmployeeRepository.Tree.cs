@@ -73,16 +73,16 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>
-        /// Đếm tổng số mục đang hoạt động (STATUS = 30) bên trong một thư mục,
-        /// bao gồm mọi nhân viên, phân cách và thư mục con ở tất cả các cấp.
+        /// Đếm tổng số mục đang tồn tại (STATUS = 30 hoặc trong thùng rác STATUS = -30; bỏ qua STATUS = 0 cũ)
+        /// bên trong một thư mục, bao gồm mọi nhân viên, phân cách và thư mục con ở tất cả các cấp.
         /// </summary>
         public static int CountActiveDescendantsIn(FbConnection conn, FbTransaction tx, string folderId)
         {
             if (string.IsNullOrEmpty(folderId))
                 return 0;
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, PARENTID FROM DNHANVIEN WHERE STATUS = @S",
-                "@S", ActiveStatus);
+                "SELECT ID, PARENTID FROM DNHANVIEN WHERE STATUS IN (@S, @R)",
+                "@S", ActiveStatus, "@R", RecycleBin.RecycledStatus);
             var byParent = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (DataRow r in dt.Rows)
             {

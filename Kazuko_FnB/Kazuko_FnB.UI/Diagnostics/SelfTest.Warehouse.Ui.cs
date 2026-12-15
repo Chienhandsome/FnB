@@ -134,15 +134,23 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && XlsSheetContainsSubstring(snap, "Kho Đặng Ánh " + tag),
                         "accent=" + hitAccent + ", f3=" + searchActive + ", xlsRows=" + (snap == null ? -1 : snap.RowCount));
 
-                    // Xóa qua nút Xóa thật trên dòng đang bị DKHUVUC tham chiếu -> chặn và hiện thông báo số tham chiếu.
+                    // Xóa trên lưới thường -> thùng rác; xóa vĩnh viễn dòng đang bị DKHUVUC tham chiếu -> chặn, báo (1).
                     bool selRef = view.SelectWarehouseRowByIdForTest(wNeg0Id);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (trashNode != null)
+                        view.TreeForTest.SelectedNode = trashNode;
+                    Application.DoEvents();
+                    bool selTrash = view.SelectWarehouseRowByIdForTest(wNeg0Id);
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
                     string warn = view.LastWarehouseMessageForTest;
                     bool stillThere = new WarehouseRepository(db).LoadById(wNeg0Id) != null;
                     Check("Kho §7/Q1 (AC4 UI nút Xóa chặn kho có tham chiếu): hiện cảnh báo có số tham chiếu và giữ nguyên dòng",
-                        selRef && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("(1)", StringComparison.Ordinal) >= 0,
+                        selRef && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("(1)", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }

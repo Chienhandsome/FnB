@@ -141,13 +141,15 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (_isNew || !_canRemove)
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
                 return;
             RoomDeleteResult result;
             try
             {
-                result = _repo.DeleteRoom(
+                string actorId = _session == null ? null : _session.UserId;
+                result = _repo.MoveRoomToRecycle(
                     _row.Id,
+                    actorId,
                     name => AuditText.RoomDeletedEntries(_databasePath, _session, _row.Id, name));
             }
             catch (DataAccessException ex)

@@ -61,9 +61,17 @@ namespace Kazuko_FnB.UI
         /// </summary>
         internal const bool EmployeeFolderPaneHidden = true;
 
+        /// <summary>Menu chuột phải trên cây: không hiện khi pane thư mục đang ẩn (cây chỉ có Tất cả + Thùng rác).</summary>
+        private void ShowEmployeeTreeMenu(Point location)
+        {
+            bool showFolders = !EmployeeFolderPaneHidden;
+            if (showFolders)
+                _employeeTreeMenu.Show(_tree, location);
+        }
+
         private void ShowEmployeeAddMenu()
         {
-            if (!_employeeMode || !_canAdd)
+            if (!_employeeMode || !_canAdd || _trashShown)
                 return;
             if (EmployeeFolderPaneHidden)
             {
@@ -83,7 +91,7 @@ namespace Kazuko_FnB.UI
                 if (mi == null)
                     continue;
                 mi.Visible = _canAdd;
-                mi.Enabled = _canAdd && (mi != _empAddSubFolderItem || hasFolder);
+                mi.Enabled = _canAdd && !_trashShown && (mi != _empAddSubFolderItem || hasFolder);
             }
         }
 
@@ -139,11 +147,11 @@ namespace Kazuko_FnB.UI
                     case "Thêm nhân viên":
                     case "Thêm phân cách":
                         mi.Visible = _canAdd;
-                        mi.Enabled = _canAdd;
+                        mi.Enabled = _canAdd && !_trashShown;
                         break;
                     case "Thêm thư mục con":
                         mi.Visible = _canAdd;
-                        mi.Enabled = _canAdd && realFolder;
+                        mi.Enabled = _canAdd && !_trashShown && realFolder;
                         break;
                     case "Chỉnh sửa":
                     case "Đổi tên":

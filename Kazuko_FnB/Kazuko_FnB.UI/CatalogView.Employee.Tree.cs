@@ -37,7 +37,7 @@ namespace Kazuko_FnB.UI
             _tree.Nodes.Clear();
             _nodes.Clear();
 
-            _split.Panel1Collapsed = EmployeeFolderPaneHidden;
+            _split.Panel1Collapsed = false;
             _splitPlaced = false;
             PlaceSplit();
 
@@ -73,10 +73,16 @@ namespace Kazuko_FnB.UI
                 list.Add(n);
             }
 
+            // Pane thư mục tạm ẩn (Chiến 12/12): cây chỉ có "Tất cả" và "Thùng rác" (Chiến chốt 15/12).
+            bool showFolders = !EmployeeFolderPaneHidden;
             var cmp = new NodeComparer();
             tops.Sort(cmp);
-            foreach (CatalogNode n in tops)
-                AddNode(root.Nodes, n, byParent, cmp, 0);
+            if (showFolders)
+            {
+                foreach (CatalogNode n in tops)
+                    AddNode(root.Nodes, n, byParent, cmp, 0);
+            }
+            AddTrashNode(root);
             root.ExpandAll();
 
             TreeNode pick = string.IsNullOrEmpty(selectedId) ? root : FindNode(root, selectedId) ?? root;
@@ -87,7 +93,7 @@ namespace Kazuko_FnB.UI
         internal string SelectedEmployeeFolderId()
         {
             string id = SelectedGroupId();
-            return string.IsNullOrEmpty(id) || id == UnsetTag ? null : id;
+            return string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag ? null : id;
         }
 
         internal bool SelectEmployeeFolderByIdForTest(string folderId)
@@ -111,9 +117,9 @@ namespace Kazuko_FnB.UI
 
         internal void AddEmployeeFolder(string parentId)
         {
-            if (!_employeeMode || !_canAdd)
+            if (!_employeeMode || !_canAdd || _trashShown)
                 return;
-            if (parentId == UnsetTag)
+            if (parentId == UnsetTag || parentId == TrashTag)
                 parentId = null;
             ShowEmployeeFolderDialog(null, parentId, false);
         }
@@ -186,7 +192,7 @@ namespace Kazuko_FnB.UI
             if (e.Label == null || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
             {
                 e.CancelEdit = true;
                 return;
@@ -227,7 +233,7 @@ namespace Kazuko_FnB.UI
 
         internal void AddEmployeeSeparator()
         {
-            if (!_employeeMode || !_canAdd)
+            if (!_employeeMode || !_canAdd || _trashShown)
                 return;
             string parentId = SelectedEmployeeFolderId();
             EmployeeSaveResult res;

@@ -54,6 +54,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<ShiftRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<ShiftRow>();
+            return _repo.LoadRecycledShifts();
+        }
+
         public ShiftRow LoadById(string id)
         {
             if (!CanView)
@@ -240,6 +247,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? ShiftDeleteResult.Fail("Không thể xóa ca làm việc.");
+        }
+
+        public ShiftDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return ShiftDeleteResult.Fail(ShiftText.NotFound);
+            if (!CanRemove)
+                return ShiftDeleteResult.Fail(ShiftText.NoPermission);
+            return _repo.MoveShiftToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = ShiftText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = Clip(name),
+                        Note = Clip("Chuyển ca làm việc vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public ShiftDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return ShiftDeleteResult.Fail("Không có ca làm việc để khôi phục.");
+            if (!CanRemove)
+                return ShiftDeleteResult.Fail(ShiftText.NoPermission);
+            return _repo.RestoreShift(id, _session.UserId);
         }
 
         private string ResolveAccount()

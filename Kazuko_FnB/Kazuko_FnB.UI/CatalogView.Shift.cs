@@ -74,9 +74,10 @@ namespace Kazuko_FnB.UI
             _canEdit = _shiftService.CanEdit;
             _canRemove = _shiftService.CanRemove;
 
-            _shiftRows = _shiftService.LoadAll();
-            _total = _shiftRows.Count;
             BuildTree(data);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _shiftRows = _trashShown ? _shiftService.LoadRecycled() : _shiftService.LoadAll();
+            _total = _shiftRows.Count;
             BuildShiftColumns();
             BuildShiftTable();
 
@@ -239,9 +240,15 @@ namespace Kazuko_FnB.UI
             if (!_shiftMode)
                 return;
             bool hasRow = CurrentShiftId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
         }
 
         private void UpdateShiftAuditPanel()
@@ -301,14 +308,14 @@ namespace Kazuko_FnB.UI
 
         private void AddShift()
         {
-            if (!_shiftMode || !_canAdd)
+            if (!_shiftMode || !_canAdd || _trashShown)
                 return;
             ShowShiftDialog(null, false);
         }
 
         private void EditShift()
         {
-            if (!_shiftMode || !_canEdit)
+            if (!_shiftMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentShiftId();
             if (string.IsNullOrEmpty(id))
@@ -319,7 +326,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng ca: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc.</summary>
         private void OpenShiftFromGrid()
         {
-            if (!_shiftMode)
+            if (!_shiftMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -348,30 +355,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_shiftMode || !_canRemove)
                 return;
-            string id = CurrentShiftId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressShiftPopupForTest && !Msg.Confirm(this, ShiftText.DeleteConfirm))
-                return;
-
-            ShiftDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _shiftService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowShiftWarning("Không xóa được dữ liệu: " + ex.Message);
+                DeleteShiftPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowShiftWarning(res.ErrorMessage);
+            ShiftRow row = CurrentShiftRow();
+            if (row == null)
                 return;
-            }
-            LastShiftMessageForTest = null;
-            Reload();
+            MoveShiftToTrash(row);
         }
 
         private DialogResult OpenShiftDialog(ShiftEditDialog dlg)

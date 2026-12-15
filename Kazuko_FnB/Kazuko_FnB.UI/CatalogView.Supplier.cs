@@ -71,9 +71,6 @@ namespace Kazuko_FnB.UI
             _canEdit = _supplierService.CanEdit;
             _canRemove = _supplierService.CanRemove;
 
-            _supplierRows = _supplierService.LoadAll();
-            _total = _supplierRows.Count;
-
             // DNHACUNGCAP là danh mục cây nhóm (TABLETYPE = 2): luôn nạp cây từ DNHOMNHACUNGCAP
             // thay vì phụ thuộc STABLEDESC.CATEGORYCOL / SCOLUMN.REFTABLEID trong DB gốc.
             if (_def != null)
@@ -93,6 +90,9 @@ namespace Kazuko_FnB.UI
                 });
             }
             BuildTree(treeData);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _supplierRows = _trashShown ? _supplierService.LoadRecycled() : _supplierService.LoadAll();
+            _total = _supplierRows.Count;
             BuildSupplierColumns();
             BuildSupplierTable();
 
@@ -261,13 +261,13 @@ namespace Kazuko_FnB.UI
             if (!_supplierMode)
                 return;
             bool hasRow = CurrentSupplierId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
 
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -297,17 +297,17 @@ namespace Kazuko_FnB.UI
 
         private void AddSupplier()
         {
-            if (!_supplierMode || !_canAdd)
+            if (!_supplierMode || !_canAdd || _trashShown)
                 return;
             string groupId = SelectedGroupId();
-            if (groupId == UnsetTag)
+            if (groupId == UnsetTag || groupId == TrashTag)
                 groupId = null;
             ShowSupplierDialog(null, groupId, false);
         }
 
         private void EditSupplier()
         {
-            if (!_supplierMode || !_canEdit)
+            if (!_supplierMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentSupplierId();
             if (string.IsNullOrEmpty(id))
@@ -318,7 +318,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng nhà cung cấp: có quyền Sửa thì mở sửa; không có quyền Sửa (chỉ Xem / Thủ kho 80) thì mở chỉ đọc.</summary>
         private void OpenSupplierFromGrid()
         {
-            if (!_supplierMode)
+            if (!_supplierMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -354,30 +354,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_supplierMode || !_canRemove)
                 return;
-            string id = CurrentSupplierId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressSupplierPopupForTest && !Msg.Confirm(this, SupplierText.DeleteConfirm))
-                return;
-
-            SupplierDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _supplierService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowSupplierError("Không xóa được dữ liệu: " + ex.Message);
+                DeleteSupplierPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowSupplierWarning(res.ErrorMessage);
+            SupplierRow row = CurrentSupplierRow();
+            if (row == null)
                 return;
-            }
-            LastSupplierMessageForTest = null;
-            Reload();
+            MoveSupplierToTrash(row);
         }
 
         private void RefreshSupplierAndSelect(string id)

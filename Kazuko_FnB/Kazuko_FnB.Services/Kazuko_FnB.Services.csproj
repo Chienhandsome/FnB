@@ -207,6 +207,7 @@
     <Compile Include="EmployeeService.cs" />
     <Compile Include="IdCardQrParser.cs" />
     <Compile Include="EmployeeService.Tree.cs" />
+    <Compile Include="EmployeeService.Recycle.cs" />
     <Compile Include="ShiftRules.cs" />
     <Compile Include="ShiftService.cs" />
     <Compile Include="RewardPenaltyRules.cs" />

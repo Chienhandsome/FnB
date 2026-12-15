@@ -74,9 +74,10 @@ namespace Kazuko_FnB.UI
             _canEdit = _warehouseService.CanEdit;
             _canRemove = _warehouseService.CanRemove;
 
-            _warehouseRows = _warehouseService.LoadAll();
-            _total = _warehouseRows.Count;
             BuildTree(data);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _warehouseRows = _trashShown ? _warehouseService.LoadRecycled() : _warehouseService.LoadAll();
+            _total = _warehouseRows.Count;
             BuildWarehouseColumns();
             BuildWarehouseTable();
 
@@ -201,9 +202,15 @@ namespace Kazuko_FnB.UI
             if (!_warehouseMode)
                 return;
             bool hasRow = CurrentWarehouseId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
         }
 
         private void UpdateWarehouseAuditPanel()
@@ -263,14 +270,14 @@ namespace Kazuko_FnB.UI
 
         private void AddWarehouse()
         {
-            if (!_warehouseMode || !_canAdd)
+            if (!_warehouseMode || !_canAdd || _trashShown)
                 return;
             ShowWarehouseDialog(null, false);
         }
 
         private void EditWarehouse()
         {
-            if (!_warehouseMode || !_canEdit)
+            if (!_warehouseMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentWarehouseId();
             if (string.IsNullOrEmpty(id))
@@ -281,7 +288,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng kho hàng: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (Q4).</summary>
         private void OpenWarehouseFromGrid()
         {
-            if (!_warehouseMode)
+            if (!_warehouseMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -310,30 +317,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_warehouseMode || !_canRemove)
                 return;
-            string id = CurrentWarehouseId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressWarehousePopupForTest && !Msg.Confirm(this, WarehouseText.DeleteConfirm))
-                return;
-
-            WarehouseDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _warehouseService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowWarehouseWarning("Không xóa được dữ liệu: " + ex.Message);
+                DeleteWarehousePermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowWarehouseWarning(res.ErrorMessage);
+            WarehouseRow row = CurrentWarehouseRow();
+            if (row == null)
                 return;
-            }
-            LastWarehouseMessageForTest = null;
-            Reload();
+            MoveWarehouseToTrash(row);
         }
 
         private DialogResult OpenWarehouseDialog(WarehouseEditDialog dlg)

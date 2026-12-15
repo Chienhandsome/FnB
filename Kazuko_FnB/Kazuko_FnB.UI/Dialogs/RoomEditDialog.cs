@@ -100,6 +100,9 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Bản ghi đang sửa đã bị xóa (dialog đóng sau khi xóa).</summary>
         public bool Deleted { get; private set; }
 
+        internal bool SuppressPopup { get; set; }
+        internal FlatButton DeleteButtonForTest { get { return _btnDelete; } }
+
         /// <summary>Dùng cho --selftest: tab "Bảng giá áp dụng" có đang hiện không (chỉ khi CoTienGio + ChoPhepDungNhieuBangGiaTrenBill).</summary>
         internal bool HasPriceTab
         {

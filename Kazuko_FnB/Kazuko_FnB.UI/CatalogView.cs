@@ -296,6 +296,26 @@ namespace Kazuko_FnB.UI
                     UpdateEmployeeButtons();
                     UpdateEmployeeAuditPanel();
                 }
+                else if (_warehouseMode)
+                {
+                    UpdateWarehouseButtons();
+                    UpdateWarehouseAuditPanel();
+                }
+                else if (_storeMode)
+                {
+                    UpdateStoreButtons();
+                    UpdateStoreAuditPanel();
+                }
+                else if (_shiftMode)
+                {
+                    UpdateShiftButtons();
+                    UpdateShiftAuditPanel();
+                }
+                else if (IsFundCatalogMode)
+                {
+                    UpdateFundCatalogButtons();
+                    UpdateFundCatalogAuditPanel();
+                }
             };
 
             _split.FixedPanel = FixedPanel.Panel1;
@@ -624,7 +644,7 @@ namespace Kazuko_FnB.UI
             _tree.BeginUpdate();
             _tree.Nodes.Clear();
             _nodes.Clear();
-            if (_def.CategoryTable == null)
+            if (_def.CategoryTable == null && !SupportsTreeTrash)
             {
                 _split.Panel1Collapsed = true;
                 _tree.EndUpdate();
@@ -643,24 +663,27 @@ namespace Kazuko_FnB.UI
             if (_productMode || _roomMode || _customerMode || _supplierMode || _giftVoucherMode || _wifiPasswordMode || _prepaidCardMode)
                 root.Nodes.Add(new TreeNode("Chưa thiết lập") { Tag = UnsetTag });
 
-            var byParent = new Dictionary<string, List<CatalogNode>>(StringComparer.Ordinal);
-            var tops = new List<CatalogNode>();
-            foreach (CatalogNode n in data.Nodes)
+            if (_def.CategoryTable != null)
             {
-                if (string.IsNullOrEmpty(n.ParentId) || !_nodes.ContainsKey(n.ParentId) || n.ParentId == n.Id)
+                var byParent = new Dictionary<string, List<CatalogNode>>(StringComparer.Ordinal);
+                var tops = new List<CatalogNode>();
+                foreach (CatalogNode n in data.Nodes)
                 {
-                    tops.Add(n);
-                    continue;
+                    if (string.IsNullOrEmpty(n.ParentId) || !_nodes.ContainsKey(n.ParentId) || n.ParentId == n.Id)
+                    {
+                        tops.Add(n);
+                        continue;
+                    }
+                    List<CatalogNode> list;
+                    if (!byParent.TryGetValue(n.ParentId, out list))
+                        byParent[n.ParentId] = list = new List<CatalogNode>();
+                    list.Add(n);
                 }
-                List<CatalogNode> list;
-                if (!byParent.TryGetValue(n.ParentId, out list))
-                    byParent[n.ParentId] = list = new List<CatalogNode>();
-                list.Add(n);
+                var cmp = new NodeComparer();
+                tops.Sort(cmp);
+                foreach (CatalogNode n in tops)
+                    AddNode(root.Nodes, n, byParent, cmp, 0);
             }
-            var cmp = new NodeComparer();
-            tops.Sort(cmp);
-            foreach (CatalogNode n in tops)
-                AddNode(root.Nodes, n, byParent, cmp, 0);
             AddTrashNode(root);
             root.Expand();
 
@@ -941,7 +964,7 @@ namespace Kazuko_FnB.UI
                 }
                 if (HandleTrashDeleteKey(keyData))
                     return true;
-                if (keyData == Keys.Delete || (_employeeMode && keyData == (Keys.Shift | Keys.Delete)))
+                if (keyData == Keys.Delete || (_employeeMode && _tree.Focused && keyData == (Keys.Shift | Keys.Delete)))
                 {
                     if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
                     return true;
@@ -2285,7 +2308,7 @@ namespace Kazuko_FnB.UI
             {
                 _grid.ClearSelection();
             }
-            if ((_customerMode || _productMode || _roomMode) && _trashShown)
+            if (SupportsTreeTrash && _trashShown)
                 ShowTrashGridMenu(e.Location);
             else if (_roomMode)
                 _roomGridMenu.Show(_grid, e.Location);
@@ -2339,7 +2362,7 @@ namespace Kazuko_FnB.UI
             else if (_prepaidCardMode)
                 _prepaidTreeMenu.Show(_tree, e.Location);
             else if (_employeeMode)
-                _employeeTreeMenu.Show(_tree, e.Location);
+                ShowEmployeeTreeMenu(e.Location);
             else
                 _treeMenu.Show(_tree, e.Location);
         }

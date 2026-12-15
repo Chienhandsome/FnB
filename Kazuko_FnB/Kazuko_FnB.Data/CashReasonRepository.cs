@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// Kiểm trùng Tên (UNICODE_CI_AI); không cho sửa LOAILYDO hoặc xóa lý do hệ thống;
     /// xóa cứng chỉ khi không còn tham chiếu (TTHUCHI.DLYDOTHUCHIID).
     /// </summary>
-    public sealed class CashReasonRepository
+    public sealed partial class CashReasonRepository
     {
         private const int ActiveStatus = 30;
 
@@ -249,7 +249,9 @@ namespace Kazuko_FnB.Data
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
             string target = CustomerText.FoldNoTrim((name ?? "").Trim());
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DLYDOTHUCHI WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DLYDOTHUCHI WHERE NAME IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

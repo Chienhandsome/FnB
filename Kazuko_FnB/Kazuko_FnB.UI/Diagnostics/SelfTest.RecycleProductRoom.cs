@@ -256,7 +256,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static void VerifyCatalogTrashUi(
+        internal static void VerifyCatalogTrashUi(
             string db,
             string tableName,
             string title,
@@ -408,7 +408,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static TreeNode FindTreeNodeByTag(TreeNodeCollection nodes, string tag)
+        internal static TreeNode FindTreeNodeByTag(TreeNodeCollection nodes, string tag)
         {
             foreach (TreeNode n in nodes)
             {
@@ -421,7 +421,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             return null;
         }
 
-        private static bool SelectGridRowById(DataGridView grid, string id)
+        internal static bool SelectGridRowById(DataGridView grid, string id)
         {
             if (grid == null || string.IsNullOrEmpty(id))
                 return false;

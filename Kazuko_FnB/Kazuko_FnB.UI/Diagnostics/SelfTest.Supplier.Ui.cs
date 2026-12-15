@@ -187,8 +187,15 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && XlsSheetContainsSubstring(snap, "NCCUIA" + tag),
                         "accent=" + hitAccent + ", f3=" + searchActive + ", xlsRows=" + (snap == null ? -1 : snap.RowCount));
 
-                    // AC6 UI: bấm nút Xóa thật trên dòng đang bị TTHUCHI tham chiếu -> chặn, báo (1), giữ dòng.
+                    // AC6 UI: chuyển thùng rác rồi bấm Xóa vĩnh viễn trên dòng đang bị TTHUCHI tham chiếu -> chặn, báo (1).
                     bool selRef = view.SelectSupplierRowByIdForTest(referencedSupId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+                    TreeNode tnTrash = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (tnTrash != null) view.TreeForTest.SelectedNode = tnTrash;
+                    Application.DoEvents();
+                    bool selTrashRef = view.SelectSupplierRowByIdForTest(referencedSupId);
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
@@ -214,7 +221,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string warnGrp = view.LastSupplierMessageForTest;
 
                     Check("NCC §7/Q1 (AC6 UI nút Xóa chặn NCC có tham chiếu và nhóm còn NCC): hiện cảnh báo có số tham chiếu và giữ dữ liệu",
-                        selRef && supStillThere
+                        selRef && selTrashRef && supStillThere
                         && !string.IsNullOrEmpty(warnSup) && warnSup.IndexOf("nhà cung cấp", StringComparison.Ordinal) >= 0 && warnSup.IndexOf("(1)", StringComparison.Ordinal) >= 0
                         && !string.IsNullOrEmpty(warnGrp) && warnGrp.IndexOf("nhóm nhà cung cấp", StringComparison.Ordinal) >= 0 && warnGrp.IndexOf("(1)", StringComparison.Ordinal) >= 0,
                         SingleLine((warnSup ?? "") + " | " + (warnGrp ?? "")));

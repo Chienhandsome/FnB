@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Data
     /// (DKHOHANG, TDONHANG, TTHUCHI, TNGUOIDUNGTHEOCUAHANG); xóa cứng; không DDL.
     /// Khi UPDATE không đụng SIMAGEID (giữ nguyên giá trị cũ) và các cột khung.
     /// </summary>
-    public sealed class StoreRepository
+    public sealed partial class StoreRepository
     {
         public const int ActiveStatus = StoreText.ActiveStatus;
 
@@ -177,7 +177,9 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(code))
                 return false;
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, CODE FROM DCUAHANG WHERE CODE IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, CODE FROM DCUAHANG WHERE CODE IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -201,7 +203,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = StoreText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DCUAHANG WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DCUAHANG WHERE NAME IS NOT NULL AND STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

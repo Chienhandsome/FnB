@@ -38,6 +38,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<SupplierRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<SupplierRow>();
+            return _repo.LoadRecycledSuppliers();
+        }
+
         public SupplierRow LoadById(string id)
         {
             if (!CanView)
@@ -233,6 +240,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? SupplierDeleteResult.Fail("Không thể xóa nhà cung cấp.");
+        }
+
+        public SupplierDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return SupplierDeleteResult.Fail(SupplierText.NotFound);
+            if (!CanRemove)
+                return SupplierDeleteResult.Fail(SupplierText.NoPermission);
+            return _repo.MoveSupplierToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = SupplierText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = SupplierRules.ClipLogText(name),
+                        Note = SupplierRules.ClipLogText("Chuyển nhà cung cấp vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public SupplierDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return SupplierDeleteResult.Fail("Không có nhà cung cấp để khôi phục.");
+            if (!CanRemove)
+                return SupplierDeleteResult.Fail(SupplierText.NoPermission);
+            return _repo.RestoreSupplier(id, _session.UserId);
         }
 
         private string ResolveAccount()

@@ -39,6 +39,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<WarehouseRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<WarehouseRow>();
+            return _repo.LoadRecycledWarehouses();
+        }
+
         public WarehouseRow LoadById(string id)
         {
             if (!CanView)
@@ -232,6 +239,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? WarehouseDeleteResult.Fail("Không thể xóa kho hàng.");
+        }
+
+        public WarehouseDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return WarehouseDeleteResult.Fail(WarehouseText.NotFound);
+            if (!CanRemove)
+                return WarehouseDeleteResult.Fail(WarehouseText.NoPermission);
+            return _repo.MoveWarehouseToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = WarehouseText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = Clip(name),
+                        Note = Clip("Chuyển kho hàng vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public WarehouseDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return WarehouseDeleteResult.Fail("Không có kho hàng để khôi phục.");
+            if (!CanRemove)
+                return WarehouseDeleteResult.Fail(WarehouseText.NoPermission);
+            return _repo.RestoreWarehouse(id, _session.UserId);
         }
 
         private string ResolveAccount()

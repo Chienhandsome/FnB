@@ -39,6 +39,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<StoreRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<StoreRow>();
+            return _repo.LoadRecycledStores();
+        }
+
         public StoreRow LoadById(string id)
         {
             if (!CanView)
@@ -270,6 +277,45 @@ namespace Kazuko_FnB.Services
                 RefreshSessionStores();
 
             return outcome ?? StoreDeleteResult.Fail("Không thể xóa cửa hàng.");
+        }
+
+        public StoreDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return StoreDeleteResult.Fail(StoreText.NotFound);
+            if (!CanRemove)
+                return StoreDeleteResult.Fail(StoreText.NoPermission);
+            StoreDeleteResult res = _repo.MoveStoreToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = StoreText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = Clip(name),
+                        Note = Clip("Chuyển cửa hàng vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+            if (res.Ok)
+                RefreshSessionStores();
+            return res;
+        }
+
+        public StoreDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return StoreDeleteResult.Fail("Không có cửa hàng để khôi phục.");
+            if (!CanRemove)
+                return StoreDeleteResult.Fail(StoreText.NoPermission);
+            StoreDeleteResult res = _repo.RestoreStore(id, _session.UserId);
+            if (res.Ok)
+                RefreshSessionStores();
+            return res;
         }
 
         /// <summary>
