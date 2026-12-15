@@ -275,6 +275,7 @@ namespace Kazuko_FnB.UI
             _tree.ShowNodeToolTips = true;
             _tree.AfterSelect += delegate
             {
+                SyncTrashView();
                 ApplyFilter();
                 if (_productMode)
                     UpdateProductButtons();
@@ -660,6 +661,7 @@ namespace Kazuko_FnB.UI
             tops.Sort(cmp);
             foreach (CatalogNode n in tops)
                 AddNode(root.Nodes, n, byParent, cmp, 0);
+            AddTrashNode(root);
             root.Expand();
 
             ApplyTreeNodeImages(root);
@@ -811,7 +813,7 @@ namespace Kazuko_FnB.UI
                         parts.Add("[" + ColSearch + "] LIKE '%" + escaped + "%'");
                 }
                 string catId = _tree.SelectedNode == null ? null : _tree.SelectedNode.Tag as string;
-                if (!string.IsNullOrEmpty(catId))
+                if (!string.IsNullOrEmpty(catId) && catId != TrashTag)
                 {
                     // "Chưa thiết lập": mặt hàng không có nhóm (đường đi nhóm rỗng).
                     if (catId == UnsetTag)
@@ -937,6 +939,8 @@ namespace Kazuko_FnB.UI
                     RenameSelectedEmployeeFolder();
                     return true;
                 }
+                if (HandleTrashDeleteKey(keyData))
+                    return true;
                 if (keyData == Keys.Delete || (_employeeMode && keyData == (Keys.Shift | Keys.Delete)))
                 {
                     if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
@@ -2311,6 +2315,8 @@ namespace Kazuko_FnB.UI
             }
             if (_roomMode)
                 _roomGridMenu.Show(_grid, e.Location);
+            else if (_customerMode && _trashShown)
+                ShowTrashGridMenu(e.Location);
             else if (_customerMode)
                 _customerGridMenu.Show(_grid, e.Location);
             else if (IsFundCatalogMode)
@@ -2455,6 +2461,7 @@ namespace Kazuko_FnB.UI
                 _roomGridMenu.Dispose();
                 _roomTreeMenu.Dispose();
                 _customerGridMenu.Dispose();
+                _trashGridMenu.Dispose();
                 _customerTreeMenu.Dispose();
                 _fundGridMenu.Dispose();
                 _warehouseGridMenu.Dispose();

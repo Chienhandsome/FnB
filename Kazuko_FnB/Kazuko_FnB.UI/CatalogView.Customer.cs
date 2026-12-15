@@ -65,9 +65,11 @@ namespace Kazuko_FnB.UI
             _canEdit = CustomerRules.CanCurrent(RoleModes.Edit);
             _canRemove = CustomerRules.CanCurrent(RoleModes.Remove);
 
-            _customerRows = _customerRepo.LoadCustomers();
-            _total = _customerRows.Count;
             BuildTree(data);
+            // Reload khi đang đứng ở nút "Thùng rác": nạp lại đúng dữ liệu thùng rác (thung-rac-danh-muc §3).
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _customerRows = _trashShown ? _customerRepo.LoadRecycledCustomers() : _customerRepo.LoadCustomers();
+            _total = _customerRows.Count;
             BuildCustomerColumns();
             BuildCustomerTable();
 
@@ -280,13 +282,14 @@ namespace Kazuko_FnB.UI
             if (!_customerMode)
                 return;
             bool hasRow = CurrentCustomerId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            // Ở thùng rác: không thêm/sửa; Xóa = xóa vĩnh viễn (chỉ quản trị).
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
 
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -318,8 +321,10 @@ namespace Kazuko_FnB.UI
         {
             if (!_customerMode || !_canAdd)
                 return;
+            if (_trashShown)
+                return;
             string groupId = SelectedGroupId();
-            if (groupId == UnsetTag)
+            if (groupId == UnsetTag || groupId == TrashTag)
                 groupId = null;
             ShowCustomerDialog(null, groupId, false);
         }
@@ -369,34 +374,23 @@ namespace Kazuko_FnB.UI
             return dlg.ShowDialog(this);
         }
 
+        /// <summary>
+        /// Xóa (Delete, nút Xóa, menu Xóa): danh sách thường → đưa vào thùng rác; đang ở thùng rác → xóa vĩnh viễn
+        /// (docs/specs/thung-rac-danh-muc.md §3).
+        /// </summary>
         private void DeleteCustomer()
         {
             if (!_customerMode || !_canRemove)
                 return;
+            if (_trashShown)
+            {
+                DeleteCustomerPermanently();
+                return;
+            }
             CustomerRow row = CurrentCustomerRow();
             if (row == null)
                 return;
-            if (!SuppressCustomerPopupForTest && !Msg.Confirm(this, CustomerText.DeleteConfirm))
-                return;
-            CustomerDeleteResult res;
-            try
-            {
-                res = _customerRepo.DeleteCustomer(
-                    row.Id,
-                    (name, code) => AuditText.CustomerDeletedEntries(_databasePath, AppSession.Current, row.Id, name, code));
-            }
-            catch (DataAccessException ex)
-            {
-                ShowCustomerError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowCustomerWarning(res.ErrorMessage);
-                return;
-            }
-            LastCustomerMessageForTest = null;
-            RefreshCustomerAndSelect(null);
+            MoveCustomerToTrash(row);
         }
     }
 }

@@ -106,7 +106,7 @@ namespace Kazuko_FnB.UI
         private void UpdateCustomerTreeMenuState()
         {
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
             bool hasKids = _tree.SelectedNode != null && _tree.SelectedNode.Nodes.Count > 0;
             foreach (ToolStripItem item in _customerTreeMenu.Items)
             {

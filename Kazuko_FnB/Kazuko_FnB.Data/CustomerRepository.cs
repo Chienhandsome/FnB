@@ -56,11 +56,22 @@ namespace Kazuko_FnB.Data
         /// <summary>Mọi khách hàng đang dùng (STATUS = 30), xếp theo tên — dữ liệu cho lưới danh mục.</summary>
         public List<CustomerRow> LoadCustomers()
         {
+            return LoadCustomersByStatus(ActiveStatus);
+        }
+
+        /// <summary>Khách hàng trong thùng rác (STATUS = -30), xếp theo tên (docs/specs/thung-rac-danh-muc.md).</summary>
+        public List<CustomerRow> LoadRecycledCustomers()
+        {
+            return LoadCustomersByStatus(RecycleBin.RecycledStatus);
+        }
+
+        private List<CustomerRow> LoadCustomersByStatus(int status)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT " + SelectList + " " + SelectFrom + "WHERE K.STATUS = @S ORDER BY K.NAME",
-                    "@S", ActiveStatus);
+                    "@S", status);
                 var list = new List<CustomerRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     list.Add(RowFrom(r));
@@ -249,7 +260,9 @@ namespace Kazuko_FnB.Data
         private static bool IsCodeTakenIn(FbConnection conn, FbTransaction tx, string code, string excludeId)
         {
             string target = CustomerText.FoldNoTrim(code);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, MAKHACH FROM DKHACHHANG WHERE MAKHACH IS NOT NULL");
+            // Bản trong thùng rác (STATUS = -30) không chặn trùng: khôi phục mới kiểm lại (thung-rac-danh-muc §3).
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, MAKHACH FROM DKHACHHANG WHERE MAKHACH IS NOT NULL AND STATUS IS DISTINCT FROM @R", "@R", RecycleBin.RecycledStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -263,7 +276,8 @@ namespace Kazuko_FnB.Data
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
             string target = CustomerText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DKHACHHANG WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DKHACHHANG WHERE NAME IS NOT NULL AND STATUS IS DISTINCT FROM @R", "@R", RecycleBin.RecycledStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

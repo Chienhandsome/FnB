@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_customerMode || !_canAdd)
                 return;
-            if (parentId == UnsetTag)
+            if (parentId == UnsetTag || parentId == TrashTag)
                 parentId = null;
             ShowCustomerGroupDialog(null, parentId, false);
         }
@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI
             if (!_customerMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             CustomerGroupRow group = _customerGroupRepo.Load(id);
             if (group == null)
@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI
             if (!_customerMode)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             if (_canEdit)
             {
@@ -84,7 +84,7 @@ namespace Kazuko_FnB.UI
             if (!_customerMode || !_canRemove)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             CustomerGroupRow group = _customerGroupRepo.Load(id);
             if (group == null)
@@ -121,7 +121,7 @@ namespace Kazuko_FnB.UI
             if (!_customerMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             if (_tree.SelectedNode != null)
                 _tree.SelectedNode.BeginEdit();
@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI
             if (e.Label == null || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
             {
                 e.CancelEdit = true;
                 return;
@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI
                  && !_productMode && !_roomMode) || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             _tree.SelectedNode = e.Node;
             if (_productMode)

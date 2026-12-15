@@ -235,6 +235,12 @@
     <Compile Include="CatalogView.Customer.Menus.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Customer.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogView.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.FundCatalog.cs">
       <SubType>Component</SubType>
     </Compile>
