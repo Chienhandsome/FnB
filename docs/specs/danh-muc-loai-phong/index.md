@@ -18,7 +18,7 @@ Xem, thêm, sửa, xóa loại phòng với cùng trường và ràng buộc nh�
 ## Phạm vi
 
 - **Làm:** màn lưới, hộp thoại thêm/sửa có xem trước màu.
-- **Làm thêm:** gắn `CatalogLink` (Thêm/Tải/Danh mục) cho ô lọc loại phòng ở Theo dõi đặt phòng (`BookingCalendarView._cboType`), `RoomEditDialog._type`, `RepairNoticeEditDialog._roomType`; thêm `CatalogLinks.RoomTypes` và `CatalogKeys.RoomType = "DLOAIPHONG"`. Menu: HOẠT ĐỘNG > Danh mục loại phòng, hiện ở bản F&B (khác app gốc, ghi vào `docs/khac-app-goc.md`).
+- **Làm thêm:** gắn `CatalogLink` (Thêm/Tải/Danh mục) cho ô lọc loại phòng ở Theo dõi đặt phòng (`BookingCalendarView._cboType`), `RoomEditDialog._type`, `RepairNoticeEditDialog._roomType`; thêm `CatalogLinks.RoomTypes` và `CatalogKeys.RoomType = "DLOAIPHONG"`. Menu: không hiện trong HOẠT ĐỘNG (như app gốc, Chiến chốt 15/12); màn chỉ mở qua nút "Danh mục" ở ô loại phòng.
 - **Không làm:** gán loại cho bàn (đã có ở Danh mục bàn khu vực), báo sửa chữa (`TSUACHUA`), tính giờ.
 
 ## Các phần

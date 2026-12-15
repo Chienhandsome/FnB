@@ -11,7 +11,7 @@ Spec: [danh-muc-loai-phong/](../specs/danh-muc-loai-phong/index.md) (ĐÃ DUYỆ
 - Patch `D:\fnb-claude\patches\danh-muc-loai-phong.patch` (base `f124920`, 21 file, +936/−5).
 - Patch nối tiếp `danh-muc-loai-phong.sau-muc-dich.patch`: dùng khi đã áp `muc-dich-dat-danh-muc.patch` trước (hai patch cùng thêm dòng kề nhau ở `CatalogLinks.cs` và `Kazuko_FnB.Data.csproj`).
 - `RoomTypeRepository`: đọc, thêm, sửa, xóa cứng; tên bắt buộc, không trùng theo collation cột; chặn xóa, báo số bàn và số phiếu sửa chữa đang dùng; `SORTORDER` ghi số nguyên (lịch Theo dõi đặt phòng ép kiểu cột này sang INTEGER, ghi chữ sẽ làm lịch lỗi).
-- `RoomTypeCatalogView`: tab HOẠT ĐỘNG > Danh mục loại phòng và hộp "Danh mục" của ô chọn. Nút Thêm/Sửa/Xóa/Làm mới, ô tìm F3, nhấp đôi để sửa, cột Tên, Màu chữ, Màu nền (ô màu thật), Ghi chú. Nút theo quyền "Danh mục bàn khu vực"; chỉ có quyền Xem thì Sửa thành Xem.
+- `RoomTypeCatalogView`: hộp "Danh mục" của ô chọn (15/12 bỏ khỏi menu HOẠT ĐỘNG theo Chiến, như app gốc). Nút Thêm/Sửa/Xóa/Làm mới, ô tìm F3, nhấp đôi để sửa, cột Tên, Màu chữ, Màu nền (ô màu thật), Ghi chú. Nút theo quyền "Danh mục bàn khu vực"; chỉ có quyền Xem thì Sửa thành Xem.
 - `RoomTypeEditDialog`: Tên + Ảnh cùng hàng, Màu chữ, Màu nền, Hiển thị (xem trước), Ghi chú. Thêm mới: nền trắng, chữ đen.
 - Gắn Thêm/Tải/Danh mục cho ô loại phòng ở Theo dõi đặt phòng, hộp sửa bàn, báo sửa chữa.
 - Menu: bỏ "Danh mục loại phòng" khỏi danh sách ẩn; route trong `ScreenFactory.RoomType.cs`. Ghi `docs/khac-app-goc.md`.
