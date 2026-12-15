@@ -15,3 +15,9 @@
 - [ ] Mỗi nút ở §2 có `Icon` khác null là icon `refresh`; `Tag` không đổi.
 - [ ] Chữ không bị cắt ở 125% DPI (ảnh dựng các màn có preview).
 - [ ] Build 0 lỗi, `Test-Rules.ps1` ĐẠT. Selftest viết kèm, chỉ chạy khi Chiến đồng ý.
+
+## 4. Bổ sung 15/12: icon nút Thùng rác (Chiến chọn "thống nhất mọi nút")
+- Icon mới `Assets/icons/empty_trash.png` (vẽ từ `flat-color-icons/svg/empty_trash.svg`, tím, 96 px); gọi `IconCatalog.Named("empty_trash")`.
+- Nút chữ "Thùng rác" (`_btnTrash`) ở `UnitCatalogView`, `ProvinceCatalogView`, `BookingPurposeCatalogView`, `RoomTypeCatalogView`, `ProductTypeCatalogView`: gán icon, giữ màu trung tính (không Tag danger), bề rộng đủ chữ + icon.
+- Nút nhỏ trên thanh cây `BookingListView._folderTrash` (đang là glyph `\uE777` trông như mũi tên làm mới): bỏ glyph, dùng icon `empty_trash`, giữ AccessibleName/tooltip "Thùng rác", cùng cỡ với 3 nút bên cạnh.
+- [ ] Nghiệm thu: 6 nút trên có Icon `empty_trash`; Tag không đổi; không cắt chữ.
