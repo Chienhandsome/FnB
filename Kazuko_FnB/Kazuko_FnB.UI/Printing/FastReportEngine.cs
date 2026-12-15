@@ -153,6 +153,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
 
                 ResolveReferencedAssemblies(report);
+                ReportLogo.Apply(report); // logo công ty vào ô ptLogo như engine gốc (spec logo-bao-cao)
 
                 bool prepared = ReportNumberCulture.Run(() => report.Prepare()); // số in "125.000" dù Windows để en-US
                 if (!prepared || report.PreparedPages == null || report.PreparedPages.Count == 0)
@@ -288,7 +289,7 @@ namespace Kazuko_FnB.UI.Printing
             return null;
         }
 
-        private static void LoadTemplateIntoReport(Report report, PrintTemplateRecord template)
+        internal static void LoadTemplateIntoReport(Report report, PrintTemplateRecord template)
         {
             if (template.TemplateBytes != null && template.TemplateBytes.Length > 0)
             {

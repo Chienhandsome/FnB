@@ -624,6 +624,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ReportAutoB5Tests(db);
             ReportAutoB6Tests(db);
             ReportB7Tests(db);
+            ReportLogoTests(db);
             StyleSt1Tests(db);
             LineNoteTests(db);
             StyleSt2Tests(db);
