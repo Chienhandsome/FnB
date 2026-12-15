@@ -157,6 +157,8 @@ namespace Kazuko_FnB.UI
                 FillWarehouseCombo(_destWarehouse);
 
             _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
+            _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
+                .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
             List<LookupItem> employees = LoadFilterEmployees();
             FillEmployees(_exportEmployee, employees);
             FillEmployees(_importEmployee, employees);

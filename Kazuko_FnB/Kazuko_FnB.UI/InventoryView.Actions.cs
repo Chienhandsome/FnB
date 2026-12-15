@@ -225,6 +225,12 @@ namespace Kazuko_FnB.UI
             _selectedGroupId = selected.Tag as string;
             _tree.SelectedNode = selected;
             _tree.EndUpdate();
+            Kazuko_FnB.UI.Controls.TreeGroupImages.Apply(_tree, _session.DatabasePath, delegate(object tag)
+            {
+                string id = tag as string;
+                ProductGroupRow g;
+                return id != null && byId.TryGetValue(id, out g) ? g.ImageId : null;
+            });
         }
 
         private static void AddGroupTreeNode(

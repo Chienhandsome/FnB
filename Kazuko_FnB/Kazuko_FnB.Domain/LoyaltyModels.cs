@@ -85,6 +85,8 @@ namespace Kazuko_FnB.Domain
         public string ParentId { get; set; }
         public string SortOrder { get; set; }
         public decimal ThresholdPoints { get; set; }
+        /// <summary>Ảnh nhóm (SIMAGEID), hiện ở cây nhóm.</summary>
+        public string ImageId { get; set; }
     }
 
     /// <summary>Một dòng khách hàng trên lưới Khách hàng thân thiết kèm Doanh số, Số hóa đơn, Điểm tích lũy.</summary>

@@ -181,7 +181,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, PARENTID, SORTORDER, COALESCE(DIEMTICHLUY, 0) AS DIEMTICHLUY " +
+                    "SELECT ID, NAME, PARENTID, SORTORDER, SIMAGEID, COALESCE(DIEMTICHLUY, 0) AS DIEMTICHLUY " +
                     "FROM DNHOMKHACHHANG WHERE STATUS = @S ORDER BY SORTORDER, NAME",
                     "@S", ActiveStatus);
 
@@ -194,7 +194,8 @@ namespace Kazuko_FnB.Data
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
                         SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
-                        ThresholdPoints = DbHelper.Dec(r["DIEMTICHLUY"])
+                        ThresholdPoints = DbHelper.Dec(r["DIEMTICHLUY"]),
+                        ImageId = DbHelper.Str(r["SIMAGEID"])
                     });
                 }
                 return list;

@@ -123,7 +123,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, CODE, DLOAIDOID, PARENTID, SORTORDER " +
+                    "SELECT ID, NAME, CODE, DLOAIDOID, PARENTID, SORTORDER, SIMAGEID " +
                     "FROM DNHOMMATHANG WHERE STATUS = @S ORDER BY SORTORDER, NAME",
                     "@S", ActiveStatus);
 
@@ -137,7 +137,8 @@ namespace Kazuko_FnB.Data
                         Code = DbHelper.Str(r["CODE"]) ?? "",
                         DrinkTypeId = DbHelper.Str(r["DLOAIDOID"]) ?? "",
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
-                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
+                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
+                        ImageId = DbHelper.Str(r["SIMAGEID"])
                     });
                 }
                 return list;

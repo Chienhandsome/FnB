@@ -85,6 +85,8 @@ namespace Kazuko_FnB.Domain
         public string Name { get; set; }
         public string ParentId { get; set; }
         public string SortOrder { get; set; }
+        /// <summary>Ảnh nhóm (SIMAGEID), hiện ở cây nhóm.</summary>
+        public string ImageId { get; set; }
     }
 
     /// <summary>Một chứng từ TDONHANG trong phần chi tiết công nợ (hóa đơn bán, nợ đầu, phiếu nhập, phiếu xuất trả).</summary>

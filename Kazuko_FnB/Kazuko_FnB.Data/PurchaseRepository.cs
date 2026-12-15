@@ -275,7 +275,7 @@ namespace Kazuko_FnB.Data
         {
             DataTable dt = DbHelper.Table(conn, tx,
                 "SELECT K.ID, K.NAME, K.DCUAHANGID, COALESCE(K.CHOPHEPAMKHO, 0) AS CHOPHEPAMKHO, " +
-                "K.NOTE, COALESCE(K.STATUS, 0) AS STATUS, COALESCE(CH.NAME, '') AS STORENAME " +
+                "K.NOTE, COALESCE(K.STATUS, 0) AS STATUS, COALESCE(CH.NAME, '') AS STORENAME, K.SIMAGEID " +
                 "FROM DKHOHANG K LEFT JOIN DCUAHANG CH ON CH.ID = K.DCUAHANGID " +
                 "WHERE K.STATUS = @S ORDER BY K.NAME",
                 "@S", ActiveStatus);
@@ -318,7 +318,8 @@ namespace Kazuko_FnB.Data
                     StoreName = DbHelper.Str(r["STORENAME"]) ?? "",
                     AllowNegativeStock = DbHelper.Int(r["CHOPHEPAMKHO"]),
                     Note = DbHelper.Str(r["NOTE"]) ?? "",
-                    Status = DbHelper.Int(r["STATUS"])
+                    Status = DbHelper.Int(r["STATUS"]),
+                    ImageId = DbHelper.Str(r["SIMAGEID"])
                 });
             }
             return list;

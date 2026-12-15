@@ -808,6 +808,10 @@
     <Compile Include="Controls\CardPanel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\FilterTree.Images.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\TreeGroupImages.cs" />
     <Compile Include="Controls\FilterTree.cs">
       <SubType>Component</SubType>
     </Compile>

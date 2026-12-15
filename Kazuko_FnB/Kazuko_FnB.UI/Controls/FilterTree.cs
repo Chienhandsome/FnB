@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI.Controls
     /// "Chưa thiết lập" rồi các dòng đang dùng của bảng phân nhóm.
     /// Đồng thời cung cấp bộ vẽ nút cây theo spec style-v8 (viên chọn bo tròn, rê chuột, icon 16px) dùng chung cho CatalogView.
     /// </summary>
-    internal sealed class FilterTree : Panel
+    internal sealed partial class FilterTree : Panel
     {
         private const int MinimumVisibleNodes = 5;
         private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");

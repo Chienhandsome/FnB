@@ -217,7 +217,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, PARENTID, SORTORDER FROM " + tableName +
+                    "SELECT ID, NAME, PARENTID, SORTORDER, SIMAGEID FROM " + tableName +
                     " WHERE STATUS = @S ORDER BY SORTORDER, NAME",
                     "@S", ActiveStatus);
                 var list = new List<DebtGroupNode>(dt.Rows.Count);
@@ -228,7 +228,8 @@ namespace Kazuko_FnB.Data
                         Id = DbHelper.Str(r["ID"]) ?? "",
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
-                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? ""
+                        SortOrder = DbHelper.Str(r["SORTORDER"]) ?? "",
+                        ImageId = DbHelper.Str(r["SIMAGEID"])
                     });
                 }
                 return list;

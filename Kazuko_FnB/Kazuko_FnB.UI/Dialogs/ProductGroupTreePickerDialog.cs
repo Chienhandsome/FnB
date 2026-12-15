@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
@@ -89,6 +90,11 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_tree.Nodes.Count > 0)
                 _tree.SelectedNode = _tree.Nodes[0];
             _tree.EndUpdate();
+            TreeGroupImages.Apply(_tree, AppSession.DatabasePath, delegate(object tag)
+            {
+                var g = tag as ProductGroupRow;
+                return g == null ? null : g.ImageId;
+            });
         }
 
         private static void AddNode(

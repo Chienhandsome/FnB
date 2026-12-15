@@ -143,6 +143,8 @@ namespace Kazuko_FnB.UI
                 _warehouse.SelectedIndex = 0;
 
             _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
+            _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
+                .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
         }
 
         /// <summary>Nạp lại ô lọc và cây, giữ lựa chọn đang có.</summary>
