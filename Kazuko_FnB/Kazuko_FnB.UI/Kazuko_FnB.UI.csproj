@@ -238,6 +238,12 @@
     <Compile Include="CatalogView.Customer.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Product.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogView.Room.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1924,6 +1930,7 @@
     <Compile Include="Diagnostics\SelfTest.TouchPos.TransferCoupon.Fixture.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.GroupDiscount.cs" />
     <Compile Include="Diagnostics\SelfTest.TouchPos.GroupDiscount.Fixture.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleProductRoom.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

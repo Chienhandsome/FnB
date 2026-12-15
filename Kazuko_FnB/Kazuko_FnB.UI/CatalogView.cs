@@ -1143,10 +1143,11 @@ namespace Kazuko_FnB.UI
             _canEdit = AppSession.Can(ProductText.FunctionName, RoleModes.Edit);
             _canRemove = AppSession.Can(ProductText.FunctionName, RoleModes.Remove);
             _canViewBuyPrice = AppSession.Can("Xem giá nhập", RoleModes.View);
-            _productRows = _productRepo.LoadProducts();
-            _total = _productRows.Count;
             // BuildTree trước: BuildProductTable cần _nodes để tính đường đi nhóm.
             BuildTree(data);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _productRows = _trashShown ? _productRepo.LoadRecycledProducts() : _productRepo.LoadProducts();
+            _total = _productRows.Count;
             BuildProductColumns();
             BuildProductTable();
             ShowDetailTabs("DMATHANG");
@@ -1313,10 +1314,11 @@ namespace Kazuko_FnB.UI
             _canAdd = AppSession.Can(RoomRules.FunctionName, RoleModes.Add);
             _canEdit = AppSession.Can(RoomRules.FunctionName, RoleModes.Edit);
             _canRemove = AppSession.Can(RoomRules.FunctionName, RoleModes.Remove);
-            _roomRows = _roomRepo.LoadRooms();
-            _total = _roomRows.Count;
             // BuildTree trước: BuildRoomTable cần _nodes để tính đường đi khu vực.
             BuildTree(data);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _roomRows = _trashShown ? _roomRepo.LoadRecycledRooms() : _roomRepo.LoadRooms();
+            _total = _roomRows.Count;
             BuildRoomColumns();
             BuildRoomTable();
             // Các tab liên quan của bàn (như app gốc): Bảng giá theo bàn, Đặt hàng, Đơn hàng (5 form)…
@@ -1446,7 +1448,7 @@ namespace Kazuko_FnB.UI
                 foreach (TreeNode n in _tree.Nodes[0].Nodes)
                 {
                     string id = n.Tag as string;
-                    if (!string.IsNullOrEmpty(id) && id != UnsetTag)
+                    if (!string.IsNullOrEmpty(id) && id != UnsetTag && id != TrashTag)
                         ids.Add(id);
                 }
             }
@@ -1475,10 +1477,10 @@ namespace Kazuko_FnB.UI
 
         private void AddRoom()
         {
-            if (!_roomMode || !_canAdd)
+            if (!_roomMode || !_canAdd || _trashShown)
                 return;
             string areaId = SelectedGroupId();
-            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag)
+            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag || areaId == TrashTag)
             {
                 // Chưa chọn khu vực (đang ở "Tất cả"/"Chưa thiết lập") → hỏi khu vực trước (§2.1).
                 using (var picker = new AreaPickerDialog(AppSession.Current))
@@ -1504,7 +1506,7 @@ namespace Kazuko_FnB.UI
 
         private void EditRoom()
         {
-            if (!_roomMode || !_canEdit)
+            if (!_roomMode || !_canEdit || _trashShown)
                 return;
             RoomRow row = CurrentRoomRow();
             if (row == null)
@@ -1516,34 +1518,20 @@ namespace Kazuko_FnB.UI
         {
             if (!_roomMode || !_canRemove)
                 return;
+            if (_trashShown)
+            {
+                DeleteRoomPermanently();
+                return;
+            }
             RoomRow row = CurrentRoomRow();
             if (row == null)
                 return;
-            if (!Msg.Confirm(this, "Bạn có chắc chắn xóa bàn '" + row.Name + "' không?"))
-                return;
-            RoomDeleteResult result;
-            try
-            {
-                result = _roomRepo.DeleteRoom(
-                    row.Id,
-                    name => AuditText.RoomDeletedEntries(_databasePath, AppSession.Current, row.Id, name));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!result.Ok)
-            {
-                Msg.Warning(this, result.ErrorMessage);
-                return;
-            }
-            Reload();
+            MoveRoomToTrash(row);
         }
 
         private void QuickAddRooms()
         {
-            if (!_roomMode || !_canAdd)
+            if (!_roomMode || !_canAdd || _trashShown)
                 return;
             using (var dlg = new QuickAddRoomDialog(AppSession.Current))
             {
@@ -1577,7 +1565,7 @@ namespace Kazuko_FnB.UI
             if (!_roomMode || !_canEdit)
                 return;
             string areaId = SelectedGroupId();
-            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag)
+            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag || areaId == TrashTag)
                 return;
             AreaRow row = _areaRepo.Load(areaId);
             if (row == null)
@@ -1594,7 +1582,7 @@ namespace Kazuko_FnB.UI
             if (!_roomMode || !_canRemove)
                 return;
             string areaId = SelectedGroupId();
-            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag)
+            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag || areaId == TrashTag)
                 return;
             AreaRow row = _areaRepo.Load(areaId);
             if (row == null)
@@ -1629,8 +1617,8 @@ namespace Kazuko_FnB.UI
         {
             if (!_roomMode || !_canEdit)
                 return;
-            if (_tree.SelectedNode != null && _tree.SelectedNode.Tag as string != null
-                && (string)_tree.SelectedNode.Tag != UnsetTag)
+            string tag = _tree.SelectedNode == null ? null : _tree.SelectedNode.Tag as string;
+            if (!string.IsNullOrEmpty(tag) && tag != UnsetTag && tag != TrashTag)
                 _tree.SelectedNode.BeginEdit();
         }
 
@@ -1642,7 +1630,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
             string id = _tree.SelectedNode.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
             {
                 e.CancelEdit = true;
                 return;
@@ -1690,13 +1678,13 @@ namespace Kazuko_FnB.UI
             if (!_roomMode)
                 return;
             bool hasRow = CurrentRoomId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
-            _btnQuickAdd.Enabled = _canAdd;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            _btnQuickAdd.Enabled = _canAdd && !_trashShown;
             string areaId = SelectedGroupId();
-            bool realArea = !string.IsNullOrEmpty(areaId) && areaId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realArea = !string.IsNullOrEmpty(areaId) && areaId != UnsetTag && areaId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realArea;
             _groupDelete.Enabled = _canRemove && realArea;
             _tree.LabelEdit = _canEdit;
@@ -1789,7 +1777,7 @@ namespace Kazuko_FnB.UI
         private void UpdateRoomTreeMenuState()
         {
             string areaId = SelectedGroupId();
-            bool realArea = !string.IsNullOrEmpty(areaId) && areaId != UnsetTag;
+            bool realArea = !string.IsNullOrEmpty(areaId) && areaId != UnsetTag && areaId != TrashTag;
             foreach (ToolStripItem item in _roomTreeMenu.Items)
             {
                 var mi = item as ToolStripMenuItem;
@@ -1906,10 +1894,10 @@ namespace Kazuko_FnB.UI
 
         private void AddProduct()
         {
-            if (!_productMode || !_canAdd)
+            if (!_productMode || !_canAdd || _trashShown)
                 return;
             string groupId = SelectedGroupId();
-            if (string.IsNullOrEmpty(groupId) || groupId == UnsetTag)
+            if (string.IsNullOrEmpty(groupId) || groupId == UnsetTag || groupId == TrashTag)
             {
                 using (var picker = new ProductGroupPickerDialog(AppSession.Current))
                 {
@@ -1935,7 +1923,7 @@ namespace Kazuko_FnB.UI
 
         private void EditProduct()
         {
-            if (!_productMode || !_canEdit)
+            if (!_productMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentProductId();
             if (string.IsNullOrEmpty(id))
@@ -1947,31 +1935,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_productMode || !_canRemove)
                 return;
+            if (_trashShown)
+            {
+                DeleteProductPermanently();
+                return;
+            }
             ProductRow row = CurrentProductRow();
             if (row == null)
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
-                return;
-            ProductDeleteResult result;
-            try
-            {
-                result = _productRepo.DeleteProduct(row.Id,
-                    delegate (string deletedName)
-                    {
-                        return AuditText.ProductDeletedEntries(_databasePath, AppSession.Current, row.Id, deletedName);
-                    });
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!result.Ok)
-            {
-                Msg.Warning(this, result.ErrorMessage);
-                return;
-            }
-            RefreshProductAndSelect(null);
+            MoveProductToTrash(row);
         }
 
         private void UpdateProductButtons()
@@ -1979,14 +1951,14 @@ namespace Kazuko_FnB.UI
             if (!_productMode)
                 return;
             bool hasRow = CurrentProductId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnExcelAdd.Enabled = _canAdd;
-            _btnExcelImport.Enabled = _canEdit;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnExcelAdd.Enabled = _canAdd && !_trashShown;
+            _btnExcelImport.Enabled = _canEdit && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -2023,7 +1995,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_productMode || !_canAdd)
                 return;
-            if (parentId == UnsetTag)
+            if (parentId == UnsetTag || parentId == TrashTag)
                 parentId = null;
             ShowGroupDialog(null, parentId);
         }
@@ -2047,7 +2019,7 @@ namespace Kazuko_FnB.UI
             if (!_productMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             ProductGroupRow group = _groupRepo.Load(id);
             if (group == null)
@@ -2060,7 +2032,7 @@ namespace Kazuko_FnB.UI
             if (!_productMode || !_canRemove)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             ProductGroupRow group = _groupRepo.Load(id);
             if (group == null)
@@ -2092,7 +2064,7 @@ namespace Kazuko_FnB.UI
             if (!_productMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             if (_tree.SelectedNode != null)
                 _tree.SelectedNode.BeginEdit();
@@ -2138,7 +2110,7 @@ namespace Kazuko_FnB.UI
             if (!_productMode || e.Label == null)
                 return;
             string id = e.Node.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
             {
                 e.CancelEdit = true;
                 return;
@@ -2278,7 +2250,7 @@ namespace Kazuko_FnB.UI
             if (_treeMenu == null)
                 return;
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
             bool hasKids = _tree.SelectedNode != null && _tree.SelectedNode.Nodes.Count > 0;
             foreach (ToolStripItem item in _treeMenu.Items)
             {
@@ -2313,10 +2285,10 @@ namespace Kazuko_FnB.UI
             {
                 _grid.ClearSelection();
             }
-            if (_roomMode)
-                _roomGridMenu.Show(_grid, e.Location);
-            else if (_customerMode && _trashShown)
+            if ((_customerMode || _productMode || _roomMode) && _trashShown)
                 ShowTrashGridMenu(e.Location);
+            else if (_roomMode)
+                _roomGridMenu.Show(_grid, e.Location);
             else if (_customerMode)
                 _customerGridMenu.Show(_grid, e.Location);
             else if (IsFundCatalogMode)

@@ -22,11 +22,17 @@ namespace Kazuko_FnB.UI
         private bool _trashMenuBuilt;
 
         internal bool TrashShownForTest { get { return _trashShown; } }
+        internal bool SuppressTrashConfirmForTest { get; set; }
+
+        private bool ConfirmTrash(string text)
+        {
+            return SuppressTrashConfirmForTest || Msg.Confirm(this, text);
+        }
 
         /// <summary>Chế độ danh mục có cây đã làm thùng rác (nhóm sau bật thêm ở đây).</summary>
         private bool SupportsTreeTrash
         {
-            get { return _customerMode; }
+            get { return _customerMode || _productMode || _roomMode; }
         }
 
         private bool IsTrashNodeSelected
@@ -66,6 +72,10 @@ namespace Kazuko_FnB.UI
             _trashShown = want;
             if (_customerMode)
                 ReloadCustomerRowsForTrash();
+            else if (_productMode)
+                ReloadProductRowsForTrash();
+            else if (_roomMode)
+                ReloadRoomRowsForTrash();
             return true;
         }
 
@@ -76,10 +86,23 @@ namespace Kazuko_FnB.UI
                 return false;
             if (keyData == (Keys.Shift | Keys.Delete) || (keyData == Keys.Delete && _trashShown))
             {
-                if (_customerMode && !_tree.Focused)
+                if (!_tree.Focused)
                 {
-                    DeleteCustomerPermanently();
-                    return true;
+                    if (_customerMode)
+                    {
+                        DeleteCustomerPermanently();
+                        return true;
+                    }
+                    if (_productMode)
+                    {
+                        DeleteProductPermanently();
+                        return true;
+                    }
+                    if (_roomMode)
+                    {
+                        DeleteRoomPermanently();
+                        return true;
+                    }
                 }
             }
             return false;
@@ -116,12 +139,20 @@ namespace Kazuko_FnB.UI
         {
             if (_customerMode)
                 RestoreCustomerFromTrash();
+            else if (_productMode)
+                RestoreProductFromTrash();
+            else if (_roomMode)
+                RestoreRoomFromTrash();
         }
 
         private void DeleteSelectedPermanently()
         {
             if (_customerMode)
                 DeleteCustomerPermanently();
+            else if (_productMode)
+                DeleteProductPermanently();
+            else if (_roomMode)
+                DeleteRoomPermanently();
         }
     }
 }

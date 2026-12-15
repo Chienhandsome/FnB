@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// Mọi câu SQL tham số hóa; lưu mặt hàng + định lượng + cập nhật giá các mặt hàng chứa nó = MỘT transaction.
     /// Không DDL, không sửa schema. Mặt hàng hệ thống 'KM' (STATUS = 60) không hiện, không sửa/xóa.
     /// </summary>
-    public sealed class ProductRepository
+    public sealed partial class ProductRepository
     {
         /// <summary>Mặt hàng hệ thống "Khuyến mại tự động" (STATUS = 60).</summary>
         public const string SystemProductId = "KM";
@@ -233,9 +233,7 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrEmpty(code))
                 return false;
-            return DbHelper.Read(_databasePath, conn =>
-                DbHelper.Int(DbHelper.Scalar(conn, null,
-                    "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X", "@C", code, "@X", excludeId ?? "")) > 0);
+            return DbHelper.Read(_databasePath, conn => IsCodeTakenIn(conn, null, code, excludeId));
         }
 
         /// <summary>Tên đã tồn tại chưa (không phân biệt hoa/thường, giữ dấu tiếng Việt, cắt khoảng trắng — Q21)?</summary>
@@ -500,14 +498,14 @@ namespace Kazuko_FnB.Data
         public static bool IsCodeTakenIn(FbConnection conn, FbTransaction tx, string code, string excludeId)
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X", "@C", code, "@X", excludeId ?? "")) > 0;
+                "SELECT COUNT(*) FROM DMATHANG WHERE CODE = @C AND ID <> @X AND STATUS IS DISTINCT FROM @R", "@C", code, "@X", excludeId ?? "", "@R", RecycleBin.RecycledStatus)) > 0;
         }
 
         /// <summary>Mã sẵn có (MASANCO, mã vạch) không được trùng giữa các mặt hàng (SCOLUMN gốc: ALLOWDUPLICATE = NO).</summary>
         public static bool IsBarcodeTakenIn(FbConnection conn, FbTransaction tx, string barcode, string excludeId)
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DMATHANG WHERE MASANCO = @C AND ID <> @X", "@C", barcode, "@X", excludeId ?? "")) > 0;
+                "SELECT COUNT(*) FROM DMATHANG WHERE MASANCO = @C AND ID <> @X AND STATUS IS DISTINCT FROM @R", "@C", barcode, "@X", excludeId ?? "", "@R", RecycleBin.RecycledStatus)) > 0;
         }
 
         public static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
@@ -515,7 +513,7 @@ namespace Kazuko_FnB.Data
             string norm = ProductText.NormalizeName(name);
             if (norm.Length == 0)
                 return false;
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DMATHANG");
+            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DMATHANG WHERE STATUS IS DISTINCT FROM @R", "@R", RecycleBin.RecycledStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
