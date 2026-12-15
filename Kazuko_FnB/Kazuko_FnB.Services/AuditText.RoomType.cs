@@ -15,6 +15,12 @@ namespace Kazuko_FnB.Services
             return SingleEntry(databasePath, session, FuncRoomType, roomTypeId, name, note);
         }
 
+        public static List<ActivityLogEntry> RoomTypeRecycledEntries(
+            string databasePath, UserSession session, string roomTypeId, string name)
+        {
+            return SingleEntry(databasePath, session, FuncRoomType, roomTypeId, name, "Chuyển loại phòng vào thùng rác: " + (name ?? "").Trim());
+        }
+
         public static List<ActivityLogEntry> RoomTypeDeletedEntries(
             string databasePath, UserSession session, string roomTypeId, string name)
         {

@@ -1955,6 +1955,7 @@
     <Compile Include="Diagnostics\SelfTest.RecycleProductRoom.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup2.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup2.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup3.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

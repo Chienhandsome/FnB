@@ -8,11 +8,10 @@ namespace Kazuko_FnB.Data
 {
     /// <summary>
     /// Danh mục Tỉnh thành (DTINHTHANH), spec docs/specs/danh-muc-tinh-thanh/. Danh sách phẳng: chỉ ITEMTYPE 0/trống.
-    /// Xóa cứng (không thùng rác), chặn khi còn tham chiếu. Giá trị mặc định nằm ở STABLEDESC.DEFAULTID (dùng chung app gốc).
+    /// Xóa = đưa vào thùng rác (STATUS -30); xóa vĩnh viễn chặn khi còn tham chiếu. Giá trị mặc định nằm ở STABLEDESC.DEFAULTID (dùng chung app gốc).
     /// </summary>
     public sealed class ProvinceRepository
     {
-        private const int ActiveStatus = 30;
         private const string TableName = "DTINHTHANH";
         private const string ProvinceFilter = "(ITEMTYPE IS NULL OR ITEMTYPE = 0)";
 
@@ -33,11 +32,21 @@ namespace Kazuko_FnB.Data
 
         public List<ProvinceRow> LoadAll()
         {
+            return LoadByStatus(RecycleBin.ActiveStatus);
+        }
+
+        public List<ProvinceRow> LoadRecycled()
+        {
+            return LoadByStatus(RecycleBin.RecycledStatus);
+        }
+
+        private List<ProvinceRow> LoadByStatus(int status)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT ID, NAME, NOTE FROM DTINHTHANH WHERE STATUS = @S AND " + ProvinceFilter + " ORDER BY SORTORDER, NAME",
-                    "@S", ActiveStatus);
+                    "@S", status);
                 var list = new List<ProvinceRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     list.Add(RowFrom(r));
@@ -95,11 +104,8 @@ namespace Kazuko_FnB.Data
                     err = NameEmpty;
                     return;
                 }
-                // Cột NAME dùng collation UNICODE_CI_AI: so không phân biệt hoa thường và dấu.
-                int taken = DbHelper.Int(DbHelper.Scalar(conn, tx,
-                    "SELECT COUNT(*) FROM DTINHTHANH WHERE STATUS = @S AND " + ProvinceFilter + " AND NAME = @N AND ID <> @I",
-                    "@S", ActiveStatus, "@N", name, "@I", row.Id ?? ""));
-                if (taken > 0)
+                // Cột NAME dùng collation UNICODE_CI_AI: so không phân biệt hoa thường và dấu. Bản trong thùng rác không chặn.
+                if (IsNameTakenIn(conn, tx, name, row.Id))
                 {
                     err = NameDuplicate(name);
                     return;
@@ -114,14 +120,16 @@ namespace Kazuko_FnB.Data
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO DTINHTHANH (ID, NAME, NOTE, STATUS, USERCREATEDID, TIMECREATED, SORTORDER, PARENTID, PARENTDIR, " +
                         "ITEMTYPE, AUTOID) VALUES (@ID, @NAME, @NOTE, @STATUS, @UC, @TC, @SORT, '', '', 0, @AUTO)",
-                        "@ID", id, "@NAME", name, "@NOTE", note, "@STATUS", ActiveStatus, "@UC", actorId,
+                        "@ID", id, "@NAME", name, "@NOTE", note, "@STATUS", RecycleBin.ActiveStatus, "@UC", actorId,
                         "@TC", DbHelper.Now(), "@SORT", NextSortOrder(conn, tx), "@AUTO", autoId);
                 }
                 else
                 {
                     int updated = DbHelper.Exec(conn, tx,
-                        "UPDATE DTINHTHANH SET NAME = @NAME, NOTE = @NOTE, USERMODIFIEDID = @UM, TIMEMODIFIED = @TM WHERE ID = @ID",
-                        "@NAME", name, "@NOTE", note, "@UM", actorId, "@TM", DbHelper.Now(), "@ID", id);
+                        "UPDATE DTINHTHANH SET NAME = @NAME, NOTE = @NOTE, USERMODIFIEDID = @UM, TIMEMODIFIED = @TM " +
+                        "WHERE ID = @ID AND STATUS = @S",
+                        "@NAME", name, "@NOTE", note, "@UM", actorId, "@TM", DbHelper.Now(), "@ID", id,
+                        "@S", RecycleBin.ActiveStatus);
                     if (updated == 0)
                     {
                         err = Gone;
@@ -136,13 +144,54 @@ namespace Kazuko_FnB.Data
             return err == null ? savedId : null;
         }
 
+        /// <summary>Đưa vào thùng rác (không chặn vì đang dùng) và xóa mặc định nếu đang chọn. Trả null khi được, ngược lại trả lỗi.</summary>
+        public string MoveToRecycle(string id, string actorId, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
+            string error = null;
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                string name = NameOf(conn, tx, id);
+                if (name == null || RecycleBin.MoveIn(conn, tx, TableName, id, actorId) == 0)
+                {
+                    error = Gone;
+                    return;
+                }
+                ClearDefaultIfMatches(conn, tx, id);
+                InsertAudit(conn, tx, auditEntriesFactory, name);
+            });
+            return error;
+        }
+
+        /// <summary>Khôi phục từ thùng rác; chặn khi đã có tỉnh thành đang dùng trùng tên.</summary>
+        public string Restore(string id, string actorId)
+        {
+            string error = null;
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                string name = NameOf(conn, tx, id);
+                if (name == null)
+                {
+                    error = Gone;
+                    return;
+                }
+                if (IsNameTakenIn(conn, tx, name, id))
+                {
+                    error = RecycleText.RestoreDuplicate("tỉnh thành", name);
+                    return;
+                }
+                if (RecycleBin.RestoreIn(conn, tx, TableName, id, actorId) == 0)
+                    error = Gone;
+            });
+            return error;
+        }
+
         /// <summary>Xóa hẳn. Trả null khi xóa được, ngược lại trả thông báo chặn.</summary>
         public string Delete(string id, Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
         {
             string error = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
-                string name = DbHelper.Str(DbHelper.Scalar(conn, tx, "SELECT NAME FROM DTINHTHANH WHERE ID = @I", "@I", id));
+                string name = NameOf(conn, tx, id);
                 if (name == null)
                 {
                     error = Gone;
@@ -151,18 +200,37 @@ namespace Kazuko_FnB.Data
                 int refs = DbHelper.Int(DbHelper.Scalar(conn, tx, "SELECT COUNT(*) FROM DKHACHHANG WHERE DTINHTHANHID = @I", "@I", id))
                     + DbHelper.Int(DbHelper.Scalar(conn, tx, "SELECT COUNT(*) FROM DCHITIEUCHITIET WHERE DTINHTHANHID = @I", "@I", id))
                     + DbHelper.Int(DbHelper.Scalar(conn, tx,
-                        "SELECT COUNT(*) FROM DTINHTHANH WHERE PARENTID = @I AND STATUS = @S", "@I", id, "@S", ActiveStatus));
+                        "SELECT COUNT(*) FROM DTINHTHANH WHERE PARENTID = @I AND STATUS = @S", "@I", id, "@S", RecycleBin.ActiveStatus));
                 if (refs > 0)
                 {
                     error = ReferenceChecker.BlockedMessage("tỉnh thành", name, refs);
                     return;
                 }
                 DbHelper.Exec(conn, tx, "DELETE FROM DTINHTHANH WHERE ID = @I", "@I", id);
-                DbHelper.Exec(conn, tx,
-                    "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I", "@T", TableName, "@I", id);
+                ClearDefaultIfMatches(conn, tx, id);
                 InsertAudit(conn, tx, auditEntriesFactory, name);
             });
             return error;
+        }
+
+        private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
+        {
+            return DbHelper.Int(DbHelper.Scalar(conn, tx,
+                "SELECT COUNT(*) FROM DTINHTHANH WHERE STATUS = @S AND " + ProvinceFilter + " AND NAME = @N AND ID <> @I",
+                "@S", RecycleBin.ActiveStatus, "@N", name, "@I", excludeId ?? "")) > 0;
+        }
+
+        private static string NameOf(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return null;
+            return DbHelper.Str(DbHelper.Scalar(conn, tx, "SELECT NAME FROM DTINHTHANH WHERE ID = @I", "@I", id));
+        }
+
+        private static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I", "@T", TableName, "@I", id);
         }
 
         public string LoadDefaultId()

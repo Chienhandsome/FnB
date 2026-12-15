@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnEdit = new FlatButton { Text = "Sửa (F4)" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
         private readonly FlatButton _btnReload = new FlatButton { Text = "Làm mới (F5)" };
+        private readonly FlatButton _btnTrash = new FlatButton { Text = RecycleText.TrashNodeTitle };
         private readonly InputBox _search = new InputBox { Placeholder = "Tìm tên loại phòng (F3)" };
         private readonly DataGridView _grid = new DataGridView();
         private readonly ThemedContextMenu _menu = new ThemedContextMenu();
@@ -35,14 +36,14 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = (int)(48 * s), WrapContents = false };
-            foreach (FlatButton b in new[] { _btnAdd, _btnEdit, _btnRemove, _btnReload })
+            foreach (FlatButton b in Buttons)
             {
-                b.Size = new Size((int)(130 * s), (int)(36 * s));
+                b.Size = new Size((int)(112 * s), (int)(36 * s));
                 b.Margin = new Padding((int)(6 * s));
                 bar.Controls.Add(b);
             }
-            _search.Size = new Size((int)(260 * s), (int)(36 * s));
-            _search.Margin = new Padding((int)(18 * s), (int)(6 * s), (int)(6 * s), (int)(6 * s));
+            _search.Size = new Size((int)(240 * s), (int)(36 * s));
+            _search.Margin = new Padding((int)(12 * s), (int)(6 * s), (int)(6 * s), (int)(6 * s));
             bar.Controls.Add(_search);
 
             _grid.Dock = DockStyle.Fill;
@@ -71,6 +72,7 @@ namespace Kazuko_FnB.UI
             _btnEdit.Click += delegate { Edit(); };
             _btnRemove.Click += delegate { Remove(); };
             _btnReload.Click += delegate { Reload(SelectedId); };
+            _btnTrash.Click += delegate { OpenTrash(); };
             _search.TextChanged += delegate { Fill(SelectedId); };
             _grid.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
             {
@@ -96,10 +98,28 @@ namespace Kazuko_FnB.UI
         }
 
         internal DataGridView GridForTest { get { return _grid; } }
+        internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
+        internal FlatButton TrashButtonForTest { get { return _btnTrash; } }
+        internal bool SuppressTrashConfirmForTest { get; set; }
+
+        private FlatButton[] Buttons
+        {
+            get { return new[] { _btnAdd, _btnEdit, _btnRemove, _btnReload, _btnTrash }; }
+        }
 
         private static bool Can(int mode)
         {
             return AppSession.Can(RoomRules.FunctionName, mode);
+        }
+
+        private static bool CanDeletePermanently
+        {
+            get { return AppSession.Current != null && AppSession.Current.IsAdmin; }
+        }
+
+        private bool ConfirmTrash(string text)
+        {
+            return SuppressTrashConfirmForTest || Msg.Confirm(this, text);
         }
 
         private string SelectedId
@@ -118,7 +138,7 @@ namespace Kazuko_FnB.UI
             if (t == null)
                 return;
             ThemeApplier.Apply(this, t);
-            foreach (FlatButton b in new[] { _btnAdd, _btnEdit, _btnRemove, _btnReload })
+            foreach (FlatButton b in Buttons)
                 ThemeApplier.ApplyButton(b, t, null);
             ThemeApplier.ApplyGrid(_grid, t);
             _grid.Invalidate();
@@ -193,6 +213,7 @@ namespace Kazuko_FnB.UI
             _btnEdit.Enabled = has && (Can(RoleModes.Edit) || Can(RoleModes.View));
             _btnEdit.Text = has && !Can(RoleModes.Edit) ? "Xem (F4)" : "Sửa (F4)";
             _btnRemove.Enabled = has && Can(RoleModes.Remove);
+            _btnTrash.Enabled = Can(RoleModes.View);
         }
 
         private void Add()
@@ -235,13 +256,45 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        /// <summary>Xóa = đưa vào thùng rác (không chặn vì đang dùng).</summary>
         private void Remove()
         {
             string id = SelectedId;
             if (id == null || !Can(RoleModes.Remove))
                 return;
-            string name = Convert.ToString(_grid.CurrentRow.Cells[0].Value);
-            if (!Msg.Confirm(this, "Bạn có muốn xóa loại phòng '" + name + "' vĩnh viễn khỏi hệ thống không?"))
+            if (!ConfirmTrash(RecycleText.MoveConfirm(1)))
+                return;
+            try
+            {
+                string error = _repo.MoveToRecycle(
+                    id,
+                    AppSession.UserId,
+                    deletedName => AuditText.RoomTypeRecycledEntries(_session.DatabasePath, _session, id, deletedName));
+                if (error != null)
+                {
+                    Msg.Warning(this, error);
+                    return;
+                }
+            }
+            catch (DataAccessException ex)
+            {
+                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                return;
+            }
+            Reload(null);
+        }
+
+        private void DeletePermanentlySelected()
+        {
+            string id = SelectedId;
+            if (id == null || !Can(RoleModes.Remove))
+                return;
+            if (!CanDeletePermanently)
+            {
+                Msg.Warning(this, RecycleText.PermanentDeleteAdminOnly);
+                return;
+            }
+            if (!ConfirmTrash(RecycleText.PermanentConfirm(1)))
                 return;
             try
             {
@@ -262,10 +315,51 @@ namespace Kazuko_FnB.UI
             Reload(null);
         }
 
+        private void OpenTrash()
+        {
+            if (!Can(RoleModes.View))
+                return;
+            using (RecycleBinDialog dlg = CreateTrashDialog())
+            {
+                dlg.ShowDialog(FindForm());
+                if (dlg.Changed)
+                    Reload(SelectedId);
+            }
+        }
+
+        internal RecycleBinDialog CreateTrashDialogForTest()
+        {
+            return CreateTrashDialog();
+        }
+
+        private RecycleBinDialog CreateTrashDialog()
+        {
+            bool canRemove = Can(RoleModes.Remove);
+            return new RecycleBinDialog(
+                "Loại phòng",
+                LoadTrashItems,
+                id => _repo.Restore(id, AppSession.UserId),
+                id => _repo.Delete(
+                    id, name => AuditText.RoomTypeDeletedEntries(_session.DatabasePath, _session, id, name)),
+                _ => RecycleText.RestoreConfirm(1),
+                _ => RecycleText.PermanentConfirm(1),
+                canRemove,
+                canRemove && CanDeletePermanently);
+        }
+
+        private IList<LookupItem> LoadTrashItems()
+        {
+            var list = new List<LookupItem>();
+            foreach (RoomTypeRow row in _repo.LoadRecycled())
+                list.Add(new LookupItem { Id = row.Id, Name = row.Name });
+            return list;
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.Insert) { Add(); return true; }
             if (keyData == Keys.F4) { Edit(); return true; }
+            if (keyData == (Keys.Shift | Keys.Delete) && _grid.ContainsFocus) { DeletePermanentlySelected(); return true; }
             if (keyData == Keys.Delete && _grid.ContainsFocus) { Remove(); return true; }
             if (keyData == Keys.F5) { Reload(SelectedId); return true; }
             if (keyData == Keys.F3) { _search.Inner.Focus(); _search.Inner.SelectAll(); return true; }

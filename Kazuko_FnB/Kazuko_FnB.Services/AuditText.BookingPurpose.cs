@@ -15,6 +15,12 @@ namespace Kazuko_FnB.Services
             return SingleEntry(databasePath, session, FuncBookingPurpose, purposeId, name, note);
         }
 
+        public static List<ActivityLogEntry> BookingPurposeRecycledEntries(
+            string databasePath, UserSession session, string purposeId, string name)
+        {
+            return SingleEntry(databasePath, session, FuncBookingPurpose, purposeId, name, "Chuyển mục đích đặt vào thùng rác: " + (name ?? "").Trim());
+        }
+
         public static List<ActivityLogEntry> BookingPurposeDeletedEntries(
             string databasePath, UserSession session, string purposeId, string name)
         {

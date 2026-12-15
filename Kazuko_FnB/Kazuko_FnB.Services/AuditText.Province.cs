@@ -15,6 +15,12 @@ namespace Kazuko_FnB.Services
             return SingleEntry(databasePath, session, FuncProvince, provinceId, name, note);
         }
 
+        public static List<ActivityLogEntry> ProvinceRecycledEntries(
+            string databasePath, UserSession session, string provinceId, string name)
+        {
+            return SingleEntry(databasePath, session, FuncProvince, provinceId, name, "Chuyển tỉnh thành vào thùng rác: " + (name ?? "").Trim());
+        }
+
         public static List<ActivityLogEntry> ProvinceDeletedEntries(
             string databasePath, UserSession session, string provinceId, string name)
         {
