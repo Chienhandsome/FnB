@@ -50,14 +50,32 @@ namespace Kazuko_FnB.Services
             EInvoiceCallResult e = BkavResponse.Error(r);
             if (e != null)
                 return Done(c, e.Kind == EInvoiceCallKind.Unknown ? EInvoiceCallResult.Fail(e.Message) : e);
-            EInvoiceCallResult sym = EInvoiceProviderShared.ManualSymbols(cfg);
-            if (sym.Kind != EInvoiceCallKind.Success)
-                return Done(c, EInvoiceCallResult.Fail("Kết nối Bkav được, nhưng: " + sym.Message));
-            return Done(c, new EInvoiceCallResult { Kind = EInvoiceCallKind.Success, HttpStatus = r.HttpStatus, Message = "Kết nối Bkav thành công." });
+            string tmpl = (cfg.Get(EInvoiceProviderShared.KeyTemplateCode) ?? "").Trim();
+            string symText = (cfg.Get(EInvoiceProviderShared.KeySymbol) ?? "").Trim();
+            if (tmpl.Length > 0 || symText.Length > 0)
+            {
+                EInvoiceCallResult sym = EInvoiceProviderShared.ManualSymbols(cfg);
+                if (sym.Kind != EInvoiceCallKind.Success)
+                    return Done(c, EInvoiceCallResult.Fail("Kết nối Bkav được, nhưng: " + sym.Message));
+            }
+            return Done(c, new EInvoiceCallResult { Kind = EInvoiceCallKind.Success, HttpStatus = r.HttpStatus, Message = "Kết nối Bkav thành công (MST " + mst + ")." });
         }
 
         public EInvoiceCallResult GetSymbols(EInvoiceConnection cfg)
         {
+            string tmpl = (cfg.Get(EInvoiceProviderShared.KeyTemplateCode) ?? "").Trim();
+            string symText = (cfg.Get(EInvoiceProviderShared.KeySymbol) ?? "").Trim();
+            if (tmpl.Length == 0 && symText.Length == 0)
+            {
+                return new EInvoiceCallResult
+                {
+                    Kind = EInvoiceCallKind.Success,
+                    Symbols = new List<EInvoiceSymbol>
+                    {
+                        new EInvoiceSymbol { Id = "bkav-auto", Symbol = "", TemplateCode = "" }
+                    }
+                };
+            }
             return EInvoiceProviderShared.ManualSymbols(cfg);
         }
 

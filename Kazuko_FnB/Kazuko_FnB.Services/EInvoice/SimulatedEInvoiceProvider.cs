@@ -51,9 +51,12 @@ namespace Kazuko_FnB.Services
 
         public EInvoiceCallResult TestConnection(EInvoiceConnection cfg)
         {
-            if (string.IsNullOrWhiteSpace(cfg.Get(UnsupportedEInvoiceProvider.KeyTaxCode)))
+            string taxCode = (cfg.Get(UnsupportedEInvoiceProvider.KeyTaxCode) ?? "").Trim();
+            if (taxCode.Length == 0)
                 return EInvoiceCallResult.Fail("Thiếu mã số thuế bên bán.");
-            return new EInvoiceCallResult { Kind = EInvoiceCallKind.Success, Message = "Kết nối giả lập thành công.", HttpStatus = 200 };
+            if (string.Equals(taxCode, TaxFail, StringComparison.Ordinal))
+                return EInvoiceCallResult.Fail("Sai thông tin kết nối giả lập (MST " + taxCode + ").");
+            return new EInvoiceCallResult { Kind = EInvoiceCallKind.Success, Message = "Kết nối giả lập thành công (MST " + taxCode + ").", HttpStatus = 200 };
         }
 
         public EInvoiceCallResult GetSymbols(EInvoiceConnection cfg)

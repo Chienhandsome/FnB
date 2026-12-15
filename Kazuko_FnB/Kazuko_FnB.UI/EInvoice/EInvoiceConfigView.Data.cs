@@ -9,26 +9,17 @@ using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI
 {
+    /// <summary>Tải danh sách cửa hàng, ràng buộc sự kiện và đọc/ghi biểu mẫu cho <see cref="EInvoiceConfigView"/>.</summary>
     internal sealed partial class EInvoiceConfigView
     {
-        private sealed class StoreItem
-        {
-            public string Id;
-            public string Name;
-            public string State;
-            public bool Active;
-            public EInvoiceConnection Connection;
-
-            public override string ToString()
-            {
-                return string.IsNullOrEmpty(State) ? Name : Name + " · " + State;
-            }
-        }
-
         private EInvoiceService _service;
         private bool _filling;
         private bool _dirty;
+        private bool _busy;
         private bool? _testOk;
+        private DateTime? _lastTestAt;
+        private string _lastTestMessage;
+        private string _testedHash;
         private int _lastIndex = -1;
 
         private void WireEvents()
@@ -38,13 +29,41 @@ namespace Kazuko_FnB.UI
             {
                 if (_filling)
                     return;
-                ShowFields(CurrentProvider(), null);
+                IEInvoiceProvider p = CurrentProvider();
+                var store = _stores.SelectedItem as EInvoiceStoreItem;
+                EInvoiceConnection old = store != null && store.Connection != null && p != null && store.Connection.ProviderCode == p.Code
+                    ? store.Connection : null;
+                ShowFields(p, old);
+                _filling = true;
                 _symbol.Items.Clear();
-                UpdateModeControls();
+                _templateCodeBox.Text = "";
+                _symbolBox.Text = "";
+                _filling = false;
                 Touch();
+                LayoutRight(p);
+                UpdateSymbolPlaceholders();
+                UpdatePublishingAndModeControls();
             };
-            _symbol.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
+            _symbol.SelectedIndexChanged += delegate
+            {
+                if (_filling)
+                    return;
+                var sym = _symbol.SelectedItem as EInvoiceSymbol;
+                if (sym != null)
+                {
+                    _filling = true;
+                    _templateCodeBox.Text = sym.TemplateCode ?? "";
+                    _symbolBox.Text = sym.Symbol ?? "";
+                    _filling = false;
+                }
+                _dirty = true;
+                UpdatePublishingAndModeControls();
+            };
+            _templateCodeBox.TextChanged += delegate { OnManualSymbolTextChanged(); };
+            _symbolBox.TextChanged += delegate { OnManualSymbolTextChanged(); };
             _tax.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
+            _bkavCreateOnly.CheckedChanged += delegate { if (!_filling) _dirty = true; };
+            _bkavCreateSignHsm.CheckedChanged += delegate { if (!_filling) _dirty = true; };
             _active.CheckedChanged += delegate
             {
                 if (_filling)
@@ -61,20 +80,48 @@ namespace Kazuko_FnB.UI
             _test.Click += delegate { DoTest(); };
             _getSymbols.Click += delegate { DoGetSymbols(); };
             _save.Click += delegate { DoSave(); };
-            _revert.Click += delegate { ShowStore(_stores.SelectedItem as StoreItem); };
+            _revert.Click += delegate { ShowStore(_stores.SelectedItem as EInvoiceStoreItem); };
         }
 
-        /// <summary>Đổi nhà cung cấp hoặc ô kết nối thì phải kiểm tra lại (giao-dien §2).</summary>
+        private void OnManualSymbolTextChanged()
+        {
+            if (_filling)
+                return;
+            var sym = _symbol.SelectedItem as EInvoiceSymbol;
+            if (sym != null)
+            {
+                string t = (_templateCodeBox.Text ?? "").Trim();
+                string s = (_symbolBox.Text ?? "").Trim();
+                if (!string.Equals(sym.TemplateCode ?? "", t, StringComparison.Ordinal)
+                    || !string.Equals(sym.Symbol ?? "", s, StringComparison.Ordinal))
+                {
+                    _filling = true;
+                    _symbol.SelectedIndex = -1;
+                    _filling = false;
+                }
+            }
+            _dirty = true;
+            UpdatePublishingAndModeControls();
+        }
+
+        /// <summary>Đổi nhà cung cấp hoặc ô kết nối thì mất hiệu lực kiểm tra của thông tin cũ (§2.1).</summary>
         private void Touch()
         {
             _dirty = true;
             _testOk = null;
+            _lastTestAt = null;
+            _lastTestMessage = null;
+            _testedHash = null;
             _testResult.Text = "";
+            _toolTip.SetToolTip(_testResult, "");
+            UpdateSymbolPlaceholders();
+            UpdatePublishingAndModeControls();
+            PaintTestResult(ThemeManager.Current);
         }
 
         private void LoadAll()
         {
-            string keep = _stores.SelectedItem is StoreItem ? ((StoreItem)_stores.SelectedItem).Id : null;
+            string keep = _stores.SelectedItem is EInvoiceStoreItem ? ((EInvoiceStoreItem)_stores.SelectedItem).Id : null;
             List<EInvoiceConnection> conns;
             try
             {
@@ -88,13 +135,13 @@ namespace Kazuko_FnB.UI
                 _testResult.Text = "Không mở được dữ liệu hóa đơn điện tử: " + ex.Message;
                 _testOk = false;
             }
-            var items = new List<StoreItem> { Make("", "Tất cả (dùng chung)", conns) };
+            var items = new List<EInvoiceStoreItem> { Make("", "Tất cả (dùng chung)", conns) };
             if (_session.Stores != null)
                 foreach (StoreRecord st in _session.Stores)
                     items.Add(Make(st.Id, st.Name, conns));
             _filling = true;
             _stores.Items.Clear();
-            foreach (StoreItem it in items)
+            foreach (EInvoiceStoreItem it in items)
                 _stores.Items.Add(it);
             _filling = false;
             int idx = keep == null ? 0 : Math.Max(0, items.FindIndex(x => x.Id == keep));
@@ -102,19 +149,18 @@ namespace Kazuko_FnB.UI
             _stores.SelectedIndex = idx;
         }
 
-        private static StoreItem Make(string id, string name, List<EInvoiceConnection> conns)
+        private static EInvoiceStoreItem Make(string id, string name, List<EInvoiceConnection> conns)
         {
             EInvoiceConnection c = conns.FirstOrDefault(x => string.Equals(x.StoreId ?? "", id, StringComparison.OrdinalIgnoreCase));
-            return new StoreItem
+            EInvoiceConfigState state = EInvoiceConfigRules.GetState(c);
+            return new EInvoiceStoreItem
             {
                 Id = id,
                 Name = name,
                 Connection = c,
-                Active = c != null && c.IsActive,
-                State = c == null
-                    ? "Chưa cấu hình"
-                    : EInvoiceProviderRegistry.NameOf(c.ProviderCode)
-                        + (!c.IsActive ? " (tắt)" : c.Mode == EInvoiceIssueMode.Auto ? " · Tự động" : "")
+                State = state,
+                StateText = EInvoiceConfigRules.GetStateText(c, state),
+                ErrorTooltip = state == EInvoiceConfigState.TestError && c != null ? (c.LastTestMessage ?? "") : ""
             };
         }
 
@@ -130,10 +176,10 @@ namespace Kazuko_FnB.UI
                 return;
             }
             _lastIndex = _stores.SelectedIndex;
-            ShowStore(_stores.SelectedItem as StoreItem);
+            ShowStore(_stores.SelectedItem as EInvoiceStoreItem);
         }
 
-        private void ShowStore(StoreItem it)
+        private void ShowStore(EInvoiceStoreItem it)
         {
             if (it == null)
                 return;
@@ -144,13 +190,16 @@ namespace Kazuko_FnB.UI
                 _provider.SelectedItem = _provider.Items.Cast<Item>().FirstOrDefault(x => ((IEInvoiceProvider)x.Value).Code == c.ProviderCode);
             if (_provider.SelectedIndex < 0 && _provider.Items.Count > 0)
                 _provider.SelectedIndex = 0;
-            ShowFields(CurrentProvider(), c);
+            IEInvoiceProvider p = CurrentProvider();
+            ShowFields(p, c);
             _symbol.Items.Clear();
             if (c != null && !string.IsNullOrEmpty(c.SymbolId))
             {
                 _symbol.Items.Add(new EInvoiceSymbol { Id = c.SymbolId, Symbol = c.Symbol, TemplateCode = c.TemplateCode });
                 _symbol.SelectedIndex = 0;
             }
+            _templateCodeBox.Text = c == null ? "" : (c.TemplateCode ?? c.Get(EInvoiceProviderShared.KeyTemplateCode) ?? "");
+            _symbolBox.Text = c == null ? "" : (c.Symbol ?? c.Get(EInvoiceProviderShared.KeySymbol) ?? "");
             string tax = c == null ? "8" : c.DefaultTaxCode;
             _tax.SelectedItem = _tax.Items.Cast<Item>().FirstOrDefault(x => (string)x.Value == tax);
             _active.Checked = c != null && c.IsActive;
@@ -159,10 +208,38 @@ namespace Kazuko_FnB.UI
             _modeManual.Checked = !isAuto;
             _filling = false;
             _dirty = false;
-            UpdateModeControls();
-            // Kết nối đã lưu ở trạng thái Đang dùng thì đã từng kiểm tra thành công.
-            _testOk = c != null && c.IsActive ? (bool?)true : null;
-            _testResult.Text = _testOk == true ? "Đã kiểm tra khi lưu." : "";
+
+            string currentHash = c != null && p != null ? EInvoiceConfigRules.ComputeCredentialsHash(c, p) : "";
+            if (c != null && !string.IsNullOrEmpty(c.TestedHash) && string.Equals(c.TestedHash, currentHash, StringComparison.Ordinal))
+            {
+                _testOk = c.LastTestOk;
+                _lastTestAt = c.LastTestAt;
+                _lastTestMessage = c.LastTestMessage;
+                _testedHash = c.TestedHash;
+                _testResult.Text = !string.IsNullOrEmpty(c.LastTestMessage)
+                    ? c.LastTestMessage
+                    : (c.LastTestOk == true ? "Kết nối thành công." : c.LastTestOk == false ? "Lỗi kết nối." : "");
+            }
+            else if (c != null && c.IsActive && c.LastTestOk == null)
+            {
+                _testOk = true;
+                _lastTestAt = c.ModifiedAt;
+                _lastTestMessage = "Đã kiểm tra khi lưu.";
+                _testedHash = currentHash;
+                _testResult.Text = _lastTestMessage;
+            }
+            else
+            {
+                _testOk = null;
+                _lastTestAt = null;
+                _lastTestMessage = null;
+                _testedHash = null;
+                _testResult.Text = "";
+            }
+            _toolTip.SetToolTip(_testResult, _testResult.Text);
+            LayoutRight(p);
+            UpdateSymbolPlaceholders();
+            UpdatePublishingAndModeControls();
             PaintTestResult(ThemeManager.Current);
         }
 
@@ -176,196 +253,105 @@ namespace Kazuko_FnB.UI
         {
             bool was = _filling;
             _filling = true;
-            IList<EInvoiceProviderField> defs = p == null ? new List<EInvoiceProviderField>() : p.Fields;
+            bool sameProvider = c != null && p != null && string.Equals(c.ProviderCode, p.Code, StringComparison.Ordinal);
+            List<EInvoiceProviderField> defs = p == null || !p.Supported
+                ? new List<EInvoiceProviderField>()
+                : p.Fields.Where(f => !EInvoiceConfigRules.IsDedicatedUiField(p, f.Key)).ToList();
             for (int i = 0; i < _fields.Count; i++)
             {
                 FieldRow row = _fields[i];
                 EInvoiceProviderField f = i < defs.Count ? defs[i] : null;
                 row.Field = f;
-                row.Caption.Visible = f != null;
-                row.Box.Visible = f != null;
                 if (f == null)
                     continue;
                 row.Caption.Text = f.Label + (f.Required ? " *" : "");
                 row.Box.IsPassword = f.Secret;
-                row.Box.Text = c == null ? "" : (c.Get(f.Key) ?? "");
+                if (f.Secret)
+                {
+                    bool hasSaved = sameProvider && !string.IsNullOrEmpty(c.Get(f.Key));
+                    row.Box.Text = "";
+                    row.Box.Placeholder = hasSaved
+                        ? EInvoiceConfigRules.SecretSavedPlaceholder
+                        : EInvoiceConfigRules.SecretEmptyPlaceholder;
+                }
+                else
+                {
+                    row.Box.Placeholder = f.Placeholder ?? "";
+                    row.Box.Text = sameProvider ? (c.Get(f.Key) ?? "") : "";
+                }
             }
-            // Kéo phần dưới lên sát ô cuối cùng đang hiện, không để khoảng trống.
-            int shift = (int)((MaxFields - Math.Min(defs.Count, MaxFields)) * 40 * _scale);
-            foreach (KeyValuePair<Control, int> kv in _belowTops)
-                kv.Key.Top = kv.Value - shift;
+            if (EInvoiceConfigRules.IsBkav(p))
+            {
+                bool autoSign = sameProvider && EInvoiceConfigRules.IsBkavCreateOnly(c);
+                _bkavCreateOnly.Checked = autoSign;
+                _bkavCreateSignHsm.Checked = !autoSign;
+            }
             _filling = was;
         }
 
         private EInvoiceConnection ReadForm()
         {
-            var store = _stores.SelectedItem as StoreItem;
+            var store = _stores.SelectedItem as EInvoiceStoreItem;
+            EInvoiceConnection old = store == null ? null : store.Connection;
             IEInvoiceProvider p = CurrentProvider();
             var c = new EInvoiceConnection
             {
-                Id = store != null && store.Connection != null ? store.Connection.Id : null,
+                Id = old != null ? old.Id : null,
                 StoreId = store == null ? "" : store.Id,
                 ProviderCode = p == null ? null : p.Code,
                 DefaultTaxCode = _tax.SelectedItem is Item ? (string)((Item)_tax.SelectedItem).Value : null,
                 IsActive = _active.Checked,
                 Mode = _modeAuto.Checked ? EInvoiceIssueMode.Auto : EInvoiceIssueMode.Manual,
-                AutoSince = store != null && store.Connection != null ? store.Connection.AutoSince : null
+                AutoSince = old != null ? old.AutoSince : null
             };
-            var sym = _symbol.SelectedItem as EInvoiceSymbol;
-            if (sym != null)
-            {
-                c.SymbolId = sym.Id;
-                c.Symbol = sym.Symbol;
-                c.TemplateCode = sym.TemplateCode;
-            }
-            EInvoiceConnection old = store == null ? null : store.Connection;
             bool sameProvider = old != null && p != null && old.ProviderCode == p.Code;
             foreach (FieldRow row in _fields)
             {
                 if (row.Field == null)
                     continue;
                 string v = row.Box.Text.Trim();
-                // nghiep-vu §9: ô bí mật để trống khi lưu = giữ giá trị cũ.
+                // nghiep-vu §9 / hddt-appfood-kzpos §3.1: ô bí mật để trống khi lưu = giữ giá trị cũ.
                 if (v.Length == 0 && row.Field.Secret && sameProvider)
                     v = old.Get(row.Field.Key) ?? "";
                 c.Settings[row.Field.Key] = v;
             }
+            if (EInvoiceConfigRules.IsBkav(p))
+            {
+                // BkavEInvoiceProvider: autoSign="có" = Tạo hóa đơn (Bkav tự ký), "không" = Tạo & ký HSM (lệnh 205).
+                c.Settings[BkavEInvoiceProvider.KeyAutoSign] = _bkavCreateOnly.Checked ? "có" : "không";
+            }
+            else if (p != null && p.Supported)
+            {
+                string tmpl = (_templateCodeBox.Text ?? "").Trim();
+                string symText = (_symbolBox.Text ?? "").Trim();
+                var sym = _symbol.SelectedItem as EInvoiceSymbol;
+                if (sym != null && string.Equals(sym.TemplateCode ?? "", tmpl, StringComparison.Ordinal)
+                    && string.Equals(sym.Symbol ?? "", symText, StringComparison.Ordinal))
+                {
+                    c.SymbolId = sym.Id;
+                    c.Symbol = sym.Symbol;
+                    c.TemplateCode = sym.TemplateCode;
+                }
+                else if (tmpl.Length > 0 || symText.Length > 0)
+                {
+                    c.TemplateCode = tmpl;
+                    c.Symbol = symText;
+                    c.SymbolId = tmpl.Length > 0 && symText.Length > 0 ? (tmpl + "|" + symText) : null;
+                }
+                if (p.Fields.Any(f => f.Key == EInvoiceProviderShared.KeyTemplateCode))
+                    c.Settings[EInvoiceProviderShared.KeyTemplateCode] = tmpl;
+                if (p.Fields.Any(f => f.Key == EInvoiceProviderShared.KeySymbol))
+                    c.Settings[EInvoiceProviderShared.KeySymbol] = symText;
+            }
+            string hash = p != null ? EInvoiceConfigRules.ComputeCredentialsHash(c, p) : "";
+            if (!string.IsNullOrEmpty(_testedHash) && string.Equals(_testedHash, hash, StringComparison.Ordinal))
+            {
+                c.LastTestAt = _lastTestAt;
+                c.LastTestOk = _testOk;
+                c.LastTestMessage = _lastTestMessage;
+                c.TestedHash = _testedHash;
+            }
             return c;
-        }
-
-        private void DoTest()
-        {
-            if (_service == null)
-                return;
-            EInvoiceConnection c = ReadForm();
-            SetBusy(true, "Đang kiểm tra…");
-            EInvoiceUi.RunAsync(this, () => _service.TestConnection(c), (r, error) =>
-            {
-                SetBusy(false, null);
-                _testOk = error == null && r.Kind == EInvoiceCallKind.Success;
-                _testResult.Text = error ?? (r.Message ?? (_testOk == true ? "Kết nối thành công." : "Không kết nối được."));
-                PaintTestResult(ThemeManager.Current);
-            });
-        }
-
-        private void DoGetSymbols()
-        {
-            if (_service == null)
-                return;
-            EInvoiceConnection c = ReadForm();
-            SetBusy(true, "Đang lấy dải ký hiệu…");
-            EInvoiceUi.RunAsync(this, () => _service.GetSymbols(c), (r, error) =>
-            {
-                SetBusy(false, null);
-                if (error != null || r.Kind != EInvoiceCallKind.Success)
-                {
-                    Msg.Warning(FindForm(), error ?? r.Message ?? "Không lấy được dải ký hiệu.");
-                    return;
-                }
-                _symbol.Items.Clear();
-                if (r.Symbols != null)
-                    foreach (EInvoiceSymbol sym in r.Symbols)
-                        _symbol.Items.Add(sym);
-                if (_symbol.Items.Count > 0)
-                    _symbol.SelectedIndex = 0;
-                _dirty = true;
-            });
-        }
-
-        private void DoSave()
-        {
-            if (_service == null)
-                return;
-            var store = _stores.SelectedItem as StoreItem;
-            EInvoiceConnection old = store == null ? null : store.Connection;
-            EInvoiceConnection c = ReadForm();
-            string err;
-            try
-            {
-                err = _service.ValidateConnection(c, _session, _testOk == true);
-                if (err == null
-                    && c.IsActive
-                    && c.Mode == EInvoiceIssueMode.Auto
-                    && (old == null || old.Mode != EInvoiceIssueMode.Auto))
-                {
-                    string storeName = store == null ? "" : store.Name;
-                    if (!EInvoiceTextDialog.ConfirmAutoMode(FindForm(), storeName))
-                        return;
-                }
-                if (err == null)
-                    err = _service.SaveConnection(c, _session, _testOk == true);
-            }
-            catch (Exception ex)
-            {
-                err = "Không lưu được: " + ex.Message;
-            }
-            if (err != null)
-            {
-                Msg.Warning(FindForm(), err);
-                return;
-            }
-            _dirty = false;
-            LoadAll();
-            Msg.Info(FindForm(), "Đã lưu cấu hình kết nối hóa đơn điện tử.");
-        }
-
-        private void OnModeChanged()
-        {
-            if (_filling)
-                return;
-            _dirty = true;
-            UpdateModeControls();
-        }
-
-        private void UpdateModeControls()
-        {
-            string denyReason = EInvoiceAutoRules.CheckAutoAllowed(_active.Checked, CurrentProvider());
-            bool allowAuto = denyReason == null;
-            _modeAuto.Enabled = allowAuto;
-            if (!allowAuto && _modeAuto.Checked)
-            {
-                bool was = _filling;
-                _filling = true;
-                _modeManual.Checked = true;
-                _filling = was;
-            }
-            _modeNote.Text = _modeAuto.Checked
-                ? "Bill thanh toán xong tự xuất hóa đơn với người mua mặc định của bill. Chỉ áp dụng cho bill thanh toán từ lúc bật."
-                : "Thu ngân bấm Xuất HĐĐT cho từng bill.";
-            _toolTip.SetToolTip(_modeAuto, denyReason ?? "");
-            _toolTip.SetToolTip(_modePanel, denyReason ?? "");
-        }
-
-        private void SetBusy(bool busy, string text)
-        {
-            UseWaitCursor = busy;
-            foreach (FlatButton b in _buttons)
-                b.Enabled = !busy;
-            _stores.Enabled = !busy;
-            if (text != null)
-            {
-                _testOk = null;
-                _testResult.Text = text;
-                PaintTestResult(ThemeManager.Current);
-            }
-        }
-
-        private void PaintTestResult(ThemeTokens t)
-        {
-            _testResult.ForeColor = _testOk == true ? t.Success : _testOk == false ? t.Danger : t.TextMuted;
-        }
-
-        /// <summary>Chỉ dùng cho --render-screen: "store=N" chọn dòng cửa hàng, "provider=N".</summary>
-        internal void Preview(string option)
-        {
-            string[] parts = (option ?? "").Split(new[] { '=' }, 2);
-            int n;
-            if (parts.Length != 2 || !int.TryParse(parts[1], out n))
-                return;
-            if (parts[0] == "store" && n < _stores.Items.Count)
-                _stores.SelectedIndex = n;
-            if (parts[0] == "provider" && n < _provider.Items.Count)
-                _provider.SelectedIndex = n;
         }
     }
 }

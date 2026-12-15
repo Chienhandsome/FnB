@@ -183,8 +183,8 @@ namespace Kazuko_FnB.UI
             _clientId.Text = c.ClientId ?? "";
             _clientSecret.Text = "";
             _clientSecret.Placeholder = string.IsNullOrEmpty(c.ClientSecret)
-                ? "Nhập Client Secret"
-                : "Đã lưu (để trống khi lưu = giữ khóa cũ)";
+                ? EInvoiceConfigRules.SecretEmptyPlaceholder
+                : EInvoiceConfigRules.SecretSavedPlaceholder;
             _pollSeconds.Text = AppFoodSyncRules.ClampPollSeconds(c.PollSeconds).ToString(CultureInfo.InvariantCulture);
             _autoAccept.Checked = c.AutoAccept;
             _autoAcceptSeconds.Text = AppFoodSyncRules.ClampAutoAcceptSeconds(c.AutoAcceptSeconds).ToString(CultureInfo.InvariantCulture);
@@ -223,8 +223,8 @@ namespace Kazuko_FnB.UI
                 {
                     row.Box.Text = "";
                     row.Box.Placeholder = string.IsNullOrEmpty(c.Get(f.Key))
-                        ? (f.Placeholder ?? "")
-                        : "Đã lưu (để trống = giữ cũ)";
+                        ? (string.IsNullOrEmpty(f.Placeholder) ? EInvoiceConfigRules.SecretEmptyPlaceholder : f.Placeholder)
+                        : EInvoiceConfigRules.SecretSavedPlaceholder;
                 }
                 else
                 {
@@ -396,5 +396,8 @@ namespace Kazuko_FnB.UI
             int v;
             return int.TryParse((text ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out v) ? v : fallback;
         }
+
+        internal InputBox ClientSecretBoxForTest { get { return _clientSecret; } }
+        internal FlatButton SaveButtonForTest { get { return _btnSave; } }
     }
 }

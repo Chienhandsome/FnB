@@ -64,7 +64,7 @@ namespace Kazuko_FnB.Data
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT ID, DCUAHANGID, NHACUNGCAP, CAUHINH, BIMAT, KYHIEUID, KYHIEU, MAUSO, " +
-                    "THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, NGUOISUA, GIOSUA FROM HDDT_KETNOI");
+                    "THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, GIOKIEM, KETQUAKIEM, LOIKIEM, BAMKIEM, NGUOISUA, GIOSUA FROM HDDT_KETNOI");
                 var list = new List<EInvoiceConnectionRow>();
                 foreach (DataRow r in dt.Rows)
                 {
@@ -82,6 +82,10 @@ namespace Kazuko_FnB.Data
                             ? EInvoiceIssueMode.Manual
                             : (DbHelper.Int(r["CHEDO"]) == (int)EInvoiceIssueMode.Auto ? EInvoiceIssueMode.Auto : EInvoiceIssueMode.Manual),
                         AutoSince = r["MOCTUDONG"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["MOCTUDONG"]),
+                        LastTestAt = r["GIOKIEM"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOKIEM"]),
+                        LastTestOk = r["KETQUAKIEM"] is DBNull ? (bool?)null : (DbHelper.Int(r["KETQUAKIEM"]) == 1),
+                        LastTestMessage = DbHelper.Str(r["LOIKIEM"]),
+                        TestedHash = DbHelper.Str(r["BAMKIEM"]),
                         ModifiedBy = DbHelper.Str(r["NGUOISUA"]),
                         ModifiedAt = r["GIOSUA"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOSUA"])
                     };
@@ -119,6 +123,10 @@ namespace Kazuko_FnB.Data
                     "@D", c.IsActive ? 1 : 0,
                     "@CD", (int)c.Mode,
                     "@MT", c.AutoSince.HasValue ? (object)c.AutoSince.Value : null,
+                    "@GK", c.LastTestAt.HasValue ? (object)c.LastTestAt.Value : null,
+                    "@KQ", c.LastTestOk.HasValue ? (object)(c.LastTestOk.Value ? 1 : 0) : null,
+                    "@LK", Cut(c.LastTestMessage, 500),
+                    "@BK", Cut(c.TestedHash, 64),
                     "@U", Cut(c.ModifiedBy, 100),
                     "@G", DbHelper.Now(),
                     "@I", finalId
@@ -127,20 +135,34 @@ namespace Kazuko_FnB.Data
                 {
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO HDDT_KETNOI (ID, DCUAHANGID, NHACUNGCAP, MOITRUONG, CAUHINH, BIMAT, KYHIEUID, KYHIEU, " +
-                        "MAUSO, THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, NGUOISUA, GIOSUA) " +
-                        "VALUES (@I, @S, @P, @M, @C, @B, @KI, @K, @MS, @T, @D, @CD, @MT, @U, @G)",
+                        "MAUSO, THUESUAT, DANGDUNG, CHEDO, MOCTUDONG, GIOKIEM, KETQUAKIEM, LOIKIEM, BAMKIEM, NGUOISUA, GIOSUA) " +
+                        "VALUES (@I, @S, @P, @M, @C, @B, @KI, @K, @MS, @T, @D, @CD, @MT, @GK, @KQ, @LK, @BK, @U, @G)",
                         args);
                 }
                 else
                 {
                     DbHelper.Exec(conn, tx,
                         "UPDATE HDDT_KETNOI SET NHACUNGCAP = @P, MOITRUONG = @M, CAUHINH = @C, BIMAT = @B, KYHIEUID = @KI, " +
-                        "KYHIEU = @K, MAUSO = @MS, THUESUAT = @T, DANGDUNG = @D, CHEDO = @CD, MOCTUDONG = @MT, NGUOISUA = @U, GIOSUA = @G " +
+                        "KYHIEU = @K, MAUSO = @MS, THUESUAT = @T, DANGDUNG = @D, CHEDO = @CD, MOCTUDONG = @MT, " +
+                        "GIOKIEM = @GK, KETQUAKIEM = @KQ, LOIKIEM = @LK, BAMKIEM = @BK, NGUOISUA = @U, GIOSUA = @G " +
                         "WHERE ID = @I AND DCUAHANGID = @S",
                         args);
                 }
                 c.Id = finalId;
             });
+        }
+
+        /// <summary>Cập nhật kết quả kiểm tra kết nối gần nhất cho dòng HDDT_KETNOI đã lưu (không đổi DANGDUNG).</summary>
+        public void UpdateConnectionTest(string storeId, DateTime testedAt, bool ok, string message, string testedHash)
+        {
+            DbHelper.InTransaction(_path, (conn, tx) => DbHelper.Exec(conn, tx,
+                "UPDATE HDDT_KETNOI SET GIOKIEM = @GK, KETQUAKIEM = @KQ, LOIKIEM = @LK, BAMKIEM = @BK " +
+                "WHERE DCUAHANGID = @S",
+                "@GK", testedAt,
+                "@KQ", ok ? 1 : 0,
+                "@LK", Cut(message, 500),
+                "@BK", Cut(testedHash, 64),
+                "@S", storeId ?? ""));
         }
 
         // ------------------------------------------------------------------ Nhật ký
@@ -166,22 +188,39 @@ namespace Kazuko_FnB.Data
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT ID, HDDT_HOADONID, THOIGIAN, THAOTAC, MAHTTP, KETQUA, THONGBAO FROM HDDT_NHATKY " +
                     "WHERE HDDT_HOADONID = @H ORDER BY THOIGIAN, ID", "@H", recordId);
-                var list = new List<EInvoiceLogEntry>();
-                foreach (DataRow r in dt.Rows)
-                {
-                    list.Add(new EInvoiceLogEntry
-                    {
-                        Id = DbHelper.Str(r["ID"]),
-                        RecordId = DbHelper.Str(r["HDDT_HOADONID"]),
-                        Time = Convert.ToDateTime(r["THOIGIAN"]),
-                        Operation = DbHelper.Str(r["THAOTAC"]),
-                        HttpStatus = DbHelper.Int(r["MAHTTP"]),
-                        Result = DbHelper.Str(r["KETQUA"]),
-                        Message = DbHelper.Str(r["THONGBAO"])
-                    });
-                }
-                return list;
+                return ReadLogRows(dt);
             });
+        }
+
+        /// <summary>Nhật ký mức kết nối (HDDT_HOADONID IS NULL): kiểm tra kết nối, đổi chế độ, tắt do đổi thông tin.</summary>
+        public List<EInvoiceLogEntry> LoadConnectionLogs()
+        {
+            return DbHelper.Read(_path, conn =>
+            {
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT ID, HDDT_HOADONID, THOIGIAN, THAOTAC, MAHTTP, KETQUA, THONGBAO FROM HDDT_NHATKY " +
+                    "WHERE HDDT_HOADONID IS NULL ORDER BY THOIGIAN, ID");
+                return ReadLogRows(dt);
+            });
+        }
+
+        private static List<EInvoiceLogEntry> ReadLogRows(DataTable dt)
+        {
+            var list = new List<EInvoiceLogEntry>();
+            foreach (DataRow r in dt.Rows)
+            {
+                list.Add(new EInvoiceLogEntry
+                {
+                    Id = DbHelper.Str(r["ID"]),
+                    RecordId = DbHelper.Str(r["HDDT_HOADONID"]),
+                    Time = Convert.ToDateTime(r["THOIGIAN"]),
+                    Operation = DbHelper.Str(r["THAOTAC"]),
+                    HttpStatus = DbHelper.Int(r["MAHTTP"]),
+                    Result = DbHelper.Str(r["KETQUA"]),
+                    Message = DbHelper.Str(r["THONGBAO"])
+                });
+            }
+            return list;
         }
 
         internal static string Cut(string s, int max)

@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class EInvoiceStore
     {
         public const string Suffix = "_HDDT";
-        public const int SchemaVersion = 3;
+        public const int SchemaVersion = 4;
 
         private static readonly object CreateLock = new object();
 
@@ -118,6 +118,19 @@ namespace Kazuko_FnB.Data
             "UPDATE HDDT_PHIENBAN SET PHIENBAN = 3"
         };
 
+        /// <summary>
+        /// Phiên bản 4 (docs/specs/hddt-appfood-kzpos §2.1): giờ kiểm gần nhất (GIOKIEM), kết quả kiểm (KETQUAKIEM),
+        /// thông báo kiểm gần nhất (LOIKIEM) và băm thông tin đã kiểm (BAMKIEM) trên HDDT_KETNOI.
+        /// </summary>
+        private static readonly string[] UpgradeTo4 =
+        {
+            "ALTER TABLE HDDT_KETNOI ADD GIOKIEM TIMESTAMP",
+            "ALTER TABLE HDDT_KETNOI ADD KETQUAKIEM SMALLINT",
+            "ALTER TABLE HDDT_KETNOI ADD LOIKIEM VARCHAR(500)" + Utf,
+            "ALTER TABLE HDDT_KETNOI ADD BAMKIEM VARCHAR(64)" + Utf,
+            "UPDATE HDDT_PHIENBAN SET PHIENBAN = 4"
+        };
+
         /// <summary>Đường dẫn file HĐĐT đi kèm một CSDL: cùng thư mục, tên + "_HDDT.FDB".</summary>
         public static string PathFor(string databasePath)
         {
@@ -160,6 +173,8 @@ namespace Kazuko_FnB.Data
                             RunAll(conn, UpgradeTo2);
                         if (version < 3)
                             RunAll(conn, UpgradeTo3);
+                        if (version < 4)
+                            RunAll(conn, UpgradeTo4);
                     }
                 }
                 catch (FbException ex)

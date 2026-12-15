@@ -96,6 +96,7 @@
     <Compile Include="EInvoice\EInvoiceBuyerRules.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.cs" />
     <Compile Include="EInvoice\EInvoiceCalculator.MultiRate.cs" />
+    <Compile Include="EInvoice\EInvoiceConfigRules.cs" />
     <Compile Include="EInvoice\EInvoiceHttpClient.cs" />
     <Compile Include="EInvoice\EInvoiceProviderCommon.cs" />
     <Compile Include="EInvoice\EInvoiceProviderShared.cs" />

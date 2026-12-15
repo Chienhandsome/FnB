@@ -84,7 +84,7 @@ namespace Kazuko_FnB.Services
             return c ?? all.FirstOrDefault(x => x.IsActive && string.IsNullOrEmpty(x.StoreId));
         }
 
-        /// <summary>Kiểm dữ liệu kết nối trước khi lưu (dùng chung cho SaveConnection và UI xác nhận bật Tự động).</summary>
+        /// <summary>Kiểm dữ liệu kết nối trước khi lưu (ba lớp an toàn, hddt-appfood-kzpos §2.1).</summary>
         public string ValidateConnection(EInvoiceConnection c, UserSession actor, bool testedOk)
         {
             if (actor == null || !actor.IsAdmin)
@@ -92,20 +92,24 @@ namespace Kazuko_FnB.Services
             IEInvoiceProvider p = EInvoiceProviderRegistry.Find(c.ProviderCode);
             if (p == null)
                 return "Chưa chọn nhà cung cấp.";
+            if (!p.Supported)
+                return EInvoiceConfigRules.PlaceholderNotice(p.DisplayName);
             if (!EInvoiceTaxCodes.IsValid(c.DefaultTaxCode))
                 return "Chưa chọn thuế suất mặc định.";
+            // Lớp 1: lưu thông tin không cần kiểm tra kết nối, chỉ bắt buộc đủ ô xác thực bắt buộc.
+            foreach (EInvoiceProviderField f in p.Fields)
+            {
+                if (!EInvoiceConfigRules.IsCredentialField(f.Key))
+                    continue;
+                if (f.Required && string.IsNullOrWhiteSpace(c.Get(f.Key)))
+                    return "Chưa nhập " + f.Label + ".";
+            }
+            // Lớp 3: Bật phát hành chỉ được bật khi đã kiểm tra kết nối thành công cho đúng thông tin này và đã có dải ký hiệu.
             if (c.IsActive)
             {
-                if (!p.Supported)
-                    return p.DisplayName + " chưa được hỗ trợ, chưa đặt Đang dùng được.";
-                foreach (EInvoiceProviderField f in p.Fields)
-                {
-                    if (f.Required && string.IsNullOrWhiteSpace(c.Get(f.Key)))
-                        return "Chưa nhập " + f.Label + ".";
-                }
                 if (!testedOk)
-                    return "Bấm Kiểm tra kết nối thành công trước khi lưu ở trạng thái Đang dùng.";
-                if (string.IsNullOrEmpty(c.SymbolId))
+                    return "Bấm Kiểm tra kết nối thành công cho thông tin đang lưu trước khi Bật phát hành.";
+                if (EInvoiceConfigRules.RequiresSymbol(p) && !EInvoiceConfigRules.HasSymbolSelected(c, p))
                     return "Chưa chọn dải ký hiệu.";
                 if (c.Mode == EInvoiceIssueMode.Auto)
                 {
@@ -118,20 +122,54 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Lưu kết nối (chỉ admin, nghiep-vu §7). Đang dùng thì bắt buộc: nhà cung cấp đã hỗ trợ, đủ ô bắt buộc,
-        /// đã kiểm tra kết nối thành công sau lần sửa cuối, đã chọn dải ký hiệu. Áp luật chế độ phát hành (hddt-tu-dong §1).
+        /// Lưu kết nối (chỉ admin, nghiep-vu §7, hddt-appfood-kzpos §2.1).
+        /// Lưu được khi chưa kiểm tra kết nối (tắt phát hành). Đổi thông tin kết nối sau khi đã bật phát hành
+        /// mà chưa kiểm tra lại thành công thì tự tắt phát hành (DANGDUNG = 0) và ghi nhật ký "Tắt do đổi thông tin".
         /// Trả thông báo lỗi hoặc null.
         /// </summary>
         public string SaveConnection(EInvoiceConnection c, UserSession actor, bool testedOk)
         {
-            string err = ValidateConnection(c, actor, testedOk);
+            IEInvoiceProvider p = EInvoiceProviderRegistry.Find(c == null ? null : c.ProviderCode);
+            string storeId = c == null ? "" : (c.StoreId ?? "");
+            EInvoiceConnection existing = LoadConnections()
+                .FirstOrDefault(x => string.Equals(x.StoreId ?? "", storeId, StringComparison.OrdinalIgnoreCase));
+
+            bool credentialsChanged = EInvoiceConfigRules.HasCredentialsChanged(existing, c);
+            string currentHash = p != null ? EInvoiceConfigRules.ComputeCredentialsHash(c, p) : "";
+
+            if (!credentialsChanged && existing != null && string.IsNullOrEmpty(c.TestedHash) && !string.IsNullOrEmpty(existing.TestedHash))
+            {
+                c.LastTestAt = existing.LastTestAt;
+                c.LastTestOk = existing.LastTestOk;
+                c.LastTestMessage = existing.LastTestMessage;
+                c.TestedHash = existing.TestedHash;
+            }
+
+            // Băm kiểm tra có khớp thông tin hiện tại không.
+            bool testMatchesCurrent = testedOk
+                && ((c.LastTestOk == true && string.Equals(c.TestedHash, currentHash, StringComparison.Ordinal))
+                    || (!credentialsChanged && existing != null && existing.IsActive && existing.LastTestOk == null && string.IsNullOrEmpty(existing.TestedHash)));
+
+            bool autoDisabledByChange = false;
+            if (existing != null && existing.IsActive && credentialsChanged && !testMatchesCurrent)
+            {
+                c.IsActive = false;
+                c.Mode = EInvoiceIssueMode.Manual;
+                autoDisabledByChange = true;
+            }
+
+            if (credentialsChanged && !string.Equals(c.TestedHash, currentHash, StringComparison.Ordinal))
+            {
+                c.LastTestAt = null;
+                c.LastTestOk = null;
+                c.LastTestMessage = null;
+                c.TestedHash = null;
+            }
+
+            string err = ValidateConnection(c, actor, testMatchesCurrent);
             if (err != null)
                 return err;
 
-            IEInvoiceProvider p = EInvoiceProviderRegistry.Find(c.ProviderCode);
-            string storeId = c.StoreId ?? "";
-            EInvoiceConnection existing = LoadConnections()
-                .FirstOrDefault(x => string.Equals(x.StoreId ?? "", storeId, StringComparison.OrdinalIgnoreCase));
             bool modeChanged;
             string modeErr = EInvoiceAutoRules.ApplyModeRules(existing, c, p, DbHelper.Now(), out modeChanged);
             if (modeErr != null)
@@ -151,6 +189,15 @@ namespace Kazuko_FnB.Services
             }
             c.ModifiedBy = actor.UserName;
             _repo.SaveConnection(c, EInvoiceSettingsCodec.Encode(pub), EInvoiceSecretProtector.Protect(EInvoiceSettingsCodec.Encode(secret)));
+            if (autoDisabledByChange)
+            {
+                string storeLabel = string.IsNullOrEmpty(storeId) ? "(dùng chung)" : storeId;
+                Log(null, "Tắt phát hành", new EInvoiceCallResult
+                {
+                    Kind = EInvoiceCallKind.Success,
+                    Message = EInvoiceConfigRules.AutoDisableLogReason + " (" + actor.UserName + ", cửa hàng " + storeLabel + ")"
+                });
+            }
             if (modeChanged)
             {
                 string storeLabel = string.IsNullOrEmpty(storeId) ? "(dùng chung)" : storeId;
@@ -163,6 +210,27 @@ namespace Kazuko_FnB.Services
             }
             EInvoiceAutoSignal.ConfigChanged();
             return null;
+        }
+
+        /// <summary>Ghi nhận kết quả kiểm tra kết nối vào dòng HDDT_KETNOI đã lưu nếu trùng đúng băm thông tin.</summary>
+        public void RecordTestResult(string storeId, string testedHash, bool ok, string message)
+        {
+            if (string.IsNullOrEmpty(testedHash))
+                return;
+            string sid = storeId ?? "";
+            EInvoiceConnection existing = LoadConnections()
+                .FirstOrDefault(x => string.Equals(x.StoreId ?? "", sid, StringComparison.OrdinalIgnoreCase));
+            if (existing == null)
+                return;
+            IEInvoiceProvider p = EInvoiceProviderRegistry.Find(existing.ProviderCode);
+            if (!string.Equals(EInvoiceConfigRules.ComputeCredentialsHash(existing, p), testedHash, StringComparison.Ordinal))
+                return;
+            _repo.UpdateConnectionTest(sid, DbHelper.Now(), ok, message ?? "", testedHash);
+        }
+
+        public List<EInvoiceLogEntry> GetConnectionLogs()
+        {
+            return _repo.LoadConnectionLogs();
         }
 
         public EInvoiceCallResult TestConnection(EInvoiceConnection c)

@@ -48,7 +48,7 @@ namespace Kazuko_FnB.UI
         private readonly InputBox _accountName = new InputBox { Placeholder = "Tên cửa hàng hiển thị (tùy chọn)" };
         private readonly InputBox _merchantId = new InputBox { Placeholder = "Mã cửa hàng trên hãng (bắt buộc khi Tự động)" };
         private readonly InputBox _clientId = new InputBox { Placeholder = "Client ID đối tác" };
-        private readonly InputBox _clientSecret = new InputBox { IsPassword = true, Placeholder = "Để trống khi lưu = giữ khóa cũ" };
+        private readonly InputBox _clientSecret = new InputBox { IsPassword = true, Placeholder = EInvoiceConfigRules.SecretEmptyPlaceholder };
         private readonly List<FieldRow> _extraFields = new List<FieldRow>();
         private readonly InputBox _pollSeconds = new InputBox();
         private readonly ThemedCheckBox _autoAccept = new ThemedCheckBox { Text = "Tự nhận đơn mới", AutoSize = true };

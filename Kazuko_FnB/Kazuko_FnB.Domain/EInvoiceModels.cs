@@ -122,6 +122,16 @@ namespace Kazuko_FnB.Domain
         Auto = 1
     }
 
+    /// <summary>5 mức trạng thái kết nối HĐĐT trên danh sách cửa hàng (docs/specs/hddt-appfood-kzpos §2.1).</summary>
+    public enum EInvoiceConfigState
+    {
+        Pending = 0,
+        SavedUntested = 1,
+        TestedNotActive = 2,
+        Active = 3,
+        TestError = 4
+    }
+
     /// <summary>Trạng thái một bill trong hàng đợi tự động HDDT_TUDONG (docs/specs/hddt-tu-dong/nghiep-vu.md §5).</summary>
     public enum EInvoiceAutoState
     {
@@ -151,6 +161,12 @@ namespace Kazuko_FnB.Domain
         public bool IsActive { get; set; }
         public EInvoiceIssueMode Mode { get; set; }
         public DateTime? AutoSince { get; set; }
+        public DateTime? LastTestAt { get; set; }
+        /// <summary>null = chưa kiểm, true = thành công, false = lỗi.</summary>
+        public bool? LastTestOk { get; set; }
+        public string LastTestMessage { get; set; }
+        /// <summary>Băm SHA-256 thông tin kết nối tại lần kiểm tra gần nhất.</summary>
+        public string TestedHash { get; set; }
         public string ModifiedBy { get; set; }
         public DateTime? ModifiedAt { get; set; }
 
