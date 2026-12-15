@@ -193,14 +193,14 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             List<TemplateObjInfo> map = ParseTemplateObjectMap(tpl.TemplateXml);
             string actualTotal;
-            actualTotal = doc.TongCong.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            actualTotal = ReportMoney(doc.TongCong);
             bool totalOk = PageTextsContain(textsPaid, actualTotal);
             string actualDeposit;
-            actualDeposit = doc.DatTruoc.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            actualDeposit = ReportMoney(doc.DatTruoc);
             bool depOk = PageTextsContain(textsPaid, actualDeposit);
             decimal expectedNewDebt = doc.NoCu + doc.CongNo;
             string actualDebt;
-            actualDebt = expectedNewDebt.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            actualDebt = ReportMoney(expectedNewDebt);
             bool debtOk = PageTextsContain(textsPaid, actualDebt);
 
             bool itemsOk = PageTextsContain(textsPaid, "Pho Bo PRT " + fx.Tag)
