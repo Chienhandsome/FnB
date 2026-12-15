@@ -78,7 +78,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 _name.Text = _row.Name ?? "";
                 _image.SelectedId = _row.ImageId;
-                _icon.SelectId(_row.IconId);
+                _icon.SelectId(string.IsNullOrEmpty(_row.Id) && string.IsNullOrEmpty(_row.IconId) ? DefaultIconIdForNew() : _row.IconId);
                 // Giá trị lạ (vd 30 do bản clone cũ đã ghi) hiện mặc định "Trên"; lưu lại sẽ chuẩn hóa về 0.
                 _rTabBottom.Checked = _row.ShowTab == 1;
                 _rTabTop.Checked = _row.ShowTab != 1;

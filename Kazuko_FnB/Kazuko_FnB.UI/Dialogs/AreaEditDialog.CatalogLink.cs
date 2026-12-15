@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -12,6 +14,17 @@ namespace Kazuko_FnB.UI.Dialogs
         private void AttachCatalogLinks()
         {
             _warehouse.CatalogLink = CatalogLinks.Warehouses(_session, LoadWarehouseLookupItems);
+        }
+
+        /// <summary>Khu vực mới: chọn sẵn biểu tượng "Table" (yeu-cau-14-12-toi.md #8; ô bàn vẽ bằng biểu tượng khu vực).</summary>
+        private string DefaultIconIdForNew()
+        {
+            if (_icons == null)
+                return null;
+            foreach (AreaIconRow i in _icons)
+                if (string.Equals((i.Name ?? "").Trim(), DefaultIcons.TableIconName, StringComparison.OrdinalIgnoreCase))
+                    return i.Id;
+            return null;
         }
 
         private IList<LookupItem> LoadWarehouseLookupItems()
