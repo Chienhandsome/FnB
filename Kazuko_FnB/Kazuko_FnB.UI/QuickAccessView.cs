@@ -19,6 +19,7 @@ namespace Kazuko_FnB.UI
         private readonly Image _banner = BrandLogo.Banner;
         private Bitmap _bannerCache;
         private Rectangle _bannerBase;      // vị trí banner (chưa cộng độ lệch cuộn)
+        private Color _bannerBorderColor = Color.Empty;
         private int _lastContentHeight = -1;
 
         public event EventHandler<MenuNode> ItemClicked;
@@ -150,17 +151,25 @@ namespace Kazuko_FnB.UI
 
         public void ApplyTheme(ThemeTokens t, Color page)
         {
-            Color strong = Draw.StrongBorder(t);
+            Color white = Draw.Lighten(t.Surface, 1f);
+            Color cardBorder = Draw.Mix(t.Border, t.Primary, 0.22f);
+            Color rowFill = Draw.Mix(white, t.Neutral, 0.04f);
+            Color rowBorder = Draw.Mix(Draw.Mix(white, t.Neutral, 0.22f), t.Border, 0.18f);
+            Color tileBorder = Draw.Mix(Draw.Mix(white, t.Neutral, 0.20f), t.Border, 0.35f);
+
+            _bannerBorderColor = cardBorder;
             BackColor = page;
             foreach (QuickAccessCard c in _cards)
             {
                 c.PageColor = page;
-                c.SurfaceColor = Color.White;
-                c.HeaderColor = t.Primary; // dải tiêu đề nền màu chính, chữ trắng (ảnh mẫu 13/12)
+                c.SurfaceColor = white;
+                c.HeaderColor = t.Primary;
                 c.HeaderTextColor = t.OnPrimary;
-                c.BorderColor = strong;
-                c.RowColor = t.Background;
-                c.RowHoverColor = Draw.Mix(t.Surface, t.Primary, 0.16f);
+                c.BorderColor = cardBorder;
+                c.PanelBackColor = Draw.Mix(white, t.Primary, 0.07f);
+                c.RowColor = rowFill;
+                c.RowBorderColor = rowBorder;
+                c.RowHoverColor = Draw.Mix(white, t.Primary, 0.10f);
                 c.TextColor = t.Text;
                 c.AccentColor = t.Primary;
                 c.GradientFrom = Draw.GradFrom(t);
@@ -169,14 +178,21 @@ namespace Kazuko_FnB.UI
                 c.BadgeForeColor = t.OnPrimary;
                 c.Invalidate();
             }
-            foreach (StatTile st in _tiles)
+
+            Color[] tones = { t.Success, t.Info, t.RolePrint, t.Danger, t.Warning };
+            for (int i = 0; i < _tiles.Count; i++)
             {
+                StatTile st = _tiles[i];
+                bool isAlert = i == TileLowStock;
+                Color tone = tones[i % tones.Length];
                 st.PageColor = page;
-                st.SurfaceColor = Color.White;
-                st.BorderColor = strong;
-                st.CaptionColor = t.TextMuted;
-                st.ValueColor = t.Text;
-                st.AccentFrom = Draw.GradFrom(t);
+                st.SurfaceColor = isAlert ? Draw.Mix(white, t.Danger, 0.055f) : white;
+                st.BorderColor = isAlert ? Draw.Mix(white, t.Danger, 0.28f) : tileBorder;
+                st.IconBackColor = Draw.Mix(white, tone, isAlert ? 0.14f : 0.13f);
+                st.CaptionColor = isAlert ? Draw.Mix(t.Text, t.Danger, 0.25f) : t.Text;
+                st.ValueColor = isAlert ? t.Danger : t.Primary;
+                st.UnitColor = isAlert ? Draw.Mix(t.Text, t.Danger, 0.35f) : t.Text;
+                st.AccentFrom = isAlert ? t.Danger : t.Primary;
                 st.AccentTo = Draw.GradTo(t);
                 st.Invalidate();
             }
@@ -213,14 +229,15 @@ namespace Kazuko_FnB.UI
             }
 
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var rf = new RectangleF(r.X + 1f, r.Y + 1f, r.Width - 2f, r.Height - 2f);
-            using (var path = Draw.Rounded(rf, 12 * s))
+            var rf = new RectangleF(r.X + 0.6f * s, r.Y + 0.6f * s, r.Width - 1.2f * s, r.Height - 1.2f * s);
+            using (var path = Draw.Rounded(rf, 10f * s))
             {
                 var oldClip = g.Clip;
                 g.SetClip(path, System.Drawing.Drawing2D.CombineMode.Intersect);
                 g.DrawImageUnscaled(_bannerCache, r.Location);
                 g.Clip = oldClip;
-                using (var pen = new Pen(Draw.StrongBorder(ThemeManager.Current), 1.8f * s))
+                Color borderCol = _bannerBorderColor.IsEmpty ? Draw.StrongBorder(ThemeManager.Current) : _bannerBorderColor;
+                using (var pen = new Pen(borderCol, 1.1f * s))
                     g.DrawPath(pen, path);
             }
         }
@@ -234,8 +251,8 @@ namespace Kazuko_FnB.UI
         private void LayoutCards()
         {
             float s = S;
-            int pad = (int)(24 * s);
-            int gap = (int)(18 * s);
+            int pad = (int)(2 * s);
+            int gap = (int)(7 * s);
             int width = ClientSize.Width;
             if (width <= 0)
                 return;
@@ -243,17 +260,17 @@ namespace Kazuko_FnB.UI
             int ox = AutoScrollPosition.X, oy = AutoScrollPosition.Y;
 
             int avail = width - pad * 2;
-            int cols = Math.Max(1, Math.Min(4, (avail + gap) / ((int)(300 * s) + gap)));
+            int cols = Math.Max(1, Math.Min(4, (avail + gap) / ((int)(290 * s) + gap)));
             cols = Math.Min(cols, Math.Max(1, _cards.Count));
             int cardW = (avail - gap * (cols - 1)) / cols;
 
             int fitH = Math.Max(0, ClientSize.Height);
-            int top0 = (int)(14 * s);
+            int top0 = (int)(2 * s);
 
-            // Banner (thay cho tiêu đề): cao tối đa ~104px, co lại khi thiếu chỗ.
+            // Banner (thay cho tiêu đề): cao tối đa ~92px, co lại khi thiếu chỗ.
             float ratio = _banner == null ? 0f : _banner.Width / (float)_banner.Height;
-            int bannerMax = _banner == null ? 0 : Math.Min((int)(avail / ratio), (int)(104 * s));
-            int bannerMin = _banner == null ? 0 : (int)(56 * s);
+            int bannerMax = _banner == null ? 0 : Math.Min((int)(avail / ratio), (int)(92 * s));
+            int bannerMin = _banner == null ? 0 : (int)(52 * s);
             int bannerH = bannerMax;
 
             // Không cuộn dọc: nén theo từng bậc cho tới khi vừa khung nhìn:
@@ -277,7 +294,7 @@ namespace Kazuko_FnB.UI
                         if (bannerH > bannerMin) bannerH = Math.Max(bannerMin, bannerH - (int)(6 * s)); else stage++;
                         break;
                     case 3:
-                        if (tileScale > 0.72f) { tileScale -= 0.04f; vgap = Math.Max((int)(10 * s), vgap - (int)(2 * s)); } else stage++;
+                        if (tileScale > 0.72f) { tileScale -= 0.04f; vgap = Math.Max((int)(4 * s), vgap - (int)(1 * s)); } else stage++;
                         break;
                     case 4:
                         if (density > 0.5f) density -= 0.04f; else stage++;
@@ -315,6 +332,7 @@ namespace Kazuko_FnB.UI
         private int PlaceCards(int cols, int cardW, int pad, int gap, int vgap, float tileScale, int top, float density, int ox, int oy, bool apply)
         {
             float s = S;
+            int avail = Math.Max(0, ClientSize.Width - pad * 2);
             int y = top;
             int i = 0;
             foreach (QuickAccessCard c in _cards)
@@ -326,25 +344,32 @@ namespace Kazuko_FnB.UI
                 for (int k = 0; k < n; k++)
                     rowH = Math.Max(rowH, _cards[i + k].RequiredHeight(s));
                 if (apply)
+                {
                     for (int k = 0; k < n; k++)
-                        _cards[i + k].SetBounds(pad + k * (cardW + gap) + ox, y + oy, cardW, rowH);
+                    {
+                        int cx = pad + k * (cardW + gap);
+                        int cw = (k == cols - 1 && cols > 1) ? Math.Max(cardW, pad + avail - cx) : cardW;
+                        _cards[i + k].SetBounds(cx + ox, y + oy, cw, rowH);
+                    }
+                }
                 y += rowH + vgap;
                 i += n;
             }
 
             // Hàng ô thống kê nhỏ ở cuối: 5 ô một hàng; màn hẹp thì 3 ô hàng trên, 2 ô hàng dưới (căn trái).
-            int avail = cardW * cols + gap * (cols - 1);
             int tileCols = avail >= (int)(900 * s) ? _tiles.Count : 3;
             int tileRows = (_tiles.Count + tileCols - 1) / tileCols;
-            int tileGap = (int)(12 * s);
-            int tileH = (int)(76 * s * tileScale);
+            int tileGap = gap;
+            int tileH = (int)(68 * s * tileScale);
             if (apply)
             {
                 int tw = (avail - tileGap * (tileCols - 1)) / tileCols;
                 for (int t = 0; t < _tiles.Count; t++)
                 {
                     int row = t / tileCols, col = t % tileCols;
-                    _tiles[t].SetBounds(pad + col * (tw + tileGap) + ox, y + row * (tileH + tileGap) + oy, tw, tileH);
+                    int tx = pad + col * (tw + tileGap);
+                    int w = (col == tileCols - 1 && tileCols > 1) ? Math.Max(tw, pad + avail - tx) : tw;
+                    _tiles[t].SetBounds(tx + ox, y + row * (tileH + tileGap) + oy, w, tileH);
                 }
             }
             return y + tileRows * tileH + (tileRows - 1) * tileGap + pad;

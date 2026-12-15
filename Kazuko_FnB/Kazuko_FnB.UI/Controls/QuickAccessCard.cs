@@ -36,7 +36,9 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Màu chữ trên dải tiêu đề (nền màu chính).</summary>
         public Color HeaderTextColor { get; set; }
         public Color BorderColor { get; set; }
+        public Color PanelBackColor { get; set; }
         public Color RowColor { get; set; }
+        public Color RowBorderColor { get; set; }
         public Color RowHoverColor { get; set; }
         public Color TextColor { get; set; }
         public Color AccentColor { get; set; }
@@ -66,16 +68,18 @@ namespace Kazuko_FnB.UI.Controls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            _titleFont = AppFonts.Body(12.5f);
-            _rowFont = AppFonts.Bold(10f);
-            _iconFont = new Font(Draw.IconFont, 13f);
-            _badgeFont = new Font(Draw.IconFont, 11f);
+            _titleFont = AppFonts.Bold(11f);
+            _rowFont = AppFonts.Bold(9.75f);
+            _iconFont = new Font(Draw.IconFont, 12f);
+            _badgeFont = new Font(Draw.IconFont, 10.5f);
             SurfaceColor = Color.White;
             PageColor = Color.White;
             HeaderColor = Color.Khaki;
             HeaderTextColor = Color.White;
-            BorderColor = Color.Gray;
-            RowColor = Color.White;
+            BorderColor = Color.LightGray;
+            PanelBackColor = Color.Empty;
+            RowColor = Color.FromArgb(248, 249, 250);
+            RowBorderColor = Color.FromArgb(222, 222, 226);
             RowHoverColor = Color.LightGray;
             TextColor = Color.Black;
             AccentColor = Color.OrangeRed;
@@ -102,36 +106,43 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Chiều cao cần để hiện hết các hàng.</summary>
         public int RequiredHeight(float s)
         {
-            return HeaderHeight(s) + TopGap(s) + ((_items.Count + ColumnCount - 1) / ColumnCount) * (RowHeight(s) + RowGap(s)) + (int)(6 * s * Density);
+            int rows = (_items.Count + ColumnCount - 1) / ColumnCount;
+            int rowsH = rows > 0 ? rows * RowHeight(s) + (rows - 1) * RowGap(s) : 0;
+            return HeaderHeight(s) + TopGap(s) + rowsH + BottomGap(s);
         }
 
         private int HeaderHeight(float s)
         {
-            return (int)(48 * s * (0.75f + 0.25f * Density));
+            return (int)(38 * s * (0.78f + 0.22f * Density));
         }
 
         private int TopGap(float s)
         {
-            return (int)(14 * s * Density);
+            return (int)(10 * s * Density);
+        }
+
+        private int BottomGap(float s)
+        {
+            return (int)(10 * s * Density);
         }
 
         private int RowGap(float s)
         {
-            return (int)(8 * s * Density);
+            return (int)(6 * s * Density);
         }
 
         private int RowHeight(float s)
         {
-            return (int)(44 * s * Density);
+            return (int)(35 * s * Density);
         }
 
         private Rectangle RowRect(int i, float s)
         {
-            int pad = (int)(14 * s);
+            int pad = (int)(10 * s);
             int left = pad + PanelWidth(s);
-            left += left > pad ? (int)(12 * s) : 0;
+            left += left > pad ? (int)(10 * s) : 0;
             int cols = ColumnCount;
-            int gap = (int)(8 * s);
+            int gap = (int)(6 * s);
             int w = (Width - left - pad - gap * (cols - 1)) / cols;
             int y = HeaderHeight(s) + TopGap(s) + (i / cols) * (RowHeight(s) + RowGap(s));
             return new Rectangle(left + (i % cols) * (w + gap), y, w, RowHeight(s));
@@ -140,9 +151,9 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Bề ngang ô icon lớn bên trái (0 = thẻ hẹp, bỏ ô).</summary>
         private int PanelWidth(float s)
         {
-            if (Width < (int)(320 * s))
+            if (Width < (int)(290 * s))
                 return 0;
-            return Math.Min((int)(84 * s), Width / 5);
+            return Math.Min((int)(76 * s), Width / 5);
         }
 
         private Rectangle PanelRect(float s)
@@ -150,11 +161,12 @@ namespace Kazuko_FnB.UI.Controls
             int pw = PanelWidth(s);
             if (pw <= 0)
                 return Rectangle.Empty;
-            int pad = (int)(14 * s);
+            int pad = (int)(10 * s);
             int top = HeaderHeight(s) + TopGap(s);
+            int bottomPad = BottomGap(s);
             int rows = (_items.Count + ColumnCount - 1) / ColumnCount;
-            int rowsH = rows * (RowHeight(s) + RowGap(s)) - RowGap(s);
-            int h = Math.Max(rowsH, Height - top - pad);
+            int rowsH = rows > 0 ? rows * RowHeight(s) + (rows - 1) * RowGap(s) : 0;
+            int h = Math.Max(rowsH, Height - top - bottomPad);
             return new Rectangle(pad, top, pw, Math.Max(0, h));
         }
 
@@ -207,40 +219,35 @@ namespace Kazuko_FnB.UI.Controls
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(PageColor);
 
-            float radius = 14 * s;
-            var outer = new RectangleF(1.2f * s, 1.2f * s, Width - 2.4f * s - 0.5f, Height - 2.4f * s - 0.5f);
+            float radius = 10f * s;
+            var outer = new RectangleF(0.6f * s, 0.6f * s, Width - 1.2f * s - 0.5f, Height - 1.2f * s - 0.5f);
             using (GraphicsPath card = Draw.Rounded(outer, radius))
             {
                 using (var b = new SolidBrush(SurfaceColor))
                     g.FillPath(b, card);
 
-                // Dải tiêu đề gradient: cắt theo hình thẻ để góc trên bo đúng.
-                int hh = HeaderHeight(s);
-                var old = g.Clip;
-                g.SetClip(card, CombineMode.Intersect);
-                using (var hb = new SolidBrush(HeaderColor))
-                    g.FillRectangle(hb, 0, 0, Width, hh);
-                g.Clip = old;
-
-                // Viền thẻ: gradient cùng tông, đậm.
-                using (var pen = new Pen(Draw.Mix(GradientFrom, BorderColor, 0.25f), 2.2f * s))
+                using (var pen = new Pen(BorderColor, 1.1f * s))
                     g.DrawPath(pen, card);
             }
 
-            // Tiêu đề: icon (vòng tròn trắng) + tên, canh trái
+            int hh = HeaderHeight(s);
+            using (GraphicsPath hdrPath = TopRounded(outer, radius, hh))
+            using (var hb = new SolidBrush(HeaderColor))
+                g.FillPath(hb, hdrPath);
+
+            // Tiêu đề: icon (vòng tròn trắng) + tên chữ đậm, canh trái
             string title = Title ?? "";
-            int iconW = (int)(38 * s);
-            int x = (int)(14 * s);
-            int hdr = HeaderHeight(s);
-            int dia = (int)(28 * s);
+            int x = (int)(11 * s);
+            int hdr = hh;
+            int dia = (int)(24 * s);
+            int iconW = dia + (int)(9 * s);
             var circle = new Rectangle(x, (hdr - dia) / 2, dia, dia);
             Image groupIcon = IconCatalog.ForGroup(Title);
             if (groupIcon != null)
             {
-                // Icon màu: nền tròn trắng, viền cam nhạt.
                 using (var cb = new SolidBrush(Color.White))
                     g.FillEllipse(cb, circle);
-                DrawIcon(g, groupIcon, circle, (int)(20 * s));
+                DrawIcon(g, groupIcon, circle, (int)(16 * s));
             }
             else
             {
@@ -254,8 +261,8 @@ namespace Kazuko_FnB.UI.Controls
             {
                 string badgeText = BadgeCount > 99 ? "99+" : BadgeCount.ToString();
                 Size bsz = TextRenderer.MeasureText(badgeText, _rowFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
-                int bh = (int)(22 * s);
-                int bw = Math.Max(bh, bsz.Width + (int)(12 * s));
+                int bh = (int)(20 * s);
+                int bw = Math.Max(bh, bsz.Width + (int)(10 * s));
                 var br = new Rectangle(Width - bw - (int)(10 * s), (hdr - bh) / 2, bw, bh);
                 using (GraphicsPath bp = Draw.Rounded(new RectangleF(br.X, br.Y, br.Width, br.Height), bh / 2f))
                 using (var bb = new SolidBrush(BadgeBackColor))
@@ -271,35 +278,32 @@ namespace Kazuko_FnB.UI.Controls
 
             PaintPanel(g, s, groupIcon);
 
+            Color rowBorder = RowBorderColor.IsEmpty ? BorderColor : RowBorderColor;
             for (int i = 0; i < _items.Count; i++)
             {
                 Rectangle r = RowRect(i, s);
-                var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1.5f, r.Height - 1.5f);
+                var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f);
                 bool hot = i == _hover;
-                using (GraphicsPath p = Draw.Rounded(rf, 9 * s))
+                using (GraphicsPath p = Draw.Rounded(rf, 7f * s))
                 {
                     if (hot)
                     {
-                        // Hover: nền gradient nhẹ + quầng sáng quanh viền.
-                        using (var hb = new LinearGradientBrush(r, Draw.Mix(SurfaceColor, GradientFrom, 0.22f),
-                            Draw.Mix(SurfaceColor, GradientTo, 0.22f), LinearGradientMode.Horizontal))
+                        using (var hb = new SolidBrush(RowHoverColor))
                             g.FillPath(hb, p);
-                        using (var glow = new Pen(Color.FromArgb(70, GradientFrom), 5f * s))
-                            g.DrawPath(glow, p);
-                        using (var pen = new Pen(GradientFrom, 1.8f * s))
+                        using (var pen = new Pen(AccentColor, 1.3f * s))
                             g.DrawPath(pen, p);
                     }
                     else
                     {
                         using (var b = new SolidBrush(RowColor))
                             g.FillPath(b, p);
-                        using (var pen = new Pen(Draw.Mix(BorderColor, GradientFrom, 0.35f), 1.4f * s))
+                        using (var pen = new Pen(rowBorder, 1f * s))
                             g.DrawPath(pen, p);
                     }
                 }
 
-                // Icon nhỏ trước chữ (Chiến 13/12/2026), chữ đậm.
-                int bs = Math.Min((int)(22 * s), r.Height - (int)(8 * s));
+                // Icon nhỏ trước chữ, chữ đậm.
+                int bs = Math.Min((int)(19 * s), r.Height - (int)(8 * s));
                 int lead = (int)((ColumnCount > 1 ? 8 : 10) * s);
                 var badge = new Rectangle(r.X + lead, r.Y + (r.Height - bs) / 2, bs, bs);
                 Image rowIcon = IconCatalog.ForItem(_items[i].Title);
@@ -314,27 +318,52 @@ namespace Kazuko_FnB.UI.Controls
                 }
 
                 int textX = badge.Right + (int)(8 * s);
-                var textRect = new Rectangle(textX, r.Y, Math.Max(0, r.Right - textX - (int)(8 * s)), r.Height);
-                TextRenderer.DrawText(g, _items[i].Title, _rowFont, textRect, TextColor,
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine |
-                    TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                var textRect = new Rectangle(textX, r.Y, Math.Max(0, r.Right - textX - (int)(7 * s)), r.Height);
+                string rowTitle = _items[i].Title ?? "";
+                const TextFormatFlags rowFlags = TextFormatFlags.VerticalCenter | TextFormatFlags.Left |
+                                                 TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+                int rowNeed = TextRenderer.MeasureText(g, rowTitle, _rowFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
+                if (rowNeed > textRect.Width && textRect.Width > 0)
+                {
+                    float rowSz = Math.Max(_rowFont.Size * 0.84f, _rowFont.Size * textRect.Width / (float)rowNeed);
+                    using (var fitRow = new Font(_rowFont.FontFamily, rowSz, _rowFont.Style))
+                        TextRenderer.DrawText(g, rowTitle, fitRow, textRect, TextColor, rowFlags);
+                }
+                else
+                {
+                    TextRenderer.DrawText(g, rowTitle, _rowFont, textRect, TextColor, rowFlags);
+                }
             }
         }
 
-        /// <summary>Ô nền nhạt bên trái với icon lớn của nhóm.</summary>
+        private static GraphicsPath TopRounded(RectangleF r, float radius, float bottom)
+        {
+            var p = new GraphicsPath();
+            float h = Math.Max(1f, bottom - r.Y);
+            float d = Math.Min(radius * 2f, Math.Min(r.Width, h * 2f));
+            if (d <= 1f)
+            {
+                p.AddRectangle(new RectangleF(r.X, r.Y, r.Width, h));
+                return p;
+            }
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddLine(r.Right, bottom, r.X, bottom);
+            p.CloseFigure();
+            return p;
+        }
+
+        /// <summary>Ô nền nhạt không viền bên trái với icon lớn của nhóm.</summary>
         private void PaintPanel(Graphics g, float s, Image groupIcon)
         {
             Rectangle pr = PanelRect(s);
             if (pr.IsEmpty || pr.Height <= 0)
                 return;
-            using (GraphicsPath pp = Draw.Rounded(new RectangleF(pr.X + 0.5f, pr.Y + 0.5f, pr.Width - 1f, pr.Height - 1f), 9 * s))
-            {
-                using (var b = new SolidBrush(Draw.Mix(SurfaceColor, AccentColor, 0.07f)))
-                    g.FillPath(b, pp);
-                using (var pen = new Pen(Draw.Mix(SurfaceColor, AccentColor, 0.22f), 1.2f * s))
-                    g.DrawPath(pen, pp);
-            }
-            int size = (int)(Math.Min(pr.Width, pr.Height) * 0.72f);
+            Color panelFill = PanelBackColor.IsEmpty ? Draw.Mix(SurfaceColor, AccentColor, 0.07f) : PanelBackColor;
+            using (GraphicsPath pp = Draw.Rounded(new RectangleF(pr.X, pr.Y, pr.Width, pr.Height), 8f * s))
+            using (var b = new SolidBrush(panelFill))
+                g.FillPath(b, pp);
+            int size = (int)(Math.Min(pr.Width, pr.Height) * 0.68f);
             if (groupIcon != null)
                 DrawIcon(g, groupIcon, pr, size);
             else
