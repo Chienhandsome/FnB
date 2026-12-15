@@ -28,3 +28,9 @@ Ngày 29/11/2026. Base: main 08a22e5. Chưa commit (chờ Chiến bảo).
 - Đã kiểm: ISCC biên dịch đạt; cài im lặng vào Program Files -> mã thoát 7, không tạo thư mục; vào thư mục thường -> cài được, không sót tệp thử, gỡ sạch.
 - Chưa kiểm: bấm tay trang chọn thư mục (hộp báo, bấm OK ở lại trang); máy sạch. Phép thử tạo nhiều cấp thư mục chỉ xóa lại cấp cuối.
 - Patch: `installer-thu-muc-ghi.patch`. `.iss` giữ BOM (Inno cần để đọc chữ Việt).
+
+## 15/12: thêm bản cảm ứng, thư mục "Kazuko FnB" ngoài Desktop (base `8af2cf6`)
+- Chiến yêu cầu: cài xong, ngoài Desktop có thư mục `Kazuko FnB` gồm 3 mục: gỡ cài đặt, bản desktop, bản cảm ứng.
+- `KazukoFnB.iss` `[Icons]`: 3 shortcut trong `{autodesktop}\Kazuko FnB` (theo tùy chọn desktopicon, mặc định bật); bản cảm ứng là cùng `Kazuko_FnB.exe` với tham số `--cam-ung` (`TouchModeRunner.TouchArg`), không có exe riêng. Start Menu thêm "KAZUKO F&B Cảm ứng". `[UninstallDelete] dirifempty` xóa thư mục khi gỡ.
+- Đã kiểm: ISCC biên dịch đạt (`installer/Output/KazukoFnB-Setup-1.0.0.exe`, 23 MB); cài im lặng `/CURRENTUSER /TASKS=desktopicon` vào thư mục tạm: 3 shortcut trỏ đúng (`unins000.exe`, `Kazuko_FnB.exe`, `Kazuko_FnB.exe --cam-ung`); gỡ im lặng có log: xóa cả 3 shortcut và thư mục Desktop, Start Menu, thư mục cài. Lượt gỡ đầu sót 1 shortcut, nghi do Claude vừa đọc nó bằng COM; lượt sau sạch.
+- Chưa kiểm: bấm tay bộ cài; mở bản cảm ứng từ shortcut; máy sạch.

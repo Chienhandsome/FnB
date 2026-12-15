@@ -68,7 +68,7 @@ ConfirmUninstall=Bạn có chắc muốn gỡ %1 và các thành phần của n�
 UninstalledAll=Đã gỡ %1 khỏi máy. Dữ liệu của bạn vẫn được giữ nguyên.
 
 [CustomMessages]
-english.DesktopIcon=Tạo biểu tượng ngoài màn hình (Desktop)
+english.DesktopIcon=Tạo thư mục Kazuko FnB ngoài màn hình (Desktop)
 english.LaunchApp=Mở KAZUKO F&B ngay
 english.DirNotWritable=Không ghi được vào thư mục:%n%1%n%nThư mục này cần quyền quản trị (ví dụ C:\Program Files). Chương trình cần ghi tệp cấu hình cạnh tệp chạy, nên hãy chọn thư mục khác, ví dụ:%n%2
 english.NeedNet48=Chương trình cần .NET Framework 4.8. Máy này chưa có.%n%nWindows 10 (bản 1903 trở lên) và Windows 11 đã có sẵn. Với Windows cũ hơn, hãy cài .NET Framework 4.8 từ trang Microsoft rồi chạy lại bộ cài.
@@ -82,8 +82,15 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,firebird.log,*.vsho
 
 [Icons]
 Name: "{group}\KAZUKO F&B"; Filename: "{app}\Kazuko_FnB.exe"
+Name: "{group}\KAZUKO F&B Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"
 Name: "{group}\Gỡ cài đặt KAZUKO F&B"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\KAZUKO F&B"; Filename: "{app}\Kazuko_FnB.exe"; Tasks: desktopicon
+; Thư mục "Kazuko FnB" ngoài Desktop: bản desktop, bản cảm ứng (cùng exe, tham số --cam-ung), gỡ cài đặt.
+Name: "{autodesktop}\Kazuko FnB\KAZUKO F&B"; Filename: "{app}\Kazuko_FnB.exe"; Tasks: desktopicon
+Name: "{autodesktop}\Kazuko FnB\KAZUKO F&B Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"; Tasks: desktopicon
+Name: "{autodesktop}\Kazuko FnB\Gỡ cài đặt KAZUKO F&B"; Filename: "{uninstallexe}"; Tasks: desktopicon
+
+[UninstallDelete]
+Type: dirifempty; Name: "{autodesktop}\Kazuko FnB"
 
 [Run]
 Filename: "{app}\Kazuko_FnB.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
