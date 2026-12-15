@@ -219,6 +219,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _tabDefaults.Controls.Add(_defaultsGrid);
             _tabDefaults.Controls.Add(bar);
+            ApplyDetailButtonRoles(s);
         }
 
         private void BuildPriceTab()

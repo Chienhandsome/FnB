@@ -165,6 +165,7 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             split.Panel2.Controls.Add(_detailGrid);
             split.Panel2.Controls.Add(lineRow);
+            ApplyDetailButtonRoles(split, searchRow, lineFlow, s);
         }
 
         private void RebuildProductGrid()

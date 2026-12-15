@@ -1148,6 +1148,7 @@
     <Compile Include="Diagnostics\SelfTest.NutChuanKho.cs" />
     <Compile Include="Diagnostics\SelfTest.NutChuanHoatDong.cs" />
     <Compile Include="Diagnostics\SelfTest.NutChuanConLai1.cs" />
+    <Compile Include="Diagnostics\SelfTest.NutChuanConLai2.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDon.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDonSua.cs" />
     <Compile Include="Diagnostics\SelfTest.QuickNote.cs" />
@@ -1245,6 +1246,9 @@
     <Compile Include="Dialogs\BookingEditDialog.ExcelImport.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\BookingEditDialog.ButtonRoles.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\NumericEditGridCell.cs" />
     <Compile Include="Dialogs\QuoteEditDialog.cs">
       <SubType>Form</SubType>
@@ -1256,6 +1260,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\QuoteEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\QuoteEditDialog.ButtonRoles.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\QuoteExcelImportDialog.cs">
@@ -1529,6 +1536,9 @@
     <Compile Include="Dialogs\PurchaseEditDialog.Print.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\PurchaseEditDialog.ButtonRoles.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PurchasePreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1545,6 +1555,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\StockDocumentEditDialog.Print.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockDocumentEditDialog.ButtonRoles.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\StockDocumentPreviewForm.cs">
@@ -1566,6 +1579,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\StockTakeEditDialog.ExcelImport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\StockTakeEditDialog.ButtonRoles.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\StockTakeExcelImportDialog.cs">
@@ -1699,6 +1715,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\AreaEditDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\AreaEditDialog.ButtonRoles.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\QuickAddRoomDialog.cs">

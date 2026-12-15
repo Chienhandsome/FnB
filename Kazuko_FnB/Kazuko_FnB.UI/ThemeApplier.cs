@@ -39,7 +39,15 @@ namespace Kazuko_FnB.UI
                 return;
             Color childBack = root is CardPanel ? t.Surface : defaultBack;
             var grid = root as DataGridView;
-            foreach (Control c in root.Controls)
+            int childCount = root.Controls.Count;
+            if (childCount == 0)
+                return;
+            // Chụp danh sách con trước khi duyệt: ApplyGrid → GridScrollBars.Attach thêm ThinScrollBar
+            // vào Controls của cha và gọi BringToFront(), làm dịch chỉ số nếu duyệt trực tiếp root.Controls
+            // (khiến thanh nút/ô tìm đứng sau DataGridView bị bỏ sót ở lần tô theme đầu).
+            var children = new Control[childCount];
+            root.Controls.CopyTo(children, 0);
+            foreach (Control c in children)
             {
                 // Không tô đè EditingPanel/EditingControl đang mở trong lưới (GridInputStyle quản màu và viền nhấn riêng).
                 if (grid != null && ReferenceEquals(c, grid.EditingPanel))

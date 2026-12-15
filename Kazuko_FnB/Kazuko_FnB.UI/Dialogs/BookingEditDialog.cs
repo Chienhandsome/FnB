@@ -482,6 +482,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _detailGrid.DataError += DetailDataError;
             split.Panel2.Controls.Add(_detailGrid);
             _detailGrid.BringToFront();
+            ApplyDetailButtonRoles();
         }
 
         private void SetupGrid(DataGridView grid, bool readOnly)
