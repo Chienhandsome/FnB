@@ -21,3 +21,9 @@
 - Nút chữ "Thùng rác" (`_btnTrash`) ở `UnitCatalogView`, `ProvinceCatalogView`, `BookingPurposeCatalogView`, `RoomTypeCatalogView`, `ProductTypeCatalogView`: gán icon, giữ màu trung tính (không Tag danger), bề rộng đủ chữ + icon.
 - Nút nhỏ trên thanh cây `BookingListView._folderTrash` (đang là glyph `\uE777` trông như mũi tên làm mới): bỏ glyph, dùng icon `empty_trash`, giữ AccessibleName/tooltip "Thùng rác", cùng cỡ với 3 nút bên cạnh.
 - [ ] Nghiệm thu: 6 nút trên có Icon `empty_trash`; Tag không đổi; không cắt chữ.
+
+## 5. Bổ sung 15/12 (đợt 2): Chiến yêu cầu "đổi luôn nút Tải lại TV, màn cảm ứng, và mục Thùng rác trong cây của các danh mục lớn"
+- **Tải lại TV** (`Tv/TvAdminView.Devices.cs` `_btnReloadDevice`, tạo qua `TvUiHelpers.MakeButton`): gán icon `refresh`, cộng chỗ icon vào bề rộng; không đổi Tag/chữ.
+- **Màn cảm ứng**: `TouchButton` (Touch/TouchButton.cs) chưa có icon. Thêm thuộc tính `Icon` (Image, mặc định null): khi có thì vẽ icon (cỡ theo chiều cao nút, khoảng 45%) bên trái cụm chữ, cả cụm căn giữa; null thì vẽ y như cũ (không ảnh hưởng nút khác). Gán `refresh` cho `TouchReportForm._btnLoad` ("TẢI DỮ LIỆU"), `TouchStockForm._btnRefresh` ("REFRESH", giữ chữ như gốc), `TouchTablePickerDialog._btnRefresh` ("LÀM MỚI"). Nút đủ rộng cho chữ + icon.
+- **Mục "Thùng rác" trên cây danh mục lớn**: `FilterTree.ResolveNodeIconName` đổi "Thùng rác" từ `delete_row` sang `empty_trash` (áp cho mọi cây vẽ qua FilterTree, gồm CatalogView).
+- [ ] Nghiệm thu: 3 nút cảm ứng + Tải lại TV có icon refresh; mục Thùng rác trên cây hiện `empty_trash`; nút TouchButton không Icon vẽ không đổi; không cắt chữ.
