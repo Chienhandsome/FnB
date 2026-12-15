@@ -57,7 +57,8 @@ namespace Kazuko_FnB.Theme
             Add(list, "Chữ / Bề mặt", t.Text, t.Surface, TextMinimum);
             Add(list, "Chữ phụ / Nền", t.TextMuted, t.Background, TextMinimum);
             Add(list, "Chữ phụ / Bề mặt", t.TextMuted, t.Surface, TextMinimum);
-            Add(list, "Chữ trên màu chính", t.OnPrimary, t.Primary, TextMinimum);
+            // Chữ trên nút/đầu cột màu chính luôn đậm: ngưỡng chữ lớn 3:1 (Chiến chốt 15/12 khi chọn Cam Nắng #E26A1C).
+            Add(list, "Chữ trên màu chính", t.OnPrimary, t.Primary, UiMinimum);
             Add(list, "Màu cảnh báo / Bề mặt", t.Danger, t.Surface, TextMinimum);
             Add(list, "Màu cảnh báo / Nền", t.Danger, t.Background, TextMinimum);
             Add(list, "Màu cảnh báo vừa / Bề mặt", t.Warning, t.Surface, TextMinimum);

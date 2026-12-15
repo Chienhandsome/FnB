@@ -13,10 +13,13 @@ Spec: `docs/specs/thung-rac-danh-muc.md` (đã duyệt 15/12, bằng chứng app
 
 - Nhóm 2 (agy 1 vòng + fix(claude), commit 2403010): Nhân viên (đảo `bo-thung-rac-nhan-vien.md`), NCC, Kho, Cửa hàng, Ca, Lý do thu chi, TK ngân hàng; nút cuối cây (Chiến chốt 15/12). Cây Nhân viên chỉ "Tất cả" + "Thùng rác" vì pane thư mục đang ẩn. Chặn đưa kho/cửa hàng cuối cùng và lý do hệ thống vào thùng rác; kho/cửa hàng mặc định bị đưa vào thì bỏ mặc định. Nút Xóa trong hộp sửa MH/bàn đưa vào thùng rác. Build đạt, chưa thử tay.
 
+- Nhóm 3 (agy 1 vòng, commit 9bf94d9): Mục đích đặt, Loại phòng, Tỉnh thành dùng `RecycleBinDialog` (nút "Thùng rác" trên thanh nút, Shift+Del xóa vĩnh viễn chỉ quản trị); tỉnh mặc định đưa vào thùng rác thì bỏ mặc định. Build đạt, chưa thử tay.
+- Nhóm 4 (agy 1 vòng + fix(claude), commit 61fc735): Khuyến mại, Voucher, Thẻ trả trước, Mật khẩu wifi (nút cuối cây), Ghi chú pha chế (nút Thùng rác trên hộp; xóa nhánh đưa cả con vào). Thẻ/voucher giữ số dư, mệnh giá. Claude thêm chặn khôi phục đợt KM giao ngày với đợt cùng loại. Bán hàng/thanh toán đã lọc STATUS = 30 (agy rà). Màn cảm ứng ghi chú pha chế vẫn xóa hẳn. Build đạt, chưa thử tay.
+- Nhóm 5 (agy 1 vòng, commit 025d62f): menu chọn món có "Chuyển thùng rác" + "Xóa khỏi hệ thống" (chỉ quản trị); Phương thức đặt có nút Thùng rác trên cây, chặn khi còn con, khôi phục chặn trùng tên, cha mất thì về gốc; lý do thu chi trên cây Phiếu thu chi: Delete vào thùng rác, Shift+Delete xóa hẳn (quản trị); thêm nhanh mặt hàng bỏ qua bản -30; lưu vết ghi "Chuyển ... vào thùng rác". Build đạt, chưa thử tay. Code thùng rác danh mục xong.
+
 ## Còn lại
-- Nhóm 3 (`RecycleBinDialog`): Mục đích, Phương thức đặt, Tỉnh thành, Loại phòng…
-- `VoucherListView.Tree.cs:85` (cây lý do ở danh sách phiếu) vẫn xóa hẳn lý do thu chi. Lưu vết khi đưa vào thùng rác đang ghi kiểu "xóa" ở mọi danh mục.
-- `ProductQuickAddRepository.cs:45`, `SqlReportB7Sql.cs`, `ServicePrintRepository.cs:358` đọc DMATHANG không lọc STATUS (agy ghi chú).
+- Tài liệu theo spec §4: nhan-su-cay.md, chien-chot-28-11.md mục 3, khac-app-goc.md (Menu chọn món; nhóm không có thùng rác; xóa vĩnh viễn chỉ quản trị). Một lần selftest (chờ Chiến đồng ý), Chiến test tay.
+- Nhóm (MH, khách, NCC, voucher, thẻ, wifi) và khu vực: Chiến chốt 15/12 không có thùng rác, bỏ luật "xóa thư mục kèm con". Thư mục nhân viên giữ ẩn như cũ (Chiến 15/12).
 
 ## Chưa kiểm
 - Quyền xóa vĩnh viễn của user không phải admin ở app gốc.
