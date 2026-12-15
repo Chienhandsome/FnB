@@ -52,7 +52,7 @@ Cột "Có rồi" kiểm trên `67bec37` (code + brief). "Việc" là phần thi
 ### 2.5. Xuất HĐĐT từ hộp Thanh toán (điểm 5)
 - Hộp Thanh toán (desktop và cảm ứng) thêm nút bật/tắt **"Xuất HĐĐT"** với chú thích "Chỉ chọn khi khách cần lấy hóa đơn". Chỉ hiện khi cửa hàng của bill đang phát hành (§2.1). Không đổi tiền, không đổi luồng ghi bill.
 - Bật + bấm Thanh toán: sau khi bill ghi xong, bill vào hàng đợi của sửa đổi 4 (dùng lại `HDDT_TUDONG`, luật thử lại, Cần xuất tay), **cả khi cửa hàng đang ở chế độ Thủ công**. Người mua: theo §4 Q1.
-- Bill có khách gắn mà khách thiếu thông tin bắt buộc (§4.2 phần chung: có MST mà thiếu tên đơn vị/địa chỉ): báo ngay trong hộp Thanh toán **trước** khi ghi bill, cho chọn "Thanh toán, xuất HĐĐT sau" (bill vào Cần xuất tay) hoặc "Quay lại". Không bỏ qua lặng lẽ.
+- Bill có khách gắn mà khách thiếu thông tin bắt buộc (§4.2 phần chung: có MST mà thiếu tên đơn vị/địa chỉ): **trước** khi ghi bill mở hộp người mua **điền sẵn từ khách** (Tên đơn vị = tên khách, MST, Địa chỉ, Email), 3 nút: "Đồng ý" (thanh toán, xuất với thông tin vừa nhập; chỉ lưu vào file HĐĐT, không ghi ngược `DKHACHHANG`), "Thanh toán, xuất HĐĐT sau" (bill vào Cần xuất tay), "Quay lại". Không bỏ qua lặng lẽ. (Chiến chốt 15/12/2026, thay cho hộp cảnh báo 2 nút.)
 - Cửa hàng ở chế độ Tự động: nút này ẩn (mọi bill đã tự xuất).
 
 ### 2.6. Báo cáo trong Danh sách HĐĐT (điểm 6)
