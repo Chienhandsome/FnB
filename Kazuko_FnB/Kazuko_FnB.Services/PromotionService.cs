@@ -51,6 +51,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<PromotionRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<PromotionRow>();
+            return _repo.LoadRecycled();
+        }
+
         public PromotionRow LoadById(string id)
         {
             if (!CanView)
@@ -253,6 +260,49 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? PromotionDeleteResult.Fail("Không thể xóa đợt khuyến mại.");
+        }
+
+        public PromotionDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return PromotionDeleteResult.Fail(PromotionText.NotFound);
+            if (!CanRemove)
+                return PromotionDeleteResult.Fail(PromotionText.NoPermission);
+            return _repo.MoveToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = PromotionText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = PromotionRules.ClipLogText(name),
+                        Note = PromotionRules.ClipLogText("Chuyển đợt khuyến mại vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public PromotionDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return PromotionDeleteResult.Fail("Không có đợt khuyến mại để khôi phục.");
+            if (!CanRemove)
+                return PromotionDeleteResult.Fail(PromotionText.NoPermission);
+            // Như khi lưu: đợt khôi phục không được giao khoảng ngày với đợt đang dùng cùng loại.
+            PromotionRow overlap = null;
+            _repo.RunInTransaction((conn, tx) =>
+            {
+                PromotionRow row = PromotionRepository.LoadByIdIn(conn, tx, id);
+                if (row != null && !row.IsStopped && !string.IsNullOrEmpty(row.TypeId))
+                    overlap = PromotionRules.FindOverlapping(row, PromotionRepository.LoadActiveByTypeIn(conn, tx, row.TypeId));
+            });
+            if (overlap != null)
+                return PromotionDeleteResult.Fail(PromotionText.OverlapBlocked(overlap.Name));
+            return _repo.Restore(id, _session.UserId);
         }
 
         private static List<PromotionDetailRow> NormalizeDetailsForKind(PromotionKind kind, IList<PromotionDetailRow> source)

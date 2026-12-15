@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Data
     /// Đọc/ghi Danh mục mật khẩu wifi (DMATKHAUWIFI, spec docs/specs/quan-tri-nho.md §3).
     /// Kiểm trùng mật khẩu theo UNICODE_CI_AI trên toàn bảng; xóa cứng; không DDL.
     /// </summary>
-    public sealed class WifiPasswordRepository
+    public sealed partial class WifiPasswordRepository
     {
         public const int ActiveStatus = WifiPasswordText.ActiveStatus;
 
@@ -82,7 +82,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = WifiPasswordText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DMATKHAUWIFI WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DMATKHAUWIFI WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

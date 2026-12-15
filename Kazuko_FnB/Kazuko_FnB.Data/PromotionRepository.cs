@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// danh sách loại hình hiện có (DLOAIHINHKHUYENMAI) theo docs/specs/danh-muc-khuyen-mai.md §2, §3, §8.
     /// Không đụng các cột tiền giờ/giờ trên DDOTKHUYENMAI; SQL tham số hóa; không DDL.
     /// </summary>
-    public sealed class PromotionRepository
+    public sealed partial class PromotionRepository
     {
         public const int ActiveStatus = PromotionText.ActiveStatus;
 
@@ -198,7 +198,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(name))
                 return false;
             string target = PromotionText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DDOTKHUYENMAI WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DDOTKHUYENMAI WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

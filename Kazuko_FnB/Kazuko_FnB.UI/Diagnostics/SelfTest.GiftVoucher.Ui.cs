@@ -183,8 +183,16 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     view.RemoveButtonForTest.PerformClick();
                     Application.DoEvents();
+                    TreeNode tnTrash = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
+                    if (tnTrash != null) view.TreeForTest.SelectedNode = tnTrash;
+                    Application.DoEvents();
+                    bool selTrashUsed = view.SelectGiftVoucherRowByIdForTest(usedVoucherId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
                     string warnVoucher = view.LastGiftVoucherMessageForTest;
                     bool usedStillThere = new GiftVoucherRepository(db).LoadById(usedVoucherId) != null;
+                    new GiftVoucherService(AppSession.Current).Restore(usedVoucherId);
 
                     view.SelectCategory(childName);
                     Application.DoEvents();
@@ -197,7 +205,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string warnGrp = view.LastGiftVoucherMessageForTest;
 
                     Check("Voucher UI §4 (chặn xóa trên UI): bấm Xóa chặn voucher đã dùng (kèm số HĐ) và chặn xóa nhóm còn voucher",
-                        selUsed && usedStillThere && warnVoucher == GiftVoucherText.DeleteBlockedByBill(paidBillNo)
+                        selUsed && selTrashUsed && usedStillThere && warnVoucher == GiftVoucherText.DeleteBlockedByBill(paidBillNo)
                         && !string.IsNullOrEmpty(warnGrp) && warnGrp.IndexOf("nhóm còn 1 voucher", StringComparison.Ordinal) >= 0,
                         SingleLine((warnVoucher ?? "") + " | " + (warnGrp ?? "")));
                 }

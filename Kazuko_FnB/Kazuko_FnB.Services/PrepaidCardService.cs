@@ -40,6 +40,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<PrepaidCardRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<PrepaidCardRow>();
+            return _repo.LoadRecycled();
+        }
+
         public PrepaidCardRow LoadById(string id)
         {
             if (!CanView)
@@ -235,6 +242,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? PrepaidCardDeleteResult.Fail("Không thể xóa thẻ trả trước.");
+        }
+
+        public PrepaidCardDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return PrepaidCardDeleteResult.Fail(PrepaidCardText.NotFound);
+            if (!CanRemove)
+                return PrepaidCardDeleteResult.Fail(PrepaidCardText.NoPermission);
+            return _repo.MoveToRecycle(
+                id,
+                _session.UserId,
+                code => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = PrepaidCardText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = PrepaidCardRules.ClipLogText(code),
+                        Note = PrepaidCardRules.ClipLogText("Chuyển thẻ trả trước vào thùng rác: " + (code ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public PrepaidCardDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return PrepaidCardDeleteResult.Fail("Không có thẻ trả trước để khôi phục.");
+            if (!CanRemove)
+                return PrepaidCardDeleteResult.Fail(PrepaidCardText.NoPermission);
+            return _repo.Restore(id, _session.UserId);
         }
 
         private string ResolveAccount()

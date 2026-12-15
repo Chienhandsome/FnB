@@ -37,6 +37,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<WifiPasswordRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<WifiPasswordRow>();
+            return _repo.LoadRecycled();
+        }
+
         public WifiPasswordRow LoadById(string id)
         {
             if (!CanView)
@@ -191,6 +198,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? WifiPasswordDeleteResult.Fail("Không thể xóa mật khẩu wifi.");
+        }
+
+        public WifiPasswordDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return WifiPasswordDeleteResult.Fail(WifiPasswordText.NotFound);
+            if (!CanRemove)
+                return WifiPasswordDeleteResult.Fail(WifiPasswordText.NoPermission);
+            return _repo.MoveToRecycle(
+                id,
+                _session.UserId,
+                name => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = WifiPasswordText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = WifiPasswordRules.ClipLogText(name),
+                        Note = WifiPasswordRules.ClipLogText("Chuyển mật khẩu wifi vào thùng rác: " + (name ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public WifiPasswordDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return WifiPasswordDeleteResult.Fail("Không có mật khẩu wifi để khôi phục.");
+            if (!CanRemove)
+                return WifiPasswordDeleteResult.Fail(WifiPasswordText.NoPermission);
+            return _repo.Restore(id, _session.UserId);
         }
 
         private string ResolveAccount()

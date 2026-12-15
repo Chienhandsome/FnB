@@ -144,8 +144,6 @@ namespace Kazuko_FnB.UI
 
             _promotionServerDate = _promotionService.GetServerDate();
             _promotionTypes = _promotionService.LoadTypes();
-            _promotionRows = _promotionService.LoadAll();
-            _total = _promotionRows.Count;
 
             if (_def != null)
             {
@@ -153,6 +151,9 @@ namespace Kazuko_FnB.UI
                 _def.CategoryTable = null;
             }
             BuildTree(new CatalogData());
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _promotionRows = _trashShown ? _promotionService.LoadRecycled() : _promotionService.LoadAll();
+            _total = _promotionRows.Count;
             PopulatePromotionTypeFilter();
             BuildPromotionColumns();
             BuildPromotionTable();
@@ -322,9 +323,15 @@ namespace Kazuko_FnB.UI
             if (!_promotionMode)
                 return;
             bool hasRow = CurrentPromotionId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
+            if (_trashShown)
+            {
+                _groupAdd.Enabled = false;
+                _groupEdit.Enabled = false;
+                _groupDelete.Enabled = false;
+            }
         }
 
         private void UpdatePromotionAuditPanel()
@@ -350,14 +357,14 @@ namespace Kazuko_FnB.UI
 
         private void AddPromotion()
         {
-            if (!_promotionMode || !_canAdd)
+            if (!_promotionMode || !_canAdd || _trashShown)
                 return;
             ShowPromotionDialog(null, false);
         }
 
         private void EditPromotion()
         {
-            if (!_promotionMode || !_canEdit)
+            if (!_promotionMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentPromotionId();
             if (string.IsNullOrEmpty(id))
@@ -368,7 +375,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng đợt khuyến mại: có quyền Sửa thì mở sửa; thiếu quyền Sửa (chỉ Xem) thì mở chỉ đọc.</summary>
         private void OpenPromotionFromGrid()
         {
-            if (!_promotionMode)
+            if (!_promotionMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -404,30 +411,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_promotionMode || !_canRemove)
                 return;
-            string id = CurrentPromotionId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressPromotionPopupForTest && !Msg.Confirm(this, PromotionText.DeleteConfirm))
-                return;
-
-            PromotionDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _promotionService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowPromotionError("Không xóa được dữ liệu: " + ex.Message);
+                DeletePromotionPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowPromotionWarning(res.ErrorMessage);
+            PromotionRow row = CurrentPromotionRow();
+            if (row == null)
                 return;
-            }
-            LastPromotionMessageForTest = null;
-            Reload();
+            MovePromotionToTrash(row);
         }
 
         private void RefreshPromotionAndSelect(string id)

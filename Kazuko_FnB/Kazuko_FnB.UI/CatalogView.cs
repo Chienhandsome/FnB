@@ -286,11 +286,25 @@ namespace Kazuko_FnB.UI
                 else if (_supplierMode)
                     UpdateSupplierButtons();
                 else if (_giftVoucherMode)
+                {
                     UpdateGiftVoucherButtons();
+                    UpdateGiftVoucherAuditPanel();
+                }
+                else if (_promotionMode)
+                {
+                    UpdatePromotionButtons();
+                    UpdatePromotionAuditPanel();
+                }
                 else if (_wifiPasswordMode)
+                {
                     UpdateWifiPasswordButtons();
+                    UpdateWifiPasswordAuditPanel();
+                }
                 else if (_prepaidCardMode)
+                {
                     UpdatePrepaidCardButtons();
+                    UpdatePrepaidCardAuditPanel();
+                }
                 else if (_employeeMode)
                 {
                     UpdateEmployeeButtons();

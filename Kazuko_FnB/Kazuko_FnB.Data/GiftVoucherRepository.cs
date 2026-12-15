@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// (DATHANHTOAN = 30, STATUS &lt;&gt; -30 cho cột Đã dùng) với bất kỳ hóa đơn nào tham chiếu
     /// DVOUCHERID (chặn xóa cứng và chặn sửa trường chính); không DDL.
     /// </summary>
-    public sealed class GiftVoucherRepository
+    public sealed partial class GiftVoucherRepository
     {
         public const int ActiveStatus = GiftVoucherText.ActiveStatus;
         public const int DeletedStatus = GiftVoucherText.DeletedStatus;
@@ -52,11 +52,16 @@ namespace Kazuko_FnB.Data
         /// <summary>Mọi voucher đang hoạt động (STATUS = 30), kèm tên nhóm, đối tác và trạng thái hóa đơn tham chiếu.</summary>
         public List<GiftVoucherRow> LoadAll()
         {
+            return LoadByStatus(ActiveStatus);
+        }
+
+        private List<GiftVoucherRow> LoadByStatus(int status)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     SelectSql + "WHERE V.STATUS = @S ORDER BY V.NAME",
-                    "@S", ActiveStatus);
+                    "@S", status);
 
                 var paidBills = new Dictionary<string, string>(StringComparer.Ordinal);
                 var anyBills = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -156,7 +161,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(code))
                 return false;
             string target = GiftVoucherText.FoldNoTrim(code);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DVOUCHER WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DVOUCHER WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

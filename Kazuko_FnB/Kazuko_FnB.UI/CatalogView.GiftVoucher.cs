@@ -124,8 +124,6 @@ namespace Kazuko_FnB.UI
             _canRemove = _giftVoucherService.CanRemove;
 
             _giftVoucherServerDate = _giftVoucherService.GetServerDate();
-            _giftVoucherRows = _giftVoucherService.LoadAll();
-            _total = _giftVoucherRows.Count;
 
             if (_def != null)
             {
@@ -144,6 +142,9 @@ namespace Kazuko_FnB.UI
                 });
             }
             BuildTree(treeData);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _giftVoucherRows = _trashShown ? _giftVoucherService.LoadRecycled() : _giftVoucherService.LoadAll();
+            _total = _giftVoucherRows.Count;
             BuildGiftVoucherColumns();
             BuildGiftVoucherTable();
 
@@ -324,13 +325,13 @@ namespace Kazuko_FnB.UI
             if (!_giftVoucherMode)
                 return;
             bool hasRow = CurrentGiftVoucherId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
 
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -360,17 +361,17 @@ namespace Kazuko_FnB.UI
 
         private void AddGiftVoucher()
         {
-            if (!_giftVoucherMode || !_canAdd)
+            if (!_giftVoucherMode || !_canAdd || _trashShown)
                 return;
             string groupId = SelectedGroupId();
-            if (groupId == UnsetTag)
+            if (groupId == UnsetTag || groupId == TrashTag)
                 groupId = null;
             ShowGiftVoucherDialog(null, groupId, false);
         }
 
         private void EditGiftVoucher()
         {
-            if (!_giftVoucherMode || !_canEdit)
+            if (!_giftVoucherMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentGiftVoucherId();
             if (string.IsNullOrEmpty(id))
@@ -381,7 +382,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Nhấp đôi dòng voucher: có quyền Sửa thì mở sửa; thiếu quyền Sửa (chỉ Xem) thì mở chỉ đọc.</summary>
         private void OpenGiftVoucherFromGrid()
         {
-            if (!_giftVoucherMode)
+            if (!_giftVoucherMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -417,30 +418,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_giftVoucherMode || !_canRemove)
                 return;
-            string id = CurrentGiftVoucherId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressGiftVoucherPopupForTest && !Msg.Confirm(this, GiftVoucherText.DeleteConfirm))
-                return;
-
-            GiftVoucherDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _giftVoucherService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowGiftVoucherError("Không xóa được dữ liệu: " + ex.Message);
+                DeleteGiftVoucherPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowGiftVoucherWarning(res.ErrorMessage);
+            GiftVoucherRow row = CurrentGiftVoucherRow();
+            if (row == null)
                 return;
-            }
-            LastGiftVoucherMessageForTest = null;
-            Reload();
+            MoveGiftVoucherToTrash(row);
         }
 
         private void RefreshGiftVoucherAndSelect(string id)

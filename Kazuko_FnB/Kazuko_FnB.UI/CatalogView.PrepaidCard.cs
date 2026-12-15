@@ -137,9 +137,6 @@ namespace Kazuko_FnB.UI
             _canEdit = _prepaidCardService.CanEdit;
             _canRemove = _prepaidCardService.CanRemove;
 
-            _prepaidCardRows = _prepaidCardService.LoadAll();
-            _total = _prepaidCardRows.Count;
-
             if (_def != null)
             {
                 _def.CategoryColumn = "DNHOMTHETRATRUOCID";
@@ -157,6 +154,9 @@ namespace Kazuko_FnB.UI
                 });
             }
             BuildTree(treeData);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _prepaidCardRows = _trashShown ? _prepaidCardService.LoadRecycled() : _prepaidCardService.LoadAll();
+            _total = _prepaidCardRows.Count;
             BuildPrepaidCardColumns();
             BuildPrepaidCardTable();
 
@@ -344,13 +344,13 @@ namespace Kazuko_FnB.UI
             if (!_prepaidCardMode)
                 return;
             bool hasRow = CurrentPrepaidCardId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
 
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -380,17 +380,17 @@ namespace Kazuko_FnB.UI
 
         private void AddPrepaidCard()
         {
-            if (!_prepaidCardMode || !_canAdd)
+            if (!_prepaidCardMode || !_canAdd || _trashShown)
                 return;
             string groupId = SelectedGroupId();
-            if (groupId == UnsetTag)
+            if (groupId == UnsetTag || groupId == TrashTag)
                 groupId = null;
             ShowPrepaidCardDialog(null, groupId, false);
         }
 
         private void EditPrepaidCard()
         {
-            if (!_prepaidCardMode || !_canEdit)
+            if (!_prepaidCardMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentPrepaidCardId();
             if (string.IsNullOrEmpty(id))
@@ -400,7 +400,7 @@ namespace Kazuko_FnB.UI
 
         private void OpenPrepaidCardFromGrid()
         {
-            if (!_prepaidCardMode)
+            if (!_prepaidCardMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -438,30 +438,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_prepaidCardMode || !_canRemove)
                 return;
-            string id = CurrentPrepaidCardId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressPrepaidCardPopupForTest && !Msg.Confirm(this, PrepaidCardText.DeleteConfirm))
-                return;
-
-            PrepaidCardDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _prepaidCardService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowPrepaidCardError("Không xóa được dữ liệu: " + ex.Message);
+                DeletePrepaidCardPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowPrepaidCardWarning(res.ErrorMessage);
+            PrepaidCardRow row = CurrentPrepaidCardRow();
+            if (row == null)
                 return;
-            }
-            LastPrepaidCardMessageForTest = null;
-            Reload();
+            MovePrepaidCardToTrash(row);
         }
 
         private void RefreshPrepaidCardAndSelect(string id)

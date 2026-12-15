@@ -36,7 +36,8 @@ namespace Kazuko_FnB.UI
             {
                 return _customerMode || _productMode || _roomMode
                     || _employeeMode || _supplierMode || _warehouseMode || _storeMode
-                    || _shiftMode || _reasonMode || _bankAccountMode;
+                    || _shiftMode || _reasonMode || _bankAccountMode
+                    || _promotionMode || _giftVoucherMode || _prepaidCardMode || _wifiPasswordMode;
             }
         }
 
@@ -95,6 +96,14 @@ namespace Kazuko_FnB.UI
                 ReloadReasonRowsForTrash();
             else if (_bankAccountMode)
                 ReloadBankAccountRowsForTrash();
+            else if (_promotionMode)
+                ReloadPromotionRowsForTrash();
+            else if (_giftVoucherMode)
+                ReloadGiftVoucherRowsForTrash();
+            else if (_prepaidCardMode)
+                ReloadPrepaidCardRowsForTrash();
+            else if (_wifiPasswordMode)
+                ReloadWifiPasswordRowsForTrash();
             return true;
         }
 
@@ -163,6 +172,14 @@ namespace Kazuko_FnB.UI
                 RestoreReasonFromTrash();
             else if (_bankAccountMode)
                 RestoreBankAccountFromTrash();
+            else if (_promotionMode)
+                RestorePromotionFromTrash();
+            else if (_giftVoucherMode)
+                RestoreGiftVoucherFromTrash();
+            else if (_prepaidCardMode)
+                RestorePrepaidCardFromTrash();
+            else if (_wifiPasswordMode)
+                RestoreWifiPasswordFromTrash();
         }
 
         private void DeleteSelectedPermanently()
@@ -187,6 +204,14 @@ namespace Kazuko_FnB.UI
                 DeleteReasonPermanently();
             else if (_bankAccountMode)
                 DeleteBankAccountPermanently();
+            else if (_promotionMode)
+                DeletePromotionPermanently();
+            else if (_giftVoucherMode)
+                DeleteGiftVoucherPermanently();
+            else if (_prepaidCardMode)
+                DeletePrepaidCardPermanently();
+            else if (_wifiPasswordMode)
+                DeleteWifiPasswordPermanently();
         }
     }
 }

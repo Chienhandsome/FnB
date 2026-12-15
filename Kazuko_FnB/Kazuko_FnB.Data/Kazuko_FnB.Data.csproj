@@ -168,8 +168,10 @@
     <Compile Include="SupplierRepository.Recycle.cs" />
     <Compile Include="SupplierGroupRepository.cs" />
     <Compile Include="GiftVoucherRepository.cs" />
+    <Compile Include="GiftVoucherRepository.Recycle.cs" />
     <Compile Include="GiftVoucherGroupRepository.cs" />
     <Compile Include="PromotionRepository.cs" />
+    <Compile Include="PromotionRepository.Recycle.cs" />
     <Compile Include="PurchaseRepository.cs" />
     <Compile Include="PurchaseRepository.Write.cs" />
     <Compile Include="StockDocumentRepository.cs" />
@@ -189,9 +191,11 @@
     <Compile Include="MaterialRegenRepository.cs" />
     <Compile Include="RepairNoticeRepository.cs" />
     <Compile Include="WifiPasswordRepository.cs" />
+    <Compile Include="WifiPasswordRepository.Recycle.cs" />
     <Compile Include="WifiGroupRepository.cs" />
     <Compile Include="OrderControlRepository.cs" />
     <Compile Include="PrepaidCardRepository.cs" />
+    <Compile Include="PrepaidCardRepository.Recycle.cs" />
     <Compile Include="PrepaidCardGroupRepository.cs" />
     <Compile Include="ReportMenuRepository.cs" />
     <Compile Include="SqlReportB1Sql.cs" />

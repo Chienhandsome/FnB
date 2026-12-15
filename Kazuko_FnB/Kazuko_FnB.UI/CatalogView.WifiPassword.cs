@@ -69,9 +69,6 @@ namespace Kazuko_FnB.UI
             _canEdit = _wifiPasswordService.CanEdit;
             _canRemove = _wifiPasswordService.CanRemove;
 
-            _wifiPasswordRows = _wifiPasswordService.LoadAll();
-            _total = _wifiPasswordRows.Count;
-
             if (_def != null)
             {
                 _def.CategoryColumn = "DNHOMWIFIID";
@@ -89,6 +86,9 @@ namespace Kazuko_FnB.UI
                 });
             }
             BuildTree(treeData);
+            _trashShown = SupportsTreeTrash && IsTrashNodeSelected;
+            _wifiPasswordRows = _trashShown ? _wifiPasswordService.LoadRecycled() : _wifiPasswordService.LoadAll();
+            _total = _wifiPasswordRows.Count;
             BuildWifiPasswordColumns();
             BuildWifiPasswordTable();
 
@@ -233,13 +233,13 @@ namespace Kazuko_FnB.UI
             if (!_wifiPasswordMode)
                 return;
             bool hasRow = CurrentWifiPasswordId() != null;
-            _btnAdd.Enabled = _canAdd;
-            _btnEdit.Enabled = _canEdit && hasRow;
-            _btnRemove.Enabled = _canRemove && hasRow;
+            _btnAdd.Enabled = _canAdd && !_trashShown;
+            _btnEdit.Enabled = _canEdit && hasRow && !_trashShown;
+            _btnRemove.Enabled = _canRemove && hasRow && (!_trashShown || CanDeletePermanently);
 
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
-            _groupAdd.Enabled = _canAdd;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
+            _groupAdd.Enabled = _canAdd && !_trashShown;
             _groupEdit.Enabled = _canEdit && realGroup;
             _groupDelete.Enabled = _canRemove && realGroup;
             _tree.LabelEdit = _canEdit;
@@ -268,17 +268,17 @@ namespace Kazuko_FnB.UI
 
         private void AddWifiPassword()
         {
-            if (!_wifiPasswordMode || !_canAdd)
+            if (!_wifiPasswordMode || !_canAdd || _trashShown)
                 return;
             string groupId = SelectedGroupId();
-            if (groupId == UnsetTag)
+            if (groupId == UnsetTag || groupId == TrashTag)
                 groupId = null;
             ShowWifiPasswordDialog(null, groupId, false);
         }
 
         private void EditWifiPassword()
         {
-            if (!_wifiPasswordMode || !_canEdit)
+            if (!_wifiPasswordMode || !_canEdit || _trashShown)
                 return;
             string id = CurrentWifiPasswordId();
             if (string.IsNullOrEmpty(id))
@@ -288,7 +288,7 @@ namespace Kazuko_FnB.UI
 
         private void OpenWifiPasswordFromGrid()
         {
-            if (!_wifiPasswordMode)
+            if (!_wifiPasswordMode || _trashShown)
                 return;
             if (_canEdit)
             {
@@ -324,30 +324,15 @@ namespace Kazuko_FnB.UI
         {
             if (!_wifiPasswordMode || !_canRemove)
                 return;
-            string id = CurrentWifiPasswordId();
-            if (string.IsNullOrEmpty(id))
-                return;
-            if (!SuppressWifiPopupForTest && !Msg.Confirm(this, WifiPasswordText.DeleteConfirm))
-                return;
-
-            WifiPasswordDeleteResult res;
-            try
+            if (_trashShown)
             {
-                res = _wifiPasswordService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowWifiError("Không xóa được dữ liệu: " + ex.Message);
+                DeleteWifiPasswordPermanently();
                 return;
             }
-
-            if (!res.Ok)
-            {
-                ShowWifiWarning(res.ErrorMessage);
+            WifiPasswordRow row = CurrentWifiPasswordRow();
+            if (row == null)
                 return;
-            }
-            LastWifiMessageForTest = null;
-            Reload();
+            MoveWifiPasswordToTrash(row);
         }
 
         private void RefreshWifiPasswordAndSelect(string id)

@@ -10,9 +10,9 @@ namespace Kazuko_FnB.UI
     {
         private void AddGiftVoucherGroup(string parentId)
         {
-            if (!_giftVoucherMode || !_canAdd)
+            if (!_giftVoucherMode || !_canAdd || _trashShown)
                 return;
-            if (parentId == UnsetTag)
+            if (parentId == UnsetTag || parentId == TrashTag)
                 parentId = null;
             ShowGiftVoucherGroupDialog(null, parentId, false);
         }
@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI
             if (!_giftVoucherMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             GiftVoucherGroupRow group = _giftVoucherGroupService.LoadById(id);
             if (group == null)
@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI
             if (!_giftVoucherMode)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             if (_canEdit)
             {
@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
             if (!_giftVoucherMode || !_canRemove)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             GiftVoucherGroupRow group = _giftVoucherGroupService.LoadById(id);
             if (group == null)
@@ -119,7 +119,7 @@ namespace Kazuko_FnB.UI
             if (!_giftVoucherMode || !_canEdit)
                 return;
             string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
                 return;
             if (_tree.SelectedNode != null)
                 _tree.SelectedNode.BeginEdit();
@@ -130,7 +130,7 @@ namespace Kazuko_FnB.UI
             if (e.Label == null || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
-            if (string.IsNullOrEmpty(id) || id == UnsetTag)
+            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
             {
                 e.CancelEdit = true;
                 return;

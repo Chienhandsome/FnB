@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// Số dư thẻ dùng đúng một nguồn duy nhất từ <see cref="ServicePaymentRepository"/>;
     /// kiểm trùng Mã thẻ theo UNICODE_CI_AI; đếm đủ tham chiếu TTHUCHI/TDONHANG/DKHACHHANG; không DDL.
     /// </summary>
-    public sealed class PrepaidCardRepository
+    public sealed partial class PrepaidCardRepository
     {
         public const int ActiveStatus = PrepaidCardText.ActiveStatus;
         public const int DeletedStatus = PrepaidCardText.DeletedStatus;
@@ -49,11 +49,16 @@ namespace Kazuko_FnB.Data
         /// <summary>Mọi thẻ trả trước đang hoạt động (STATUS = 30), kèm tên nhóm, khách đang giữ và 3 cột tiền.</summary>
         public List<PrepaidCardRow> LoadAll()
         {
+            return LoadByStatus(ActiveStatus);
+        }
+
+        private List<PrepaidCardRow> LoadByStatus(int status)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     SelectSql + "WHERE C.STATUS = @S ORDER BY C.NAME",
-                    "@S", ActiveStatus);
+                    "@S", status);
 
                 Dictionary<string, PrepaidCardBalanceSummary> balances =
                     ServicePaymentRepository.LoadAllPrepaidCardBalancesIn(conn, null);
@@ -234,7 +239,9 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(code))
                 return false;
             string target = PrepaidCardText.FoldNoTrim(code);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DTHETRATRUOC WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DTHETRATRUOC WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

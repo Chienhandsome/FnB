@@ -122,17 +122,19 @@ namespace Kazuko_FnB.UI.Diagnostics
                         FindMenuItem(menu, "Đổi tên").PerformClick();
                         bool renamedInTree = FindTreeNodeByText(dlg.NoteTree.Nodes, child1Renamed) != null;
 
-                        // Xóa nhánh gốc có 2 con -> xác nhận nêu đúng số con (2) và xóa sạch cả 3 nút trong DB
+                        // Xóa nhánh gốc có 2 con -> chuyển cả 3 nút vào thùng rác (STATUS = -30) và hỏi đúng số lượng (3)
                         rootNode = FindTreeNodeByText(dlg.NoteTree.Nodes, rootName);
                         string rootId = rootNode == null ? "" : ((LineNoteNode)rootNode.Tag).Id;
                         dlg.NoteTree.SelectedNode = rootNode;
                         dlg.ConfirmDeleteOverrideForTest = msg => true;
                         FindMenuItem(menu, "Xóa").PerformClick();
 
-                        deleteConfirmHas2 = !string.IsNullOrEmpty(dlg.LastConfirmMessageForTest)
-                            && dlg.LastConfirmMessageForTest.IndexOf("2", StringComparison.Ordinal) >= 0;
+                        deleteConfirmHas2 = dlg.LastConfirmMessageForTest == RecycleText.MoveConfirm(3);
                         int remainAfterDelete = BookingCount(db,
-                            "SELECT COUNT(*) FROM DGHICHUPHACHE WHERE NAME IN (@A, @B, @C, @D) OR ID = @R",
+                            "SELECT COUNT(*) FROM DGHICHUPHACHE WHERE STATUS = 30 AND (NAME IN (@A, @B, @C, @D) OR ID = @R)",
+                            "@A", rootName, "@B", child1Name, "@C", child2Name, "@D", child1Renamed, "@R", rootId);
+                        int recycledCount = BookingCount(db,
+                            "SELECT COUNT(*) FROM DGHICHUPHACHE WHERE STATUS = -30 AND (NAME IN (@A, @B, @C, @D) OR ID = @R)",
                             "@A", rootName, "@B", child1Name, "@C", child2Name, "@D", child1Renamed, "@R", rootId);
 
                         // Thêm lại 1 gốc + 1 con để kiểm nạp lại DB đúng cha-con và thứ tự
@@ -147,9 +149,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                         LineNoteNode kr = dbNodes.Find(x => x.Name == keepRootName);
                         LineNoteNode kc = dbNodes.Find(x => x.Name == keepChildName);
                         reloadOrderOk = kr != null && kc != null && kc.ParentId == kr.Id;
-                        crudOk = renamedInTree && remainAfterDelete == 0;
+                        crudOk = renamedInTree && remainAfterDelete == 0 && recycledCount == 3;
                         detail = "adminUi=" + adminUiOk + ", renamed=" + renamedInTree + ", remain=" + remainAfterDelete
-                            + ", confirm2=" + deleteConfirmHas2 + ", reload=" + reloadOrderOk;
+                            + ", recycled=" + recycledCount + ", confirm=" + deleteConfirmHas2 + ", reload=" + reloadOrderOk;
                     }
                     finally { dlg.Close(); }
                 }

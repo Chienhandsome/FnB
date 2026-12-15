@@ -23,12 +23,23 @@ namespace Kazuko_FnB.Data
         /// <summary>Mọi nút đang hoạt động, sắp theo SORTORDER rồi tên; ParentId rỗng là nút gốc.</summary>
         public List<LineNoteNode> LoadAll()
         {
+            return LoadByStatus(ActiveStatus);
+        }
+
+        /// <summary>Mọi ghi chú pha chế trong thùng rác (STATUS = -30), cùng cột như <see cref="LoadAll"/>.</summary>
+        public List<LineNoteNode> LoadRecycled()
+        {
+            return LoadByStatus(RecycleBin.RecycledStatus);
+        }
+
+        private List<LineNoteNode> LoadByStatus(int status)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT ID, NAME, PARENTID, PARENTDIR, SORTORDER FROM DGHICHUPHACHE " +
                     "WHERE STATUS = @S AND NAME IS NOT NULL ORDER BY SORTORDER, NAME",
-                    "@S", ActiveStatus);
+                    "@S", status);
                 var list = new List<LineNoteNode>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                 {
@@ -142,6 +153,85 @@ namespace Kazuko_FnB.Data
                 List<string> subtree = CollectSubtreeIds(conn, null, id, true);
                 return subtree.Count > 0 ? subtree.Count - 1 : 0;
             });
+        }
+
+        /// <summary>Đưa nút id cùng toàn bộ nút con đang hoạt động vào thùng rác (STATUS = -30) trong một transaction.</summary>
+        public int MoveToRecycle(string id, string actorId)
+        {
+            return MoveToRecycle(id, actorId, null);
+        }
+
+        /// <summary>Đưa nhánh ghi chú pha chế vào thùng rác (STATUS = -30) kèm ghi lưu vết trong cùng transaction.</summary>
+        public int MoveToRecycle(
+            string id,
+            string actorId,
+            Func<string, IEnumerable<ActivityLogEntry>> auditEntriesFactory)
+        {
+            if (string.IsNullOrEmpty(id))
+                return 0;
+            int moved = 0;
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                string rootName = DbHelper.Str(DbHelper.Scalar(conn, tx,
+                    "SELECT NAME FROM DGHICHUPHACHE WHERE ID = @I AND STATUS = @S",
+                    "@I", id, "@S", ActiveStatus));
+                if (rootName == null)
+                    return;
+                List<string> ids = CollectSubtreeIds(conn, tx, id, true);
+                for (int i = ids.Count - 1; i >= 0; i--)
+                {
+                    int changed = RecycleBin.MoveIn(conn, tx, "DGHICHUPHACHE", ids[i], actorId ?? "");
+                    if (changed > 0)
+                    {
+                        moved += changed;
+                        DbHelper.Exec(conn, tx,
+                            "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                            "@T", "DGHICHUPHACHE", "@I", ids[i]);
+                    }
+                }
+                if (moved > 0 && auditEntriesFactory != null)
+                {
+                    IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(rootName);
+                    if (entries != null)
+                        ActivityLogRepository.InsertBatch(conn, tx, entries);
+                }
+            });
+            return moved;
+        }
+
+        /// <summary>Khôi phục một ghi chú từ thùng rác (giữ nguyên PARENTID); chặn khi đã có ghi chú đang dùng trùng tên.</summary>
+        public string Restore(string id, string actorId)
+        {
+            if (string.IsNullOrEmpty(id))
+                return "Không có ghi chú pha chế để khôi phục.";
+            string error = null;
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DataTable dt = DbHelper.Table(conn, tx,
+                    "SELECT NAME FROM DGHICHUPHACHE WHERE ID = @I AND STATUS = @R",
+                    "@I", id, "@R", RecycleBin.RecycledStatus);
+                if (dt.Rows.Count == 0)
+                {
+                    error = "Ghi chú pha chế không còn trong thùng rác.";
+                    return;
+                }
+                string name = (DbHelper.Str(dt.Rows[0]["NAME"]) ?? "").Trim();
+                if (name.Length > 0 && IsNameTakenIn(conn, tx, name, id))
+                {
+                    error = RecycleText.RestoreDuplicate("ghi chú pha chế", name);
+                    return;
+                }
+                if (RecycleBin.RestoreIn(conn, tx, "DGHICHUPHACHE", id, actorId ?? "") == 0)
+                    error = "Ghi chú pha chế không còn trong thùng rác.";
+            });
+            return error;
+        }
+
+        private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
+        {
+            return DbHelper.Int(DbHelper.Scalar(conn, tx,
+                "SELECT COUNT(*) FROM DGHICHUPHACHE WHERE STATUS = @S AND NAME = @N AND ID <> @I",
+                "@S", ActiveStatus, "@N", name, "@I", excludeId ?? "")) > 0;
         }
 
         /// <summary>Xóa cứng nút id cùng toàn bộ nhánh con bên dưới trong một transaction duy nhất.</summary>

@@ -256,6 +256,18 @@
     <Compile Include="CatalogView.ShiftFund.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Promotion.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogView.GiftVoucher.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogView.PrepaidCard.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogView.WifiPassword.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1956,6 +1968,8 @@
     <Compile Include="Diagnostics\SelfTest.RecycleGroup2.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup2.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup3.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup4.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup4.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

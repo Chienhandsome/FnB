@@ -28,6 +28,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly TextBox _text = new TextBox { Dock = DockStyle.Top, MaxLength = MaxNoteLength };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = true };
         private readonly Label _lblTreeHint = new Label { Dock = DockStyle.Top, AutoSize = false };
+        private readonly FlatButton _btnTrash;
         private Font _smallFont;
         private ThemedContextMenu _treeMenu;
         private ToolStripMenuItem _miAddChild;
@@ -49,6 +50,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
             CancelButton = AddButton("Hủy", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
             AcceptButton = AddButton("Đồng ý", "primary", delegate { DialogResult = DialogResult.OK; Close(); });
+            if (_canManage)
+                _btnTrash = AddButton(RecycleText.TrashNodeTitle, null, delegate { OpenTrash(); });
 
             float s = Dpi;
             _text.Text = initial ?? "";
@@ -99,10 +102,21 @@ namespace Kazuko_FnB.UI.Dialogs
         internal string Result { get { return _text.Text.Trim(); } }
         internal ThemedContextMenu TreeMenuForTest { get { return _treeMenu; } }
         internal Label TreeHintLabelForTest { get { return _canManage ? _lblTreeHint : null; } }
+        internal FlatButton TrashButtonForTest { get { return _btnTrash; } }
+        internal bool SuppressTrashConfirmForTest { get; set; }
         internal Func<string, string, string, string> PromptNameOverrideForTest { get; set; }
         internal Func<string, bool> ConfirmDeleteOverrideForTest { get; set; }
         internal string LastConfirmMessageForTest { get; private set; }
         internal string LastErrorMessageForTest { get; private set; }
+
+        private bool CanDeletePermanently
+        {
+            get
+            {
+                UserSession cur = AppSession.Current ?? _actor;
+                return cur != null && cur.IsAdmin;
+            }
+        }
 
         private void BuildTreeMenu()
         {
@@ -160,6 +174,8 @@ namespace Kazuko_FnB.UI.Dialogs
             LastConfirmMessageForTest = message;
             if (ConfirmDeleteOverrideForTest != null)
                 return ConfirmDeleteOverrideForTest(message);
+            if (SuppressTrashConfirmForTest)
+                return true;
             return Msg.Confirm(this, message);
         }
 
@@ -239,11 +255,41 @@ namespace Kazuko_FnB.UI.Dialogs
 
             try
             {
-                int childCount = _service.CountActiveDescendants(current.Id);
-                string confirmMsg = childCount > 0
-                    ? "Bạn có chắc chắn muốn xóa ghi chú '" + current.Name + "' cùng " + childCount + " ghi chú con bên dưới?"
-                    : "Bạn có chắc chắn muốn xóa ghi chú '" + current.Name + "'?";
-                if (!ConfirmDelete(confirmMsg))
+                int count = _service.CountActiveDescendants(current.Id) + 1;
+                if (!ConfirmDelete(RecycleText.MoveConfirm(count)))
+                    return;
+
+                LineNoteOpResult res = _service.MoveToRecycle(current.Id, _actor);
+                if (!res.Ok)
+                {
+                    ShowError(res.ErrorMessage);
+                    return;
+                }
+                ReloadTree(null);
+            }
+            catch (Exception ex)
+            {
+                ShowError("Không xóa được ghi chú: " + ex.Message);
+            }
+        }
+
+        private void DeleteSelectedPermanently()
+        {
+            if (!_canManage || _service == null)
+                return;
+            LineNoteNode current = SelectedLineNote();
+            if (current == null)
+                return;
+            if (!CanDeletePermanently)
+            {
+                ShowError(RecycleText.PermanentDeleteAdminOnly);
+                return;
+            }
+
+            try
+            {
+                int count = _service.CountActiveDescendants(current.Id) + 1;
+                if (!ConfirmDelete(RecycleText.PermanentConfirm(count)))
                     return;
 
                 LineNoteOpResult res = _service.DeleteSubtree(current.Id, _actor);
@@ -258,6 +304,72 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 ShowError("Không xóa được ghi chú: " + ex.Message);
             }
+        }
+
+        private void OpenTrash()
+        {
+            if (!_canManage || _service == null)
+                return;
+            using (RecycleBinDialog dlg = CreateTrashDialog())
+            {
+                dlg.ShowDialog(this);
+                if (dlg.Changed)
+                    ReloadTree(SelectedNodeId());
+            }
+        }
+
+        internal RecycleBinDialog CreateTrashDialogForTest()
+        {
+            return CreateTrashDialog();
+        }
+
+        private RecycleBinDialog CreateTrashDialog()
+        {
+            return new RecycleBinDialog(
+                "Ghi chú pha chế",
+                LoadTrashItems,
+                id =>
+                {
+                    LineNoteOpResult r = _service.Restore(id, AppSession.Current ?? _actor);
+                    return r.Ok ? null : r.ErrorMessage;
+                },
+                id =>
+                {
+                    LineNoteOpResult r = _service.DeleteSubtree(id, AppSession.Current ?? _actor);
+                    return r.Ok ? null : r.ErrorMessage;
+                },
+                _ => RecycleText.RestoreConfirm(1),
+                _ => RecycleText.PermanentConfirm(1),
+                _canManage,
+                CanDeletePermanently);
+        }
+
+        private IList<LookupItem> LoadTrashItems()
+        {
+            var list = new List<LookupItem>();
+            if (_service == null)
+                return list;
+            foreach (LineNoteNode n in _service.LoadRecycled())
+                list.Add(new LookupItem { Id = n.Id, Name = n.Name });
+            return list;
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (_canManage && _tree.Focused)
+            {
+                if (keyData == (Keys.Shift | Keys.Delete))
+                {
+                    DeleteSelectedPermanently();
+                    return true;
+                }
+                if (keyData == Keys.Delete)
+                {
+                    DeleteSelected();
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         internal void ReloadTree(string selectId)

@@ -41,6 +41,11 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<LineNoteNode> LoadRecycled()
+        {
+            return _repo.LoadRecycled();
+        }
+
         public LineNoteOpResult Add(string rawName, string parentId, UserSession actor)
         {
             if (!CanManage(actor))
@@ -91,6 +96,33 @@ namespace Kazuko_FnB.Services
             if (deleted <= 0)
                 return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
             return new LineNoteOpResult { Ok = true, DeletedCount = deleted };
+        }
+
+        public LineNoteOpResult MoveToRecycle(string id, UserSession actor)
+        {
+            if (!CanManage(actor))
+                return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
+            if (string.IsNullOrEmpty(id))
+                return LineNoteOpResult.Fail("Chưa chọn ghi chú cần xóa.");
+            int moved = _repo.MoveToRecycle(
+                id,
+                actor.UserId,
+                rootName => AuditText.LineNoteDeletedEntries(_databasePath, actor, id, rootName));
+            if (moved <= 0)
+                return LineNoteOpResult.Fail("Ghi chú không còn tồn tại trong hệ thống.");
+            return new LineNoteOpResult { Ok = true, DeletedCount = moved };
+        }
+
+        public LineNoteOpResult Restore(string id, UserSession actor)
+        {
+            if (!CanManage(actor))
+                return LineNoteOpResult.Fail("Bạn không có quyền quản trị danh mục ghi chú.");
+            if (string.IsNullOrEmpty(id))
+                return LineNoteOpResult.Fail("Chưa chọn ghi chú cần khôi phục.");
+            string err = _repo.Restore(id, actor.UserId);
+            if (err != null)
+                return LineNoteOpResult.Fail(err);
+            return new LineNoteOpResult { Ok = true, SavedId = id };
         }
     }
 }

@@ -106,7 +106,7 @@ namespace Kazuko_FnB.UI
         private void UpdatePrepaidCardTreeMenuState()
         {
             string groupId = SelectedGroupId();
-            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag;
+            bool realGroup = !string.IsNullOrEmpty(groupId) && groupId != UnsetTag && groupId != TrashTag;
             bool hasKids = _tree.SelectedNode != null && _tree.SelectedNode.Nodes.Count > 0;
             foreach (ToolStripItem item in _prepaidTreeMenu.Items)
             {
@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
                 {
                     case "Thêm mới":
                         mi.Visible = _canAdd;
-                        mi.Enabled = _canAdd;
+                        mi.Enabled = _canAdd && !_trashShown;
                         break;
                     case "Thêm con":
                         mi.Visible = _canAdd;

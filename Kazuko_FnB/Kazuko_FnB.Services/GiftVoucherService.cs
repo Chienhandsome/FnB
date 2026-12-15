@@ -39,6 +39,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<GiftVoucherRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<GiftVoucherRow>();
+            return _repo.LoadRecycled();
+        }
+
         public GiftVoucherRow LoadById(string id)
         {
             if (!CanView)
@@ -214,6 +221,39 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? GiftVoucherDeleteResult.Fail("Không thể xóa voucher.");
+        }
+
+        public GiftVoucherDeleteResult MoveToRecycle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return GiftVoucherDeleteResult.Fail(GiftVoucherText.NotFound);
+            if (!CanRemove)
+                return GiftVoucherDeleteResult.Fail(GiftVoucherText.NoPermission);
+            return _repo.MoveToRecycle(
+                id,
+                _session.UserId,
+                code => _activityLogger.PrepareEntries(new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = GiftVoucherText.FunctionName,
+                        Kind = ActivityKind.Khac,
+                        BillId = id,
+                        TableName = GiftVoucherRules.ClipLogText(code),
+                        Note = GiftVoucherRules.ClipLogText("Chuyển voucher vào thùng rác: " + (code ?? "")),
+                        Account = ResolveAccount(),
+                        UserId = _session.UserId ?? ""
+                    }
+                }));
+        }
+
+        public GiftVoucherDeleteResult Restore(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return GiftVoucherDeleteResult.Fail("Không có voucher để khôi phục.");
+            if (!CanRemove)
+                return GiftVoucherDeleteResult.Fail(GiftVoucherText.NoPermission);
+            return _repo.Restore(id, _session.UserId);
         }
 
         private string ResolveAccount()
