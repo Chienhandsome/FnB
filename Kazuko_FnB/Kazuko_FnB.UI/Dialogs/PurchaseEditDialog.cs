@@ -212,7 +212,8 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             float s = Dpi;
             Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            var top = new Panel { Dock = DockStyle.Top, Height = (int)(248 * s), Padding = new Padding(0, (int)(4 * s), 0, (int)(6 * s)) };
+            // G2 (mẫu Chiến duyệt 14/12): khung "Thông tin phiếu" bên trái, khối Tổng tiền thành cột phải cao hết thân hộp.
+            var top = new Panel { Dock = DockStyle.Top, Height = (int)(206 * s), Padding = new Padding(0, (int)(4 * s), 0, (int)(6 * s)) };
             Body.Controls.Add(top);
 
             string supplierCaption = _requireSupplier ? "Nhà cung cấp *" : "Nhà cung cấp";
@@ -224,7 +225,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 Dock = DockStyle.Fill,
                 ColumnCount = 4,
                 RowCount = 5,
-                Padding = new Padding(0, 0, (int)(12 * s), 0)
+                Padding = new Padding(0)
             };
             leftGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col0W));
             leftGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
@@ -264,11 +265,19 @@ namespace Kazuko_FnB.UI.Dialogs
             leftGrid.Controls.Add(_txtNote, 1, 3);
             leftGrid.SetColumnSpan(_txtNote, 3);
 
-            top.Controls.Add(leftGrid);
-            BuildMoneyPanel(top, s, bodyFont);
+            var infoBox = new ThemedGroupBox
+            {
+                Text = "Thông tin phiếu",
+                Dock = DockStyle.Fill,
+                Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize),
+                Padding = new Padding((int)(10 * s), (int)(4 * s), (int)(10 * s), (int)(4 * s))
+            };
+            infoBox.Controls.Add(leftGrid);
+            top.Controls.Add(infoBox);
+            BuildMoneyPanel(s, bodyFont);
         }
 
-        private void BuildMoneyPanel(Panel top, float s, Font bodyFont)
+        private void BuildMoneyPanel(float s, Font bodyFont)
         {
             Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
             int lblW = Math.Max(
@@ -278,25 +287,29 @@ namespace Kazuko_FnB.UI.Dialogs
             int pctBoxW = TextRenderer.MeasureText("-999.99", bodyFont).Width + spinW + (int)Math.Ceiling(20 * s);
             int pctSignW = TextRenderer.MeasureText("%", bodyFont).Width + (int)Math.Ceiling(10 * s);
             int valBoxW = TextRenderer.MeasureText("-999,999,999", headingFont).Width + spinW + (int)Math.Ceiling(24 * s);
-            int boxW = lblW + pctBoxW + pctSignW + valBoxW + (int)Math.Ceiling(28 * s);
+            int boxW = Math.Max((int)(330 * s), lblW + pctBoxW + pctSignW + valBoxW + (int)Math.Ceiling(28 * s));
+            int gap = (int)(12 * s);
 
             _moneyBox = new ThemedGroupBox
             {
                 Text = "Tổng tiền & Thanh toán",
-                Dock = DockStyle.Right,
-                Width = boxW,
+                Dock = DockStyle.Fill,
                 Font = headingFont,
-                Padding = new Padding((int)(8 * s), (int)(2 * s), (int)(8 * s), (int)(4 * s))
+                Padding = new Padding((int)(10 * s), (int)(4 * s), (int)(10 * s), (int)(6 * s))
             };
-            top.Controls.Add(_moneyBox);
+            // Cột phải thêm sau khung trên nên được dock trước: cao hết thân hộp, khung trên và lưới nằm bên trái.
+            var side = new Panel { Dock = DockStyle.Right, Width = boxW + gap, Padding = new Padding(gap, (int)(4 * s), 0, (int)(6 * s)) };
+            side.Controls.Add(_moneyBox);
+            Body.Controls.Add(side);
 
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 7 };
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 8 };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblW));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, pctBoxW));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, pctSignW));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             for (int i = 0; i < 7; i++)
-                grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / 7f));
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, (i == 4 ? 54 : 40) * s));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f)); // phần trống dồn xuống đáy
 
             SetupMoneyBox(_numTienHang, true, true, bodyFont);
             SetupPercentBox(_numTileGiamGia, bodyFont);
@@ -304,7 +317,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetupPercentBox(_numTileThue, bodyFont);
             SetupMoneyBox(_numTienThue, true, true, bodyFont);
             SetupMoneyBox(_numPhiVanChuyen, false, false, bodyFont);
-            SetupMoneyBox(_numTongCong, true, true, headingFont);
+            SetupMoneyBox(_numTongCong, true, true, AppFonts.Bold(15f));
             SetupMoneyBox(_numPaid, false, false, bodyFont);
 
             _cboPayMethod.Font = bodyFont;

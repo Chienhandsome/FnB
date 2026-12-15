@@ -55,6 +55,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ThemeApplier.ApplyGrid(_detailGrid, t);
             if (_moneyBox != null)
                 _moneyBox.ForeColor = t.Text;
+            _numTongCong.ForeColor = t.Primary; // G2: số Tổng cộng to, màu nhấn
         }
 
         protected override void OnLoad(EventArgs e)
