@@ -620,7 +620,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             try
             {
-                _purpose.SetItems(_formRepo.LoadAll("DMUCDICHDAT"));
+                _purpose.SetItems(LoadBookingPurposeLookupItems());
             }
             catch (DataAccessException)
             {

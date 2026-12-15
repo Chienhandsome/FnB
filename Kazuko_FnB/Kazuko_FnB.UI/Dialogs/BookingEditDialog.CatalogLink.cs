@@ -13,6 +13,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _customer.CatalogLink = CatalogLinks.Customers(_session, LoadCustomerLookupItems);
             _method.CatalogLink = CatalogLinks.BookingMethods(_session, LoadBookingMethodLookupItems);
+            _purpose.CatalogLink = CatalogLinks.BookingPurposes(_session, LoadBookingPurposeLookupItems);
         }
 
         private IList<LookupItem> LoadCustomerLookupItems()
@@ -23,6 +24,11 @@ namespace Kazuko_FnB.UI.Dialogs
         private IList<LookupItem> LoadBookingMethodLookupItems()
         {
             return _formRepo.LoadAll(CatalogKeys.BookingMethod);
+        }
+
+        private IList<LookupItem> LoadBookingPurposeLookupItems()
+        {
+            return _formRepo.LoadAll(CatalogKeys.BookingPurpose);
         }
     }
 }

@@ -33,6 +33,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string CashReason = "DLYDOTHUCHI";
         public const string BookingMethod = "DPHUONGTHUCDAT";
         public const string Province = "DTINHTHANH";
+        public const string BookingPurpose = "DMUCDICHDAT";
     }
 
     /// <summary>
@@ -329,6 +330,40 @@ namespace Kazuko_FnB.UI.Dialogs
                             var bookingView = view as BookingListView;
                             if (bookingView != null)
                                 bookingView.ApplyTheme(theme);
+                        });
+                },
+                CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
+                CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
+                CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
+                CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
+            };
+        }
+
+        /// <summary>
+        /// Mục đích đặt (DMUCDICHDAT): app gốc không có menu riêng; dùng quyền Đặt phòng như Phương thức đặt.
+        /// </summary>
+        public static LookupCatalogLink BookingPurposes(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return new LookupCatalogLink
+            {
+                CatalogName = "Mục đích đặt",
+                CatalogKey = CatalogKeys.BookingPurpose,
+                LoadItems = loadItems,
+                OpenAdd = delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new BookingPurposeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                },
+                OpenCatalog = delegate(IWin32Window owner)
+                {
+                    CatalogHostDialog.ShowForControl(
+                        owner,
+                        delegate { return new BookingPurposeCatalogView(ResolveSession(session)); },
+                        "Danh mục mục đích đặt",
+                        delegate(Control view, ThemeTokens theme)
+                        {
+                            var purposeView = view as BookingPurposeCatalogView;
+                            if (purposeView != null)
+                                purposeView.ApplyTheme(theme);
                         });
                 },
                 CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),

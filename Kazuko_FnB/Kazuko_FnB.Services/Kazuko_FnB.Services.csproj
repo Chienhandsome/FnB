@@ -124,6 +124,7 @@
     <Compile Include="AuditText.Catalog.cs" />
     <Compile Include="AuditText.Ops.cs" />
     <Compile Include="AuditText.Province.cs" />
+    <Compile Include="AuditText.BookingPurpose.cs" />
     <Compile Include="AppSession.cs" />
     <Compile Include="ConfigViewModel.cs" />
     <Compile Include="DeveloperGate.cs" />
