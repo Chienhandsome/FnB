@@ -117,6 +117,7 @@ namespace Kazuko_FnB.UI
                     _numGuests.Value = 1m;
                     _cboCustomer.SelectId("");
                     _txtBillNote.Text = "";
+                    _lblTableName.Text = "";
                     SetMoneyValues(0m, 0m, 0m, 0m, 0m, 0m, 0m, 0m);
                 }
                 else
@@ -127,6 +128,8 @@ namespace Kazuko_FnB.UI
                     _numGuests.Value = Math.Max(1, _workingBill.GuestCount);
                     _cboCustomer.SelectId(_workingBill.CustomerId ?? "");
                     _txtBillNote.Text = _workingBill.Note ?? "";
+                    PaidBillListItem listItem = SelectedListBill();
+                    _lblTableName.Text = listItem != null ? (listItem.TableName ?? "") : "";
                     _menuPicker.SetPriceLevel(_workingBill.PriceLevelId ?? "1");
 
                     int selectIdx = -1;
@@ -209,7 +212,11 @@ namespace Kazuko_FnB.UI
             _cboCustomer.Enabled = caps.HeaderCustomerEnabled;
             _txtBillNote.Enabled = caps.HeaderNoteEnabled;
 
-            _lineBar.Visible = caps.ShowLineEditButtons;
+            bool returnOnBar = _mode == BillManageMode.Adjust;
+            _lineBar.Visible = caps.ShowLineEditButtons || (returnOnBar && caps.ShowReturnButton);
+            foreach (FlatButton b in new[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
+                b.Visible = caps.ShowLineEditButtons;
+            _actionCol.Visible = !returnOnBar || caps.ShowLineEditButtons;
             _menuPicker.Visible = caps.ShowMenuPicker;
             _lblAddQty.Visible = caps.ShowLineEditButtons;
             _numAddQty.Parent.Visible = caps.ShowLineEditButtons; // khung bo góc bọc ô
@@ -308,6 +315,7 @@ namespace Kazuko_FnB.UI
             _rightPane.BackColor = _theme.Background;
             _headerPanel.BackColor = _theme.Surface;
             _bottomPanel.BackColor = _theme.Surface;
+            ApplyTotalsTheme(_theme);
 
             _groupBanner.BackColor = Draw.Mix(_theme.Surface, _theme.Danger, 0.12f);
             _lblGroupBanner.BackColor = Color.Transparent;

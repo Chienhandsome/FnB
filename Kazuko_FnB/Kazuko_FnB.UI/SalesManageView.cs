@@ -63,6 +63,7 @@ namespace Kazuko_FnB.UI
         private readonly NumberBox _numGuests = new NumberBox { Minimum = 1m, Maximum = 999m, DecimalPlaces = 0, Value = 1m };
         private readonly LookupCombo _cboCustomer = new LookupCombo();
         private readonly TextBox _txtBillNote = new TextBox();
+        private readonly Label _lblTableName = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         private readonly List<FieldFrame> _fieldFrames = new List<FieldFrame>();
 
         private readonly FlowLayoutPanel _lineBar = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = true, AutoSize = true };
@@ -87,7 +88,7 @@ namespace Kazuko_FnB.UI
         private readonly MenuPickerView _menuPicker = new MenuPickerView { Dock = DockStyle.Right };
 
         private readonly Panel _bottomPanel = new Panel { Dock = DockStyle.Bottom };
-        private readonly TableLayoutPanel _totalsGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 3 };
+        private readonly TableLayoutPanel _totalsGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5 };
         private readonly NumberBox _numTienHang = new NumberBox { ReadOnly = true, Maximum = 9999999999m, DecimalPlaces = 2 };
         private readonly NumberBox _numTileGiam = new NumberBox { Minimum = 0m, Maximum = 100m, DecimalPlaces = 2 };
         private readonly NumberBox _numTienGiam = new NumberBox { Minimum = 0m, Maximum = 9999999999m, DecimalPlaces = 2 };
@@ -192,6 +193,7 @@ namespace Kazuko_FnB.UI
             // Theo bề rộng khung chia (đã nhận kích thước mới), không theo sự kiện của màn: lúc đó khung còn cỡ cũ.
             _mainSplit.SizeChanged += delegate { ApplyWidthMode(); PlaceMainSplit(); };
             Controls.Add(_mainSplit);
+            Controls.Add(_leftTopBar); // thanh lọc một hàng ngang trên cùng, cả chiều rộng (Dock Top, xếp trước khung chia)
 
             WireEvents();
 
@@ -217,9 +219,12 @@ namespace Kazuko_FnB.UI
         {
             if (_splitPlaced || _mainSplit.Width < 600)
                 return;
-            int want = _compact
-                ? (int)(340 * DeviceDpi / 96f)
-                : Math.Max((int)(360 * DeviceDpi / 96f), (int)(_mainSplit.Width * 0.36));
+            // Điều chỉnh hóa đơn: danh sách khoảng nửa màn như app gốc (bên phải không có bộ chọn món).
+            int want = _mode == BillManageMode.Adjust
+                ? (int)(_mainSplit.Width * 0.5)
+                : _compact
+                    ? (int)(340 * DeviceDpi / 96f)
+                    : Math.Max((int)(360 * DeviceDpi / 96f), (int)(_mainSplit.Width * 0.36));
             if (_mainSplit.Width > want + 420)
             {
                 _mainSplit.SplitterDistance = want;
@@ -235,6 +240,8 @@ namespace Kazuko_FnB.UI
                 _loadTimer.Dispose();
                 ThemeManager.ThemeChanged -= OnThemeChanged;
                 _bodyFont.Dispose();
+                if (_totalFont != null)
+                    _totalFont.Dispose();
                 DisposeCompactFonts();
                 _headingFont.Dispose();
                 _smallFont.Dispose();

@@ -59,6 +59,7 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 | Danh mục loại phòng | chỉ hiện ở bản HOTEL; quyền trống; xóa không kiểm | không có trong menu (như gốc), chỉ mở qua nút "Danh mục" ở ô loại phòng; quyền Danh mục bàn khu vực; chặn xóa khi bàn/phiếu sửa chữa còn dùng | Chốt 14/12, bỏ khỏi menu 15/12 | Có |
 | Theo dõi đặt phòng | — | giữ y hệt gốc, kể cả nhãn T4/T5 bị đảo | Chốt 23/11 | Có |
 | Đặt hàng: Giờ ra < Giờ vào | so chỉ ngày | so cả giờ, "Giờ ra phải sau giờ vào" | Đề xuất | Có |
+| Điều chỉnh hóa đơn: bộ chọn mặt hàng, nút "+", giờ ra, nút Bắt đầu | hiện nhưng không dùng được | không có | Chốt 15/12 (dieu-chinh-hoa-don-bo-cuc.md) | Có |
 
 ## Báo cáo (số có thể lệch gốc đúng theo các luật này)
 - Ngày cuối tính trọn ngày (gốc bỏ bill có giờ lẻ ngày cuối): Thống kê doanh thu, KQKD, báo cáo tự sinh.

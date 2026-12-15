@@ -665,6 +665,9 @@
     <Compile Include="SalesManageView.Layout.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="SalesManageView.Totals.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="SalesManageView.Render.cs">
       <SubType>Component</SubType>
     </Compile>

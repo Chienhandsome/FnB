@@ -330,10 +330,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Application.DoEvents();
                 FlatButton retBtn = adjView.ReturnButtonForTest;
                 int retW = TextRenderer.MeasureText(retBtn.Text, retBtn.Font).Width;
-                bool adjOk = retBtn.Visible && retBtn.IconAboveText && retBtn.IconSize == 14 && retBtn.Icon != null
-                    && retBtn.Width >= retW && adjView.ActionFlowForTest != null && !adjView.ActionFlowForTest.HorizontalScroll.Visible;
-                Check("Việc nhẹ 15/12 [Mục 3 - ĐCHĐ]: nút Trả đồ hiện với IconAboveText, đủ icon, không cắt chữ",
-                    adjOk, "vis=" + retBtn.Visible + ", w=" + retBtn.Width + ", textW=" + retW);
+                // dieu-chinh-hoa-don-bo-cuc.md mục 6: Trả đồ nằm trên thanh nhỏ trên lưới món (không ở cột nút), icon cạnh chữ.
+                bool adjOk = retBtn.Visible && !retBtn.IconAboveText && retBtn.Icon != null && retBtn.Parent != adjView.ActionFlowForTest
+                    && retBtn.Width >= retW + 16 && !adjView.ActionColumnForTest.Visible;
+                Check("Việc nhẹ 15/12 [Mục 3 - ĐCHĐ]: nút Trả đồ hiện trên thanh lưới món, đủ icon, không cắt chữ; cột nút ẩn",
+                    adjOk, "vis=" + retBtn.Visible + ", w=" + retBtn.Width + ", textW=" + retW + ", col=" + adjView.ActionColumnForTest.Visible);
                 adjHost.Close();
             }
         }

@@ -37,8 +37,9 @@ namespace Kazuko_FnB.UI
 
             FilterGroup.Add(_leftTopBar, MakeFlowLabel("Từ", s), _dtFrom);
             FilterGroup.Add(_leftTopBar, MakeFlowLabel("Đến", s), _dtTo);
-            FilterGroup.Add(_leftTopBar, MakeFlowLabel("Lọc", s), _txtFilter);
+            // Một hàng ngang trên cùng như app gốc: Từ, Đến, Tải dữ liệu, Lọc (dieu-chinh-hoa-don-bo-cuc.md mục 1).
             _leftTopBar.Controls.Add(_btnReload);
+            FilterGroup.Add(_leftTopBar, MakeFlowLabel("Lọc", s), _txtFilter);
             _leftTopBar.Controls.Add(_btnCancelBill);
             _btnEInvoice.Font = _bodyFont;
             _btnEInvoice.Size = new Size((int)(104 * s), btnH);
@@ -52,7 +53,6 @@ namespace Kazuko_FnB.UI
 
             _leftPane.Controls.Add(_billGrid);
             _leftPane.Controls.Add(_leftEmpty);
-            _leftPane.Controls.Add(_leftTopBar);
             _billGrid.BringToFront();
         }
 
@@ -99,12 +99,13 @@ namespace Kazuko_FnB.UI
             AddBillCol("colBatDau", "Bắt đầu", (int)(74 * s), DataGridViewContentAlignment.MiddleCenter, false);
             AddBillCol("colKetThuc", "Kết thúc", (int)(74 * s), DataGridViewContentAlignment.MiddleCenter, false);
             AddBillCol("colTienGio", "Tiền giờ", (int)(82 * s), DataGridViewContentAlignment.MiddleRight, true);
-            AddBillCol("colTileGiamGio", "TL giảm giờ", (int)(86 * s), DataGridViewContentAlignment.MiddleRight, true);
-            AddBillCol("colTienGiamGio", "Tiền giảm giờ", (int)(96 * s), DataGridViewContentAlignment.MiddleRight, true);
+            AddBillCol("colTileGiamGio", "Tỉ lệ giảm giá giờ", (int)(86 * s), DataGridViewContentAlignment.MiddleRight, true);
+            AddBillCol("colTienGiamGio", "Tiền giảm giá giờ", (int)(96 * s), DataGridViewContentAlignment.MiddleRight, true);
             AddBillCol("colGuests", "Số khách", (int)(76 * s), DataGridViewContentAlignment.MiddleRight, false);
             AddBillCol("colPhiDV", "Phí dịch vụ", (int)(88 * s), DataGridViewContentAlignment.MiddleRight, true);
             AddBillCol("colTilePhiDV", "TL phí DV", (int)(82 * s), DataGridViewContentAlignment.MiddleRight, true);
             AddBillCol("colOrderNo", "Số order", (int)(96 * s), DataGridViewContentAlignment.MiddleLeft, false);
+            ApplyDefaultBillColumns();
         }
 
         private void AddBillCol(string name, string header, int width, DataGridViewContentAlignment align, bool isMoney)
@@ -158,21 +159,18 @@ namespace Kazuko_FnB.UI
 
         private void BuildRightHeader(float s)
         {
-            _headerPanel.Height = (int)(76 * s);
             _headerPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
 
             // Cột nhãn và ô ngày đo theo chữ thật (font + DPI), không đặt cứng: tránh nhãn bị cắt ("Ng", "Số"…) và ngày cụt.
-            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 2 };
+            // 3 hàng × 2 cặp nhãn/ô như app gốc (giờ vào/ngày, bàn/số phiếu, khách/số khách): vừa khung phải nửa màn.
+            _headerPanel.Height = (int)(110 * s);
+            var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 3 };
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Giờ vào", "Khách (F12)")));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Ngày")));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Ngày", "Số phiếu", "Số khách")));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, DateBoxWidth(s) + 6 * s));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Số phiếu", "Ghi chú")));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Số khách")));
-            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
-            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
+            for (int r = 0; r < 3; r++)
+                tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
 
             // Ô đầu phiếu bọc khung bo góc như màn Sử dụng dịch vụ (Chiến 08/12): đặt khung vào bảng, không đặt ô trần.
             Control startTime = StyleHeaderBox(_txtStartTime);
@@ -182,23 +180,22 @@ namespace Kazuko_FnB.UI
             Control billNo = StyleHeaderBox(_txtBillNo);
             Control guests = StyleHeaderBox(_numGuests);
             Control customer = StyleHeaderBox(_cboCustomer);
-            Control billNote = StyleHeaderBox(_txtBillNote);
+            _lblTableName.Font = _headingFont;
 
             tbl.Controls.Add(MakeLabel("Giờ vào"), 0, 0);
             tbl.Controls.Add(startTime, 1, 0);
             tbl.Controls.Add(MakeLabel("Ngày"), 2, 0);
             tbl.Controls.Add(_dtBillDate, 3, 0);
-            tbl.Controls.Add(MakeLabel("Số phiếu"), 4, 0);
-            tbl.Controls.Add(billNo, 5, 0);
-            tbl.Controls.Add(MakeLabel("Số khách"), 6, 0);
-            tbl.Controls.Add(guests, 7, 0);
+            // Tên bàn chỉ đọc như app gốc; ghi chú bill chuyển xuống tab GHI CHÚ (mục 4).
+            tbl.Controls.Add(MakeLabel("Bàn"), 0, 1);
+            tbl.Controls.Add(_lblTableName, 1, 1);
+            tbl.Controls.Add(MakeLabel("Số phiếu"), 2, 1);
+            tbl.Controls.Add(billNo, 3, 1);
 
-            tbl.Controls.Add(MakeLabel("Khách (F12)"), 0, 1);
-            tbl.Controls.Add(customer, 1, 1);
-            tbl.SetColumnSpan(customer, 3);
-            tbl.Controls.Add(MakeLabel("Ghi chú"), 4, 1);
-            tbl.Controls.Add(billNote, 5, 1);
-            tbl.SetColumnSpan(billNote, 3);
+            tbl.Controls.Add(MakeLabel("Khách (F12)"), 0, 2);
+            tbl.Controls.Add(customer, 1, 2);
+            tbl.Controls.Add(MakeLabel("Số khách"), 2, 2);
+            tbl.Controls.Add(guests, 3, 2);
 
             _headerPanel.Controls.Add(tbl);
         }
@@ -217,6 +214,12 @@ namespace Kazuko_FnB.UI
             foreach (FlatButton b in new[] { _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount })
                 SetupBarButton(b, Math.Max(h, TextRenderer.MeasureText(b.Text, _bodyFont).Width + (int)(20 * s)), h, s);
             _lineBar.Controls.AddRange(new Control[] { _btnPlus, _btnMinus, _btnSetQty, _btnPrice, _btnNote, _btnLineDiscount });
+            // Điều chỉnh hóa đơn: "Trả đồ" trên thanh nhỏ ngay trên lưới món như app gốc (mục 6).
+            if (_mode == Domain.BillManageMode.Adjust)
+            {
+                SetupBarButton(_btnReturn, Math.Max(h, TextRenderer.MeasureText(_btnReturn.Text, _bodyFont).Width + (int)(48 * s)), h, s); // chữ + biểu tượng
+                _lineBar.Controls.Add(_btnReturn);
+            }
         }
 
         private void BuildDetailGrid(float s)
@@ -300,9 +303,18 @@ namespace Kazuko_FnB.UI
             SalesActionColumnStyle.ConfigureButton(_btnReduce, "minus", "primary");
             SalesActionColumnStyle.ConfigureButton(_btnDelete, "delete_row", "danger");
             SalesActionColumnStyle.ConfigureButton(_btnGroupDiscount, "pie_chart", "neutral");
-            SalesActionColumnStyle.ConfigureButton(_btnReturn, _mode == Domain.BillManageMode.Manage ? "inspection" : "import", "neutral");
+            if (_mode == Domain.BillManageMode.Manage)
+                SalesActionColumnStyle.ConfigureButton(_btnReturn, "inspection", "neutral");
+            else
+            {
+                _btnReturn.Icon = IconCatalog.Named("import"); // nút thanh nhỏ: biểu tượng cạnh chữ, cùng cỡ thanh
+                _btnReturn.IconAboveText = false;
+            }
+            bool returnInColumn = _mode == Domain.BillManageMode.Manage;
             foreach (FlatButton b in new[] { _btnAdd, _btnReduce, _btnDelete, _btnGroupDiscount, _btnReturn })
             {
+                if (b == _btnReturn && !returnInColumn)
+                    continue;
                 b.Size = new Size(innerW, btnH);
                 b.Font = _bodyFont;
                 b.Margin = SalesActionColumnStyle.ButtonMargin(s);
@@ -327,65 +339,6 @@ namespace Kazuko_FnB.UI
             {
                 _arrangingActions = false;
             }
-        }
-
-        private void BuildBottomPanel(float s)
-        {
-            int btnH = (int)(36 * s);
-            _bottomPanel.Height = (int)(116 * s);
-            _bottomPanel.Padding = new Padding((int)(6 * s), (int)(4 * s), (int)(6 * s), (int)(4 * s));
-
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Tiền hàng", "Phí DV (%)")));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(
-                LabelColumnWidth(s, _bodyFont, "Giảm giá (%)", "Tiền phí"), LabelColumnWidth(s, _headingFont, "TỔNG CỘNG"))));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22f));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth(s, _bodyFont, "Tiền", "Thuế (%)")));
-            _totalsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52f));
-            for (int r = 0; r < 3; r++)
-                _totalsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33f));
-
-            _totalsGrid.Controls.Add(MakeLabel("Tiền hàng"), 0, 0);
-            _totalsGrid.Controls.Add(StyleTotalBox(_numTienHang, false), 1, 0);
-            _totalsGrid.Controls.Add(MakeLabel("Giảm giá (%)"), 2, 0);
-            _totalsGrid.Controls.Add(StyleTotalBox(_numTileGiam, false), 3, 0);
-            _totalsGrid.Controls.Add(MakeLabel("Tiền"), 4, 0);
-            _totalsGrid.Controls.Add(StyleTotalBox(_numTienGiam, false), 5, 0);
-
-            _totalsGrid.Controls.Add(MakeLabel("Phí DV (%)"), 0, 1);
-            _totalsGrid.Controls.Add(StyleTotalBox(_numTilePhi, false), 1, 1);
-            _totalsGrid.Controls.Add(MakeLabel("Tiền phí"), 2, 1);
-            _totalsGrid.Controls.Add(StyleTotalBox(_numPhiDichVu, false), 3, 1);
-            _totalsGrid.Controls.Add(MakeLabel("Thuế (%)"), 4, 1);
-            var taxHost = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
-            taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
-            taxHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
-            taxHost.Controls.Add(StyleTotalBox(_numTileThue, false), 0, 0);
-            taxHost.Controls.Add(StyleTotalBox(_numTienThue, false), 1, 0);
-            _totalsGrid.Controls.Add(taxHost, 5, 1);
-
-            var lblTotal = MakeLabel("TỔNG CỘNG");
-            lblTotal.Font = _headingFont;
-            _totalsGrid.Controls.Add(lblTotal, 2, 2);
-            Control tongCong = StyleTotalBox(_numTongCong, true);
-            _totalsGrid.Controls.Add(tongCong, 3, 2);
-            _totalsGrid.SetColumnSpan(tongCong, 3);
-            _totalsGrid.Visible = _canViewPrice;
-
-            int btnW = (int)(164 * s);
-            _bottomButtons.Width = btnW + (int)(14 * s);
-            _bottomButtons.Padding = new Padding((int)(6 * s), (int)(4 * s), 0, 0);
-            _btnUpdate.Size = new Size(btnW, btnH);
-            _btnUpdate.Font = _headingFont;
-            _btnUpdate.Margin = new Padding(0, (int)(2 * s), 0, (int)(6 * s));
-            _btnReprint.Size = new Size(btnW, btnH);
-            _btnReprint.Font = _bodyFont;
-            _btnReprint.Margin = new Padding(0, (int)(2 * s), 0, 0);
-            _bottomButtons.Controls.Add(_btnUpdate);
-            _bottomButtons.Controls.Add(_btnReprint);
-
-            _bottomPanel.Controls.Add(_totalsGrid);
-            _bottomPanel.Controls.Add(_bottomButtons);
         }
 
         private Label MakeFlowLabel(string text, float s)
