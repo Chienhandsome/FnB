@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.UI.Controls;
@@ -38,6 +39,9 @@ namespace Kazuko_FnB.UI
                 }
             }
         }
+
+        /// <summary>Hàm tra ảnh (icon) theo từng mục để vẽ trong danh sách xổ tùy biến; null = không hiện icon.</summary>
+        public Func<LookupItem, Image> ItemIconResolver { get; set; }
 
         /// <summary>Chế độ chỉ đọc: không xổ danh sách, không nhận gõ phím thay đổi.</summary>
         public bool ReadOnly

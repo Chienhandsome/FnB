@@ -63,12 +63,17 @@ namespace Kazuko_FnB.UI.Dialogs
             Place(_buy, _tabInfo, FieldX, RowY(7), NarrowWidth, 20, 11);
             Place(_cost, _tabInfo, MidFieldX, RowY(7), MidFieldWidth, 20, 12);
             Place(_group, _tabInfo, FieldX, RowY(8), WideWidth, 21, 13);
-            // Loại mặt hàng: 2 cột x 2 hàng để cả tab vừa chiều cao cố định (spec 1.2) khi hàng đã giãn.
-            Place(_rBrew, _tabInfo, FieldX, RowY(9), RadioWidth, 24, 14);
-            Place(_rDual, _tabInfo, FieldX + RadioWidth, RowY(9), RadioWidth, 24, 15);
-            Place(_rMaterial, _tabInfo, FieldX, RowY(9) + 26, RadioWidth, 24, 16);
-            Place(_rOpen, _tabInfo, FieldX + RadioWidth, RowY(9) + 26, RadioWidth, 24, 17);
-            Place(_lblLegacyType, _tabInfo, FieldX, RowY(9) + 54, WideWidth, 17, 18);
+            // Loại mặt hàng: 2 cột x 2 hàng cho 4 radio chính + hàng 3 là radio thứ 5 "Khác" và ô chọn bên phải,
+            // vừa khít chiều cao cố định của tab ở cả 100% và 125% DPI (spec loai-mat-hang-khac §2).
+            int radioTop = RowY(9) - 2;
+            const int otherRadioWidth = 72;
+            Place(_rBrew, _tabInfo, FieldX, radioTop, RadioWidth, 24, 14);
+            Place(_rDual, _tabInfo, FieldX + RadioWidth, radioTop, RadioWidth, 24, 15);
+            Place(_rMaterial, _tabInfo, FieldX, radioTop + 24, RadioWidth, 24, 16);
+            Place(_rOpen, _tabInfo, FieldX + RadioWidth, radioTop + 24, RadioWidth, 24, 17);
+            Place(_rOther, _tabInfo, FieldX, radioTop + 48, otherRadioWidth, 24, 18);
+            Place(_otherType, _tabInfo, FieldX + otherRadioWidth + 4, radioTop + 48, WideWidth - otherRadioWidth - 4, 21, 19);
+            _otherType.Visible = false;
 
             Place(_lblImage, _tabInfo, ImageButtonX, 8, 36, 18, 25);
             Place(_pic, _tabInfo, PictureX, 6, PictureWidth, 156, 19);

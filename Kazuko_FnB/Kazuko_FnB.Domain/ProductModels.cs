@@ -188,14 +188,15 @@ namespace Kazuko_FnB.Domain
         public bool MaterialMissing { get; set; }
     }
 
-    /// <summary>Một loại mặt hàng (DLOAIMATHANG) với ba cờ quyết định hành vi.</summary>
+    /// <summary>Một loại mặt hàng (DLOAIMATHANG) với ba cờ quyết định hành vi và icon thư viện.</summary>
     public sealed class ProductTypeInfo
     {
         public string Id { get; set; }
         public string Name { get; set; }
+        public string ImageId { get; set; }
         public bool CanSell { get; set; }
         public bool HasStock { get; set; }
-        /// <summary>Có định lượng (CODINHLUONG = 30): pha chế (1), Combo (4), Combo mở (5).</summary>
+        /// <summary>Có định lượng (CODINHLUONG = 30): pha chế (1), Combo (4), Combo mở (5) hoặc loại tự thêm bật cờ.</summary>
         public bool HasRecipe { get; set; }
     }
 

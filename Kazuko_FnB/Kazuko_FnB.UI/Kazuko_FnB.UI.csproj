@@ -808,6 +808,13 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogLinks.Unit.cs" />
+    <Compile Include="ProductTypeCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductTypeEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogLinks.ProductType.cs" />
     <Compile Include="Dialogs\RecycleBinDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1623,6 +1630,9 @@
     <Compile Include="Dialogs\ProductEditDialog.InfoLayout.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ProductEditDialog.TypeOther.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\ProductQuickAddExcelWriter.cs" />
     <Compile Include="Dialogs\ProductExcelColumnMapDialog.cs">
       <SubType>Form</SubType>
@@ -2010,6 +2020,8 @@
     <Compile Include="Diagnostics\SelfTest.RecycleGroup6.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup6.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.ViecNhe1512.cs" />
+    <Compile Include="Diagnostics\SelfTest.LoaiMatHangKhac.cs" />
+    <Compile Include="Diagnostics\SelfTest.LoaiMatHangKhac.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

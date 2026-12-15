@@ -80,24 +80,37 @@ namespace Kazuko_FnB.Data
             });
         }
 
-        /// <summary>Các loại mặt hàng (DLOAIMATHANG) đang dùng, xếp theo ID ('0'..'7').</summary>
+        /// <summary>Các loại mặt hàng (DLOAIMATHANG) đang dùng (0..7 đứng trước, loại tự thêm theo SORTORDER rồi tên).</summary>
         public List<ProductTypeInfo> LoadTypes()
         {
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME, COBANHANG, COTONKHO, CODINHLUONG FROM DLOAIMATHANG WHERE STATUS = @S ORDER BY ID",
+                    "SELECT ID, NAME, SIMAGEID, SORTORDER, COBANHANG, COTONKHO, CODINHLUONG " +
+                    "FROM DLOAIMATHANG WHERE STATUS = @S AND (ITEMTYPE IS NULL OR ITEMTYPE = 0)",
                     "@S", ActiveStatus);
-                var list = new List<ProductTypeInfo>(dt.Rows.Count);
+                var pairs = new List<KeyValuePair<string, ProductTypeInfo>>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
-                    list.Add(new ProductTypeInfo
-                    {
-                        Id = DbHelper.Str(r["ID"]),
-                        Name = DbHelper.Str(r["NAME"]),
-                        CanSell = DbHelper.Int(r["COBANHANG"]) != 0,
-                        HasStock = DbHelper.Int(r["COTONKHO"]) != 0,
-                        HasRecipe = DbHelper.Int(r["CODINHLUONG"]) != 0
-                    });
+                    pairs.Add(new KeyValuePair<string, ProductTypeInfo>(
+                        DbHelper.Str(r["SORTORDER"]) ?? "",
+                        new ProductTypeInfo
+                        {
+                            Id = DbHelper.Str(r["ID"]),
+                            Name = DbHelper.Str(r["NAME"]),
+                            ImageId = DbHelper.Str(r["SIMAGEID"]),
+                            CanSell = DbHelper.Int(r["COBANHANG"]) != 0,
+                            HasStock = DbHelper.Int(r["COTONKHO"]) != 0,
+                            HasRecipe = DbHelper.Int(r["CODINHLUONG"]) != 0
+                        }));
+                var vi = new System.Globalization.CompareInfo[1];
+                vi[0] = new System.Globalization.CultureInfo("vi-VN").CompareInfo;
+                pairs.Sort(delegate (KeyValuePair<string, ProductTypeInfo> a, KeyValuePair<string, ProductTypeInfo> b)
+                {
+                    return ProductTypeRepository.CompareTypeOrder(a.Value.Id, a.Key, a.Value.Name, b.Value.Id, b.Key, b.Value.Name, vi[0]);
+                });
+                var list = new List<ProductTypeInfo>(pairs.Count);
+                foreach (KeyValuePair<string, ProductTypeInfo> kv in pairs)
+                    list.Add(kv.Value);
                 return list;
             });
         }

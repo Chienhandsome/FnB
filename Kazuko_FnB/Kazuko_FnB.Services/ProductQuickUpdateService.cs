@@ -197,7 +197,7 @@ namespace Kazuko_FnB.Services
                     // Ô trống và không tích thuộc tính chung -> không thêm vào ResolvedChanges (giữ nguyên giá trị cũ trong DB!).
                 }
 
-                // Kiểm tra nghiệp vụ hộp mặt hàng: loại không cho tạo mới, giá tự tính từ định lượng, và luật ProductRules.
+                // Kiểm tra nghiệp vụ hộp mặt hàng: giá tự tính từ định lượng và các luật ProductRules (định lượng, combo không chứa NVL…).
                 if (matched != null)
                 {
                     List<RecipeValidationLine> existingLines;
@@ -208,17 +208,6 @@ namespace Kazuko_FnB.Services
                     string effectiveTypeId = changingType
                         ? (Convert.ToString(row.ResolvedChanges[ProductQuickUpdateField.Type], CultureInfo.InvariantCulture) ?? "")
                         : matched.EffectiveTypeId;
-
-                    // Không cho đổi sang loại mà hộp mặt hàng không cho chọn (vd Combo/Combo mở/Dịch vụ/Dịch vụ theo giờ) nếu khác loại đang có.
-                    if (changingType && !ProductRules.CanCreateType(effectiveTypeId)
-                        && !string.Equals(effectiveTypeId, matched.EffectiveTypeId, StringComparison.Ordinal))
-                    {
-                        ProductTypeInfo targetType;
-                        string typeName = typeById.TryGetValue(effectiveTypeId, out targetType) && !string.IsNullOrEmpty(targetType.Name)
-                            ? targetType.Name
-                            : effectiveTypeId;
-                        row.Errors.Add(ProductQuickUpdateText.TypeNotAllowed(typeName));
-                    }
 
                     // Mặt hàng có định lượng (loại hiệu lực 1/4/5 và có dòng DDINHLUONG) + cấu hình tự cập nhật giá bật:
                     // khác giá đang lưu -> lỗi dòng; bằng giá đang lưu -> không coi là thay đổi.

@@ -16,9 +16,8 @@ namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
     /// Dialog Thêm/Sửa mặt hàng (spec 1.2/1.2a: nội dung 636×387, TabControl 3 tab, code tay theo layout.xml ở 96 DPI).
-    /// Đã áp 5 quyết định của Chiến 21/11: bỏ ô "Giờ hát combo" + loại 7; bỏ radio "Khác" (chỉ 4 radio, loại 4/5/6/7
-    /// của dữ liệu cũ giữ nguyên qua nhãn chỉ-xem); Excel/In mã vạch/In danh sách ra khỏi v1 ("chưa hỗ trợ");
-    /// tiền decimal; gộp cảnh báo #1/#2 (dừng ở lỗi đầu). Ô tắt theo cấu hình HIỆN NHƯNG MỜ, bố cục không đổi (Q5);
+    /// Loại mặt hàng gồm 4 radio chính (0..3) và radio thứ 5 "Khác" + ô chọn cho mọi loại đang dùng khác (4..7 và loại tự thêm,
+    /// đảo quyết định 21/11 theo spec docs/specs/loai-mat-hang-khac.md). Ô tắt theo cấu hình HIỆN NHƯNG MỜ, bố cục không đổi (Q5);
     /// ô bắt buộc đánh dấu " *" theo quy ước của clone (DynamicForm), không nền vàng nhạt.
     /// Giá nhập/giá vốn + link lịch sử nhập bị ẨN khi không có quyền "Xem giá nhập" (mục 4/Q13).
     /// </summary>
@@ -73,7 +72,6 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly RadioButton _rDual = new ThemedRadioButton { Text = "Mặt hàng kiêm vật tư" };
         private readonly RadioButton _rMaterial = new ThemedRadioButton { Text = "Vật tư nguyên liệu" };
         private readonly RadioButton _rOpen = new ThemedRadioButton { Text = "Mặt hàng mở" };
-        private readonly Label _lblLegacyType = new Label { AutoSize = false, Visible = false };
         private readonly CheckBox _chkPriceByTime = new ThemedCheckBox { Text = "Giá theo thời giá" };
         private readonly PictureBox _pic = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
         private readonly FlatButton _btnPasteImage = new FlatButton { Text = "▣" };
@@ -193,6 +191,7 @@ namespace Kazuko_FnB.UI.Dialogs
             LoadLookups();
             AttachGroupCatalogLink();
             AttachUnitCatalogLinks();
+            AttachOtherTypeCatalogLink();
             if (_isNew)
                 NewRecord(presetGroupId);
             else
@@ -369,8 +368,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _bigUnit.SelectedIndexChanged += delegate { UpdateUnitLabels(); OnDirtyChanged(); };
             _group.SelectedIndexChanged += delegate { OnGroupChanged(); OnDirtyChanged(); };
             _chkPriceByTime.CheckedChanged += delegate { OnDirtyChanged(); };
-            foreach (RadioButton r in new[] { _rBrew, _rDual, _rMaterial, _rOpen })
-                r.CheckedChanged += delegate { if (r.Checked) { _lblLegacyType.Visible = false; OnDirtyChanged(); } };
+            HookTypeOtherEvents();
         }
 
         private void BuildRecipeTab()
@@ -459,7 +457,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void LoadLookups()
         {
-            _types = _repo.LoadTypes();
+            LoadProductTypes();
             _units = _formRepo.LoadAll("DDONVITINH");
             _unit.SetItems(_units);
             _bigUnit.SetItems(_units);
@@ -540,49 +538,12 @@ namespace Kazuko_FnB.UI.Dialogs
             return value;
         }
 
-        /// <summary>
-        /// Chọn radio theo loại. Loại 4/5/6/7 (dữ liệu cũ, không tạo mới được qua dialog) thì không tick radio nào
-        /// mà hiện nhãn chỉ-xem; khi lưu sẽ giữ nguyên loại cũ trừ khi người dùng tick một radio khác.
-        /// </summary>
-        private void SetTypeRadios(string typeId)
-        {
-            _rBrew.Checked = typeId == ProductRules.TypeBrew;
-            _rDual.Checked = typeId == ProductRules.TypeDual;
-            _rMaterial.Checked = typeId == ProductRules.TypeMaterial;
-            _rOpen.Checked = typeId == ProductRules.TypeOpen;
-            if (ProductRules.CanCreateType(typeId))
-            {
-                _lblLegacyType.Visible = false;
-            }
-            else
-            {
-                ProductTypeInfo info = FindType(typeId);
-                string name = info == null ? ("loại " + typeId) : info.Name;
-                _lblLegacyType.Text = "Loại: " + name + " (không tạo mới được qua dialog — giữ nguyên khi lưu)";
-                _lblLegacyType.Visible = true;
-            }
-        }
-
         private ProductTypeInfo FindType(string typeId)
         {
             foreach (ProductTypeInfo t in _types)
                 if (string.Equals(t.Id, typeId, StringComparison.Ordinal))
                     return t;
             return null;
-        }
-
-        private string SelectedTypeId()
-        {
-            if (_rBrew.Checked)
-                return ProductRules.TypeBrew;
-            if (_rDual.Checked)
-                return ProductRules.TypeDual;
-            if (_rMaterial.Checked)
-                return ProductRules.TypeMaterial;
-            if (_rOpen.Checked)
-                return ProductRules.TypeOpen;
-            // Không tick radio nào = mặt hàng cũ loại 4/5/6/7: giữ nguyên loại đã nạp.
-            return _row.TypeId ?? "";
         }
 
         private bool CurrentTypeHasRecipe()
@@ -634,6 +595,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _numMinStock.Enabled = false;
                 foreach (RadioButton r in new[] { _rBrew, _rDual, _rMaterial, _rOpen })
                     r.Enabled = false;
+                ApplyTypeOtherReadOnly(true);
                 _btnPasteImage.Enabled = false;
                 _btnPickImage.Enabled = false;
                 _btnClearImage.Enabled = false;
@@ -1637,6 +1599,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     _pic.Image = null;
                 }
                 _shortcutsMenu.Dispose();
+                DisposeTypeOtherResources();
                 _btnDelete.Font.Dispose();
                 _lblName.Font.Dispose();
                 _btnPasteImage.Font.Dispose();

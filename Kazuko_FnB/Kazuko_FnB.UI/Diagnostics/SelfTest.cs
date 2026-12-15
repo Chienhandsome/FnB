@@ -665,6 +665,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             RecycleGroup5Tests(db);
             RecycleGroup6Tests(db);
             ViecNhe1512Tests(db);
+            LoaiMatHangKhacTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)
@@ -1586,7 +1587,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             Check("3.4 tổng định lượng", totalBuy == 2500m && totalCost == 20000m, totalBuy + "/" + totalCost);
             Check("3.2 thêm dòng cho loại không định lượng → chuyển pha chế", ProductRules.SwitchTypeForRecipe("0", false) == "1");
             Check("3.2 loại đã có định lượng giữ nguyên", ProductRules.SwitchTypeForRecipe("4", true) == "4");
-            Check("5.7 chỉ tạo mới được loại 0–3 qua dialog", ProductRules.CanCreateType("0") && ProductRules.CanCreateType("3") && !ProductRules.CanCreateType("4") && !ProductRules.CanCreateType("7"));
+            Check("5.7 chỉ tạo mới được loại 0–3 qua dialog", ProductRules.CanCreateType("0") && ProductRules.CanCreateType("3") && ProductRules.CanCreateType("4") && ProductRules.CanCreateType("7"));
 
             // Quyền 4: Thu ngân Xem + Thêm (0x50), không Sửa/Xóa, không Xem giá nhập.
             var perms = new FunctionPermissions(false);

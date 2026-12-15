@@ -63,8 +63,8 @@ namespace Kazuko_FnB.UI.Dialogs
             ApplyDialogTheme();
         }
 
-        public CatalogHostDialog(Control contentView, string title, Action<ThemeTokens> applyContentTheme = null, IWin32Window owner = null)
-            : base(FormatTitle(title), "", MinWidth96, MinHeight96)
+        public CatalogHostDialog(Control contentView, string title, Action<ThemeTokens> applyContentTheme = null, IWin32Window owner = null, string subtitle = "")
+            : base(FormatTitle(title), subtitle ?? "", MinWidth96, MinHeight96)
         {
             if (contentView == null)
                 throw new ArgumentNullException("contentView");
@@ -127,7 +127,8 @@ namespace Kazuko_FnB.UI.Dialogs
             IWin32Window owner,
             Func<Control> createView,
             string title,
-            Action<Control, ThemeTokens> applyTheme = null)
+            Action<Control, ThemeTokens> applyTheme = null,
+            string subtitle = "")
         {
             if (createView == null)
                 return;
@@ -146,7 +147,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Action<ThemeTokens> themeAction = applyTheme == null
                 ? (Action<ThemeTokens>)null
                 : delegate(ThemeTokens t) { applyTheme(view, t); };
-            using (var dlg = new CatalogHostDialog(view, title, themeAction, owner))
+            using (var dlg = new CatalogHostDialog(view, title, themeAction, owner, subtitle))
                 dlg.ShowDialog(owner);
         }
 

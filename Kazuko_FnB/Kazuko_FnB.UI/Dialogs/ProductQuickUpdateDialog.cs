@@ -237,10 +237,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     {
                         var typeItems = new List<LookupItem>();
                         for (int i = 0; i < _context.ActiveTypes.Count; i++)
-                        {
-                            if (ProductRules.CanCreateType(_context.ActiveTypes[i].Id))
-                                typeItems.Add(new LookupItem { Id = _context.ActiveTypes[i].Id, Name = _context.ActiveTypes[i].Name });
-                        }
+                            typeItems.Add(new LookupItem { Id = _context.ActiveTypes[i].Id, Name = _context.ActiveTypes[i].Name });
                         combo.SetItems(typeItems);
                     }
                     else

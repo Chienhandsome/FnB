@@ -6,10 +6,9 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Services
 {
     /// <summary>
-    /// Luật của chức năng "Danh mục mặt hàng" (docs/specs/danh-muc-mat-hang.md), viết thuần để kiểm thử được.
-    /// Không đụng DB, không đụng giao diện. Thông báo nguyên văn ở ProductText (Domain) để Data dùng chung.
-    /// Quyết định của Chiến 21/11 đã áp ở đây: bỏ loại 7 + bỏ "Khác" (chỉ 4 radio), gộp cảnh báo #1/#2 (dừng ở lỗi đầu),
-    /// tiền decimal, Excel/In ra khỏi v1.
+    /// Luật của chức năng "Danh mục mặt hàng" (docs/specs/danh-muc-mat-hang.md, cập nhật theo docs/specs/loai-mat-hang-khac.md),
+    /// viết thuần để kiểm thử được. Không đụng DB, không đụng giao diện. Thông báo nguyên văn ở ProductText (Domain) để Data dùng chung.
+    /// Đảo quyết định 21/11: hộp mặt hàng có radio thứ 5 "Khác" + ô chọn cho mọi loại đang dùng (4..7 và loại tự thêm).
     /// </summary>
     public static class ProductRules
     {
@@ -23,10 +22,10 @@ namespace Kazuko_FnB.Services
         public const string TypeService = ProductTypeIds.Service;
         public const string TypeHourlyService = ProductTypeIds.HourlyService;
 
-        /// <summary>Các loại dialog được tạo mới (5.7: chỉ 4 radio; loại 4/5/6/7 chỉ còn ở dữ liệu cũ).</summary>
+        /// <summary>Các loại dialog được tạo mới: mọi loại đang dùng (0..7 và loại tự thêm qua radio "Khác", spec loai-mat-hang-khac §2).</summary>
         public static bool CanCreateType(string typeId)
         {
-            return typeId == TypeDual || typeId == TypeBrew || typeId == TypeMaterial || typeId == TypeOpen;
+            return !string.IsNullOrEmpty(typeId);
         }
 
         /// <summary>

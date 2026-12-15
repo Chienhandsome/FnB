@@ -369,7 +369,21 @@ namespace Kazuko_FnB.UI.Controls
             string text = lookup != null ? (lookup.Name ?? "") : (raw == null ? "" : raw.ToString());
 
             int padX = Math.Max(6, (int)Math.Round(6 * Dpi));
-            var textRect = new Rectangle(e.Bounds.X + padX, e.Bounds.Y, Math.Max(1, e.Bounds.Width - padX * 2), e.Bounds.Height);
+            int textX = e.Bounds.X + padX;
+            Func<LookupItem, Image> iconResolver = _combo.ItemIconResolver;
+            if (iconResolver != null)
+            {
+                int iconSize = Math.Max(16, (int)Math.Round(16 * Dpi));
+                int iconGap = Math.Max(6, (int)Math.Round(6 * Dpi));
+                Image icon = lookup != null ? iconResolver(lookup) : null;
+                if (icon != null)
+                {
+                    int iy = e.Bounds.Y + (e.Bounds.Height - iconSize) / 2;
+                    e.Graphics.DrawImage(icon, new Rectangle(textX, iy, iconSize, iconSize));
+                }
+                textX += iconSize + iconGap;
+            }
+            var textRect = new Rectangle(textX, e.Bounds.Y, Math.Max(1, e.Bounds.Right - textX - padX), e.Bounds.Height);
             TextRenderer.DrawText(e.Graphics, text, e.Font ?? _font, textRect, fore,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }

@@ -104,6 +104,7 @@
     <Compile Include="ProductGroupRepository.Recycle.cs" />
     <Compile Include="ProductRepository.cs" />
     <Compile Include="ProductRepository.Recycle.cs" />
+    <Compile Include="ProductTypeRepository.cs" />
     <Compile Include="ProductQuickAddRepository.cs" />
     <Compile Include="RecipeImportRepository.cs" />
     <Compile Include="ProductQuickUpdateRepository.cs" />
