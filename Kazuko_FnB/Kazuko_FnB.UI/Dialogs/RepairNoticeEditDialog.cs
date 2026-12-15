@@ -133,14 +133,15 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             _room.SetItems(roomItems);
 
-            var roomTypes = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
+            IList<LookupItem> roomTypes;
             try
             {
-                roomTypes.AddRange(_service.LoadActiveRoomTypes());
+                roomTypes = LoadRoomTypeLookupItems();
             }
             catch (DataAccessException)
             {
                 // Bỏ qua nếu không tải được loại phòng.
+                roomTypes = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
             }
             _roomType.SetItems(roomTypes);
 

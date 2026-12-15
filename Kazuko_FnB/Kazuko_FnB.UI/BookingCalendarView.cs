@@ -152,6 +152,7 @@ namespace Kazuko_FnB.UI
                 Reload();
             };
             _topPanel.Controls.Add(_cboType);
+            AttachTypeCatalogLink();
             Controls.Add(_topPanel);
             _topPanel.BringToFront();
 

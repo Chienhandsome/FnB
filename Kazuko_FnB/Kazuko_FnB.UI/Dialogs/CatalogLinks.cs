@@ -34,6 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string BookingMethod = "DPHUONGTHUCDAT";
         public const string Province = "DTINHTHANH";
         public const string BookingPurpose = "DMUCDICHDAT";
+        public const string RoomType = "DLOAIPHONG";
     }
 
     /// <summary>
@@ -370,6 +371,40 @@ namespace Kazuko_FnB.UI.Dialogs
                 CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
                 CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
                 CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
+            };
+        }
+
+        /// <summary>
+        /// Loại phòng (DLOAIPHONG): quyền theo "Danh mục bàn khu vực" (docs/specs/danh-muc-loai-phong/ Q2).
+        /// </summary>
+        public static LookupCatalogLink RoomTypes(UserSession session, Func<IList<LookupItem>> loadItems)
+        {
+            return new LookupCatalogLink
+            {
+                CatalogName = "Loại phòng",
+                CatalogKey = CatalogKeys.RoomType,
+                LoadItems = loadItems,
+                OpenAdd = delegate(IWin32Window owner)
+                {
+                    return RunAddDialog(owner, delegate { return new RoomTypeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
+                },
+                OpenCatalog = delegate(IWin32Window owner)
+                {
+                    CatalogHostDialog.ShowForControl(
+                        owner,
+                        delegate { return new RoomTypeCatalogView(ResolveSession(session)); },
+                        "Danh mục loại phòng",
+                        delegate(Control view, ThemeTokens theme)
+                        {
+                            var typeView = view as RoomTypeCatalogView;
+                            if (typeView != null)
+                                typeView.ApplyTheme(theme);
+                        });
+                },
+                CanAdd = AppSession.Can(RoomRules.FunctionName, RoleModes.Add),
+                CanView = AppSession.Can(RoomRules.FunctionName, RoleModes.View),
+                CanAddEvaluator = delegate { return AppSession.Can(RoomRules.FunctionName, RoleModes.Add); },
+                CanViewEvaluator = delegate { return AppSession.Can(RoomRules.FunctionName, RoleModes.View); }
             };
         }
 

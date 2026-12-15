@@ -13,6 +13,13 @@ namespace Kazuko_FnB.UI.Dialogs
         private void AttachCatalogLinks()
         {
             _area.CatalogLink = CatalogLinks.Areas(_session, LoadAreaLookupItems);
+            _type.CatalogLink = CatalogLinks.RoomTypes(_session, LoadTypeLookupItems);
+        }
+
+        private IList<LookupItem> LoadTypeLookupItems()
+        {
+            _types = _formRepo.LoadAll(CatalogKeys.RoomType);
+            return _types;
         }
 
         private IList<LookupItem> LoadAreaLookupItems()

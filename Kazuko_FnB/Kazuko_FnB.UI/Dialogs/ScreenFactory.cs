@@ -176,7 +176,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new CatalogView(session.DatabasePath, stableId,
                         string.IsNullOrWhiteSpace(node.Title) ? StoreText.FunctionName : node.Title);
             }
-            Control extraView = TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
+            Control extraView = TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
             if (extraView != null) return extraView;
             if (string.IsNullOrEmpty(node.StableDescId) || node.Operation != 0)
                 return null;

@@ -186,7 +186,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             IList<LookupItem> areaItems = LoadAreaLookupItems();
             _groups = _formRepo.LoadAll("DNHOMHIENTHI");
-            _types = _formRepo.LoadAll("DLOAIPHONG");
+            LoadTypeLookupItems();
             _priceLists = _formRepo.LoadAll("DBANGGIA");
             _area.SetItems(areaItems);
             _group.SetItems(_groups);

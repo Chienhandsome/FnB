@@ -1789,6 +1789,17 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.Tv.cs" />
+    <Compile Include="Dialogs\ScreenFactory.RoomType.cs" />
+    <Compile Include="Controls\DataColor.cs" />
+    <Compile Include="Dialogs\RoomTypeEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RoomTypeCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.CatalogLink.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="MainForm.Tv.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -122,6 +122,7 @@
     <Compile Include="ActivityRiskRules.cs" />
     <Compile Include="AuditText.cs" />
     <Compile Include="AuditText.Catalog.cs" />
+    <Compile Include="AuditText.RoomType.cs" />
     <Compile Include="AuditText.Ops.cs" />
     <Compile Include="AuditText.Province.cs" />
     <Compile Include="AuditText.BookingPurpose.cs" />

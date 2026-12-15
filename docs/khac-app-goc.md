@@ -55,6 +55,7 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 | Ô Tỉ lệ giảm giá của khách | ẩn/hiện theo cấu hình | luôn hiện | Chốt | ? |
 | Thêm nhanh bàn Từ số = Đến số | không sinh, không báo | sinh đúng 1 bàn | Đề xuất 5.1 | Có |
 | Tỉnh thành | cây thư mục | danh sách phẳng | Chốt 11/12 | Có |
+| Danh mục loại phòng | chỉ hiện ở bản HOTEL; quyền trống; xóa không kiểm | hiện ở F&B (HOẠT ĐỘNG); quyền Danh mục bàn khu vực; chặn xóa khi bàn/phiếu sửa chữa còn dùng | Chốt 14/12 | Có |
 | Theo dõi đặt phòng | — | giữ y hệt gốc, kể cả nhãn T4/T5 bị đảo | Chốt 23/11 | Có |
 | Đặt hàng: Giờ ra < Giờ vào | so chỉ ngày | so cả giờ, "Giờ ra phải sau giờ vào" | Đề xuất | Có |
 

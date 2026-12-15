@@ -9,6 +9,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _room.CatalogLink = CatalogLinks.Rooms(_session, LoadRoomLookupItems);
             _employee.CatalogLink = CatalogLinks.Employees(_session, LoadEmployeeLookupItems);
+            _roomType.CatalogLink = CatalogLinks.RoomTypes(_session, LoadRoomTypeLookupItems);
         }
 
         private IList<LookupItem> LoadRoomLookupItems()
@@ -18,6 +19,13 @@ namespace Kazuko_FnB.UI.Dialogs
             foreach (RepairRoomLookup r in _rooms)
                 items.Add(new LookupItem { Id = r.Id, Name = r.Name });
             return items;
+        }
+
+        private IList<LookupItem> LoadRoomTypeLookupItems()
+        {
+            var roomTypes = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
+            roomTypes.AddRange(_service.LoadActiveRoomTypes());
+            return roomTypes;
         }
 
         private IList<LookupItem> LoadEmployeeLookupItems()
