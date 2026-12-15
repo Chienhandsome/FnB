@@ -31,10 +31,10 @@ namespace Kazuko_FnB.UI
         private readonly FlatButton _btnClose = new FlatButton { Text = "×", Radius = 4, BorderWidth = 1f, AccessibleName = "Đóng khung in mã vạch" };
 
         private readonly Panel _toolbar = new Panel { Dock = DockStyle.Top };
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm", Tag = "add" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa", Tag = "danger" };
-        private readonly FlatButton _btnExportExcel = new FlatButton { Text = "Xuất excel" };
-        private readonly FlatButton _btnPrint = new FlatButton { Text = "In", Tag = "primary" };
+        private readonly FlatButton _btnExportExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In", Tag = "print" };
 
         private readonly DataGridView _grid = new DataGridView { Dock = DockStyle.Fill };
 
@@ -138,6 +138,10 @@ namespace Kazuko_FnB.UI
             _btnRemove.Font = _boldFont;
             _btnExportExcel.Font = _bodyFont;
             _btnPrint.Font = _boldFont;
+            _btnAdd.Icon = IconCatalog.Named("plus");
+            _btnRemove.Icon = IconCatalog.Named("delete_row");
+            _btnExportExcel.Icon = IconCatalog.Named("export");
+            _btnPrint.Icon = IconCatalog.Named("print");
 
             _btnAdd.Click += delegate { AddSelectedFromCatalog(); };
             _btnRemove.Click += delegate { RemoveSelectedRows(); };
@@ -163,7 +167,9 @@ namespace Kazuko_FnB.UI
             for (int i = 0; i < buttons.Length; i++)
             {
                 int textW = TextRenderer.MeasureText(buttons[i].Text, buttons[i].Font).Width;
-                minWidths[i] = Math.Max((int)(54 * s), textW + (int)(20 * s));
+                int iconW = buttons[i].Icon != null ? (int)Math.Round((buttons[i].IconSize + 6) * s) : 0;
+                int pad = buttons[i].Icon != null ? (int)Math.Ceiling(26 * s) : (int)(20 * s);
+                minWidths[i] = Math.Max((int)(54 * s), textW + iconW + pad);
                 totalMin += minWidths[i];
             }
 
@@ -445,10 +451,10 @@ namespace Kazuko_FnB.UI
             _btnClose.Invalidate();
 
             _toolbar.BackColor = t.Background;
-            ThemeApplier.ApplyButton(_btnAdd, t, null);
-            ThemeApplier.ApplyButton(_btnRemove, t, "danger");
-            ThemeApplier.ApplyButton(_btnExportExcel, t, null);
-            ThemeApplier.ApplyButton(_btnPrint, t, "primary");
+            ThemeApplier.ApplyButton(_btnAdd, t, _btnAdd.Tag as string);
+            ThemeApplier.ApplyButton(_btnRemove, t, _btnRemove.Tag as string);
+            ThemeApplier.ApplyButton(_btnExportExcel, t, _btnExportExcel.Tag as string);
+            ThemeApplier.ApplyButton(_btnPrint, t, _btnPrint.Tag as string);
 
             _footer.BackColor = Draw.Mix(t.Background, t.Primary, 0.08f);
             _lblTotalCaption.ForeColor = t.Text;

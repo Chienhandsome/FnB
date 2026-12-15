@@ -144,6 +144,7 @@ namespace Kazuko_FnB.UI
             _loading = true;
             BuildLeftPane(s);
             BuildRightToolbar(s);
+            ApplyButtonRolesAndSizes(s);
             BuildInfoBar(s);
             BuildWarningAndProgress(s);
             BuildMainGrid(s);

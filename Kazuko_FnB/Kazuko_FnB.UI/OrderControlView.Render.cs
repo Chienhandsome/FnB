@@ -211,9 +211,9 @@ namespace Kazuko_FnB.UI
             _topBar.BackColor = t.Background;
             _fromDate.ApplyTheme(t, t.Background);
             _toDate.ApplyTheme(t, t.Background);
-            ThemeApplier.ApplyButton(_btnView, t, "primary");
-            ThemeApplier.ApplyButton(_btnExportUsed, t, null);
-            ThemeApplier.ApplyButton(_btnExportIssues, t, null);
+            ThemeApplier.ApplyButton(_btnView, t, _btnView.Tag as string);
+            ThemeApplier.ApplyButton(_btnExportUsed, t, _btnExportUsed.Tag as string);
+            ThemeApplier.ApplyButton(_btnExportIssues, t, _btnExportIssues.Tag as string);
 
             _summaryPanel.BackColor = t.Background;
             _summaryTable.BackColor = t.Background;

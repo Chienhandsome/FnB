@@ -346,6 +346,9 @@
     <Compile Include="PayrollView.PayOut.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="PayrollView.ButtonRoles.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.Supplier.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -448,6 +451,9 @@
     <Compile Include="LoyaltyView.Render.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="LoyaltyView.ButtonRoles.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="OpeningStockView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -464,6 +470,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="OpeningDebtView.Render.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="OpeningDebtView.ButtonRoles.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="BarcodePanel.cs">
@@ -537,6 +546,9 @@
     <Compile Include="ReportSqlView.DateMenu.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ReportSqlView.ButtonRoles.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="AutoReportView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -550,6 +562,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="AutoReportView.Parameters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="AutoReportView.ButtonRoles.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ReportSqlView.Parameters.cs">
@@ -1132,6 +1147,7 @@
     <Compile Include="Diagnostics\SelfTest.StyleV8.P.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.NutChuanKho.cs" />
     <Compile Include="Diagnostics\SelfTest.NutChuanHoatDong.cs" />
+    <Compile Include="Diagnostics\SelfTest.NutChuanConLai1.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDon.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDonSua.cs" />
     <Compile Include="Diagnostics\SelfTest.QuickNote.cs" />

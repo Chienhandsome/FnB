@@ -19,8 +19,8 @@ namespace Kazuko_FnB.UI
     {
         private readonly UserSession _session;
         private readonly RoomTypeRepository _repo;
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm (Insert)" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Sửa (F4)" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm (Insert)", Tag = "add" };
+        private readonly FlatButton _btnEdit = new FlatButton { Text = "Sửa (F4)", Tag = "edit" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
         private readonly FlatButton _btnReload = new FlatButton { Text = "Làm mới (F5)" };
         private readonly FlatButton _btnTrash = new FlatButton { Text = RecycleText.TrashNodeTitle };
@@ -35,13 +35,14 @@ namespace Kazuko_FnB.UI
             _repo = new RoomTypeRepository(session.DatabasePath);
             float s = DeviceDpi / 96f;
 
+            ApplyToolbarButtonRoles();
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = (int)(48 * s), WrapContents = false };
             foreach (FlatButton b in Buttons)
             {
-                b.Size = new Size((int)(112 * s), (int)(36 * s));
                 b.Margin = new Padding((int)(6 * s));
                 bar.Controls.Add(b);
             }
+            SizeToolbarButtons();
             _search.Size = new Size((int)(240 * s), (int)(36 * s));
             _search.Margin = new Padding((int)(12 * s), (int)(6 * s), (int)(6 * s), (int)(6 * s));
             bar.Controls.Add(_search);
@@ -98,7 +99,10 @@ namespace Kazuko_FnB.UI
         }
 
         internal DataGridView GridForTest { get { return _grid; } }
+        internal FlatButton AddButtonForTest { get { return _btnAdd; } }
+        internal FlatButton EditButtonForTest { get { return _btnEdit; } }
         internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
+        internal FlatButton ReloadButtonForTest { get { return _btnReload; } }
         internal FlatButton TrashButtonForTest { get { return _btnTrash; } }
         internal bool SuppressTrashConfirmForTest { get; set; }
 
@@ -127,6 +131,58 @@ namespace Kazuko_FnB.UI
             get { return _grid.CurrentRow == null ? null : _grid.CurrentRow.Tag as string; }
         }
 
+        private void ApplyToolbarButtonRoles()
+        {
+            _btnAdd.Icon = IconCatalog.Named("plus");
+            _btnAdd.Tag = "add";
+            _btnEdit.Icon = IconCatalog.Named("view_details");
+            _btnEdit.Tag = "edit";
+            _btnRemove.Icon = IconCatalog.Named("delete_row");
+            _btnRemove.Tag = "danger";
+            _btnReload.Icon = IconCatalog.Named("refresh");
+        }
+
+        private void SizeToolbarButtons()
+        {
+            float s = DeviceDpi / 96f;
+            int minW = (int)(112 * s);
+            int h = (int)(36 * s);
+            foreach (FlatButton b in Buttons)
+            {
+                if (b == null)
+                    continue;
+                int w = MeasureButtonWidth(b, minW, s);
+                if (b.Width != w || b.Height != h)
+                    b.Size = new Size(w, h);
+            }
+        }
+
+        private static int MeasureButtonWidth(FlatButton b, int minWidth, float s)
+        {
+            Font f = b.Font;
+            bool needBold = string.Equals(b.Tag as string, "danger", StringComparison.Ordinal)
+                && !f.Bold && f.FontFamily.IsStyleAvailable(f.Style | FontStyle.Bold);
+            int textW;
+            if (needBold)
+            {
+                using (var bf = new Font(f, f.Style | FontStyle.Bold))
+                    textW = TextRenderer.MeasureText(b.Text ?? "", bf).Width;
+            }
+            else
+            {
+                textW = TextRenderer.MeasureText(b.Text ?? "", f).Width;
+            }
+            int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+            int pad = (int)Math.Ceiling((b.Icon != null ? 26 : 22) * s);
+            return Math.Max(minWidth, textW + iconW + pad);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            SizeToolbarButtons();
+        }
+
         private void OnThemeChanged(object sender, EventArgs e)
         {
             if (!IsDisposed)
@@ -139,8 +195,9 @@ namespace Kazuko_FnB.UI
                 return;
             ThemeApplier.Apply(this, t);
             foreach (FlatButton b in Buttons)
-                ThemeApplier.ApplyButton(b, t, null);
+                ThemeApplier.ApplyButton(b, t, b.Tag as string);
             ThemeApplier.ApplyGrid(_grid, t);
+            SizeToolbarButtons();
             _grid.Invalidate();
         }
 

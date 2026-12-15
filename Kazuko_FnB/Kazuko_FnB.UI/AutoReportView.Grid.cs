@@ -290,8 +290,8 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyButton(_btnLoad, t, "primary");
             ThemeApplier.ApplyButton(_btnPreview, t, _showingGrid ? null : "selected");
             ThemeApplier.ApplyButton(_btnGrid, t, _showingGrid ? "selected" : null);
-            ThemeApplier.ApplyButton(_btnPrint, t, null);
-            ThemeApplier.ApplyButton(_btnExcel, t, null);
+            ThemeApplier.ApplyButton(_btnPrint, t, _btnPrint.Tag as string);
+            ThemeApplier.ApplyButton(_btnExcel, t, _btnExcel.Tag as string);
 
             _noteBar.BackColor = t.Surface;
             _noteLabel.BackColor = t.Surface;

@@ -348,8 +348,8 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyInput(_txtBillNumber, t, t.Background, strong);
             ThemeApplier.ApplyInput(_txtFilter, t, t.Background, strong);
             ApplyModeButtonTheme(t);
-            ThemeApplier.ApplyButton(_btnRefresh, t, "primary");
-            ThemeApplier.ApplyButton(_btnDelete, t, "danger");
+            ThemeApplier.ApplyButton(_btnRefresh, t, _btnRefresh.Tag as string);
+            ThemeApplier.ApplyButton(_btnDelete, t, _btnDelete.Tag as string);
             ThemeApplier.ApplyGrid(_billGrid, t);
             ThemeApplier.ApplyGrid(_logGrid, t);
 

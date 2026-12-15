@@ -658,6 +658,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             StyleV8Tests(db);
             NutChuanKhoTests(db);
             NutChuanHoatDongTests(db);
+            NutChuanConLai1Tests(db);
             RecycleProductRoomTests(db);
             RecycleGroup2Tests(db);
             RecycleGroup3Tests(db);

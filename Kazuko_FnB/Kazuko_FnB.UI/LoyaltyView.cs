@@ -117,6 +117,7 @@ namespace Kazuko_FnB.UI
             BuildBar(s);
             BuildMasterGrid(s);
             BuildDetailTabs(s);
+            ApplyButtonRolesAndSizes(s);
 
             _rightSplit.Panel1.Controls.Add(_grid);
             _rightSplit.Panel2.Controls.Add(_detailTabs);

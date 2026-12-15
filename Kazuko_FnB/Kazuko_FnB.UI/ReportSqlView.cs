@@ -90,6 +90,7 @@ namespace Kazuko_FnB.UI
 
             ConfigureGrid();
             BuildTopBar();
+            ApplyButtonRolesAndSizes();
             BuildNoteBar();
 
             _contentHost.Controls.Add(_reportController.PreviewControl);

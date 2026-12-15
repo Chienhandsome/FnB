@@ -34,8 +34,8 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _fromDate = new DateBox(false);
         private readonly DateBox _toDate = new DateBox(false);
         private readonly FlatButton _btnView = new FlatButton { Text = "Xem (F5)", Tag = "primary" };
-        private readonly FlatButton _btnExportUsed = new FlatButton { Text = "Xuất Excel (Đã dùng)" };
-        private readonly FlatButton _btnExportIssues = new FlatButton { Text = "Xuất Excel (Cần kiểm tra)" };
+        private readonly FlatButton _btnExportUsed = new FlatButton { Text = "Xuất Excel (Đã dùng)", Tag = "excel" };
+        private readonly FlatButton _btnExportIssues = new FlatButton { Text = "Xuất Excel (Cần kiểm tra)", Tag = "excel" };
 
         private readonly Panel _summaryPanel = new Panel { Dock = DockStyle.Top };
         private readonly TableLayoutPanel _summaryTable = new TableLayoutPanel
@@ -184,9 +184,11 @@ namespace Kazuko_FnB.UI
             StyleTopButton(_btnView, s, 96, 8);
             _btnView.Click += delegate { ReloadData(); };
 
+            _btnExportUsed.Icon = IconCatalog.Named("export");
             StyleTopButton(_btnExportUsed, s, 156, 8);
             _btnExportUsed.Click += delegate { ExportUsedGrid(); };
 
+            _btnExportIssues.Icon = IconCatalog.Named("export");
             StyleTopButton(_btnExportIssues, s, 178, 0);
             _btnExportIssues.Click += delegate { ExportIssueGrid(); };
 
@@ -202,9 +204,11 @@ namespace Kazuko_FnB.UI
         private void StyleTopButton(FlatButton btn, float s, int minWidthAt96, int rightMarginAt96)
         {
             btn.Font = _bodyFont;
+            int iconW = btn.Icon != null ? (int)Math.Round((btn.IconSize + 6) * s) : 0;
+            int pad = (int)Math.Ceiling((btn.Icon != null ? 26 : 24) * s);
             int width = Math.Max(
                 (int)Math.Ceiling(minWidthAt96 * s),
-                TextRenderer.MeasureText(btn.Text, _bodyFont).Width + (int)Math.Ceiling(24 * s));
+                TextRenderer.MeasureText(btn.Text, _bodyFont).Width + iconW + pad);
             btn.Size = new Size(width, (int)(32 * s));
             btn.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(rightMarginAt96 * s), (int)(3 * s));
         }

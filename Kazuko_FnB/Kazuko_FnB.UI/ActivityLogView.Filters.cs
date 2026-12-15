@@ -79,7 +79,10 @@ namespace Kazuko_FnB.UI
             _btnRefresh.Click += delegate { ReloadCurrentMode(); };
 
             _btnDelete.Font = _bodyFont;
-            _btnDelete.Size = new Size((int)(108 * s), (int)(32 * s));
+            _btnDelete.Icon = IconCatalog.Named("delete_row");
+            int deleteIconW = _btnDelete.Icon != null ? (int)Math.Round((_btnDelete.IconSize + 6) * s) : 0;
+            int deleteTextW = TextRenderer.MeasureText(_btnDelete.Text, _boldGridFont).Width;
+            _btnDelete.Size = new Size(Math.Max((int)(108 * s), deleteTextW + deleteIconW + (int)Math.Ceiling(26 * s)), (int)(32 * s));
             _btnDelete.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
             _btnDelete.Visible = _canDelete;
             _btnDelete.Click += BtnDelete_Click;
@@ -335,6 +338,10 @@ namespace Kazuko_FnB.UI
         internal bool WarningBannerVisible { get { return _warningPanel.Visible; } }
         internal string WarningBannerText { get { return _warningLabel.Text; } }
         internal bool DeleteButtonVisible { get { return _btnDelete.Visible; } }
+        internal FlatButton ModeAllButtonForTest { get { return _btnModeAll; } }
+        internal FlatButton ModeByBillButtonForTest { get { return _btnModeByBill; } }
+        internal FlatButton RefreshButtonForTest { get { return _btnRefresh; } }
+        internal FlatButton DeleteButtonForTest { get { return _btnDelete; } }
         internal DateTime FromDateValue { get { return _fromDate.Value; } }
         internal DateTime ToDateValue { get { return _toDate.Value; } }
 

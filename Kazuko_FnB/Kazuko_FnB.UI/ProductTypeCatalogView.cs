@@ -21,8 +21,8 @@ namespace Kazuko_FnB.UI
     {
         private readonly UserSession _session;
         private readonly ProductTypeRepository _repo;
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)", Tag = "add" };
+        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)", Tag = "edit" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
         private readonly FlatButton _btnReload = new FlatButton { Text = "Làm mới (F5)" };
         private readonly FlatButton _btnTrash = new FlatButton { Text = RecycleText.TrashNodeTitle };
@@ -52,15 +52,15 @@ namespace Kazuko_FnB.UI
             _canRemove = AppSession.Can(ProductText.FunctionName, RoleModes.Remove);
             float s = DeviceDpi / 96f;
 
+            ApplyToolbarButtonRoles();
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = (int)(48 * s), WrapContents = false };
-            int[] widths = { 138, 122, 98, 116, 104 };
             FlatButton[] buttons = Buttons;
             for (int i = 0; i < buttons.Length; i++)
             {
-                buttons[i].Size = new Size((int)(widths[i] * s), (int)(36 * s));
                 buttons[i].Margin = new Padding((int)(6 * s));
                 bar.Controls.Add(buttons[i]);
             }
+            SizeToolbarButtons();
             _btnAdd.Visible = _canAdd;
             _btnEdit.Visible = _canEdit;
             _btnRemove.Visible = _btnTrash.Visible = _canRemove;
@@ -171,6 +171,60 @@ namespace Kazuko_FnB.UI
             get { return AppSession.Current != null && AppSession.Current.IsAdmin; }
         }
 
+        private void ApplyToolbarButtonRoles()
+        {
+            _btnAdd.Icon = IconCatalog.Named("plus");
+            _btnAdd.Tag = "add";
+            _btnEdit.Icon = IconCatalog.Named("view_details");
+            _btnEdit.Tag = "edit";
+            _btnRemove.Icon = IconCatalog.Named("delete_row");
+            _btnRemove.Tag = "danger";
+            _btnReload.Icon = IconCatalog.Named("refresh");
+        }
+
+        private void SizeToolbarButtons()
+        {
+            float s = DeviceDpi / 96f;
+            int[] minWidths = { 138, 122, 98, 116, 104 };
+            int h = (int)(36 * s);
+            FlatButton[] buttons = Buttons;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                FlatButton b = buttons[i];
+                if (b == null)
+                    continue;
+                int w = MeasureButtonWidth(b, (int)(minWidths[i] * s), s);
+                if (b.Width != w || b.Height != h)
+                    b.Size = new Size(w, h);
+            }
+        }
+
+        private static int MeasureButtonWidth(FlatButton b, int minWidth, float s)
+        {
+            Font f = b.Font;
+            bool needBold = string.Equals(b.Tag as string, "danger", StringComparison.Ordinal)
+                && !f.Bold && f.FontFamily.IsStyleAvailable(f.Style | FontStyle.Bold);
+            int textW;
+            if (needBold)
+            {
+                using (var bf = new Font(f, f.Style | FontStyle.Bold))
+                    textW = TextRenderer.MeasureText(b.Text ?? "", bf).Width;
+            }
+            else
+            {
+                textW = TextRenderer.MeasureText(b.Text ?? "", f).Width;
+            }
+            int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+            int pad = (int)Math.Ceiling((b.Icon != null ? 26 : 22) * s);
+            return Math.Max(minWidth, textW + iconW + pad);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            SizeToolbarButtons();
+        }
+
         private void OnThemeChanged(object sender, EventArgs e)
         {
             if (!IsDisposed)
@@ -179,10 +233,13 @@ namespace Kazuko_FnB.UI
 
         public void ApplyTheme(ThemeTokens t)
         {
+            if (t == null)
+                return;
             ThemeApplier.Apply(this, t);
             foreach (FlatButton b in Buttons)
-                ThemeApplier.ApplyButton(b, t, null);
+                ThemeApplier.ApplyButton(b, t, b.Tag as string);
             ThemeApplier.ApplyGrid(_grid, t);
+            SizeToolbarButtons();
         }
 
         internal void Reload(string selectId)
