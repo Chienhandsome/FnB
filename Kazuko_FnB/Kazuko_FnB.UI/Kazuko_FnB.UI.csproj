@@ -1800,6 +1800,7 @@
     <Compile Include="BookingCalendarView.CatalogLink.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Dialogs\ScreenFactory.HostedDialogs.cs" />
     <Compile Include="MainForm.Tv.cs">
       <SubType>Form</SubType>
     </Compile>

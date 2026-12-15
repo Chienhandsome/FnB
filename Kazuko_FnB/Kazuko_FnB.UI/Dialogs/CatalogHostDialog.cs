@@ -194,5 +194,14 @@ namespace Kazuko_FnB.UI.Dialogs
             else if (_applyContentTheme != null && _contentView != null && !_contentView.IsDisposed)
                 _applyContentTheme(ThemeManager.Current);
         }
+
+        // Màn có dữ liệu chưa lưu (Tồn kho / Công nợ ban đầu) hỏi trước khi đóng hộp, như khi đóng tab.
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            var guard = _contentView as IConfirmCloseView;
+            if (!e.Cancel && guard != null && e.CloseReason == CloseReason.UserClosing && !guard.ConfirmClose())
+                e.Cancel = true;
+            base.OnFormClosing(e);
+        }
     }
 }

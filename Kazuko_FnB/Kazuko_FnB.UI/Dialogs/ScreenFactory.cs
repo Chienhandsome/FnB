@@ -477,6 +477,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             if (IsCostRecalcMenu(node)) { using (var dlg = new CostRecalcDialog(session)) ShowModalDialog(owner, dlg); return true; }
             if (IsMaterialRegenMenu(node)) { using (var dlg = new MaterialRegenDialog(session)) ShowModalDialog(owner, dlg); return true; }
+            if (TryOpenViewAsDialog(owner, node, session)) return true;
             using (Form form = Create(node.Id, session))
             {
                 if (form == null)
