@@ -191,6 +191,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             LoadLookups();
             AttachGroupCatalogLink();
+            AttachUnitCatalogLinks();
             if (_isNew)
                 NewRecord(presetGroupId);
             else
@@ -471,8 +472,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _isNew = true;
             _materials = _repo.LoadMaterials(null);
             _row.GroupId = presetGroupId;
-            if (_units.Count > 0)
-                _row.UnitId = _units[0].Id;
+            _row.UnitId = DefaultUnitId();
             SetTitle("MẶT HÀNG - THÊM MỚI");
             FillControls(new List<RecipeLine>());
             if (SystemConfig.TuDongSinhMaVach)

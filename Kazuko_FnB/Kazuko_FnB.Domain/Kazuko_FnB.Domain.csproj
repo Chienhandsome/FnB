@@ -61,6 +61,7 @@
     <Compile Include="ConfigModels.cs" />
     <Compile Include="CustomerModels.cs" />
     <Compile Include="RecycleText.cs" />
+    <Compile Include="UnitModels.cs" />
     <Compile Include="DailyActivityModels.cs" />
     <Compile Include="DocumentNumber.cs" />
     <Compile Include="DocumentNumberSpec.cs" />

@@ -106,6 +106,7 @@
     <Compile Include="ProductQuickUpdateRepository.cs" />
     <Compile Include="BookingMethodRepository.cs" />
     <Compile Include="ProvinceRepository.cs" />
+    <Compile Include="UnitRepository.cs" />
     <Compile Include="BookingPurposeRepository.cs" />
     <Compile Include="RoomTypeRepository.cs" />
     <Compile Include="DefaultIcons.cs" />

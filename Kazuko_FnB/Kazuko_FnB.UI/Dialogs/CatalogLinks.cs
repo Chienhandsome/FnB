@@ -35,6 +35,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string Province = "DTINHTHANH";
         public const string BookingPurpose = "DMUCDICHDAT";
         public const string RoomType = "DLOAIPHONG";
+        public const string Unit = UnitText.TableName;
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// gom mở dialog Thêm mới, mở <see cref="CatalogHostDialog"/> và đánh giá quyền theo <see cref="AppSession.Can"/>
     /// để tránh chép lặp giữa nhiều dialog/màn.
     /// </summary>
-    internal static class CatalogLinks
+    internal static partial class CatalogLinks
     {
         private const string CustomerTableName = "DKHACHHANG";
 

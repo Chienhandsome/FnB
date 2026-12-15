@@ -757,6 +757,16 @@
     <Compile Include="Dialogs\ProvinceEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="UnitCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\UnitEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogLinks.Unit.cs" />
+    <Compile Include="Dialogs\RecycleBinDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="BookingPurposeCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>

@@ -47,7 +47,8 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 ## Danh mục
 | Điểm | Gốc | Bản mới | Loại | Code |
 |---|---|---|---|---|
-| Thùng rác (mặt hàng, bàn/khu vực, nhân viên, tỉnh thành, đặt hàng) | có | bỏ, xóa hẳn | Chốt | Có |
+| Thùng rác (mọi danh mục) | có | có lại (Chiến 14/12); danh mục có màn riêng dùng nút "Thùng rác" cuối cây kể cả Kho, Lý do thu chi (gốc là hộp nhỏ có nút Thùng rác) cho đồng bộ; xóa vĩnh viễn tạm chỉ quản trị | Chốt 15/12 | Đang làm |
+| Đơn vị tính | hộp danh mục có thư mục, phân cách | danh sách phẳng (Tên, Ảnh, Ghi chú, giá trị mặc định, thùng rác), không thư mục/phân cách | Chốt 15/12 | Có |
 | Sao chép mặt hàng | có | bỏ | Chốt 21/11 | Có |
 | Sinh mã mặt hàng | MAX theo chuỗi | tiền tố nhóm + số ngẫu nhiên | Chốt 21/11 | Có |
 | Xóa mặt hàng | kiểm thiếu bảng | kiểm cả hàng tặng, vật tư định lượng | Đề xuất | ? |
