@@ -9,9 +9,10 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI.Diagnostics
 {
     /// <summary>
-    /// Selftest spec docs/specs/nut-chuan-man-kho.md (Nhóm 1 — danh sách phiếu kho:
-    /// PurchaseListView, StockDocumentListView Export/Transfer, StockTakeListView):
-    /// kiểm màu nền thật (FillColor) theo vai trò, icon khác null, đổi bảng màu (BuiltInThemes và token riêng),
+    /// Selftest spec docs/specs/nut-chuan-man-kho.md:
+    /// - Nhóm 1 (danh sách phiếu kho): PurchaseListView, StockDocumentListView Export/Transfer, StockTakeListView.
+    /// - Nhóm 2 (tồn kho): InventoryView (Tồn kho &amp; Tồn nhiều kho), OpeningStockView (Tồn kho ban đầu).
+    /// Kiểm màu nền thật (FillColor) theo vai trò, icon đúng theo bảng §1, đổi bảng màu (BuiltInThemes và token riêng),
     /// bề rộng nút không cắt chữ khi có icon, và giữ nguyên chữ/phím tắt.
     /// </summary>
     public static partial class SelfTest
@@ -55,6 +56,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 v => ExtractKhoToolbarButtons(
                     v.FilterButtonForTest, v.AddButtonForTest, v.EditButtonForTest, v.RemoveButtonForTest,
                     v.PrintButtonForTest, v.ExcelButtonForTest, v.TotalButtonForTest, v.RefreshButtonForTest));
+
+            NutChuanKhoTonTests(admin);
         }
 
         private sealed class KhoToolbarButtons
@@ -236,7 +239,11 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void VerifyNoButtonClipping(List<string> errors, KhoToolbarButtons b)
         {
-            FlatButton[] all = { b.Filter, b.Add, b.Edit, b.Remove, b.Print, b.Excel, b.Total, b.Refresh };
+            VerifyNoButtonClipping(errors, new[] { b.Filter, b.Add, b.Edit, b.Remove, b.Print, b.Excel, b.Total, b.Refresh });
+        }
+
+        private static void VerifyNoButtonClipping(List<string> errors, FlatButton[] all)
+        {
             foreach (FlatButton btn in all)
             {
                 if (btn == null) continue;
@@ -266,6 +273,173 @@ namespace Kazuko_FnB.UI.Diagnostics
                     }
                 }
             }
+        }
+
+        private sealed class KhoButtonExpectation
+        {
+            public string Name;
+            public FlatButton Button;
+            public string ExpectedText;
+            public bool ExpectIcon;
+            public bool ExpectNullTag;
+            public bool IsRoleColored;
+            public Func<ThemeTokens, Color> ExpectedColor;
+        }
+
+        private static KhoButtonExpectation[] ExtractInventoryToolbarSpecs(InventoryView v)
+        {
+            return new[]
+            {
+                new KhoButtonExpectation { Name = "filter", Button = v.FilterButtonForTest, ExpectedText = "Lọc (F3)", ExpectIcon = false, ExpectedColor = t => t.Primary },
+                new KhoButtonExpectation { Name = "print", Button = v.PrintListButtonForTest, ExpectedText = "In danh sách", ExpectIcon = true, IsRoleColored = true, ExpectedColor = t => t.RolePrint },
+                new KhoButtonExpectation { Name = "excel", Button = v.ExcelButtonForTest, ExpectedText = "Xuất excel", ExpectIcon = true, IsRoleColored = true, ExpectedColor = t => t.RoleExcel },
+                new KhoButtonExpectation { Name = "refresh", Button = v.RefreshButtonForTest, ExpectedText = "Làm mới (F5)", ExpectIcon = true, ExpectNullTag = true, ExpectedColor = t => t.Primary }
+            };
+        }
+
+        private static KhoButtonExpectation[] ExtractOpeningStockToolbarSpecs(OpeningStockView v)
+        {
+            return new[]
+            {
+                new KhoButtonExpectation { Name = "save", Button = v.SaveButtonForTest, ExpectedText = "Lưu (Ctrl+L)", ExpectIcon = false, ExpectedColor = t => t.Primary },
+                new KhoButtonExpectation { Name = "excel", Button = v.ExcelButtonForTest, ExpectedText = "Xuất excel", ExpectIcon = true, IsRoleColored = true, ExpectedColor = t => t.RoleExcel },
+                new KhoButtonExpectation { Name = "refresh", Button = v.RefreshButtonForTest, ExpectedText = "Làm mới (F5)", ExpectIcon = true, ExpectNullTag = true, ExpectedColor = t => t.Primary }
+            };
+        }
+
+        private static void NutChuanKhoTonTests(UserSession admin)
+        {
+            NutChuanKho_VerifyTonScreen(
+                "InventoryView (Tồn kho)",
+                () => new InventoryView(admin) { Dock = DockStyle.Fill, SuppressPopup = true },
+                ExtractInventoryToolbarSpecs);
+
+            NutChuanKho_VerifyTonScreen(
+                "InventoryView (Tồn nhiều kho)",
+                () => new InventoryView(admin, true) { Dock = DockStyle.Fill, SuppressPopup = true },
+                ExtractInventoryToolbarSpecs);
+
+            NutChuanKho_VerifyTonScreen(
+                "OpeningStockView (Tồn kho ban đầu)",
+                () => new OpeningStockView(admin) { Dock = DockStyle.Fill, SuppressPopup = true },
+                ExtractOpeningStockToolbarSpecs);
+        }
+
+        private static void NutChuanKho_VerifyTonScreen<TView>(
+            string screenLabel,
+            Func<TView> createView,
+            Func<TView, KhoButtonExpectation[]> getSpecs)
+            where TView : Control
+        {
+            ThemeTokens saved = ThemeManager.Current;
+            var roleIconErrors = new List<string>();
+            var switchErrors = new List<string>();
+            var widthErrors = new List<string>();
+
+            try
+            {
+                ThemeTokens initial = BuiltInThemes.Orange;
+                ThemeTokens altBuiltIn = BuiltInThemes.Ocean;
+                ThemeTokens customDistinct = CreateDistinctRoleTheme();
+
+                ThemeManager.Apply(initial);
+
+                using (Form host = MakeOffscreenHost())
+                {
+                    host.ClientSize = new Size(1360, 760);
+                    TView view = createView();
+                    host.Controls.Add(view);
+                    host.Show();
+                    Application.DoEvents();
+                    try
+                    {
+                        KhoButtonExpectation[] specs = getSpecs(view);
+                        var buttons = new FlatButton[specs.Length];
+                        for (int i = 0; i < specs.Length; i++)
+                            buttons[i] = specs[i].Button;
+
+                        // Kiểm ngay sau constructor (tô theme lần đầu) và sau ThemeApplier.Apply tường minh.
+                        VerifyTonColors(roleIconErrors, specs, initial);
+                        ThemeApplier.Apply(view, ThemeManager.Current);
+                        Application.DoEvents();
+
+                        // §4 #1-2: FillColor thật theo RolePrint/RoleExcel/Primary, Icon đúng theo bảng §1, giữ nguyên chữ/phím tắt.
+                        VerifyTonColors(roleIconErrors, specs, initial);
+                        foreach (KhoButtonExpectation sp in specs)
+                        {
+                            if (sp.Button == null) continue;
+                            if (sp.ExpectIcon && sp.Button.Icon == null)
+                                roleIconErrors.Add(sp.Name + " icon null");
+                            if (!sp.ExpectIcon && sp.Button.Icon != null)
+                                roleIconErrors.Add(sp.Name + " unexpected icon");
+                            if (sp.ExpectNullTag && sp.Button.Tag != null)
+                                roleIconErrors.Add(sp.Name + " tag=" + sp.Button.Tag);
+                            ExpectText(roleIconErrors, sp.Name, sp.Button, sp.ExpectedText);
+                        }
+
+                        // §4 #4: Bề rộng nút đủ chữ + icon và không tràn mép phải thanh công cụ.
+                        VerifyNoButtonClipping(widthErrors, buttons);
+                        foreach (FlatButton btn in buttons)
+                        {
+                            if (btn != null && btn.Visible && btn.Parent != null && btn.Parent.ClientSize.Width > 0 && btn.Right > btn.Parent.ClientSize.Width)
+                                widthErrors.Add(btn.Text + " right=" + btn.Right + ">bar=" + btn.Parent.ClientSize.Width);
+                        }
+
+                        // §4 #3 (a): Đổi sang bảng màu khác trong BuiltInThemes (Xanh Biển).
+                        ThemeManager.Apply(altBuiltIn);
+                        Application.DoEvents();
+                        VerifyTonColors(switchErrors, specs, altBuiltIn);
+                        foreach (KhoButtonExpectation sp in specs)
+                        {
+                            if (sp.Button != null && !sp.IsRoleColored && sp.Button.FillColor == sp.ExpectedColor(initial))
+                                switchErrors.Add(sp.Name + " did not switch from initial Primary");
+                        }
+
+                        // §4 #3 (b): Đổi sang bảng màu có token RolePrint/RoleExcel riêng biệt.
+                        ThemeManager.Apply(customDistinct);
+                        Application.DoEvents();
+                        VerifyTonColors(switchErrors, specs, customDistinct);
+                        foreach (KhoButtonExpectation sp in specs)
+                        {
+                            if (sp.Button != null && sp.IsRoleColored && sp.Button.FillColor == sp.ExpectedColor(initial))
+                                switchErrors.Add(sp.Name + " unchanged on custom theme");
+                        }
+                    }
+                    finally
+                    {
+                        host.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string err = SingleLine(ex.GetType().Name + ": " + ex.Message);
+                roleIconErrors.Add(err);
+                switchErrors.Add(err);
+                widthErrors.Add(err);
+            }
+            finally
+            {
+                ThemeManager.Apply(saved);
+            }
+
+            Check("Nút chuẩn kho §4 #1-2 (" + screenLabel + "): FillColor thật theo RolePrint/RoleExcel/Primary, Icon đúng theo vai trò, giữ nguyên chữ",
+                roleIconErrors.Count == 0,
+                roleIconErrors.Count == 0 ? "ok" : SingleLine(string.Join(" | ", roleIconErrors.ToArray())));
+
+            Check("Nút chuẩn kho §4 #3 (" + screenLabel + "): đổi bảng màu (BuiltInThemes + token vai trò mới) cập nhật FillColor nút theo token mới",
+                switchErrors.Count == 0,
+                switchErrors.Count == 0 ? "ok" : SingleLine(string.Join(" | ", switchErrors.ToArray())));
+
+            Check("Nút chuẩn kho §4 #4 (" + screenLabel + "): bề rộng nút đủ chữ + icon (không cắt chữ)",
+                widthErrors.Count == 0,
+                widthErrors.Count == 0 ? "ok" : SingleLine(string.Join(" | ", widthErrors.ToArray())));
+        }
+
+        private static void VerifyTonColors(List<string> errors, KhoButtonExpectation[] specs, ThemeTokens t)
+        {
+            foreach (KhoButtonExpectation sp in specs)
+                ExpectFillColor(errors, sp.Name, sp.Button, sp.ExpectedColor(t));
         }
 
         private static ThemeTokens CreateDistinctRoleTheme()

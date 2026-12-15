@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _btnSave = new FlatButton { Text = "Lưu (Ctrl+L)", Tag = "primary" };
-        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
+        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
 
@@ -154,16 +154,31 @@ namespace Kazuko_FnB.UI
                 WrapContents = false,
                 Padding = new Padding((int)(10 * s), (int)(9 * s), (int)(10 * s), (int)(9 * s))
             };
+            ApplyToolbarButtonRoles();
             foreach (FlatButton b in new[] { _btnSave, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(8 * s), 0);
                 b.Font = _bodyFont;
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(26 * s);
                 flow.Controls.Add(b);
             }
+            ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt
 
             _bar.Controls.Add(flow);
+        }
+
+        private void ApplyToolbarButtonRoles()
+        {
+            SetButtonRole(_btnExcel, "export", "excel");
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+        }
+
+        private static void SetButtonRole(FlatButton button, string iconName, string roleTag)
+        {
+            button.Icon = IconCatalog.Named(iconName);
+            button.Tag = roleTag;
         }
 
         private void BuildBottomBar(float s)

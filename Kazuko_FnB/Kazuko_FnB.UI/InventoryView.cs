@@ -57,9 +57,9 @@ namespace Kazuko_FnB.UI
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
-        private readonly FlatButton _btnPrint = new FlatButton { Text = "In danh sách" };
-        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
-        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In danh sách", Tag = "print" };
+        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
+        private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
         private readonly ListPrintCoordinator _listPrint = new ListPrintCoordinator();
 
@@ -322,14 +322,17 @@ namespace Kazuko_FnB.UI
                 WrapContents = false,
                 Padding = new Padding((int)(10 * s), (int)(10 * s), (int)(10 * s), (int)(10 * s))
             };
+            ApplyToolbarButtonRoles();
             foreach (FlatButton b in new[] { _btnFilter, _btnPrint, _btnExcel, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
                 b.Font = _bodyFont;
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(26 * s);
                 flow.Controls.Add(b);
             }
+            ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt
 
             _btnFilter.Click += delegate { ReloadStock(); };
             _btnPrint.Click += delegate { PrintList(); };
@@ -337,11 +340,25 @@ namespace Kazuko_FnB.UI
             _btnRefresh.Click += delegate { ReloadAll(); };
 
             _summary.Width = (int)(320 * s);
+            ToolbarFit.FitLabel(_summary); // co theo chữ, phần dư cho hàng nút
             _summary.Dock = DockStyle.Right;
             _summary.Padding = new Padding(0, 0, (int)(12 * s), 0);
             _summary.Font = _bodyFont;
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_summary);
+        }
+
+        private void ApplyToolbarButtonRoles()
+        {
+            SetButtonRole(_btnPrint, "print", "print");
+            SetButtonRole(_btnExcel, "export", "excel");
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+        }
+
+        private static void SetButtonRole(FlatButton button, string iconName, string roleTag)
+        {
+            button.Icon = IconCatalog.Named(iconName);
+            button.Tag = roleTag;
         }
 
         private void BuildGrid(float s)
