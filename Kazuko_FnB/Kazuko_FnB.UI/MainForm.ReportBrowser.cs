@@ -60,7 +60,7 @@ namespace Kazuko_FnB.UI
             view.Dock = DockStyle.Fill;
             view.Visible = false;
             _views[key] = view;
-            _content.Controls.Add(view);
+            _content.Controls.Add(Kazuko_FnB.UI.Controls.FieldLabels.BoldWhenShown(view)); // #7 nhãn đậm
             _tabs.Add(key, report.Title, false);
             _tabs.Select(key);
         }

@@ -156,7 +156,7 @@ namespace Kazuko_FnB.UI.Controls
             return marked;
         }
 
-        private static void CollectLabels(Control c, List<Label> into)
+        internal static void CollectLabels(Control c, List<Label> into)
         {
             foreach (Control k in c.Controls)
             {
@@ -173,7 +173,7 @@ namespace Kazuko_FnB.UI.Controls
             return c is TextBoxBase || c is ComboBox || c is NumericUpDown || c is FieldFrame || c is InputBox;
         }
 
-        private static Control FindEditor(Label l)
+        internal static Control FindEditor(Label l)
         {
             Control parent = l.Parent;
             if (parent == null)

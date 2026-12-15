@@ -78,6 +78,7 @@ namespace Kazuko_FnB.UI.Dialogs
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) FieldLabels.Bold(_body); }); // #7 nhãn đậm, sau bố cục
             UpdateMaximizedBounds();
             UpdateChromePadding();
             FocusFirstInputIfEnabled(); // fb1412-sua-nho S2
