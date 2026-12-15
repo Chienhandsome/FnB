@@ -10,3 +10,8 @@
 - Đã kiểm: build đạt, Test-Rules đạt (qua Publish), dựng ảnh Hóa đơn hủy, Khách đặt hàng, Tồn quỹ.
 - Chưa kiểm: selftest (chưa chạy theo quy tắc); ảnh 5 danh mục nhỏ và các màn AppFood/KDS/Remote; 125% DPI.
 - Ngoài phạm vi: nút "Tải lại TV", nút glyph trên `FilterTree`, màn cảm ứng, menu chuột phải, nút Thùng rác trên cây CatalogView (là nút cây, không phải nút bấm).
+
+## Đợt 2 (15–16/12): Tải lại TV, màn cảm ứng, mục Thùng rác trên cây — `2df76bf`
+- Spec §5 (25b2095). `TouchButton` thêm thuộc tính `Icon` (null = vẽ như cũ); icon `refresh` cho TẢI DỮ LIỆU (TouchReportForm), REFRESH (TouchStockForm), LÀM MỚI (TouchTablePickerDialog), "Tải lại TV". `FilterTree.ResolveNodeIconName`: "Thùng rác" → `empty_trash`.
+- Kiểm phạm vi lượt agy bị chặn 124 file ngoài worktree, đều do Chiến build/gỡ/cài bộ cài 1.0.2 và mở app lúc agy chạy; Chiến duyệt đẩy.
+- Đã kiểm: đọc diff, build đạt. Chưa kiểm: không có preview dựng ảnh cho màn cảm ứng/TV/cây danh mục; selftest `SelfTest.NutLamMoiIcon2.cs` chưa chạy.
