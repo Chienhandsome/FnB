@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI
         // ---- Cột trái: Trạng thái & cài đặt ----
         private readonly Panel _leftCard = new Panel { Dock = DockStyle.Fill, Tag = "surface" };
         private readonly Label _lblLeftTitle = new Label { Text = "Trạng thái & cài đặt", Dock = DockStyle.Top, AutoSize = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly ThemedCheckBox _chkEnabled = new ThemedCheckBox { Text = "Cho phép order từ xa", AutoSize = false };
+        private readonly RemoteToggleSwitch _chkEnabled = new RemoteToggleSwitch { Text = "Cho phép order từ xa" };
         private readonly NumberBox _numPort = new NumberBox { Minimum = 1m, Maximum = 65535m, DecimalPlaces = 0, ThousandsSeparator = false, Value = RemoteOrderSettings.DefaultPort, BorderStyle = BorderStyle.None };
         private readonly FlatButton _btnApplyPort;
         private readonly ComboBox _cboIp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
@@ -199,6 +199,7 @@ namespace Kazuko_FnB.UI
             foreach (FlatButton b in _buttons)
                 ThemeApplier.ApplyButton(b, t, b.Tag as string);
             ThemeApplier.ApplyGrid(_grid, t);
+            ApplyLeftPaneStyle(t);
             RefreshStatusAndQr();
         }
 

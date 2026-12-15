@@ -60,7 +60,7 @@ namespace Kazuko_FnB.UI
             var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 12, Tag = "surface" };
             _leftBody = body;
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            AddRow(body, 36 * s);  // 0 Công tắc
+            AddRow(body, 44 * s);  // 0 Công tắc lớn (#9)
             AddRow(body, 38 * s);  // 1 Viên trạng thái
             AddRow(body, 0);       // 2 Khung cảnh báo (chỉ hiện khi cần)
             AddRow(body, 26 * s);  // 3 Tiêu đề nhóm "Kết nối"
