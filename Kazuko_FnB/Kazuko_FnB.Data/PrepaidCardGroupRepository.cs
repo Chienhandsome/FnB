@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// Tên nhóm bắt buộc, không trùng trong cùng nhóm cha (UNICODE_CI_AI);
     /// xóa cứng chỉ khi không còn thẻ và không còn nhóm con; không DDL.
     /// </summary>
-    public sealed class PrepaidCardGroupRepository
+    public sealed partial class PrepaidCardGroupRepository
     {
         public const int ActiveStatus = PrepaidCardText.ActiveStatus;
 
@@ -79,7 +79,9 @@ namespace Kazuko_FnB.Data
                 return false;
             string target = PrepaidCardText.FoldNoTrim(name);
             string targetParent = parentId ?? "";
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME, PARENTID FROM DNHOMTHETRATRUOC WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME, PARENTID FROM DNHOMTHETRATRUOC WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -105,8 +107,8 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrEmpty(groupId))
                 return 0;
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DTHETRATRUOC WHERE DNHOMTHETRATRUOCID = @G",
-                "@G", groupId));
+                "SELECT COUNT(*) FROM DTHETRATRUOC WHERE DNHOMTHETRATRUOCID = @G AND STATUS = @S",
+                "@G", groupId, "@S", ActiveStatus));
         }
 
         public int CountChildren(string groupId)
@@ -121,8 +123,8 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrEmpty(groupId))
                 return 0;
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DNHOMTHETRATRUOC WHERE PARENTID = @G",
-                "@G", groupId));
+                "SELECT COUNT(*) FROM DNHOMTHETRATRUOC WHERE PARENTID = @G AND STATUS = @S",
+                "@G", groupId, "@S", ActiveStatus));
         }
 
         public static int NextAutoIdIn(FbConnection conn, FbTransaction tx)

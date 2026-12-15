@@ -271,6 +271,9 @@
     <Compile Include="CatalogView.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.GroupTrash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="CatalogView.FundCatalog.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1974,6 +1977,8 @@
     <Compile Include="Diagnostics\SelfTest.RecycleGroup4.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup5.cs" />
     <Compile Include="Diagnostics\SelfTest.RecycleGroup5.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup6.cs" />
+    <Compile Include="Diagnostics\SelfTest.RecycleGroup6.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.ViecNhe1512.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />

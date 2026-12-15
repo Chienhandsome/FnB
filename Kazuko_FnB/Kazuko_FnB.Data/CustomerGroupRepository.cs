@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// Xóa cứng: chặn khi còn khách hàng thuộc nhóm hoặc còn nhóm con (§9.0, §9.0.2).
     /// Mọi câu SQL tham số hóa; không DDL.
     /// </summary>
-    public sealed class CustomerGroupRepository
+    public sealed partial class CustomerGroupRepository
     {
         private const int ActiveStatus = 30;
 
@@ -67,8 +67,8 @@ namespace Kazuko_FnB.Data
                 return 0;
             return DbHelper.Read(_databasePath, conn =>
                 DbHelper.Int(DbHelper.Scalar(conn, null,
-                    "SELECT COUNT(*) FROM DKHACHHANG WHERE DNHOMKHACHHANGID = @G",
-                    "@G", groupId)));
+                    "SELECT COUNT(*) FROM DKHACHHANG WHERE DNHOMKHACHHANGID = @G AND STATUS = @S",
+                    "@G", groupId, "@S", ActiveStatus)));
         }
 
         /// <summary>Số nhóm con trực tiếp của nhóm (để chặn xóa nhóm còn nhóm con — §9.0.2).</summary>
@@ -78,8 +78,8 @@ namespace Kazuko_FnB.Data
                 return 0;
             return DbHelper.Read(_databasePath, conn =>
                 DbHelper.Int(DbHelper.Scalar(conn, null,
-                    "SELECT COUNT(*) FROM DNHOMKHACHHANG WHERE PARENTID = @G",
-                    "@G", groupId)));
+                    "SELECT COUNT(*) FROM DNHOMKHACHHANG WHERE PARENTID = @G AND STATUS = @S",
+                    "@G", groupId, "@S", ActiveStatus)));
         }
 
         /// <summary>Lưu nhóm khách hàng (thêm mới/sửa) trong một transaction.</summary>
@@ -134,6 +134,8 @@ namespace Kazuko_FnB.Data
                         else
                         {
                             CustomerGroupRow parent = LoadIn(conn, tx, parentId);
+                            if (parent != null && parent.Status != ActiveStatus)
+                                parent = null;
                             row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                             row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                         }
@@ -204,7 +206,8 @@ namespace Kazuko_FnB.Data
                 }
 
                 result.CustomerCount = DbHelper.Int(DbHelper.Scalar(conn, tx,
-                    "SELECT COUNT(*) FROM DKHACHHANG WHERE DNHOMKHACHHANGID = @G", "@G", groupId));
+                    "SELECT COUNT(*) FROM DKHACHHANG WHERE DNHOMKHACHHANGID = @G AND STATUS = @S",
+                    "@G", groupId, "@S", ActiveStatus));
                 if (result.CustomerCount > 0)
                 {
                     result.ErrorMessage = ReferenceChecker.BlockedMessage("nhóm khách hàng", name, result.CustomerCount);
@@ -212,7 +215,8 @@ namespace Kazuko_FnB.Data
                 }
 
                 result.ChildGroupCount = DbHelper.Int(DbHelper.Scalar(conn, tx,
-                    "SELECT COUNT(*) FROM DNHOMKHACHHANG WHERE PARENTID = @G", "@G", groupId));
+                    "SELECT COUNT(*) FROM DNHOMKHACHHANG WHERE PARENTID = @G AND STATUS = @S",
+                    "@G", groupId, "@S", ActiveStatus));
                 if (result.ChildGroupCount > 0)
                 {
                     result.ErrorMessage = ReferenceChecker.BlockedMessage("nhóm khách hàng", name, result.ChildGroupCount);
@@ -272,7 +276,9 @@ namespace Kazuko_FnB.Data
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
         {
             string target = CustomerText.FoldNoTrim(name);
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DNHOMKHACHHANG WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DNHOMKHACHHANG WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

@@ -47,6 +47,41 @@ namespace Kazuko_FnB.Services
             return Clip("Chuyển ghi chú món vào thùng rác: " + (name ?? "").Trim());
         }
 
+        public static string ProductGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm mặt hàng vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string AreaRecycled(string name)
+        {
+            return Clip("Chuyển khu vực vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string CustomerGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm khách hàng vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string SupplierGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm nhà cung cấp vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string GiftVoucherGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm voucher vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string PrepaidCardGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm thẻ trả trước vào thùng rác: " + (name ?? "").Trim());
+        }
+
+        public static string WifiGroupRecycled(string name)
+        {
+            return Clip("Chuyển nhóm wifi vào thùng rác: " + (name ?? "").Trim());
+        }
+
         // ------------------------------------------------------------------ Dựng ActivityLogEntry
 
         public static List<ActivityLogEntry> ProductRecycledEntries(UserSession session, string productId, string productName)
@@ -129,6 +164,69 @@ namespace Kazuko_FnB.Services
             string name)
         {
             return SingleEntry(databasePath, session, FuncLineNote, noteId, name, LineNoteRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> ProductGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, FuncProductGroup, groupId, name, ProductGroupRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> AreaRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string areaId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, FuncArea, areaId, name, AreaRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> CustomerGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, FuncCustomerGroup, groupId, name, CustomerGroupRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> SupplierGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, SupplierText.FunctionName, groupId, name, SupplierGroupRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> GiftVoucherGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, GiftVoucherText.FunctionName, groupId, name, GiftVoucherGroupRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> PrepaidCardGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, PrepaidCardText.FunctionName, groupId, name, PrepaidCardGroupRecycled(name));
+        }
+
+        public static List<ActivityLogEntry> WifiGroupRecycledEntries(
+            string databasePath,
+            UserSession session,
+            string groupId,
+            string name)
+        {
+            return SingleEntry(databasePath, session, WifiPasswordText.FunctionName, groupId, name, WifiGroupRecycled(name));
         }
     }
 }

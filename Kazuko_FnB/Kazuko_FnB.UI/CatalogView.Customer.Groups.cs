@@ -81,39 +81,7 @@ namespace Kazuko_FnB.UI
 
         private void DeleteCustomerGroup()
         {
-            if (!_customerMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            CustomerGroupRow group = _customerGroupRepo.Load(id);
-            if (group == null)
-            {
-                ShowCustomerWarning("Nhóm khách hàng không còn tồn tại.");
-                Reload();
-                return;
-            }
-            if (!SuppressCustomerPopupForTest && !Msg.Confirm(this, CustomerText.DeleteGroupConfirm(group.Name)))
-                return;
-            CustomerGroupDeleteResult res;
-            try
-            {
-                res = _customerGroupRepo.Delete(
-                    id,
-                    name => AuditText.CustomerGroupDeletedEntries(_databasePath, AppSession.Current, id, name));
-            }
-            catch (DataAccessException ex)
-            {
-                ShowCustomerError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowCustomerWarning(res.ErrorMessage);
-                return;
-            }
-            LastCustomerMessageForTest = null;
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedCustomerGroup()

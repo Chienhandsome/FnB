@@ -38,6 +38,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<PrepaidCardGroupRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<PrepaidCardGroupRow>();
+            return _repo.LoadRecycled();
+        }
+
         public PrepaidCardGroupRow LoadById(string id)
         {
             if (!CanView)
@@ -106,6 +113,8 @@ namespace Kazuko_FnB.Services
                         else
                         {
                             PrepaidCardGroupRow parent = PrepaidCardGroupRepository.LoadByIdIn(conn, tx, effectiveParentId);
+                            if (parent != null && parent.Status != PrepaidCardGroupRepository.ActiveStatus)
+                                parent = null;
                             row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                             row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                         }
@@ -231,6 +240,27 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? PrepaidCardGroupDeleteResult.Fail("Không thể xóa nhóm thẻ trả trước.");
+        }
+
+        public string MoveToRecycle(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return PrepaidCardText.GroupNotFound;
+            if (!CanRemove)
+                return PrepaidCardText.NoPermission;
+            return _repo.MoveToRecycle(
+                groupId,
+                _session.UserId,
+                name => AuditText.PrepaidCardGroupRecycledEntries(_session.DatabasePath, _session, groupId, name));
+        }
+
+        public string Restore(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return "Không có nhóm thẻ trả trước để khôi phục.";
+            if (!CanRemove)
+                return PrepaidCardText.NoPermission;
+            return _repo.Restore(groupId, _session.UserId);
         }
 
         private string ResolveAccount()

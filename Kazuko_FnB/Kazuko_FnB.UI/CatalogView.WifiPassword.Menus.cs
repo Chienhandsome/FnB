@@ -1,4 +1,5 @@
 using System.Windows.Forms;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -86,6 +87,7 @@ namespace Kazuko_FnB.UI
             _wifiTreeMenu.AddItem("Xem chi tiết", delegate { OpenWifiGroupFromTree(); });
             _wifiTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedWifiGroup(); });
             _wifiTreeMenu.AddItem("Xóa", delegate { DeleteWifiGroup(); });
+            _wifiTreeMenu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenGroupTrash(); });
             _wifiTreeMenu.AddSeparator();
             _wifiTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _wifiTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
@@ -125,6 +127,9 @@ namespace Kazuko_FnB.UI
                     case "Xóa":
                         mi.Visible = _canRemove;
                         mi.Enabled = _canRemove && realGroup;
+                        break;
+                    case RecycleText.TrashNodeTitle:
+                        mi.Enabled = _canRemove;
                         break;
                     case "Mở rộng":
                     case "Thu gọn":

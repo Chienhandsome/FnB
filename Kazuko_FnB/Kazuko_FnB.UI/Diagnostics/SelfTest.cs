@@ -658,6 +658,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             RecycleGroup3Tests(db);
             RecycleGroup4Tests(db);
             RecycleGroup5Tests(db);
+            RecycleGroup6Tests(db);
             ViecNhe1512Tests(db);
         }
 

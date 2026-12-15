@@ -38,6 +38,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<WifiGroupRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<WifiGroupRow>();
+            return _repo.LoadRecycled();
+        }
+
         public WifiGroupRow LoadById(string id)
         {
             if (!CanView)
@@ -116,6 +123,8 @@ namespace Kazuko_FnB.Services
                         else
                         {
                             WifiGroupRow parent = WifiGroupRepository.LoadByIdIn(conn, tx, effectiveParentId);
+                            if (parent != null && parent.Status != WifiGroupRepository.ActiveStatus)
+                                parent = null;
                             row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                             row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                         }
@@ -240,6 +249,27 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? WifiGroupDeleteResult.Fail("Không thể xóa nhóm wifi.");
+        }
+
+        public string MoveToRecycle(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return WifiPasswordText.GroupNotFound;
+            if (!CanRemove)
+                return WifiPasswordText.NoPermission;
+            return _repo.MoveToRecycle(
+                groupId,
+                _session.UserId,
+                name => AuditText.WifiGroupRecycledEntries(_session.DatabasePath, _session, groupId, name));
+        }
+
+        public string Restore(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return "Không có nhóm wifi để khôi phục.";
+            if (!CanRemove)
+                return WifiPasswordText.NoPermission;
+            return _repo.Restore(groupId, _session.UserId);
         }
 
         private string ResolveAccount()

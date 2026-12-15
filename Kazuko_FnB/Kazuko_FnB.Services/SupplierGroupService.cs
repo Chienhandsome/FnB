@@ -38,6 +38,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<SupplierGroupRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<SupplierGroupRow>();
+            return _repo.LoadRecycled();
+        }
+
         public SupplierGroupRow LoadById(string id)
         {
             if (!CanView)
@@ -115,6 +122,8 @@ namespace Kazuko_FnB.Services
                         else
                         {
                             SupplierGroupRow parent = SupplierGroupRepository.LoadByIdIn(conn, tx, parentId);
+                            if (parent != null && parent.Status != SupplierGroupRepository.ActiveStatus)
+                                parent = null;
                             row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                             row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                         }
@@ -234,6 +243,27 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? SupplierGroupDeleteResult.Fail("Không thể xóa nhóm nhà cung cấp.");
+        }
+
+        public string MoveToRecycle(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return SupplierText.GroupNotFound;
+            if (!CanRemove)
+                return SupplierText.NoPermission;
+            return _repo.MoveToRecycle(
+                groupId,
+                _session.UserId,
+                name => AuditText.SupplierGroupRecycledEntries(_session.DatabasePath, _session, groupId, name));
+        }
+
+        public string Restore(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return "Không có nhóm nhà cung cấp để khôi phục.";
+            if (!CanRemove)
+                return SupplierText.NoPermission;
+            return _repo.Restore(groupId, _session.UserId);
         }
 
         private string ResolveAccount()

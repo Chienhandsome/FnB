@@ -79,38 +79,7 @@ namespace Kazuko_FnB.UI
 
         internal void DeletePrepaidCardGroup()
         {
-            if (!_prepaidCardMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            PrepaidCardGroupRow group = _prepaidCardGroupService.LoadById(id);
-            if (group == null)
-            {
-                ShowPrepaidCardWarning(PrepaidCardText.GroupNotFound);
-                Reload();
-                return;
-            }
-            if (!SuppressPrepaidCardPopupForTest && !Msg.Confirm(this, PrepaidCardText.DeleteGroupConfirm(group.Name)))
-                return;
-
-            PrepaidCardGroupDeleteResult res;
-            try
-            {
-                res = _prepaidCardGroupService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowPrepaidCardError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowPrepaidCardWarning(res.ErrorMessage);
-                return;
-            }
-            LastPrepaidCardMessageForTest = null;
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedPrepaidCardGroup()

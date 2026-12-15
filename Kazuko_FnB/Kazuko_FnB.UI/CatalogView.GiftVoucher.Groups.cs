@@ -80,38 +80,7 @@ namespace Kazuko_FnB.UI
 
         internal void DeleteGiftVoucherGroup()
         {
-            if (!_giftVoucherMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            GiftVoucherGroupRow group = _giftVoucherGroupService.LoadById(id);
-            if (group == null)
-            {
-                ShowGiftVoucherWarning(GiftVoucherText.GroupNotFound);
-                Reload();
-                return;
-            }
-            if (!SuppressGiftVoucherPopupForTest && !Msg.Confirm(this, GiftVoucherText.DeleteGroupConfirm(group.Name)))
-                return;
-
-            GiftVoucherGroupDeleteResult res;
-            try
-            {
-                res = _giftVoucherGroupService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowGiftVoucherError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowGiftVoucherWarning(res.ErrorMessage);
-                return;
-            }
-            LastGiftVoucherMessageForTest = null;
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedGiftVoucherGroup()

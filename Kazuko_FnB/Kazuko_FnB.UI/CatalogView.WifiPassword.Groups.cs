@@ -79,38 +79,7 @@ namespace Kazuko_FnB.UI
 
         internal void DeleteWifiGroup()
         {
-            if (!_wifiPasswordMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            WifiGroupRow group = _wifiGroupService.LoadById(id);
-            if (group == null)
-            {
-                ShowWifiWarning(WifiPasswordText.GroupNotFound);
-                Reload();
-                return;
-            }
-            if (!SuppressWifiPopupForTest && !Msg.Confirm(this, WifiPasswordText.DeleteGroupConfirm(group.Name)))
-                return;
-
-            WifiGroupDeleteResult res;
-            try
-            {
-                res = _wifiGroupService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowWifiError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowWifiWarning(res.ErrorMessage);
-                return;
-            }
-            LastWifiMessageForTest = null;
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedWifiGroup()

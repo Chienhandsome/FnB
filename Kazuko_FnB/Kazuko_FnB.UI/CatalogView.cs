@@ -1616,38 +1616,7 @@ namespace Kazuko_FnB.UI
 
         private void DeleteArea()
         {
-            if (!_roomMode || !_canRemove)
-                return;
-            string areaId = SelectedGroupId();
-            if (string.IsNullOrEmpty(areaId) || areaId == UnsetTag || areaId == TrashTag)
-                return;
-            AreaRow row = _areaRepo.Load(areaId);
-            if (row == null)
-            {
-                Msg.Warning(this, "Khu vực này không còn tồn tại trong dữ liệu.");
-                Reload();
-                return;
-            }
-            if (!Msg.Confirm(this, "Bạn có chắc chắn xóa khu vực '" + row.Name + "' không?"))
-                return;
-            string error;
-            try
-            {
-                error = _areaRepo.Delete(
-                    areaId,
-                    name => AuditText.AreaDeletedEntries(_databasePath, AppSession.Current, areaId, name));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (error != null)
-            {
-                Msg.Warning(this, error);
-                return;
-            }
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedArea()
@@ -1805,6 +1774,7 @@ namespace Kazuko_FnB.UI
             _roomTreeMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditArea(); });
             _roomTreeMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteArea(); });
             _roomTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedArea(); });
+            _roomTreeMenu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenGroupTrash(); });
             _roomTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _roomTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
             _roomTreeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
@@ -1826,6 +1796,7 @@ namespace Kazuko_FnB.UI
                     case "Chỉnh sửa": mi.Enabled = _canEdit && realArea; break;
                     case "Xóa": mi.Enabled = _canRemove && realArea; break;
                     case "Đổi tên": mi.Enabled = _canEdit && realArea; break;
+                    case RecycleText.TrashNodeTitle: mi.Enabled = _canRemove; break;
                 }
             }
         }
@@ -2066,34 +2037,7 @@ namespace Kazuko_FnB.UI
 
         private void DeleteGroup()
         {
-            if (!_productMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            ProductGroupRow group = _groupRepo.Load(id);
-            if (group == null)
-                return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
-                return;
-            string error;
-            try
-            {
-                error = _groupRepo.Delete(
-                    id,
-                    name => AuditText.ProductGroupDeletedEntries(_databasePath, AppSession.Current, id, name));
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (error != null)
-            {
-                Msg.Warning(this, error);
-                return;
-            }
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedGroup()
@@ -2277,6 +2221,7 @@ namespace Kazuko_FnB.UI
             _treeMenu.AddItem("Thu gọn", delegate { ExpandSelectedGroup(false); });
             _treeMenu.AddItem("Xóa", delegate { DeleteGroup(); });
             _treeMenu.AddItem("Đổi tên", delegate { RenameSelectedGroup(); });
+            _treeMenu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenGroupTrash(); });
             _treeMenu.AddItem("Biểu tượng", delegate { Msg.Info(this, UnsupportedText); });
             _treeMenu.AddItem("Thuộc tính", delegate { Msg.Info(this, UnsupportedText); });
             _treeMenu.Opening += delegate { UpdateTreeMenuState(); };
@@ -2301,6 +2246,7 @@ namespace Kazuko_FnB.UI
                     case "Chỉnh sửa": mi.Enabled = _canEdit && realGroup; break;
                     case "Xóa": mi.Enabled = _canRemove && realGroup; break;
                     case "Đổi tên": mi.Enabled = _canEdit && realGroup; break;
+                    case RecycleText.TrashNodeTitle: mi.Enabled = _canRemove; break;
                     case "Mở rộng":
                     case "Thu gọn": mi.Enabled = hasKids; break;
                 }

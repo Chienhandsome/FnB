@@ -1,4 +1,5 @@
 using System.Windows.Forms;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -91,6 +92,7 @@ namespace Kazuko_FnB.UI
             _supplierTreeMenu.AddItem("Xem chi tiết", delegate { OpenSupplierGroupFromTree(); });
             _supplierTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedSupplierGroup(); });
             _supplierTreeMenu.AddItem("Xóa", delegate { DeleteSupplierGroup(); });
+            _supplierTreeMenu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenGroupTrash(); });
             _supplierTreeMenu.AddSeparator();
             _supplierTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _supplierTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
@@ -130,6 +132,9 @@ namespace Kazuko_FnB.UI
                     case "Xóa":
                         mi.Visible = _canRemove;
                         mi.Enabled = _canRemove && realGroup;
+                        break;
+                    case RecycleText.TrashNodeTitle:
+                        mi.Enabled = _canRemove;
                         break;
                     case "Mở rộng":
                     case "Thu gọn":

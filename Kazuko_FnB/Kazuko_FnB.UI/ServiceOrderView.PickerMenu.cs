@@ -45,6 +45,7 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem edit = menu.AddItem("Chỉnh sửa", delegate { EditPickerGroup(); });
             ToolStripMenuItem rename = menu.AddItem("Đổi tên", Keys.F2, delegate { if (tree.SelectedNode != null) tree.SelectedNode.BeginEdit(); });
             ToolStripMenuItem delete = menu.AddItem("Xóa", delegate { DeletePickerGroup(); });
+            ToolStripMenuItem trash = menu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenPickerGroupTrash(); });
             menu.AddSeparator();
             menu.AddItem("Làm mới", delegate { ReloadPicker(null); });
             menu.AddItem("Mở rộng", delegate { if (tree.SelectedNode != null) tree.SelectedNode.ExpandAll(); });
@@ -58,6 +59,7 @@ namespace Kazuko_FnB.UI
                 edit.Enabled = CanCatalog(RoleModes.Edit) && realGroup;
                 rename.Enabled = edit.Enabled;
                 delete.Enabled = CanCatalog(RoleModes.Remove) && realGroup;
+                trash.Enabled = CanCatalog(RoleModes.Remove);
             };
 
             tree.LabelEdit = true;
@@ -67,6 +69,23 @@ namespace Kazuko_FnB.UI
                     e.CancelEdit = true;
             };
             tree.AfterLabelEdit += RenamePickerGroup;
+            tree.KeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (tree.SelectedNode != null && tree.SelectedNode.IsEditing)
+                    return;
+                if (e.KeyData == Keys.Delete)
+                {
+                    DeletePickerGroup();
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+                else if (e.KeyData == (Keys.Shift | Keys.Delete))
+                {
+                    DeletePickerGroupPermanently();
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
             tree.MouseDown += delegate(object sender, MouseEventArgs e)
             {
                 if (e.Button != MouseButtons.Right)
@@ -174,7 +193,48 @@ namespace Kazuko_FnB.UI
             string id = _menuPicker.SelectedGroupId;
             if (id.Length == 0 || !CanCatalog(RoleModes.Remove))
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
+                return;
+            string error;
+            try
+            {
+                string actorId = _session == null ? null : _session.UserId;
+                error = new ProductGroupRepository(_session.DatabasePath).MoveToRecycle(
+                    id,
+                    actorId,
+                    name => AuditText.ProductGroupRecycledEntries(_session.DatabasePath, _session, id, name));
+            }
+            catch (DataAccessException ex)
+            {
+                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                if (!SuppressPopup)
+                    Msg.Error(this, LastWarningForTest);
+                return;
+            }
+            if (error != null)
+            {
+                LastWarningForTest = error;
+                if (!SuppressPopup)
+                    Msg.Warning(this, error);
+                return;
+            }
+            LastWarningForTest = null;
+            ReloadPicker(null);
+        }
+
+        private void DeletePickerGroupPermanently()
+        {
+            string id = _menuPicker.SelectedGroupId;
+            if (id.Length == 0 || !CanCatalog(RoleModes.Remove))
+                return;
+            if (!CanDeletePickerProductPermanently())
+            {
+                LastWarningForTest = RecycleText.PermanentDeleteAdminOnly;
+                if (!SuppressPopup)
+                    Msg.Warning(this, RecycleText.PermanentDeleteAdminOnly);
+                return;
+            }
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.PermanentConfirm(1)))
                 return;
             string error;
             try
@@ -185,15 +245,59 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                if (!SuppressPopup)
+                    Msg.Error(this, LastWarningForTest);
                 return;
             }
             if (error != null)
             {
-                Msg.Warning(this, error);
+                LastWarningForTest = error;
+                if (!SuppressPopup)
+                    Msg.Warning(this, error);
                 return;
             }
+            LastWarningForTest = null;
             ReloadPicker(null);
+        }
+
+        private void OpenPickerGroupTrash()
+        {
+            if (!CanCatalog(RoleModes.Remove))
+                return;
+            using (RecycleBinDialog dlg = CreatePickerGroupTrashDialog())
+            {
+                dlg.ShowDialog(FindForm());
+                if (dlg.Changed)
+                    ReloadPicker(null);
+            }
+        }
+
+        internal RecycleBinDialog CreatePickerGroupTrashDialogForTest()
+        {
+            return CreatePickerGroupTrashDialog();
+        }
+
+        private RecycleBinDialog CreatePickerGroupTrashDialog()
+        {
+            var repo = new ProductGroupRepository(_session.DatabasePath);
+            string actorId = _session == null ? null : _session.UserId;
+            bool canRemove = CanCatalog(RoleModes.Remove);
+            return new RecycleBinDialog(
+                "Nhóm mặt hàng",
+                delegate
+                {
+                    var list = new List<LookupItem>();
+                    foreach (ProductGroupRow row in repo.LoadRecycled())
+                        list.Add(new LookupItem { Id = row.Id, Name = row.Name });
+                    return list;
+                },
+                id => repo.Restore(id, actorId),
+                id => repo.Delete(id, name => AuditText.ProductGroupDeletedEntries(_session.DatabasePath, _session, id, name)),
+                _ => RecycleText.RestoreConfirm(1),
+                _ => RecycleText.PermanentConfirm(1),
+                canRemove,
+                canRemove && CanDeletePickerProductPermanently());
         }
 
         private void RenamePickerGroup(object sender, NodeLabelEditEventArgs e)

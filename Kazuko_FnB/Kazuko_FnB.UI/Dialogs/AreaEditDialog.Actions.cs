@@ -176,14 +176,16 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (_isNew || !_canRemove)
                 return;
-            if (!Msg.Confirm(this, ProductText.DeleteConfirm))
+            if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
                 return;
             string error;
             try
             {
-                error = _repo.Delete(
+                string actorId = _session == null ? null : _session.UserId;
+                error = _repo.MoveToRecycle(
                     _row.Id,
-                    name => AuditText.AreaDeletedEntries(_databasePath, _session, _row.Id, name));
+                    actorId,
+                    name => AuditText.AreaRecycledEntries(_databasePath, _session, _row.Id, name));
             }
             catch (DataAccessException ex)
             {

@@ -80,38 +80,7 @@ namespace Kazuko_FnB.UI
 
         internal void DeleteSupplierGroup()
         {
-            if (!_supplierMode || !_canRemove)
-                return;
-            string id = SelectedGroupId();
-            if (string.IsNullOrEmpty(id) || id == UnsetTag || id == TrashTag)
-                return;
-            SupplierGroupRow group = _supplierGroupService.LoadById(id);
-            if (group == null)
-            {
-                ShowSupplierWarning(SupplierText.GroupNotFound);
-                Reload();
-                return;
-            }
-            if (!SuppressSupplierPopupForTest && !Msg.Confirm(this, SupplierText.DeleteGroupConfirm(group.Name)))
-                return;
-
-            SupplierGroupDeleteResult res;
-            try
-            {
-                res = _supplierGroupService.Delete(id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowSupplierError("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            if (!res.Ok)
-            {
-                ShowSupplierWarning(res.ErrorMessage);
-                return;
-            }
-            LastSupplierMessageForTest = null;
-            Reload();
+            MoveSelectedGroupToTrash();
         }
 
         private void RenameSelectedSupplierGroup()

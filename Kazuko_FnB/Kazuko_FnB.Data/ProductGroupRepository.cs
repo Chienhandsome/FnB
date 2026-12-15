@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Data
     /// AUTOID = MAX + 1, DLOAIDOID mặc định '1' (Đồ uống). Xóa nhóm bị chặn khi còn mặt hàng hoặc còn nhóm con.
     /// Mọi câu SQL tham số hóa; không DDL.
     /// </summary>
-    public sealed class ProductGroupRepository
+    public sealed partial class ProductGroupRepository
     {
         private const int ActiveStatus = 30;
 
@@ -258,6 +258,8 @@ namespace Kazuko_FnB.Data
                     else
                     {
                         ProductGroupRow parent = LoadIn(conn, tx, parentId);
+                        if (parent != null && parent.Status != ActiveStatus)
+                            parent = null;
                         row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                         row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                     }
@@ -351,7 +353,9 @@ namespace Kazuko_FnB.Data
             string norm = ProductText.NormalizeName(name);
             if (norm.Length == 0)
                 return false;
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME FROM DNHOMMATHANG");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME FROM DNHOMMATHANG WHERE STATUS = @S",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))

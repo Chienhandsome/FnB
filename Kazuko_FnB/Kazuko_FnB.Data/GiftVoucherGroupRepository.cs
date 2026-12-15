@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     /// Tên nhóm bắt buộc, không trùng trong cùng nhóm cha (UNICODE_CI_AI);
     /// xóa cứng chỉ khi không còn voucher thuộc nhóm và không còn nhóm con; không DDL.
     /// </summary>
-    public sealed class GiftVoucherGroupRepository
+    public sealed partial class GiftVoucherGroupRepository
     {
         public const int ActiveStatus = GiftVoucherText.ActiveStatus;
 
@@ -81,7 +81,9 @@ namespace Kazuko_FnB.Data
                 return false;
             string target = GiftVoucherText.FoldNoTrim(name);
             string targetParent = parentId ?? "";
-            DataTable dt = DbHelper.Table(conn, tx, "SELECT ID, NAME, PARENTID FROM DNHOMVOUCHER WHERE NAME IS NOT NULL");
+            DataTable dt = DbHelper.Table(conn, tx,
+                "SELECT ID, NAME, PARENTID FROM DNHOMVOUCHER WHERE STATUS = @S AND NAME IS NOT NULL",
+                "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
                 if (string.Equals(DbHelper.Str(r["ID"]), excludeId ?? "", StringComparison.Ordinal))
@@ -108,8 +110,8 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrEmpty(groupId))
                 return 0;
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DVOUCHER WHERE DNHOMVOUCHERID = @G",
-                "@G", groupId));
+                "SELECT COUNT(*) FROM DVOUCHER WHERE DNHOMVOUCHERID = @G AND STATUS = @S",
+                "@G", groupId, "@S", ActiveStatus));
         }
 
         /// <summary>Số nhóm con trực tiếp của nhóm (để chặn xóa nhóm còn nhóm con).</summary>
@@ -125,8 +127,8 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrEmpty(groupId))
                 return 0;
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DNHOMVOUCHER WHERE PARENTID = @G",
-                "@G", groupId));
+                "SELECT COUNT(*) FROM DNHOMVOUCHER WHERE PARENTID = @G AND STATUS = @S",
+                "@G", groupId, "@S", ActiveStatus));
         }
 
         public static int NextAutoIdIn(FbConnection conn, FbTransaction tx)

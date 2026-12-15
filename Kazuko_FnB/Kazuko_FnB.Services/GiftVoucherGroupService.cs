@@ -38,6 +38,13 @@ namespace Kazuko_FnB.Services
             return _repo.LoadAll();
         }
 
+        public List<GiftVoucherGroupRow> LoadRecycled()
+        {
+            if (!CanView)
+                return new List<GiftVoucherGroupRow>();
+            return _repo.LoadRecycled();
+        }
+
         public GiftVoucherGroupRow LoadById(string id)
         {
             if (!CanView)
@@ -116,6 +123,8 @@ namespace Kazuko_FnB.Services
                         else
                         {
                             GiftVoucherGroupRow parent = GiftVoucherGroupRepository.LoadByIdIn(conn, tx, effectiveParentId);
+                            if (parent != null && parent.Status != GiftVoucherGroupRepository.ActiveStatus)
+                                parent = null;
                             row.ParentDir = parent == null ? "" : (parent.ParentDir ?? "") + parent.Id + ":";
                             row.SortOrder = parent == null ? "ZZZZ" : (parent.SortOrder ?? "ZZZZ");
                         }
@@ -241,6 +250,27 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? GiftVoucherGroupDeleteResult.Fail("Không thể xóa nhóm voucher.");
+        }
+
+        public string MoveToRecycle(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return GiftVoucherText.GroupNotFound;
+            if (!CanRemove)
+                return GiftVoucherText.NoPermission;
+            return _repo.MoveToRecycle(
+                groupId,
+                _session.UserId,
+                name => AuditText.GiftVoucherGroupRecycledEntries(_session.DatabasePath, _session, groupId, name));
+        }
+
+        public string Restore(string groupId)
+        {
+            if (string.IsNullOrEmpty(groupId))
+                return "Không có nhóm voucher để khôi phục.";
+            if (!CanRemove)
+                return GiftVoucherText.NoPermission;
+            return _repo.Restore(groupId, _session.UserId);
         }
 
         private string ResolveAccount()

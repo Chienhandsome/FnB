@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 
@@ -96,6 +97,7 @@ namespace Kazuko_FnB.UI
             _prepaidTreeMenu.AddItem("Xem chi tiết", delegate { OpenPrepaidCardGroupFromTree(); });
             _prepaidTreeMenu.AddItem("Đổi tên", Keys.F2, delegate { RenameSelectedPrepaidCardGroup(); });
             _prepaidTreeMenu.AddItem("Xóa", delegate { DeletePrepaidCardGroup(); });
+            _prepaidTreeMenu.AddItem(RecycleText.TrashNodeTitle, delegate { OpenGroupTrash(); });
             _prepaidTreeMenu.AddSeparator();
             _prepaidTreeMenu.AddItem("Làm mới", delegate { Reload(); });
             _prepaidTreeMenu.AddItem("Mở rộng", delegate { ExpandSelectedGroup(true); });
@@ -135,6 +137,9 @@ namespace Kazuko_FnB.UI
                     case "Xóa":
                         mi.Visible = _canRemove;
                         mi.Enabled = _canRemove && realGroup;
+                        break;
+                    case RecycleText.TrashNodeTitle:
+                        mi.Enabled = _canRemove;
                         break;
                     case "Mở rộng":
                     case "Thu gọn":

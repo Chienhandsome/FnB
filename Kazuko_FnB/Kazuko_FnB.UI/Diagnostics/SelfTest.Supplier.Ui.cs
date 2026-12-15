@@ -201,6 +201,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     string warnSup = view.LastSupplierMessageForTest;
                     bool supStillThere = new SupplierRepository(db).LoadById(referencedSupId) != null;
+                    new SupplierService(AppSession.Current).Restore(referencedSupId);
 
                     // AC6 UI: xóa nhóm còn thành viên qua mục "Xóa" trên menu cây -> chặn, báo (1), giữ nhóm.
                     view.SelectCategory(childName);

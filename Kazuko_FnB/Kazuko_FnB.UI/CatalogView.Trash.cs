@@ -110,6 +110,8 @@ namespace Kazuko_FnB.UI
         /// <summary>Danh mục đang hiện thùng rác thì Xóa/Shift+Delete đều là xóa vĩnh viễn.</summary>
         private bool HandleTrashDeleteKey(Keys keyData)
         {
+            if (HandleGroupTreeDeleteKey(keyData))
+                return true;
             if (!SupportsTreeTrash)
                 return false;
             if (keyData == (Keys.Shift | Keys.Delete) || (keyData == Keys.Delete && _trashShown))
