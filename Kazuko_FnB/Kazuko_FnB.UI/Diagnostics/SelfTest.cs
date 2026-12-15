@@ -651,6 +651,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             TouchPosTests(db);
             AutoKitchenPrintTests(db);
             StyleV8Tests(db);
+            NutChuanKhoTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

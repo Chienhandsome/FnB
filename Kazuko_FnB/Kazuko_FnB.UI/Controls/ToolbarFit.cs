@@ -10,20 +10,34 @@ namespace Kazuko_FnB.UI.Controls
     /// </summary>
     internal static class ToolbarFit
     {
+        private static int ContentWidth(Control c, float s, out bool hasIcon)
+        {
+            int w = TextRenderer.MeasureText(c.Text, c.Font).Width;
+            var fb = c as FlatButton;
+            hasIcon = fb != null && fb.Icon != null;
+            if (hasIcon)
+            {
+                int gap = string.IsNullOrEmpty(fb.Text) ? 0 : 6;
+                w += (int)Math.Round((fb.IconSize + gap) * s);
+            }
+            return w;
+        }
+
         public static void Attach(FlowLayoutPanel flow)
         {
             int n = flow.Controls.Count;
             if (n == 0)
                 return;
             var buttons = new Control[n];
-            var textW = new int[n];
-            int textPad = int.MaxValue, gap = 0, textSum = 0;
+            var contentW = new int[n];
+            var isIcon = new bool[n];
+            float initScale = flow.DeviceDpi / 96f;
+            int textPad = int.MaxValue, gap = 0;
             for (int i = 0; i < n; i++)
             {
                 buttons[i] = flow.Controls[i];
-                textW[i] = TextRenderer.MeasureText(buttons[i].Text, buttons[i].Font).Width;
-                textSum += textW[i];
-                textPad = Math.Min(textPad, Math.Max(0, buttons[i].Width - textW[i]));
+                contentW[i] = ContentWidth(buttons[i], initScale, out isIcon[i]);
+                textPad = Math.Min(textPad, Math.Max(0, buttons[i].Width - contentW[i]));
                 gap = Math.Max(gap, buttons[i].Margin.Right);
             }
             int maxPad = textPad, maxGap = gap;
@@ -34,33 +48,54 @@ namespace Kazuko_FnB.UI.Controls
                 if (avail <= 0)
                     return;
                 float s = flow.DeviceDpi / 96f;
-                // Đo lại theo font hiện tại (theme có thể đổi chữ đậm) và chỉ tính nút đang hiện.
-                textSum = 0;
-                int shown = 0;
+                // Đo lại theo font hiện tại (theme có thể đổi chữ đậm) và giữ chỗ icon cho FlatButton.
+                int contentSum = 0;
+                int shownIcon = 0, shownPlain = 0;
                 for (int i = 0; i < n; i++)
                 {
-                    textW[i] = TextRenderer.MeasureText(buttons[i].Text, buttons[i].Font).Width;
+                    contentW[i] = ContentWidth(buttons[i], s, out isIcon[i]);
                     if (buttons[i].Visible || !flow.Visible) // khung chưa hiện thì Visible con luôn false: tính hết như cũ
                     {
-                        textSum += textW[i];
-                        shown++;
+                        contentSum += contentW[i];
+                        if (isIcon[i])
+                            shownIcon++;
+                        else
+                            shownPlain++;
                     }
                 }
-                int pad = maxPad, g = maxGap;
-                int minPad = Math.Min(maxPad, (int)(6 * s)), minGap = Math.Min(maxGap, Math.Max(1, (int)(2 * s)));
-                while (textSum + shown * (pad + g) > avail)
+                int shown = shownIcon + shownPlain;
+                int iconPad = maxPad, plainPad = maxPad, g = maxGap;
+                int minPlainPad = Math.Min(maxPad, (int)(6 * s));
+                int minIconPad = Math.Min(maxPad, (int)Math.Round(20 * s));
+                int minGap = Math.Min(maxGap, Math.Max(1, (int)(2 * s)));
+                while (contentSum + shownIcon * iconPad + shownPlain * plainPad + shown * g > avail)
                 {
-                    if (pad > minPad)
-                        pad--;
+                    if (iconPad > minIconPad && plainPad == iconPad)
+                    {
+                        iconPad--;
+                        plainPad--;
+                    }
+                    else if (shownIcon == 0 && plainPad > minPlainPad)
+                    {
+                        plainPad--;
+                    }
                     else if (g > minGap)
+                    {
                         g--;
+                    }
+                    else if (plainPad > minPlainPad)
+                    {
+                        plainPad--;
+                    }
                     else
+                    {
                         break;
+                    }
                 }
                 flow.SuspendLayout();
                 for (int i = 0; i < n; i++)
                 {
-                    buttons[i].Width = textW[i] + pad;
+                    buttons[i].Width = contentW[i] + (isIcon[i] ? iconPad : plainPad);
                     Padding m = buttons[i].Margin;
                     buttons[i].Margin = new Padding(m.Left, m.Top, g, m.Bottom);
                 }

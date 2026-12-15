@@ -54,11 +54,11 @@ namespace Kazuko_FnB.UI
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)", Tag = "primary" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)" };
+        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm mới (Insert)", Tag = "add" };
+        private readonly FlatButton _btnEdit = new FlatButton { Text = "Chỉnh sửa (F4)", Tag = "edit" };
         private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
-        private readonly FlatButton _btnPrint = new FlatButton { Text = "In" };
-        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel" };
+        private readonly FlatButton _btnPrint = new FlatButton { Text = "In", Tag = "print" };
+        private readonly FlatButton _btnExcel = new FlatButton { Text = "Xuất excel", Tag = "excel" };
         private readonly FlatButton _btnTotal = new FlatButton { Text = "Tổng" };
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới" };
         private readonly Label _summary = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
@@ -101,6 +101,8 @@ namespace Kazuko_FnB.UI
         internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
         internal FlatButton PrintButtonForTest { get { return _btnPrint; } }
         internal FlatButton ExcelButtonForTest { get { return _btnExcel; } }
+        internal FlatButton TotalButtonForTest { get { return _btnTotal; } }
+        internal FlatButton RefreshButtonForTest { get { return _btnRefresh; } }
         internal ThemedContextMenu GridMenuForTest { get { return _gridMenu; } }
         internal bool CanViewBuyPriceForTest { get { return _canViewBuyPrice; } }
 
@@ -232,12 +234,14 @@ namespace Kazuko_FnB.UI
             };
             Font btnFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             GridTotalToggle.Wire(_btnTotal, _grid); // hiện/ẩn dòng TỔNG dưới lưới như app gốc
+            ApplyToolbarButtonRoles();
             foreach (FlatButton b in new[] { _btnFilter, _btnAdd, _btnEdit, _btnRemove, _btnPrint, _btnExcel, _btnTotal, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(6 * s), 0);
                 b.Font = btnFont;
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(26 * s);
                 flow.Controls.Add(b);
             }
             ToolbarFit.Attach(flow); // khung hẹp: nén nút thay vì để nút cuối bị cắt
@@ -261,6 +265,22 @@ namespace Kazuko_FnB.UI
             _summary.Font = btnFont;
             _bar.Controls.Add(flow);
             _bar.Controls.Add(_summary);
+        }
+
+        private void ApplyToolbarButtonRoles()
+        {
+            SetButtonRole(_btnAdd, "plus", "add");
+            SetButtonRole(_btnEdit, "view_details", "edit");
+            SetButtonRole(_btnRemove, "delete_row", "danger");
+            SetButtonRole(_btnPrint, "print", "print");
+            SetButtonRole(_btnExcel, "export", "excel");
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+        }
+
+        private static void SetButtonRole(FlatButton button, string iconName, string roleTag)
+        {
+            button.Icon = IconCatalog.Named(iconName);
+            button.Tag = roleTag;
         }
 
         private void BuildGrid(float s)
