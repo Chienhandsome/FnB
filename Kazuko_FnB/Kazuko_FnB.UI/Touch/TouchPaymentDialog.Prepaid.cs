@@ -230,7 +230,8 @@ namespace Kazuko_FnB.UI.Touch
         {
             int inPad = Math.Max(8, (int)(12 * s));
             int statusH = Math.Max(20, (int)(22 * s));
-            int rowsAreaH = Math.Max(200, colH - inPad * 2 - statusH - (int)(4 * s));
+            int einvReserve = ReserveEInvoiceRowHeight(s, gap);
+            int rowsAreaH = Math.Max(200, colH - inPad * 2 - statusH - einvReserve - (int)(4 * s));
 
             int innerW = Math.Max(200, colW - inPad * 2);
             int colGap = innerW < (int)(460 * s) ? Math.Max(4, gap - 2) : gap;
@@ -295,6 +296,8 @@ namespace Kazuko_FnB.UI.Touch
                     sides[i].SetBounds(sideX, y1, sideBtnW, bh);
             }
 
+            if (_showEInvoiceRow)
+                LayoutEInvoiceRow(inPad, inPad + rowsAreaH + Math.Max(4, gap / 2), innerW, colGap, s);
             _lblStatus.SetBounds(inPad, colH - statusH - (int)(4 * s), innerW, statusH);
         }
     }

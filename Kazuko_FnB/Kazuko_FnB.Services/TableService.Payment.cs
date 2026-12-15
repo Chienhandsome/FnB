@@ -174,6 +174,9 @@ namespace Kazuko_FnB.Services
                 }
 
                 ServiceOrderHeader primary = bills.Find(x => string.Equals(x.Id, primaryBillId, StringComparison.Ordinal)) ?? bills[0];
+                ctx.PrimaryStoreId = !string.IsNullOrEmpty(primary.StoreId)
+                    ? primary.StoreId
+                    : (_session.CurrentStore != null ? (_session.CurrentStore.Id ?? "") : "");
                 ctx.GroupGuid = primary.GroupGuid ?? "";
                 ctx.TotalBills = totalBills;
                 ctx.TotalDeposit = totalDeposit;

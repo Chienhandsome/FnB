@@ -317,6 +317,10 @@ namespace Kazuko_FnB.UI.Touch
             if (!printAfterClose && SystemConfig.BatBuocInKhiThanhToan)
                 return;
 
+            EInvoicePaymentPlan einvPlan = PrepareEInvoiceBeforePayment();
+            if (!einvPlan.Proceed)
+                return;
+
             _submitting = true;
             SetSubmitButtonsEnabled(false);
             try
@@ -351,6 +355,7 @@ namespace Kazuko_FnB.UI.Touch
                     PaymentExecutionResult res = _service.ExecutePayment(req, overrideUser);
                     if (res.Ok)
                     {
+                        EnqueueEInvoiceAfterPayment(res, einvPlan);
                         _completed = true;
                         ExecutionResult = res;
                         DialogResult = DialogResult.OK;

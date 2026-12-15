@@ -86,7 +86,13 @@ namespace Kazuko_FnB.Services
         {
             EInvoiceBillInfo bill = billRepo.LoadBill(item.BillId);
             string eligErr = EInvoiceService.CheckEligible(bill);
-            EInvoiceBuyer buyer = eligErr == null ? EInvoiceBuyerRules.Normalize(EInvoiceBuyerRules.DefaultFor(bill)) : null;
+            EInvoiceBuyer rawBuyer = null;
+            if (eligErr == null)
+            {
+                EInvoiceBuyer savedBuyer = EInvoiceBuyerRules.Decode(item.BuyerData);
+                rawBuyer = savedBuyer ?? EInvoiceBuyerRules.DefaultFor(bill);
+            }
+            EInvoiceBuyer buyer = eligErr == null ? EInvoiceBuyerRules.Normalize(rawBuyer) : null;
             string buyerErr = eligErr == null ? EInvoiceBuyerRules.Validate(buyer) : null;
             EInvoiceAutoDecision pre = EInvoiceAutoRules.DecideBeforeIssue(eligErr, buyerErr);
 

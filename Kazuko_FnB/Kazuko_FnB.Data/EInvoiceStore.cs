@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class EInvoiceStore
     {
         public const string Suffix = "_HDDT";
-        public const int SchemaVersion = 4;
+        public const int SchemaVersion = 5;
 
         private static readonly object CreateLock = new object();
 
@@ -131,6 +131,17 @@ namespace Kazuko_FnB.Data
             "UPDATE HDDT_PHIENBAN SET PHIENBAN = 4"
         };
 
+        /// <summary>
+        /// Phiên bản 5 (docs/specs/hddt-appfood-kzpos §2.5): cột NGUON (0 = tự động, 1 = từ hộp Thanh toán)
+        /// và NGUOIMUA (người mua đã chọn cho bill) trên HDDT_TUDONG. Dòng cũ có NGUON NULL được đọc là 0.
+        /// </summary>
+        private static readonly string[] UpgradeTo5 =
+        {
+            "ALTER TABLE HDDT_TUDONG ADD NGUON SMALLINT",
+            "ALTER TABLE HDDT_TUDONG ADD NGUOIMUA VARCHAR(2000)" + Utf,
+            "UPDATE HDDT_PHIENBAN SET PHIENBAN = 5"
+        };
+
         /// <summary>Đường dẫn file HĐĐT đi kèm một CSDL: cùng thư mục, tên + "_HDDT.FDB".</summary>
         public static string PathFor(string databasePath)
         {
@@ -175,6 +186,8 @@ namespace Kazuko_FnB.Data
                             RunAll(conn, UpgradeTo3);
                         if (version < 4)
                             RunAll(conn, UpgradeTo4);
+                        if (version < 5)
+                            RunUpgradeTo5(conn);
                     }
                 }
                 catch (FbException ex)
@@ -185,16 +198,38 @@ namespace Kazuko_FnB.Data
             return path;
         }
 
+        /// <summary>Nâng 4→5: thêm cột nếu chưa có để an toàn khi nâng lại trên file kiểm thử đã có sẵn cột.</summary>
+        private static void RunUpgradeTo5(FbConnection conn)
+        {
+            if (!ColumnExists(conn, "HDDT_TUDONG", "NGUON"))
+                RunOne(conn, UpgradeTo5[0]);
+            if (!ColumnExists(conn, "HDDT_TUDONG", "NGUOIMUA"))
+                RunOne(conn, UpgradeTo5[1]);
+            RunOne(conn, UpgradeTo5[2]);
+        }
+
+        private static bool ColumnExists(FbConnection conn, string tableName, string columnName)
+        {
+            object found = DbHelper.Scalar(conn, null,
+                "SELECT COUNT(*) FROM RDB$RELATION_FIELDS " +
+                "WHERE RDB$RELATION_NAME = CAST(@T AS VARCHAR(31)) AND RDB$FIELD_NAME = CAST(@C AS VARCHAR(31))",
+                "@T", tableName, "@C", columnName);
+            return DbHelper.Int(found) > 0;
+        }
+
         /// <summary>Mỗi câu DDL một giao dịch (Firebird cần commit DDL trước khi dùng bảng/cột mới).</summary>
         private static void RunAll(FbConnection conn, string[] sqls)
         {
             foreach (string sql in sqls)
+                RunOne(conn, sql);
+        }
+
+        private static void RunOne(FbConnection conn, string sql)
+        {
+            using (FbTransaction tx = conn.BeginTransaction())
             {
-                using (FbTransaction tx = conn.BeginTransaction())
-                {
-                    DbHelper.Exec(conn, tx, sql);
-                    tx.Commit();
-                }
+                DbHelper.Exec(conn, tx, sql);
+                tx.Commit();
             }
         }
     }

@@ -128,6 +128,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _showDebtCheck = SystemConfig.ChoPhepKhachNo;
             _showOrderRow = SystemConfig.BatChucNangKiemSoatOrder || (initPay != null && !string.IsNullOrEmpty(initPay.OrderNumbers));
             _showEmployeeRow = SystemConfig.BatBuocNhapNhanVienBanHang || (initPay != null && !string.IsNullOrEmpty(initPay.EmployeeId));
+            InitEInvoiceVisibility();
 
             float s = Dpi;
             int btnH = Math.Max((int)(44 * s), 44);
@@ -221,9 +222,10 @@ namespace Kazuko_FnB.UI.Dialogs
                 AddRow(ref row, "Số order:", _txtOrderNumbers, null, s);
             if (_showEmployeeRow)
                 AddRow(ref row, "Nhân viên:", _cboEmployee, null, s);
+            int extraEInvoiceH = AddEInvoiceRowIfVisible(ref row, s);
 
             _grid.RowCount = row;
-            int gridH = row * (int)(36 * s) + (int)(6 * s);
+            int gridH = row * (int)(36 * s) + extraEInvoiceH + (int)(6 * s);
             _grid.Height = gridH;
 
             _lblStatus.Height = (int)(26 * s);
@@ -327,6 +329,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _numNetDue.ForeColor = t.Primary;
             if (_lblStatus != null)
                 _lblStatus.ForeColor = t.Danger;
+            ApplyEInvoiceTheme(t);
         }
     }
 }

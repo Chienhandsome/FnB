@@ -229,6 +229,7 @@ namespace Kazuko_FnB.Domain
         public string ErrorMessage { get; set; }
         public string PrimaryBillId { get; set; }
         public string PrimaryTableId { get; set; }
+        public string PrimaryStoreId { get; set; }
         public string GroupGuid { get; set; }
         public List<PaymentBillSlice> Bills { get; set; }
         public decimal TotalBills { get; set; }

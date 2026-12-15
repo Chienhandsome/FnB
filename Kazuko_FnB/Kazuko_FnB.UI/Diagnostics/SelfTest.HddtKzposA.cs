@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && conns[0].Get("taxCode") == "0123456789" && conns[0].Symbol == "1C26MGL";
 
             Check("hddt-kzpos-a schema 3->4: nâng lên phiên bản 4 đủ 4 cột mới và giữ nguyên dữ liệu cũ",
-                version == 4 && hasCols && connKept && oldBillCount == 1,
+                version >= 4 && hasCols && connKept && oldBillCount == 1,
                 "ver=" + version + ", cols=" + hasCols + ", conn=" + connKept + ", bills=" + oldBillCount);
         }
 

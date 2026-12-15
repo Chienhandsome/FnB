@@ -159,6 +159,7 @@ namespace Kazuko_FnB.UI.Touch
             _couponByCode = SystemConfig.LuaChonVoucherTuDanhSach;
             _showBankButtonConfig = SystemConfig.CoThanhToanThe || _showTransferRow;
             InitBillIds();
+            InitEInvoiceVisibility();
 
             Text = "XÁC NHẬN THANH TOÁN";
             FormBorderStyle = FormBorderStyle.None;
@@ -252,6 +253,7 @@ namespace Kazuko_FnB.UI.Touch
             BuildPrepaidControls();
             BuildPointsControls();
             BuildTransferCouponControls();
+            BuildEInvoiceControls();
 
             _lblStatus.Font = _statusFont;
             _lblStatus.ForeColor = TouchPalette.LoginErrorFore;

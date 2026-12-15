@@ -707,6 +707,9 @@
     <Compile Include="EInvoice\EInvoiceTextDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="EInvoice\EInvoicePaymentBuyerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="EInvoice\EInvoiceUi.cs" />
     <Compile Include="SalesManageView.EInvoice.cs">
       <SubType>Component</SubType>
@@ -975,6 +978,8 @@
     <Compile Include="Diagnostics\SelfTest.EInvoiceBkav.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceAuto.cs" />
     <Compile Include="Diagnostics\SelfTest.HddtKzposA.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposB.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposB.Flow.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceEasy.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceViettel.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceMobifone.cs" />
@@ -1253,6 +1258,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\PaymentDialog.Preview.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\PaymentDialog.EInvoice.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\PaymentDialog.CatalogLink.cs">
@@ -2023,6 +2031,7 @@
     <Compile Include="Touch\TouchPaymentDialog.Points.cs" />
     <Compile Include="Touch\TouchPaymentDialog.CustomerDisplay.cs" />
     <Compile Include="Touch\TouchPaymentDialog.TransferCoupon.cs" />
+    <Compile Include="Touch\TouchPaymentDialog.EInvoice.cs" />
     <Compile Include="Touch\TouchCouponCodeDialog.cs" />
     <Compile Include="Touch\TouchMessageBox.cs" />
     <Compile Include="Touch\TouchMessageBox.Input.cs" />

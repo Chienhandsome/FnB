@@ -136,6 +136,35 @@ namespace Kazuko_FnB.Services
             return CheckAutoAllowed(true, p) == null;
         }
 
+        /// <summary>True khi kết nối đang bật phát hành và nhà cung cấp đã được hỗ trợ (dùng cho hàng đợi NGUON = 1).</summary>
+        public static bool IsConnectionPublishingEnabled(EInvoiceConnection conn)
+        {
+            if (conn == null || !conn.IsActive)
+                return false;
+            IEInvoiceProvider p = EInvoiceProviderRegistry.Find(conn.ProviderCode);
+            return p != null && p.Supported;
+        }
+
+        /// <summary>True khi cửa hàng đang phát hành ở chế độ Thủ công → hiện nút "Xuất HĐĐT" trong hộp Thanh toán (§2.5).</summary>
+        public static bool IsConnectionManualPublishing(EInvoiceConnection conn)
+        {
+            return IsConnectionPublishingEnabled(conn) && conn.Mode == EInvoiceIssueMode.Manual;
+        }
+
+        /// <summary>
+        /// Kiểm một dòng HDDT_TUDONG có được hàng đợi xử lý với kết nối hiệu lực hiện tại hay không:
+        /// NGUON = 1 (từ hộp Thanh toán) chỉ cần kết nối đang phát hành (kể cả Thủ công);
+        /// NGUON = 0 (tự động) giữ nguyên luật cũ (chỉ khi Tự động).
+        /// </summary>
+        public static bool CanQueueProcessItem(EInvoiceAutoItem item, EInvoiceConnection effConn)
+        {
+            if (item == null || effConn == null)
+                return false;
+            if (item.Source == EInvoiceAutoSource.PaymentDialog)
+                return IsConnectionPublishingEnabled(effConn);
+            return IsConnectionAutoEnabled(effConn);
+        }
+
         /// <summary>Số phút chờ sau lần thử thất bại thứ <paramref name="attemptNumber"/> (1..7): 2, 5, 15, 30, 60, 60...</summary>
         public static int GetRetryDelayMinutes(int attemptNumber)
         {

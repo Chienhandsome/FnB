@@ -140,6 +140,15 @@ namespace Kazuko_FnB.Domain
         NeedsManual = 2
     }
 
+    /// <summary>Nguồn đưa bill vào hàng đợi HDDT_TUDONG (docs/specs/hddt-appfood-kzpos §2.5).</summary>
+    public enum EInvoiceAutoSource
+    {
+        /// <summary>Hàng đợi tự động theo chế độ Tự động của cửa hàng (mặc định, kể cả dòng cũ NGUON NULL).</summary>
+        Auto = 0,
+        /// <summary>Thu ngân bật nút "Xuất HĐĐT" trong hộp Thanh toán (xử lý cả khi cửa hàng đang ở Thủ công).</summary>
+        PaymentDialog = 1
+    }
+
     /// <summary>Kết nối HĐĐT của một cửa hàng (bảng HDDT_KETNOI). Settings giữ cả ô bí mật ở dạng chữ thường trong bộ nhớ.</summary>
     public sealed class EInvoiceConnection
     {
@@ -191,6 +200,10 @@ namespace Kazuko_FnB.Domain
         public string LastStep { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? ModifiedAt { get; set; }
+        /// <summary>Nguồn đưa vào hàng đợi (0 = tự động, 1 = từ hộp Thanh toán).</summary>
+        public EInvoiceAutoSource Source { get; set; }
+        /// <summary>Chuỗi thông tin người mua đã chọn từ hộp Thanh toán (mã hóa ở lớp Services); null = dùng mặc định theo bill.</summary>
+        public string BuyerData { get; set; }
     }
 
     public sealed class EInvoiceBuyer

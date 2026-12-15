@@ -295,6 +295,10 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void SubmitPayment(bool printAfterClose)
         {
+            EInvoicePaymentPlan einvPlan = PrepareEInvoiceBeforePayment(_cboCustomer.SelectedId);
+            if (!einvPlan.Proceed)
+                return;
+
             var req = new PaymentRequest
             {
                 PrimaryBillId = _ctx.PrimaryBillId,
@@ -323,6 +327,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     : _service.ExecutePayment(req, overrideUser);
                 if (res.Ok)
                 {
+                    EnqueueEInvoiceAfterPayment(res, einvPlan);
                     ExecutionResult = res;
                     DialogResult = DialogResult.OK;
                     Close();

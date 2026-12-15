@@ -166,6 +166,25 @@ namespace Kazuko_FnB.Services
         /// <summary>Chạy một vòng dò bill mới và xử lý tối đa 20 dòng đến hạn (nghiep-vu §4).</summary>
         public void RunOnce(DateTime now)
         {
+            RunOnceCore(now, true);
+        }
+
+        /// <summary>Chạy đúng một vòng đồng bộ không cần mở luồng nền (dùng cho kiểm thử).</summary>
+        public void RunOnceFor(string databasePath, UserSession session, DateTime now)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath) || session == null)
+                return;
+            lock (_sync)
+            {
+                _databasePath = databasePath;
+                _session = session;
+                _autoActor = EInvoiceAutoRules.AutoActor(session);
+            }
+            RunOnceCore(now, false);
+        }
+
+        private void RunOnceCore(DateTime now, bool respectRunning)
+        {
             string dbPath = _databasePath;
             if (string.IsNullOrEmpty(dbPath))
                 return;
@@ -177,38 +196,31 @@ namespace Kazuko_FnB.Services
             var einvRepo = new EInvoiceRepository(svc.EInvoiceFilePath);
             var autoRepo = new EInvoiceAutoRepository(svc.EInvoiceFilePath);
             var billRepo = new EInvoiceBillRepository(dbPath);
-            bool anyChange = ReconcileManualCompletions(dbPath, autoRepo, now);
+            bool anyChange = ReconcileManualCompletions(dbPath, autoRepo, now, respectRunning);
 
             List<EInvoiceConnection> conns = svc.LoadConnections();
             List<EInvoiceConnection> autoConns = conns.Where(EInvoiceAutoRules.IsConnectionAutoEnabled).ToList();
-            if (autoConns.Count == 0)
+            List<EInvoiceConnection> publishingConns = conns.Where(EInvoiceAutoRules.IsConnectionPublishingEnabled).ToList();
+            if (publishingConns.Count == 0 && autoConns.Count == 0)
             {
                 NotifyIfChanged(autoRepo, new List<EInvoiceAutoNeedsManualAlert>(), anyChange);
                 return;
             }
 
-            if (ScanEligibleBills(billRepo, einvRepo, autoRepo, conns, autoConns, now))
+            if (autoConns.Count > 0 && ScanEligibleBills(billRepo, einvRepo, autoRepo, conns, autoConns, now, respectRunning))
                 anyChange = true;
 
-            bool hasGlobalAuto = autoConns.Any(c => string.IsNullOrEmpty(c.StoreId));
-            ICollection<string> allowedStores = hasGlobalAuto
-                ? null
-                : autoConns.Select(c => c.StoreId ?? "").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            ICollection<string> excludedStores = hasGlobalAuto
-                ? conns.Where(c => c.IsActive && !string.IsNullOrEmpty(c.StoreId) && !EInvoiceAutoRules.IsConnectionAutoEnabled(c))
-                    .Select(c => c.StoreId).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
-                : null;
-
-            List<EInvoiceAutoItem> due = autoRepo.LoadDueWaiting(now, EInvoiceAutoRules.BatchLimit, allowedStores, excludedStores);
+            EInvoiceAutoQueueFilter filter = BuildQueueFilter(conns, autoConns, publishingConns);
+            List<EInvoiceAutoItem> due = autoRepo.LoadDueWaiting(now, EInvoiceAutoRules.BatchLimit, filter);
             var pausedStores = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var newlyNeedsManual = new List<EInvoiceAutoNeedsManualAlert>();
 
             foreach (EInvoiceAutoItem item in due)
             {
-                if (!_running)
+                if (respectRunning && !_running)
                     break;
                 EInvoiceConnection effConn = EInvoiceAutoRules.ResolveActiveConnection(conns, item.StoreId);
-                if (!EInvoiceAutoRules.IsConnectionAutoEnabled(effConn))
+                if (!EInvoiceAutoRules.CanQueueProcessItem(item, effConn))
                     continue;
                 string storeKey = item.StoreId ?? "";
                 if (pausedStores.Contains(storeKey))
@@ -229,12 +241,42 @@ namespace Kazuko_FnB.Services
             NotifyIfChanged(autoRepo, newlyNeedsManual, anyChange);
         }
 
-        private bool ReconcileManualCompletions(string dbPath, EInvoiceAutoRepository autoRepo, DateTime now)
+        private static EInvoiceAutoQueueFilter BuildQueueFilter(
+            List<EInvoiceConnection> allConns,
+            List<EInvoiceConnection> autoConns,
+            List<EInvoiceConnection> publishingConns)
+        {
+            bool hasGlobalAuto = autoConns.Any(c => string.IsNullOrEmpty(c.StoreId));
+            bool hasGlobalPub = publishingConns.Any(c => string.IsNullOrEmpty(c.StoreId));
+            return new EInvoiceAutoQueueFilter
+            {
+                IncludeAuto = autoConns.Count > 0,
+                AutoAllStores = hasGlobalAuto,
+                AutoAllowedStoreIds = hasGlobalAuto
+                    ? null
+                    : autoConns.Select(c => c.StoreId ?? "").Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                AutoExcludedStoreIds = hasGlobalAuto
+                    ? allConns.Where(c => c.IsActive && !string.IsNullOrEmpty(c.StoreId) && !EInvoiceAutoRules.IsConnectionAutoEnabled(c))
+                        .Select(c => c.StoreId).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                    : null,
+                IncludePaymentDialog = publishingConns.Count > 0,
+                PaymentAllStores = hasGlobalPub,
+                PaymentAllowedStoreIds = hasGlobalPub
+                    ? null
+                    : publishingConns.Select(c => c.StoreId ?? "").Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                PaymentExcludedStoreIds = hasGlobalPub
+                    ? allConns.Where(c => c.IsActive && !string.IsNullOrEmpty(c.StoreId) && !EInvoiceAutoRules.IsConnectionPublishingEnabled(c))
+                        .Select(c => c.StoreId).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                    : null
+            };
+        }
+
+        private bool ReconcileManualCompletions(string dbPath, EInvoiceAutoRepository autoRepo, DateTime now, bool respectRunning)
         {
             bool changed = false;
             foreach (EInvoiceAutoItem it in autoRepo.LoadNeedsManual())
             {
-                if (!_running)
+                if (respectRunning && !_running)
                     break;
                 EInvoiceRecord holding = EInvoiceService.FindHoldingRecord(dbPath, it.BillId);
                 if (holding != null && (holding.Status == EInvoiceStatus.Succeeded || holding.Status == EInvoiceStatus.Replaced))
@@ -257,7 +299,8 @@ namespace Kazuko_FnB.Services
             EInvoiceAutoRepository autoRepo,
             List<EInvoiceConnection> allConns,
             List<EInvoiceConnection> autoConns,
-            DateTime now)
+            DateTime now,
+            bool respectRunning)
         {
             bool added = false;
             HashSet<string> queuedIds = autoRepo.LoadAllBillIds();
@@ -270,7 +313,7 @@ namespace Kazuko_FnB.Services
 
             foreach (EInvoiceConnection c in autoConns)
             {
-                if (!_running)
+                if (respectRunning && !_running)
                     break;
                 List<EInvoiceBillSummary> bills = string.IsNullOrEmpty(c.StoreId)
                     ? billRepo.ListEligiblePaidBillsSince(c.AutoSince.Value, "", activeSpecificStores)
@@ -278,7 +321,7 @@ namespace Kazuko_FnB.Services
 
                 foreach (EInvoiceBillSummary b in bills)
                 {
-                    if (!_running)
+                    if (respectRunning && !_running)
                         break;
                     if (string.IsNullOrEmpty(b.Id) || queuedIds.Contains(b.Id) || holdingIds.Contains(b.Id))
                         continue;

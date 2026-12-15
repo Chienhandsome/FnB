@@ -7,13 +7,30 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Data
 {
     /// <summary>
+    /// Bộ lọc hai nhánh cho <see cref="EInvoiceAutoRepository.LoadDueWaiting(DateTime, int, EInvoiceAutoQueueFilter)"/>:
+    /// nhánh NGUON = 0 (tự động) chỉ lấy cửa hàng Tự động; nhánh NGUON = 1 (từ hộp Thanh toán) lấy mọi cửa hàng đang phát hành.
+    /// </summary>
+    public sealed class EInvoiceAutoQueueFilter
+    {
+        public bool IncludeAuto { get; set; }
+        public bool AutoAllStores { get; set; }
+        public ICollection<string> AutoAllowedStoreIds { get; set; }
+        public ICollection<string> AutoExcludedStoreIds { get; set; }
+
+        public bool IncludePaymentDialog { get; set; }
+        public bool PaymentAllStores { get; set; }
+        public ICollection<string> PaymentAllowedStoreIds { get; set; }
+        public ICollection<string> PaymentExcludedStoreIds { get; set; }
+    }
+
+    /// <summary>
     /// Đọc/ghi bảng hàng đợi tự động HDDT_TUDONG trong file HĐĐT (docs/specs/hddt-tu-dong/nghiep-vu.md §5).
     /// Không đọc hay ghi DATA.FDB. Mọi câu SQL tham số hóa.
     /// </summary>
     public sealed class EInvoiceAutoRepository
     {
         private const string Columns =
-            "TDONHANGID, DCUAHANGID, TRANGTHAI, SOLANTHU, LANTHUKE, HDDT_HOADONID, LYDO, BUOCCUOI, GIOTAO, GIOSUA";
+            "TDONHANGID, DCUAHANGID, TRANGTHAI, SOLANTHU, LANTHUKE, HDDT_HOADONID, LYDO, BUOCCUOI, GIOTAO, GIOSUA, NGUON, NGUOIMUA";
 
         private readonly string _path;
 
@@ -42,7 +59,7 @@ namespace Kazuko_FnB.Data
                     DateTime modified = item.ModifiedAt ?? created;
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO HDDT_TUDONG (" + Columns + ") " +
-                        "VALUES (@B, @S, @TT, @LAN, @KE, @HD, @LYDO, @BC, @TAO, @SUA)",
+                        "VALUES (@B, @S, @TT, @LAN, @KE, @HD, @LYDO, @BC, @TAO, @SUA, @NGUON, @MUA)",
                         "@B", Cut(item.BillId, 40),
                         "@S", Cut(item.StoreId ?? "", 40),
                         "@TT", (int)item.State,
@@ -52,7 +69,9 @@ namespace Kazuko_FnB.Data
                         "@LYDO", Cut(item.Reason, 1000),
                         "@BC", Cut(item.LastStep, 20),
                         "@TAO", created,
-                        "@SUA", modified);
+                        "@SUA", modified,
+                        "@NGUON", (int)item.Source,
+                        "@MUA", Cut(item.BuyerData, 2000));
                     inserted = true;
                 });
             }
@@ -129,6 +148,93 @@ namespace Kazuko_FnB.Data
                 sql.Append(" ORDER BY GIOTAO ASC, TDONHANGID ASC");
                 return Map(DbHelper.Table(conn, null, sql.ToString(), args.ToArray()));
             });
+        }
+
+        /// <summary>
+        /// Đọc tối đa <paramref name="limit"/> dòng Waiting đến hạn theo bộ lọc tách nguồn:
+        /// dòng NGUON=0/NULL theo cửa hàng Tự động; dòng NGUON=1 (từ hộp Thanh toán) theo cửa hàng đang phát hành.
+        /// </summary>
+        public List<EInvoiceAutoItem> LoadDueWaiting(DateTime now, int limit, EInvoiceAutoQueueFilter filter)
+        {
+            if (limit <= 0 || filter == null)
+                return new List<EInvoiceAutoItem>();
+            return DbHelper.Read(_path, conn =>
+            {
+                var args = new List<object>
+                {
+                    "@LIM", limit,
+                    "@TT", (int)EInvoiceAutoState.Waiting,
+                    "@NOW", now
+                };
+                var branches = new List<string>(2);
+                if (filter.IncludeAuto)
+                {
+                    string storeClause = BuildStoreClause(
+                        filter.AutoAllStores, filter.AutoAllowedStoreIds, filter.AutoExcludedStoreIds, "@AS", args);
+                    if (storeClause != null)
+                        branches.Add(storeClause.Length == 0
+                            ? "(NGUON IS NULL OR NGUON = 0)"
+                            : "((NGUON IS NULL OR NGUON = 0) AND " + storeClause + ")");
+                }
+                if (filter.IncludePaymentDialog)
+                {
+                    string storeClause = BuildStoreClause(
+                        filter.PaymentAllStores, filter.PaymentAllowedStoreIds, filter.PaymentExcludedStoreIds, "@PS", args);
+                    if (storeClause != null)
+                        branches.Add(storeClause.Length == 0
+                            ? "(NGUON = 1)"
+                            : "(NGUON = 1 AND " + storeClause + ")");
+                }
+                if (branches.Count == 0)
+                    return new List<EInvoiceAutoItem>();
+
+                var sql = new StringBuilder();
+                sql.Append("SELECT FIRST (CAST(@LIM AS INTEGER)) ").Append(Columns)
+                   .Append(" FROM HDDT_TUDONG WHERE TRANGTHAI = @TT AND (LANTHUKE IS NULL OR LANTHUKE <= @NOW)")
+                   .Append(" AND (").Append(string.Join(" OR ", branches.ToArray())).Append(")")
+                   .Append(" ORDER BY GIOTAO ASC, TDONHANGID ASC");
+                return Map(DbHelper.Table(conn, null, sql.ToString(), args.ToArray()));
+            });
+        }
+
+        private static string BuildStoreClause(
+            bool allStores,
+            ICollection<string> allowedStoreIds,
+            ICollection<string> excludedStoreIds,
+            string paramPrefix,
+            List<object> args)
+        {
+            if (!allStores)
+            {
+                if (allowedStoreIds == null || allowedStoreIds.Count == 0)
+                    return null;
+                var ph = new List<string>(allowedStoreIds.Count);
+                int idx = 0;
+                foreach (string s in allowedStoreIds)
+                {
+                    string p = paramPrefix + idx++;
+                    ph.Add(p);
+                    args.Add(p);
+                    args.Add(s ?? "");
+                }
+                return ph.Count == 0 ? null : "DCUAHANGID IN (" + string.Join(", ", ph.ToArray()) + ")";
+            }
+            if (excludedStoreIds == null || excludedStoreIds.Count == 0)
+                return "";
+            var exPh = new List<string>(excludedStoreIds.Count);
+            int exIdx = 0;
+            foreach (string s in excludedStoreIds)
+            {
+                if (string.IsNullOrEmpty(s))
+                    continue;
+                string p = paramPrefix + "X" + exIdx++;
+                exPh.Add(p);
+                args.Add(p);
+                args.Add(s);
+            }
+            return exPh.Count == 0
+                ? ""
+                : "(DCUAHANGID IS NULL OR DCUAHANGID NOT IN (" + string.Join(", ", exPh.ToArray()) + "))";
         }
 
         public EInvoiceAutoItem GetByBillId(string billId)
@@ -277,7 +383,13 @@ namespace Kazuko_FnB.Data
                     Reason = DbHelper.Str(r["LYDO"]),
                     LastStep = DbHelper.Str(r["BUOCCUOI"]),
                     CreatedAt = r["GIOTAO"] is DBNull ? DateTime.MinValue : Convert.ToDateTime(r["GIOTAO"]),
-                    ModifiedAt = r["GIOSUA"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOSUA"])
+                    ModifiedAt = r["GIOSUA"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOSUA"]),
+                    Source = r["NGUON"] is DBNull
+                        ? EInvoiceAutoSource.Auto
+                        : (DbHelper.Int(r["NGUON"]) == (int)EInvoiceAutoSource.PaymentDialog
+                            ? EInvoiceAutoSource.PaymentDialog
+                            : EInvoiceAutoSource.Auto),
+                    BuyerData = DbHelper.Str(r["NGUOIMUA"])
                 });
             }
             return list;
