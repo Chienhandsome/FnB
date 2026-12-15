@@ -30,6 +30,28 @@ namespace Kazuko_FnB.UI
             return new Font(bold ? "Segoe UI Semibold" : "Segoe UI", size);
         }
 
+        internal delegate bool ExternalKitchenPrintHandler(
+            Control host,
+            string databasePath,
+            UserSession session,
+            string title,
+            string caption,
+            IList<KitchenPendingItem> items,
+            out string message);
+
+        /// <summary>Điểm cắm selftest để ghi nhận danh sách món truyền vào KitchenPrintCoordinator.PrintExternal mà không in thật.</summary>
+        internal static ExternalKitchenPrintHandler ExternalPrinterForTest { get; set; }
+
+        /// <summary>Thư mục thay thế AppSettings.SettingsDirectory trong selftest để không đụng cấu hình thật của máy.</summary>
+        internal static string LocalSettingsDirForTest { get; set; }
+
+        private static string SettingsDir()
+        {
+            return string.IsNullOrWhiteSpace(LocalSettingsDirForTest)
+                ? AppSettings.SettingsDirectory
+                : LocalSettingsDirForTest;
+        }
+
         /// <summary>Âm báo đơn mới bật/tắt, lưu theo máy (file nhỏ cạnh cấu hình đăng nhập).</summary>
         public static bool SoundEnabled
         {
@@ -47,8 +69,39 @@ namespace Kazuko_FnB.UI
             {
                 try
                 {
-                    Directory.CreateDirectory(AppSettings.SettingsDirectory);
+                    Directory.CreateDirectory(SettingsDir());
                     File.WriteAllText(SoundFile(), value ? "1" : "0");
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
+
+        /// <summary>Chu kỳ nhắc lại âm báo khi còn đơn Mới (giây), lưu theo máy (§3.3). 0 = chỉ báo một lần (mặc định).</summary>
+        public static int RemindNewOrderSeconds
+        {
+            get
+            {
+                try
+                {
+                    string p = RemindFile();
+                    if (!File.Exists(p))
+                        return 0;
+                    int v;
+                    return int.TryParse(File.ReadAllText(p).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out v) && v > 0
+                        ? v
+                        : 0;
+                }
+                catch (IOException) { return 0; }
+                catch (UnauthorizedAccessException) { return 0; }
+            }
+            set
+            {
+                int clean = value > 0 ? value : 0;
+                try
+                {
+                    Directory.CreateDirectory(SettingsDir());
+                    File.WriteAllText(RemindFile(), clean.ToString(CultureInfo.InvariantCulture));
                 }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
@@ -57,7 +110,12 @@ namespace Kazuko_FnB.UI
 
         private static string SoundFile()
         {
-            return Path.Combine(AppSettings.SettingsDirectory, "appfood-sound.txt");
+            return Path.Combine(SettingsDir(), "appfood-sound.txt");
+        }
+
+        private static string RemindFile()
+        {
+            return Path.Combine(SettingsDir(), "appfood-remind-seconds.txt");
         }
 
         public static FlatButton Button(float s, Font font, string text, string kind, EventHandler click)
@@ -186,14 +244,18 @@ namespace Kazuko_FnB.UI
                 return false;
             string message;
             Dictionary<string, string> groupMap = service.LoadProductGroupMap();
+            Dictionary<string, List<AppFoodComboChild>> comboMap = service.LoadComboChildrenMap();
             string platformName = AppFoodText.Platform(order.Platform);
             string title = isCancel ? ("HỦY — " + platformName) : platformName;
             string caption = (isCancel ? "HỦY " : "") + platformName + " " + order.ShortCode;
             IList<KitchenPendingItem> items = isCancel
-                ? AppFoodRules.KitchenCancelItems(order, groupMap)
-                : AppFoodRules.KitchenItems(order, groupMap);
+                ? AppFoodRules.KitchenCancelItems(order, groupMap, comboMap)
+                : AppFoodRules.KitchenItems(order, groupMap, comboMap);
 
-            bool ok = KitchenPrintCoordinator.PrintExternal(host, session.DatabasePath, session, title, caption, items, out message);
+            ExternalKitchenPrintHandler custom = ExternalPrinterForTest;
+            bool ok = custom != null
+                ? custom(host, session.DatabasePath, session, title, caption, items, out message)
+                : KitchenPrintCoordinator.PrintExternal(host, session.DatabasePath, session, title, caption, items, out message);
             string action = isCancel ? "In phiếu hủy chế biến" : "In phiếu chế biến";
             service.LogPrint(order, action, ok
                 ? (string.IsNullOrEmpty(message) ? "In xong" : "In xong (" + message + ")")

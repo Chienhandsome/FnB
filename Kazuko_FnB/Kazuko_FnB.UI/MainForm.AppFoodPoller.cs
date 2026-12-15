@@ -112,7 +112,11 @@ namespace Kazuko_FnB.UI
         {
             bool watching = _tabs.SelectedKey == AppFoodUi.MenuId;
             if (e.NewOrders.Count > 0 && !watching && AppFoodUi.SoundEnabled)
-                System.Media.SystemSounds.Asterisk.Play();
+            {
+                PlayAppFoodNewOrderSound();
+                int countNow = AppFoodService.CountNewIfExists(_session.DatabasePath, out _appFoodOldest);
+                _appFoodReminder.MarkPlayed(Math.Max(countNow, e.NewOrders.Count), AppFoodNow());
+            }
 
             if (e.PlatformCancelledAfterAccept.Count > 0 && AppFoodUi.SoundEnabled)
                 System.Media.SystemSounds.Exclamation.Play();

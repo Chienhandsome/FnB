@@ -40,7 +40,7 @@ namespace Kazuko_FnB.UI
             _syncBar.Padding = new Padding((int)(10 * s), (int)(2 * s), (int)(10 * s), (int)(4 * s));
             _btnRaw = Add(_actions, s, font, "Xem dữ liệu gốc", null, delegate { DoViewRaw(); });
             _btnRaw.Visible = false;
-            _countdownTimer.Tick += delegate { TickAutoAcceptCountdowns(); };
+            _countdownTimer.Tick += delegate { TickAutoAcceptCountdowns(); OnReminderSecondTick(); };
             _countdownTimer.Start();
         }
 

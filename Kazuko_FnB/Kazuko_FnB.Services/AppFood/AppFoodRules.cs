@@ -33,6 +33,35 @@ namespace Kazuko_FnB.Services
             return to == AppFoodStatus.Rejected || to == AppFoodStatus.Cancelled;
         }
 
+        /// <summary>
+        /// true nếu bộ lọc Trạng thái chi tiết hiện tại loại trừ hoàn toàn mọi trạng thái thuộc nút lọc nhanh
+        /// (khi đó bấm nút lọc nhanh tự đặt Trạng thái chi tiết về Tất cả; các trường hợp còn lại hai lọc cùng áp).
+        /// </summary>
+        public static bool DetailedFilterExcludesQuickFilter(bool activeOnly, AppFoodStatus? status, AppFoodQuickFilter quick)
+        {
+            if (quick == AppFoodQuickFilter.All)
+                return false;
+            if (!activeOnly && !status.HasValue)
+                return false;
+            if (quick == AppFoodQuickFilter.Pending)
+                return !activeOnly && status.Value != AppFoodStatus.New;
+            if (quick == AppFoodQuickFilter.Accepted)
+            {
+                if (activeOnly)
+                    return false;
+                AppFoodStatus s = status.Value;
+                return s != AppFoodStatus.Accepted && s != AppFoodStatus.Preparing
+                    && s != AppFoodStatus.Ready && s != AppFoodStatus.Completed;
+            }
+            if (quick == AppFoodQuickFilter.Cancelled)
+            {
+                if (activeOnly)
+                    return true;
+                return status.Value != AppFoodStatus.Rejected && status.Value != AppFoodStatus.Cancelled;
+            }
+            return false;
+        }
+
         /// <summary>Đơn Mới quá hạn cảnh báo thì tô đỏ (nghiep-vu.md §2).</summary>
         public static bool IsOverdue(AppFoodOrder o, DateTime now, int warnMinutes)
         {
@@ -89,24 +118,68 @@ namespace Kazuko_FnB.Services
 
         /// <summary>
         /// Dòng của đơn thành mục phiếu bếp theo trạm chế biến. Dòng đã ánh xạ lấy GroupId từ mặt hàng POS;
-        /// dòng chưa ánh xạ có GroupId rỗng (sẽ không in vì chưa rõ trạm).
+        /// nếu ánh xạ tới mặt hàng combo có dòng con trong <paramref name="comboChildrenMap"/> thì tách ra từng dòng con như bán tại quầy (§3.2).
+        /// Dòng chưa ánh xạ có GroupId rỗng (sẽ không in vì chưa rõ trạm).
         /// </summary>
-        public static List<KitchenPendingItem> KitchenItems(AppFoodOrder o, IDictionary<string, string> productGroupMap = null)
+        public static List<KitchenPendingItem> KitchenItems(
+            AppFoodOrder o,
+            IDictionary<string, string> productGroupMap = null,
+            IDictionary<string, List<AppFoodComboChild>> comboChildrenMap = null)
         {
-            return BuildKitchenItems(o, productGroupMap, 1m);
+            return BuildKitchenItems(o, productGroupMap, comboChildrenMap, 1m);
         }
 
         /// <summary>Dòng số lượng âm để in phiếu hủy cho bếp khi hãng hủy đơn đã nhận (appfood-polling/nghiep-vu.md §4).</summary>
-        public static List<KitchenPendingItem> KitchenCancelItems(AppFoodOrder o, IDictionary<string, string> productGroupMap = null)
+        public static List<KitchenPendingItem> KitchenCancelItems(
+            AppFoodOrder o,
+            IDictionary<string, string> productGroupMap = null,
+            IDictionary<string, List<AppFoodComboChild>> comboChildrenMap = null)
         {
-            return BuildKitchenItems(o, productGroupMap, -1m);
+            return BuildKitchenItems(o, productGroupMap, comboChildrenMap, -1m);
         }
 
-        private static List<KitchenPendingItem> BuildKitchenItems(AppFoodOrder o, IDictionary<string, string> productGroupMap, decimal sign)
+        private static List<KitchenPendingItem> BuildKitchenItems(
+            AppFoodOrder o,
+            IDictionary<string, string> productGroupMap,
+            IDictionary<string, List<AppFoodComboChild>> comboChildrenMap,
+            decimal sign)
         {
             var list = new List<KitchenPendingItem>();
+            if (o == null || o.Lines == null)
+                return list;
+
             foreach (AppFoodOrderLine l in o.Lines)
             {
+                if (l == null)
+                    continue;
+
+                List<AppFoodComboChild> comboChildren;
+                if (comboChildrenMap != null
+                    && !string.IsNullOrEmpty(l.ProductId)
+                    && comboChildrenMap.TryGetValue(l.ProductId, out comboChildren)
+                    && comboChildren != null
+                    && comboChildren.Count > 0)
+                {
+                    foreach (AppFoodComboChild child in comboChildren)
+                    {
+                        if (child == null || child.Quantity <= 0m)
+                            continue;
+                        list.Add(new KitchenPendingItem
+                        {
+                            ProductId = string.IsNullOrEmpty(child.ProductId) ? null : child.ProductId,
+                            ItemName = child.ItemName ?? "",
+                            Note = l.Note ?? "",
+                            UnitId = child.UnitId ?? "",
+                            UnitName = child.UnitName ?? "",
+                            DrinkTypeId = string.IsNullOrEmpty(child.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : child.DrinkTypeId,
+                            GroupId = child.GroupId ?? "",
+                            UnitPrice = 0m,
+                            Quantity = sign * l.Quantity * child.Quantity
+                        });
+                    }
+                    continue;
+                }
+
                 string groupId = "";
                 if (productGroupMap != null && !string.IsNullOrEmpty(l.ProductId))
                 {

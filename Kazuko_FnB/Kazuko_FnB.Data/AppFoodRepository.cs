@@ -61,6 +61,12 @@ namespace Kazuko_FnB.Data
                     sql += " AND TRANGTHAI = @S";
                     args.Add("@S"); args.Add((int)f.Status.Value);
                 }
+                if (f.QuickFilter == AppFoodQuickFilter.Pending)
+                    sql += " AND TRANGTHAI = 1";
+                else if (f.QuickFilter == AppFoodQuickFilter.Accepted)
+                    sql += " AND TRANGTHAI IN (2, 3, 4, 5)";
+                else if (f.QuickFilter == AppFoodQuickFilter.Cancelled)
+                    sql += " AND TRANGTHAI IN (6, 7)";
                 string kw = (f.Keyword ?? "").Trim();
                 if (kw.Length > 0)
                 {

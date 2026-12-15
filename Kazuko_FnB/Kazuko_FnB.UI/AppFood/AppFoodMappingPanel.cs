@@ -20,12 +20,15 @@ namespace Kazuko_FnB.UI
         private readonly AppFoodService _service;
         private readonly ComboBox _platform = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly ComboBox _product = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat, AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems };
-        private readonly InputBox _manual = new InputBox { Placeholder = "Mã hoặc tên món hãng (thêm tay)" };
+        private readonly InputBox _manualCode = new InputBox { Placeholder = "Mã món hãng" };
+        private readonly InputBox _manualName = new InputBox { Placeholder = "Tên món hãng" };
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         private readonly Label _note = new Label { Dock = DockStyle.Top, AutoSize = false, UseMnemonic = false };
         private readonly DataGridView _grid = new DataGridView { Dock = DockStyle.Fill };
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
         private readonly List<FlatButton> _buttons = new List<FlatButton>();
+        private readonly FlatButton _btnDelete;
+        private readonly FlatButton _btnAddManual;
         private List<AppFoodMapping> _rows = new List<AppFoodMapping>();
         private bool _loading = true;
 
@@ -37,7 +40,8 @@ namespace Kazuko_FnB.UI
             Font font = AppFoodUi.Font();
             _platform.Font = font;
             _product.Font = font;
-            _manual.Inner.Font = font;
+            _manualCode.Inner.Font = font;
+            _manualName.Inner.Font = font;
             _platform.Items.Add(new PlatformOption { Text = "Tất cả" });
             foreach (AppFoodPlatform p in Enum.GetValues(typeof(AppFoodPlatform)))
                 _platform.Items.Add(new PlatformOption { Text = AppFoodText.Platform(p), Platform = p });
@@ -49,26 +53,29 @@ namespace Kazuko_FnB.UI
             _frames.Add(productFrame);
 
             _bar.Padding = new Padding((int)(8 * s), (int)(6 * s), (int)(8 * s), (int)(4 * s));
-            _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Hãng", platformFrame, 150));
-            _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Mặt hàng POS", productFrame, 260));
+            _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Hãng", platformFrame, 140));
+            _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Mặt hàng POS", productFrame, 240));
             Add(s, font, "Gán cho dòng đã chọn", "primary", delegate { DoAssign(); });
-            Add(s, font, "Xóa ánh xạ", "danger", delegate { DoDelete(); }).Visible = session.IsAdmin;
+            _btnDelete = Add(s, font, "Xóa ánh xạ", "danger", delegate { DoDelete(); });
+            _btnDelete.Visible = session.IsAdmin;
             if (session.IsAdmin)
             {
-                _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Thêm tay", _manual, 230));
-                Add(s, font, "Thêm", null, delegate { DoAddManual(); });
+                _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Mã món hãng", _manualCode, 140));
+                _bar.Controls.Add(AppFoodUi.LabeledField(s, font, "Tên món hãng", _manualName, 180));
+                _btnAddManual = Add(s, font, "Thêm tay", null, delegate { DoAddManual(); });
             }
             _note.Height = (int)(26 * s);
             _note.Font = font;
             _note.Padding = new Padding((int)(10 * s), 0, 0, 0);
-            _note.Text = "Dòng đỏ: món đã có trong đơn nhưng chưa gán mặt hàng POS. Đơn đã nhập không đổi khi sửa ánh xạ.";
+            _note.Text = "Dòng đỏ: món đã có trong đơn nhưng chưa gán mặt hàng POS. Loại Món/Combo suy từ mặt hàng POS; combo tách dòng con khi in chế biến.";
 
             AppFoodUi.StyleGrid(_grid, s, font);
-            _grid.Columns.Add(AppFoodUi.Column(s, "Hãng", 110));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Món hãng (tên)", 220, false, true));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Mã / khóa", 130));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Mặt hàng POS", 220));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Số dòng đơn", 115, true));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Hãng", 105));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Món hãng (tên)", 200, false, true));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Mã / khóa", 125));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Loại", 78));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Mặt hàng POS", 210));
+            _grid.Columns.Add(AppFoodUi.Column(s, "Số dòng đơn", 105, true));
             Controls.Add(_grid);
             Controls.Add(_note);
             Controls.Add(_bar);
@@ -117,8 +124,15 @@ namespace Kazuko_FnB.UI
             _grid.Rows.Clear();
             foreach (AppFoodMapping m in _rows)
             {
-                int i = _grid.Rows.Add(AppFoodText.Platform(m.Platform), m.PlatformItemName, m.PlatformItemCode,
-                    string.IsNullOrEmpty(m.ProductId) ? "Chưa gán" : m.ProductName, m.UsedCount > 0 ? m.UsedCount.ToString() : "");
+                bool mapped = !string.IsNullOrEmpty(m.ProductId);
+                string kindText = mapped ? (m.IsCombo ? "Combo" : "Món") : "";
+                int i = _grid.Rows.Add(
+                    AppFoodText.Platform(m.Platform),
+                    m.PlatformItemName,
+                    m.PlatformItemCode,
+                    kindText,
+                    mapped ? m.ProductName : "Chưa gán",
+                    m.UsedCount > 0 ? m.UsedCount.ToString() : "");
                 _grid.Rows[i].Tag = m;
             }
             PaintRows(ThemeManager.Current);
@@ -172,8 +186,9 @@ namespace Kazuko_FnB.UI
         {
             AppFoodPlatform? plat = SelectedPlatform();
             AppFoodProduct p = PickedProduct();
-            string text = (_manual.Text ?? "").Trim();
-            if (!plat.HasValue || p == null || text.Length == 0)
+            string code = (_manualCode.Text ?? "").Trim();
+            string name = (_manualName.Text ?? "").Trim();
+            if (!plat.HasValue || p == null || (code.Length == 0 && name.Length == 0))
             {
                 Msg.Warning(FindForm(), "Chọn một hãng, một mặt hàng POS và nhập mã hoặc tên món hãng.");
                 return;
@@ -181,14 +196,15 @@ namespace Kazuko_FnB.UI
             AppFoodResult r = _service.SaveMapping(new AppFoodMapping
             {
                 Platform = plat.Value,
-                PlatformItemCode = text,
-                PlatformItemName = text,
+                PlatformItemCode = code.Length > 0 ? code : name,
+                PlatformItemName = name.Length > 0 ? name : code,
                 ProductId = p.Id,
                 UnitId = p.UnitId
             });
             if (!r.Ok)
                 Msg.Warning(FindForm(), r.Message);
-            _manual.Text = "";
+            _manualCode.Text = "";
+            _manualName.Text = "";
             Reload();
         }
 
@@ -216,10 +232,22 @@ namespace Kazuko_FnB.UI
             foreach (DataGridViewRow row in _grid.Rows)
             {
                 var m = row.Tag as AppFoodMapping;
-                if (m != null && string.IsNullOrEmpty(m.ProductId))
-                    row.Cells[3].Style.ForeColor = t.Danger;
+                if (m == null)
+                    continue;
+                if (string.IsNullOrEmpty(m.ProductId))
+                    row.Cells[4].Style.ForeColor = t.Danger;
+                else if (m.IsCombo)
+                    row.Cells[3].Style.ForeColor = t.Primary;
             }
         }
+
+        internal ComboBox PlatformComboForTest { get { return _platform; } }
+        internal ComboBox ProductComboForTest { get { return _product; } }
+        internal InputBox ManualCodeBoxForTest { get { return _manualCode; } }
+        internal InputBox ManualNameBoxForTest { get { return _manualName; } }
+        internal FlatButton AddManualButtonForTest { get { return _btnAddManual; } }
+        internal FlatButton DeleteButtonForTest { get { return _btnDelete; } }
+        internal DataGridView GridForTest { get { return _grid; } }
 
         protected override void Dispose(bool disposing)
         {

@@ -94,6 +94,7 @@ namespace Kazuko_FnB.Services
                 return AppFoodResult.Fail(err);
 
             c.StoreId = c.StoreId ?? "";
+            c.ReceiveStoreId = (c.ReceiveStoreId ?? "").Trim();
             c.AccountName = (c.AccountName ?? "").Trim();
             c.MerchantId = (c.MerchantId ?? "").Trim();
             c.ClientId = (c.ClientId ?? "").Trim();

@@ -128,7 +128,7 @@ namespace Kazuko_FnB.Data
                 DataTable dt = DbHelper.Table(conn, null,
                     "SELECT NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA, " +
                     "TENTAIKHOAN, MERCHANTID, CLIENTID, CLIENTSECRET, THAMSO, " +
-                    "CHUKYGIAY, TUNHAN, TUNHANGIAY, MOCDONGBO, TTKETNOI, LOIGANNHAT, GIOHOITHANHCONG, GIOMATKETNOI " +
+                    "CHUKYGIAY, TUNHAN, TUNHANGIAY, MOCDONGBO, TTKETNOI, LOIGANNHAT, GIOHOITHANHCONG, GIOMATKETNOI, CUAHANGNHANDONID " +
                     "FROM AF_KETNOI");
                 var list = new List<AppFoodConnectionRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -156,7 +156,8 @@ namespace Kazuko_FnB.Data
                             : AppFoodConnState.WaitingConfig,
                         LastError = DbHelper.Str(r["LOIGANNHAT"]),
                         LastOkAt = r["GIOHOITHANHCONG"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOHOITHANHCONG"]),
-                        DisconnectedSince = r["GIOMATKETNOI"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOMATKETNOI"])
+                        DisconnectedSince = r["GIOMATKETNOI"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["GIOMATKETNOI"]),
+                        ReceiveStoreId = r.Table.Columns.Contains("CUAHANGNHANDONID") ? (DbHelper.Str(r["CUAHANGNHANDONID"]) ?? "") : ""
                     };
                     list.Add(new AppFoodConnectionRow
                     {
@@ -192,26 +193,29 @@ namespace Kazuko_FnB.Data
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO AF_KETNOI (ID, NENTANG, DCUAHANGID, BAT, CHEDO, CANHBAOPHUT, NGUOISUA, GIOSUA, " +
                         "TENTAIKHOAN, MERCHANTID, CLIENTID, CLIENTSECRET, THAMSO, CHUKYGIAY, TUNHAN, TUNHANGIAY, " +
-                        "TTKETNOI, LOIGANNHAT, GIOMATKETNOI) " +
-                        "VALUES (@I, @P, @S, @B, @C, @W, @U, @G, @TK, @MI, @CI, @CS, @TS, @CK, @TN, @TNG, @TT, NULL, NULL)",
+                        "TTKETNOI, LOIGANNHAT, GIOMATKETNOI, CUAHANGNHANDONID) " +
+                        "VALUES (@I, @P, @S, @B, @C, @W, @U, @G, @TK, @MI, @CI, @CS, @TS, @CK, @TN, @TNG, @TT, NULL, NULL, @CHND)",
                         "@I", DbHelper.NewId(), "@P", (int)c.Platform, "@S", store, "@B", c.Enabled ? 1 : 0, "@C", c.Automatic ? 1 : 0,
                         "@W", c.NewOrderWarnMinutes, "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now(),
                         "@TK", Cut(c.AccountName, 200), "@MI", Cut(c.MerchantId, 100), "@CI", Cut(c.ClientId, 200),
                         "@CS", Cut(protectedClientSecret, 4000), "@TS", Cut(protectedSettings, 4000),
-                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState);
+                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState,
+                        "@CHND", Cut(c.ReceiveStoreId ?? "", 40));
                 }
                 else
                 {
                     DbHelper.Exec(conn, tx,
                         "UPDATE AF_KETNOI SET BAT = @B, CHEDO = @C, CANHBAOPHUT = @W, NGUOISUA = @U, GIOSUA = @G, " +
                         "TENTAIKHOAN = @TK, MERCHANTID = @MI, CLIENTID = @CI, CLIENTSECRET = @CS, THAMSO = @TS, " +
-                        "CHUKYGIAY = @CK, TUNHAN = @TN, TUNHANGIAY = @TNG, TTKETNOI = @TT, LOIGANNHAT = NULL, GIOMATKETNOI = NULL " +
+                        "CHUKYGIAY = @CK, TUNHAN = @TN, TUNHANGIAY = @TNG, TTKETNOI = @TT, LOIGANNHAT = NULL, GIOMATKETNOI = NULL, " +
+                        "CUAHANGNHANDONID = @CHND " +
                         "WHERE ID = @I",
                         "@B", c.Enabled ? 1 : 0, "@C", c.Automatic ? 1 : 0, "@W", c.NewOrderWarnMinutes,
                         "@U", Cut(c.ModifiedBy, 100), "@G", DbHelper.Now(),
                         "@TK", Cut(c.AccountName, 200), "@MI", Cut(c.MerchantId, 100), "@CI", Cut(c.ClientId, 200),
                         "@CS", Cut(protectedClientSecret, 4000), "@TS", Cut(protectedSettings, 4000),
-                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState, "@I", id);
+                        "@CK", pollSec, "@TN", c.AutoAccept ? 1 : 0, "@TNG", autoSec, "@TT", (int)c.ConnState,
+                        "@CHND", Cut(c.ReceiveStoreId ?? "", 40), "@I", id);
                 }
             });
         }

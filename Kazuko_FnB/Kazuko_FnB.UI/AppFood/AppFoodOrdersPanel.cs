@@ -53,7 +53,6 @@ namespace Kazuko_FnB.UI
         private List<AppFoodOrder> _rows = new List<AppFoodOrder>();
         private AppFoodOrder _current;
         private bool _loading = true;
-        private int _lastNew = -1;
         private Dictionary<AppFoodPlatform, int> _warn = new Dictionary<AppFoodPlatform, int>();
 
         public AppFoodOrdersPanel(UserSession session, AppFoodService service)
@@ -132,6 +131,7 @@ namespace Kazuko_FnB.UI
             _btnPrint = Add(_actions, s, font, "In lại", null, delegate { DoPrint(false); });
             _btnLog = Add(_actions, s, font, "Nhật ký", null, delegate { DoLog(); });
             InitSyncUi(s, font);
+            InitQuickFilterUi(s, font);
             _detail.Controls.Add(_lines);
             _detail.Controls.Add(_info);
             _detail.Controls.Add(_actions);
@@ -142,6 +142,7 @@ namespace Kazuko_FnB.UI
             Controls.Add(_detail);
             Controls.Add(_footer);
             Controls.Add(_note);
+            Controls.Add(_quickBar);
             Controls.Add(_syncBar);
             Controls.Add(_filters);
             _grid.BringToFront();
@@ -201,6 +202,7 @@ namespace Kazuko_FnB.UI
                     Platform = plat == null ? null : plat.Platform,
                     Status = stat == null ? null : stat.Status,
                     ActiveOnly = stat != null && stat.Active,
+                    QuickFilter = _quickFilter,
                     Keyword = _search.Text
                 });
                 ReloadConnectionsCache();
@@ -214,7 +216,7 @@ namespace Kazuko_FnB.UI
             }
             RenderSyncChips();
             ShowRows(keep);
-            NotifyIfNew();
+            CheckNewOrderSound(true);
         }
 
         /// <summary>Mở đơn theo ID (đơn vừa nhập hoặc đơn cũ khi trùng mã): bỏ bộ lọc hẹp rồi chọn dòng.</summary>
@@ -224,6 +226,7 @@ namespace Kazuko_FnB.UI
             _status.SelectedIndex = 1;
             _platform.SelectedIndex = 0;
             _search.Text = "";
+            ResetQuickFilterToAll();
             AppFoodOrder o = _service.GetOrder(orderId);
             if (o != null)
             {
@@ -233,14 +236,6 @@ namespace Kazuko_FnB.UI
             _loading = false;
             _current = o;
             Reload();
-        }
-
-        private void NotifyIfNew()
-        {
-            int n = _rows.Count(r => r.Status == AppFoodStatus.New);
-            if (_lastNew >= 0 && n > _lastNew && AppFoodUi.SoundEnabled)
-                System.Media.SystemSounds.Asterisk.Play();
-            _lastNew = n;
         }
 
         private void ShowRows(string keepId)
@@ -423,6 +418,7 @@ namespace Kazuko_FnB.UI
             _info.BackColor = t.Surface;
             _info.ForeColor = t.Text;
             ApplySyncTheme(t);
+            ApplyQuickFilterTheme(t);
             PaintRows(t);
         }
 

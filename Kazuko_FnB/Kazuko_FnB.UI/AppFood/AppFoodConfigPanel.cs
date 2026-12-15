@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
@@ -10,8 +11,9 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Tab "Cấu hình" AppFood (chỉ quản trị viên; docs/specs/appfood-polling/giao-dien.md §1):
-    /// bảng 4 nền tảng bên trái (Bật, Chế độ, Kết nối), khung tài khoản &amp; polling bên phải.
+    /// Tab "Cấu hình" AppFood (chỉ quản trị viên; docs/specs/appfood-polling/giao-dien.md §1, hddt-appfood-kzpos §3.3, §3.5):
+    /// 4 thẻ nền tảng bên trái (tên, chấm màu, "Đã bật · &lt;tên tài khoản&gt;" / "Chưa bật", công tắc ON/OFF),
+    /// cài đặt âm báo &amp; nhắc lặp lưu theo máy ở chân trái, khung tài khoản, cửa hàng nhận đơn &amp; polling bên phải.
     /// </summary>
     internal sealed partial class AppFoodConfigPanel : Panel
     {
@@ -32,20 +34,28 @@ namespace Kazuko_FnB.UI
         private const int MaxExtraFields = 6;
 
         private readonly AppFoodService _service;
+        private readonly bool _multiStore;
         private readonly Panel _topBar = new Panel { Dock = DockStyle.Top };
         private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly Panel _left = new Panel { Dock = DockStyle.Left };
-        private readonly DataGridView _grid = new DataGridView { Dock = DockStyle.Fill };
+        private readonly Panel _cardHost = new Panel { Dock = DockStyle.Fill };
+        private readonly List<AppFoodPlatformCard> _cards = new List<AppFoodPlatformCard>();
         private readonly Panel _leftFooter = new Panel { Dock = DockStyle.Bottom };
-        private readonly ThemedCheckBox _sound = new ThemedCheckBox { Text = "Phát âm báo khi có đơn mới / hãng hủy (lưu theo máy này)", AutoSize = true };
+        private readonly ThemedCheckBox _sound = new ThemedCheckBox { Text = "Phát âm báo đơn mới / hãng hủy (theo máy)", AutoSize = true };
+        private readonly Label _remindCap = new Label { Text = "Nhắc lại đơn Mới sau (giây)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+        private readonly InputBox _remindSeconds = new InputBox();
+        private readonly Label _remindHint = new Label { Text = "0 = 1 lần", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, Tag = "muted" };
         private readonly Panel _divider = new Panel { Dock = DockStyle.Left, Tag = "border" };
-        private readonly Panel _right = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        private readonly Panel _right = new Panel { Dock = DockStyle.Fill, AutoScroll = false };
 
         private readonly Label _title = new Label { AutoSize = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Label _guide = new Label { AutoSize = false, UseMnemonic = false, Tag = "muted" };
         private readonly ThemedCheckBox _enabled = new ThemedCheckBox { Text = "Bật nền tảng này", AutoSize = true };
         private readonly InputBox _warnMinutes = new InputBox();
         private readonly InputBox _accountName = new InputBox { Placeholder = "Tên cửa hàng hiển thị (tùy chọn)" };
+        private readonly Label _receiveStoreCap = new Label { Text = "Cửa hàng nhận đơn", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+        private readonly ComboBox _receiveStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly FieldFrame _receiveStoreFrame;
         private readonly InputBox _merchantId = new InputBox { Placeholder = "Mã cửa hàng trên hãng (bắt buộc khi Tự động)" };
         private readonly InputBox _clientId = new InputBox { Placeholder = "Client ID đối tác" };
         private readonly InputBox _clientSecret = new InputBox { IsPassword = true, Placeholder = EInvoiceConfigRules.SecretEmptyPlaceholder };
@@ -72,49 +82,67 @@ namespace Kazuko_FnB.UI
         public AppFoodConfigPanel(UserSession session, AppFoodService service)
         {
             _service = service;
+            _multiStore = session != null && session.Stores != null && session.Stores.Count > 1;
             DoubleBuffered = true;
             float s = DeviceDpi / 96f;
             _scale = s;
             Font font = AppFoodUi.Font();
 
-            bool multiStore = session != null && session.Stores != null && session.Stores.Count > 1;
-            _topBar.Height = (int)(44 * s);
-            _topBar.Padding = new Padding((int)(12 * s), (int)(4 * s), (int)(12 * s), (int)(4 * s));
-            _topBar.Visible = multiStore;
-            if (multiStore)
+            _topBar.Height = (int)(40 * s);
+            _topBar.Padding = new Padding((int)(12 * s), (int)(2 * s), (int)(12 * s), (int)(2 * s));
+            _topBar.Visible = _multiStore;
+            _store.Font = font;
+            _store.Items.Add(new StoreOption { Id = "", Name = "Tất cả (dùng chung)" });
+            if (session != null && session.Stores != null)
             {
-                _store.Font = font;
-                _store.Items.Add(new StoreOption { Id = "", Name = "Tất cả (dùng chung)" });
                 foreach (StoreRecord st in session.Stores)
                     _store.Items.Add(new StoreOption { Id = st.Id, Name = st.Name });
-                _store.SelectedIndex = 0;
-                var storeFrame = new FieldFrame(_store, 0);
-                _frames.Add(storeFrame);
-                Panel grp = AppFoodUi.LabeledField(s, font, "Cửa hàng", storeFrame, 260);
-                grp.Location = new Point((int)(4 * s), (int)(3 * s));
-                _topBar.Controls.Add(grp);
             }
+            _store.SelectedIndex = 0;
+            var storeFrame = new FieldFrame(_store, 0);
+            _frames.Add(storeFrame);
+            Panel grp = AppFoodUi.LabeledField(s, font, "Cửa hàng", storeFrame, 260);
+            grp.Location = new Point((int)(4 * s), (int)(1 * s));
+            _topBar.Controls.Add(grp);
 
-            _left.Width = (int)(440 * s);
-            _left.Padding = new Padding((int)(12 * s), (int)(12 * s), (int)(8 * s), (int)(12 * s));
-            AppFoodUi.StyleGrid(_grid, s, font);
-            _grid.Columns.Add(AppFoodUi.Column(s, "Hãng", 115, false, true));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Bật", 58));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Chế độ", 92));
-            _grid.Columns.Add(AppFoodUi.Column(s, "Kết nối", 130));
+            _receiveStore.Font = font;
+            _receiveStore.Items.Add(new StoreOption { Id = "", Name = "(Theo cửa hàng đăng nhập)" });
+            if (session != null && session.Stores != null)
+            {
+                foreach (StoreRecord st in session.Stores)
+                    _receiveStore.Items.Add(new StoreOption { Id = st.Id, Name = st.Name });
+            }
+            _receiveStore.SelectedIndex = 0;
+            _receiveStoreFrame = new FieldFrame(_receiveStore, 0);
+            _frames.Add(_receiveStoreFrame);
 
-            _leftFooter.Height = (int)(42 * s);
+            _left.Width = (int)(360 * s);
+            _left.Padding = new Padding((int)(12 * s), (int)(8 * s), (int)(10 * s), (int)(8 * s));
+
+            _leftFooter.Height = (int)(74 * s);
             _sound.Font = AppFoodUi.Font(9.5f);
             _sound.Checked = AppFoodUi.SoundEnabled;
-            _sound.Location = new Point(0, (int)(10 * s));
-            _leftFooter.Controls.Add(_sound);
+            _sound.Location = new Point(0, (int)(4 * s));
 
-            _left.Controls.Add(_grid);
+            _remindCap.Font = AppFoodUi.Font(9.5f);
+            _remindCap.SetBounds(0, (int)(34 * s), (int)(192 * s), (int)(30 * s));
+            _remindSeconds.Inner.Font = font;
+            _remindSeconds.Text = AppFoodUi.RemindNewOrderSeconds.ToString(CultureInfo.InvariantCulture);
+            _remindSeconds.SetBounds((int)(196 * s), (int)(34 * s), (int)(62 * s), (int)(30 * s));
+            _remindHint.Font = AppFoodUi.Font(8.5f);
+            _remindHint.SetBounds((int)(264 * s), (int)(34 * s), (int)(74 * s), (int)(30 * s));
+
+            _leftFooter.Controls.Add(_sound);
+            _leftFooter.Controls.Add(_remindCap);
+            _leftFooter.Controls.Add(_remindSeconds);
+            _leftFooter.Controls.Add(_remindHint);
+
+            _left.Controls.Add(_cardHost);
             _left.Controls.Add(_leftFooter);
-            _grid.BringToFront();
+            _cardHost.BringToFront();
 
             _divider.Width = Math.Max(1, (int)s);
-            _right.Padding = new Padding((int)(18 * s), (int)(12 * s), (int)(18 * s), (int)(18 * s));
+            _right.Padding = new Padding((int)(16 * s), (int)(8 * s), (int)(16 * s), (int)(8 * s));
             BuildRight(s, font);
 
             Controls.Add(_right);
@@ -131,26 +159,56 @@ namespace Kazuko_FnB.UI
 
         private void BuildRight(float s, Font font)
         {
-            _y = (int)(4 * s);
-            _title.Font = AppFoodUi.Font(12f, true);
-            _title.SetBounds(0, _y, (int)(560 * s), (int)(28 * s));
+            _y = (int)(2 * s);
+            _title.Font = AppFoodUi.Font(11.5f, true);
+            _title.SetBounds(0, _y, (int)(680 * s), (int)(24 * s));
             _right.Controls.Add(_title);
-            _y += (int)(32 * s);
+            _y += (int)(28 * s);
 
             _enabled.Font = font;
             _enabled.Location = new Point(0, _y + (int)(4 * s));
             var warnCap = new Label { Text = "Cảnh báo đơn mới (phút)", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-            warnCap.SetBounds((int)(190 * s), _y, (int)(180 * s), (int)(32 * s));
+            warnCap.SetBounds((int)(180 * s), _y, (int)(180 * s), (int)(30 * s));
             _warnMinutes.Inner.Font = font;
-            _warnMinutes.SetBounds((int)(374 * s), _y, (int)(74 * s), (int)(32 * s));
+            _warnMinutes.SetBounds((int)(364 * s), _y, (int)(72 * s), (int)(30 * s));
             _right.Controls.Add(_enabled);
             _right.Controls.Add(warnCap);
             _right.Controls.Add(_warnMinutes);
-            _y += (int)(42 * s);
+            _y += (int)(36 * s);
 
-            AddInputRow(s, font, "Tên tài khoản", _accountName, 400);
-            AddInputRow(s, font, "Merchant ID *", _merchantId, 400);
-            AddInputRow(s, font, "Client ID", _clientId, 400);
+            // Hàng 2: Tên tài khoản + Cửa hàng nhận đơn (chỉ hiện khi chia cửa hàng và đang sửa kết nối dùng chung; §3.5)
+            var accCap = new Label { Text = "Tên tài khoản", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            accCap.SetBounds(0, _y, (int)(116 * s), (int)(30 * s));
+            _accountName.Inner.Font = font;
+            _accountName.SetBounds((int)(120 * s), _y, (int)((_multiStore ? 220 : 400) * s), (int)(30 * s));
+            _right.Controls.Add(accCap);
+            _right.Controls.Add(_accountName);
+
+            _receiveStoreCap.Font = font;
+            _receiveStoreCap.SetBounds((int)(352 * s), _y, (int)(134 * s), (int)(30 * s));
+            _receiveStoreFrame.SetBounds((int)(490 * s), _y, (int)(196 * s), (int)(30 * s));
+            _receiveStoreCap.Visible = _multiStore;
+            _receiveStoreFrame.Visible = _multiStore;
+            _right.Controls.Add(_receiveStoreCap);
+            _right.Controls.Add(_receiveStoreFrame);
+            _y += (int)(36 * s);
+
+            // Hàng 3: Merchant ID + Client ID
+            var merCap = new Label { Text = "Merchant ID *", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            merCap.SetBounds(0, _y, (int)(116 * s), (int)(30 * s));
+            _merchantId.Inner.Font = font;
+            _merchantId.SetBounds((int)(120 * s), _y, (int)(220 * s), (int)(30 * s));
+            var cliCap = new Label { Text = "Client ID", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            cliCap.SetBounds((int)(352 * s), _y, (int)(76 * s), (int)(30 * s));
+            _clientId.Inner.Font = font;
+            _clientId.SetBounds((int)(432 * s), _y, (int)(254 * s), (int)(30 * s));
+            _right.Controls.Add(merCap);
+            _right.Controls.Add(_merchantId);
+            _right.Controls.Add(cliCap);
+            _right.Controls.Add(_clientId);
+            _y += (int)(36 * s);
+
+            // Hàng 4: Client Secret
             AddInputRow(s, font, "Client Secret", _clientSecret, 400);
 
             for (int i = 0; i < MaxExtraFields; i++)
@@ -158,76 +216,77 @@ namespace Kazuko_FnB.UI
                 var box = new InputBox();
                 box.Inner.Font = font;
                 var cap = new Label { Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-                cap.SetBounds(0, _y, (int)(160 * s), (int)(32 * s));
-                box.SetBounds((int)(166 * s), _y, (int)(400 * s), (int)(32 * s));
+                cap.SetBounds(0, _y, (int)(116 * s), (int)(30 * s));
+                box.SetBounds((int)(120 * s), _y, (int)(400 * s), (int)(30 * s));
                 _right.Controls.Add(cap);
                 _right.Controls.Add(box);
                 _extraFields.Add(new FieldRow { Caption = cap, Box = box });
-                _y += (int)(40 * s);
+                _y += (int)(36 * s);
             }
 
             int belowStart = _right.Controls.Count;
 
+            // Hàng 5: Chu kỳ hỏi + Tự nhận đơn
             var pollCap = new Label { Text = "Chu kỳ hỏi (giây)", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-            pollCap.SetBounds(0, _y, (int)(160 * s), (int)(32 * s));
+            pollCap.SetBounds(0, _y, (int)(116 * s), (int)(30 * s));
             _pollSeconds.Inner.Font = font;
-            _pollSeconds.SetBounds((int)(166 * s), _y, (int)(80 * s), (int)(32 * s));
-            var pollHint = new Label { Text = "10–120 giây (mặc định 20)", Font = AppFoodUi.Font(9f), AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, Tag = "muted" };
-            pollHint.SetBounds((int)(256 * s), _y, (int)(260 * s), (int)(32 * s));
+            _pollSeconds.SetBounds((int)(120 * s), _y, (int)(64 * s), (int)(30 * s));
+            var pollHint = new Label { Text = "10–120s", Font = AppFoodUi.Font(9f), AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, Tag = "muted" };
+            pollHint.SetBounds((int)(190 * s), _y, (int)(70 * s), (int)(30 * s));
+            _autoAccept.Font = font;
+            _autoAccept.Location = new Point((int)(270 * s), _y + (int)(4 * s));
+            var autoCap = new Label { Text = "sau (giây)", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            autoCap.SetBounds((int)(426 * s), _y, (int)(68 * s), (int)(30 * s));
+            _autoAcceptSeconds.Inner.Font = font;
+            _autoAcceptSeconds.SetBounds((int)(498 * s), _y, (int)(66 * s), (int)(30 * s));
             _right.Controls.Add(pollCap);
             _right.Controls.Add(_pollSeconds);
             _right.Controls.Add(pollHint);
-            _y += (int)(40 * s);
-
-            _autoAccept.Font = font;
-            _autoAccept.Location = new Point((int)(166 * s), _y + (int)(4 * s));
-            var autoCap = new Label { Text = "sau (giây)", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-            autoCap.SetBounds((int)(326 * s), _y, (int)(74 * s), (int)(32 * s));
-            _autoAcceptSeconds.Inner.Font = font;
-            _autoAcceptSeconds.SetBounds((int)(404 * s), _y, (int)(76 * s), (int)(32 * s));
             _right.Controls.Add(_autoAccept);
             _right.Controls.Add(autoCap);
             _right.Controls.Add(_autoAcceptSeconds);
-            _y += (int)(42 * s);
+            _y += (int)(36 * s);
 
+            // Hàng 6: Kiểm tra kết nối + kết quả bền ngay cạnh
             _btnTest.Font = font;
-            _btnTest.SetBounds((int)(166 * s), _y, (int)(165 * s), (int)(36 * s));
-            _right.Controls.Add(_btnTest);
-            _y += (int)(40 * s);
-
+            _btnTest.SetBounds((int)(120 * s), _y, (int)(160 * s), (int)(34 * s));
             _testResult.Font = AppFoodUi.Font(9.5f);
-            _testResult.SetBounds((int)(166 * s), _y, (int)(460 * s), (int)(24 * s));
+            _testResult.TextAlign = ContentAlignment.MiddleLeft;
+            _testResult.SetBounds((int)(290 * s), _y, (int)(396 * s), (int)(34 * s));
+            _right.Controls.Add(_btnTest);
             _right.Controls.Add(_testResult);
-            _y += (int)(28 * s);
+            _y += (int)(38 * s);
 
+            // Hàng 7: Chế độ
             var modeCap = new Label { Text = "Chế độ", Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-            modeCap.SetBounds(0, _y, (int)(160 * s), (int)(30 * s));
+            modeCap.SetBounds(0, _y, (int)(116 * s), (int)(26 * s));
             _modeManual.Font = font;
             _modeAuto.Font = font;
-            _modePanel.SetBounds((int)(166 * s), _y, (int)(400 * s), (int)(30 * s));
-            _modeManual.Location = new Point(0, (int)(3 * s));
-            _modeAuto.Location = new Point((int)(130 * s), (int)(3 * s));
+            _modePanel.SetBounds((int)(120 * s), _y, (int)(340 * s), (int)(26 * s));
+            _modeManual.Location = new Point(0, (int)(2 * s));
+            _modeAuto.Location = new Point((int)(130 * s), (int)(2 * s));
             _modePanel.Controls.Add(_modeManual);
             _modePanel.Controls.Add(_modeAuto);
             _right.Controls.Add(modeCap);
             _right.Controls.Add(_modePanel);
-            _y += (int)(30 * s);
+            _y += (int)(26 * s);
 
             _modeNote.Font = AppFoodUi.Font(9f);
-            _modeNote.SetBounds((int)(166 * s), _y, (int)(460 * s), (int)(32 * s));
+            _modeNote.SetBounds((int)(120 * s), _y, (int)(560 * s), (int)(20 * s));
             _right.Controls.Add(_modeNote);
-            _y += (int)(38 * s);
+            _y += (int)(24 * s);
 
+            // Hàng 8: Lưu / Hủy thay đổi
             _btnSave.Font = font;
             _btnRevert.Font = font;
-            _btnSave.SetBounds((int)(166 * s), _y, (int)(120 * s), (int)(38 * s));
-            _btnRevert.SetBounds((int)(296 * s), _y, (int)(140 * s), (int)(38 * s));
+            _btnSave.SetBounds((int)(120 * s), _y, (int)(116 * s), (int)(34 * s));
+            _btnRevert.SetBounds((int)(246 * s), _y, (int)(136 * s), (int)(34 * s));
             _right.Controls.Add(_btnSave);
             _right.Controls.Add(_btnRevert);
-            _y += (int)(48 * s);
+            _y += (int)(40 * s);
 
-            _guide.Font = AppFoodUi.Font(9f);
-            _guide.SetBounds(0, _y, (int)(600 * s), (int)(165 * s));
+            _guide.Font = AppFoodUi.Font(8.5f);
+            _guide.SetBounds(0, _y, (int)(686 * s), (int)(92 * s));
             _right.Controls.Add(_guide);
 
             _buttons.AddRange(new[] { _btnTest, _btnSave, _btnRevert });
@@ -238,12 +297,12 @@ namespace Kazuko_FnB.UI
         private void AddInputRow(float s, Font font, string caption, InputBox box, int width)
         {
             var cap = new Label { Text = caption, Font = font, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-            cap.SetBounds(0, _y, (int)(160 * s), (int)(32 * s));
+            cap.SetBounds(0, _y, (int)(116 * s), (int)(30 * s));
             box.Inner.Font = font;
-            box.SetBounds((int)(166 * s), _y, (int)(width * s), (int)(32 * s));
+            box.SetBounds((int)(120 * s), _y, (int)(width * s), (int)(30 * s));
             _right.Controls.Add(cap);
             _right.Controls.Add(box);
-            _y += (int)(40 * s);
+            _y += (int)(36 * s);
         }
 
         private void OnThemeChanged(object sender, EventArgs e)
@@ -257,6 +316,7 @@ namespace Kazuko_FnB.UI
             BackColor = t.Background;
             _topBar.BackColor = t.Background;
             _left.BackColor = t.Background;
+            _cardHost.BackColor = t.Background;
             _leftFooter.BackColor = t.Background;
             _right.BackColor = t.Background;
             _modePanel.BackColor = t.Background;
@@ -265,10 +325,90 @@ namespace Kazuko_FnB.UI
                 f.ApplyTheme(t, t.Background);
             foreach (FlatButton b in _buttons)
                 ThemeApplier.ApplyButton(b, t, b.Tag as string);
-            ThemeApplier.ApplyGrid(_grid, t);
+            foreach (AppFoodPlatformCard card in _cards)
+                card.ApplyCardTheme(t);
             _title.ForeColor = t.Text;
-            PaintGridRows(t);
+            _remindCap.ForeColor = t.Text;
+            _remindHint.ForeColor = t.TextMuted;
             PaintTestResult(t);
+        }
+
+        private void RebuildCards()
+        {
+            _cardHost.SuspendLayout();
+            try
+            {
+                foreach (AppFoodPlatformCard old in _cards)
+                    old.Dispose();
+                _cards.Clear();
+                _cardHost.Controls.Clear();
+
+                int cardH = (int)(58 * _scale);
+                int gap = (int)(6 * _scale);
+                int cardW = Math.Max((int)(280 * _scale), _left.Width - _left.Padding.Horizontal);
+
+                for (int i = 0; i < _connections.Count; i++)
+                {
+                    int index = i;
+                    AppFoodConnection conn = _connections[i];
+                    var card = new AppFoodPlatformCard(conn, _scale)
+                    {
+                        Location = new Point(0, i * (cardH + gap)),
+                        Size = new Size(cardW, cardH),
+                        Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                    };
+                    card.CardSelected += delegate { SelectPlatformIndex(index); };
+                    card.ToggleRequested += delegate { TogglePlatformCard(index); };
+                    _cardHost.Controls.Add(card);
+                    _cards.Add(card);
+                }
+            }
+            finally
+            {
+                _cardHost.ResumeLayout();
+            }
+        }
+
+        private void UpdateCardSelections()
+        {
+            for (int i = 0; i < _cards.Count; i++)
+                _cards[i].IsSelected = i == _selectedIndex;
+        }
+
+        internal ComboBox StoreComboForTest { get { return _store; } }
+        internal bool StoreSelectorVisibleForTest { get { return _topBar.Visible; } }
+        internal InputBox ClientSecretBoxForTest { get { return _clientSecret; } }
+        internal FlatButton SaveButtonForTest { get { return _btnSave; } }
+        internal InputBox AccountNameBoxForTest { get { return _accountName; } }
+        internal InputBox RemindSecondsBoxForTest { get { return _remindSeconds; } }
+        internal ThemedCheckBox EnabledCheckForTest { get { return _enabled; } }
+        internal ComboBox ReceiveStoreComboForTest { get { return _receiveStore; } }
+        internal bool ReceiveStoreVisibleForTest { get { return _receiveStoreFrame.Visible; } }
+        internal IList<AppFoodPlatformCard> PlatformCardsForTest { get { return _cards; } }
+        internal void SelectPlatformForTest(int index) { SelectPlatformIndex(index); }
+
+        internal bool SelectStoreForTest(string storeId)
+        {
+            return SelectStoreOption(_store, storeId);
+        }
+
+        internal bool SelectReceiveStoreForTest(string storeId)
+        {
+            return SelectStoreOption(_receiveStore, storeId);
+        }
+
+        private static bool SelectStoreOption(ComboBox combo, string storeId)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                var opt = combo.Items[i] as StoreOption;
+                if (opt != null && string.Equals(opt.Id ?? "", storeId ?? "", StringComparison.OrdinalIgnoreCase))
+                {
+                    combo.SelectedIndex = i;
+                    return true;
+                }
+            }
+            return false;
         }
 
         protected override void Dispose(bool disposing)

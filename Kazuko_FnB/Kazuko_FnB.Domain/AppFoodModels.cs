@@ -32,6 +32,15 @@ namespace Kazuko_FnB.Domain
         Platform = 3
     }
 
+    /// <summary>Bộ lọc nhanh 4 nút trên lưới tab Đơn hàng (docs/specs/hddt-appfood-kzpos §3.4).</summary>
+    public enum AppFoodQuickFilter
+    {
+        All = 0,
+        Pending = 1,
+        Accepted = 2,
+        Cancelled = 3
+    }
+
     /// <summary>Trạng thái kết nối tự động của một nền tảng (lưu ở AF_KETNOI.TTKETNOI).</summary>
     public enum AppFoodConnState
     {
@@ -251,6 +260,8 @@ namespace Kazuko_FnB.Domain
         public string UnitId { get; set; }
         /// <summary>Số dòng đơn đã dùng món này (chỉ có khi lấy danh sách món chưa ánh xạ).</summary>
         public int UsedCount { get; set; }
+        /// <summary>true nếu mặt hàng POS đã gán là combo (DLOAIMATHANGID = '4' hoặc '5').</summary>
+        public bool IsCombo { get; set; }
     }
 
     public sealed class AppFoodConnection
@@ -278,6 +289,8 @@ namespace Kazuko_FnB.Domain
         public string LastError { get; set; }
         public DateTime? LastOkAt { get; set; }
         public DateTime? DisconnectedSince { get; set; }
+        /// <summary>Cửa hàng nhận đơn của nền tảng (CUAHANGNHANDONID, chỉ dùng khi chia cửa hàng; §3.5).</summary>
+        public string ReceiveStoreId { get; set; }
 
         public AppFoodConnection()
         {
@@ -316,6 +329,13 @@ namespace Kazuko_FnB.Domain
         public string UnitName { get; set; }
         public string DrinkTypeId { get; set; }
         public string GroupId { get; set; }
+        /// <summary>Loại mặt hàng POS (DLOAIMATHANGID): '4' = Combo, '5' = Combo mở.</summary>
+        public string ProductTypeId { get; set; }
+
+        public bool IsCombo
+        {
+            get { return ProductTypeId == ProductTypeIds.Combo || ProductTypeId == ProductTypeIds.ComboOpen; }
+        }
 
         public override string ToString()
         {
@@ -331,6 +351,8 @@ namespace Kazuko_FnB.Domain
         public AppFoodStatus? Status { get; set; }
         /// <summary>true = chỉ đơn chưa kết thúc (Mới/Đã nhận/Đang chuẩn bị/Sẵn sàng), bỏ qua Status.</summary>
         public bool ActiveOnly { get; set; }
+        /// <summary>Lọc nhanh 4 nút trên lưới (cùng áp với ActiveOnly/Status).</summary>
+        public AppFoodQuickFilter QuickFilter { get; set; }
         public string Keyword { get; set; }
     }
 }

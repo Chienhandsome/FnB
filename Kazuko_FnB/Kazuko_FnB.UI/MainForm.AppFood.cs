@@ -20,22 +20,73 @@ namespace Kazuko_FnB.UI
         private int _appFoodNew;
         private DateTime? _appFoodOldest;
         private bool _appFoodBellWired;
+        private readonly AppFoodNewOrderReminder _appFoodReminder = new AppFoodNewOrderReminder();
+
+        internal Action AppFoodSoundPlayerForTest { get; set; }
+        internal Func<DateTime> AppFoodClockForTest { get; set; }
+
+        private DateTime AppFoodNow()
+        {
+            return AppFoodClockForTest != null ? AppFoodClockForTest() : DateTime.Now;
+        }
+
+        private void PlayAppFoodNewOrderSound()
+        {
+            if (AppFoodSoundPlayerForTest != null)
+                AppFoodSoundPlayerForTest();
+            else
+                System.Media.SystemSounds.Asterisk.Play();
+        }
+
+        internal void SimulateAppFoodPollerChangedForTest(AppFoodPollerChangedEventArgs e)
+        {
+            HandleAppFoodPollerChangedOnUi(e);
+        }
+
+        internal void SimulateAppFoodTickForTest()
+        {
+            _appFoodTicks = AppFoodScanSeconds;
+            AppFoodTick();
+        }
+
+        internal void OpenAppFoodTabForTest()
+        {
+            OpenAppFoodFromBell();
+        }
+
+        internal void SelectHomeTabForTest()
+        {
+            _tabs.Select(HomeKey);
+        }
 
         private void AppFoodTick()
         {
             if (string.IsNullOrEmpty(_session.DatabasePath))
                 return;
+            DateTime now = AppFoodNow();
             bool watching = _tabs.SelectedKey == AppFoodUi.MenuId;
             if (watching)
             {
                 _appFoodNew = 0;
                 _appFoodTicks = AppFoodScanSeconds;
+                _appFoodReminder.SyncBaseline(0, now);
             }
-            else if (++_appFoodTicks >= AppFoodScanSeconds)
+            else
             {
-                _appFoodTicks = 0;
-                _appFoodNew = AppFoodService.CountNewIfExists(_session.DatabasePath, out _appFoodOldest);
-                RefreshAppFoodDisconnectState();
+                int remindSec = AppFoodUi.RemindNewOrderSeconds;
+                bool remindDue = remindSec > 0
+                    && AppFoodUi.SoundEnabled
+                    && _appFoodReminder.HasPendingNew
+                    && _appFoodReminder.LastSoundAt.HasValue
+                    && (now - _appFoodReminder.LastSoundAt.Value).TotalSeconds >= remindSec;
+                if (++_appFoodTicks >= AppFoodScanSeconds || remindDue)
+                {
+                    _appFoodTicks = 0;
+                    _appFoodNew = AppFoodService.CountNewIfExists(_session.DatabasePath, out _appFoodOldest);
+                    RefreshAppFoodDisconnectState();
+                    if (_appFoodReminder.ShouldPlay(_appFoodNew, now, AppFoodUi.SoundEnabled, remindSec))
+                        PlayAppFoodNewOrderSound();
+                }
             }
             ToolStripItem item = FindAppFoodItem();
             _bar.ShowBell = item != null; // không có quyền / không có menu AppFood thì không hiện chuông
@@ -55,7 +106,7 @@ namespace Kazuko_FnB.UI
                 _menu.PerformLayout();
             }
             bool late = _appFoodNew > 0 && _appFoodOldest.HasValue
-                && DateTime.Now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes);
+                && now - _appFoodOldest.Value > TimeSpan.FromMinutes(AppFoodRules.DefaultWarnMinutes);
             _bar.SetBell(_appFoodNew, late || _appFoodHasDisconnect, BellTip(late));
         }
 

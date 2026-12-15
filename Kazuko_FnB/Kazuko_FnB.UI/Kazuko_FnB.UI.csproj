@@ -984,6 +984,9 @@
     <Compile Include="Diagnostics\SelfTest.HddtKzposB.cs" />
     <Compile Include="Diagnostics\SelfTest.HddtKzposB.Flow.cs" />
     <Compile Include="Diagnostics\SelfTest.HddtKzposC.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposD.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposD2.cs" />
+    <Compile Include="Diagnostics\SelfTest.HddtKzposD3.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceEasy.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceViettel.cs" />
     <Compile Include="Diagnostics\SelfTest.EInvoiceMobifone.cs" />
@@ -1706,8 +1709,11 @@
     <Compile Include="AppFood\AppFoodUi.cs" />
     <Compile Include="AppFood\AppFoodOrderDialog.cs" />
     <Compile Include="AppFood\AppFoodOrdersPanel.cs" />
+    <Compile Include="AppFood\AppFoodOrdersPanel.QuickFilter.cs" />
     <Compile Include="AppFood\AppFoodOrdersPanel.Sync.cs" />
     <Compile Include="AppFood\AppFoodMappingPanel.cs" />
+    <Compile Include="AppFood\AppFoodPlatformCard.cs" />
+    <Compile Include="AppFood\AppFoodReportPanel.cs" />
     <Compile Include="AppFood\AppFoodConfigPanel.cs" />
     <Compile Include="AppFood\AppFoodConfigPanel.Data.cs" />
     <Compile Include="AppFood\AppFoodView.cs" />

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -11,12 +10,12 @@ using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Xử lý dữ liệu, kiểm tra kết nối nền và lưu cấu hình cho <see cref="AppFoodConfigPanel"/>.</summary>
+    /// <summary>Xử lý dữ liệu, thẻ 4 nền tảng, kiểm tra kết nối nền và lưu cấu hình cho <see cref="AppFoodConfigPanel"/>.</summary>
     internal sealed partial class AppFoodConfigPanel
     {
         private List<AppFoodConnection> _connections = new List<AppFoodConnection>();
         private AppFoodConnection _current;
-        private int _lastRowIndex = -1;
+        private int _selectedIndex = -1;
         private bool _filling;
         private bool _dirty;
         private bool? _testOk;
@@ -25,11 +24,18 @@ namespace Kazuko_FnB.UI
         private void WireEvents()
         {
             _store.SelectedIndexChanged += delegate { if (!_filling) LoadConnections(true); };
-            _grid.SelectionChanged += delegate { OnGridSelectionChanged(); };
             _sound.CheckedChanged += delegate
             {
                 if (!_filling)
                     AppFoodUi.SoundEnabled = _sound.Checked;
+            };
+            _remindSeconds.TextChanged += delegate
+            {
+                if (_filling)
+                    return;
+                int v;
+                if (TryParseNonNegativeInt(_remindSeconds.Text, out v))
+                    AppFoodUi.RemindNewOrderSeconds = v;
             };
             _enabled.CheckedChanged += delegate
             {
@@ -52,6 +58,7 @@ namespace Kazuko_FnB.UI
             _autoAcceptSeconds.TextChanged += delegate { if (!_filling) _dirty = true; };
 
             _accountName.TextChanged += delegate { if (!_filling) _dirty = true; };
+            _receiveStore.SelectedIndexChanged += delegate { if (!_filling) _dirty = true; };
             _merchantId.TextChanged += delegate { if (!_filling) TouchCredentials(); };
             _clientId.TextChanged += delegate { if (!_filling) TouchCredentials(); };
             _clientSecret.TextChanged += delegate { if (!_filling) TouchCredentials(); };
@@ -83,41 +90,127 @@ namespace Kazuko_FnB.UI
             return opt == null ? "" : (opt.Id ?? "");
         }
 
+        private bool IsSharedStoreSelected()
+        {
+            return string.IsNullOrEmpty(SelectedStoreId());
+        }
+
+        private void UpdateReceiveStoreVisibility()
+        {
+            bool showReceive = _multiStore && IsSharedStoreSelected();
+            _receiveStoreCap.Visible = showReceive;
+            _receiveStoreFrame.Visible = showReceive;
+            _accountName.Width = (int)((showReceive ? 220 : 400) * _scale);
+        }
+
+        private string SelectedReceiveStoreId()
+        {
+            if (!_multiStore || !IsSharedStoreSelected())
+                return "";
+            var opt = _receiveStore.SelectedItem as StoreOption;
+            return opt == null ? "" : (opt.Id ?? "");
+        }
+
+        private void SelectReceiveStore(string storeId)
+        {
+            string target = (storeId ?? "").Trim();
+            int idx = 0;
+            for (int i = 0; i < _receiveStore.Items.Count; i++)
+            {
+                var opt = _receiveStore.Items[i] as StoreOption;
+                if (opt != null && string.Equals(opt.Id ?? "", target, StringComparison.OrdinalIgnoreCase))
+                {
+                    idx = i;
+                    break;
+                }
+            }
+            if (_receiveStore.Items.Count > 0)
+                _receiveStore.SelectedIndex = idx;
+        }
+
         private void LoadConnections(bool keepPlatform)
         {
             AppFoodPlatform? keep = keepPlatform && _current != null ? (AppFoodPlatform?)_current.Platform : null;
             _connections = _service.LoadConnections(SelectedStoreId());
+            UpdateReceiveStoreVisibility();
 
             _filling = true;
-            _grid.Rows.Clear();
+            RebuildCards();
             int selectIdx = 0;
             for (int i = 0; i < _connections.Count; i++)
             {
-                AppFoodConnection c = _connections[i];
-                int idx = _grid.Rows.Add(
-                    AppFoodText.Platform(c.Platform),
-                    c.Enabled ? "Bật" : "Tắt",
-                    c.Automatic ? "Tự động" : "Thủ công",
-                    AppFoodText.ConnState(c.ConnState));
-                _grid.Rows[idx].Tag = c;
-                if (keep.HasValue && c.Platform == keep.Value)
-                    selectIdx = idx;
+                if (keep.HasValue && _connections[i].Platform == keep.Value)
+                {
+                    selectIdx = i;
+                    break;
+                }
             }
-            _lastRowIndex = -1;
-            if (_grid.Rows.Count > 0)
-            {
-                _grid.ClearSelection();
-                _grid.Rows[selectIdx].Selected = true;
-                _grid.CurrentCell = _grid.Rows[selectIdx].Cells[0];
-                _lastRowIndex = selectIdx;
-            }
+            _selectedIndex = selectIdx;
+            UpdateCardSelections();
             _filling = false;
 
-            PaintGridRows(ThemeManager.Current);
-            ShowConnection(_grid.Rows.Count > 0 ? _grid.Rows[selectIdx].Tag as AppFoodConnection : null);
+            ShowConnection(_connections.Count > 0 ? _connections[selectIdx] : null);
         }
 
-        /// <summary>Cập nhật riêng cột trạng thái kết nối khi luồng nền báo đổi (không làm mất dữ liệu đang nhập).</summary>
+        private void SelectPlatformIndex(int idx)
+        {
+            if (_filling || _busy || idx < 0 || idx >= _connections.Count || idx == _selectedIndex)
+                return;
+            if (_dirty && _selectedIndex >= 0 && !Msg.Confirm(FindForm(), "Bỏ các thay đổi chưa lưu của nền tảng hiện tại?"))
+                return;
+            _selectedIndex = idx;
+            UpdateCardSelections();
+            ShowConnection(_connections[idx]);
+        }
+
+        private void TogglePlatformCard(int idx)
+        {
+            if (_filling || _busy || idx < 0 || idx >= _connections.Count)
+                return;
+
+            AppFoodConnection target = _connections[idx];
+            bool nextEnabled = !target.Enabled;
+            if (!nextEnabled && !_connections.Exists(x => x.Platform != target.Platform && x.Enabled))
+            {
+                Msg.Warning(FindForm(), "Phải bật ít nhất một hãng.");
+                return;
+            }
+
+            if (idx == _selectedIndex && _dirty)
+            {
+                _enabled.Checked = nextEnabled;
+                return;
+            }
+
+            string storeId = SelectedStoreId();
+            var updated = new AppFoodConnection
+            {
+                Platform = target.Platform,
+                StoreId = storeId,
+                ReceiveStoreId = string.IsNullOrEmpty(storeId) ? (target.ReceiveStoreId ?? "") : "",
+                Enabled = nextEnabled,
+                Automatic = nextEnabled && target.Automatic,
+                NewOrderWarnMinutes = target.NewOrderWarnMinutes > 0 ? target.NewOrderWarnMinutes : AppFoodRules.DefaultWarnMinutes,
+                AccountName = target.AccountName ?? "",
+                MerchantId = target.MerchantId ?? "",
+                ClientId = target.ClientId ?? "",
+                ClientSecret = target.ClientSecret ?? "",
+                Settings = new Dictionary<string, string>(target.Settings ?? new Dictionary<string, string>(), StringComparer.Ordinal),
+                PollSeconds = AppFoodSyncRules.ClampPollSeconds(target.PollSeconds),
+                AutoAccept = target.AutoAccept,
+                AutoAcceptSeconds = AppFoodSyncRules.ClampAutoAcceptSeconds(target.AutoAcceptSeconds)
+            };
+
+            AppFoodResult res = _service.SaveConnection(updated, updated.Automatic);
+            if (!res.Ok)
+            {
+                Msg.Warning(FindForm(), AppFoodText.Platform(updated.Platform) + ": " + res.Message);
+                return;
+            }
+            LoadConnections(true);
+        }
+
+        /// <summary>Cập nhật trạng thái kết nối trên các thẻ khi luồng nền báo đổi (không làm mất dữ liệu đang nhập).</summary>
         public void RefreshConnectionStates()
         {
             if (IsDisposed || _busy)
@@ -125,9 +218,9 @@ namespace Kazuko_FnB.UI
             try
             {
                 List<AppFoodConnection> latest = _service.LoadConnections(SelectedStoreId());
-                for (int i = 0; i < _grid.Rows.Count; i++)
+                for (int i = 0; i < _cards.Count; i++)
                 {
-                    var old = _grid.Rows[i].Tag as AppFoodConnection;
+                    AppFoodConnection old = _cards[i].Connection;
                     if (old == null)
                         continue;
                     AppFoodConnection fresh = latest.FirstOrDefault(x => x.Platform == old.Platform);
@@ -137,33 +230,12 @@ namespace Kazuko_FnB.UI
                     old.LastError = fresh.LastError;
                     old.LastOkAt = fresh.LastOkAt;
                     old.DisconnectedSince = fresh.DisconnectedSince;
-                    _grid.Rows[i].Cells[3].Value = AppFoodText.ConnState(fresh.ConnState);
+                    _cards[i].SetConnection(old);
                 }
-                PaintGridRows(ThemeManager.Current);
             }
             catch
             {
             }
-        }
-
-        private void OnGridSelectionChanged()
-        {
-            if (_filling || _grid.SelectedRows.Count == 0)
-                return;
-            int idx = _grid.SelectedRows[0].Index;
-            if (idx == _lastRowIndex)
-                return;
-            if (_dirty && _lastRowIndex >= 0 && !Msg.Confirm(FindForm(), "Bỏ các thay đổi chưa lưu của nền tảng hiện tại?"))
-            {
-                _filling = true;
-                _grid.ClearSelection();
-                _grid.Rows[_lastRowIndex].Selected = true;
-                _grid.CurrentCell = _grid.Rows[_lastRowIndex].Cells[0];
-                _filling = false;
-                return;
-            }
-            _lastRowIndex = idx;
-            ShowConnection(_grid.Rows[idx].Tag as AppFoodConnection);
         }
 
         private void ShowConnection(AppFoodConnection c)
@@ -179,6 +251,8 @@ namespace Kazuko_FnB.UI
             _enabled.Checked = c.Enabled;
             _warnMinutes.Text = (c.NewOrderWarnMinutes > 0 ? c.NewOrderWarnMinutes : AppFoodRules.DefaultWarnMinutes).ToString(CultureInfo.InvariantCulture);
             _accountName.Text = c.AccountName ?? "";
+            UpdateReceiveStoreVisibility();
+            SelectReceiveStore(IsSharedStoreSelected() ? c.ReceiveStoreId : "");
             _merchantId.Text = c.MerchantId ?? "";
             _clientId.Text = c.ClientId ?? "";
             _clientSecret.Text = "";
@@ -232,9 +306,10 @@ namespace Kazuko_FnB.UI
                     row.Box.Text = c.Get(f.Key) ?? "";
                 }
             }
-            int shift = (int)((MaxExtraFields - Math.Min(defs.Count, MaxExtraFields)) * 40 * _scale);
+            int shift = (int)((MaxExtraFields - Math.Min(defs.Count, MaxExtraFields)) * 36 * _scale);
             foreach (KeyValuePair<Control, int> kv in _belowTops)
                 kv.Key.Top = kv.Value - shift;
+            _right.AutoScroll = defs.Count > 0;
         }
 
         private AppFoodConnection ReadForm()
@@ -243,6 +318,7 @@ namespace Kazuko_FnB.UI
             {
                 Platform = _current.Platform,
                 StoreId = SelectedStoreId(),
+                ReceiveStoreId = SelectedReceiveStoreId(),
                 Enabled = _enabled.Checked,
                 Automatic = _modeAuto.Checked,
                 NewOrderWarnMinutes = ParseInt(_warnMinutes.Text, 0),
@@ -334,6 +410,12 @@ namespace Kazuko_FnB.UI
         {
             if (_current == null || _busy)
                 return;
+            int remindVal;
+            if (!TryParseNonNegativeInt(_remindSeconds.Text, out remindVal))
+            {
+                Msg.Warning(FindForm(), "Nhắc lại đơn Mới (giây) phải là số nguyên không âm (0 = chỉ báo một lần).");
+                return;
+            }
             AppFoodConnection c = ReadForm();
             if (!c.Enabled && !_connections.Exists(x => x.Platform != c.Platform && x.Enabled))
             {
@@ -347,6 +429,7 @@ namespace Kazuko_FnB.UI
                 return;
             }
             AppFoodUi.SoundEnabled = _sound.Checked;
+            AppFoodUi.RemindNewOrderSeconds = remindVal;
             _dirty = false;
             LoadConnections(true);
             Msg.Info(FindForm(), "Đã lưu cấu hình " + AppFoodText.Platform(c.Platform) + ".");
@@ -356,7 +439,7 @@ namespace Kazuko_FnB.UI
         {
             _busy = busy;
             UseWaitCursor = busy;
-            _grid.Enabled = !busy;
+            _cardHost.Enabled = !busy;
             _store.Enabled = !busy;
             foreach (FlatButton b in _buttons)
                 b.Enabled = !busy;
@@ -367,23 +450,6 @@ namespace Kazuko_FnB.UI
                 PaintTestResult(ThemeManager.Current);
             }
             UpdateModeControls();
-        }
-
-        private void PaintGridRows(ThemeTokens t)
-        {
-            DateTime now = DateTime.Now;
-            foreach (DataGridViewRow row in _grid.Rows)
-            {
-                var c = row.Tag as AppFoodConnection;
-                if (c == null)
-                    continue;
-                Color stateColor = t.TextMuted;
-                if (c.ConnState == AppFoodConnState.Disconnected || c.ConnState == AppFoodConnState.AuthError)
-                    stateColor = t.Danger;
-                else if (c.ConnState == AppFoodConnState.Running)
-                    stateColor = AppFoodSyncRules.ComputeChipLevel(c, now) == AppFoodChipLevel.Yellow ? t.Warning : t.Success;
-                row.Cells[3].Style.ForeColor = stateColor;
-            }
         }
 
         private void PaintTestResult(ThemeTokens t)
@@ -397,7 +463,15 @@ namespace Kazuko_FnB.UI
             return int.TryParse((text ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out v) ? v : fallback;
         }
 
-        internal InputBox ClientSecretBoxForTest { get { return _clientSecret; } }
-        internal FlatButton SaveButtonForTest { get { return _btnSave; } }
+        private static bool TryParseNonNegativeInt(string text, out int value)
+        {
+            string s = (text ?? "").Trim();
+            if (s.Length == 0)
+            {
+                value = 0;
+                return true;
+            }
+            return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out value) && value >= 0;
+        }
     }
 }

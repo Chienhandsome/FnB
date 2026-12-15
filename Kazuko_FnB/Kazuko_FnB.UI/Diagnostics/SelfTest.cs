@@ -552,6 +552,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             HddtKzposATests();
             HddtKzposBTests(db);
             HddtKzposCTests(db);
+            HddtKzposDTests(db);
             FundRepositoryTests(db);
             CatalogTests(db);
             PhieuThuTests(db);

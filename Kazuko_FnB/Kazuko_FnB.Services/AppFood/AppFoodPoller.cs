@@ -197,6 +197,31 @@ namespace Kazuko_FnB.Services
             }
         }
 
+        /// <summary>Chạy đồng bộ đúng 1 nhịp kiểm tra không mở luồng nền (dành cho selftest).</summary>
+        public void RunSingleTickForTest(string databasePath, UserSession session, DateTime now, bool pollNow)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath) || session == null)
+                return;
+            lock (_sync)
+            {
+                StopLocked();
+                _databasePath = databasePath;
+                _session = session;
+                _schemaChecked = false;
+                _schedules.Clear();
+                _autoAcceptCooldown.Clear();
+                _running = true;
+            }
+            try
+            {
+                RunTick(now, pollNow);
+            }
+            finally
+            {
+                _running = false;
+            }
+        }
+
         /// <summary>Chạy một nhịp kiểm tra mọi nền tảng Bật + Tự động (cũng gọi được trực tiếp để kiểm tra).</summary>
         public void RunTick(DateTime now, bool pollNow)
         {

@@ -44,6 +44,7 @@
     <Compile Include="SupplierPayModels.cs" />
     <Compile Include="LicenseModels.cs" />
     <Compile Include="AppFoodModels.cs" />
+    <Compile Include="AppFoodReportModels.cs" />
     <Compile Include="ProvinceModels.cs" />
     <Compile Include="BookingPurposeModels.cs" />
     <Compile Include="EInvoiceModels.cs" />

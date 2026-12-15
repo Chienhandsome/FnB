@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     public static class AppFoodStore
     {
         public const string Suffix = "_APPFOOD";
-        public const int SchemaVersion = 2;
+        public const int SchemaVersion = 3;
 
         private static readonly object CreateLock = new object();
 
@@ -117,6 +117,16 @@ namespace Kazuko_FnB.Data
             "UPDATE AF_PHIENBAN SET PHIENBAN = 2"
         };
 
+        /// <summary>
+        /// Phiên bản 3 (docs/specs/hddt-appfood-kzpos §3.5): cột CUAHANGNHANDONID trên AF_KETNOI
+        /// lưu cửa hàng nhận đơn riêng cho từng nền tảng khi hệ thống chia cửa hàng.
+        /// </summary>
+        private static readonly string[] UpgradeTo3 =
+        {
+            "ALTER TABLE AF_KETNOI ADD CUAHANGNHANDONID VARCHAR(40)" + Utf,
+            "UPDATE AF_PHIENBAN SET PHIENBAN = 3"
+        };
+
         /// <summary>Đường dẫn file AppFood đi kèm một CSDL: cùng thư mục, tên + "_APPFOOD.FDB".</summary>
         public static string PathFor(string databasePath)
         {
@@ -157,6 +167,8 @@ namespace Kazuko_FnB.Data
                         int version = DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT MAX(PHIENBAN) FROM AF_PHIENBAN"));
                         if (version < 2)
                             RunAll(conn, UpgradeTo2);
+                        if (version < 3)
+                            RunAll(conn, UpgradeTo3);
                     }
                 }
                 catch (FbException ex)

@@ -295,7 +295,7 @@ namespace Kazuko_FnB.Services
             if (string.IsNullOrEmpty(o.Id))
                 o.Id = DbHelper.NewId();
             if (string.IsNullOrEmpty(o.StoreId))
-                o.StoreId = c.StoreId ?? "";
+                o.StoreId = !string.IsNullOrEmpty(c.StoreId) ? c.StoreId : (c.ReceiveStoreId ?? "");
             if (string.IsNullOrEmpty(o.ShortCode))
                 o.ShortCode = AppFoodRules.ShortCodeFor(o.PlatformOrderId);
             if (o.ReceivedAt == DateTime.MinValue)

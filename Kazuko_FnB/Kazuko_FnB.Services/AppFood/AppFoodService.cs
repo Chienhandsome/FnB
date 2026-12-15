@@ -31,6 +31,7 @@ namespace Kazuko_FnB.Services
         private readonly AppFoodRepository _repo;
         private readonly AppFoodProductReader _products;
         private List<AppFoodProduct> _productCache;
+        private Dictionary<string, List<AppFoodComboChild>> _comboChildrenCache;
 
         public AppFoodService(UserSession session)
         {
@@ -176,7 +177,7 @@ namespace Kazuko_FnB.Services
             order.Status = AppFoodStatus.New;
             order.Source = source;
             order.CreatedBy = UserName;
-            order.StoreId = order.StoreId ?? (_session.CurrentStore == null ? "" : _session.CurrentStore.Id);
+            order.StoreId = ResolveStoreIdForNewOrder(order, source);
             if (order.ReceivedAt == DateTime.MinValue)
                 order.ReceivedAt = DateTime.Now;
             if (string.IsNullOrEmpty(order.ShortCode))
@@ -243,7 +244,16 @@ namespace Kazuko_FnB.Services
             foreach (AppFoodMapping m in list)
             {
                 AppFoodProduct p;
-                m.ProductName = byId.TryGetValue(m.ProductId ?? "", out p) ? p.Name : "(mặt hàng đã xóa hoặc ngừng bán)";
+                if (byId.TryGetValue(m.ProductId ?? "", out p))
+                {
+                    m.ProductName = p.Name;
+                    m.IsCombo = p.IsCombo;
+                }
+                else
+                {
+                    m.ProductName = "(mặt hàng đã xóa hoặc ngừng bán)";
+                    m.IsCombo = false;
+                }
             }
             return list;
         }
@@ -335,6 +345,38 @@ namespace Kazuko_FnB.Services
                     map[p.Id] = p.GroupId ?? "";
             }
             return map;
+        }
+
+        /// <summary>Bản đồ DMATHANG.ID (combo) -> danh sách món con để tách dòng khi in chế biến (§3.2).</summary>
+        public Dictionary<string, List<AppFoodComboChild>> LoadComboChildrenMap()
+        {
+            if (_comboChildrenCache == null)
+                _comboChildrenCache = _products.LoadComboChildrenMap();
+            return _comboChildrenCache;
+        }
+
+        /// <summary>Tổng hợp báo cáo AppFood theo kỳ và cửa hàng từ _APPFOOD.FDB (§3.4).</summary>
+        public AppFoodReportSummary GetReport(DateTime from, DateTime to, string storeId)
+        {
+            return AppFoodReportCalculator.Calculate(_repo.LoadReportOrders(from, to, storeId));
+        }
+
+        private string ResolveStoreIdForNewOrder(AppFoodOrder order, AppFoodSource source)
+        {
+            if (!string.IsNullOrEmpty(order.StoreId))
+                return order.StoreId;
+            if (source != AppFoodSource.Manual)
+            {
+                AppFoodConnection conn = ResolveConnection(LoadAllSavedConnections(), order.Platform, CurrentStoreId());
+                if (conn != null)
+                {
+                    if (!string.IsNullOrEmpty(conn.StoreId))
+                        return conn.StoreId;
+                    if (!string.IsNullOrEmpty(conn.ReceiveStoreId))
+                        return conn.ReceiveStoreId;
+                }
+            }
+            return CurrentStoreId();
         }
     }
 }
