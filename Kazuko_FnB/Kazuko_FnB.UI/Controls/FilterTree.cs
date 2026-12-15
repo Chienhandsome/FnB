@@ -250,7 +250,7 @@ namespace Kazuko_FnB.UI.Controls
             if (vi.Compare(trimmed, "Chưa thiết lập", CompareOptions.IgnoreCase) == 0)
                 return "flash_on";
             if (vi.Compare(trimmed, "Thùng rác", CompareOptions.IgnoreCase) == 0)
-                return "delete_row";
+                return "empty_trash";
             return null;
         }
 

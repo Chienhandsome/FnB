@@ -40,6 +40,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnLoad.Font = TouchPalette.CreateHeadingFont(1f, System.Drawing.FontStyle.Bold);
             _btnLoad.FillColor = TouchPalette.NumpadOkBack;
             _btnLoad.ForeColor = TouchPalette.TextLight;
+            _btnLoad.Icon = IconCatalog.Named("refresh");
             _btnLoad.Dock = DockStyle.Bottom;
             _btnLoad.Height = Math.Max(50, (int)(58 * s));
             _btnLoad.Click += delegate { LoadReport(); };

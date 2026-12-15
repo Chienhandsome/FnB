@@ -1150,6 +1150,7 @@
     <Compile Include="Diagnostics\SelfTest.NutChuanConLai1.cs" />
     <Compile Include="Diagnostics\SelfTest.NutChuanConLai2.cs" />
     <Compile Include="Diagnostics\SelfTest.NutLamMoiIcon.cs" />
+    <Compile Include="Diagnostics\SelfTest.NutLamMoiIcon2.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDon.cs" />
     <Compile Include="Diagnostics\SelfTest.MauHoaDonSua.cs" />
     <Compile Include="Diagnostics\SelfTest.QuickNote.cs" />

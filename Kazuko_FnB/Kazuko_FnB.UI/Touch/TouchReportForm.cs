@@ -39,6 +39,21 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _btnFont;
         private readonly Font _fieldFont;
 
+        internal TouchButton LoadButtonForTest { get { return _btnLoad; } }
+
+        internal static TouchReportForm CreateForTest(string title, Control view)
+        {
+            var report = view as IReportParameterView;
+            PreviewControl preview = FindPreview(view);
+            if (report == null || preview == null)
+            {
+                if (view != null)
+                    view.Dispose();
+                return null;
+            }
+            return new TouchReportForm(title, view, report, preview);
+        }
+
         /// <summary>
         /// Mở khung cảm ứng cho mục báo cáo. Trả false khi mục không phải báo cáo dựng được trang in
         /// (nơi gọi mở tiếp màn desktop như cũ).

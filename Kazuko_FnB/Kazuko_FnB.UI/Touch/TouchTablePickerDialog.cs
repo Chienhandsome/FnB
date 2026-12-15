@@ -138,6 +138,7 @@ namespace Kazuko_FnB.UI.Touch
             _areaGrid.TileTapped += OnAreaTileTapped;
 
             SetupButton(_btnRefresh, TouchPalette.PickRefreshBack);
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
             _btnRefresh.Click += delegate { ReloadData(); };
 
             SetupButton(_btnCancel, TouchPalette.PickCancelBack);
@@ -306,7 +307,7 @@ namespace Kazuko_FnB.UI.Touch
             float s = DeviceDpi / 96f;
             int pad = Math.Max(3, (int)(4 * s));
             int gap = Math.Max(4, (int)(5 * s));
-            int rightW = Math.Max((int)(118 * s), Math.Min((int)(164 * s), w * 9 / 100));
+            int rightW = Math.Max((int)(136 * s), Math.Min((int)(164 * s), w * 9 / 100));
             int leftW = Math.Max(200, w - rightW);
 
             _tableGrid.SetBounds(pad, pad, Math.Max(100, leftW - pad * 2), Math.Max(100, h - pad * 2));

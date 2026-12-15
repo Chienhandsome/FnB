@@ -24,6 +24,7 @@ namespace Kazuko_FnB.UI.Touch
     {
         private bool _pressed;
         private bool _hovered;
+        private Image _icon;
 
         public Color FillColor { get; set; }
         public Color BorderColor { get; set; }
@@ -38,6 +39,21 @@ namespace Kazuko_FnB.UI.Touch
         public string SubText { get; set; }
         /// <summary>Font riêng cho <see cref="SubText"/>; null thì dùng cùng Font.</summary>
         public Font SubFont { get; set; }
+        /// <summary>
+        /// Icon vẽ bên trái chữ (~45% chiều cao mặt nút, cách chữ 8*s, cả cụm căn giữa mặt nút).
+        /// Null = vẽ y như cũ. Nút không sở hữu ảnh (ảnh dùng chung từ IconCatalog), không Dispose.
+        /// </summary>
+        public Image Icon
+        {
+            get { return _icon; }
+            set
+            {
+                if (ReferenceEquals(_icon, value))
+                    return;
+                _icon = value;
+                Invalidate();
+            }
+        }
 
         public TouchButton()
         {
@@ -160,6 +176,12 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
 
+            if (_icon != null)
+            {
+                PaintIconAndText(g, faceRect, baseFill, fore, s);
+                return;
+            }
+
             int padX = (int)((RightAlignText ? 10 : 4) * s);
             int padY = Math.Max(1, (int)(2 * s));
             var textRect = new Rectangle(
@@ -192,6 +214,84 @@ namespace Kazuko_FnB.UI.Touch
                 flags |= TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
 
             TextRenderer.DrawText(g, Text ?? "", Font, textRect, fore, flags);
+        }
+
+        private void PaintIconAndText(Graphics g, Rectangle faceRect, Color baseFill, Color fore, float s)
+        {
+            if (faceRect.Width < 4 || faceRect.Height < 4)
+                return;
+
+            int padX = (int)((RightAlignText ? 10 : 4) * s);
+            int padY = Math.Max(1, (int)(2 * s));
+            int innerW = Math.Max(4, faceRect.Width - padX * 2);
+            int innerH = Math.Max(4, faceRect.Height - padY * 2);
+
+            int iconH = Math.Max(12, (int)Math.Round(faceRect.Height * 0.45f));
+            if (iconH > innerH)
+                iconH = innerH;
+            int iconW = (_icon.Height > 0 && _icon.Width > 0)
+                ? Math.Max(1, (int)Math.Round(iconH * ((double)_icon.Width / _icon.Height)))
+                : iconH;
+            if (iconW > innerW)
+            {
+                iconW = innerW;
+                if (_icon.Width > 0 && _icon.Height > 0)
+                    iconH = Math.Max(1, (int)Math.Round(iconW * ((double)_icon.Height / _icon.Width)));
+            }
+            iconW = Math.Max(1, iconW);
+            iconH = Math.Max(1, iconH);
+
+            string text = Text ?? "";
+            bool hasText = text.Length > 0;
+            int gap = hasText ? Math.Max(4, (int)Math.Round(8 * s)) : 0;
+            int maxTextW = Math.Max(0, innerW - iconW - gap);
+            int textW = 0;
+            bool wrapped = false;
+
+            if (hasText && maxTextW > 0)
+            {
+                const TextFormatFlags measureSingle = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+                int singleW = TextRenderer.MeasureText(g, text, Font, Size.Empty, measureSingle).Width + (int)Math.Ceiling(4 * s);
+                if (!MultiLine || singleW <= maxTextW)
+                {
+                    textW = Math.Min(singleW, maxTextW);
+                }
+                else
+                {
+                    wrapped = true;
+                    Size wrapSz = TextRenderer.MeasureText(g, text, Font, new Size(maxTextW, Math.Max(innerH, 1000)),
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+                    textW = Math.Min(maxTextW, wrapSz.Width + (int)Math.Ceiling(4 * s));
+                }
+            }
+
+            int groupW = iconW + (textW > 0 ? gap + textW : 0);
+            int startX = faceRect.X + padX + Math.Max(0, (innerW - groupW) / 2);
+            int iconY = faceRect.Y + (faceRect.Height - iconH) / 2;
+
+            InterpolationMode oldInterp = g.InterpolationMode;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            if (Enabled)
+            {
+                g.DrawImage(_icon, new Rectangle(startX, iconY, iconW, iconH));
+            }
+            else
+            {
+                using (var scaled = new Bitmap(_icon, iconW, iconH))
+                    ControlPaint.DrawImageDisabled(g, scaled, startX, iconY, baseFill);
+            }
+            g.InterpolationMode = oldInterp;
+
+            if (textW > 0)
+            {
+                var textRect = new Rectangle(startX + iconW + gap, faceRect.Y + padY, textW, innerH);
+                TextFormatFlags drawFlags = wrapped
+                    ? (TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak
+                        | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding)
+                    : (TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+                        | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, text, Font, textRect, fore, drawFlags);
+            }
         }
 
         private void PaintTriangleGlyph(Graphics g, Rectangle face, Color color, bool pointLeft)

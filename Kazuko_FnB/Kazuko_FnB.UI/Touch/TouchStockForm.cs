@@ -47,6 +47,8 @@ namespace Kazuko_FnB.UI.Touch
         private bool _onlyStock;
         private InventoryItemRow _selected;
 
+        internal TouchButton RefreshButtonForTest { get { return _btnRefresh; } }
+
         public TouchStockForm(UserSession session)
         {
             _service = new InventoryService(session);
@@ -111,6 +113,7 @@ namespace Kazuko_FnB.UI.Touch
             });
             UpdateOnlyStockText();
             StyleButton(_btnRefresh, TouchPalette.NeutralButtonBack, delegate { Reload(); });
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
             StyleButton(_btnDetail, TouchPalette.NumpadOkBack, delegate { OpenDetail(); });
             StyleButton(_btnExcel, TouchPalette.NeutralButtonBack, delegate { ExportExcel(); });
             _btnExcel.Visible = _canViewPrice;

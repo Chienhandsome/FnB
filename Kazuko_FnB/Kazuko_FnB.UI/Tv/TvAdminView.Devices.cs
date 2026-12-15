@@ -54,6 +54,8 @@ namespace Kazuko_FnB.UI.Tv
             _btnPairDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Ghép / Ghép lại", null, delegate { OnPairDeviceClick(); }));
             _btnRevokeDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Thu hồi", null, delegate { OnRevokeDeviceClick(); }));
             _btnReloadDevice = RegisterButton(TvUiHelpers.MakeButton(s, _font, "Tải lại TV", null, delegate { OnReloadDeviceClick(); }));
+            _btnReloadDevice.Icon = IconCatalog.Named("refresh");
+            _btnReloadDevice.Width += (int)Math.Round((_btnReloadDevice.IconSize + 6) * s);
 
             var spacer = new Panel { Width = (int)Math.Round(12 * s), Height = 1, Margin = new Padding(0) };
 
