@@ -298,6 +298,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TreeNode node = FindTreeNodeByText(dlg.NoteTree.Nodes, targetName);
                         if (node != null)
                             dlg.NoteTree.SelectedNode = node;
+                        // Mục "Xóa" chỉ bật khi menu mở (Opening): mở rồi đóng như người dùng bấm chuột phải.
+                        dlg.TreeMenuForTest.Show(dlg.NoteTree, new Point(10, 10));
+                        Application.DoEvents();
+                        dlg.TreeMenuForTest.Close();
+                        Application.DoEvents();
                         ToolStripMenuItem miDel = FindMenuItem(dlg.TreeMenuForTest, "Xóa");
                         if (miDel != null)
                             miDel.PerformClick();

@@ -383,7 +383,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ShowDialogOffscreen(dlg);
                 try
                 {
-                    subtitleMatches = HasLabelWithText(dlg, expectedSubtitle);
+                    // Dòng mô tả vẽ trên SubtitleStripPanel của ThemedDialog, không phải Label.
+                    subtitleMatches = dlg.SubtitleDisplayForTest == expectedSubtitle;
                     hasTarget = HasTaggedRow(dlg.GridForTest, targetId);
                     FlatButton btnRestore = FindButtonByText(dlg, RecycleText.RestoreMenu);
                     FlatButton btnDelete = FindButtonByText(dlg, RecycleText.PermanentDeleteMenu);
@@ -392,19 +393,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                 }
                 finally { if (!dlg.IsDisposed) dlg.Close(); }
             }
-        }
-
-        private static bool HasLabelWithText(Control root, string text)
-        {
-            foreach (Control c in root.Controls)
-            {
-                var lbl = c as Label;
-                if (lbl != null && lbl.Text == text)
-                    return true;
-                if (HasLabelWithText(c, text))
-                    return true;
-            }
-            return false;
         }
     }
 }

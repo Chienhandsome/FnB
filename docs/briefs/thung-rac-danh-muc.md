@@ -25,4 +25,4 @@ Spec: `docs/specs/thung-rac-danh-muc.md` (đã duyệt 15/12, bằng chứng app
 
 ## Chưa kiểm
 - Quyền xóa vĩnh viễn của user không phải admin ở app gốc.
-- Selftest chưa chạy sau thay đổi.
+- Selftest 15/12 (Chiến duyệt, main af8948b, bản chép POS TAP/Database/DATA.fdb): 2279 đạt, 50 lỗi. 17 lỗi thùng rác đều do ca test (nhóm 6 tìm dòng mô tả hộp Thùng rác trong Label, nhóm 4 bấm "Xóa" khi mục còn mờ vì menu chưa mở); Claude đã sửa 2 ca, chưa commit, chưa chạy lại. 33 lỗi khác (in/xuất Excel, số phiếu, giao diện) chưa rõ nguyên nhân; lần chạy trước (2009 đạt, 0 lỗi) có từ trước thùng rác nhóm 1; có dấu hiệu do dữ liệu DB nguồn đã đổi (số phiếu không bắt đầu từ 00001, dấu phân cách số).
