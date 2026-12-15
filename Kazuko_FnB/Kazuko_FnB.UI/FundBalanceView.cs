@@ -145,8 +145,11 @@ namespace Kazuko_FnB.UI
             AddFilter(s, font, "Từ ngày", _from, 130);
             AddFilter(s, font, "Đến ngày", _to, 130);
             AddFilter(s, font, "Cửa hàng", storeFrame, 230);
-            _refresh.Size = new Size((int)(130 * s), (int)(34 * s));
             _refresh.Font = font;
+            _refresh.Icon = IconCatalog.Named("refresh");
+            int refreshIconW = _refresh.Icon != null ? (int)Math.Round((_refresh.IconSize + 6) * s) : 0;
+            int refreshW = Math.Max((int)(130 * s) + refreshIconW, TextRenderer.MeasureText(_refresh.Text, font).Width + refreshIconW + (int)Math.Ceiling(26 * s));
+            _refresh.Size = new Size(refreshW, (int)(34 * s));
             _refresh.Margin = new Padding((int)(6 * s), (int)(2 * s), 0, (int)(2 * s));
             _refresh.Click += delegate { Reload(); };
             _filters.Controls.Add(_refresh);

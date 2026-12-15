@@ -136,8 +136,11 @@ namespace Kazuko_FnB.UI
             AddFilter(s, font, "Cửa hàng", storeFrame, 200);
             AddFilter(s, font, "Trạng thái", statusFrame, 150);
             AddFilter(s, font, "Tìm", _search, 200);
-            _reload.Size = new Size((int)(120 * s), (int)(34 * s));
             _reload.Font = font;
+            _reload.Icon = IconCatalog.Named("refresh");
+            int reloadIconW = _reload.Icon != null ? (int)Math.Round((_reload.IconSize + 6) * s) : 0;
+            int reloadW = Math.Max((int)(120 * s) + reloadIconW, TextRenderer.MeasureText(_reload.Text, font).Width + reloadIconW + (int)Math.Ceiling(26 * s));
+            _reload.Size = new Size(reloadW, (int)(34 * s));
             _reload.Margin = new Padding((int)(6 * s), (int)(2 * s), 0, (int)(2 * s));
             _reload.Click += delegate { Reload(); };
             _filters.Controls.Add(_reload);

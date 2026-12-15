@@ -91,6 +91,9 @@ namespace Kazuko_FnB.UI
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Tìm", _search, 200));
             _btnNew = Add(_filters, s, font, "Nhập đơn", "primary", delegate { DoNew(); });
             _reload = Add(_filters, s, font, "Làm mới (F5)", null, delegate { DoManualRefresh(); });
+            _reload.Icon = IconCatalog.Named("refresh");
+            if (_reload.Icon != null)
+                _reload.Width += (int)Math.Round((_reload.IconSize + 6) * s);
             _btnSim = Add(_filters, s, font, "Chạy giả lập", null, delegate { DoSimulate(); });
             _btnSim.Visible = DeveloperGate.IsUnlocked(session);
 

@@ -200,7 +200,9 @@ namespace Kazuko_FnB.UI
             _cboStore.SelectedIndexChanged += delegate { if (!_loading) ReloadReportData(true); };
 
             _btnRefresh.Font = _bodyFont;
-            int refreshW = Math.Max((int)(112 * s), TextRenderer.MeasureText(_btnRefresh.Text, _bodyFont).Width + (int)(26 * s));
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+            int refreshIconW = _btnRefresh.Icon != null ? (int)Math.Round((_btnRefresh.IconSize + 6) * s) : 0;
+            int refreshW = Math.Max((int)(112 * s) + refreshIconW, TextRenderer.MeasureText(_btnRefresh.Text, _bodyFont).Width + refreshIconW + (int)(26 * s));
             _btnRefresh.Size = new Size(refreshW, (int)(32 * s));
             _btnRefresh.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(8 * s), (int)(3 * s));
             _btnRefresh.Click += delegate { ReloadAll(); };

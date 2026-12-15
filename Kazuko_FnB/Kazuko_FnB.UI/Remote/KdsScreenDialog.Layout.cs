@@ -202,19 +202,22 @@ namespace Kazuko_FnB.UI
                 RowCount = 1,
                 Tag = "surface"
             };
-            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(84 * s)));
-            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(86 * s)));
-            topBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
             _lblDevicesTitle.Font = _headerFont;
             _lblDevicesTitle.Dock = DockStyle.Fill;
             _btnRevoke = MakeCardButton(s, "Thu hồi", "danger", delegate { OnRevokeDeviceClick(); });
             _btnRevoke.Dock = DockStyle.Fill;
             _btnRevoke.Margin = new Padding((int)(4 * s), (int)(2 * s), (int)(4 * s), (int)(2 * s));
             _btnRefresh = MakeCardButton(s, "Làm mới", null, delegate { RefreshDevices(); });
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
             _btnRefresh.Dock = DockStyle.Fill;
             _btnRefresh.Margin = new Padding(0, (int)(2 * s), 0, (int)(2 * s));
+
+            int refreshIconW = _btnRefresh.Icon != null ? (int)Math.Round((_btnRefresh.IconSize + 6) * s) : 0;
+            int refreshColW = Math.Max((int)(86 * s) + refreshIconW, TextRenderer.MeasureText(_btnRefresh.Text, _font).Width + refreshIconW + (int)Math.Ceiling(26 * s));
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(84 * s)));
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, refreshColW));
+            topBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
             topBar.Controls.Add(_lblDevicesTitle, 0, 0);
             topBar.Controls.Add(_btnRevoke, 1, 0);

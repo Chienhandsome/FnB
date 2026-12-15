@@ -131,12 +131,14 @@ namespace Kazuko_FnB.UI.Dialogs
             _barFlow.AutoScroll = false;
             _barFlow.Padding = new Padding(0, (int)(6 * s), (int)(6 * s), (int)(6 * s));
 
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
             foreach (FlatButton b in new[] { _btnCreate, _btnViewEdit, _btnDelete, _btnRefresh })
             {
                 b.Height = (int)(36 * s);
                 b.Margin = new Padding(0, 0, (int)(8 * s), 0);
                 b.Font = _bodyFont;
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + (int)(26 * s);
+                int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + iconW + (int)(26 * s);
                 _barFlow.Controls.Add(b);
             }
 

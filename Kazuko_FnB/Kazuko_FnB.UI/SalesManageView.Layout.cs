@@ -28,7 +28,10 @@ namespace Kazuko_FnB.UI
             _txtFilter.Margin = new Padding((int)(2 * s), (int)(4 * s), (int)(8 * s), (int)(4 * s));
 
             _btnReload.Font = _bodyFont;
-            _btnReload.Size = new Size((int)(96 * s), btnH);
+            _btnReload.Icon = IconCatalog.Named("refresh");
+            int reloadIconW = _btnReload.Icon != null ? (int)Math.Round((_btnReload.IconSize + 6) * s) : 0;
+            int reloadW = Math.Max((int)(96 * s) + reloadIconW, TextRenderer.MeasureText(_btnReload.Text, _bodyFont).Width + reloadIconW + (int)Math.Ceiling(26 * s));
+            _btnReload.Size = new Size(reloadW, btnH);
             _btnReload.Margin = new Padding((int)(2 * s), (int)(2 * s), (int)(6 * s), (int)(2 * s));
 
             _btnCancelBill.Font = _bodyFont;

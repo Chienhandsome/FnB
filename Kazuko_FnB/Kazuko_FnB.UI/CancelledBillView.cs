@@ -126,7 +126,9 @@ namespace Kazuko_FnB.UI
             _txtFilter.TextChanged += delegate { if (!_loading) ApplyDetailFilter(); };
 
             _btnRefresh.Font = _bodyFont;
-            int refreshW = Math.Max((int)(96 * s), TextRenderer.MeasureText(_btnRefresh.Text, _bodyFont).Width + (int)(28 * s));
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
+            int refreshIconW = _btnRefresh.Icon != null ? (int)Math.Round((_btnRefresh.IconSize + 6) * s) : 0;
+            int refreshW = Math.Max((int)(96 * s) + refreshIconW, TextRenderer.MeasureText(_btnRefresh.Text, _bodyFont).Width + refreshIconW + (int)(28 * s));
             _btnRefresh.Size = new Size(refreshW, (int)(32 * s));
             _btnRefresh.Margin = new Padding((int)(2 * s), (int)(3 * s), 0, (int)(3 * s));
             _btnRefresh.Click += delegate { ReloadBills(); };

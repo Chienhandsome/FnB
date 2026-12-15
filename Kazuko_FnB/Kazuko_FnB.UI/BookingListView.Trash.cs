@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -18,8 +17,9 @@ namespace Kazuko_FnB.UI
     {
         private readonly FlatButton _folderTrash = new FlatButton
         {
-            Text = "\uE777",
-            Font = new Font(Draw.IconFont, 10f),
+            Text = "",
+            Icon = IconCatalog.Named("empty_trash"),
+            IconSize = 16,
             BorderWidth = 1.2f,
             AccessibleName = RecycleText.TrashNodeTitle
         };
@@ -29,6 +29,7 @@ namespace Kazuko_FnB.UI
         internal TreeView FolderTreeForTest { get { return _tree; } }
         internal FlatButton FolderDeleteButtonForTest { get { return _folderDelete; } }
         internal FlatButton FolderTrashButtonForTest { get { return _folderTrash; } }
+        internal string FolderTrashTooltipForTest { get { return _treeTips.GetToolTip(_folderTrash); } }
 
         private static bool CanDeleteFolderPermanently
         {

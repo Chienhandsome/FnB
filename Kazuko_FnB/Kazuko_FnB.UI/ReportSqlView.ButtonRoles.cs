@@ -13,11 +13,13 @@ namespace Kazuko_FnB.UI
     {
         private void ApplyButtonRolesAndSizes()
         {
+            _btnLoad.Icon = IconCatalog.Named("refresh");
             _btnPrint.Icon = IconCatalog.Named("print");
             _btnPrint.Tag = "print";
             _btnExcel.Icon = IconCatalog.Named("export");
             _btnExcel.Tag = "excel";
 
+            FitRoleButton(_btnLoad, 128, _scale);
             FitRoleButton(_btnPrint, 68, _scale);
             FitRoleButton(_btnExcel, 100, _scale);
         }

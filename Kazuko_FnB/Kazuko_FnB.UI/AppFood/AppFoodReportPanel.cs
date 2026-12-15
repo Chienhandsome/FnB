@@ -106,7 +106,10 @@ namespace Kazuko_FnB.UI
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Từ ngày", _from, 130));
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Đến ngày", _to, 130));
             _filters.Controls.Add(AppFoodUi.LabeledField(s, font, "Cửa hàng", storeFrame, 210));
-            AddButton(s, font, "Làm mới", null, delegate { Reload(); });
+            FlatButton btnRefresh = AddButton(s, font, "Làm mới", null, delegate { Reload(); });
+            btnRefresh.Icon = IconCatalog.Named("refresh");
+            if (btnRefresh.Icon != null)
+                btnRefresh.Width += (int)Math.Round((btnRefresh.IconSize + 6) * s);
             _btnExcel = AddButton(s, font, "Xuất Excel", "excel", delegate { ExportGridToExcel(); });
 
             BuildSummaryStrip(s);

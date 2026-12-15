@@ -101,7 +101,9 @@ namespace Kazuko_FnB.UI
             _storeFrame.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s));
 
             _btnLoad.Font = _bodyFont;
-            int loadW = Math.Max((int)(124 * s), TextRenderer.MeasureText(_btnLoad.Text, _bodyFont).Width + (int)(26 * s));
+            _btnLoad.Icon = IconCatalog.Named("refresh");
+            int loadIconW = _btnLoad.Icon != null ? (int)Math.Round((_btnLoad.IconSize + 6) * s) : 0;
+            int loadW = Math.Max((int)(124 * s) + loadIconW, TextRenderer.MeasureText(_btnLoad.Text, _bodyFont).Width + loadIconW + (int)Math.Ceiling(26 * s));
             _btnLoad.Size = new Size(loadW, (int)(32 * s));
             _btnLoad.Margin = new Padding((int)(2 * s), (int)(3 * s), 0, (int)(3 * s));
             _btnLoad.Click += delegate { ReloadAll(); };

@@ -96,6 +96,7 @@ namespace Kazuko_FnB.UI
             _btnCopyUrl = MakeButton(s, "Sao chép", null, delegate { OnCopyUrlClick(); });
             _btnDisconnect = MakeButton(s, "Ngắt", "danger", delegate { OnDisconnectClick(); });
             _btnRefresh = MakeButton(s, "Làm mới", null, delegate { RefreshDevices(); });
+            _btnRefresh.Icon = IconCatalog.Named("refresh");
 
             BuildLayout(s);
             ApplyPermissions();

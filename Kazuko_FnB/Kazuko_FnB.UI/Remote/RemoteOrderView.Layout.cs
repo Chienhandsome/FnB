@@ -207,10 +207,12 @@ namespace Kazuko_FnB.UI
         {
             _rightCard.Padding = new Padding((int)(10 * s));
 
+            int refreshIconW = _btnRefresh.Icon != null ? (int)Math.Round((_btnRefresh.IconSize + 6) * s) : 0;
+            int refreshColW = Math.Max((int)(88 * s) + refreshIconW, TextRenderer.MeasureText(_btnRefresh.Text, _font).Width + refreshIconW + (int)Math.Ceiling(26 * s));
             var topBar = new TableLayoutPanel { Dock = DockStyle.Top, Height = (int)(36 * s), ColumnCount = 3, RowCount = 1, Tag = "surface" };
             topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(76 * s)));
-            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, (int)(88 * s)));
+            topBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, refreshColW));
 
             _lblRightTitle.Font = _headerFont;
             _lblRightTitle.Dock = DockStyle.Fill;

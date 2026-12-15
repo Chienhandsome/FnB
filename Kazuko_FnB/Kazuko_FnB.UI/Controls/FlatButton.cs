@@ -203,7 +203,7 @@ namespace Kazuko_FnB.UI.Controls
         {
             int iconPx = (int)Math.Round(IconSize * s);
             int gap = string.IsNullOrEmpty(Text) ? 0 : (int)Math.Round(6 * s);
-            int pad = (int)Math.Round(8 * s);
+            int pad = string.IsNullOrEmpty(Text) ? 0 : (int)Math.Round(8 * s);
             int textW = string.IsNullOrEmpty(Text) ? 0 : TextRenderer.MeasureText(g, Text, Font, Size.Empty,
                 TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width + (int)Math.Ceiling(4 * s);
             // Đo không có EndEllipsis: với khung rỗng, cờ này làm chữ bị đo thành "L…" (13/12).

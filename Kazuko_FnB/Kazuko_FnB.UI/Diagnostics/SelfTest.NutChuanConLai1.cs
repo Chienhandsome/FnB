@@ -167,7 +167,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 () => new AutoReportView(admin, "", "Báo cáo tự sinh", false) { Dock = DockStyle.Fill, SuppressErrorPopup = true },
                 v => new[]
                 {
-                    ClKeep("load", v.LoadButtonForTest, "Tải dữ liệu (F5)", "primary", t => t.Primary),
+                    ClRole("load", v.LoadButtonForTest, "Tải dữ liệu (F5)", "refresh", "primary", t => t.Primary),
                     ClKeep("preview", v.PreviewButtonForTest, "Xem trước", null, t => t.Primary),
                     ClKeep("grid", v.GridButtonForTest, "Bảng dữ liệu", null, t => t.Primary),
                     ClRole("print", v.PrintButtonForTest, "In", "print", "print", t => t.RolePrint),
@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 () => new ReportSqlView(admin, "", "Báo cáo SQL", false) { Dock = DockStyle.Fill, SuppressErrorPopup = true },
                 v => new[]
                 {
-                    ClKeep("load", v.LoadButtonForTest, "Tải dữ liệu (F5)", "primary", t => t.Primary),
+                    ClRole("load", v.LoadButtonForTest, "Tải dữ liệu (F5)", "refresh", "primary", t => t.Primary),
                     ClKeep("preview", v.PreviewButtonForTest, "Xem trước", null, t => t.Primary),
                     ClKeep("grid", v.GridButtonForTest, "Bảng dữ liệu", null, t => t.Primary),
                     ClRole("print", v.PrintButtonForTest, "In", "print", "print", t => t.RolePrint),
@@ -219,7 +219,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                     ClKeep("modeAll", v.ModeAllButtonForTest, "Tất cả thao tác", "selected", t => t.Primary),
                     ClKeep("modeByBill", v.ModeByBillButtonForTest, "Theo hóa đơn", null, t => Draw.Mix(t.Surface, t.Primary, 0.18f)),
-                    ClKeep("refresh", v.RefreshButtonForTest, "Tải dữ liệu", "primary", t => t.Primary),
+                    ClRole("refresh", v.RefreshButtonForTest, "Tải dữ liệu", "refresh", "primary", t => t.Primary),
                     ClRole("delete", v.DeleteButtonForTest, "Xóa lưu vết", "delete_row", "danger", t => t.Danger)
                 },
                 false);
@@ -238,7 +238,16 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ClRole("edit", edit, editText, "view_details", "edit", t => t.RoleEdit),
                 ClRole("remove", remove, removeText, "delete_row", "danger", t => t.Danger),
                 ClRefresh(reload, reloadText),
-                ClKeep("trash", trash, RecycleText.TrashNodeTitle, null, t => t.Primary)
+                new ConLai1ButtonSpec
+                {
+                    Name = "trash",
+                    Button = trash,
+                    ExpectedText = RecycleText.TrashNodeTitle,
+                    ExpectIcon = true,
+                    ExpectedIconName = "empty_trash",
+                    ExpectNullTag = true,
+                    ExpectedColor = t => t.Primary
+                }
             };
         }
 

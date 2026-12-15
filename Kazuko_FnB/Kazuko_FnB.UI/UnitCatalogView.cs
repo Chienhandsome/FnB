@@ -159,6 +159,7 @@ namespace Kazuko_FnB.UI
             _btnRemove.Icon = IconCatalog.Named("delete_row");
             _btnRemove.Tag = "danger";
             _btnReload.Icon = IconCatalog.Named("refresh");
+            _btnTrash.Icon = IconCatalog.Named("empty_trash");
         }
 
         private void SizeToolbarButtons()
