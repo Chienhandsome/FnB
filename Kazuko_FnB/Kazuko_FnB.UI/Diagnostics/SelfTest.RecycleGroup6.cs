@@ -188,8 +188,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     ShowDialogOffscreen(qdlg);
                     try
                     {
-                        foreach (DataGridViewRow row in qdlg.GridForTest.Rows)
-                            if (string.Equals(row.Tag as string, areaId, StringComparison.Ordinal)) { inQuickAdd = true; break; }
+                        foreach (QuickAddRoomDialog.AreaInputRow row in qdlg.RowsForTest)
+                            if (string.Equals(row.AreaId, areaId, StringComparison.Ordinal)) { inQuickAdd = true; break; }
                     }
                     finally { if (!qdlg.IsDisposed) qdlg.Close(); }
                 }

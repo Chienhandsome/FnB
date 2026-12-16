@@ -86,15 +86,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.Location = new Point(-20000, -20000);
                     dlg.Show();
                     Application.DoEvents();
-                    DataGridView grid = dlg.GridForTest;
-                    foreach (DataGridViewRow row in grid.Rows)
+                    foreach (QuickAddRoomDialog.AreaInputRow row in dlg.RowsForTest)
                     {
-                        string tag = row.Tag as string;
-                        if (tag == area1Id || tag == area2Id)
+                        if (row.AreaId == area1Id || row.AreaId == area2Id)
                         {
-                            row.Cells["colFrom"].Value = "1";
-                            row.Cells["colTo"].Value = "5";
-                            row.Cells["colPrefix"].Value = "Bàn ";
+                            row.FromBox.Text = "1";
+                            row.ToBox.Text = "5";
+                            row.PrefixBox.Text = "Bàn ";
                         }
                     }
                     dlg.DigitLengthBoxForTest.Value = 1m;
@@ -121,19 +119,17 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlgDup.Location = new Point(-20000, -20000);
                     dlgDup.Show();
                     Application.DoEvents();
-                    DataGridView grid = dlgDup.GridForTest;
-                    foreach (DataGridViewRow row in grid.Rows)
+                    foreach (QuickAddRoomDialog.AreaInputRow row in dlgDup.RowsForTest)
                     {
-                        if (string.Equals(row.Tag as string, area1Id, StringComparison.Ordinal))
+                        if (string.Equals(row.AreaId, area1Id, StringComparison.Ordinal))
                         {
-                            row.Cells["colFrom"].Value = "1";
-                            row.Cells["colTo"].Value = "2";
-                            row.Cells["colPrefix"].Value = "T1-";
+                            row.FromBox.Text = "1";
+                            row.ToBox.Text = "2";
+                            row.PrefixBox.Text = "T1-";
                             break;
                         }
                     }
-                    int extra = grid.Rows.Add("ST1512 TANG 1", "1", "2", "T1-", "");
-                    grid.Rows[extra].Tag = area1Id;
+                    dlgDup.AddRowForTest(area1Id, "ST1512 TANG 1", "1", "2", "T1-");
                     dlgDup.DigitLengthBoxForTest.Value = 1m;
                     Msg.LastTextForTest = null;
                     dlgDup.RunButtonForTest.PerformClick();

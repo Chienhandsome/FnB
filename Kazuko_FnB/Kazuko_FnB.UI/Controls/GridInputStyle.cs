@@ -43,6 +43,7 @@ namespace Kazuko_FnB.UI.Controls
             state = new State();
             Attached.Add(grid, state);
             grid.CellFormatting += OnCellFormatting;
+            grid.CellPainting += GridInputFrame.OnCellPainting;
             grid.EditingControlShowing += OnEditingControlShowing;
             grid.CellEndEdit += OnCellEndEdit;
             grid.Disposed += OnGridDisposed;
@@ -82,15 +83,28 @@ namespace Kazuko_FnB.UI.Controls
             return Math.Max(2, (int)Math.Round(2f * scale));
         }
 
-        private static bool HasExplicitBackColor(DataGridView grid, int rowIndex, int columnIndex)
+        internal static bool TryGetExplicitBackColor(DataGridView grid, int rowIndex, int columnIndex, out Color color)
         {
-            DataGridViewColumn col = grid.Columns[columnIndex];
-            if (col != null && col.HasDefaultCellStyle && !col.DefaultCellStyle.BackColor.IsEmpty)
-                return true;
+            color = Color.Empty;
             DataGridViewCell cell = grid.Rows[rowIndex].Cells[columnIndex];
             if (cell != null && cell.HasStyle && !cell.Style.BackColor.IsEmpty)
+            {
+                color = cell.Style.BackColor;
                 return true;
+            }
+            DataGridViewColumn col = grid.Columns[columnIndex];
+            if (col != null && col.HasDefaultCellStyle && !col.DefaultCellStyle.BackColor.IsEmpty)
+            {
+                color = col.DefaultCellStyle.BackColor;
+                return true;
+            }
             return false;
+        }
+
+        private static bool HasExplicitBackColor(DataGridView grid, int rowIndex, int columnIndex)
+        {
+            Color ignored;
+            return TryGetExplicitBackColor(grid, rowIndex, columnIndex, out ignored);
         }
 
         private static void OnCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -144,6 +158,7 @@ namespace Kazuko_FnB.UI.Controls
             State state;
             if (!Attached.TryGetValue(grid, out state))
                 return;
+            grid.CellPainting -= GridInputFrame.OnCellPainting;
             UnhookEditingControl(state);
             UnhookEditingPanel(state);
         }
