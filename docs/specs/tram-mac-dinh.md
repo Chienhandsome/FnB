@@ -35,6 +35,19 @@
 - Đóng hộp cấu hình thì không tự in lại; người dùng bấm in lần nữa.
 - Luồng chỉ trả chuỗi (AppFood, order từ xa): dùng câu mới, không hiện thêm hộp.
 
+## 6. Check box "Trạm in" ở nhóm mặt hàng (bổ sung 16/12/2026, Chiến: "ok theo đề xuất")
+
+Luật này thắng §2 với nhóm đã tắt "Trạm in".
+
+- Hộp thông tin nhóm có check box **Trạm in**, mặc định bật. Tắt thì combobox trạm bị khóa và món của nhóm **không in phiếu chế
+  biến** (cả giấy, màn hình bếp, phiếu báo hủy).
+- Lưu bằng giá trị đặc biệt `KHONG_IN` ở `TR_NHOM.TRAMID` (không đổi cấu trúc file). Không phải một trạm: không hiện trong danh
+  sách trạm, không chặn xóa trạm nào.
+- Kế thừa: nhóm con chưa đặt gì thì theo cha, kể cả "không in", và hộp của nó hiện ô đang tắt. Lưu mà không đụng ô này và ô trạm
+  thì vẫn để "chưa đặt" (tiếp tục theo cha). Bật lại ở nhóm con mà để trống trạm trong khi cha đang tắt → lưu trạm mặc định.
+- Món không in: không tính vào số "món không thuộc trạm", không ghi `TINCHEBIEN`. Bill chỉ có món loại này: báo "Không có món để in",
+  không hiện cảnh báo tạo trạm; tự in bếp thì im lặng. Bật lại sau đó thì món chưa in của bill đang mở được in ở lần sau.
+
 ## 5. Nghiệm thu
 
 1. Xóa/không có `_TRAM.FDB`, mở tab trạm: có đúng một "Trạm chế biến mặc định"; mở lại không sinh thêm.
@@ -44,3 +57,5 @@
 5. Trạm mặc định để trống máy in: lô in dùng máy in mặc định của Windows, không báo thiếu máy in.
 6. Hộp cảnh báo: có quyền thấy "Mở cấu hình" + "Đóng"; không quyền chỉ "Đóng".
 7. Build, `tools/check/Test-Rules.ps1` đạt; file `.cs` mới ≤ 500 dòng.
+8. Tắt "Trạm in" ở một nhóm: combobox khóa; món của nhóm không có trong phiếu giấy và màn hình bếp, món nhóm khác vẫn in.
+9. Nhóm con chưa đặt của nhóm đã tắt: cũng không in, hộp hiện ô tắt; bật lại và chọn trạm ở nhóm con thì in ở trạm đó.
