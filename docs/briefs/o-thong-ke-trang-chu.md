@@ -18,3 +18,7 @@
 - Nguyên nhân: Admin không có dòng `TNGUOIDUNGTHEOCUAHANG` nên `CurrentStore = null` (LoginService); spec §1 cho ra "—". Code đúng spec, không sửa.
 - Chiến chốt C8: giữ "—". Muốn có số: gắn Admin vào cửa hàng. Tồn sắp hết sẽ ra 0 trên DB dev vì chưa mặt hàng nào đặt tồn tối thiểu.
 
+
+## Đơn vị trên ô (16/12/2026, base `bc8114c`)
+
+- Chiến yêu cầu: doanh thu, công nợ thêm "VND"; số đơn thêm "đơn"; bàn thêm "bàn". Build + Test-Rules ĐẠT, chưa xem trên app; commit cùng mục này.

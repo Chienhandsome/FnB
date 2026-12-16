@@ -103,13 +103,13 @@ namespace Kazuko_FnB.UI
         {
             if (stats == null)
                 return;
-            _tiles[TileRevenue].Value = stats.Revenue.HasValue ? BusinessResultCalculator.FormatMoney(stats.Revenue.Value) : null;
-            _tiles[TileOrders].Value = stats.OrderCount.HasValue ? stats.OrderCount.Value.ToString("n0", ViCulture) : null;
+            _tiles[TileRevenue].Value = stats.Revenue.HasValue ? BusinessResultCalculator.FormatMoney(stats.Revenue.Value) + " VND" : null;
+            _tiles[TileOrders].Value = stats.OrderCount.HasValue ? stats.OrderCount.Value.ToString("n0", ViCulture) + " đơn" : null;
             _tiles[TileTables].Value = stats.ServingTables.HasValue && stats.TotalTables.HasValue
-                ? stats.ServingTables.Value.ToString("n0", ViCulture) + " / " + stats.TotalTables.Value.ToString("n0", ViCulture)
+                ? stats.ServingTables.Value.ToString("n0", ViCulture) + " / " + stats.TotalTables.Value.ToString("n0", ViCulture) + " bàn"
                 : null;
             _tiles[TileLowStock].Value = stats.LowStockCount.HasValue ? stats.LowStockCount.Value.ToString("n0", ViCulture) + " mặt hàng" : null;
-            _tiles[TileDebt].Value = stats.CustomerDebt.HasValue ? BusinessResultCalculator.FormatMoney(stats.CustomerDebt.Value) : null;
+            _tiles[TileDebt].Value = stats.CustomerDebt.HasValue ? BusinessResultCalculator.FormatMoney(stats.CustomerDebt.Value) + " VND" : null;
             if (stats.NoStore)
             {
                 // Chiến chốt 12/12 (M4): ghi rõ lý do thay vì "—" khi phiên chưa gắn cửa hàng (bộ cài mới luôn vậy).
