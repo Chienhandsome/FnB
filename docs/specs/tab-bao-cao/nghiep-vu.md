@@ -15,11 +15,12 @@ Xem [index.md](index.md) cho phạm vi và quyết định.
 
 ## 2. Tab con "Tất cả"
 
-- Ô trên: cây **chỉ có thư mục**. Ô dưới: danh sách báo cáo **trực tiếp** của thư mục đang chọn
-  (không gồm báo cáo trong thư mục con).
-- Chọn thư mục: tự chọn báo cáo đầu của ô dưới và nạp tham số của nó. Thư mục không có báo cáo trực tiếp:
-  ô dưới rỗng, khung tham số về trạng thái "Chưa chọn báo cáo".
-- Lần đầu mở tab: chọn sẵn nhóm gốc đầu tiên thấy được (DB mẫu: BÁO CÁO QUỸ).
+Chiến duyệt phương án B (16/12/2026), thay cặp cây thư mục / danh sách:
+
+- Một cây duy nhất: nhóm có mũi xổ và số báo cáo (cả nhóm con); báo cáo nằm ngay dưới nhóm, giữ thứ tự cây gốc.
+- Bấm dòng nhóm chỉ xổ/thu, không đổi báo cáo đang chọn. Bấm báo cáo: nạp tham số. Nháy đúp hoặc Enter: mở.
+- Lần đầu mở tab: xổ nhóm gốc đầu và chọn báo cáo đầu của nó.
+- Cột trái (cả 3 tab con) hiện chữ thường thay IN HOA, tên nhóm bỏ chữ "Báo cáo" ở đầu, "HSD" viết đủ. Chỉ đổi cách hiện.
 
 ## 3. Tab con "Thường dùng"
 

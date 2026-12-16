@@ -21,6 +21,8 @@
 - **Khối tổng (dưới)** (`pnlBottom`): **[APP]** hàng trên: "Tổng tiền bán:" · "Tổng tiền nhập" · số kèm nhãn "(Tổng tiền lãi bán hàng)"; bên dưới xếp dọc 4 dòng "(Tiền giờ)", "(Tổng tiền giảm giá)", "(Phí dịch vụ)", "(Thuế)", rồi đường kẻ và dòng cuối **"(Tổng tiền lãi)"** màu đỏ cỡ lớn. Quan hệ số học giữa các dòng chưa kiểm được (mọi tổng đang là 0, không có bill); giữ công thức §2.3. Nhãn "(Tổng tiền lãi)" nằm ở dòng cuối cùng (Thực lãi), không phải ở dòng lãi bán hàng như bản trước.
 - **Karaoke** (tab "Trả tiền dịch vụ" — dịch vụ theo giờ, nút "Điều chỉnh giờ tính lương"): **cắt** (đã bỏ karaoke + tính giờ). Chỉ giữ một khung "Mặt hàng bán" (không tab).
 
+**Khối tổng dưới, bản viết lại (Chiến duyệt phương án A, 16/12/2026):** một dải thẻ: Tổng tiền bán · Tổng tiền nhập · Lãi bán hàng · (Tiền giờ, Giảm giá, Phí dịch vụ, Thuế kèm dấu +/−) · Tổng tiền lãi (thẻ màu chủ đạo, tooltip công thức). Số liệu, công thức và quyền "Xem giá nhập" không đổi.
+
 ## 2. Luật và luồng (khác khuôn)
 
 ### 2.0 Truy vấn chuẩn (đã chốt)

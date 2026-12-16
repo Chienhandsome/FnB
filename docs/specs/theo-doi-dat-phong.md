@@ -41,6 +41,13 @@ Nhãn tháng ở trên: chữ **"Tháng 11 - 2026"** (gộp ô theo từng thán
 - **4 hàng tổng ở cuối** (nền vàng nhạt, chữ đỏ đậm), nhãn ở cột 1: **Đã bán** (số phòng đã đặt mỗi ngày), **Còn lại** (= tổng số phòng − đã đặt), **Tổng cộng** (= tổng số phòng `DBAN` `STATUS = 30`, **tính cả bàn không thuộc loại phòng nào**), **Công suất** (= đã đặt / tổng phòng × 100, làm tròn 1 chữ số, định dạng `n1` + "%"). "-" khi giá trị 0. Cột Tổng của 4 hàng: tổng các ngày (Công suất = Đã bán / (Đã bán + Còn lại)).
 - **Nhãn thứ**: `T2`…`T7`, `CN`. **Lỗi gốc [CODE + APP]:** `GetNgay` đổi nhầm **Thứ Tư thành "T5" và Thứ Năm thành "T4"** (ảnh 01: 25/11/2026 là Thứ Tư nhưng hiện `25.T5`; 26/11 hiện `26.T4`). Xem §5.1.
 
+**Giao diện bản viết lại (Chiến duyệt phương án A, 16/12/2026; thay phần hình thức ở trên, luật không đổi):**
+- Thanh công cụ riêng: ngày xem, `/4 /2 [N ngày] 2x 4x` (ô giữa mở menu "Số ngày xem"), lọc loại phòng có mục "Tất cả loại phòng", dòng gợi ý.
+- Một cột phòng (vạch màu theo phiếu đầu tiên của phòng); loại phòng là dòng nhóm kèm số phòng, giữ màu chữ/nền cấu hình của loại.
+- Một hàng tiêu đề (thứ + ngày, hôm nay khoanh tròn, Chủ nhật đỏ, ngày 1 ghi kèm tháng); góc trái ghi tháng đang xem.
+- Thanh đặt phòng: nền nhạt theo màu phiếu, vạch đậm bên trái, tên khách + khoảng ngày; bỏ mũi tên ▶.
+- Công suất có vạch tỉ lệ; cột Tổng rộng hơn (không cắt "10.3%").
+
 ### 1.2 Cách chọn/kéo đặt phòng [CODE; APP một phần]
 
 - **Nhấp** một thanh đặt (cột ≥ 2, hàng ≥ 2): hiện **khung chọn** (`lblSelectedArea`, viền, chữ = tên khách) phủ đúng thanh, kèm **hai tay nắm đen nhỏ** (`lblLeft`/`lblRight`, 8×8) ở hai đầu.
