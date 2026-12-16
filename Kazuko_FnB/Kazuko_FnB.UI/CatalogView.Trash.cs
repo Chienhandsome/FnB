@@ -36,7 +36,6 @@ namespace Kazuko_FnB.UI
             {
                 return _customerMode || _productMode || _roomMode
                     || _employeeMode || _supplierMode || _storeMode
-                    || _shiftMode || _reasonMode || _bankAccountMode
                     || _promotionMode || _giftVoucherMode || _prepaidCardMode || _wifiPasswordMode;
             }
         }
@@ -88,12 +87,6 @@ namespace Kazuko_FnB.UI
                 ReloadSupplierRowsForTrash();
             else if (_storeMode)
                 ReloadStoreRowsForTrash();
-            else if (_shiftMode)
-                ReloadShiftRowsForTrash();
-            else if (_reasonMode)
-                ReloadReasonRowsForTrash();
-            else if (_bankAccountMode)
-                ReloadBankAccountRowsForTrash();
             else if (_promotionMode)
                 ReloadPromotionRowsForTrash();
             else if (_giftVoucherMode)
@@ -164,12 +157,6 @@ namespace Kazuko_FnB.UI
                 RestoreSupplierFromTrash();
             else if (_storeMode)
                 RestoreStoreFromTrash();
-            else if (_shiftMode)
-                RestoreShiftFromTrash();
-            else if (_reasonMode)
-                RestoreReasonFromTrash();
-            else if (_bankAccountMode)
-                RestoreBankAccountFromTrash();
             else if (_promotionMode)
                 RestorePromotionFromTrash();
             else if (_giftVoucherMode)
@@ -194,12 +181,6 @@ namespace Kazuko_FnB.UI
                 DeleteSupplierPermanently();
             else if (_storeMode)
                 DeleteStorePermanently();
-            else if (_shiftMode)
-                DeleteShiftPermanently();
-            else if (_reasonMode)
-                DeleteReasonPermanently();
-            else if (_bankAccountMode)
-                DeleteBankAccountPermanently();
             else if (_promotionMode)
                 DeletePromotionPermanently();
             else if (_giftVoucherMode)

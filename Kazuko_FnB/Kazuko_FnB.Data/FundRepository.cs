@@ -43,7 +43,7 @@ namespace Kazuko_FnB.Data
             LoadVouchers(conn, tx, end, data.Sources);
 
             foreach (DataRow r in DbHelper.Table(conn, tx,
-                         "SELECT ID, NAME, STATUS FROM DTAIKHOANNGANHANG ORDER BY NAME").Rows)
+                         "SELECT ID, NAME, STATUS FROM DTAIKHOANNGANHANG WHERE " + BankAccountRepository.BankItemFilter + " ORDER BY NAME").Rows)
                 data.Accounts.Add(new FundAccount
                 {
                     Id = DbHelper.Str(r["ID"]),

@@ -176,7 +176,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new CatalogView(session.DatabasePath, stableId,
                         string.IsNullOrWhiteSpace(node.Title) ? StoreText.FunctionName : node.Title);
             }
-            Control extraView = TryCreateWarehouseView(node, session) ?? TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
+            Control extraView = TryCreateSimpleCatalogView(node, session) ?? TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
             if (extraView != null) return extraView;
             if (string.IsNullOrEmpty(node.StableDescId) || node.Operation != 0)
                 return null;
@@ -210,9 +210,9 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Tạo form cho id (null nếu chưa có). Dùng cho --render-screen; "catalog:TÊNBẢNG" dựng khung chụp màn danh mục.</summary>
         public static Form Create(string id, UserSession session)
         {
-            Form whPreview = TryCreateWarehousePreview(id, session);
-            if (whPreview != null)
-                return whPreview;
+            Form simplePreview = TryCreateSimpleCatalogPreview(id, session);
+            if (simplePreview != null)
+                return simplePreview;
             if (id != null && id.StartsWith("catalog:", StringComparison.Ordinal))
                 return new CatalogPreviewForm(session, id.Substring(8));
             Func<UserSession, Form> f;

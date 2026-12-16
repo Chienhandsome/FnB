@@ -126,6 +126,7 @@ namespace Kazuko_FnB.Data
                     "AND T.STATUS = @ST " +
                     "AND T.DLYDOTHUCHIID IS NOT NULL AND T.DLYDOTHUCHIID <> '' " +
                     "AND COALESCE(L.LALYDOTHU, 0) <> 30 " +
+                    "AND COALESCE(L.ITEMTYPE, 0) NOT IN (1, 2) " +
                     "ORDER BY T.TIMECREATED DESC",
                     "@ST", ActiveStatus);
                 return DbHelper.Str(v);
@@ -169,7 +170,7 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(reasonId))
                 return true;
             int n = DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) <> 30",
+                "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) <> 30 AND " + CashReasonRepository.ReasonItemFilter,
                 "@I", reasonId));
             return n > 0;
         }

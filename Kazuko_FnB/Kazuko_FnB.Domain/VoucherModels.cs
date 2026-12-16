@@ -27,6 +27,16 @@ namespace Kazuko_FnB.Domain
         public const string FunctionReasonCatalog = "Danh mục lý do thu chi";
         public const string FunctionBankAccountCatalog = "Danh mục tài khoản ngân hàng";
 
+        public const string ReasonTableName = "DLYDOTHUCHI";
+        public const string ReasonKind = "Lý do thu chi";
+        public const string ReasonCatalogTitle = "Lý do thu chi";
+        public const string ReasonCatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục lý do thu chi";
+
+        public const string BankTableName = "DTAIKHOANNGANHANG";
+        public const string BankKind = "Tài khoản ngân hàng";
+        public const string BankCatalogTitle = "Tài khoản ngân hàng";
+        public const string BankCatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục tài khoản ngân hàng";
+
         public const int MaxTextLength = 255;
 
         public const string BankAccountMissing = "Mời bạn chọn tài khoản ngân hàng";
@@ -242,6 +252,7 @@ namespace Kazuko_FnB.Domain
         /// <summary>LOAILYDO: -1 không lên KQKD, 1 định phí, 2 chi khác, 0 tạm ứng, 99 không tính.</summary>
         public int? ReasonType { get; set; }
         public string Note { get; set; }
+        public string ImageId { get; set; }
         public int Status { get; set; }
         public string CreatedById { get; set; }
         public DateTime? CreatedAt { get; set; }
@@ -262,6 +273,7 @@ namespace Kazuko_FnB.Domain
         public string Id { get; set; }
         public string Name { get; set; }
         public string Note { get; set; }
+        public string ImageId { get; set; }
         public int Status { get; set; }
         public string CreatedById { get; set; }
         public DateTime? CreatedAt { get; set; }

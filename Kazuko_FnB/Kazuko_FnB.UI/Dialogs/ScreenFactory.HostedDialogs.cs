@@ -17,10 +17,28 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (session == null || string.IsNullOrEmpty(session.DatabasePath))
                 return false;
-            // Danh mục kho hàng: hộp gọn WarehouseCatalogView (docs/specs/danh-muc-kho-hang/giao-dien.md).
+            // Danh mục hộp thoại gọn (docs/specs/danh-muc-kho-hang/giao-dien.md & docs/specs/danh-muc-hop-thoai/index.md).
             if (IsWarehouseCatalogMenu(node, session))
             {
                 using (CatalogHostDialog dlg = WarehouseCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
+            if (IsCashReasonCatalogMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = CashReasonCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
+            if (IsBankAccountCatalogMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = BankAccountCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
+            if (IsShiftCatalogMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = ShiftCatalogView.CreateHostDialog(session, owner))
                     ShowModalDialog(owner, dlg);
                 return true;
             }
@@ -67,17 +85,84 @@ namespace Kazuko_FnB.UI.Dialogs
             }
         }
 
-        private static Control TryCreateWarehouseView(MenuNode node, UserSession session)
+        /// <summary>Mục "QUỸ > Danh mục lý do thu chi" (theo tên không dấu hoặc bảng DLYDOTHUCHI).</summary>
+        internal static bool IsCashReasonCatalogMenu(MenuNode node)
         {
-            return IsWarehouseCatalogMenu(node, session) ? new WarehouseCatalogView(session) : null;
+            return IsCashReasonCatalogMenu(node, null);
         }
 
-        private static Form TryCreateWarehousePreview(string id, UserSession session)
+        internal static bool IsCashReasonCatalogMenu(MenuNode node, UserSession session)
+        {
+            return IsTableCatalogMenu(node, session, "danh muc ly do thu chi", VoucherConstants.ReasonTableName);
+        }
+
+        /// <summary>Mục "QUỸ > Danh mục tài khoản ngân hàng" (theo tên không dấu hoặc bảng DTAIKHOANNGANHANG).</summary>
+        internal static bool IsBankAccountCatalogMenu(MenuNode node)
+        {
+            return IsBankAccountCatalogMenu(node, null);
+        }
+
+        internal static bool IsBankAccountCatalogMenu(MenuNode node, UserSession session)
+        {
+            return IsTableCatalogMenu(node, session, "danh muc tai khoan ngan hang", VoucherConstants.BankTableName);
+        }
+
+        private static bool IsTableCatalogMenu(MenuNode node, UserSession session, string foldedTitle, string tableName)
+        {
+            if (node == null)
+                return false;
+            string folded = Data.CatalogRepository.Fold((node.Title ?? "").Trim());
+            if (string.Equals(folded, foldedTitle, StringComparison.Ordinal))
+                return true;
+            if (session == null || string.IsNullOrEmpty(session.DatabasePath) || string.IsNullOrEmpty(node.StableDescId))
+                return false;
+            try
+            {
+                return string.Equals(
+                    new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId),
+                    tableName,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static Control TryCreateSimpleCatalogView(MenuNode node, UserSession session)
+        {
+            if (IsWarehouseCatalogMenu(node, session))
+                return new WarehouseCatalogView(session);
+            if (IsCashReasonCatalogMenu(node, session))
+                return new CashReasonCatalogView(session);
+            if (IsBankAccountCatalogMenu(node, session))
+                return new BankAccountCatalogView(session);
+            if (IsShiftCatalogMenu(node, session))
+                return new ShiftCatalogView(session);
+            return null;
+        }
+
+        private static Form TryCreateSimpleCatalogPreview(string id, UserSession session)
         {
             if (string.Equals(id, "catalog:" + WarehouseText.TableName, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(id, "preview.warehouse", StringComparison.OrdinalIgnoreCase))
             {
                 return WarehouseCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + VoucherConstants.ReasonTableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.cashreason", StringComparison.OrdinalIgnoreCase))
+            {
+                return CashReasonCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + VoucherConstants.BankTableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.bankaccount", StringComparison.OrdinalIgnoreCase))
+            {
+                return BankAccountCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + ShiftText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.shift", StringComparison.OrdinalIgnoreCase))
+            {
+                return ShiftCatalogView.CreateHostDialog(session, null);
             }
             return null;
         }

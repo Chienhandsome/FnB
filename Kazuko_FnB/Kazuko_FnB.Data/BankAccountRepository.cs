@@ -13,15 +13,23 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class BankAccountRepository
     {
+        public const string TableName = VoucherConstants.BankTableName;
+        public const string BankItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(B.ITEMTYPE, 0) NOT IN (1, 2)";
         private const int ActiveStatus = 30;
 
-        private static string SelectSql =>
-            "SELECT B.ID, B.NAME, B.NOTE, COALESCE(B.STATUS, 0) AS STATUS, " +
-            "B.USERCREATEDID, B.TIMECREATED, B.USERMODIFIEDID, B.TIMEMODIFIED, " +
-            "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
-            "FROM DTAIKHOANNGANHANG B " +
-            "LEFT JOIN SUSER UC ON UC.ID = B.USERCREATEDID " +
-            "LEFT JOIN SUSER UM ON UM.ID = B.USERMODIFIEDID ";
+        private static string BuildSelectSql(FbConnection conn, FbTransaction tx)
+        {
+            bool hasImage = EmployeeRepository.ColumnExistsIn(conn, tx, TableName, "SIMAGEID");
+            return "SELECT B.ID, B.NAME, B.NOTE, " +
+                (hasImage ? "B.SIMAGEID, " : "") +
+                "COALESCE(B.STATUS, 0) AS STATUS, " +
+                "B.USERCREATEDID, B.TIMECREATED, B.USERMODIFIEDID, B.TIMEMODIFIED, " +
+                "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
+                "FROM DTAIKHOANNGANHANG B " +
+                "LEFT JOIN SUSER UC ON UC.ID = B.USERCREATEDID " +
+                "LEFT JOIN SUSER UM ON UM.ID = B.USERMODIFIEDID ";
+        }
 
         private readonly string _databasePath;
 
@@ -37,7 +45,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE B.STATUS = @S ORDER BY B.NAME",
+                    BuildSelectSql(conn, null) + "WHERE B.STATUS = @S AND " + AliasItemFilter + " ORDER BY B.NAME",
                     "@S", ActiveStatus);
                 var list = new List<BankAccountRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -53,9 +61,34 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
         }
 
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
+        }
+
         private static BankAccountRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
         {
-            DataTable dt = DbHelper.Table(conn, tx, SelectSql + "WHERE B.ID = @I", "@I", id);
+            DataTable dt = DbHelper.Table(conn, tx, BuildSelectSql(conn, tx) + "WHERE B.ID = @I", "@I", id);
             return dt.Rows.Count == 0 ? null : RowFrom(dt.Rows[0]);
         }
 
@@ -210,6 +243,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = VoucherConstants.BankNotFound;
                     return;
                 }
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name);
@@ -225,7 +259,7 @@ namespace Kazuko_FnB.Data
         {
             string target = CustomerText.FoldNoTrim((name ?? "").Trim());
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE NAME IS NOT NULL AND STATUS = @S",
+                "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE NAME IS NOT NULL AND STATUS = @S AND " + BankItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -244,6 +278,7 @@ namespace Kazuko_FnB.Data
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
                 Note = DbHelper.Str(r["NOTE"]) ?? "",
+                ImageId = r.Table.Columns.Contains("SIMAGEID") ? DbHelper.Str(r["SIMAGEID"]) : null,
                 Status = DbHelper.Int(r["STATUS"]),
                 CreatedById = DbHelper.Str(r["USERCREATEDID"]),
                 CreatedAt = r["TIMECREATED"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TIMECREATED"]),

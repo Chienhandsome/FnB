@@ -212,29 +212,29 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void TestFundCatalogViewsUi(string db)
         {
-            var catRepo = new CatalogRepository(db);
-            string reasonTableId = catRepo.FindIdByTable("DLYDOTHUCHI");
-            string bankTableId = catRepo.FindIdByTable("DTAIKHOANNGANHANG");
+            var adminSess = new UserSession { UserId = "u_ld_adm", IsAdmin = true, DatabasePath = db, Permissions = new FunctionPermissions(true) };
             bool reasonAdminOk = false, bankAdminOk = false, reasonViewOnlyOk = false;
 
             using (var host = MakeOffscreenHost())
             {
-                var vReason = new CatalogView(db, reasonTableId, "Danh mục lý do thu chi") { Dock = DockStyle.Fill };
+                var vReason = new CashReasonCatalogView(adminSess) { Dock = DockStyle.Fill };
                 host.Controls.Add(vReason);
                 host.Show();
                 Application.DoEvents();
-                reasonAdminOk = vReason.IsReasonModeForTest && vReason.AddButtonForTest.Visible
-                    && vReason.EditButtonForTest.Visible && vReason.RemoveButtonForTest.Visible;
+                reasonAdminOk = vReason.AddButtonForTest.Visible
+                    && vReason.EditButtonForTest.Visible && vReason.RemoveButtonForTest.Visible
+                    && vReason.TrashButtonForTest.Visible && vReason.DefaultComboForTest.Enabled;
                 host.Close();
             }
             using (var host = MakeOffscreenHost())
             {
-                var vBank = new CatalogView(db, bankTableId, "Danh mục tài khoản ngân hàng") { Dock = DockStyle.Fill };
+                var vBank = new BankAccountCatalogView(adminSess) { Dock = DockStyle.Fill };
                 host.Controls.Add(vBank);
                 host.Show();
                 Application.DoEvents();
-                bankAdminOk = vBank.IsBankAccountModeForTest && vBank.AddButtonForTest.Visible
-                    && vBank.EditButtonForTest.Visible && vBank.RemoveButtonForTest.Visible;
+                bankAdminOk = vBank.AddButtonForTest.Visible
+                    && vBank.EditButtonForTest.Visible && vBank.RemoveButtonForTest.Visible
+                    && vBank.TrashButtonForTest.Visible && vBank.DefaultComboForTest.Enabled;
                 host.Close();
             }
 
@@ -243,15 +243,17 @@ namespace Kazuko_FnB.UI.Diagnostics
             {
                 var viewOnlyPerms = new FunctionPermissions(false);
                 viewOnlyPerms.Add("fn_ld", VoucherConstants.FunctionReasonCatalog, RoleModes.View);
-                AppSession.Current = new UserSession { UserId = "u_ld_view", IsAdmin = false, DatabasePath = db, Permissions = viewOnlyPerms };
+                var viewSess = new UserSession { UserId = "u_ld_view", IsAdmin = false, DatabasePath = db, Permissions = viewOnlyPerms };
+                AppSession.Current = viewSess;
                 using (var host = MakeOffscreenHost())
                 {
-                    var vReason = new CatalogView(db, reasonTableId, "Danh mục lý do thu chi") { Dock = DockStyle.Fill };
+                    var vReason = new CashReasonCatalogView(viewSess) { Dock = DockStyle.Fill };
                     host.Controls.Add(vReason);
                     host.Show();
                     Application.DoEvents();
-                    reasonViewOnlyOk = vReason.IsReasonModeForTest && !vReason.AddButtonForTest.Visible
-                        && !vReason.EditButtonForTest.Visible && !vReason.RemoveButtonForTest.Visible;
+                    reasonViewOnlyOk = !vReason.AddButtonForTest.Visible
+                        && !vReason.EditButtonForTest.Visible && !vReason.RemoveButtonForTest.Visible
+                        && !vReason.TrashButtonForTest.Visible && !vReason.DefaultComboForTest.Enabled;
                     host.Close();
                 }
             }
@@ -260,7 +262,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 AppSession.Current = prev;
             }
 
-            Check("Phiếu thu/chi §4 #10 UI (CatalogView Lý do thu chi & TK ngân hàng): bật CRUD cho admin và ẩn nút sửa/xóa khi chỉ có quyền Xem",
+            Check("Phiếu thu/chi §4 #10 UI (CashReasonCatalogView & BankAccountCatalogView): bật CRUD cho admin và ẩn nút sửa/xóa khi chỉ có quyền Xem",
                 reasonAdminOk && bankAdminOk && reasonViewOnlyOk,
                 "reason=" + reasonAdminOk + ", bank=" + bankAdminOk + ", viewOnly=" + reasonViewOnlyOk);
         }
@@ -300,12 +302,12 @@ namespace Kazuko_FnB.UI.Diagnostics
             if (nDmLyDo != null)
             {
                 using (Control c = ScreenFactory.CreateView(nDmLyDo, adminSess))
-                    dmLyDoOk = c is CatalogView && ((CatalogView)c).IsReasonModeForTest;
+                    dmLyDoOk = c is CashReasonCatalogView;
             }
             if (nDmTk != null)
             {
                 using (Control c = ScreenFactory.CreateView(nDmTk, adminSess))
-                    dmTkOk = c is CatalogView && ((CatalogView)c).IsBankAccountModeForTest;
+                    dmTkOk = c is BankAccountCatalogView;
             }
 
             Check("Phiếu thu/chi §4 #11 (nối 6 mục menu Quỹ): Tạo thu/chi + Danh mục thu/chi + Lý do thu chi + TK ngân hàng đều mở màn thật",

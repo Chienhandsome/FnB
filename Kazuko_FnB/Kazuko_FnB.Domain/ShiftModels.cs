@@ -15,6 +15,7 @@ namespace Kazuko_FnB.Domain
         /// <summary>Tỉ lệ lương (TILELUONG, %, 0..1000, mặc định 100; 0 vẫn lưu được).</summary>
         public decimal SalaryRate { get; set; }
         public string Note { get; set; }
+        public string ImageId { get; set; }
 
         public int Status { get; set; }
         public string CreatedById { get; set; }
@@ -106,6 +107,9 @@ namespace Kazuko_FnB.Domain
     {
         public const string FunctionName = "Danh mục ca làm việc";
         public const string TableName = "DCALAMVIEC";
+        public const string Kind = "Ca làm việc";
+        public const string CatalogTitle = "Ca làm việc";
+        public const string CatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục ca làm việc";
         public const string ConfigUseTimekeeperKey = "TinhLuongSuDungMayChamCong";
 
         public const int ActiveStatus = 30;

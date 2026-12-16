@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE L.STATUS = @S ORDER BY L.NAME",
+                    BuildSelectSql(conn, null) + "WHERE L.STATUS = @S AND " + AliasItemFilter + " ORDER BY L.NAME",
                     "@S", RecycleBin.RecycledStatus);
                 var list = new List<CashReasonRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -59,6 +59,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = VoucherConstants.ReasonNotFound;
                     return;
                 }
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name ?? "");

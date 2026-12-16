@@ -68,6 +68,17 @@ namespace Kazuko_FnB.Services
             return _repo.LoadById(id);
         }
 
+        public string LoadDefaultId()
+        {
+            return CanView ? _repo.LoadDefaultId() : null;
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            if (CanEdit)
+                _repo.SaveDefaultId(id);
+        }
+
         public List<ReferenceBlock> CheckReferences(string id)
         {
             return _repo.CheckReferences(id);
@@ -222,6 +233,7 @@ namespace Kazuko_FnB.Services
                     outcome = ShiftDeleteResult.Fail(ShiftText.NotFound);
                     return;
                 }
+                ShiftRepository.ClearDefaultIfMatchesIn(conn, tx, id);
 
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 _activityLogger.WriteBatch(conn, tx, new[]

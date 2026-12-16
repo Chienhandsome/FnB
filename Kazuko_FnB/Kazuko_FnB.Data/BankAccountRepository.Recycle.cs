@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE B.STATUS = @S ORDER BY B.NAME",
+                    BuildSelectSql(conn, null) + "WHERE B.STATUS = @S AND " + AliasItemFilter + " ORDER BY B.NAME",
                     "@S", RecycleBin.RecycledStatus);
                 var list = new List<BankAccountRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -50,6 +50,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = VoucherConstants.BankNotFound;
                     return;
                 }
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);

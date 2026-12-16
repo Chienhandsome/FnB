@@ -211,6 +211,7 @@ namespace Kazuko_FnB.Data
                     "AND COALESCE(T.STATUS, 0) = @St " +
                     "AND T.DLYDOTHUCHIID IS NOT NULL AND T.DLYDOTHUCHIID <> '' " +
                     reasonFilter +
+                    "AND COALESCE(L.ITEMTYPE, 0) NOT IN (1, 2) " +
                     "ORDER BY T.TIMECREATED DESC",
                     "@Loai", (int)kind, "@St", ActiveStatus);
                 return DbHelper.Str(v);
@@ -222,8 +223,8 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(reasonId))
                 return true;
             string sql = kind == VoucherKind.Income
-                ? "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) = 30"
-                : "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) <> 30";
+                ? "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) = 30 AND " + CashReasonRepository.ReasonItemFilter
+                : "SELECT COUNT(*) FROM DLYDOTHUCHI WHERE ID = @I AND COALESCE(LALYDOTHU, 0) <> 30 AND " + CashReasonRepository.ReasonItemFilter;
             return DbHelper.Int(DbHelper.Scalar(conn, tx, sql, "@I", reasonId)) > 0;
         }
 

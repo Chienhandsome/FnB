@@ -13,15 +13,22 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class CashReasonRepository
     {
+        public const string TableName = VoucherConstants.ReasonTableName;
+        public const string ReasonItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(L.ITEMTYPE, 0) NOT IN (1, 2)";
         private const int ActiveStatus = 30;
 
-        private static string SelectSql =>
-            "SELECT L.ID, L.NAME, COALESCE(L.LALYDOTHU, 0) AS LALYDOTHU, L.LOAILYDO, L.NOTE, " +
-            "COALESCE(L.STATUS, 0) AS STATUS, L.USERCREATEDID, L.TIMECREATED, L.USERMODIFIEDID, L.TIMEMODIFIED, " +
-            "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
-            "FROM DLYDOTHUCHI L " +
-            "LEFT JOIN SUSER UC ON UC.ID = L.USERCREATEDID " +
-            "LEFT JOIN SUSER UM ON UM.ID = L.USERMODIFIEDID ";
+        private static string BuildSelectSql(FbConnection conn, FbTransaction tx)
+        {
+            bool hasImage = EmployeeRepository.ColumnExistsIn(conn, tx, TableName, "SIMAGEID");
+            return "SELECT L.ID, L.NAME, COALESCE(L.LALYDOTHU, 0) AS LALYDOTHU, L.LOAILYDO, L.NOTE, " +
+                (hasImage ? "L.SIMAGEID, " : "") +
+                "COALESCE(L.STATUS, 0) AS STATUS, L.USERCREATEDID, L.TIMECREATED, L.USERMODIFIEDID, L.TIMEMODIFIED, " +
+                "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
+                "FROM DLYDOTHUCHI L " +
+                "LEFT JOIN SUSER UC ON UC.ID = L.USERCREATEDID " +
+                "LEFT JOIN SUSER UM ON UM.ID = L.USERMODIFIEDID ";
+        }
 
         private readonly string _databasePath;
 
@@ -37,7 +44,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE L.STATUS = @S ORDER BY L.NAME",
+                    BuildSelectSql(conn, null) + "WHERE L.STATUS = @S AND " + AliasItemFilter + " ORDER BY L.NAME",
                     "@S", ActiveStatus);
                 var list = new List<CashReasonRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -53,9 +60,34 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
         }
 
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
+        }
+
         private static CashReasonRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
         {
-            DataTable dt = DbHelper.Table(conn, tx, SelectSql + "WHERE L.ID = @I", "@I", id);
+            DataTable dt = DbHelper.Table(conn, tx, BuildSelectSql(conn, tx) + "WHERE L.ID = @I", "@I", id);
             return dt.Rows.Count == 0 ? null : RowFrom(dt.Rows[0]);
         }
 
@@ -235,6 +267,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = VoucherConstants.ReasonNotFound;
                     return;
                 }
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name);
@@ -250,7 +283,7 @@ namespace Kazuko_FnB.Data
         {
             string target = CustomerText.FoldNoTrim((name ?? "").Trim());
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, NAME FROM DLYDOTHUCHI WHERE NAME IS NOT NULL AND STATUS = @S",
+                "SELECT ID, NAME FROM DLYDOTHUCHI WHERE NAME IS NOT NULL AND STATUS = @S AND " + ReasonItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -271,6 +304,7 @@ namespace Kazuko_FnB.Data
                 IsIncome = DbHelper.Int(r["LALYDOTHU"]) == ActiveStatus,
                 ReasonType = r["LOAILYDO"] is DBNull ? (int?)null : DbHelper.Int(r["LOAILYDO"]),
                 Note = DbHelper.Str(r["NOTE"]) ?? "",
+                ImageId = r.Table.Columns.Contains("SIMAGEID") ? DbHelper.Str(r["SIMAGEID"]) : null,
                 Status = DbHelper.Int(r["STATUS"]),
                 CreatedById = DbHelper.Str(r["USERCREATEDID"]),
                 CreatedAt = r["TIMECREATED"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TIMECREATED"]),

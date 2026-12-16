@@ -92,7 +92,7 @@ namespace Kazuko_FnB.Data
                     case "DNHACUNGCAP":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DNHACUNGCAP WHERE STATUS = @S ORDER BY NAME", true);
                     case "DTAIKHOANNGANHANG":
-                        return ReadLookupTable(conn, "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE STATUS = @S ORDER BY NAME", true);
+                        return ReadLookupTable(conn, "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE STATUS = @S AND " + BankAccountRepository.BankItemFilter + " ORDER BY NAME", true);
                     case "DKHOHANG":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DKHOHANG WHERE STATUS = @S AND " + WarehouseRepository.WarehouseItemFilter + " ORDER BY NAME", true);
                     case "DMATHANG":

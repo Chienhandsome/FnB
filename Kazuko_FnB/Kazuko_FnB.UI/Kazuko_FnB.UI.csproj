@@ -253,9 +253,6 @@
     <Compile Include="CatalogView.WarehouseStore.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CatalogView.ShiftFund.Trash.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="CatalogView.Promotion.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -274,9 +271,6 @@
     <Compile Include="CatalogView.GroupTrash.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CatalogView.FundCatalog.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="CatalogView.Store.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -287,9 +281,6 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="CatalogView.Employee.Menus.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="CatalogView.Shift.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="CatalogView.RewardPenalty.cs">
@@ -820,10 +811,22 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogLinks.Unit.cs" />
+    <Compile Include="SimpleCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="SimpleCatalogView.Actions.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="WarehouseCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="WarehouseCatalogView.Actions.cs">
+    <Compile Include="CashReasonCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BankAccountCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ShiftCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogLinks.Warehouse.cs" />
@@ -2063,6 +2066,8 @@
     <Compile Include="Diagnostics\SelfTest.ViecNhe1512.cs" />
     <Compile Include="Diagnostics\SelfTest.LoaiMatHangKhac.cs" />
     <Compile Include="Diagnostics\SelfTest.LoaiMatHangKhac.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD1.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD1.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

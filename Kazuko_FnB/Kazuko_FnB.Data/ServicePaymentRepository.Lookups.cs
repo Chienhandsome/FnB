@@ -34,7 +34,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE STATUS = @S ORDER BY NAME",
+                    "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE STATUS = @S AND " + BankAccountRepository.BankItemFilter + " ORDER BY NAME",
                     "@S", ActiveStatus);
                 var list = new List<LookupItem>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)

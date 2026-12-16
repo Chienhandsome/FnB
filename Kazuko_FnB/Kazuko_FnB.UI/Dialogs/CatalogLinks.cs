@@ -244,7 +244,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink Shifts(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Ca làm việc",
                 CatalogKeys.Shift,
                 ShiftText.TableName,
@@ -255,6 +255,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new ShiftEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { ShiftCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink BankAccounts(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -270,6 +272,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new BankAccountEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { BankAccountCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             link.CanAdd = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add);
             link.CanView = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.View);
             link.CanAddEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add); };
@@ -279,7 +282,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink CashReasons(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Lý do thu chi",
                 CatalogKeys.CashReason,
                 CatalogKeys.CashReason,
@@ -290,6 +293,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new CashReasonEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { CashReasonCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink BookingMethods(UserSession session, Func<IList<LookupItem>> loadItems)

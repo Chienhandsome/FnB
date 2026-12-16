@@ -116,6 +116,14 @@ namespace Kazuko_FnB.Data
                     string whOnly = WarehouseRepository.WarehouseItemFilter;
                     extra = string.IsNullOrEmpty(extra) ? whOnly : "(" + extra + ") AND " + whOnly;
                 }
+                else if (cols.Contains("ITEMTYPE")
+                    && (string.Equals(name, CashReasonRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(name, BankAccountRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(name, ShiftText.TableName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    const string itemOnly = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+                    extra = string.IsNullOrEmpty(extra) ? itemOnly : "(" + extra + ") AND " + itemOnly;
+                }
                 string sql = "SELECT \"ID\", \"NAME\"" + (hasAddress ? ", \"DIACHI\"" : "") +
                              " FROM \"" + name + "\" WHERE STATUS = @status" +
                              (string.IsNullOrEmpty(extra) ? "" : " AND " + extra);

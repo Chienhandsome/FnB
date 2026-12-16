@@ -100,7 +100,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME FROM DLYDOTHUCHI WHERE STATUS = @S AND COALESCE(LALYDOTHU, 0) <> 30",
+                    "SELECT ID, NAME FROM DLYDOTHUCHI WHERE STATUS = @S AND COALESCE(LALYDOTHU, 0) <> 30 AND " + CashReasonRepository.ReasonItemFilter,
                     "@S", ActiveStatus);
                 foreach (DataRow r in dt.Rows)
                 {

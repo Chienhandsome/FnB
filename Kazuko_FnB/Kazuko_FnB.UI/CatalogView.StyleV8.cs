@@ -165,7 +165,6 @@ namespace Kazuko_FnB.UI
             if (_employeeMode) { leftTitle = "Thư mục nhân viên"; rightTitle = "Nhân viên"; return; }
             if (_storeMode) { leftTitle = "Nhóm cửa hàng"; rightTitle = "Cửa hàng"; return; }
             if (_promotionMode) { leftTitle = "Nhóm khuyến mại"; rightTitle = "Khuyến mại"; return; }
-            if (_shiftMode) { leftTitle = "Nhóm ca làm việc"; rightTitle = "Ca làm việc"; return; }
             if (_rewardPenaltyMode) { leftTitle = "Nhóm thưởng phạt"; rightTitle = "Thưởng phạt"; return; }
             if (_repairNoticeMode) { leftTitle = "Nhóm sửa chữa"; rightTitle = "Thông báo sửa chữa"; return; }
 

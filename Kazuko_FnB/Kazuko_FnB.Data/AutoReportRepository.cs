@@ -295,14 +295,18 @@ namespace Kazuko_FnB.Data
             bool hasStatus = cols.Contains("STATUS")
                 && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
-            bool isWarehouse = string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
+            bool isItemTypeFiltered = cols.Contains("ITEMTYPE")
+                && (string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, CashReasonRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, BankAccountRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, ShiftText.TableName, StringComparison.OrdinalIgnoreCase));
 
             var where = new List<string>();
             if (hasStatus)
                 where.Add("STATUS = @S");
             if (isEmployee)
                 where.Add("(ITEMTYPE IS NULL OR ITEMTYPE = 0)");
-            else if (isWarehouse)
+            else if (isItemTypeFiltered)
                 where.Add(WarehouseRepository.WarehouseItemFilter);
 
             string sql = "SELECT \"ID\", \"NAME\" FROM \"" + tableName + "\""
@@ -345,7 +349,11 @@ namespace Kazuko_FnB.Data
             bool hasStatus = cols.Contains("STATUS")
                 && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
-            bool isWarehouse = string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
+            bool isItemTypeFiltered = cols.Contains("ITEMTYPE")
+                && (string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, CashReasonRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, BankAccountRepository.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tableName, ShiftText.TableName, StringComparison.OrdinalIgnoreCase));
 
             var where = new List<string>();
             where.Add("\"" + colName + "\" IS NOT NULL");
@@ -353,7 +361,7 @@ namespace Kazuko_FnB.Data
                 where.Add("STATUS = @S");
             if (isEmployee)
                 where.Add("(ITEMTYPE IS NULL OR ITEMTYPE = 0)");
-            else if (isWarehouse)
+            else if (isItemTypeFiltered)
                 where.Add(WarehouseRepository.WarehouseItemFilter);
 
             string sql = "SELECT DISTINCT \"" + colName + "\" FROM \"" + tableName + "\""

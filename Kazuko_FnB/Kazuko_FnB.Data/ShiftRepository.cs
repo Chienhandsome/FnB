@@ -15,6 +15,8 @@ namespace Kazuko_FnB.Data
     public sealed partial class ShiftRepository
     {
         public const int ActiveStatus = ShiftText.ActiveStatus;
+        public const string ShiftItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(C.ITEMTYPE, 0) NOT IN (1, 2)";
 
         /// <summary>2 bảng tham chiếu tới DCALAMVIEC.ID theo spec §3.</summary>
         public static readonly ShiftReferenceColumn[] ReferenceColumns =
@@ -23,14 +25,19 @@ namespace Kazuko_FnB.Data
             new ShiftReferenceColumn("TBANGLUONGCHITIET", "DCALAMVIECID", "dòng chấm công")
         };
 
-        private static string SelectSql =>
-            "SELECT C.ID, C.NAME, C.TUGIO, C.DENGIO, COALESCE(C.TILELUONG, 0) AS TILELUONG, " +
-            "C.NOTE, COALESCE(C.STATUS, 0) AS STATUS, " +
-            "C.USERCREATEDID, C.TIMECREATED, C.USERMODIFIEDID, C.TIMEMODIFIED, " +
-            "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
-            "FROM DCALAMVIEC C " +
-            "LEFT JOIN SUSER UC ON UC.ID = C.USERCREATEDID " +
-            "LEFT JOIN SUSER UM ON UM.ID = C.USERMODIFIEDID ";
+        private static string BuildSelectSql(FbConnection conn, FbTransaction tx)
+        {
+            bool hasImage = EmployeeRepository.ColumnExistsIn(conn, tx, ShiftText.TableName, "SIMAGEID");
+            return "SELECT C.ID, C.NAME, C.TUGIO, C.DENGIO, COALESCE(C.TILELUONG, 0) AS TILELUONG, " +
+                "C.NOTE, " +
+                (hasImage ? "C.SIMAGEID, " : "") +
+                "COALESCE(C.STATUS, 0) AS STATUS, " +
+                "C.USERCREATEDID, C.TIMECREATED, C.USERMODIFIEDID, C.TIMEMODIFIED, " +
+                "COALESCE(UC.NAME, '') AS CREATEDBY, COALESCE(UM.NAME, '') AS MODIFIEDBY " +
+                "FROM DCALAMVIEC C " +
+                "LEFT JOIN SUSER UC ON UC.ID = C.USERCREATEDID " +
+                "LEFT JOIN SUSER UM ON UM.ID = C.USERMODIFIEDID ";
+        }
 
         private readonly string _databasePath;
 
@@ -52,7 +59,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE C.STATUS = @S ORDER BY C.NAME",
+                    BuildSelectSql(conn, null) + "WHERE C.STATUS = @S AND " + AliasItemFilter + " ORDER BY C.NAME",
                     "@S", ActiveStatus);
                 var list = new List<ShiftRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -69,11 +76,36 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
         }
 
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", ShiftText.TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", NullIfEmpty(id), "@T", ShiftText.TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", ShiftText.TableName, "@I", id);
+        }
+
         public static ShiftRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
         {
             if (string.IsNullOrEmpty(id))
                 return null;
-            DataTable dt = DbHelper.Table(conn, tx, SelectSql + "WHERE C.ID = @I", "@I", id);
+            DataTable dt = DbHelper.Table(conn, tx, BuildSelectSql(conn, tx) + "WHERE C.ID = @I", "@I", id);
             return dt.Rows.Count == 0 ? null : RowFrom(dt.Rows[0]);
         }
 
@@ -91,7 +123,7 @@ namespace Kazuko_FnB.Data
                 return false;
             string target = ShiftText.FoldNoTrim(name);
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, NAME FROM DCALAMVIEC WHERE NAME IS NOT NULL AND STATUS = @S",
+                "SELECT ID, NAME FROM DCALAMVIEC WHERE NAME IS NOT NULL AND STATUS = @S AND " + ShiftItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -185,6 +217,7 @@ namespace Kazuko_FnB.Data
                 ToTime = r["DENGIO"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["DENGIO"]),
                 SalaryRate = DbHelper.Dec(r["TILELUONG"]),
                 Note = DbHelper.Str(r["NOTE"]) ?? "",
+                ImageId = r.Table.Columns.Contains("SIMAGEID") ? DbHelper.Str(r["SIMAGEID"]) : null,
                 Status = DbHelper.Int(r["STATUS"]),
                 CreatedById = DbHelper.Str(r["USERCREATEDID"]),
                 CreatedAt = r["TIMECREATED"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TIMECREATED"]),

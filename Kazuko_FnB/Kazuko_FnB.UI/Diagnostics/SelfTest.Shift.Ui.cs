@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -24,7 +22,6 @@ namespace Kazuko_FnB.UI.Diagnostics
             string shiftBId = DbHelper.NewId();
             string refEmpId = DbHelper.NewId();
             string dlgSavedId = null;
-            string xlsPath = Path.Combine(Path.GetTempPath(), "kazuko-ca-export-" + Guid.NewGuid().ToString("N") + ".xls");
             ThemeTokens savedTheme = ThemeManager.Current;
 
             try
@@ -43,13 +40,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     "@I", shiftBId, "@N", "Ca Chiều " + tag, "@NT", "Đang có nhân viên", "@T", DbHelper.Now());
                 InsertWarehouseRefRow(db, "DNHANVIEN", "DCALAMVIECID", refEmpId, shiftBId, "NV-UI-CA-" + tag);
 
-                string shiftTableId = new CatalogRepository(db).FindIdByTable(ShiftText.TableName);
-
                 TestShiftMenuRouting(db);
-                TestShiftGridSearchExportAndDeleteBlock(db, shiftTableId, shiftAId, shiftBId, tag, xlsPath);
+                TestShiftGridAndDeleteBlock(db, shiftAId, shiftBId);
                 dlgSavedId = TestShiftEditDialogUi(db, cfgRepo, cfgBackups, repo, tag);
-                TestShiftReadOnlyPermissionUi(db, repo, shiftTableId, shiftAId);
-                TestShiftLiveThemeSwitch(db, shiftTableId);
+                TestShiftReadOnlyPermissionUi(db, repo, shiftAId);
+                TestShiftLiveThemeSwitch();
             }
             finally
             {
@@ -64,7 +59,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                 BookingExec(db, "DELETE FROM TLUUVET WHERE SODONHANG = @I", "@I", shiftBId);
                 SafeDeleteById(db, "DCALAMVIEC", shiftAId);
                 SafeDeleteById(db, "DCALAMVIEC", shiftBId);
-                SafeDeleteFile(xlsPath);
                 RestoreOpeningConfigs(db, cfgRepo, cfgBackups);
             }
         }
@@ -81,93 +75,65 @@ namespace Kazuko_FnB.UI.Diagnostics
             if (adminNode != null)
             {
                 using (Control created = ScreenFactory.CreateView(adminNode, adminSess))
-                {
-                    var cv = created as CatalogView;
-                    openedMode = cv != null && cv.IsShiftModeForTest;
-                }
+                    openedMode = created is ShiftCatalogView;
             }
             bool routeNoAccent = ScreenFactory.IsShiftCatalogMenu(new MenuNode { Title = "danh muc ca lam viec" }, adminSess)
                 && ScreenFactory.IsShiftCatalogMenu(new MenuNode { Title = "DANH MỤC CA LÀM VIỆC" }, adminSess)
                 && !ScreenFactory.IsShiftCatalogMenu(new MenuNode { Title = "Danh mục nhân viên" }, adminSess);
 
-            Check("Nhân sự §5 #7 (menu NHÂN SỰ > Danh mục ca làm việc & ScreenFactory): Admin thấy và mở màn ca thật, không quyền bị ẩn, nhận diện không dấu",
+            Check("Nhân sự §5 #7 (menu NHÂN SỰ > Danh mục ca làm việc & ScreenFactory): Admin thấy và mở ShiftCatalogView, không quyền bị ẩn, nhận diện không dấu",
                 adminNode != null && deniedNode == null && openedMode && routeNoAccent,
                 "adm=" + (adminNode != null) + ", den=" + (deniedNode == null) + ", mode=" + openedMode + ", route=" + routeNoAccent);
         }
 
-        private static void TestShiftGridSearchExportAndDeleteBlock(
-            string db, string shiftTableId, string shiftAId, string shiftBId, string tag, string xlsPath)
+        private static void TestShiftGridAndDeleteBlock(string db, string shiftAId, string shiftBId)
         {
-            using (var host = MakeOffscreenHost())
+            using (CatalogHostDialog host = ShiftCatalogView.CreateHostDialog(AppSession.Current, null))
             {
-                var view = new CatalogView(db, shiftTableId, ShiftText.FunctionName)
-                {
-                    Dock = DockStyle.Fill,
-                    SuppressShiftPopupForTest = true
-                };
-                host.Controls.Add(view);
-                host.Show();
-                Application.DoEvents();
+                var view = (ShiftCatalogView)host.ContentViewForTest;
+                view.SuppressPopupForTest = true;
+                ShowDialogOffscreen(host);
                 try
                 {
                     DataGridView grid = view.GridForTest;
-                    string[] expected = { "Tên ca", "Từ giờ", "Đến giờ", "Tỉ lệ lương (%)", "Ghi chú" };
-                    bool colsOk = view.IsShiftModeForTest && grid.Columns.Count == expected.Length;
-                    bool noClip = true;
-                    for (int i = 0; colsOk && i < expected.Length; i++)
+                    bool colsOk = grid.Columns.Count == 2
+                        && grid.Columns[0] is DataGridViewImageColumn
+                        && grid.Columns[1] is DataGridViewTextBoxColumn
+                        && grid.Columns[1].HeaderText == "Tên ca làm việc";
+                    bool hasSeeded = view.SelectRowByIdForTest(shiftAId) && view.SelectRowByIdForTest(shiftBId);
+                    Check("Nhân sự §5 #7 (hộp danh mục ca gọn 2 cột ảnh + tên): đủ cột và hiển thị đúng dòng ca",
+                        colsOk && hasSeeded,
+                        "cols=" + grid.Columns.Count + ", seeded=" + hasSeeded);
+
+                    bool sel = view.SelectRowByIdForTest(shiftBId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+
+                    string warn = null;
+                    using (RecycleBinDialog trash = view.CreateTrashDialogForTest())
                     {
-                        if (grid.Columns[i].HeaderText != expected[i] || !grid.Columns[i].Visible)
-                            colsOk = false;
-                        int need = TextRenderer.MeasureText(grid.Columns[i].HeaderText, grid.ColumnHeadersDefaultCellStyle.Font).Width;
-                        if (need > grid.Columns[i].Width)
-                            noClip = false;
+                        trash.SuppressConfirmForTest = true;
+                        ShowDialogOffscreen(trash);
+                        try
+                        {
+                            foreach (DataGridViewRow r in trash.GridForTest.Rows)
+                            {
+                                if (string.Equals(r.Tag as string, shiftBId, StringComparison.Ordinal))
+                                {
+                                    trash.GridForTest.CurrentCell = r.Cells[0];
+                                    break;
+                                }
+                            }
+                            trash.DeleteButtonForTest.PerformClick();
+                            Application.DoEvents();
+                            warn = trash.LastErrorForTest ?? view.LastMessageForTest;
+                        }
+                        finally { trash.Close(); }
                     }
-                    Check("Nhân sự §5 #7 (lưới 5 cột ca làm việc không cắt tiêu đề): đúng thứ tự và đủ rộng tiêu đề",
-                        colsOk && noClip,
-                        "cols=" + colsOk + ", clip=" + noClip + ", count=" + grid.Columns.Count);
-
-                    int allCount = view.VisibleRows;
-                    view.SearchBoxForTest.Text = "ca dem dac biet " + tag;
-                    Application.DoEvents();
-                    int hitName = view.VisibleRows;
-
-                    bool timeCellsOk = grid.Rows.Count == 1
-                        && Convert.ToString(grid.Rows[0].Cells["sh_from"].Value) == "22:00"
-                        && Convert.ToString(grid.Rows[0].Cells["sh_to"].Value) == "06:00";
-
-                    var rec = new GridExportOutputRecorder { NextSavePath = xlsPath, ConfirmOpenResult = false };
-                    view.GridExportOutputForTest = rec;
-                    view.ExcelExportButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    XlsSheetSnapshot snap = File.Exists(xlsPath) ? ReadFirstXlsSheet(xlsPath) : null;
-
-                    view.SearchBoxForTest.Text = "";
-                    Application.DoEvents();
-                    int restored = view.VisibleRows;
-
-                    Check("Nhân sự §5 #6/#7 (lưới hiện giờ HH:mm, tìm không dấu & Xuất Excel 5 cột ca): đạt",
-                        hitName == 1 && timeCellsOk && restored == allCount
-                        && snap != null && rec.PromptSaveCount == 1 && snap.ColCount == 5 && snap.RowCount == 2
-                        && XlsSheetContainsSubstring(snap, "Ca Đêm Đặc Biệt " + tag),
-                        "hit=" + hitName + ", time=" + timeCellsOk
-                        + ", xls=" + (snap == null ? -1 : snap.RowCount) + "x" + (snap == null ? -1 : snap.ColCount));
-
-                    bool sel = view.SelectShiftRowByIdForTest(shiftBId);
-                    Application.DoEvents();
-                    view.RemoveButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
-                    if (trashNode != null)
-                        view.TreeForTest.SelectedNode = trashNode;
-                    Application.DoEvents();
-                    bool selTrash = view.SelectShiftRowByIdForTest(shiftBId);
-                    Application.DoEvents();
-                    view.RemoveButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    string warn = view.LastShiftMessageForTest;
                     bool stillThere = new ShiftRepository(db).LoadById(shiftBId) != null;
-                    Check("Nhân sự §5 #7 (UI nút Xóa chặn ca còn nhân viên): báo rõ '1 nhân viên' và giữ nguyên dòng",
-                        sel && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 nhân viên", StringComparison.Ordinal) >= 0,
+                    Check("Nhân sự §5 #7 (UI thùng rác chặn xóa vĩnh viễn ca còn nhân viên): báo rõ '1 nhân viên' và giữ nguyên dòng",
+                        sel && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 nhân viên", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }
@@ -253,27 +219,30 @@ namespace Kazuko_FnB.UI.Diagnostics
             return savedId;
         }
 
-        private static void TestShiftReadOnlyPermissionUi(string db, ShiftRepository repo, string shiftTableId, string sampleShiftId)
+        private static void TestShiftReadOnlyPermissionUi(string db, ShiftRepository repo, string sampleShiftId)
         {
             UserSession prev = AppSession.Current;
             try
             {
                 var permsView = new FunctionPermissions(false);
                 permsView.Add("", ShiftText.FunctionName, RoleModes.View);
-                AppSession.Current = new UserSession { UserId = "u_ca_ui_ro", IsAdmin = false, DatabasePath = db, Permissions = permsView };
+                var sessView = new UserSession { UserId = "u_ca_ui_ro", IsAdmin = false, DatabasePath = db, Permissions = permsView };
+                AppSession.Current = sessView;
 
                 using (var host = MakeOffscreenHost())
                 {
-                    var view = new CatalogView(db, shiftTableId, ShiftText.FunctionName) { Dock = DockStyle.Fill };
+                    var view = new ShiftCatalogView(sessView) { Dock = DockStyle.Fill };
                     host.Controls.Add(view);
                     host.Show();
                     Application.DoEvents();
 
-                    bool hiddenCrud = !view.AddButtonForTest.Visible && !view.EditButtonForTest.Visible && !view.RemoveButtonForTest.Visible;
+                    bool hiddenCrud = !view.AddButtonForTest.Visible && !view.EditButtonForTest.Visible
+                        && !view.RemoveButtonForTest.Visible && !view.TrashButtonForTest.Visible
+                        && !view.DefaultComboForTest.Enabled;
                     bool roOpened = false, roLocked = false, roNoSave = false, saveBlocked = false;
                     string origName = repo.LoadById(sampleShiftId).Name;
 
-                    view.ShiftDialogOpenerForTest = dlg =>
+                    view.EditDialogOpenerForTest = dlg =>
                     {
                         dlg.SuppressPopup = true;
                         ShowDialogOffscreen(dlg);
@@ -291,11 +260,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         finally { dlg.Close(); }
                         return DialogResult.Cancel;
                     };
-                    if (view.SelectShiftRowByIdForTest(sampleShiftId) && view.GridForTest.CurrentRow != null)
-                        InvokeGridDoubleClick(view.GridForTest, 0, view.GridForTest.CurrentRow.Index);
+                    if (view.SelectRowByIdForTest(sampleShiftId) && view.GridForTest.CurrentRow != null)
+                        InvokeGridDoubleClick(view.GridForTest, 1, view.GridForTest.CurrentRow.Index);
 
                     string afterName = repo.LoadById(sampleShiftId).Name;
-                    Check("Nhân sự §5 #7 (UI chỉ có quyền Xem ca): ẩn Thêm/Sửa/Xóa, nhấp đôi mở chỉ đọc, khóa ô và chặn lưu",
+                    Check("Nhân sự §5 #7 (UI chỉ có quyền Xem ca): ẩn Thêm/Sửa/Xóa/Thùng rác, khóa Mặc định, nhấp đôi mở chỉ đọc và chặn lưu",
                         hiddenCrud && roOpened && roLocked && roNoSave && saveBlocked && afterName == origName,
                         "hid=" + hiddenCrud + ", ro=" + roOpened + ", lock=" + roLocked + ", noSave=" + roNoSave + ", blk=" + saveBlocked);
                     host.Close();
@@ -304,39 +273,39 @@ namespace Kazuko_FnB.UI.Diagnostics
             finally { AppSession.Current = prev; }
         }
 
-        private static void TestShiftLiveThemeSwitch(string db, string shiftTableId)
+        private static void TestShiftLiveThemeSwitch()
         {
             var themes = new List<ThemeTokens>(BuiltInThemes.All());
             ThemeTokens tA = themes[0];
             ThemeTokens tB = themes.Count > 1 ? themes[1] : themes[0];
 
             ThemeManager.Apply(tA);
-            using (var host = MakeOffscreenHost())
+            using (CatalogHostDialog host = ShiftCatalogView.CreateHostDialog(AppSession.Current, null))
             using (var dlg = new ShiftEditDialog(AppSession.Current, null, false))
             {
-                var view = new CatalogView(db, shiftTableId, ShiftText.FunctionName) { Dock = DockStyle.Fill };
-                host.Controls.Add(view);
-                host.Show();
+                var view = (ShiftCatalogView)host.ContentViewForTest;
+                ShowDialogOffscreen(host);
                 dlg.SuppressPopup = true;
                 ShowDialogOffscreen(dlg);
                 try
                 {
                     ThemeManager.Apply(tB);
-                    view.ApplyTheme(tB, tB.Background);
                     Application.DoEvents();
 
                     DataGridView g = view.GridForTest;
                     bool cellColorOk = g.Rows.Count == 0
-                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
-                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
+                        || (g.Rows[0].Cells[1].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
+                            && g.Rows[0].Cells[1].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
+                    bool hostColorOk = host.BackColor == tB.Background && g.BackgroundColor == tB.Surface
+                        && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB) && cellColorOk;
                     bool dlgColorOk = dlg.BackColor == tB.Background
                         && dlg.ErrorLabelForTest.ForeColor == tB.Danger
                         && dlg.SalaryRateBoxForTest.BackColor == tB.Surface
                         && dlg.RateHintLabelForTest.ForeColor == tB.TextMuted;
 
-                    Check("Nhân sự §5 #7 (đổi bảng màu trực tiếp ca): ô lưới thực tế và ShiftEditDialog đổi đúng màu ThemeTokens",
-                        g.BackgroundColor == tB.Surface && cellColorOk && dlgColorOk,
-                        "grid=" + (g.BackgroundColor == tB.Surface) + ", cell=" + cellColorOk + ", dlg=" + dlgColorOk);
+                    Check("Nhân sự §5 #7 (đổi bảng màu trực tiếp ca): hộp danh mục, ô lưới thực tế và ShiftEditDialog đổi đúng màu ThemeTokens",
+                        hostColorOk && dlgColorOk,
+                        "host=" + hostColorOk + ", cell=" + cellColorOk + ", dlg=" + dlgColorOk);
                 }
                 finally
                 {

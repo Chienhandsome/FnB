@@ -171,6 +171,7 @@ namespace Kazuko_FnB.Data
                     "AND COALESCE(T.STATUS, 0) = @St " +
                     "AND T.DLYDOTHUCHIID IS NOT NULL AND T.DLYDOTHUCHIID <> '' " +
                     "AND COALESCE(L.LALYDOTHU, 0) <> 30 " +
+                    "AND COALESCE(L.ITEMTYPE, 0) NOT IN (1, 2) " +
                     "ORDER BY T.TIMECREATED DESC",
                     "@St", ActiveStatus);
                 return DbHelper.Str(v);

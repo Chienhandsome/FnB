@@ -156,7 +156,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     restored.Ok && afterRestore != null && afterRestore.Status == RecycleBin.ActiveStatus && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI ShiftCatalogView + RecycleBinDialog.
                 var shUi = new ShiftRow
                 {
                     Name = "Ca UI Thùng Rác " + tag,
@@ -165,8 +165,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     SalaryRate = 100m
                 };
                 shUiId = svc.Save(shUi).SavedId;
-                VerifyCatalogTrashUi(db, ShiftText.TableName, ShiftText.FunctionName, ShiftText.FunctionName,
-                    shUiId, shAId, shUi.Name,
+                VerifySimpleCatalogTrashUi(db, admin, s => new ShiftCatalogView(s),
+                    "", ShiftText.FunctionName, shUiId, shAId,
                     id => { ShiftRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác Ca §5 (e)");
             }
@@ -242,11 +242,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     restored.Ok && afterRestore != null && afterRestore.Status == RecycleBin.ActiveStatus && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI CashReasonCatalogView + RecycleBinDialog.
                 var rUi = new CashReasonRow { Name = "Lý Do UI TR " + tag, IsIncome = false };
                 rUiId = repo.Save(rUi, "selftest_tr2").SavedId;
-                VerifyCatalogTrashUi(db, "DLYDOTHUCHI", VoucherConstants.FunctionReasonCatalog, VoucherConstants.FunctionReasonCatalog,
-                    rUiId, rAId, rUi.Name,
+                VerifySimpleCatalogTrashUi(db, AppSession.Current, s => new CashReasonCatalogView(s),
+                    "", VoucherConstants.FunctionReasonCatalog, rUiId, rAId,
                     id => { CashReasonRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác Lý do §5 (e)");
             }
@@ -315,11 +315,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     restored.Ok && afterRestore != null && afterRestore.Status == RecycleBin.ActiveStatus && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI BankAccountCatalogView + RecycleBinDialog.
                 var bUi = new BankAccountRow { Name = "TK NH UI TR " + tag };
                 bUiId = repo.Save(bUi, "selftest_tr2").SavedId;
-                VerifyCatalogTrashUi(db, "DTAIKHOANNGANHANG", VoucherConstants.FunctionBankAccountCatalog, VoucherConstants.FunctionBankAccountCatalog,
-                    bUiId, bAId, bUi.Name,
+                VerifySimpleCatalogTrashUi(db, AppSession.Current, s => new BankAccountCatalogView(s),
+                    "", VoucherConstants.FunctionBankAccountCatalog, bUiId, bAId,
                     id => { BankAccountRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác TKNH §5 (e)");
             }

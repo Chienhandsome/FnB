@@ -304,7 +304,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // (e) UI WarehouseCatalogView + RecycleBinDialog.
                 var wUi = new WarehouseRow { Name = "Kho UI Thùng Rác " + tag, StoreId = storeId };
                 whUiId = svc.Save(wUi).SavedId;
-                VerifyWarehouseCatalogTrashUi(db, admin, whUiId, whAId,
+                VerifySimpleCatalogTrashUi(db, admin, s => new WarehouseCatalogView(s),
+                    WarehouseText.FunctionId, WarehouseText.FunctionName, whUiId, whAId,
                     id => { WarehouseRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác Kho §5 (e)");
             }
@@ -321,12 +322,16 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static void VerifyWarehouseCatalogTrashUi(
-            string db, UserSession admin, string targetId, string activeId, Func<string, int?> loadStatus, string prefix)
+        private static void VerifySimpleCatalogTrashUi(
+            string db, UserSession admin, Func<UserSession, SimpleCatalogView> createView,
+            string functionId, string functionName,
+            string targetId, string activeId, Func<string, int?> loadStatus, string prefix)
         {
             using (var host = MakeOffscreenHost())
             {
-                var view = new WarehouseCatalogView(admin) { Dock = DockStyle.Fill, SuppressPopupForTest = true };
+                SimpleCatalogView view = createView(admin);
+                view.Dock = DockStyle.Fill;
+                view.SuppressPopupForTest = true;
                 host.Controls.Add(view);
                 host.Show();
                 Application.DoEvents();
@@ -359,16 +364,16 @@ namespace Kazuko_FnB.UI.Diagnostics
                         }
                         finally { trash.Close(); }
                     }
-                    Check(prefix + " (Thùng rác Admin): chỉ hiện kho -30 và xóa vĩnh viễn hẳn khỏi DB",
+                    Check(prefix + " (Thùng rác Admin): chỉ hiện mục -30 và xóa vĩnh viễn hẳn khỏi DB",
                         foundTarget && !foundActive && adminDelVisible && loadStatus(targetId) == null,
                         "target=" + foundTarget + ", active=" + foundActive + ", after=" + loadStatus(targetId));
                 }
                 finally { host.Close(); }
             }
             var staffPerms = new FunctionPermissions(false);
-            staffPerms.Add(WarehouseText.FunctionId, WarehouseText.FunctionName, RoleModes.View | RoleModes.Add | RoleModes.Edit | RoleModes.Remove);
-            var staff = new UserSession { UserId = "u_staff_wh", IsAdmin = false, DatabasePath = db, Permissions = staffPerms };
-            using (var viewStaff = new WarehouseCatalogView(staff))
+            staffPerms.Add(functionId, functionName, RoleModes.View | RoleModes.Add | RoleModes.Edit | RoleModes.Remove);
+            var staff = new UserSession { UserId = "u_staff_sc", IsAdmin = false, DatabasePath = db, Permissions = staffPerms };
+            using (SimpleCatalogView viewStaff = createView(staff))
             using (RecycleBinDialog trashStaff = viewStaff.CreateTrashDialogForTest())
             {
                 ShowDialogOffscreen(trashStaff);

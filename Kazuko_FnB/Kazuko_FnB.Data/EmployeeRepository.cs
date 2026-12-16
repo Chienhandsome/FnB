@@ -105,7 +105,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    "SELECT ID, NAME FROM DCALAMVIEC WHERE STATUS = @S ORDER BY NAME",
+                    "SELECT ID, NAME FROM DCALAMVIEC WHERE STATUS = @S AND " + ShiftRepository.ShiftItemFilter + " ORDER BY NAME",
                     "@S", ActiveStatus);
                 var list = new List<LookupItem>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -119,7 +119,7 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(shiftId))
                 return false;
             int n = DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DCALAMVIEC WHERE ID = @I AND STATUS = @S",
+                "SELECT COUNT(*) FROM DCALAMVIEC WHERE ID = @I AND STATUS = @S AND " + ShiftRepository.ShiftItemFilter,
                 "@I", shiftId, "@S", ActiveStatus));
             return n > 0;
         }

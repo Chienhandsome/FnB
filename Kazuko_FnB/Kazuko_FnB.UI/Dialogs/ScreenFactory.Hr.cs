@@ -22,15 +22,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new CatalogView(session.DatabasePath, stableId,
                         string.IsNullOrWhiteSpace(node.Title) ? EmployeeText.FunctionName : node.Title);
             }
-            if (IsShiftCatalogMenu(node, session))
-            {
-                string stableId = !string.IsNullOrEmpty(node.StableDescId)
-                    ? node.StableDescId
-                    : new CatalogRepository(session.DatabasePath).FindIdByTable(ShiftText.TableName);
-                if (!string.IsNullOrEmpty(stableId))
-                    return new CatalogView(session.DatabasePath, stableId,
-                        string.IsNullOrWhiteSpace(node.Title) ? ShiftText.FunctionName : node.Title);
-            }
             if (IsRewardPenaltyMenu(node, session))
             {
                 string stableId = !string.IsNullOrEmpty(node.StableDescId)

@@ -8,34 +8,65 @@ using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Nạp dữ liệu, giá trị mặc định, Thêm/Sửa/Xem/Xóa và Thùng rác của <see cref="WarehouseCatalogView"/>.</summary>
-    internal sealed partial class WarehouseCatalogView
+    /// <summary>Nạp dữ liệu, giá trị mặc định, Thêm/Sửa/Xem/Xóa và Thùng rác dùng chung của <see cref="SimpleCatalogView"/>.</summary>
+    internal abstract partial class SimpleCatalogView
     {
+        protected abstract IList<SimpleCatalogItem> LoadActiveRows();
+        protected abstract IList<LookupItem> LoadRecycledRows();
+        protected abstract string LoadDefaultId();
+        protected abstract void SaveDefaultId(string id);
+        protected abstract void OpenEditDialog(string id, bool readOnly, Action<string> onSaved);
+        protected abstract string MoveToRecycle(string id);
+        protected abstract string RestoreFromRecycle(string id);
+        protected abstract string DeletePermanently(string id);
+
+        protected virtual string FormatRowDisplayName(SimpleCatalogItem row)
+        {
+            string name = row == null ? "" : (row.Name ?? "");
+            if (row != null && row.IndentLevel > 0)
+                return new string(' ', row.IndentLevel * 4) + name;
+            return name;
+        }
+
+        protected virtual void PopulateGridRows(IList<SimpleCatalogItem> rows, Dictionary<string, Image> thumbs, string selectId)
+        {
+            _grid.Rows.Clear();
+            if (rows == null)
+                return;
+            foreach (SimpleCatalogItem row in rows)
+            {
+                Image thumb = null;
+                if (!string.IsNullOrEmpty(row.ImageId))
+                    thumbs.TryGetValue(row.ImageId, out thumb);
+                int index = _grid.Rows.Add(thumb, FormatRowDisplayName(row));
+                _grid.Rows[index].Tag = row.Id;
+                if (string.Equals(row.Id, selectId, StringComparison.Ordinal))
+                    _grid.CurrentCell = _grid.Rows[index].Cells[1];
+            }
+        }
+
         internal void Reload(string selectId)
         {
             try
             {
-                List<WarehouseRow> rows = _service.LoadAll();
-                string defaultId = _service.LoadDefaultId();
+                IList<SimpleCatalogItem> rows = LoadActiveRows() ?? new List<SimpleCatalogItem>();
+                string defaultId = ShowDefaultBar ? LoadDefaultId() : null;
                 Dictionary<string, Image> thumbs = LoadThumbs(rows);
-                _grid.Rows.Clear();
-                _default.Items.Clear();
-                _default.Items.Add(new LookupItem { Id = null, Name = "" });
-                int defaultIndex = 0;
-                foreach (WarehouseRow row in rows)
+                PopulateGridRows(rows, thumbs, selectId);
+
+                if (ShowDefaultBar)
                 {
-                    Image thumb = null;
-                    if (!string.IsNullOrEmpty(row.ImageId))
-                        thumbs.TryGetValue(row.ImageId, out thumb);
-                    int index = _grid.Rows.Add(thumb, row.Name ?? "");
-                    _grid.Rows[index].Tag = row.Id;
-                    if (string.Equals(row.Id, selectId, StringComparison.Ordinal))
-                        _grid.CurrentCell = _grid.Rows[index].Cells[1];
-                    _default.Items.Add(new LookupItem { Id = row.Id, Name = row.Name ?? "" });
-                    if (string.Equals(row.Id, defaultId, StringComparison.Ordinal))
-                        defaultIndex = _default.Items.Count - 1;
+                    _default.Items.Clear();
+                    _default.Items.Add(new LookupItem { Id = null, Name = "" });
+                    int defaultIndex = 0;
+                    foreach (SimpleCatalogItem row in rows)
+                    {
+                        _default.Items.Add(new LookupItem { Id = row.Id, Name = row.Name ?? "" });
+                        if (string.Equals(row.Id, defaultId, StringComparison.Ordinal))
+                            defaultIndex = _default.Items.Count - 1;
+                    }
+                    _default.SelectedIndex = defaultIndex;
                 }
-                _default.SelectedIndex = defaultIndex;
             }
             catch (DataAccessException ex)
             {
@@ -69,13 +100,15 @@ namespace Kazuko_FnB.UI
             _btnRemove.Enabled = _canRemove && hasRow;
         }
 
-        private Dictionary<string, Image> LoadThumbs(List<WarehouseRow> rows)
+        private Dictionary<string, Image> LoadThumbs(IList<SimpleCatalogItem> rows)
         {
             DisposeThumbs();
             var result = new Dictionary<string, Image>(StringComparer.Ordinal);
+            if (rows == null || _session == null || string.IsNullOrEmpty(_session.DatabasePath))
+                return result;
             var ids = new HashSet<string>(StringComparer.Ordinal);
-            foreach (WarehouseRow r in rows)
-                if (!string.IsNullOrEmpty(r.ImageId))
+            foreach (SimpleCatalogItem r in rows)
+                if (r != null && !string.IsNullOrEmpty(r.ImageId))
                     ids.Add(r.ImageId);
             if (ids.Count == 0)
                 return result;
@@ -95,7 +128,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception)
             {
-                // Ảnh hỏng hoặc không đọc được: danh sách vẫn hiện tên kho.
+                // Ảnh hỏng hoặc không đọc được: danh sách vẫn hiện tên.
             }
             return result;
         }
@@ -109,12 +142,12 @@ namespace Kazuko_FnB.UI
 
         private void SaveDefault()
         {
-            if (!_canEdit)
+            if (!_canEdit || !ShowDefaultBar)
                 return;
             var item = _default.SelectedItem as LookupItem;
             try
             {
-                _service.SaveDefaultId(item == null ? null : item.Id);
+                SaveDefaultId(item == null ? null : item.Id);
             }
             catch (DataAccessException ex)
             {
@@ -126,7 +159,7 @@ namespace Kazuko_FnB.UI
         private void Add()
         {
             if (_canAdd)
-                ShowEditor(null, false);
+                OpenEditDialog(null, false, delegate(string savedId) { Reload(savedId); });
         }
 
         private void Edit()
@@ -134,10 +167,10 @@ namespace Kazuko_FnB.UI
             string id = SelectedId;
             if (id == null || !_canEdit)
                 return;
-            ShowEditor(id, false);
+            OpenEditDialog(id, false, delegate(string savedId) { Reload(savedId); });
         }
 
-        /// <summary>Nhấp đôi hoặc F4: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc (Q4).</summary>
+        /// <summary>Nhấp đôi hoặc F4: có quyền Sửa thì mở sửa; chỉ có quyền Xem thì mở chỉ đọc.</summary>
         private void OpenSelected()
         {
             string id = SelectedId;
@@ -145,24 +178,11 @@ namespace Kazuko_FnB.UI
                 return;
             if (_canEdit)
             {
-                ShowEditor(id, false);
+                OpenEditDialog(id, false, delegate(string savedId) { Reload(savedId); });
                 return;
             }
             if (_canView)
-                ShowEditor(id, true);
-        }
-
-        private void ShowEditor(string id, bool readOnly)
-        {
-            using (var dlg = new WarehouseEditDialog(_session, id, readOnly))
-            {
-                if (!readOnly)
-                    dlg.Saved += delegate { Reload(dlg.SavedId); };
-                if (EditDialogOpenerForTest != null)
-                    EditDialogOpenerForTest(dlg);
-                else
-                    dlg.ShowDialog(FindForm());
-            }
+                OpenEditDialog(id, true, null);
         }
 
         private void Remove()
@@ -172,19 +192,19 @@ namespace Kazuko_FnB.UI
                 return;
             if (!SuppressPopupForTest && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
                 return;
-            WarehouseDeleteResult res;
+            string error;
             try
             {
-                res = _service.MoveToRecycle(id);
+                error = MoveToRecycle(id);
             }
             catch (DataAccessException ex)
             {
                 ShowWarning("Không xóa được dữ liệu: " + ex.Message, true);
                 return;
             }
-            if (!res.Ok)
+            if (!string.IsNullOrEmpty(error))
             {
-                ShowWarning(res.ErrorMessage, false);
+                ShowWarning(error, false);
                 return;
             }
             LastMessageForTest = null;
@@ -199,8 +219,8 @@ namespace Kazuko_FnB.UI
         private RecycleBinDialog CreateTrashDialog()
         {
             return new RecycleBinDialog(
-                WarehouseText.Kind,
-                LoadTrashItems,
+                CatalogKindName,
+                LoadTrashItemsSafe,
                 RestoreFromTrash,
                 DeletePermanentlyFromTrash,
                 name => RecycleText.RestoreConfirm(1),
@@ -221,31 +241,46 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private IList<LookupItem> LoadTrashItems()
+        private IList<LookupItem> LoadTrashItemsSafe()
         {
-            var list = new List<LookupItem>();
-            foreach (WarehouseRow row in _service.LoadRecycled())
-                list.Add(new LookupItem { Id = row.Id, Name = row.Name ?? "" });
-            return list;
+            return LoadRecycledRows() ?? new List<LookupItem>();
         }
 
         private string RestoreFromTrash(string id)
         {
-            WarehouseDeleteResult res = _service.Restore(id);
-            return res.Ok ? null : (res.ErrorMessage ?? "Không khôi phục được dữ liệu.");
+            try
+            {
+                string error = RestoreFromRecycle(id);
+                return string.IsNullOrEmpty(error) ? null : error;
+            }
+            catch (DataAccessException ex)
+            {
+                return "Không khôi phục được dữ liệu: " + ex.Message;
+            }
         }
 
         private string DeletePermanentlyFromTrash(string id)
         {
             if (!CanDeletePermanently)
                 return RecycleText.PermanentDeleteAdminOnly;
-            WarehouseDeleteResult res = _service.Delete(id);
-            if (!res.Ok)
-                LastMessageForTest = res.ErrorMessage;
-            return res.Ok ? null : (res.ErrorMessage ?? "Không xóa được dữ liệu.");
+            string error;
+            try
+            {
+                error = DeletePermanently(id);
+            }
+            catch (DataAccessException ex)
+            {
+                error = "Không xóa được dữ liệu: " + ex.Message;
+            }
+            if (!string.IsNullOrEmpty(error))
+            {
+                LastMessageForTest = error;
+                return error;
+            }
+            return null;
         }
 
-        private void ShowWarning(string message, bool isError)
+        protected void ShowWarning(string message, bool isError)
         {
             LastMessageForTest = message;
             if (SuppressPopupForTest)
