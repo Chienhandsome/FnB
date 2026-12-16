@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private bool _filling;
 
         public CatalogFilterDialog(CatalogFilterSetup setup)
-            : base("Thiết lập bộ lọc", "", 820, 560)
+            : base("Thiết lập bộ lọc", "", 900, 600)
         {
             _setup = setup;
             _used = setup.Items.Select(i => new CatalogFilterItem { ColId = i.ColId, Key = i.Key, DefaultValue = i.DefaultValue }).ToList();
@@ -66,48 +66,48 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             float s = Dpi;
             Font font = AppFonts.Body(10f);
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 3 };
+            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 2 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104 * s));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132 * s));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 26 * s));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42 * s));
 
-            table.Controls.Add(NewLabel("Cột không sử dụng", font), 0, 0);
-            table.Controls.Add(NewLabel("Cột đang sử dụng", font), 2, 0);
-            _left.Columns.Add("data", "Dữ liệu");
-            _right.Columns.Add("data", "Dữ liệu");
+            _left.Columns.Add("data", "Cột không sử dụng");
+            _right.Columns.Add("data", "Cột đang sử dụng");
             _right.Columns.Add("value", "Giá trị ban đầu");
             foreach (DataGridView g in new[] { _left, _right })
             {
                 g.Font = font;
+                g.RowTemplate.Height = (int)(32 * s);
+                g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+                g.ColumnHeadersHeight = (int)(34 * s);
                 foreach (DataGridViewColumn c in g.Columns)
                 {
                     c.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     c.SortMode = DataGridViewColumnSortMode.NotSortable;
                 }
-                g.CellFormatting += FormatChoiceColumn;
+                g.CellPainting += PaintColumnName;
             }
-            _right.Columns[0].FillWeight = 60;
-            _right.Columns[1].FillWeight = 40;
-            table.Controls.Add(_left, 0, 1);
-            table.Controls.Add(_right, 2, 1);
-            table.Controls.Add(Stack(_add, _remove), 1, 1);
-            table.Controls.Add(Stack(_up, _down), 3, 1);
+            _right.Columns[0].FillWeight = 57;
+            _right.Columns[1].FillWeight = 43;
+            table.Controls.Add(_left, 0, 0);
+            table.Controls.Add(_right, 2, 0);
+            table.Controls.Add(Stack(_add, _remove), 1, 0);
+            table.Controls.Add(Stack(_up, _down), 3, 0);
 
             _find.Dock = DockStyle.Fill;
             _find.Placeholder = "Tìm cột...";
             _find.Inner.Font = font;
-            table.Controls.Add(_find, 0, 2);
+            table.Controls.Add(_find, 0, 1);
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-            bottom.Controls.Add(NewLabel("Giá trị ban đầu:", font, (int)(130 * s), (int)(32 * s)));
+            bottom.Controls.Add(NewLabel("Giá trị ban đầu:", font, (int)(120 * s), (int)(32 * s)));
             _default.Font = font;
             foreach (string d in DefaultChoices)
                 _default.Items.Add(d);
-            bottom.Controls.Add(new FieldFrame(_default, 0) { Size = new Size((int)(190 * s), (int)(32 * s)) });
-            table.Controls.Add(bottom, 2, 2);
+            bottom.Controls.Add(new FieldFrame(_default, 0) { Size = new Size((int)(170 * s), (int)(32 * s)) });
+            table.Controls.Add(bottom, 2, 1);
             Body.Controls.Add(table);
 
             _add.Click += delegate { AddSelected(); };
@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             float s = Dpi;
             var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-            panel.Padding = new Padding((int)(4 * s), (int)(80 * s), 0, 0);
+            panel.Padding = new Padding((int)(4 * s), (int)(100 * s), 0, 0);
             int width = first == _add ? (int)(92 * s) : (int)(122 * s);
             foreach (FlatButton b in new[] { first, second })
             {
@@ -150,14 +150,54 @@ namespace Kazuko_FnB.UI.Dialogs
             return panel;
         }
 
-        private void FormatChoiceColumn(object sender, DataGridViewCellFormattingEventArgs e)
+        protected override void ApplyDialogTheme()
+        {
+            base.ApplyDialogTheme();
+            ThemeTokens t = ThemeManager.Current;
+            float s = Dpi;
+            // Danh sách chọn cột: chữ canh trái có lề, dòng đang chọn tô nhạt để màu ô chọn vẫn đọc được.
+            Color selected = Draw.Mix(t.Surface, t.Primary, 0.18f);
+            var pad = new Padding((int)(8 * s), 0, (int)(4 * s), 0);
+            foreach (DataGridView g in new[] { _left, _right })
+            {
+                g.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+                g.ColumnHeadersDefaultCellStyle.Padding = pad;
+                g.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+                foreach (DataGridViewCellStyle style in new[] { g.DefaultCellStyle, g.AlternatingRowsDefaultCellStyle })
+                {
+                    style.Padding = pad;
+                    style.SelectionBackColor = selected;
+                    style.SelectionForeColor = t.Text;
+                }
+            }
+        }
+
+        /// <summary>Tên cột đậm nhạt hai phần: tên trường (cột chọn thì màu chủ đạo), tên bảng mờ.</summary>
+        private void PaintColumnName(object sender, DataGridViewCellPaintingEventArgs e)
         {
             var grid = (DataGridView)sender;
             if (e.RowIndex < 0 || e.ColumnIndex != 0)
                 return;
             var column = grid.Rows[e.RowIndex].Tag as CatalogFilterColumn;
-            if (column != null && column.Kind == CatalogFilterKind.Choice)
-                e.CellStyle.ForeColor = ThemeManager.Current.Primary;
+            if (column == null)
+                return;
+
+            ThemeTokens t = ThemeManager.Current;
+            e.Paint(e.CellBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+            const TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
+                | TextFormatFlags.NoPadding;
+            int pad = (int)(8 * Dpi);
+            var area = new Rectangle(e.CellBounds.X + pad, e.CellBounds.Y, e.CellBounds.Width - pad * 2, e.CellBounds.Height);
+            TextRenderer.DrawText(e.Graphics, column.Caption, e.CellStyle.Font, area,
+                column.Kind == CatalogFilterKind.Choice ? t.Primary : t.Text, flags);
+            // Đo không kèm cờ cắt "…": kèm theo thì bề rộng trả về bị co, hai phần chữ đè lên nhau.
+            int used = TextRenderer.MeasureText(e.Graphics, column.Caption, e.CellStyle.Font, new Size(int.MaxValue, area.Height),
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width + (int)(6 * Dpi);
+            if (used < area.Width)
+                TextRenderer.DrawText(e.Graphics, column.TableCaption, e.CellStyle.Font,
+                    new Rectangle(area.X + used, area.Y, area.Width - used, area.Height), t.TextMuted, flags);
+            e.Handled = true;
         }
 
         private void FillLeft(string selectColId)

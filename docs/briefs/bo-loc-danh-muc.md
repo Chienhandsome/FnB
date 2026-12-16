@@ -8,7 +8,13 @@
 - Chưa kiểm: cột định lượng (bản chép không có dữ liệu khớp để thử), chọn nhóm cha, tài khoản không phải Admin,
   app gốc đọc cấu hình do bản mới lưu, lưu vết sau khi lưu, ghép ô lọc với F3 và nút cây, bấm tay.
 - Selftest: một lần chạy ngoài ý muốn (quên `-SkipSelfTest`): 2530 đạt, 1 lỗi "Trạm mặc định [Nghiệm thu 2]" (nguyên nhân và cách sửa: `tram-mac-dinh.md`).
-- Còn lại: đợt 2 (danh mục cây khác), đợt 3 (màn danh sách, cần duyệt riêng).
+- Đợt 2 (16/12, Claude viết vì ít code): Bàn/Phòng, Đợt khuyến mại, Voucher, Thẻ trả trước, Mật khẩu wifi.
+  Màn nào có khung cây thì có bánh răng. Sửa kèm: cột giờ (`SCOLUMN.FORMAT=TIME`) không vào bộ lọc; ô Từ/Đến đủ rộng.
+  Đã kiểm trên bản chép có thêm dòng mẫu: 5 màn lọc chữ đúng, voucher lọc ngày đúng biên. Chưa bấm tay, chưa chạy selftest.
+- Còn lại: đợt 3 (màn danh sách, cần duyệt riêng). Thưởng phạt, Thông báo sửa chữa không có cây nên chưa có bánh răng.
+
+- 16/12 (sau `9d11464`): Chiến xem hộp thiết lập, bảo làm đẹp hai bảng: dòng cao hơn, tiêu đề cột thay nhãn rời, tên bảng chữ mờ,
+  dòng chọn tô nhạt, hộp 900×600. Build, Test-Rules đạt, xem ảnh dựng; chưa bấm thử.
 
 ## Ghi chú app gốc
 

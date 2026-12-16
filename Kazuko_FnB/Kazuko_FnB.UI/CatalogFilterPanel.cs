@@ -285,12 +285,14 @@ namespace Kazuko_FnB.UI
                     e.Flag.SetBounds(x, y, e.Flag.Width, e.Flag.Height);
                 else
                 {
+                    // "Từ"/"Đến" nằm cuối cột nhãn để ô ngày đủ rộng cho dd/MM/yyyy.
                     int small = (int)(34 * s);
-                    e.FromLabel.SetBounds(x, y, small, row - (int)(4 * s));
-                    e.From.SetBounds(x + small, y, w - small, e.From.Height);
+                    e.Caption.Width = labelW - pad - small;
+                    e.FromLabel.SetBounds(x - small, y, small, row - (int)(4 * s));
+                    e.From.SetBounds(x, y, w, e.From.Height);
                     y += row;
-                    e.ToLabel.SetBounds(x, y, small, row - (int)(4 * s));
-                    e.To.SetBounds(x + small, y, w - small, e.To.Height);
+                    e.ToLabel.SetBounds(x - small, y, small, row - (int)(4 * s));
+                    e.To.SetBounds(x, y, w, e.To.Height);
                 }
                 y += row;
             }

@@ -10,7 +10,7 @@ using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Bộ lọc theo cấu hình (nút bánh răng) của ba danh mục đợt 1.</summary>
+    /// <summary>Bộ lọc theo cấu hình (nút bánh răng) của các danh mục có cây nhóm (đợt 1 và 2).</summary>
     internal sealed partial class CatalogView
     {
         private const string ColFilterPass = "_flt";
@@ -24,7 +24,8 @@ namespace Kazuko_FnB.UI
 
         private void SetupCatalogFilters()
         {
-            if (!(_productMode || _customerMode || _supplierMode))
+            // Chỉ màn có khung cây bên trái mới có chỗ đặt nút bánh răng và ô lọc.
+            if (_split.Panel1Collapsed)
                 return;
             _filterData = null;
             _filterDataTable = null;
@@ -56,14 +57,15 @@ namespace Kazuko_FnB.UI
                 gear.Location = new Point(_treeHeader.Width - gear.Width - 4, (_treeHeader.Height - gear.Height) / 2);
                 _treeHeader.Controls.Add(gear);
             }
-            _filterPanel.CanConfigure = _canEdit;
+            _filterPanel.CanConfigure = _canEdit && FilterFunctionName() != null;
             _filterPanel.SetFields(_filterSetup, DateTime.Today);
             _filterPanel.ApplyTheme(_theme, _page);
         }
 
         private void ConfigureFilters()
         {
-            if (!_canEdit || _filterSetup == null)
+            string function = FilterFunctionName();
+            if (!_canEdit || function == null || _filterSetup == null)
                 return;
             try
             {
@@ -73,8 +75,6 @@ namespace Kazuko_FnB.UI
                 {
                     if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                         return;
-                    string function = _productMode ? ProductText.FunctionName
-                        : _customerMode ? CustomerText.FunctionName : SupplierText.FunctionName;
                     service.Save(latest, dialog.Items, AppSession.Current, function);
                 }
                 SetupCatalogFilters();
@@ -84,6 +84,20 @@ namespace Kazuko_FnB.UI
             {
                 Msg.Error(this, "Không lưu được cấu hình bộ lọc: " + ex.Message);
             }
+        }
+
+        /// <summary>Chức năng phân quyền (và lưu vết) của danh mục đang mở; null = không cho thiết lập.</summary>
+        private string FilterFunctionName()
+        {
+            if (_productMode) return ProductText.FunctionName;
+            if (_roomMode) return RoomRules.FunctionName;
+            if (_customerMode) return CustomerText.FunctionName;
+            if (_supplierMode) return SupplierText.FunctionName;
+            if (_giftVoucherMode) return GiftVoucherText.FunctionName;
+            if (_prepaidCardMode) return PrepaidCardText.FunctionName;
+            if (_wifiPasswordMode) return WifiPasswordText.FunctionName;
+            if (_promotionMode) return PromotionText.FunctionName;
+            return null;
         }
 
         private void AppendCatalogFilterParts(List<string> parts)

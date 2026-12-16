@@ -110,7 +110,7 @@ namespace Kazuko_FnB.Data
                 return list;
             List<string> real = CatalogRepository.ReadTableColumns(conn, table);
             DataTable sc = DbHelper.Table(conn, null,
-                "SELECT c.ID, c.NAME, c.CAPTION, c.CONTROLTYPE, " +
+                "SELECT c.ID, c.NAME, c.CAPTION, c.CONTROLTYPE, c.FORMAT, " +
                 "(SELECT r.NAME FROM STABLEDESC r WHERE r.ID = c.REFTABLEID) AS REFNAME " +
                 "FROM SCOLUMN c WHERE c.STABLEDESCID = @id AND c.STATUS = 30", "@id", stableDescId);
             var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -128,7 +128,7 @@ namespace Kazuko_FnB.Data
                     kind = CatalogFilterKind.Text;
                 else if (control == "CheckBox")
                     kind = CatalogFilterKind.Flag;
-                else if (control == "Date")
+                else if (control == "Date" && !string.Equals(Text(r["FORMAT"], ""), "TIME", StringComparison.OrdinalIgnoreCase)) // cột giờ cũng khai là Date
                     kind = CatalogFilterKind.Date;
                 else if (control == "Lookup" && CatalogRepository.IsIdentifier(refTable)
                          && CatalogRepository.TableExists(conn, refTable))
