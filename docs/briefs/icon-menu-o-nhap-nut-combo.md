@@ -1,15 +1,16 @@
 # Brief: icon menu chuột phải, ô nhập textfield, nút Sửa combobox
 
-Spec: [`../specs/icon-menu-o-nhap-nut-combo/index.md`](../specs/icon-menu-o-nhap-nut-combo/index.md). Base `03299a5`.
+Spec: [`../specs/icon-menu-o-nhap-nut-combo/index.md`](../specs/icon-menu-o-nhap-nut-combo/index.md).
 
 ## Đã làm (16/12)
-- Khảo sát mã, Chiến chốt hướng (menu nào cũng có icon; Sửa mờ khi chưa chọn/không quyền; Thêm · Sửa · Tải · Danh mục; làm cả các lưới nhập khác).
-- Viết spec, Chiến duyệt 16/12. Chưa commit.
+- Spec duyệt và push `fa6b8d6`.
+- Đợt 1 icon menu chuột phải: `8694d78` (agy `claude-sonnet-5-5-high`; Claude thêm 4 luật nhãn và 8 PNG).
+- Model agy (Chiến chốt vì Gemini sắp hết hạn mức; ngoại lệ quy tắc 4 `model-agy.md`, chỉ việc này): đợt 1, 2 Sonnet; đợt 3 `claude-opus-5-5-high`.
 
 ## Còn
-- Chờ Chiến báo selftest chạy xong, rồi giao agy 3 đợt.
-- Model agy (Chiến chốt 16/12 vì Gemini sắp hết hạn mức; ngoại lệ quy tắc 4 của `model-agy.md`, chỉ việc này): đợt 1, 2 `claude-sonnet-5-5-high`; đợt 3 `claude-opus-5-5-high`.
+- Đợt 2 (ô nhập trên lưới, Thêm nhanh bàn), đợt 3 (nút Sửa combobox).
+- Chiến bấm thử đợt 1.
 
 ## Chưa kiểm
-- Chưa sửa code, chưa build.
-- Danh sách lưới có ô nhập dựa trên tìm mã, chưa mở app đối chiếu.
+- Không chạy selftest. Chưa xem ở 125% DPI, chưa mở app: ảnh menu dựng từ bản build với mục mẫu.
+- Mục không khớp bảng (tên cột trong "Sắp xếp theo", tên tab tràn) hiện ô glyph cam mặc định.
