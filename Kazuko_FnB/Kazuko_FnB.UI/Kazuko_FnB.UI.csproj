@@ -484,6 +484,9 @@
     <Compile Include="ActivityLogView.LogGrid.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ActivityLogView.GridMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ActivityLogView.Footer.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -494,6 +497,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ItemSalesView.TreeImages.cs" />
+    <Compile Include="ItemSalesView.Summary.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="RevenueReportView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -557,6 +563,10 @@
     <Compile Include="Dialogs\ScreenFactory.Reports.cs" />
     <Compile Include="ReportBrowser\ReportParameterSnapshot.cs" />
     <Compile Include="ReportBrowser\ReportBrowserIndex.cs" />
+    <Compile Include="ReportBrowser\ReportDisplayName.cs" />
+    <Compile Include="ReportBrowser\ReportTreeView.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ReportBrowser\ReportBrowserView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -571,9 +581,6 @@
     </Compile>
     <Compile Include="TableIconCache.cs" />
     <Compile Include="TableTileButton.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="TableMapView.Legend.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="TableMapView.Menu.cs">
@@ -644,9 +651,6 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.CatalogLink.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="SalesManageView.NoBill.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.Compact.cs">
@@ -1962,6 +1966,21 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="RoomTypeCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.Toolbar.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.Grid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.GridMouse.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.GridPaint.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BookingCalendarView.GridBars.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="BookingCalendarView.CatalogLink.cs">

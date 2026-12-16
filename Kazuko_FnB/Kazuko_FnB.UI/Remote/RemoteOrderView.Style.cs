@@ -8,7 +8,7 @@ namespace Kazuko_FnB.UI
 {
     /// <summary>
     /// Kiểu thẻ "Trạng thái &amp; cài đặt" theo mẫu Chiến duyệt 14/12 (yeu-cau-14-12-toi.md #9):
-    /// chỉ "Lưu cổng" là nút cam đặc; các nút khác viền cam; "Hướng dẫn" nền nhạt; "Đổi mã kết nối" chữ đậm màu hơn;
+    /// "Lưu cổng" là nút cam đặc 3D; các nút còn lại cùng kiểu đặc 3D mỗi nút một màu theo vai trò;
     /// tiêu đề nhóm Kết nối / Quản lý có icon. Chỉ đổi giao diện, không đổi hành vi nút.
     /// </summary>
     internal sealed partial class RemoteOrderView
@@ -19,14 +19,17 @@ namespace Kazuko_FnB.UI
         {
             _chkEnabled.ApplyTheme(t);
 
-            foreach (FlatButton b in new[] { _btnNetSetup, _btnPing, _btnRotateKey, _btnVietQr })
-                StyleOutline(b, t);
-            StyleOutline(_btnGuide, t);
-            _btnGuide.FillColor = Draw.Mix(t.Surface, t.Primary, 0.12f);
-            _btnGuide.BorderColor = Draw.Mix(t.Surface, t.Primary, 0.45f);
-            _btnRotateKey.TextColor = Draw.Darken(t.Primary, 0.25f);
-            if (!_btnRotateKey.Font.Bold)
-                _btnRotateKey.Font = _boldFont;
+            // Cùng kiểu nút đặc 3D như "Lưu cổng", mỗi nút một màu theo vai trò (lấy từ token theme).
+            StyleSecondaryFilled(_btnNetSetup, t, t.RoleEdit);
+            StyleSecondaryFilled(_btnPing, t, t.RoleAdd);
+            StyleSecondaryFilled(_btnRotateKey, t, t.RolePrint);
+            StyleSecondaryFilled(_btnGuide, t, t.Neutral);
+            StyleSecondaryFilled(_btnVietQr, t, Draw.Mix(t.Info, t.Success, 0.5f));
+            _btnNetSetup.Icon = IconCatalog.Named("globe");
+            _btnPing.Icon = IconCatalog.Named("approve");
+            _btnRotateKey.Icon = IconCatalog.Named("key");
+            _btnGuide.Icon = IconCatalog.Named("faq");
+            _btnVietQr.Icon = IconCatalog.Named("paid");
 
             foreach (Label l in new[] { _lblSectionConnect, _lblSectionManage })
             {
@@ -41,11 +44,11 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private static void StyleOutline(FlatButton b, ThemeTokens t)
+        private static void StyleSecondaryFilled(FlatButton b, ThemeTokens t, Color fill)
         {
-            b.FillColor = t.Surface;
-            b.TextColor = t.Primary;
-            b.BorderColor = t.Primary;
+            b.FillColor = fill;
+            b.TextColor = t.OnPrimary;
+            b.BorderColor = Color.Empty;
             b.Invalidate();
         }
 

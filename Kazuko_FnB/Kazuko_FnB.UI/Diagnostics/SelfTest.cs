@@ -4090,7 +4090,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             view.FromDateValue.Date == dbToday && view.ToDateValue.Date == dbToday
                             && headersOk && noHeaderClip && treeOk && storeBlankFirst && radioDefaultCost
                             && view.GridForTest.ReadOnly && view.GridForTest.RowTemplate.Height >= 32
-                            && view.NetProfitValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Danger
+                            && view.NetProfitValueLabelForTest.ForeColor == Theme.ThemeManager.Current.OnPrimary
                             && view.NetProfitTooltipForTest.IndexOf("Thuế", StringComparison.OrdinalIgnoreCase) >= 0,
                             "db=" + dbToday.ToString("yyyy-MM-dd") + ", headers=" + headersOk + ", tree=" + treeOk + ", store0=" + storeBlankFirst);
 

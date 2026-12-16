@@ -21,3 +21,5 @@ POS TAP
 # File CSDL và bản sao lưu ở bất kỳ đâu (có thể chứa dữ liệu thật)
 *.[fF][dD][bB]
 *.[fF][bB][kK]
+/docs/work/soat-ui
+/temp

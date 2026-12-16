@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
             };
             _helpText.Font = _bodyFont;
             _helpText.Text =
-                "1. Chọn báo cáo ở cột trái: duyệt theo nhóm (Tất cả), chọn nhanh (Thường dùng) hoặc gõ tên (Tìm kiếm)." + Environment.NewLine + Environment.NewLine +
+                "1. Chọn báo cáo ở cột trái: mở nhóm để thấy báo cáo (Tất cả), chọn nhanh (Thường dùng) hoặc gõ tên (Tìm kiếm)." + Environment.NewLine + Environment.NewLine +
                 "2. Nhập tham số: khoảng ngày (mũi tên cạnh ô ngày có các mốc chọn nhanh), các ô lọc và mẫu in." + Environment.NewLine + Environment.NewLine +
                 "3. Bấm Hiển thị để mở báo cáo trong tab mới. Nháy đúp tên báo cáo để mở ngay với tham số mặc định." + Environment.NewLine + Environment.NewLine +
                 "4. Trong tab báo cáo: đổi lọc rồi bấm Tải dữ liệu (F5); dùng Xem trước, In hoặc Xuất Excel.";
@@ -99,6 +99,7 @@ namespace Kazuko_FnB.UI
                 return;
             DisposeParameterView();
             _currentReport = report;
+            _tree.Current = report;
             _reportName.Text = report == null ? "" : report.Title;
             _btnShow.Enabled = report != null;
 

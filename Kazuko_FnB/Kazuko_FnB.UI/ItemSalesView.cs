@@ -63,27 +63,6 @@ namespace Kazuko_FnB.UI
         private readonly Label _emptyLabel = new Label { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleCenter, Text = "Không có mặt hàng bán trong khoảng đã chọn", Visible = false };
         private readonly ThemedContextMenu _gridMenu;
 
-        // Khối tổng dưới (ẩn khi không có quyền Xem giá nhập)
-        private readonly Panel _bottomPanel = new Panel { Dock = DockStyle.Bottom, AutoSize = true };
-        private readonly TableLayoutPanel _summaryTable = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 6, RowCount = 7 };
-        private readonly Label _lblTotalSalesCaption = new Label { Text = "Tổng tiền bán:", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblTotalSalesValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblTotalCostCaption = new Label { Text = "Tổng tiền nhập", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblTotalCostValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblGrossProfitValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblGrossProfitCaption = new Label { Text = "(Tổng tiền lãi bán hàng)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblTimeChargeValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblTimeChargeCaption = new Label { Text = "(Tiền giờ)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblDiscountValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblDiscountCaption = new Label { Text = "(Tổng tiền giảm giá)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblServiceFeeValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblServiceFeeCaption = new Label { Text = "(Phí dịch vụ)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Label _lblTaxValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblTaxCaption = new Label { Text = "(Thuế)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Panel _netProfitDivider = new Panel { Dock = DockStyle.Fill };
-        private readonly Label _lblNetProfitValue = new Label { Text = "0", AutoSize = false, TextAlign = ContentAlignment.MiddleRight };
-        private readonly Label _lblNetProfitCaption = new Label { Text = "(Tổng tiền lãi)", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-
         private readonly ToolTip _tip = new ToolTip();
         private readonly Dictionary<string, int> _baseColWidths = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Font _bodyFont;
@@ -122,7 +101,7 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-            _netProfitFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 3f, FontStyle.Bold);
+            _netProfitFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 11f, FontStyle.Bold);
 
             _storeFrame = new FieldFrame(_cboStore, 0);
 
@@ -284,124 +263,6 @@ namespace Kazuko_FnB.UI
             _split.Panel2.Controls.Add(_emptyLabel);
             _split.Panel2.Controls.Add(_gridTitle);
             _grid.BringToFront();
-        }
-
-        private void BuildSummaryPanel(float s)
-        {
-            _bottomPanel.Padding = new Padding((int)(12 * s), (int)(8 * s), (int)(16 * s), (int)(10 * s));
-            _bottomPanel.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                using (var pen = new Pen(Draw.StrongBorder(_theme)))
-                    e.Graphics.DrawLine(pen, 0, 0, _bottomPanel.Width, 0);
-            };
-
-            int rowH = (int)(24 * s);
-            int netRowH = (int)(30 * s);
-            int divH = Math.Max(4, (int)(6 * s));
-
-            int salesCapW = MeasureLabelWidth("Tổng tiền bán:", _bodyFont, s);
-            int costCapW = MeasureLabelWidth("Tổng tiền nhập", _bodyFont, s);
-            int moneyW = Math.Max((int)(130 * s), MeasureLabelWidth("-999.999.999", _netProfitFont, s));
-            int rightCapW = Math.Max(
-                MeasureLabelWidth("(Tổng tiền lãi bán hàng)", _bodyFont, s),
-                MeasureLabelWidth("(Tổng tiền lãi)", _netProfitFont, s));
-
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, salesCapW));
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, moneyW));
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, costCapW + (int)(24 * s)));
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, moneyW));
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            _summaryTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, rightCapW));
-
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, divH));
-            _summaryTable.RowStyles.Add(new RowStyle(SizeType.Absolute, netRowH));
-
-            StyleSummaryLabel(_lblTotalSalesCaption, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTotalSalesValue, _headingFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTotalCostCaption, _bodyFont, DockStyle.Fill);
-            _lblTotalCostCaption.Padding = new Padding((int)(20 * s), 0, 0, 0);
-            StyleSummaryLabel(_lblTotalCostValue, _headingFont, DockStyle.Fill);
-
-            StyleSummaryLabel(_lblGrossProfitValue, _headingFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblGrossProfitCaption, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTimeChargeValue, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTimeChargeCaption, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblDiscountValue, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblDiscountCaption, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblServiceFeeValue, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblServiceFeeCaption, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTaxValue, _bodyFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblTaxCaption, _bodyFont, DockStyle.Fill);
-
-            StyleSummaryLabel(_lblNetProfitValue, _netProfitFont, DockStyle.Fill);
-            StyleSummaryLabel(_lblNetProfitCaption, _netProfitFont, DockStyle.Fill);
-
-            Padding rightValPad = new Padding(0, 0, (int)(10 * s), 0);
-            _lblGrossProfitValue.Padding = rightValPad;
-            _lblTimeChargeValue.Padding = rightValPad;
-            _lblDiscountValue.Padding = rightValPad;
-            _lblServiceFeeValue.Padding = rightValPad;
-            _lblTaxValue.Padding = rightValPad;
-            _lblNetProfitValue.Padding = rightValPad;
-
-            _netProfitDivider.Margin = new Padding((int)(12 * s), (int)(2 * s), 0, (int)(2 * s));
-            _netProfitDivider.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                int y = _netProfitDivider.Height / 2;
-                using (var pen = new Pen(Draw.StrongBorder(_theme)))
-                    e.Graphics.DrawLine(pen, 0, y, _netProfitDivider.Width, y);
-            };
-
-            // Hàng 0: Tổng tiền bán: [val] · Tổng tiền nhập [val] · [val] (Tổng tiền lãi bán hàng)
-            _summaryTable.Controls.Add(_lblTotalSalesCaption, 0, 0);
-            _summaryTable.Controls.Add(_lblTotalSalesValue, 1, 0);
-            _summaryTable.Controls.Add(_lblTotalCostCaption, 2, 0);
-            _summaryTable.Controls.Add(_lblTotalCostValue, 3, 0);
-            _summaryTable.Controls.Add(_lblGrossProfitValue, 4, 0);
-            _summaryTable.Controls.Add(_lblGrossProfitCaption, 5, 0);
-
-            // Hàng 1–4: 4 dòng xếp dọc
-            _summaryTable.Controls.Add(_lblTimeChargeValue, 4, 1);
-            _summaryTable.Controls.Add(_lblTimeChargeCaption, 5, 1);
-            _summaryTable.Controls.Add(_lblDiscountValue, 4, 2);
-            _summaryTable.Controls.Add(_lblDiscountCaption, 5, 2);
-            _summaryTable.Controls.Add(_lblServiceFeeValue, 4, 3);
-            _summaryTable.Controls.Add(_lblServiceFeeCaption, 5, 3);
-            _summaryTable.Controls.Add(_lblTaxValue, 4, 4);
-            _summaryTable.Controls.Add(_lblTaxCaption, 5, 4);
-
-            // Hàng 5: đường kẻ phân tách
-            _summaryTable.Controls.Add(_netProfitDivider, 4, 5);
-            _summaryTable.SetColumnSpan(_netProfitDivider, 2);
-
-            // Hàng 6: dòng cuối (Tổng tiền lãi) nổi bật
-            _summaryTable.Controls.Add(_lblNetProfitValue, 4, 6);
-            _summaryTable.Controls.Add(_lblNetProfitCaption, 5, 6);
-
-            // Tooltip P3 giải thích công thức Tổng tiền lãi
-            _tip.SetToolTip(_lblNetProfitValue, ItemSalesConstants.NetProfitFormulaTooltip);
-            _tip.SetToolTip(_lblNetProfitCaption, ItemSalesConstants.NetProfitFormulaTooltip);
-            _tip.SetToolTip(_bottomPanel, ItemSalesConstants.NetProfitFormulaTooltip);
-
-            _bottomPanel.Controls.Add(_summaryTable);
-        }
-
-        private static void StyleSummaryLabel(Label lbl, Font font, DockStyle dock)
-        {
-            lbl.Font = font;
-            lbl.Dock = dock;
-            lbl.Margin = Padding.Empty;
-            lbl.UseMnemonic = false;
-        }
-
-        private static int MeasureLabelWidth(string text, Font font, float s)
-        {
-            return TextRenderer.MeasureText(text ?? "", font).Width + (int)Math.Ceiling(14 * s);
         }
 
         private Label MakeFlowLabel(string text, float s)
@@ -766,23 +627,6 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void UpdateSummaryDisplay()
-        {
-            _lblTotalSalesValue.Text = FormatMoney(_summary.TotalSalesBeforeDiscount);
-            _lblTotalCostValue.Text = FormatMoney(_summary.TotalCost);
-            _lblGrossProfitValue.Text = FormatMoney(_summary.GrossSalesProfit);
-            _lblTimeChargeValue.Text = FormatMoney(_summary.TimeCharge);
-            _lblDiscountValue.Text = FormatMoney(_summary.TotalDiscount);
-            _lblServiceFeeValue.Text = FormatMoney(_summary.ServiceFee);
-            _lblTaxValue.Text = FormatMoney(_summary.Tax);
-            _lblNetProfitValue.Text = FormatMoney(_summary.NetProfit);
-        }
-
-        private static string FormatMoney(decimal value)
-        {
-            return value.ToString("n0", ViCulture);
-        }
-
         /// <summary>Áp bộ lọc cây nhóm và ô Lọc lên lưới; KHÔNG thay đổi khối tổng.</summary>
         private void ApplyGridFilter()
         {
@@ -1074,29 +918,7 @@ namespace Kazuko_FnB.UI
             _emptyLabel.BackColor = t.Background;
             _emptyLabel.ForeColor = t.TextMuted;
 
-            Color summaryBg = Draw.Mix(t.Surface, t.Background, 0.35f);
-            _bottomPanel.BackColor = summaryBg;
-            _summaryTable.BackColor = summaryBg;
-            _netProfitDivider.BackColor = summaryBg;
-
-            _lblTotalSalesCaption.ForeColor = t.TextMuted;
-            _lblTotalSalesValue.ForeColor = t.Text;
-            _lblTotalCostCaption.ForeColor = t.TextMuted;
-            _lblTotalCostValue.ForeColor = t.Text;
-            _lblGrossProfitValue.ForeColor = t.Text;
-            _lblGrossProfitCaption.ForeColor = t.TextMuted;
-            _lblTimeChargeValue.ForeColor = t.Text;
-            _lblTimeChargeCaption.ForeColor = t.TextMuted;
-            _lblDiscountValue.ForeColor = t.Text;
-            _lblDiscountCaption.ForeColor = t.TextMuted;
-            _lblServiceFeeValue.ForeColor = t.Text;
-            _lblServiceFeeCaption.ForeColor = t.TextMuted;
-            _lblTaxValue.ForeColor = t.Text;
-            _lblTaxCaption.ForeColor = t.TextMuted;
-
-            // Dòng (Tổng tiền lãi) nổi bật bằng màu cảnh báo từ token (không hard-code màu).
-            _lblNetProfitValue.ForeColor = t.Danger;
-            _lblNetProfitCaption.ForeColor = t.Danger;
+            ApplySummaryTheme(t);
 
             _grid.Invalidate();
             _tree.Invalidate();
@@ -1112,6 +934,7 @@ namespace Kazuko_FnB.UI
                 _bodyFont.Dispose();
                 _headingFont.Dispose();
                 _netProfitFont.Dispose();
+                _summaryValueFont.Dispose();
             }
             base.Dispose(disposing);
         }

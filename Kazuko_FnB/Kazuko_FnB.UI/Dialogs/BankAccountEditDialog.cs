@@ -24,6 +24,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private bool _loadFailed;
 
         private readonly TextBox _name = new TextBox { MaxLength = VoucherConstants.MaxTextLength };
+        private readonly ImageCombo _image = new ImageCombo();
         private readonly TextBox _note = new TextBox { Multiline = true, MaxLength = VoucherConstants.MaxTextLength, ScrollBars = ScrollBars.Vertical };
         private readonly Label _lblError = new Label { AutoSize = false, Visible = false, UseMnemonic = false };
 
@@ -53,7 +54,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ? !VoucherRules.CanBankAccountCatalog(_session, RoleModes.Add)
                 : !VoucherRules.CanBankAccountCatalog(_session, RoleModes.Edit));
 
-            FitBody(480, 152);
+            FitBody(480, 192);
             Body.AutoScroll = false;
 
             _btnClose = AddButton("Đóng", null, delegate { Close(); });
@@ -92,11 +93,26 @@ namespace Kazuko_FnB.UI.Dialogs
             float s = Dpi;
             int tab = 0;
             PlaceRow("Tên tài khoản *", _name, 14, 26, ref tab, s);
-            PlaceRow("Ghi chú", _note, 52, 62, ref tab, s);
+            PlaceRow("Ảnh", _image, 48, 32, ref tab, s);
+            _image.Width = (int)(110 * s);
+            PlaceRow("Ghi chú", _note, 88, 62, ref tab, s);
+            LoadImages(s);
 
-            _lblError.SetBounds((int)(14 * s), (int)(122 * s), (int)(452 * s), (int)(22 * s));
+            _lblError.SetBounds((int)(14 * s), (int)(160 * s), (int)(452 * s), (int)(22 * s));
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
             Body.Controls.Add(_lblError);
+        }
+
+        private void LoadImages(float s)
+        {
+            try
+            {
+                _image.Load(new ImageRepository(_session.DatabasePath).LoadAll(), (int)(20 * s));
+            }
+            catch (DataAccessException)
+            {
+                // Không tải được thư viện ảnh: vẫn cho nhập các ô khác.
+            }
         }
 
         private void PlaceRow(string caption, Control editor, int y, int h, ref int tabIndex, float s)
@@ -123,6 +139,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row = new BankAccountRow { Status = 30 };
             SetTitle("TÀI KHOẢN NGÂN HÀNG - THÊM MỚI");
             _name.Text = "";
+            _image.SelectedId = "";
             _note.Text = "";
             ClearError();
         }
@@ -140,6 +157,7 @@ namespace Kazuko_FnB.UI.Dialogs
             SetTitle(_readOnly ? "TÀI KHOẢN NGÂN HÀNG - XEM CHI TIẾT" : "TÀI KHOẢN NGÂN HÀNG - SỬA");
             _name.Text = _row.Name ?? "";
             _note.Text = _row.Note ?? "";
+            _image.SelectedId = _row.ImageId;
             ClearError();
         }
 
@@ -147,6 +165,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _name.ReadOnly = _readOnly;
             _note.ReadOnly = _readOnly;
+            _image.Enabled = !_readOnly;
             _btnSave.Visible = !_readOnly;
             _btnSaveNew.Visible = !_readOnly;
             SubtitleText = _readOnly
@@ -179,6 +198,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _row.Name = (_name.Text ?? "").Trim();
             _row.Note = (_note.Text ?? "").Trim();
+            _row.ImageId = string.IsNullOrEmpty(_image.SelectedId) ? null : _image.SelectedId;
 
             SimpleCatalogSaveResult res;
             bool isNew = _isNew;
@@ -241,6 +261,8 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             base.ApplyDialogTheme();
             ThemeTokens t = ThemeManager.Current;
+            _image.BackColor = t.Surface;
+            _image.ForeColor = t.Text;
             _lblError.BackColor = Color.Transparent;
             _lblError.ForeColor = t.Danger;
         }

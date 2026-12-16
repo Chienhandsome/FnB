@@ -33,6 +33,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private bool _loadFailed;
 
         private readonly TextBox _name = new TextBox { MaxLength = VoucherConstants.MaxTextLength };
+        private readonly ImageCombo _image = new ImageCombo();
         private readonly ComboBox _kind = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _reasonType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly TextBox _note = new TextBox { Multiline = true, MaxLength = VoucherConstants.MaxTextLength, ScrollBars = ScrollBars.Vertical };
@@ -66,7 +67,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 ? !VoucherRules.CanReasonCatalog(_session, RoleModes.Add)
                 : !VoucherRules.CanReasonCatalog(_session, RoleModes.Edit));
 
-            FitBody(500, 212);
+            FitBody(500, 252);
             Body.AutoScroll = false;
 
             _btnClose = AddButton("Đóng", null, delegate { Close(); });
@@ -115,11 +116,14 @@ namespace Kazuko_FnB.UI.Dialogs
 
             int tab = 0;
             PlaceRow("Tên lý do *", _name, 14, 26, ref tab, s);
-            PlaceRow("Loại lý do", _kind, 50, 26, ref tab, s);
-            PlaceRow("Phân loại KQKD", _reasonType, 86, 26, ref tab, s);
-            PlaceRow("Ghi chú", _note, 122, 56, ref tab, s);
+            PlaceRow("Ảnh", _image, 46, 32, ref tab, s);
+            _image.Width = (int)(110 * s);
+            PlaceRow("Loại lý do", _kind, 88, 26, ref tab, s);
+            PlaceRow("Phân loại KQKD", _reasonType, 124, 26, ref tab, s);
+            PlaceRow("Ghi chú", _note, 160, 56, ref tab, s);
+            LoadImages(s);
 
-            _lblError.SetBounds((int)(14 * s), (int)(184 * s), (int)(472 * s), (int)(22 * s));
+            _lblError.SetBounds((int)(14 * s), (int)(224 * s), (int)(472 * s), (int)(22 * s));
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
             Body.Controls.Add(_lblError);
         }
@@ -140,6 +144,18 @@ namespace Kazuko_FnB.UI.Dialogs
             editor.TabIndex = tabIndex++;
             Body.Controls.Add(lbl);
             Body.Controls.Add(editor);
+        }
+
+        private void LoadImages(float s)
+        {
+            try
+            {
+                _image.Load(new ImageRepository(_session.DatabasePath).LoadAll(), (int)(20 * s));
+            }
+            catch (DataAccessException)
+            {
+                // Không tải được thư viện ảnh: vẫn cho nhập các ô khác.
+            }
         }
 
         private void FillReasonTypes(int? existingValue)
@@ -190,6 +206,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 SetTitle("LÝ DO THU CHI - THÊM MỚI");
                 FillReasonTypes(null);
                 _name.Text = "";
+                _image.SelectedId = "";
                 _kind.SelectedIndex = 0;
                 SelectReasonType(-1);
                 _note.Text = "";
@@ -220,6 +237,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _kind.SelectedIndex = _row.IsIncome ? 1 : 0;
                 SelectReasonType(_row.ReasonType);
                 _note.Text = _row.Note ?? "";
+                _image.SelectedId = _row.ImageId;
                 ClearError();
             }
             finally
@@ -234,6 +252,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _name.ReadOnly = _readOnly;
             _kind.Enabled = !_readOnly && !isSys;
             _note.ReadOnly = _readOnly;
+            _image.Enabled = !_readOnly;
             UpdateReasonTypeEnabled();
 
             _btnSave.Visible = !_readOnly;
@@ -284,6 +303,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _row.ReasonType = _row.IsIncome ? -1 : SelectedReasonType();
             }
             _row.Note = (_note.Text ?? "").Trim();
+            _row.ImageId = string.IsNullOrEmpty(_image.SelectedId) ? null : _image.SelectedId;
 
             SimpleCatalogSaveResult res;
             bool isNew = _isNew;
@@ -347,6 +367,8 @@ namespace Kazuko_FnB.UI.Dialogs
             base.ApplyDialogTheme();
             ThemeTokens t = ThemeManager.Current;
             Color disabledBack = Draw.Mix(t.Background, t.TextMuted, 0.14f);
+            _image.BackColor = t.Surface;
+            _image.ForeColor = t.Text;
             _kind.BackColor = _kind.Enabled ? t.Surface : disabledBack;
             _kind.ForeColor = t.Text;
             _reasonType.BackColor = _reasonType.Enabled ? t.Surface : disabledBack;

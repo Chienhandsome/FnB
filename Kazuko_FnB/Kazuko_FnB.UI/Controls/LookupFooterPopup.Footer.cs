@@ -90,7 +90,8 @@ namespace Kazuko_FnB.UI.Controls
             bool canAdd = link != null && link.ResolveCanAdd();
             bool hasSelection = !string.IsNullOrWhiteSpace(_combo.SelectedId);
             bool canEditPerm = link != null && link.ResolveCanEdit();
-            bool canEdit = hasSelection && canEditPerm;
+            bool editableItem = !hasSelection || link == null || link.IsEditableItem(_combo.SelectedId);
+            bool canEdit = hasSelection && canEditPerm && editableItem;
             bool canView = link != null && link.ResolveCanView();
 
             _btnAdd.Enabled = canAdd;
@@ -101,7 +102,7 @@ namespace Kazuko_FnB.UI.Controls
             _addTipText = canAdd ? ("Thêm mới " + catalogName) : ("Bạn không có quyền thêm " + catalogName);
             _editTipText = !canEditPerm
                 ? ("Bạn không có quyền sửa " + catalogName)
-                : (!hasSelection ? ("Chưa chọn " + catalogName + " để sửa") : ("Sửa " + catalogName + " đang chọn"));
+                : (!hasSelection || !editableItem ? ("Chưa chọn " + catalogName + " để sửa") : ("Sửa " + catalogName + " đang chọn"));
             _reloadTipText = "Tải lại danh sách " + catalogName;
             _catalogTipText = canView ? ("Mở danh mục " + catalogName) : ("Bạn không có quyền xem " + catalogName);
 

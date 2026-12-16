@@ -292,7 +292,8 @@ namespace Kazuko_FnB.UI
         {
             LookupCatalogLink link = _catalogLink;
             string selectedId = SelectedId;
-            if (link == null || string.IsNullOrWhiteSpace(selectedId) || !link.ResolveCanEdit())
+            if (link == null || string.IsNullOrWhiteSpace(selectedId)
+                || !link.IsEditableItem(selectedId) || !link.ResolveCanEdit())
                 return;
             ClosePopup(false);
             if (link.OpenEdit == null)

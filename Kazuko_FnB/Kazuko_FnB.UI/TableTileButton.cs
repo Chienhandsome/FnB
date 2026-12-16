@@ -11,10 +11,9 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Ô bàn tự vẽ theo ThemeTokens, cỡ cố định không dãn ngang (S8).
-    /// Tên bàn to canh giữa (cắt "..." khi dài); bàn đang có bill hiện tổng tiền định dạng #,##0 ngay dưới tên bàn;
-    /// nhãn góc trên trái như app gốc (thời gian đã ngồi "1h 25'", "Tạm tính", "Đặt"...);
-    /// dòng phụ ngắn bên dưới ("vào 11:35", tên khách đặt, "Trống"); ghi chú bill khi bật HienThiGhiChuTrenGiaoDienBan.
+    /// Ô bàn tự vẽ theo ThemeTokens, cỡ cố định không dãn ngang (S8). Trên là ảnh và tên bàn; bàn đang có bill có dải
+    /// màu ở đáy ghi tổng tiền kèm "đ", "vào 11:35" và ghi chú bill (khi bật HienThiGhiChuTrenGiaoDienBan); bàn khác ghi
+    /// "Trống", tên khách đặt hoặc trạng thái. Nhãn góc trên phải như app gốc (giờ đã ngồi "1h 25'", "Tạm tính", "Đặt"...).
     /// </summary>
     internal sealed class TableTileButton : Control
     {
@@ -131,7 +130,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_showBillTotal || !IsBusy)
                 return "";
-            return NumberInput.FormatForDisplay(_table.BillTotal, 0, true);
+            return NumberInput.FormatForDisplay(_table.BillTotal, 0, true) + " đ";
         }
 
         private string SubText()
@@ -159,114 +158,136 @@ namespace Kazuko_FnB.UI
 
             g.Clear(Parent != null ? Parent.BackColor : t.Background);
 
-            Color fill = _hover ? Draw.Mix(BackColor, t.Primary, 0.10f) : BackColor;
-            float penWidth = _selected ? 2.8f * s : 1.4f * s;
-            Color border = _selected ? t.Primary : _borderColor;
+            bool empty = _table.Status == TableStatus.Empty;
+            Color tone = TableMapView.StatusTone(_table.Status, t);
+            // Bàn trống và bàn đang có khách để thân trắng (dải màu ở đáy nói trạng thái); trạng thái khác nhuốm nhạt.
+            Color body = empty || IsBusy ? t.Surface : Draw.Mix(t.Surface, tone, 0.16f);
+            if (_hover)
+                body = Draw.Mix(body, t.Primary, 0.08f);
+            float penWidth = (_selected ? 3.2f : empty ? 1.2f : 1.8f) * s;
+            Color border = _selected ? t.Primary : empty ? Draw.Mix(t.Surface, _borderColor, 0.60f) : _borderColor;
 
             var rect = new RectangleF(1.5f * s, 1.5f * s, Width - 3.5f * s, Height - 3.5f * s);
-            using (GraphicsPath path = Draw.Rounded(rect, (int)(8 * s)))
+            using (GraphicsPath path = Draw.Rounded(rect, (int)(10 * s)))
             {
-                using (var brush = new SolidBrush(fill))
+                using (var brush = new SolidBrush(body))
                     g.FillPath(brush, path);
+                using (var nameFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize * 1.25f, FontStyle.Bold))
+                using (var totalFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize * 1.15f, FontStyle.Bold))
+                using (var subFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize))
+                using (var badgeFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize - 0.5f, FontStyle.Bold))
+                    DrawContent(g, path, t, tone, s, nameFont, totalFont, subFont, badgeFont);
                 using (var pen = new Pen(border, penWidth))
                     g.DrawPath(pen, path);
             }
-
-            int pad = (int)(6 * s);
-            const TextFormatFlags center = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
-                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
-            bool empty = _table.Status == TableStatus.Empty;
-            Color subColor = empty ? t.TextMuted : Draw.Mix(ForeColor, t.TextMuted, 0.30f);
-
-            using (var nameFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize * 1.3f, FontStyle.Bold))
-            using (var totalFont = new Font(ThemeManager.HeadingFontName, ThemeManager.SmallFontSize, FontStyle.Bold))
-            using (var subFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize))
-            using (var badgeFont = new Font(ThemeManager.BodyFontName, ThemeManager.SmallFontSize - 0.5f, FontStyle.Bold))
-            {
-                int top = pad;
-                int badgeTop = pad;
-                string badge = BadgeText(DateTime.Now);
-                string billTotal = BillTotalText();
-                bool hasTotal = !string.IsNullOrEmpty(billTotal);
-                int nameH = TextRenderer.MeasureText("Ag", nameFont).Height;
-                int totalH = hasTotal ? TextRenderer.MeasureText("Ag", totalFont).Height : 0;
-                int subH = TextRenderer.MeasureText("Ag", subFont).Height;
-                if (Icon == null && !string.IsNullOrEmpty(badge) && Height >= nameH + (hasTotal ? totalH : subH) + (int)(30 * s))
-                    top = DrawBadge(g, badge, badgeFont, pad, s) + (int)(2 * s);
-
-                var lines = new List<string>();
-                string sub = SubText();
-                if (!string.IsNullOrEmpty(sub))
-                    lines.Add(sub);
-                if (_showBillNote && IsBusy && !string.IsNullOrEmpty(_table.BillNote))
-                    lines.Add(_table.BillNote);
-
-                if (Icon != null)
-                {
-                    // Ảnh nằm trên, tên, tổng tiền và dòng phụ dồn xuống đáy; bỏ bớt dòng phụ trước để ảnh còn đủ lớn.
-                    int minIcon = (int)(28 * s);
-                    while (lines.Count > 0 && Height - pad * 2 - nameH - totalH - lines.Count * subH < minIcon)
-                        lines.RemoveAt(lines.Count - 1);
-                    if (hasTotal && Height - pad * 2 - nameH - totalH < minIcon)
-                    {
-                        hasTotal = false;
-                        totalH = 0;
-                    }
-                    int side = Math.Min(Width - pad * 2, Height - pad * 2 - nameH - totalH - lines.Count * subH);
-                    if (side > 0)
-                    {
-                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                        g.DrawImage(Icon, (Width - side) / 2, pad, side, side);
-                        top = pad + side;
-                    }
-                    if (!string.IsNullOrEmpty(badge))
-                        DrawBadge(g, badge, badgeFont, badgeTop, s);
-                }
-
-                // Bỏ bớt dòng phụ khi ô thấp; ưu tiên giữ tên bàn và tổng tiền bill.
-                int avail = Height - top - pad;
-                while (lines.Count > 0 && nameH + totalH + lines.Count * subH > avail)
-                    lines.RemoveAt(lines.Count - 1);
-                if (hasTotal && nameH + totalH > avail)
-                {
-                    hasTotal = false;
-                    totalH = 0;
-                }
-
-                int blockH = nameH + totalH + lines.Count * subH;
-                int y = top + Math.Max(0, (avail - blockH) / 2);
-                int textW = Math.Max(0, Width - pad * 2);
-                Color nameColor = empty ? Draw.Mix(ForeColor, t.TextMuted, 0.35f) : ForeColor;
-                TextRenderer.DrawText(g, _table.Name ?? "", nameFont, new Rectangle(pad, y, textW, nameH), nameColor, center);
-                y += nameH;
-                if (hasTotal)
-                {
-                    TextRenderer.DrawText(g, billTotal, totalFont, new Rectangle(pad, y, textW, totalH), ForeColor, center);
-                    y += totalH;
-                }
-                foreach (string line in lines)
-                {
-                    TextRenderer.DrawText(g, line, subFont, new Rectangle(pad, y, textW, subH), subColor, center);
-                    y += subH;
-                }
-            }
         }
 
-        /// <summary>Vẽ nhãn góc trên trái theo màu trạng thái; trả về mép dưới của nhãn.</summary>
-        private int DrawBadge(Graphics g, string text, Font font, int pad, float s)
+        /// <summary>
+        /// Từ trên xuống: ảnh, tên bàn; đáy là dải màu (tổng tiền, "vào …", ghi chú) với bàn có khách,
+        /// hoặc dòng chữ trạng thái với bàn khác. Nhãn trạng thái ở góc trên phải. Ô thấp thì bỏ bớt dòng phụ rồi tới ảnh.
+        /// </summary>
+        private void DrawContent(Graphics g, GraphicsPath card, ThemeTokens t, Color tone, float s,
+            Font nameFont, Font totalFont, Font subFont, Font badgeFont)
         {
-            ThemeTokens t = _theme ?? ThemeManager.Current;
-            Size sz = TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding);
-            int padX = (int)(5 * s), padY = (int)(1 * s);
-            var r = new Rectangle(pad, pad, Math.Min(sz.Width + padX * 2, Width - pad * 2), sz.Height + padY * 2);
-            Color bg = _table.Status == TableStatus.InUse ? t.Danger : _borderColor;
-            using (GraphicsPath path = Draw.Rounded(r, (int)(4 * s)))
-            using (var brush = new SolidBrush(bg))
-                g.FillPath(brush, path);
-            TextRenderer.DrawText(g, text, font, r, ReadableOn(bg, t),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding
-                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-            return r.Bottom;
+            const TextFormatFlags center = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine
+                | TextFormatFlags.PreserveGraphicsClipping;
+            int pad = (int)(5 * s);
+            int textW = Math.Max(0, Width - pad * 2);
+            string badge = BadgeText(DateTime.Now);
+            string total = BillTotalText();
+
+            var lines = new List<string>();
+            string sub = SubText();
+            if (string.IsNullOrEmpty(sub) && !IsBusy)
+                sub = badge;
+            if (!string.IsNullOrEmpty(sub))
+                lines.Add(sub);
+            if (_showBillNote && IsBusy && !string.IsNullOrEmpty(_table.BillNote))
+                lines.Add(_table.BillNote);
+
+            int nameH = TextRenderer.MeasureText("Ag", nameFont).Height;
+            int totalH = string.IsNullOrEmpty(total) ? 0 : TextRenderer.MeasureText("Ag", totalFont).Height;
+            int subH = TextRenderer.MeasureText("Ag", subFont).Height;
+            int minIcon = Icon == null ? 0 : (int)(26 * s);
+            int room = Height - pad * 2 - nameH;
+
+            while (lines.Count > 0 && room - totalH - lines.Count * subH < minIcon)
+                lines.RemoveAt(lines.Count - 1);
+            if (totalH > 0 && room - totalH < 0)
+                totalH = 0;
+
+            int footH = totalH + lines.Count * subH;
+            if (footH > 0)
+                footH += (int)(5 * s);
+            int footTop = Height - footH - (int)(2 * s);
+
+            if (IsBusy && footH > 0)
+            {
+                GraphicsState state = g.Save();
+                g.SetClip(card);
+                using (var brush = new SolidBrush(tone))
+                    g.FillRectangle(brush, 0, footTop, Width, Height - footTop);
+                g.Restore(state);
+            }
+
+            Size badgeSize = Size.Empty;
+            if (_table.Status != TableStatus.Empty && !string.IsNullOrEmpty(badge))
+                badgeSize = TextRenderer.MeasureText(badge, badgeFont, Size.Empty, TextFormatFlags.NoPadding);
+            var pill = new Rectangle(0, pad, Math.Min(badgeSize.Width + (int)(12 * s), Width - pad * 2), badgeSize.Height + (int)(3 * s));
+            pill.X = Width - pad - pill.Width;
+
+            int top = pad;
+            int side = Icon == null ? 0 : Math.Min(Width - pad * 2, footTop - pad - nameH);
+            // Ảnh chạm nhãn thì hạ ảnh xuống dưới nhãn.
+            if (side > 0 && !badgeSize.IsEmpty && (Width + side) / 2 > pill.Left)
+            {
+                int below = Math.Min(side, footTop - pill.Bottom - nameH);
+                if (below >= minIcon)
+                {
+                    top = pill.Bottom;
+                    side = below;
+                }
+            }
+            side = Math.Min(side, (int)(56 * s));
+            bool hasIcon = side >= (int)(20 * s);
+            int blockH = (hasIcon ? side : 0) + nameH;
+            int y = top + Math.Max(0, (footTop - top - blockH) / 2);
+            if (hasIcon)
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                int x = (Width - side) / 2;
+                // Ô nhỏ không hạ được ảnh: đẩy ảnh sang trái cho khỏi bị nhãn che.
+                if (!badgeSize.IsEmpty && y < pill.Bottom && x + side > pill.Left)
+                    x = Math.Max(pad, pill.Left - side - (int)(2 * s));
+                g.DrawImage(Icon, x, y, side, side);
+                y += side;
+            }
+            bool empty = _table.Status == TableStatus.Empty;
+            Color nameColor = empty ? Draw.Mix(t.Text, t.TextMuted, 0.35f) : t.Text;
+            TextRenderer.DrawText(g, _table.Name ?? "", nameFont, new Rectangle(pad, y, textW, nameH), nameColor, center);
+
+            // Ô thấp không còn chỗ trên tên thì bỏ nhãn (màu viền và dải đáy vẫn cho biết trạng thái).
+            if (!badgeSize.IsEmpty && (hasIcon || y >= pill.Bottom))
+            {
+                using (GraphicsPath path = Draw.Rounded(pill, pill.Height / 2f))
+                using (var brush = new SolidBrush(tone))
+                    g.FillPath(brush, path);
+                TextRenderer.DrawText(g, badge, badgeFont, pill, ReadableOn(tone, t), center | TextFormatFlags.NoPadding);
+            }
+
+            Color footColor = IsBusy ? ReadableOn(tone, t) : t.TextMuted;
+            int fy = footTop + Math.Max(0, (Height - (int)(2 * s) - footTop - totalH - lines.Count * subH) / 2);
+            if (totalH > 0)
+            {
+                TextRenderer.DrawText(g, total, totalFont, new Rectangle(pad, fy, textW, totalH), footColor, center);
+                fy += totalH;
+            }
+            foreach (string line in lines)
+            {
+                TextRenderer.DrawText(g, line, subFont, new Rectangle(pad, fy, textW, subH), footColor, center);
+                fy += subH;
+            }
         }
 
         /// <summary>Chữ trên nền màu: nền sáng dùng chữ thường của theme, nền tối dùng chữ trên màu chính.</summary>

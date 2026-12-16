@@ -129,6 +129,7 @@ namespace Kazuko_FnB.UI
             BuildLeftPane(s);
             BuildRightPane(s);
             BuildFooter(s);
+            AttachGridMenus();
 
             _split.FixedPanel = FixedPanel.Panel1;
             _split.SizeChanged += delegate { PlaceSplit(); };

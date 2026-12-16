@@ -57,6 +57,14 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Hàm đánh giá lại quyền Xem lúc xổ danh sách (ưu tiên hơn <see cref="CanView"/> nếu khác null).</summary>
         public Func<bool> CanViewEvaluator { get; set; }
 
+        /// <summary>Mục nào sửa được (null = mọi mục); dùng cho mục tổng hợp không phải bản ghi, vd. "Tất cả các kho".</summary>
+        public Func<string, bool> CanEditItem { get; set; }
+
+        public bool IsEditableItem(string id)
+        {
+            return CanEditItem == null || CanEditItem(id);
+        }
+
         public bool ResolveCanAdd()
         {
             return CanAddEvaluator != null ? CanAddEvaluator() : CanAdd;

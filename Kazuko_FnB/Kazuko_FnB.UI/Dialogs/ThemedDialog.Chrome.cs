@@ -84,6 +84,16 @@ namespace Kazuko_FnB.UI.Dialogs
             FocusFirstInputIfEnabled(); // fb1412-sua-nho S2
         }
 
+        // Đóng hộp lớn sau khi đã mở hộp con thì Windows đưa app khác lên trước, cửa sổ chính "lặn" xuống:
+        // trả quyền về cửa sổ chủ ngay lúc hộp ẩn (lúc này chủ đã mở khóa).
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            Form owner = Owner;
+            if (!Visible && owner != null && !owner.IsDisposed && owner.Visible)
+                owner.Activate();
+        }
+
         protected override void OnLocationChanged(EventArgs e)
         {
             base.OnLocationChanged(e);

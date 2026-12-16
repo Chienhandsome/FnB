@@ -181,7 +181,6 @@ namespace Kazuko_FnB.UI
             bool hasBill = _workingBill != null;
             bool hasLine = hasBill && SelectedParentLine() != null;
             bool isGroupBill = hasBill && !string.IsNullOrEmpty(_workingBill.GroupGuid);
-            UpdateNoBillHint(hasBill);
 
             OrderModeCapabilities caps = OrderModePolicy.Evaluate(
                 OrderModePolicy.FromManageMode(_mode),

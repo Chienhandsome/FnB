@@ -73,7 +73,6 @@ namespace Kazuko_FnB.UI
             _split.Panel1.Controls.Add(_topTabs);
             _split.Panel2.Controls.Add(_bottomTabs);
             Controls.Add(_split);
-            BuildLegend();
 
             BuildContextMenus();
 
@@ -201,7 +200,6 @@ namespace Kazuko_FnB.UI
             _split.Panel2.BackColor = _theme.Background;
             _topTabs.Invalidate(true);
             _bottomTabs.Invalidate(true);
-            _legend.Invalidate();
             foreach (TableTileButton tile in _tilesById.Values)
                 tile.ApplyTheme(_theme);
         }
@@ -325,7 +323,7 @@ namespace Kazuko_FnB.UI
             fore = Draw.Mix(t.Text, tone, 0.25f);
         }
 
-        /// <summary>Màu đại diện từng trạng thái (dùng cho viền, nhãn góc và dòng chú thích).</summary>
+        /// <summary>Màu đại diện từng trạng thái (dùng cho viền và nhãn góc).</summary>
         internal static Color StatusTone(TableStatus status, ThemeTokens t)
         {
             switch (status)

@@ -80,8 +80,8 @@ namespace Kazuko_FnB.UI.Dialogs
             Place(_btnPasteImage, _tabInfo, ImageButtonX, 32, 32, 28, 20);
             Place(_btnPickImage, _tabInfo, ImageButtonX, 66, 32, 28, 21);
             Place(_btnClearImage, _tabInfo, ImageButtonX, 100, 32, 28, 22);
-            Place(_lnkBuy, _tabInfo, PictureX, RowY(7), PictureWidth, 19, 23);
-            Place(_lnkSell, _tabInfo, PictureX, RowY(8), PictureWidth, 19, 24);
+            Place(_btnBuyHistory, _tabInfo, PictureX, RowY(7) - 4, PictureWidth, 30, 23);
+            Place(_btnSellHistory, _tabInfo, PictureX, RowY(8) + 2, PictureWidth, 30, 24);
 
             float s = Dpi;
             _lblQuyDoiDetail.SetBounds((int)((MidFieldX + 66) * s), (int)(RowY(6) * s), (int)(200 * s), (int)(20 * s));

@@ -19,6 +19,8 @@ namespace Kazuko_FnB.UI.Controls
         private const int WM_LBUTTONDOWN = 0x0201;
         private const int WM_LBUTTONDBLCLK = 0x0203;
         private const int WM_PARENTNOTIFY = 0x0210;
+        private const int WM_NCHITTEST = 0x0084;
+        private const int HTCLIENT = 1;
 
         private readonly Font _bodyFont;
         private readonly Font _boldFont;
@@ -162,8 +164,24 @@ namespace Kazuko_FnB.UI.Controls
 
             base.WndProc(ref m);
 
+            if (m.Msg == WM_NCHITTEST)
+                ClaimPaintedTabs(ref m);
+
             if (m.Msg == WM_SIZE || m.Msg == WM_WINDOWPOSCHANGED || m.Msg == WM_PARENTNOTIFY)
                 HideUpDown();
+        }
+
+        /// <summary>
+        /// TabControl gốc trả HTTRANSPARENT ở mọi chỗ ngoài tab gốc của nó, mà tab gốc hẹp hơn tab tự vẽ:
+        /// phải tự nhận chuột trên tab đã vẽ, không thì cú bấm rơi xuống control cha.
+        /// </summary>
+        private void ClaimPaintedTabs(ref Message m)
+        {
+            long lp = m.LParam.ToInt64();
+            Point pt = PointToClient(new Point((short)(lp & 0xFFFF), (short)((lp >> 16) & 0xFFFF)));
+            EnsureLayout();
+            if (HitTestTab(pt) >= 0 || (_hasOverflow && _overflowRect.Contains(pt)))
+                m.Result = (IntPtr)HTCLIENT;
         }
 
         protected override void OnHandleCreated(EventArgs e)

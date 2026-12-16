@@ -4,6 +4,8 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
@@ -109,20 +111,10 @@ namespace Kazuko_FnB.UI
         private void LoadWarehouses()
         {
             string keepId = SelectedWarehouseId();
-            _allowedWarehouses = _service.LoadAllowedWarehouses();
 
             _warehouse.Items.Clear();
-            if (_allWarehousesMode && _allowedWarehouses.Count > 0)
-            {
-                _warehouse.Items.Add(new LookupItem
-                {
-                    Id = InventoryConstants.AllWarehousesId,
-                    Name = InventoryConstants.AllWarehousesDisplayName
-                });
-            }
-            foreach (WarehouseRow w in _allowedWarehouses)
-                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            _warehouse.DisplayMember = "Name";
+            foreach (LookupItem item in LoadWarehouseItems())
+                _warehouse.Items.Add(item);
 
             if (_warehouse.Items.Count == 0)
                 return;
@@ -149,6 +141,49 @@ namespace Kazuko_FnB.UI
                 }
             }
             _warehouse.SelectedIndex = selIdx;
+        }
+
+        /// <summary>Đọc kho được phép và dựng danh sách cho ô Kho (kèm "Tất cả các kho" ở Tồn nhiều kho).</summary>
+        private List<LookupItem> LoadWarehouseItems()
+        {
+            _allowedWarehouses = _service.LoadAllowedWarehouses();
+            var items = new List<LookupItem>();
+            if (_allWarehousesMode && _allowedWarehouses.Count > 0)
+            {
+                items.Add(new LookupItem
+                {
+                    Id = InventoryConstants.AllWarehousesId,
+                    Name = InventoryConstants.AllWarehousesDisplayName
+                });
+            }
+            foreach (WarehouseRow w in _allowedWarehouses)
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
+        }
+
+        private void AttachWarehouseCatalog()
+        {
+            LookupCatalogLink link = CatalogLinks.Warehouses(_session, delegate
+            {
+                List<LookupItem> items = LoadWarehouseItems();
+                // Combo thay danh sách sau khi hàm này trả về: đợi xong mới chọn bù và nạp lại lưới.
+                if (IsHandleCreated)
+                    BeginInvoke((Action)ReloadAfterWarehouseChange);
+                return items;
+            });
+            link.CanEditItem = id => !InventoryRules.IsAllWarehousesSelection(id);
+            _warehouse.CatalogLink = link;
+        }
+
+        private void ReloadAfterWarehouseChange()
+        {
+            if (IsDisposed)
+                return;
+            // Kho đang chọn vừa bị xóa: ReloadAll chọn lại mục mặc định (và tự bắt lỗi đọc CSDL).
+            if (_warehouse.SelectedItem == null)
+                ReloadAll();
+            else
+                ReloadStock();
         }
 
         private void LoadProductTypes()

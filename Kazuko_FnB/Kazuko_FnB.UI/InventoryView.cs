@@ -44,7 +44,8 @@ namespace Kazuko_FnB.UI
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
-        private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        // LookupCombo để có thanh chân Thêm / Sửa / Tải / Danh mục; DropDownList vì ô lọc chỉ cho chọn.
+        private readonly LookupCombo _warehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly DateBox _dtAsOf = new DateBox();
         private readonly ComboBox _productType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
@@ -218,6 +219,7 @@ namespace Kazuko_FnB.UI
             _productType.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _warehouse.SelectedIndexChanged += delegate { if (!_loading) ReloadStock(); };
+            AttachWarehouseCatalog();
             _dtAsOf.ValueChanged += delegate { if (!_loading) ReloadStock(); };
             _productType.SelectedIndexChanged += delegate { if (!_loading) ApplyLocalFilter(); };
             _txtSearch.TextChanged += delegate { if (!_loading) ApplyLocalFilter(); };

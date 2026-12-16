@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -26,9 +27,7 @@ namespace Kazuko_FnB.UI
 
         private readonly Panel _left = new Panel { Dock = DockStyle.Left };
         private readonly ThemedTabControl _tabs = new ThemedTabControl { Dock = DockStyle.Fill };
-        private readonly SplitContainer _allSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
-        private readonly TreeView _folderTree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowNodeToolTips = true };
-        private readonly DataGridView _allGrid;
+        private readonly ReportTreeView _tree = new ReportTreeView { Dock = DockStyle.Fill };
         private readonly DataGridView _favGrid;
         private readonly DataGridView _searchGrid;
         private readonly InputBox _searchBox = new InputBox { Dock = DockStyle.Fill };
@@ -36,7 +35,6 @@ namespace Kazuko_FnB.UI
         private readonly Label _noReports = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Tag = "muted", Visible = false, Text = "Không có báo cáo được phép xem" };
 
         private bool _filling;
-        private bool _splitSet;
 
         public ReportBrowserView(UserSession session, MenuNode reportRoot, Action<MenuNode, ReportParameterSnapshot> open)
         {
@@ -51,7 +49,6 @@ namespace Kazuko_FnB.UI
             _bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _boldFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize, FontStyle.Bold);
 
-            _allGrid = MakeGrid(null);
             _favGrid = MakeGrid(null);
             _searchGrid = MakeGrid("Tên báo cáo");
 
@@ -71,8 +68,7 @@ namespace Kazuko_FnB.UI
         }
 
         internal ReportBrowserIndex IndexForTest { get { return _index; } }
-        internal TreeView FolderTreeForTest { get { return _folderTree; } }
-        internal DataGridView AllGridForTest { get { return _allGrid; } }
+        internal TreeView TreeForTest { get { return _tree; } }
         internal DataGridView FavoriteGridForTest { get { return _favGrid; } }
         internal DataGridView SearchGridForTest { get { return _searchGrid; } }
         internal InputBox SearchBoxForTest { get { return _searchBox; } }
@@ -97,14 +93,11 @@ namespace Kazuko_FnB.UI
             var pageFav = new TabPage("Thường dùng");
             var pageSearch = new TabPage("Tìm kiếm");
 
-            _folderTree.Font = _bodyFont;
-            _folderTree.ItemHeight = (int)(32 * _s);
-            _folderTree.AfterSelect += delegate { OnFolderSelected(); };
-            _allSplit.Panel1.Controls.Add(_folderTree);
-            _allSplit.Panel2.Controls.Add(_allGrid);
-            _allSplit.SplitterWidth = Math.Max(4, (int)(5 * _s));
-            _allSplit.SizeChanged += delegate { SplitOnce(); };
-            pageAll.Controls.Add(_allSplit);
+            _tree.Font = _bodyFont;
+            _tree.ItemHeight = (int)(32 * _s);
+            _tree.AfterSelect += delegate { OnTreeSelected(); };
+            _tree.ReportActivated += OpenWithDefaults;
+            pageAll.Controls.Add(_tree);
 
             _favEmpty.Font = _bodyFont;
             pageFav.Controls.Add(_favGrid);
@@ -129,7 +122,6 @@ namespace Kazuko_FnB.UI
             _left.Controls.Add(_tabs);
             _left.Controls.Add(_noReports);
 
-            _allGrid.SelectionChanged += delegate { if (!_filling) LoadParameters(SelectedNode(_allGrid)); };
             _favGrid.SelectionChanged += delegate { if (!_filling) LoadParameters(SelectedNode(_favGrid)); };
             // Tìm kiếm: gõ không tự nạp, bấm một dòng mới nạp (nghiep-vu.md §4).
             _searchGrid.CellClick += delegate (object sender, DataGridViewCellEventArgs e)
@@ -137,7 +129,7 @@ namespace Kazuko_FnB.UI
                 if (e.RowIndex >= 0)
                     LoadParameters(_searchGrid.Rows[e.RowIndex].Tag as MenuNode);
             };
-            foreach (DataGridView g in new[] { _allGrid, _favGrid, _searchGrid })
+            foreach (DataGridView g in new[] { _favGrid, _searchGrid })
             {
                 DataGridView grid = g;
                 grid.CellDoubleClick += delegate (object sender, DataGridViewCellEventArgs e)
@@ -186,11 +178,15 @@ namespace Kazuko_FnB.UI
             _filling = true;
             try
             {
-                _folderTree.BeginUpdate();
-                _folderTree.Nodes.Clear();
+                _tree.BeginUpdate();
+                _tree.Nodes.Clear();
                 foreach (MenuNode f in _index.RootFolders)
-                    _folderTree.Nodes.Add(MakeTreeNode(f));
-                _folderTree.EndUpdate();
+                {
+                    TreeNode root = MakeTreeNode(f);
+                    root.NodeFont = _boldFont;
+                    _tree.Nodes.Add(root);
+                }
+                _tree.EndUpdate();
 
                 FillGrid(_favGrid, _index.Favorites);
                 _favEmpty.Visible = _index.Favorites.Count == 0;
@@ -202,19 +198,46 @@ namespace Kazuko_FnB.UI
                 _filling = false;
             }
 
-            // Mở tab lần đầu: chọn sẵn nhóm gốc đầu tiên thấy được (nghiep-vu.md §2).
-            if (_folderTree.Nodes.Count > 0)
-                _folderTree.SelectedNode = _folderTree.Nodes[0];
+            // Mở tab lần đầu: xổ nhóm gốc đầu và chọn báo cáo đầu của nó (nghiep-vu.md §2).
+            TreeNode first = _tree.Nodes.Count > 0 ? _tree.Nodes[0] : null;
+            while (first != null && ReportBrowserIndex.IsFolder(first.Tag as MenuNode))
+            {
+                first.Expand();
+                first = FirstChild(first);
+            }
+            if (first != null)
+                _tree.SelectedNode = first;
             else
                 LoadParameters(null);
         }
 
+        /// <summary>Một nhóm cùng báo cáo và nhóm con của nó, giữ thứ tự cây gốc.</summary>
         private static TreeNode MakeTreeNode(MenuNode folder)
         {
-            var tn = new TreeNode(folder.Title) { Tag = folder, ToolTipText = folder.Title };
-            foreach (MenuNode sub in ReportBrowserIndex.SubFolders(folder))
-                tn.Nodes.Add(MakeTreeNode(sub));
+            var tn = new TreeNode(ReportDisplayName.Folder(folder.Title)) { Tag = folder, ToolTipText = folder.Title };
+            int count = 0;
+            foreach (MenuNode c in folder.Children)
+            {
+                if (ReportBrowserIndex.IsReport(c))
+                {
+                    tn.Nodes.Add(new TreeNode(ReportDisplayName.Report(c.Title)) { Tag = c, ToolTipText = c.Title });
+                    count++;
+                }
+                else if (ReportBrowserIndex.IsFolder(c))
+                {
+                    TreeNode sub = MakeTreeNode(c);
+                    tn.Nodes.Add(sub);
+                    count += int.Parse(sub.Name, CultureInfo.InvariantCulture);
+                }
+            }
+            // Name giữ số báo cáo của cả nhóm để vẽ.
+            tn.Name = count.ToString(CultureInfo.InvariantCulture);
             return tn;
+        }
+
+        private static TreeNode FirstChild(TreeNode node)
+        {
+            return node.Nodes.Count > 0 ? node.Nodes[0] : null;
         }
 
         private void FillGrid(DataGridView grid, IList<MenuNode> nodes)
@@ -226,7 +249,7 @@ namespace Kazuko_FnB.UI
                 grid.Rows.Clear();
                 foreach (MenuNode n in nodes)
                 {
-                    int i = grid.Rows.Add(n.Title);
+                    int i = grid.Rows.Add(ReportDisplayName.Report(n.Title));
                     grid.Rows[i].Tag = n;
                 }
                 grid.ClearSelection();
@@ -237,28 +260,12 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void OnFolderSelected()
+        private void OnTreeSelected()
         {
-            MenuNode folder = _folderTree.SelectedNode == null ? null : _folderTree.SelectedNode.Tag as MenuNode;
-            List<MenuNode> reports = ReportBrowserIndex.DirectReports(folder);
-            FillGrid(_allGrid, reports);
-            // Chọn thư mục: tự chọn báo cáo đầu và nạp tham số; không có báo cáo trực tiếp thì về "chưa chọn".
-            if (reports.Count == 0)
-            {
-                LoadParameters(null);
-                return;
-            }
-            _filling = true;
-            try
-            {
-                _allGrid.Rows[0].Selected = true;
-                _allGrid.CurrentCell = _allGrid.Rows[0].Cells[0];
-            }
-            finally
-            {
-                _filling = false;
-            }
-            LoadParameters(reports[0]);
+            var item = _tree.SelectedNode == null ? null : _tree.SelectedNode.Tag as MenuNode;
+            // Dòng nhóm chỉ xổ/thu, không đổi báo cáo đang chọn.
+            if (ReportBrowserIndex.IsReport(item))
+                LoadParameters(item);
         }
 
         private void FillSearch()
@@ -289,7 +296,7 @@ namespace Kazuko_FnB.UI
             BackColor = t.Background;
             ThemeApplier.Apply(_left, t);
             ApplyPaneTheme(t);
-            _folderTree.Invalidate();
+            _tree.Invalidate();
         }
 
         protected override void OnLayout(LayoutEventArgs levent)
@@ -308,16 +315,6 @@ namespace Kazuko_FnB.UI
             _helpPane.Visible = showHelp;
             _left.Width = Math.Max((int)(240 * _s), w * (showHelp ? 30 : 38) / 100);
             _helpPane.Width = showHelp ? w * 25 / 100 : 0;
-        }
-
-        /// <summary>Chia đôi cây / danh sách lần đầu; sau đó giữ tỉ lệ người dùng kéo.</summary>
-        private void SplitOnce()
-        {
-            if (!_splitSet && _allSplit.Height > 4 * _allSplit.Panel1MinSize)
-            {
-                _allSplit.SplitterDistance = _allSplit.Height / 2;
-                _splitSet = true;
-            }
         }
 
         protected override void Dispose(bool disposing)

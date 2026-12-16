@@ -76,6 +76,7 @@ namespace Kazuko_FnB.UI.Dialogs
             };
             _grid.Columns.AddRange(colDate, colTime, colPartner, colPrice);
             Body.Controls.Add(_grid);
+            _grid.BringToFront(); // dock sau ô lọc, không thì tiêu đề cột và dòng đầu bị ô lọc che
 
             var repo = new ProductRepository(databasePath);
             List<ProductHistoryRow> rows = buy ? repo.LoadBuyHistory(productId) : repo.LoadSellHistory(productId);

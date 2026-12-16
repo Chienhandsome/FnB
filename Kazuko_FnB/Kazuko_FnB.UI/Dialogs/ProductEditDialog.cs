@@ -77,8 +77,8 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnPasteImage = new FlatButton { Text = "▣" };
         private readonly FlatButton _btnPickImage = new FlatButton { Text = "…" };
         private readonly FlatButton _btnClearImage = new FlatButton { Text = "✕" };
-        private readonly LinkLabel _lnkBuy = new LinkLabel { Text = "Lịch sử nhập mua hàng", AutoSize = false };
-        private readonly LinkLabel _lnkSell = new LinkLabel { Text = "Lịch sử xuất bán hàng", AutoSize = false };
+        private readonly FlatButton _btnBuyHistory = new FlatButton { Text = "Lịch sử nhập mua hàng" };
+        private readonly FlatButton _btnSellHistory = new FlatButton { Text = "Lịch sử xuất bán hàng" };
         private readonly Label _lblCode = new Label { Text = "Mã hàng", AutoSize = false };
         private readonly Label _lblName = new Label { Text = "Tên hàng *", AutoSize = false };
         private readonly Label _lblEnglish = new Label { Text = "Tên tiếng anh", AutoSize = false };
@@ -357,8 +357,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnPasteImage.Click += delegate { PasteImage(); };
             _btnPickImage.Click += delegate { PickImage(); };
             _btnClearImage.Click += delegate { ClearImage(); };
-            _lnkBuy.LinkClicked += delegate { OpenHistory(true); };
-            _lnkSell.LinkClicked += delegate { OpenHistory(false); };
+            _btnBuyHistory.Click += delegate { OpenHistory(true); };
+            _btnSellHistory.Click += delegate { OpenHistory(false); };
 
             foreach (Control c in new Control[] { _code, _name, _english })
                 ((TextBox)c).TextChanged += delegate { OnDirtyChanged(); };
@@ -581,9 +581,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _lblBuyUnit.Visible = showPrice;
             _lblCost.Visible = showPrice;
             _cost.Visible = showPrice;
-            _lnkBuy.Visible = showPrice && !_isNew;
+            _btnBuyHistory.Visible = showPrice && !_isNew;
 
-            _lnkSell.Visible = _canViewSellHistory && !_isNew;
+            _btnSellHistory.Visible = _canViewSellHistory && !_isNew;
 
             if (ro)
             {
@@ -1575,18 +1575,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 name = name.Replace(ch, '_');
             string fileName = name.Length > 0 ? "DinhLuong_" + name : "DinhLuong";
             GridExcelExporter.Export(this, _recipeGrid, fileName, GridExportOutputForTest, null);
-        }
-
-        protected override void ApplyDialogTheme()
-        {
-            base.ApplyDialogTheme();
-            ThemeTokens t = ThemeManager.Current;
-            _lnkBuy.LinkColor = t.Accent;
-            _lnkBuy.ActiveLinkColor = t.Primary;
-            _lnkBuy.VisitedLinkColor = t.Accent;
-            _lnkSell.LinkColor = t.Accent;
-            _lnkSell.ActiveLinkColor = t.Primary;
-            _lnkSell.VisitedLinkColor = t.Accent;
         }
 
         protected override void Dispose(bool disposing)

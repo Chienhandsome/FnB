@@ -140,6 +140,7 @@ namespace Kazuko_FnB.Data
                     }
 
                     DateTime now = DbHelper.Now();
+                    bool hasImage = EmployeeRepository.ColumnExistsIn(conn, tx, TableName, "SIMAGEID");
                     if (isNew)
                     {
                         row.Id = DbHelper.NewId();
@@ -158,6 +159,7 @@ namespace Kazuko_FnB.Data
                             "@ST", ActiveStatus,
                             "@UC", row.CreatedById,
                             "@TC", now);
+                        SaveImageIn(conn, tx, hasImage, row);
                     }
                     else
                     {
@@ -179,6 +181,7 @@ namespace Kazuko_FnB.Data
                             result.ErrorMessage = VoucherConstants.BankNotFound;
                             return;
                         }
+                        SaveImageIn(conn, tx, hasImage, row);
                     }
 
                     if (auditEntriesFactory != null)
@@ -201,6 +204,14 @@ namespace Kazuko_FnB.Data
             if (!result.Ok && isNew)
                 row.Id = null;
             return result;
+        }
+
+        private static void SaveImageIn(FbConnection conn, FbTransaction tx, bool hasImage, BankAccountRow row)
+        {
+            if (!hasImage)
+                return;
+            DbHelper.Exec(conn, tx, "UPDATE DTAIKHOANNGANHANG SET SIMAGEID = @IMG WHERE ID = @ID",
+                "@IMG", string.IsNullOrEmpty(row.ImageId) ? null : row.ImageId, "@ID", row.Id);
         }
 
         public SimpleCatalogDeleteResult Delete(string id)
