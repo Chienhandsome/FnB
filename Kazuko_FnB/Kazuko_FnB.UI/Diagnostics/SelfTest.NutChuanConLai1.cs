@@ -62,10 +62,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "UnitCatalogView (Đơn vị tính)",
                 () => new UnitCatalogView(admin) { Dock = DockStyle.Fill },
                 v => ExtractSmallCatalogSpecs(
-                    v.AddButtonForTest, "Thêm (Insert)",
-                    v.EditButtonForTest, "Sửa (F4)",
-                    v.RemoveButtonForTest, "Xóa (Del)",
-                    v.ReloadButtonForTest, "Tải lại (F5)",
+                    v.AddButtonForTest, "Thêm mới",
+                    v.EditButtonForTest, "Chỉnh sửa",
+                    v.RemoveButtonForTest, "Xóa",
+                    v.ReloadButtonForTest, "Làm mới",
                     v.TrashButtonForTest),
                 true);
 
@@ -73,10 +73,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "ProvinceCatalogView (Tỉnh thành)",
                 () => new ProvinceCatalogView(admin) { Dock = DockStyle.Fill },
                 v => ExtractSmallCatalogSpecs(
-                    v.AddButtonForTest, "Thêm (Insert)",
-                    v.EditButtonForTest, "Sửa (F4)",
-                    v.RemoveButtonForTest, "Xóa (Del)",
-                    v.ReloadButtonForTest, "Tải lại (F5)",
+                    v.AddButtonForTest, "Thêm mới",
+                    v.EditButtonForTest, "Chỉnh sửa",
+                    v.RemoveButtonForTest, "Xóa",
+                    v.ReloadButtonForTest, "Làm mới",
                     v.TrashButtonForTest),
                 true);
 
@@ -84,10 +84,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "BookingPurposeCatalogView (Mục đích đặt)",
                 () => new BookingPurposeCatalogView(admin) { Dock = DockStyle.Fill },
                 v => ExtractSmallCatalogSpecs(
-                    v.AddButtonForTest, "Thêm (Insert)",
-                    v.EditButtonForTest, "Sửa (F4)",
-                    v.RemoveButtonForTest, "Xóa (Del)",
-                    v.ReloadButtonForTest, "Tải lại (F5)",
+                    v.AddButtonForTest, "Thêm mới",
+                    v.EditButtonForTest, "Chỉnh sửa",
+                    v.RemoveButtonForTest, "Xóa",
+                    v.ReloadButtonForTest, "Làm mới",
                     v.TrashButtonForTest),
                 true);
 
@@ -95,10 +95,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "RoomTypeCatalogView (Loại phòng)",
                 () => new RoomTypeCatalogView(admin) { Dock = DockStyle.Fill },
                 v => ExtractSmallCatalogSpecs(
-                    v.AddButtonForTest, "Thêm (Insert)",
-                    v.EditButtonForTest, "Sửa (F4)",
-                    v.RemoveButtonForTest, "Xóa (Del)",
-                    v.ReloadButtonForTest, "Làm mới (F5)",
+                    v.AddButtonForTest, "Thêm mới",
+                    v.EditButtonForTest, "Chỉnh sửa",
+                    v.RemoveButtonForTest, "Xóa",
+                    v.ReloadButtonForTest, "Làm mới",
                     v.TrashButtonForTest),
                 true);
 
@@ -106,10 +106,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 "ProductTypeCatalogView (Loại mặt hàng)",
                 () => new ProductTypeCatalogView(admin) { Dock = DockStyle.Fill },
                 v => ExtractSmallCatalogSpecs(
-                    v.AddButtonForTest, "Thêm mới (Insert)",
-                    v.EditButtonForTest, "Chỉnh sửa (F4)",
-                    v.RemoveButtonForTest, "Xóa (Del)",
-                    v.ReloadButtonForTest, "Làm mới (F5)",
+                    v.AddButtonForTest, "Thêm mới",
+                    v.EditButtonForTest, "Chỉnh sửa",
+                    v.RemoveButtonForTest, "Xóa",
+                    v.ReloadButtonForTest, "Làm mới",
                     v.TrashButtonForTest),
                 true);
         }

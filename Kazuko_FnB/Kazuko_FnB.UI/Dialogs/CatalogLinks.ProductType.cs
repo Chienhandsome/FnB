@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
-using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -24,17 +23,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate(IWin32Window owner)
                 {
-                    CatalogHostDialog.ShowForControl(
-                        owner,
-                        delegate { return new ProductTypeCatalogView(ResolveSession(session)); },
-                        ProductTypeText.CatalogTitle,
-                        delegate(Control view, ThemeTokens theme)
-                        {
-                            var typeView = view as ProductTypeCatalogView;
-                            if (typeView != null)
-                                typeView.ApplyTheme(theme);
-                        },
-                        ProductTypeText.CatalogSubtitle);
+                    ProductTypeCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = AppSession.Can(ProductText.FunctionName, RoleModes.Add),
                 CanView = AppSession.Can(ProductText.FunctionName, RoleModes.View),

@@ -135,6 +135,7 @@ namespace Kazuko_FnB.Data
                     error = Gone;
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, id);
                 InsertAudit(conn, tx, auditEntriesFactory, name);
             });
             return error;
@@ -182,9 +183,32 @@ namespace Kazuko_FnB.Data
                     return;
                 }
                 DbHelper.Exec(conn, tx, "DELETE FROM DMUCDICHDAT WHERE ID = @I", "@I", id);
+                ClearDefaultIfMatches(conn, tx, id);
                 InsertAudit(conn, tx, auditEntriesFactory, name);
             });
             return error;
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        private static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
         }
 
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)

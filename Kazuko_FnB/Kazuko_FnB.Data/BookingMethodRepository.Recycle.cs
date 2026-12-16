@@ -60,11 +60,12 @@ namespace Kazuko_FnB.Data
                     error = ReferenceChecker.BlockedMessage("thư mục", name, children);
                     return;
                 }
-                if (RecycleBin.MoveIn(conn, tx, "DPHUONGTHUCDAT", id, actorId) == 0)
+                if (RecycleBin.MoveIn(conn, tx, TableName, id, actorId) == 0)
                 {
                     error = Gone;
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);

@@ -54,6 +54,12 @@ namespace Kazuko_FnB.UI.Dialogs
                     ShowModalDialog(owner, dlg);
                 return true;
             }
+            if (IsRoomTypeMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = RoomTypeCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
             Func<Control> create = null;
             if (string.Equals(node.Id, FundBalanceView.MenuId, StringComparison.Ordinal))
                 create = delegate { return new FundBalanceView(session); };
@@ -189,6 +195,36 @@ namespace Kazuko_FnB.UI.Dialogs
                 || string.Equals(id, "preview.store", StringComparison.OrdinalIgnoreCase))
             {
                 return StoreCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + UnitText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.unit", StringComparison.OrdinalIgnoreCase))
+            {
+                return UnitCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + ProductTypeText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.producttype", StringComparison.OrdinalIgnoreCase))
+            {
+                return ProductTypeCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + CatalogKeys.Province, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.province", StringComparison.OrdinalIgnoreCase))
+            {
+                return ProvinceCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + CatalogKeys.RoomType, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.roomtype", StringComparison.OrdinalIgnoreCase))
+            {
+                return RoomTypeCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + CatalogKeys.BookingPurpose, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.bookingpurpose", StringComparison.OrdinalIgnoreCase))
+            {
+                return BookingPurposeCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + CatalogKeys.BookingMethod, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.bookingmethod", StringComparison.OrdinalIgnoreCase))
+            {
+                return BookingMethodCatalogView.CreateHostDialog(session, null);
             }
             return null;
         }

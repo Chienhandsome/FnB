@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI
                 OpenEditDialog(id, false, delegate(string savedId) { Reload(savedId); });
                 return;
             }
-            if (_canView)
+            if (_canView && SupportsReadOnlyOpen)
                 OpenEditDialog(id, true, null);
         }
 
@@ -225,8 +225,8 @@ namespace Kazuko_FnB.UI
                 DeletePermanentlyFromTrash,
                 name => RecycleText.RestoreConfirm(1),
                 name => RecycleText.PermanentConfirm(1),
-                true,
-                CanDeletePermanently);
+                _canRemove,
+                _canRemove && CanDeletePermanently);
         }
 
         private void OpenTrash()

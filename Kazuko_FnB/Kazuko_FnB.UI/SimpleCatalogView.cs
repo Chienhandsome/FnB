@@ -60,6 +60,7 @@ namespace Kazuko_FnB.UI
         internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
         internal FlatButton ReloadButtonForTest { get { return _btnReload; } }
         internal FlatButton TrashButtonForTest { get { return _btnTrash; } }
+        internal ThemedContextMenu ContextMenuForTest { get { return _menu; } }
         internal bool SuppressPopupForTest { get; set; }
         internal string LastMessageForTest { get; private set; }
 
@@ -73,6 +74,7 @@ namespace Kazuko_FnB.UI
         protected abstract bool CanEdit { get; }
         protected abstract bool CanRemove { get; }
         protected virtual bool ShowDefaultBar { get { return true; } }
+        protected virtual bool SupportsReadOnlyOpen { get { return true; } }
 
         protected SimpleCatalogView(UserSession session)
         {
@@ -245,14 +247,23 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        protected virtual void BuildExtraContextMenuItems(ThemedContextMenu menu)
+        {
+        }
+
+        protected virtual void UpdateExtraContextMenuItems(ThemedContextMenu menu, bool hasSelectedRow)
+        {
+        }
+
         private void BuildContextMenu()
         {
             _menu.Items.Clear();
             if (_canAdd)
                 _menu.AddItem("Thêm mới", Keys.Insert, delegate { Add(); });
+            BuildExtraContextMenuItems(_menu);
             if (_canEdit)
                 _menu.AddItem("Chỉnh sửa", Keys.F4, delegate { Edit(); });
-            else if (_canView)
+            else if (_canView && SupportsReadOnlyOpen)
                 _menu.AddItem("Xem chi tiết", Keys.F4, delegate { OpenSelected(); });
             if (_canRemove)
                 _menu.AddItem("Xóa", Keys.Delete, delegate { Remove(); });
@@ -268,6 +279,7 @@ namespace Kazuko_FnB.UI
                     if (mi.Text == "Chỉnh sửa" || mi.Text == "Xem chi tiết" || mi.Text == "Xóa")
                         mi.Enabled = hasRow;
                 }
+                UpdateExtraContextMenuItems(_menu, hasRow);
             };
         }
 

@@ -672,6 +672,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             NutLamMoiIcon2Tests(db);
             HopDanhMucD1Tests(db);
             HopDanhMucD2Tests(db);
+            HopDanhMucD3Tests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

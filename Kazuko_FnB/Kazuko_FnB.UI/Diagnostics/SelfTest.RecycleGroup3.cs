@@ -94,8 +94,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 string uiErr;
                 pUiId = repo.Save(new BookingPurposeRow { Name = "MĐĐ UI TR " + tag }, "selftest_tr3", out uiErr, null);
                 VerifySmallCatalogViewDeleteAndDialog(db, admin, "DMUCDICHDAT", pUiId, null,
-                    () => new BookingPurposeCatalogView(admin), v => v.GridForTest, v => v.RemoveButtonForTest,
-                    v => v.TrashButtonForTest, v => { v.SuppressTrashConfirmForTest = true; },
+                    s => new BookingPurposeCatalogView(s), v => v.GridForTest, v => v.RemoveButtonForTest,
+                    v => v.TrashButtonForTest, v => { v.SuppressPopupForTest = true; },
                     v => v.CreateTrashDialogForTest(), "Thùng rác MĐĐ §5 (e)");
             }
             finally { CleanupRecycleRows(db, "DMUCDICHDAT", pDupId, pUiId, pAId); }
@@ -166,8 +166,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 string uiErr;
                 rtUiId = repo.Save(new RoomTypeRow { Name = "LP UI TR " + tag }, "selftest_tr3", out uiErr, null);
                 VerifySmallCatalogViewDeleteAndDialog(db, admin, "DLOAIPHONG", rtUiId, RoomRules.FunctionName,
-                    () => new RoomTypeCatalogView(admin), v => v.GridForTest, v => v.RemoveButtonForTest,
-                    v => v.TrashButtonForTest, v => { v.SuppressTrashConfirmForTest = true; },
+                    s => new RoomTypeCatalogView(s), v => v.GridForTest, v => v.RemoveButtonForTest,
+                    v => v.TrashButtonForTest, v => { v.SuppressPopupForTest = true; },
                     v => v.CreateTrashDialogForTest(), "Thùng rác Loại phòng §5 (e)");
             }
             finally { CleanupRecycleRows(db, "DLOAIPHONG", rtDupId, rtUiId, rtAId); }
@@ -239,8 +239,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 string uiErr;
                 prUiId = repo.Save(new ProvinceRow { Name = "TT UI TR " + tag }, "selftest_tr3", out uiErr, null);
                 VerifySmallCatalogViewDeleteAndDialog(db, admin, "DTINHTHANH", prUiId, null,
-                    () => new ProvinceCatalogView(admin), v => v.GridForTest, v => v.RemoveButtonForTest,
-                    v => v.TrashButtonForTest, v => { v.SuppressTrashConfirmForTest = true; },
+                    s => new ProvinceCatalogView(s), v => v.GridForTest, v => v.RemoveButtonForTest,
+                    v => v.TrashButtonForTest, v => { v.SuppressPopupForTest = true; },
                     v => v.CreateTrashDialogForTest(), "Thùng rác Tỉnh thành §5 (e)");
             }
             finally
@@ -252,7 +252,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void VerifySmallCatalogViewDeleteAndDialog<TView>(
             string db, UserSession admin, string tableName, string targetId, string permissionFunction,
-            Func<TView> createView, Func<TView, DataGridView> getGrid, Func<TView, FlatButton> getRemoveBtn,
+            Func<UserSession, TView> createView, Func<TView, DataGridView> getGrid, Func<TView, FlatButton> getRemoveBtn,
             Func<TView, FlatButton> getTrashBtn, Action<TView> suppressConfirm,
             Func<TView, RecycleBinDialog> createTrashDialog, string prefix)
             where TView : Control
@@ -263,7 +263,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 AppSession.Current = admin;
                 using (var host = MakeOffscreenHost())
                 {
-                    TView view = createView();
+                    TView view = createView(admin);
                     view.Dock = DockStyle.Fill;
                     suppressConfirm(view);
                     host.Controls.Add(view);
@@ -290,26 +290,30 @@ namespace Kazuko_FnB.UI.Diagnostics
                         var staffPerms = new FunctionPermissions(false);
                         if (!string.IsNullOrEmpty(permissionFunction))
                             staffPerms.Add("", permissionFunction, RoleModes.View | RoleModes.Remove);
-                        AppSession.Current = new UserSession
+                        var staffSess = new UserSession
                         {
                             UserId = "u_staff_tr3", UserName = "staff", DisplayName = "Staff",
                             IsAdmin = false, DatabasePath = db, Permissions = staffPerms
                         };
+                        AppSession.Current = staffSess;
                         bool staffHasRow, staffRestore, staffDel;
-                        InspectRecycleDialog(createTrashDialog(view), targetId, out staffHasRow, out staffRestore, out staffDel);
+                        using (TView staffView = createView(staffSess))
+                            InspectRecycleDialog(createTrashDialog(staffView), targetId, out staffHasRow, out staffRestore, out staffDel);
 
                         bool viewOnlyOk = true;
                         if (!string.IsNullOrEmpty(permissionFunction))
                         {
                             var viewOnlyPerms = new FunctionPermissions(false);
                             viewOnlyPerms.Add("", permissionFunction, RoleModes.View);
-                            AppSession.Current = new UserSession
+                            var viewOnlySess = new UserSession
                             {
                                 UserId = "u_view_tr3", UserName = "viewer", DisplayName = "Viewer",
                                 IsAdmin = false, DatabasePath = db, Permissions = viewOnlyPerms
                             };
+                            AppSession.Current = viewOnlySess;
                             bool vHasRow, vRestore, vDel;
-                            InspectRecycleDialog(createTrashDialog(view), targetId, out vHasRow, out vRestore, out vDel);
+                            using (TView viewOnlyView = createView(viewOnlySess))
+                                InspectRecycleDialog(createTrashDialog(viewOnlyView), targetId, out vHasRow, out vRestore, out vDel);
                             viewOnlyOk = vHasRow && !vRestore && !vDel;
                         }
 

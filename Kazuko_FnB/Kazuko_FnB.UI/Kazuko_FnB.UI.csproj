@@ -831,6 +831,7 @@
     <Compile Include="BookingPurposeCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="BookingMethodCatalogView.cs" />
     <Compile Include="Dialogs\BookingPurposeEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -2056,6 +2057,8 @@
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD1.cs" />
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD1.Part2.cs" />
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD2.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD3.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD3.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

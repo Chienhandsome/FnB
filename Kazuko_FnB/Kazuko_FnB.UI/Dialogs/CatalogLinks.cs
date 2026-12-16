@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
-using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -314,19 +313,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate(IWin32Window owner)
                 {
-                    string dbPath = ResolveDatabasePath(session);
-                    if (string.IsNullOrEmpty(dbPath))
-                        return;
-                    CatalogHostDialog.ShowForControl(
-                        owner,
-                        delegate { return new BookingListView(dbPath); },
-                        BookingText.FunctionName,
-                        delegate(Control view, ThemeTokens theme)
-                        {
-                            var bookingView = view as BookingListView;
-                            if (bookingView != null)
-                                bookingView.ApplyTheme(theme);
-                        });
+                    BookingMethodCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
                 CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
@@ -351,16 +338,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate(IWin32Window owner)
                 {
-                    CatalogHostDialog.ShowForControl(
-                        owner,
-                        delegate { return new BookingPurposeCatalogView(ResolveSession(session)); },
-                        "Danh mục mục đích đặt",
-                        delegate(Control view, ThemeTokens theme)
-                        {
-                            var purposeView = view as BookingPurposeCatalogView;
-                            if (purposeView != null)
-                                purposeView.ApplyTheme(theme);
-                        });
+                    BookingPurposeCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
                 CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
@@ -385,16 +363,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate(IWin32Window owner)
                 {
-                    CatalogHostDialog.ShowForControl(
-                        owner,
-                        delegate { return new RoomTypeCatalogView(ResolveSession(session)); },
-                        "Danh mục loại phòng",
-                        delegate(Control view, ThemeTokens theme)
-                        {
-                            var typeView = view as RoomTypeCatalogView;
-                            if (typeView != null)
-                                typeView.ApplyTheme(theme);
-                        });
+                    RoomTypeCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = AppSession.Can(RoomRules.FunctionName, RoleModes.Add),
                 CanView = AppSession.Can(RoomRules.FunctionName, RoleModes.View),
@@ -417,16 +386,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 },
                 OpenCatalog = delegate(IWin32Window owner)
                 {
-                    CatalogHostDialog.ShowForControl(
-                        owner,
-                        delegate { return new ProvinceCatalogView(ResolveSession(session)); },
-                        "Danh mục tỉnh thành",
-                        delegate(Control view, ThemeTokens theme)
-                        {
-                            var provinceView = view as ProvinceCatalogView;
-                            if (provinceView != null)
-                                provinceView.ApplyTheme(theme);
-                        });
+                    ProvinceCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 }
             };
         }

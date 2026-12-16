@@ -1,355 +1,141 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
-using Kazuko_FnB.Theme;
-using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Màn danh mục Mục đích đặt (danh sách phẳng) mở trong <see cref="CatalogHostDialog"/>:
-    /// Thêm / Sửa / Xóa (vào thùng rác) / Tải lại / Thùng rác (docs/work/yeu-cau-14-12-toi.md).
+    /// Danh mục Mục đích đặt (DMUCDICHDAT, danh sách phẳng không ảnh), mở trong <see cref="CatalogHostDialog"/> cỡ gọn
+    /// từ nút "Danh mục" cạnh ô chọn Mục đích đặt (docs/specs/danh-muc-hop-thoai/index.md Đợt 3).
+    /// Giữ nguyên việc không kiểm quyền như bản gốc; giữ nguyên hộp sửa, thùng rác, mặc định và lưu vết.
     /// </summary>
-    internal sealed class BookingPurposeCatalogView : Panel
+    internal sealed class BookingPurposeCatalogView : SimpleCatalogView
     {
-        private readonly UserSession _session;
-        private readonly BookingPurposeRepository _repo;
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm (Insert)", Tag = "add" };
-        private readonly FlatButton _btnEdit = new FlatButton { Text = "Sửa (F4)", Tag = "edit" };
-        private readonly FlatButton _btnRemove = new FlatButton { Text = "Xóa (Del)", Tag = "danger" };
-        private readonly FlatButton _btnReload = new FlatButton { Text = "Tải lại (F5)" };
-        private readonly FlatButton _btnTrash = new FlatButton { Text = RecycleText.TrashNodeTitle };
-        private readonly DataGridView _grid = new DataGridView();
-        private readonly ThemedContextMenu _menu = new ThemedContextMenu();
+        public const string CatalogTitle = "Mục đích đặt";
+        public const string CatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục mục đích đặt";
 
-        internal DataGridView GridForTest { get { return _grid; } }
-        internal FlatButton AddButtonForTest { get { return _btnAdd; } }
-        internal FlatButton EditButtonForTest { get { return _btnEdit; } }
-        internal FlatButton RemoveButtonForTest { get { return _btnRemove; } }
-        internal FlatButton ReloadButtonForTest { get { return _btnReload; } }
-        internal FlatButton TrashButtonForTest { get { return _btnTrash; } }
-        internal bool SuppressTrashConfirmForTest { get; set; }
+        private readonly BookingPurposeRepository _repo;
+
+        internal Func<BookingPurposeEditDialog, DialogResult> EditDialogOpenerForTest { get; set; }
+        internal static Func<IWin32Window, CatalogHostDialog, DialogResult> HostDialogOpenerForTest { get; set; }
 
         public BookingPurposeCatalogView(UserSession session)
+            : base(session)
         {
-            _session = session;
-            _repo = new BookingPurposeRepository(session.DatabasePath);
-            float s = DeviceDpi / 96f;
-
-            ApplyToolbarButtonRoles();
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = (int)(48 * s), WrapContents = false };
-            foreach (FlatButton b in Buttons)
-            {
-                b.Margin = new Padding((int)(6 * s));
-                bar.Controls.Add(b);
-            }
-            SizeToolbarButtons();
-
-            _grid.Dock = DockStyle.Fill;
-            _grid.ReadOnly = true;
-            _grid.AllowUserToAddRows = false;
-            _grid.AllowUserToDeleteRows = false;
-            _grid.AllowUserToResizeRows = false;
-            _grid.MultiSelect = false;
-            _grid.RowHeadersVisible = false;
-            _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _grid.RowTemplate.Height = (int)(34 * s);
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colName", HeaderText = "Mục đích đặt", Width = (int)(320 * s) });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colNote",
-                HeaderText = "Ghi chú",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
-            });
-
-            Controls.Add(_grid);
-            Controls.Add(bar);
-
-            _btnAdd.Click += delegate { Add(); };
-            _btnEdit.Click += delegate { Edit(); };
-            _btnRemove.Click += delegate { Remove(); };
-            _btnReload.Click += delegate { Reload(SelectedId); };
-            _btnTrash.Click += delegate { OpenTrash(); };
-            _grid.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
-            {
-                if (e.RowIndex >= 0)
-                    Edit();
-            };
-            _grid.CellMouseDown += delegate(object sender, DataGridViewCellMouseEventArgs e)
-            {
-                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
-                    _grid.CurrentCell = _grid.Rows[e.RowIndex].Cells[0];
-            };
-            _menu.AddItem("Thêm mới", Keys.Insert, delegate { Add(); });
-            _menu.AddItem("Chỉnh sửa", Keys.F4, delegate { Edit(); });
-            _menu.AddItem("Xóa", Keys.Delete, delegate { Remove(); });
-            _menu.AddItem("Tải lại", Keys.F5, delegate { Reload(SelectedId); });
-            _grid.ContextMenuStrip = _menu;
-
-            ThemeManager.ThemeChanged += OnThemeChanged;
-            ApplyTheme(ThemeManager.Current);
-            Reload(null);
+            _repo = new BookingPurposeRepository(Session.DatabasePath);
+            InitializeCatalog();
         }
 
-        private FlatButton[] Buttons
+        protected override string CatalogKindName { get { return CatalogTitle; } }
+        protected override string NameColumnHeader { get { return "Tên mục đích đặt"; } }
+        protected override bool CanView { get { return true; } }
+        protected override bool CanAdd { get { return true; } }
+        protected override bool CanEdit { get { return true; } }
+        protected override bool CanRemove { get { return true; } }
+        protected override bool SupportsReadOnlyOpen { get { return false; } }
+
+        private string ActorId
         {
-            get { return new[] { _btnAdd, _btnEdit, _btnRemove, _btnReload, _btnTrash }; }
+            get { return Session != null && !string.IsNullOrEmpty(Session.UserId) ? Session.UserId : (AppSession.UserId ?? "admin"); }
         }
 
-        private string SelectedId
+        internal static CatalogHostDialog CreateHostDialog(UserSession session, IWin32Window owner = null)
         {
-            get { return _grid.CurrentRow == null ? null : _grid.CurrentRow.Tag as string; }
+            return CreateHostDialogForView(
+                new BookingPurposeCatalogView(session),
+                CatalogTitle,
+                CatalogSubtitle,
+                owner);
         }
 
-        private static bool CanDeletePermanently
+        internal static void ShowCatalogDialog(IWin32Window owner, UserSession session)
         {
-            get { return AppSession.Current != null && AppSession.Current.IsAdmin; }
+            ShowCatalogDialogForView(owner, session, CreateHostDialog, HostDialogOpenerForTest);
         }
 
-        private bool ConfirmTrash(string text)
+        protected override IList<SimpleCatalogItem> LoadActiveRows()
         {
-            return SuppressTrashConfirmForTest || Msg.Confirm(this, text);
+            List<BookingPurposeRow> rows = _repo.LoadAll();
+            var items = new List<SimpleCatalogItem>(rows.Count);
+            foreach (BookingPurposeRow row in rows)
+                items.Add(new SimpleCatalogItem { Id = row.Id, Name = row.Name ?? "", ImageId = null });
+            return items;
         }
 
-        private void ApplyToolbarButtonRoles()
+        protected override IList<LookupItem> LoadRecycledRows()
         {
-            _btnAdd.Icon = IconCatalog.Named("plus");
-            _btnAdd.Tag = "add";
-            _btnEdit.Icon = IconCatalog.Named("view_details");
-            _btnEdit.Tag = "edit";
-            _btnRemove.Icon = IconCatalog.Named("delete_row");
-            _btnRemove.Tag = "danger";
-            _btnReload.Icon = IconCatalog.Named("refresh");
-            _btnTrash.Icon = IconCatalog.Named("empty_trash");
+            List<BookingPurposeRow> rows = _repo.LoadRecycled();
+            var items = new List<LookupItem>(rows.Count);
+            foreach (BookingPurposeRow row in rows)
+                items.Add(new LookupItem { Id = row.Id, Name = row.Name ?? "" });
+            return items;
         }
 
-        private void SizeToolbarButtons()
+        protected override string LoadDefaultId()
         {
-            float s = DeviceDpi / 96f;
-            int minW = (int)(112 * s);
-            int h = (int)(36 * s);
-            foreach (FlatButton b in Buttons)
-            {
-                if (b == null)
-                    continue;
-                int w = MeasureButtonWidth(b, minW, s);
-                if (b.Width != w || b.Height != h)
-                    b.Size = new Size(w, h);
-            }
+            return _repo.LoadDefaultId();
         }
 
-        private static int MeasureButtonWidth(FlatButton b, int minWidth, float s)
+        protected override void SaveDefaultId(string id)
         {
-            Font f = b.Font;
-            bool needBold = string.Equals(b.Tag as string, "danger", StringComparison.Ordinal)
-                && !f.Bold && f.FontFamily.IsStyleAvailable(f.Style | FontStyle.Bold);
-            int textW;
-            if (needBold)
-            {
-                using (var bf = new Font(f, f.Style | FontStyle.Bold))
-                    textW = TextRenderer.MeasureText(b.Text ?? "", bf).Width;
-            }
-            else
-            {
-                textW = TextRenderer.MeasureText(b.Text ?? "", f).Width;
-            }
-            int iconW = b.Icon != null ? (int)Math.Round((b.IconSize + 6) * s) : 0;
-            int pad = (int)Math.Ceiling((b.Icon != null ? 26 : 22) * s);
-            return Math.Max(minWidth, textW + iconW + pad);
+            _repo.SaveDefaultId(id);
         }
 
-        protected override void OnFontChanged(EventArgs e)
+        protected override void OpenEditDialog(string id, bool readOnly, Action<string> onSaved)
         {
-            base.OnFontChanged(e);
-            SizeToolbarButtons();
-        }
-
-        private void OnThemeChanged(object sender, EventArgs e)
-        {
-            if (!IsDisposed)
-                ApplyTheme(ThemeManager.Current);
-        }
-
-        public void ApplyTheme(ThemeTokens t)
-        {
-            if (t == null)
+            if (readOnly)
                 return;
-            ThemeApplier.Apply(this, t);
-            foreach (FlatButton b in Buttons)
-                ThemeApplier.ApplyButton(b, t, b.Tag as string);
-            ThemeApplier.ApplyGrid(_grid, t);
-            SizeToolbarButtons();
-        }
-
-        private void Reload(string selectId)
-        {
-            try
+            BookingPurposeRow row = null;
+            if (!string.IsNullOrEmpty(id))
             {
-                var rows = _repo.LoadAll();
-                _grid.Rows.Clear();
-                foreach (BookingPurposeRow row in rows)
+                try
                 {
-                    int index = _grid.Rows.Add(row.Name, row.Note);
-                    _grid.Rows[index].Tag = row.Id;
-                    if (row.Id == selectId)
-                        _grid.CurrentCell = _grid.Rows[index].Cells[0];
+                    row = _repo.Load(id);
                 }
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không tải được danh mục: " + ex.Message);
-            }
-            _btnEdit.Enabled = _btnRemove.Enabled = _grid.Rows.Count > 0;
-        }
-
-        private void Add()
-        {
-            ShowEditor(null);
-        }
-
-        private void Edit()
-        {
-            string id = SelectedId;
-            if (id == null)
-                return;
-            BookingPurposeRow row = _repo.Load(id);
-            if (row == null)
-            {
-                Msg.Warning(this, BookingPurposeRepository.Gone);
-                Reload(null);
-                return;
-            }
-            ShowEditor(row);
-        }
-
-        private void ShowEditor(BookingPurposeRow row)
-        {
-            using (var dlg = new BookingPurposeEditDialog(_session, row))
-            {
-                if (dlg.ShowDialog(FindForm()) == DialogResult.OK)
-                    Reload(dlg.SavedId);
-            }
-        }
-
-        /// <summary>Xóa = đưa vào thùng rác (không chặn vì đang dùng).</summary>
-        private void Remove()
-        {
-            string id = SelectedId;
-            if (id == null)
-                return;
-            if (!ConfirmTrash(RecycleText.MoveConfirm(1)))
-                return;
-            try
-            {
-                string error = _repo.MoveToRecycle(
-                    id,
-                    AppSession.UserId,
-                    deletedName => AuditText.BookingPurposeRecycledEntries(_session.DatabasePath, _session, id, deletedName));
-                if (error != null)
+                catch (DataAccessException ex)
                 {
-                    Msg.Warning(this, error);
+                    ShowWarning("Không tải được dữ liệu: " + ex.Message, true);
+                    return;
+                }
+                if (row == null)
+                {
+                    ShowWarning(BookingPurposeRepository.Gone, false);
+                    Reload(null);
                     return;
                 }
             }
-            catch (DataAccessException ex)
+            using (var dlg = new BookingPurposeEditDialog(Session, row))
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            Reload(null);
-        }
-
-        private void DeletePermanentlySelected()
-        {
-            string id = SelectedId;
-            if (id == null)
-                return;
-            if (!CanDeletePermanently)
-            {
-                Msg.Warning(this, RecycleText.PermanentDeleteAdminOnly);
-                return;
-            }
-            if (!ConfirmTrash(RecycleText.PermanentConfirm(1)))
-                return;
-            try
-            {
-                string error = _repo.Delete(
-                    id,
-                    deletedName => AuditText.BookingPurposeDeletedEntries(_session.DatabasePath, _session, id, deletedName));
-                if (error != null)
-                {
-                    Msg.Warning(this, error);
-                    return;
-                }
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-            Reload(null);
-        }
-
-        private void OpenTrash()
-        {
-            using (RecycleBinDialog dlg = CreateTrashDialog())
-            {
-                dlg.ShowDialog(FindForm());
-                if (dlg.Changed)
-                    Reload(SelectedId);
+                DialogResult res = EditDialogOpenerForTest != null
+                    ? EditDialogOpenerForTest(dlg)
+                    : dlg.ShowDialog(FindForm());
+                if (res == DialogResult.OK && onSaved != null)
+                    onSaved(dlg.SavedId);
             }
         }
 
-        internal RecycleBinDialog CreateTrashDialogForTest()
+        protected override string MoveToRecycle(string id)
         {
-            return CreateTrashDialog();
+            return _repo.MoveToRecycle(
+                id,
+                ActorId,
+                deletedName => AuditText.BookingPurposeRecycledEntries(Session.DatabasePath, Session, id, deletedName));
         }
 
-        private RecycleBinDialog CreateTrashDialog()
+        protected override string RestoreFromRecycle(string id)
         {
-            return new RecycleBinDialog(
-                "Mục đích đặt",
-                LoadTrashItems,
-                id => _repo.Restore(id, AppSession.UserId),
-                id => _repo.Delete(
-                    id, name => AuditText.BookingPurposeDeletedEntries(_session.DatabasePath, _session, id, name)),
-                _ => RecycleText.RestoreConfirm(1),
-                _ => RecycleText.PermanentConfirm(1),
-                true,
-                CanDeletePermanently);
+            return _repo.Restore(id, ActorId);
         }
 
-        private IList<LookupItem> LoadTrashItems()
+        protected override string DeletePermanently(string id)
         {
-            var list = new List<LookupItem>();
-            foreach (BookingPurposeRow row in _repo.LoadRecycled())
-                list.Add(new LookupItem { Id = row.Id, Name = row.Name });
-            return list;
-        }
-
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-        {
-            if (keyData == Keys.Insert) { Add(); return true; }
-            if (keyData == Keys.F4) { Edit(); return true; }
-            if (keyData == (Keys.Shift | Keys.Delete) && _grid.ContainsFocus) { DeletePermanentlySelected(); return true; }
-            if (keyData == Keys.Delete && _grid.ContainsFocus) { Remove(); return true; }
-            if (keyData == Keys.F5) { Reload(SelectedId); return true; }
-            return base.ProcessCmdKey(ref msg, keyData);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                ThemeManager.ThemeChanged -= OnThemeChanged;
-                _menu.Dispose();
-            }
-            base.Dispose(disposing);
+            return _repo.Delete(
+                id,
+                name => AuditText.BookingPurposeDeletedEntries(Session.DatabasePath, Session, id, name));
         }
     }
 }

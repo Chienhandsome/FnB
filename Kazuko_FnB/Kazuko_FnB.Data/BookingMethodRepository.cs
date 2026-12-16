@@ -15,6 +15,7 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class BookingMethodRepository
     {
+        public const string TableName = "DPHUONGTHUCDAT";
         private const int ActiveStatus = 30;
         private const string Columns =
             "ID, NAME, NOTE, PARENTID, PARENTDIR, SORTORDER, AUTOID, STATUS, SIMAGEID, " +
@@ -208,6 +209,7 @@ namespace Kazuko_FnB.Data
                     error = Gone;
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
@@ -216,6 +218,28 @@ namespace Kazuko_FnB.Data
                 }
             });
             return error;
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        private static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
         }
 
         private static string NextSortOrder(FbConnection conn, FbTransaction tx)

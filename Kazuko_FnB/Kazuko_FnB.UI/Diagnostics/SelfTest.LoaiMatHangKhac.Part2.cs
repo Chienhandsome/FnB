@@ -98,13 +98,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                 bool restoreOk = false;
                 using (var host = MakeOffscreenHost())
                 {
-                    var view = new ProductTypeCatalogView(admin) { Dock = DockStyle.Fill, SuppressTrashConfirmForTest = true };
+                    var view = new ProductTypeCatalogView(admin) { Dock = DockStyle.Fill, SuppressPopupForTest = true };
                     host.Controls.Add(view);
                     host.Show();
                     Application.DoEvents();
                     try
                     {
-                        view.CommitDefaultSelectionForTest(createdId);
+                        SelectDefaultComboAndCommit(view.DefaultComboForTest, createdId);
                         string dbDefault = DbHelper.Read(db, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
                             "SELECT DEFAULTID FROM STABLEDESC WHERE ID = @I", "@I", ProductTypeText.StableDescId)));
                         defaultSavedOk = string.Equals(dbDefault, createdId, StringComparison.Ordinal);
