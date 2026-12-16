@@ -11,7 +11,7 @@ Spec: [`../specs/icon-menu-o-nhap-nut-combo/index.md`](../specs/icon-menu-o-nhap
 
 ## Còn
 - Chiến bấm thử cả 3 đợt.
-- Selftest chưa chạy lần nào sau 3 đợt (đã sửa 3 file selftest cho khớp giao diện mới).
+- Selftest toàn bộ trên `13340da` (16/12, Chiến đồng ý): 2523 đạt, 0 lỗi; không có ca mới cho 3 đợt này.
 
 ## Chưa kiểm
 - Chưa mở app, chưa xem 125% DPI: ảnh dựng từ bản build (menu mẫu, lưới mẫu, popup mẫu, hộp Thêm nhanh bàn thật).
