@@ -7,9 +7,9 @@
 
 | Màn bản mới | Cấu hình gốc ở | Ô đang cấu hình trong gốc | Dải lọc cố định đang có |
 |---|---|---|---|
-| Báo giá (`QuoteListView`) | `STABLEDESC` TBAOGIA | Ngày (30 ngày), Số phiếu, Khách hàng | Từ, Đến, Số phiếu |
-| Đặt bàn (`BookingListView`) | `STABLEDESC` TDATHANG | Số phiếu, Ngày (30 ngày), Khách hàng | Từ, Đến, Số phiếu |
-| Phiếu thu/chi (`VoucherListView`) | `STABLEDESC` TTHUCHI | Ngày (30 ngày), Cửa hàng | Từ, Đến, Cửa hàng, ô tìm |
+| Báo giá (`QuoteListView`) | `STABLEDESC` TBAOGIA | Ngày (30 ngày), Số phiếu, Khách hàng | Khung trái: Từ, Đến, Số phiếu, Khách hàng |
+| Đặt bàn (`BookingListView`) | `STABLEDESC` TDATHANG | Số phiếu, Ngày (30 ngày), Khách hàng | Khung trái: Số phiếu, Từ, Đến, Khách hàng |
+| Phiếu thu/chi (`VoucherListView`) | `STABLEDESC` TTHUCHI | Ngày (30 ngày), Cửa hàng | Khung trái: Từ, Đến, Cửa hàng, Tìm kiếm |
 | Nhập kho (`PurchaseListView`) | `SFORM` | Ngày (Tháng này), Kho nhập, NV nhập, NCC, Số phiếu, Kho xuất, Giờ thanh toán, Người thanh toán, Đặt hàng | Từ, Đến, Kho, NV nhập, ô tìm |
 | Xuất kho (`StockDocumentListView`) | `SFORM` | Ngày (30 ngày), NV xuất, Kho xuất | Từ, Đến, Kho, NV, ô tìm |
 | Chuyển kho (cùng view) | `SFORM` | Ngày (30 ngày), Kho nhập, Kho xuất, NV nhập, NV xuất | Từ, Đến, Kho, NV, ô tìm |
@@ -18,7 +18,7 @@
 | Công nợ KH (cùng view) | `SFORM` | (trống) | ô tìm |
 | Bán hàng (`SalesManageView`) | không có ở `SFORM` | — | Ngày, Từ, Đến, ô tìm |
 
-Khoảng ngày mặc định của các màn (30 ngày, Nhập kho là tháng này) đã trùng giá trị ban đầu trong cấu hình gốc.
+Ba màn của 3a vốn đã có khung ô lọc bên trái, đúng các cột gốc cấu hình; chỉ thiếu bánh răng và việc đọc cấu hình. Khoảng ngày mặc định của các màn (30 ngày, Nhập kho là tháng này) đã trùng giá trị ban đầu trong cấu hình gốc.
 
 ## 2. Cách làm (Chiến chốt hướng 16/12)
 
@@ -29,9 +29,11 @@ Dải lọc đang có **chính là các ô app gốc đã chọn sẵn**, không
 - Giá trị ban đầu (vd "30 ngày gần nhất", "Tháng này") lấy từ cấu hình.
 - Bỏ ô Ngày khỏi cấu hình thì màn nạp mọi phiếu, không giới hạn ngày (đề xuất, **chưa thử** ở gốc).
 - Ô nào đang lọc ngay trong câu truy vấn (ngày, kho, nhân viên…) thì vẫn đưa vào truy vấn; ô còn lại lọc trên dòng đã nạp.
-- Ô tìm nhanh (F3) và nút lệnh trên thanh công cụ giữ nguyên, không thuộc cấu hình.
+- Ô "Tìm kiếm" ở Phiếu thu/chi, ô tìm nhanh (F3) và nút lệnh giữ nguyên, không thuộc cấu hình.
+- Giới hạn cửa hàng theo quyền luôn áp, kể cả khi bỏ ô Cửa hàng.
+- Thùng rác: lọc như hiện nay, ô lọc thêm không áp.
 - Tổng ở chân lưới tính theo dòng đang hiện.
-- Vị trí ô lọc: khung bên trái như gốc và như đợt 1, 2 (màn có cây: nằm trên cây). Dải ngang cũ bỏ.
+- Vị trí ô lọc: khung bên trái như gốc và như đợt 1, 2 (màn có cây: nằm trên cây).
 - `SFORM`: đọc/ghi `SFORM.FILTERCONFIG`, cột lấy theo `SFORM.STABLEDESCID`.
 - Ai được thiết lập: người có quyền Sửa của màn đó.
 
