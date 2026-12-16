@@ -11,6 +11,11 @@
 - Đợt 2 (16/12, Claude viết vì ít code): Bàn/Phòng, Đợt khuyến mại, Voucher, Thẻ trả trước, Mật khẩu wifi.
   Màn nào có khung cây thì có bánh răng. Sửa kèm: cột giờ (`SCOLUMN.FORMAT=TIME`) không vào bộ lọc; ô Từ/Đến đủ rộng.
   Đã kiểm trên bản chép có thêm dòng mẫu: 5 màn lọc chữ đúng, voucher lọc ngày đúng biên. Chưa bấm tay, chưa chạy selftest.
+- Đợt 3a (16/12, base `e421186`): Báo giá, Đặt bàn, Phiếu thu/chi đọc ô lọc theo cấu hình, có bánh răng. `agy` viết Data/Service/khung lọc
+  (1 vòng, hết hạn mức), Claude viết phần nối 3 màn (`DocumentListFilter.cs`). Bỏ ô Ngày thì nạp mọi phiếu; 3 màn này giờ để trống được ô ngày.
+  Đã kiểm: build, Test-Rules, script trên bản chép (cấu hình gốc đúng ô và khoảng ngày, bỏ/thêm ô, lọc chữ, tổng theo dòng hiện, ảnh dựng).
+  Chưa kiểm: bấm tay, hộp thiết lập mở từ 3 màn này, tài khoản không phải Admin, thùng rác, app gốc đọc lại. Không viết ca selftest, không chạy.
+  Cột `TUGIO`/`DENGIO` (FORMAT trống) hiện thành ô ngày nếu người dùng tự thêm.
 - Còn lại: đợt 3 (màn danh sách, cần duyệt riêng). Thưởng phạt, Thông báo sửa chữa không có cây nên chưa có bánh răng.
 
 - 16/12 (sau `9d11464`): Chiến xem hộp thiết lập, bảo làm đẹp hai bảng: dòng cao hơn, tiêu đề cột thay nhãn rời, tên bảng chữ mờ,
