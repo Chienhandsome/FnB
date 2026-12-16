@@ -8,7 +8,7 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Phần mở rộng thanh chân (Thêm / Tải / Danh mục) của <see cref="LookupCombo"/>.
+    /// Phần mở rộng thanh chân (Thêm / Sửa / Tải / Danh mục) của <see cref="LookupCombo"/>.
     /// Khi <see cref="CatalogLink"/> là null, combo chạy hoàn toàn theo hành vi mặc định, không tạo popup tùy biến.
     /// </summary>
     internal sealed partial class LookupCombo
@@ -99,6 +99,7 @@ namespace Kazuko_FnB.UI
             _popup = new LookupFooterPopup(this);
             _popup.ItemPicked += OnPopupItemPicked;
             _popup.AddClicked += delegate { HandleAddAction(); };
+            _popup.EditClicked += delegate { HandleEditAction(); };
             _popup.ReloadClicked += delegate { HandleReloadAction(); };
             _popup.CatalogClicked += delegate { HandleCatalogAction(); };
             _popup.PopupClosed += OnPopupClosed;
@@ -262,7 +263,7 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        // ------------------------------------------------------------------ Hành vi 3 nút
+        // ------------------------------------------------------------------ Hành vi 4 nút
 
         private void HandleAddAction()
         {
@@ -282,6 +283,28 @@ namespace Kazuko_FnB.UI
                     ReplaceItemsAndSelect(items, addedId);
                     ReloadSiblingsWithSameCatalog(link.CatalogKey, items);
                 }
+            }
+            if (!IsDisposed && CanFocus)
+                Focus();
+        }
+
+        private void HandleEditAction()
+        {
+            LookupCatalogLink link = _catalogLink;
+            string selectedId = SelectedId;
+            if (link == null || string.IsNullOrWhiteSpace(selectedId) || !link.ResolveCanEdit())
+                return;
+            ClosePopup(false);
+            if (link.OpenEdit == null)
+                return;
+
+            link.OpenEdit(FindForm(), selectedId);
+
+            IList<LookupItem> items = TryLoadItems(link);
+            if (items != null)
+            {
+                ReplaceItemsAndSelect(items, selectedId);
+                ReloadSiblingsWithSameCatalog(link.CatalogKey, items);
             }
             if (!IsDisposed && CanFocus)
                 Focus();

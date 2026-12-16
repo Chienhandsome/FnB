@@ -21,13 +21,16 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new WarehouseEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 },
+                OpenEdit = BindEdit(session, EditWarehouse),
                 OpenCatalog = delegate(IWin32Window owner)
                 {
                     WarehouseCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = WarehouseRules.CanCurrent(RoleModes.Add),
+                CanEdit = WarehouseRules.CanCurrent(RoleModes.Edit),
                 CanView = WarehouseRules.CanCurrent(RoleModes.View),
                 CanAddEvaluator = delegate { return WarehouseRules.CanCurrent(RoleModes.Add); },
+                CanEditEvaluator = delegate { return WarehouseRules.CanCurrent(RoleModes.Edit); },
                 CanViewEvaluator = delegate { return WarehouseRules.CanCurrent(RoleModes.View); }
             };
         }

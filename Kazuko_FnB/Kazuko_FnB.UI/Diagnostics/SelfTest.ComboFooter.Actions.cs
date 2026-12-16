@@ -162,10 +162,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     int expectedMinH = (int)Math.Ceiling(36 * dpi);
                     bool heightsOk = pop != null && pop.Visible
                         && pop.AddButtonForTest.Height >= expectedMinH && pop.AddButtonForTest.Height >= 36
+                        && pop.EditButtonForTest.Height >= expectedMinH && pop.EditButtonForTest.Height >= 36
                         && pop.ReloadButtonForTest.Height >= expectedMinH && pop.ReloadButtonForTest.Height >= 36
                         && pop.CatalogButtonForTest.Height >= expectedMinH && pop.CatalogButtonForTest.Height >= 36;
                     bool equalWidthsOk = pop != null
-                        && Math.Abs(pop.AddButtonForTest.Width - pop.ReloadButtonForTest.Width) <= 2
+                        && Math.Abs(pop.AddButtonForTest.Width - pop.EditButtonForTest.Width) <= 2
+                        && Math.Abs(pop.EditButtonForTest.Width - pop.ReloadButtonForTest.Width) <= 2
                         && Math.Abs(pop.ReloadButtonForTest.Width - pop.CatalogButtonForTest.Width) <= 2;
                     bool maxEightRowsOk = pop != null
                         && pop.ListBoxForTest.Height <= 8 * pop.ListBoxForTest.ItemHeight + 4
@@ -177,7 +179,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool themeUpdatedOk = pop != null
                         && pop.BackColor == BuiltInThemes.Matcha.Surface
                         && pop.ListBoxForTest.BackColor == BuiltInThemes.Matcha.Surface
-                        && pop.AddButtonForTest.FillColor == BuiltInThemes.Matcha.Primary;
+                        && pop.AddButtonForTest.FillColor == BuiltInThemes.Matcha.RoleAdd
+                        && pop.EditButtonForTest.FillColor == BuiltInThemes.Matcha.RoleEdit
+                        && pop.ReloadButtonForTest.FillColor == BuiltInThemes.Matcha.Neutral
+                        && pop.CatalogButtonForTest.FillColor == BuiltInThemes.Matcha.Primary;
 
                     // Nhấn Esc trên popup → đóng popup.
                     bool escClosedOk = false;

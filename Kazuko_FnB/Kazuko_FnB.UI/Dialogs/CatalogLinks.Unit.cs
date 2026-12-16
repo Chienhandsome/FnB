@@ -21,13 +21,16 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new UnitEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 },
+                OpenEdit = BindEdit(session, EditUnit),
                 OpenCatalog = delegate(IWin32Window owner)
                 {
                     UnitCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
                 },
                 CanAdd = AppSession.Can(ProductText.FunctionName, RoleModes.Add),
+                CanEdit = AppSession.Can(ProductText.FunctionName, RoleModes.Edit),
                 CanView = AppSession.Can(ProductText.FunctionName, RoleModes.View),
                 CanAddEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.Add); },
+                CanEditEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.Edit); },
                 CanViewEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.View); }
             };
         }

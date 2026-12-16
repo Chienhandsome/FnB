@@ -9,36 +9,26 @@ namespace Kazuko_FnB.UI.Controls
     /// <summary>
     /// Cửa sổ xổ tùy biến của <see cref="LookupCombo"/> khi có gắn <see cref="LookupCatalogLink"/>:
     /// gồm danh sách mục ở trên (tối đa 8 dòng rồi cuộn, tô mục chọn theo theme) và thanh chân luôn hiện
-    /// gồm 3 nút bằng nhau Thêm / Tải / Danh mục (cao tối thiểu 36 px ở 96 DPI, nhân theo DPI).
+    /// gồm 4 nút bằng nhau Thêm / Sửa / Tải / Danh mục (tách ở <c>LookupFooterPopup.Footer.cs</c>).
     /// </summary>
-    internal sealed class LookupFooterPopup : Form
+    internal sealed partial class LookupFooterPopup : Form
     {
         private const int MaxVisibleItems = 8;
         private const int MinButtonHeight96 = 36;
-        private const int MinPopupWidth96 = 240;
+        private const int MinPopupWidth96 = 400;
 
         private readonly LookupCombo _combo;
         private readonly ListBox _listBox = new ListBox();
         private readonly Panel _divider = new Panel { Dock = DockStyle.Bottom, Height = 1 };
         private readonly Panel _footer = new Panel { Dock = DockStyle.Bottom };
-        private readonly FlatButton _btnAdd = new FlatButton { Text = "Thêm" };
-        private readonly FlatButton _btnReload = new FlatButton { Text = "Tải" };
-        private readonly FlatButton _btnCatalog = new FlatButton { Text = "Danh mục" };
         private readonly ToolTip _toolTip = new ToolTip { ShowAlways = true };
         private readonly Font _font;
 
         private ThemeTokens _theme = ThemeManager.Current;
         private int _hoverIndex = -1;
         private bool _closing;
-        private Control _disabledTipTarget;
-        private string _addTipText = "";
-        private string _reloadTipText = "";
-        private string _catalogTipText = "";
 
         public event Action<int> ItemPicked;
-        public event EventHandler AddClicked;
-        public event EventHandler ReloadClicked;
-        public event EventHandler CatalogClicked;
         public event Action<bool> PopupClosed;
 
         public LookupFooterPopup(LookupCombo combo)
@@ -68,9 +58,6 @@ namespace Kazuko_FnB.UI.Controls
         }
 
         internal ListBox ListBoxForTest { get { return _listBox; } }
-        internal FlatButton AddButtonForTest { get { return _btnAdd; } }
-        internal FlatButton ReloadButtonForTest { get { return _btnReload; } }
-        internal FlatButton CatalogButtonForTest { get { return _btnCatalog; } }
         internal string GetToolTipForTest(Control ctl) { return _toolTip.GetToolTip(ctl); }
 
         private float Dpi
@@ -102,44 +89,6 @@ namespace Kazuko_FnB.UI.Controls
             _listBox.MouseClick += OnListMouseClick;
         }
 
-        private void ConfigureFooter()
-        {
-            _footer.TabIndex = 1;
-            _footer.TabStop = false;
-            _footer.Resize += delegate { LayoutFooterButtons(); };
-            _footer.MouseMove += OnFooterMouseMove;
-            _footer.MouseLeave += delegate { HideDisabledToolTip(); };
-
-            ConfigureFooterButton(_btnAdd, 0, delegate
-            {
-                if (_btnAdd.Enabled && AddClicked != null)
-                    AddClicked(this, EventArgs.Empty);
-            });
-            ConfigureFooterButton(_btnReload, 1, delegate
-            {
-                if (_btnReload.Enabled && ReloadClicked != null)
-                    ReloadClicked(this, EventArgs.Empty);
-            });
-            ConfigureFooterButton(_btnCatalog, 2, delegate
-            {
-                if (_btnCatalog.Enabled && CatalogClicked != null)
-                    CatalogClicked(this, EventArgs.Empty);
-            });
-
-            _footer.Controls.Add(_btnAdd);
-            _footer.Controls.Add(_btnReload);
-            _footer.Controls.Add(_btnCatalog);
-            LayoutFooterButtons();
-        }
-
-        private void ConfigureFooterButton(FlatButton btn, int tabIndex, EventHandler onClick)
-        {
-            btn.Font = _font;
-            btn.TabIndex = tabIndex;
-            btn.TabStop = true;
-            btn.Click += onClick;
-        }
-
         /// <summary>Đồng bộ danh sách mục, trạng thái quyền nút và kích thước popup theo combo hiện tại.</summary>
         public void SyncFromCombo(LookupCatalogLink link)
         {
@@ -159,30 +108,7 @@ namespace Kazuko_FnB.UI.Controls
             ApplyTheme(ThemeManager.Current);
         }
 
-        private void ApplyPermissions(LookupCatalogLink link)
-        {
-            string catalogName = link == null || string.IsNullOrWhiteSpace(link.CatalogName)
-                ? "danh mục"
-                : link.CatalogName.Trim();
-
-            bool canAdd = link != null && link.ResolveCanAdd();
-            bool canView = link != null && link.ResolveCanView();
-
-            _btnAdd.Enabled = canAdd;
-            _btnReload.Enabled = true;
-            _btnCatalog.Enabled = canView;
-
-            _addTipText = canAdd ? ("Thêm mới " + catalogName) : ("Bạn không có quyền thêm " + catalogName);
-            _reloadTipText = "Tải lại danh sách " + catalogName;
-            _catalogTipText = canView ? ("Mở danh mục " + catalogName) : ("Bạn không có quyền xem " + catalogName);
-
-            _toolTip.SetToolTip(_btnAdd, _addTipText);
-            _toolTip.SetToolTip(_btnReload, _reloadTipText);
-            _toolTip.SetToolTip(_btnCatalog, _catalogTipText);
-            HideDisabledToolTip();
-        }
-
-        /// <summary>Tính kích thước (tối đa 8 dòng danh sách + chân 3 nút) và vị trí không tràn màn hình.</summary>
+        /// <summary>Tính kích thước (tối đa 8 dòng danh sách + chân 4 nút) và vị trí không tràn màn hình.</summary>
         public void UpdatePopupBounds()
         {
             float s = Dpi;
@@ -195,11 +121,14 @@ namespace Kazuko_FnB.UI.Controls
             int visibleRows = Math.Max(1, Math.Min(MaxVisibleItems, _listBox.Items.Count));
             int listHeight = visibleRows * _listBox.ItemHeight;
             int totalHeight = Padding.Vertical + listHeight + _divider.Height + _footer.Height;
-            int totalWidth = Math.Max(_combo.Width, (int)Math.Ceiling(MinPopupWidth96 * s));
+            int minPopupW = Math.Max((int)Math.Ceiling(MinPopupWidth96 * s), MeasureMinFooterWidth(s) + Padding.Horizontal);
+            int totalWidth = Math.Max(_combo.Width, minPopupW);
 
             Point comboTopLeft = _combo.PointToScreen(Point.Empty);
             Point comboBottomLeft = new Point(comboTopLeft.X, comboTopLeft.Y + _combo.Height);
             Rectangle wa = Screen.FromPoint(comboBottomLeft).WorkingArea;
+            if (wa.Width > 0 && totalWidth > wa.Width)
+                totalWidth = wa.Width;
 
             int x = comboBottomLeft.X;
             if (x + totalWidth > wa.Right)
@@ -228,25 +157,6 @@ namespace Kazuko_FnB.UI.Controls
 
             SetBounds(x, y, totalWidth, totalHeight);
             LayoutFooterButtons();
-        }
-
-        private void LayoutFooterButtons()
-        {
-            float s = Dpi;
-            int pad = Math.Max(4, (int)Math.Round(4 * s));
-            int gap = Math.Max(4, (int)Math.Round(4 * s));
-            int btnH = Math.Max(MinButtonHeight96, (int)Math.Ceiling(MinButtonHeight96 * s));
-            if (_footer.Height != btnH + pad * 2)
-                _footer.Height = btnH + pad * 2;
-
-            int availW = Math.Max(3, _footer.ClientSize.Width - pad * 2 - gap * 2);
-            int w1 = availW / 3;
-            int w2 = availW / 3;
-            int w3 = availW - w1 - w2;
-
-            _btnAdd.SetBounds(pad, pad, w1, btnH);
-            _btnReload.SetBounds(pad + w1 + gap, pad, w2, btnH);
-            _btnCatalog.SetBounds(pad + w1 + gap + w2 + gap, pad, w3, btnH);
         }
 
         public void ShowForOwner(Form ownerForm)
@@ -388,42 +298,6 @@ namespace Kazuko_FnB.UI.Controls
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
-        // Control Enabled=false không nhận WM_MOUSEMOVE nên panel cha hiện tooltip nêu lý do bị mờ.
-        private void OnFooterMouseMove(object sender, MouseEventArgs e)
-        {
-            FlatButton target = null;
-            string tip = null;
-            if (!_btnAdd.Enabled && _btnAdd.Bounds.Contains(e.Location))
-            {
-                target = _btnAdd;
-                tip = _addTipText;
-            }
-            else if (!_btnCatalog.Enabled && _btnCatalog.Bounds.Contains(e.Location))
-            {
-                target = _btnCatalog;
-                tip = _catalogTipText;
-            }
-
-            if (target == null)
-            {
-                HideDisabledToolTip();
-                return;
-            }
-            if (_disabledTipTarget == target)
-                return;
-            _disabledTipTarget = target;
-            _toolTip.Show(tip, _footer, target.Left, Math.Max(0, target.Top - (int)Math.Round(24 * Dpi)));
-        }
-
-        private void HideDisabledToolTip()
-        {
-            if (_disabledTipTarget != null)
-            {
-                _toolTip.Hide(_footer);
-                _disabledTipTarget = null;
-            }
-        }
-
         private void OnThemeChanged(object sender, EventArgs e)
         {
             ApplyTheme(ThemeManager.Current);
@@ -440,14 +314,7 @@ namespace Kazuko_FnB.UI.Controls
             _divider.BackColor = Draw.FieldBorder(_theme);
             _footer.BackColor = footerBg;
 
-            int radius = Math.Max(4, (int)Math.Round(6 * Dpi));
-            foreach (FlatButton btn in new[] { _btnAdd, _btnReload, _btnCatalog })
-            {
-                ThemeApplier.ApplyButton(btn, _theme, null);
-                btn.SurfaceColor = footerBg;
-                btn.Radius = radius;
-                btn.Invalidate();
-            }
+            ApplyFooterTheme(footerBg);
             Invalidate(true);
         }
 

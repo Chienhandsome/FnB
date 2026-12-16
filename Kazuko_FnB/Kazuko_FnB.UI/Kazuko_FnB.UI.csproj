@@ -927,6 +927,9 @@
     <Compile Include="Controls\LookupFooterPopup.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Controls\LookupFooterPopup.Footer.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Controls\LookupCombo.Footer.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1298,6 +1301,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogLinks.cs" />
+    <Compile Include="Dialogs\CatalogLinks.Edit.cs" />
     <Compile Include="Dialogs\BookingEditDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>

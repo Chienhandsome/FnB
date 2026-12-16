@@ -261,16 +261,42 @@ namespace Kazuko_FnB.UI.Dialogs
                         return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.SavedId : null;
                     }
                 },
+                OpenEdit = OpenEditStation,
                 OpenCatalog = delegate (IWin32Window owner)
                 {
                     using (var dlg = new PrinterSetupDialog(_session, PrinterSetupTab.KitchenStations))
                         dlg.ShowDialog(owner);
                 },
                 CanAdd = canConfig(),
+                CanEdit = canConfig(),
                 CanView = canConfig(),
                 CanAddEvaluator = canConfig,
+                CanEditEvaluator = canConfig,
                 CanViewEvaluator = canConfig
             };
+        }
+
+        private void OpenEditStation(IWin32Window owner, string stationId)
+        {
+            if (string.IsNullOrWhiteSpace(stationId))
+                return;
+            KitchenStation station;
+            try
+            {
+                station = _stationService.LoadStation(stationId);
+            }
+            catch (Exception ex)
+            {
+                Msg.Error(owner, "Không tải được trạm chế biến: " + ex.Message);
+                return;
+            }
+            if (station == null)
+            {
+                Msg.Warning(owner, "Trạm chế biến không còn tồn tại.");
+                return;
+            }
+            using (var dlg = new KitchenStationEditDialog(_session, station))
+                dlg.ShowDialog(owner);
         }
 
         private string Snapshot()

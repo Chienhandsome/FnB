@@ -25,10 +25,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 CatalogKey = ProductGroupCatalogKey,
                 LoadItems = LoadGroupLookupItems,
                 OpenAdd = OpenAddProductGroup,
+                OpenEdit = delegate(IWin32Window owner, string id) { CatalogLinks.EditProductGroup(owner, _session, id); },
                 OpenCatalog = OpenProductCatalog,
                 CanAdd = AppSession.Can(ProductText.FunctionName, RoleModes.Add),
+                CanEdit = AppSession.Can(ProductText.FunctionName, RoleModes.Edit),
                 CanView = AppSession.Can(ProductText.FunctionName, RoleModes.View),
                 CanAddEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.Add); },
+                CanEditEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.Edit); },
                 CanViewEvaluator = delegate { return AppSession.Can(ProductText.FunctionName, RoleModes.View); }
             };
         }

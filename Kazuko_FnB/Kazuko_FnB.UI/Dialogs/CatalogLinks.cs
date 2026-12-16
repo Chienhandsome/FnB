@@ -58,7 +58,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new CustomerEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditCustomer));
         }
 
         public static LookupCatalogLink CustomerGroups(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -73,7 +74,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new CustomerGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditCustomerGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { CustomerGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -90,7 +92,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new EmployeeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditEmployee));
             link.OpenCatalog = delegate(IWin32Window owner) { EmployeeCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -107,7 +110,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new ProductGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditProductGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { ProductGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -124,7 +128,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new SupplierEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditSupplier));
         }
 
         public static LookupCatalogLink PrepaidCards(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -139,7 +144,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new PrepaidCardEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditPrepaidCard));
         }
 
         public static LookupCatalogLink SupplierGroups(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -154,7 +160,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new SupplierGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditSupplierGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { SupplierGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -171,7 +178,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new GiftVoucherGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditGiftVoucherGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { GiftVoucherGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -188,7 +196,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new PrepaidCardGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditPrepaidCardGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { PrepaidCardGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -205,7 +214,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new WifiGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditWifiGroup));
             link.OpenCatalog = delegate(IWin32Window owner) { WifiGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -222,7 +232,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new StoreEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditStore));
             link.OpenCatalog = delegate(IWin32Window owner) { StoreCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -239,7 +250,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new AreaEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditArea));
             link.OpenCatalog = delegate(IWin32Window owner) { AreaCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -256,7 +268,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new RoomEditDialog(ResolveSession(session), null, null, null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditRoom));
         }
 
         public static LookupCatalogLink Shifts(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -271,7 +284,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new ShiftEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditShift));
             link.OpenCatalog = delegate(IWin32Window owner) { ShiftCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
@@ -288,11 +302,14 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new BankAccountEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditBankAccount));
             link.OpenCatalog = delegate(IWin32Window owner) { BankAccountCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             link.CanAdd = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add);
+            link.CanEdit = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Edit);
             link.CanView = VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.View);
             link.CanAddEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Add); };
+            link.CanEditEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.Edit); };
             link.CanViewEvaluator = delegate { return VoucherRules.CanBankAccountCatalog(AppSession.Current, RoleModes.View); };
             return link;
         }
@@ -309,31 +326,28 @@ namespace Kazuko_FnB.UI.Dialogs
                 delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new CashReasonEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
+                },
+                BindEdit(session, EditCashReason));
             link.OpenCatalog = delegate(IWin32Window owner) { CashReasonCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
             return link;
         }
 
         public static LookupCatalogLink BookingMethods(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return new LookupCatalogLink
-            {
-                CatalogName = "Phương thức đặt phòng",
-                CatalogKey = CatalogKeys.BookingMethod,
-                LoadItems = loadItems,
-                OpenAdd = delegate(IWin32Window owner)
+            LookupCatalogLink link = Build(
+                "Phương thức đặt phòng",
+                CatalogKeys.BookingMethod,
+                CatalogKeys.BookingMethod,
+                BookingText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new BookingMethodEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 },
-                OpenCatalog = delegate(IWin32Window owner)
-                {
-                    BookingMethodCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
-                },
-                CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
-                CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
-                CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
-                CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
-            };
+                BindEdit(session, EditBookingMethod));
+            link.OpenCatalog = delegate(IWin32Window owner) { BookingMethodCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         /// <summary>
@@ -341,24 +355,20 @@ namespace Kazuko_FnB.UI.Dialogs
         /// </summary>
         public static LookupCatalogLink BookingPurposes(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return new LookupCatalogLink
-            {
-                CatalogName = "Mục đích đặt",
-                CatalogKey = CatalogKeys.BookingPurpose,
-                LoadItems = loadItems,
-                OpenAdd = delegate(IWin32Window owner)
+            LookupCatalogLink link = Build(
+                "Mục đích đặt",
+                CatalogKeys.BookingPurpose,
+                CatalogKeys.BookingPurpose,
+                BookingText.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new BookingPurposeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 },
-                OpenCatalog = delegate(IWin32Window owner)
-                {
-                    BookingPurposeCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
-                },
-                CanAdd = AppSession.Can(BookingText.FunctionName, RoleModes.Add),
-                CanView = AppSession.Can(BookingText.FunctionName, RoleModes.View),
-                CanAddEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.Add); },
-                CanViewEvaluator = delegate { return AppSession.Can(BookingText.FunctionName, RoleModes.View); }
-            };
+                BindEdit(session, EditBookingPurpose));
+            link.OpenCatalog = delegate(IWin32Window owner) { BookingPurposeCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         /// <summary>
@@ -366,24 +376,20 @@ namespace Kazuko_FnB.UI.Dialogs
         /// </summary>
         public static LookupCatalogLink RoomTypes(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return new LookupCatalogLink
-            {
-                CatalogName = "Loại phòng",
-                CatalogKey = CatalogKeys.RoomType,
-                LoadItems = loadItems,
-                OpenAdd = delegate(IWin32Window owner)
+            LookupCatalogLink link = Build(
+                "Loại phòng",
+                CatalogKeys.RoomType,
+                CatalogKeys.RoomType,
+                RoomRules.FunctionName,
+                session,
+                loadItems,
+                delegate(IWin32Window owner)
                 {
                     return RunAddDialog(owner, delegate { return new RoomTypeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 },
-                OpenCatalog = delegate(IWin32Window owner)
-                {
-                    RoomTypeCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
-                },
-                CanAdd = AppSession.Can(RoomRules.FunctionName, RoleModes.Add),
-                CanView = AppSession.Can(RoomRules.FunctionName, RoleModes.View),
-                CanAddEvaluator = delegate { return AppSession.Can(RoomRules.FunctionName, RoleModes.Add); },
-                CanViewEvaluator = delegate { return AppSession.Can(RoomRules.FunctionName, RoleModes.View); }
-            };
+                BindEdit(session, EditRoomType));
+            link.OpenCatalog = delegate(IWin32Window owner) { RoomTypeCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         /// <summary>Tỉnh thành không gắn quyền ở app gốc (STABLEDESC không có SFUNCTIONID).</summary>
@@ -398,6 +404,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new ProvinceEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 },
+                OpenEdit = BindEdit(session, EditProvince),
                 OpenCatalog = delegate(IWin32Window owner)
                 {
                     ProvinceCatalogView.ShowCatalogDialog(owner, ResolveSession(session));
@@ -412,7 +419,8 @@ namespace Kazuko_FnB.UI.Dialogs
             string functionName,
             UserSession session,
             Func<IList<LookupItem>> loadItems,
-            Func<IWin32Window, string> openAdd)
+            Func<IWin32Window, string> openAdd,
+            Action<IWin32Window, string> openEdit)
         {
             return new LookupCatalogLink
             {
@@ -420,13 +428,16 @@ namespace Kazuko_FnB.UI.Dialogs
                 CatalogKey = catalogKey,
                 LoadItems = loadItems,
                 OpenAdd = openAdd,
+                OpenEdit = openEdit,
                 OpenCatalog = delegate(IWin32Window owner)
                 {
                     CatalogHostDialog.ShowForTable(owner, ResolveDatabasePath(session), catalogTableName, functionName);
                 },
                 CanAdd = AppSession.Can(functionName, RoleModes.Add),
+                CanEdit = AppSession.Can(functionName, RoleModes.Edit),
                 CanView = AppSession.Can(functionName, RoleModes.View),
                 CanAddEvaluator = delegate { return AppSession.Can(functionName, RoleModes.Add); },
+                CanEditEvaluator = delegate { return AppSession.Can(functionName, RoleModes.Edit); },
                 CanViewEvaluator = delegate { return AppSession.Can(functionName, RoleModes.View); }
             };
         }
