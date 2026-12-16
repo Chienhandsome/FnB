@@ -2,19 +2,19 @@
 
 Spec: [`../specs/icon-menu-o-nhap-nut-combo/index.md`](../specs/icon-menu-o-nhap-nut-combo/index.md).
 
-## Đã làm (16/12)
-- Spec duyệt và push `fa6b8d6`.
-- Đợt 1 icon menu chuột phải: `8694d78` (agy `claude-sonnet-5-5-high`; Claude thêm 4 luật nhãn và 8 PNG).
-- Model agy (Chiến chốt vì Gemini sắp hết hạn mức; ngoại lệ quy tắc 4 `model-agy.md`, chỉ việc này): đợt 1, 2 Sonnet; đợt 3 `claude-opus-5-5-high`.
-
-- Đợt 2 ô nhập: `f165946` (agy `gemini-4-neon-high`; Sonnet hết hạn mức 5 giờ, không đổi file nào).
-- Lưu ý có sẵn từ trước: khoảng trắng cuối ở "Bắt đầu bằng" bị cắt khi lưu; nay "Dữ liệu mẫu" cũng hiện đúng như vậy.
+## Đã làm (16/12), đủ 3 đợt
+- Spec `fa6b8d6`.
+- Đợt 1 icon menu chuột phải: `8694d78` (issue #144).
+- Đợt 2 ô nhập trên lưới, Thêm nhanh bàn: `f165946` (issue #145).
+- Đợt 3 nút Sửa combobox 24 danh mục: `0b7fc2c`.
+- Model: đợt 1 `claude-sonnet-5-5-high`; đợt 2, 3 `gemini-4-neon-high` (hạn mức Claude trên agy hết; đợt 3 Chiến chọn không chờ Opus).
 
 ## Còn
-- Đợt 3 (nút Sửa combobox), model `claude-opus-5-5-high`.
-- Chiến bấm thử đợt 1, 2.
+- Chiến bấm thử cả 3 đợt.
+- Selftest chưa chạy lần nào sau 3 đợt (đã sửa 3 file selftest cho khớp giao diện mới).
 
 ## Chưa kiểm
-- Không chạy selftest. Chưa xem ở 125% DPI, chưa mở app: ảnh menu dựng từ bản build với mục mẫu.
-- Mục không khớp bảng (tên cột trong "Sắp xếp theo", tên tab tràn) hiện ô glyph cam mặc định.
-- Đợt 2 chưa mở trên màn thật (chỉ hộp Thêm nhanh bàn và lưới mẫu), chưa xem 125%.
+- Chưa mở app, chưa xem 125% DPI: ảnh dựng từ bản build (menu mẫu, lưới mẫu, popup mẫu, hộp Thêm nhanh bàn thật).
+- Nút Sửa: chưa bấm thử hộp nào; hộp tiền (thanh toán, thu nợ, trả nợ, phiếu kho) chỉ kiểm qua đọc code (cùng mã thì không phát sự kiện chọn).
+- Sửa giá, giảm giá, quy đổi trong hộp Sửa không tự áp lại vào phiếu đang nhập (giống nút Tải).
+- Khoảng trắng cuối ở "Bắt đầu bằng" bị cắt khi lưu (có từ trước).

@@ -1,6 +1,7 @@
 # Combobox tra cứu: thanh chân Thêm / Tải / Danh mục
 
 - Trạng thái: **ĐÃ DUYỆT** (Chiến duyệt 07/12/2026 với đề xuất mặc định cho Q1–Q5; loại **nặng** vì đụng quyền và mở nhiều màn danh mục theo workflow-agy §10.1)
+- Thêm nút **Sửa**, đổi màu và icon thanh chân (16/12): xem [`../icon-menu-o-nhap-nut-combo/index.md`](../icon-menu-o-nhap-nut-combo/index.md).
 - Nguồn: Chiến chốt 07/12 trong chat; ảnh app gốc dialog Mặt hàng (ô Nhóm mặt hàng có thanh chân). Hành vi chi tiết của ba nút nằm trong thư viện No1Lib, chưa đọc được từ mã: dựa vào lời Chiến mô tả và phải đối chiếu app gốc khi nghiệm thu (xem [`nghiem-thu.md`](nghiem-thu.md) §Câu hỏi mở).
 
 ## Bối cảnh
