@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
@@ -26,7 +24,6 @@ namespace Kazuko_FnB.UI.Diagnostics
             string storeAId = DbHelper.NewId();
             string storeBId = DbHelper.NewId();
             string dlgSavedId = null;
-            string xlsPath = Path.Combine(Path.GetTempPath(), "kazuko-ch-export-" + Guid.NewGuid().ToString("N") + ".xls");
             ThemeTokens savedTheme = ThemeManager.Current;
 
             try
@@ -53,13 +50,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     "INSERT INTO DKHOHANG (ID, NAME, DCUAHANGID, STATUS, USERCREATEDID) VALUES (@I, @N, @S, 30, 'selftest_ch')",
                     "@I", whRefId, "@N", "Kho Tham Chiếu UI " + tag, "@S", storeBId);
 
-                string storeTableId = new CatalogRepository(db).FindIdByTable(StoreText.TableName);
-
                 TestStoreMenuAndVisibleConfigId(db);
-                TestStoreGridSearchExportAndDeleteBlock(db, storeTableId, storeAId, storeBId, tag, xlsPath);
+                TestStoreGridAndDeleteBlock(db, storeAId, storeBId);
                 dlgSavedId = TestStoreEditDialogUi(db, repo, whId, tplGoodId, tplOtherId, storeAId, imgId, tag);
-                TestStoreReadOnlyPermissionUi(db, repo, storeTableId, storeAId);
-                TestStoreLiveThemeSwitch(db, storeTableId);
+                TestStoreReadOnlyPermissionUi(db, repo, storeAId);
+                TestStoreLiveThemeSwitch();
             }
             finally
             {
@@ -78,7 +73,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                 SafeDeleteById(db, "STEMPLATE", tplOtherId);
                 SafeDeleteById(db, "SIMAGE", imgId);
                 SafeDeleteById(db, "DKHOHANG", whId);
-                SafeDeleteFile(xlsPath);
             }
         }
 
@@ -115,10 +109,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 if (nodeWhen30 != null)
                 {
                     using (Control created = ScreenFactory.CreateView(nodeWhen30, adminSess))
-                    {
-                        var cv = created as CatalogView;
-                        openedStoreMode = cv != null && cv.IsStoreModeForTest;
-                    }
+                        openedStoreMode = created is StoreCatalogView;
                 }
 
                 // Kiểm nhận diện ScreenFactory theo tên không dấu, không phân biệt hoa thường.
@@ -140,103 +131,54 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static void TestStoreGridSearchExportAndDeleteBlock(
-            string db, string storeTableId, string storeAId, string storeBId, string tag, string xlsPath)
+        private static void TestStoreGridAndDeleteBlock(string db, string storeAId, string storeBId)
         {
-            using (var host = MakeOffscreenHost())
+            using (CatalogHostDialog host = StoreCatalogView.CreateHostDialog(AppSession.Current, null))
             {
-                var view = new CatalogView(db, storeTableId, StoreText.FunctionName)
-                {
-                    Dock = DockStyle.Fill,
-                    SuppressStorePopupForTest = true
-                };
-                host.Controls.Add(view);
-                host.Show();
-                Application.DoEvents();
+                var view = (StoreCatalogView)host.ContentViewForTest;
+                view.SuppressPopupForTest = true;
+                ShowDialogOffscreen(host);
                 try
                 {
                     DataGridView grid = view.GridForTest;
-                    string[] expected = { "Mã cửa hàng", "Tên cửa hàng", "Địa chỉ", "Điện thoại", "Kho mặc định", "Ghi chú" };
-                    bool colsOk = view.IsStoreModeForTest && grid.Columns.Count == expected.Length;
-                    bool noClipHeader = true;
-                    for (int i = 0; colsOk && i < expected.Length; i++)
+                    bool colsOk = grid.Columns.Count == 2
+                        && grid.Columns[0] is DataGridViewImageColumn
+                        && grid.Columns[1] is DataGridViewTextBoxColumn
+                        && grid.Columns[1].HeaderText == "Tên cửa hàng";
+                    bool hasSeeded = view.SelectRowByIdForTest(storeAId) && view.SelectRowByIdForTest(storeBId);
+                    Check("Cửa hàng §7 (AC9 hộp danh mục gọn 2 cột ảnh + tên): đủ cột và hiển thị đúng dòng cửa hàng",
+                        colsOk && hasSeeded,
+                        "cols=" + grid.Columns.Count + ", seeded=" + hasSeeded);
+
+                    bool selRef = view.SelectRowByIdForTest(storeBId);
+                    Application.DoEvents();
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+
+                    string warn = null;
+                    using (RecycleBinDialog trash = view.CreateTrashDialogForTest())
                     {
-                        if (grid.Columns[i].HeaderText != expected[i] || !grid.Columns[i].Visible)
-                            colsOk = false;
-                        int need = TextRenderer.MeasureText(grid.Columns[i].HeaderText, grid.ColumnHeadersDefaultCellStyle.Font).Width;
-                        if (need > grid.Columns[i].Width)
-                            noClipHeader = false;
+                        trash.SuppressConfirmForTest = true;
+                        ShowDialogOffscreen(trash);
+                        try
+                        {
+                            foreach (DataGridViewRow r in trash.GridForTest.Rows)
+                            {
+                                if (string.Equals(r.Tag as string, storeBId, StringComparison.Ordinal))
+                                {
+                                    trash.GridForTest.CurrentCell = r.Cells[0];
+                                    break;
+                                }
+                            }
+                            trash.DeleteButtonForTest.PerformClick();
+                            Application.DoEvents();
+                            warn = trash.LastErrorForTest ?? view.LastMessageForTest;
+                        }
+                        finally { trash.Close(); }
                     }
-                    Check("Cửa hàng §7 (AC9 lưới CatalogView 6 cột): đúng thứ tự cột theo giao-dien.md, tiêu đề không cắt chữ",
-                        colsOk && noClipHeader,
-                        "cols=" + colsOk + ", clip=" + noClipHeader + ", count=" + grid.Columns.Count);
-
-                    int allCount = view.VisibleRows;
-
-                    // Tìm không dấu theo tên, địa chỉ, điện thoại, mã, ghi chú.
-                    view.SearchBoxForTest.Text = "dang anh " + tag;
-                    Application.DoEvents();
-                    int hitName = view.VisibleRows;
-
-                    view.SearchBoxForTest.Text = "nguyen hue";
-                    Application.DoEvents();
-                    int hitAddr = view.VisibleRows;
-
-                    view.SearchBoxForTest.Text = "0912345678";
-                    Application.DoEvents();
-                    int hitPhone = view.VisibleRows;
-
-                    view.SearchBoxForTest.Text = "dac biet " + tag;
-                    Application.DoEvents();
-                    int hitNote = view.VisibleRows;
-
-                    view.SearchBoxForTest.Text = "chuia-" + tag;
-                    Application.DoEvents();
-                    int hitCode = view.VisibleRows;
-
-                    // Xuất Excel đúng cột đang hiện và dòng đang lọc qua GridExcelExporter.
-                    var rec = new GridExportOutputRecorder { NextSavePath = xlsPath, ConfirmOpenResult = false };
-                    view.GridExportOutputForTest = rec;
-                    view.ExcelExportButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    XlsSheetSnapshot snap = File.Exists(xlsPath) ? ReadFirstXlsSheet(xlsPath) : null;
-
-                    view.SearchBoxForTest.Text = "";
-                    Application.DoEvents();
-                    int restoredCount = view.VisibleRows;
-
-                    FocusControlReal(host, grid);
-                    Message f3Msg = new Message();
-                    bool f3Handled = InvokeProcessCmdKey(view, ref f3Msg, Keys.F3);
-                    bool searchActive = view.SearchBoxForTest.Inner.Focused
-                        || view.SearchBoxForTest.ContainsFocus
-                        || host.ActiveControl == view.SearchBoxForTest;
-
-                    Check("Cửa hàng §7 (tìm không dấu Mã/Tên/Địa chỉ/SĐT/Ghi chú, F3 và Xuất Excel GridExcelExporter): lọc đúng từng trường, F3 vào ô tìm, xuất .xls đúng 6 cột và dòng lọc",
-                        hitName == 1 && hitAddr >= 1 && hitPhone >= 1 && hitNote == 1 && hitCode == 1
-                        && restoredCount == allCount && f3Handled && searchActive
-                        && snap != null && rec.PromptSaveCount == 1 && snap.ColCount == 6 && snap.RowCount == 2
-                        && XlsSheetContainsSubstring(snap, "Cửa Hàng Đặng Ánh " + tag),
-                        "n=" + hitName + ", a=" + hitAddr + ", p=" + hitPhone + ", nt=" + hitNote + ", c=" + hitCode
-                        + ", f3=" + searchActive + ", xls=" + (snap == null ? -1 : snap.RowCount) + "x" + (snap == null ? -1 : snap.ColCount));
-
-                    // Bấm Xóa trên lưới thường -> thùng rác; xóa vĩnh viễn trên dòng còn kho tham chiếu -> chặn, báo "1 kho".
-                    bool selRef = view.SelectStoreRowByIdForTest(storeBId);
-                    Application.DoEvents();
-                    view.RemoveButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    TreeNode trashNode = FindTreeNodeByTag(view.TreeForTest.Nodes, CatalogView.TrashTag);
-                    if (trashNode != null)
-                        view.TreeForTest.SelectedNode = trashNode;
-                    Application.DoEvents();
-                    bool selTrash = view.SelectStoreRowByIdForTest(storeBId);
-                    Application.DoEvents();
-                    view.RemoveButtonForTest.PerformClick();
-                    Application.DoEvents();
-                    string warn = view.LastStoreMessageForTest;
                     bool stillThere = new StoreRepository(db).LoadById(storeBId) != null;
-                    Check("Cửa hàng §7/Q1 (AC7 UI nút Xóa chặn cửa hàng còn kho): hiện cảnh báo nêu rõ '1 kho' và giữ nguyên dòng",
-                        selRef && selTrash && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 kho", StringComparison.Ordinal) >= 0,
+                    Check("Cửa hàng §7/Q1 (AC7 UI thùng rác chặn xóa vĩnh viễn cửa hàng còn kho): hiện cảnh báo nêu rõ '1 kho' và giữ nguyên dòng",
+                        selRef && stillThere && !string.IsNullOrEmpty(warn) && warn.IndexOf("1 kho", StringComparison.Ordinal) >= 0,
                         SingleLine(warn));
                 }
                 finally { host.Close(); }
@@ -318,27 +260,30 @@ namespace Kazuko_FnB.UI.Diagnostics
             return savedId;
         }
 
-        private static void TestStoreReadOnlyPermissionUi(string db, StoreRepository repo, string storeTableId, string sampleStoreId)
+        private static void TestStoreReadOnlyPermissionUi(string db, StoreRepository repo, string sampleStoreId)
         {
             UserSession prev = AppSession.Current;
             try
             {
                 var permsView = new FunctionPermissions(false);
                 permsView.Add(StoreText.FunctionId, StoreText.FunctionName, RoleModes.View);
-                AppSession.Current = new UserSession { UserId = "u_ch_ro", IsAdmin = false, DatabasePath = db, Permissions = permsView };
+                var sessView = new UserSession { UserId = "u_ch_ro", IsAdmin = false, DatabasePath = db, Permissions = permsView };
+                AppSession.Current = sessView;
 
                 using (var host = MakeOffscreenHost())
                 {
-                    var view = new CatalogView(db, storeTableId, StoreText.FunctionName) { Dock = DockStyle.Fill };
+                    var view = new StoreCatalogView(sessView) { Dock = DockStyle.Fill };
                     host.Controls.Add(view);
                     host.Show();
                     Application.DoEvents();
 
-                    bool hiddenCrud = !view.AddButtonForTest.Visible && !view.EditButtonForTest.Visible && !view.RemoveButtonForTest.Visible;
+                    bool hiddenCrud = !view.AddButtonForTest.Visible && !view.EditButtonForTest.Visible
+                        && !view.RemoveButtonForTest.Visible && !view.TrashButtonForTest.Visible
+                        && !view.DefaultComboForTest.Enabled;
                     bool roOpened = false, roLocked = false, roNoSave = false, saveBlocked = false;
                     string origName = repo.LoadById(sampleStoreId).Name;
 
-                    view.StoreDialogOpenerForTest = dlg =>
+                    view.EditDialogOpenerForTest = dlg =>
                     {
                         dlg.SuppressPopup = true;
                         ShowDialogOffscreen(dlg);
@@ -357,11 +302,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                         finally { dlg.Close(); }
                         return DialogResult.Cancel;
                     };
-                    if (view.SelectStoreRowByIdForTest(sampleStoreId) && view.GridForTest.CurrentRow != null)
-                        InvokeGridDoubleClick(view.GridForTest, 0, view.GridForTest.CurrentRow.Index);
+                    if (view.SelectRowByIdForTest(sampleStoreId) && view.GridForTest.CurrentRow != null)
+                        InvokeGridDoubleClick(view.GridForTest, 1, view.GridForTest.CurrentRow.Index);
 
                     string afterName = repo.LoadById(sampleStoreId).Name;
-                    Check("Cửa hàng §7/Q4 (AC8 chỉ có quyền Xem): ẩn Thêm/Sửa/Xóa, nhấp đôi mở hộp chỉ đọc, khóa mọi ô và không lưu được",
+                    Check("Cửa hàng §7/Q4 (AC8 chỉ có quyền Xem): ẩn Thêm/Sửa/Xóa/Thùng rác, khóa Mặc định, nhấp đôi mở hộp chỉ đọc và không lưu được",
                         hiddenCrud && roOpened && roLocked && roNoSave && saveBlocked && afterName == origName,
                         "hidden=" + hiddenCrud + ", ro=" + roOpened + ", locked=" + roLocked + ", noSave=" + roNoSave + ", blk=" + saveBlocked);
                     host.Close();
@@ -373,42 +318,39 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        private static void TestStoreLiveThemeSwitch(string db, string storeTableId)
+        private static void TestStoreLiveThemeSwitch()
         {
             var themes = new List<ThemeTokens>(BuiltInThemes.All());
             ThemeTokens tA = themes[0];
             ThemeTokens tB = themes.Count > 1 ? themes[1] : themes[0];
 
             ThemeManager.Apply(tA);
-            using (var host = MakeOffscreenHost())
+            using (CatalogHostDialog host = StoreCatalogView.CreateHostDialog(AppSession.Current, null))
             using (var dlg = new StoreEditDialog(AppSession.Current, null, false))
             {
-                var view = new CatalogView(db, storeTableId, StoreText.FunctionName) { Dock = DockStyle.Fill };
-                host.Controls.Add(view);
-                host.Show();
+                var view = (StoreCatalogView)host.ContentViewForTest;
+                ShowDialogOffscreen(host);
                 dlg.SuppressPopup = true;
                 ShowDialogOffscreen(dlg);
                 try
                 {
                     ThemeManager.Apply(tB);
-                    view.ApplyTheme(tB, tB.Background);
                     Application.DoEvents();
 
                     DataGridView g = view.GridForTest;
                     bool cellColorOk = g.Rows.Count == 0
-                        || (g.Rows[0].Cells[0].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
-                            && g.Rows[0].Cells[0].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
-                    bool gridColorOk = g.BackgroundColor == tB.Surface
-                        && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB)
-                        && cellColorOk;
+                        || (g.Rows[0].Cells[1].InheritedStyle.BackColor == ThemeApplier.GridRowBack(tB)
+                            && g.Rows[0].Cells[1].InheritedStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB));
+                    bool hostColorOk = host.BackColor == tB.Background && g.BackgroundColor == tB.Surface
+                        && g.DefaultCellStyle.SelectionBackColor == ThemeApplier.GridSelectionBack(tB) && cellColorOk;
                     bool dlgColorOk = dlg.BackColor == tB.Background
                         && dlg.ErrorLabelForTest.ForeColor == tB.Danger
                         && dlg.WarehouseComboForTest.BackColor == tB.Surface
                         && dlg.TemplateComboForTest.BackColor == tB.Surface;
 
-                    Check("Cửa hàng §7 (AC9 đổi bảng màu trực tiếp): lưới, ô lưới thực tế và StoreEditDialog đổi đúng màu ThemeTokens",
-                        gridColorOk && dlgColorOk,
-                        "grid=" + gridColorOk + ", cell=" + cellColorOk + ", dlg=" + dlgColorOk);
+                    Check("Cửa hàng §7 (AC9 đổi bảng màu trực tiếp): hộp danh mục, ô lưới thực tế và StoreEditDialog đổi đúng màu ThemeTokens",
+                        hostColorOk && dlgColorOk,
+                        "host=" + hostColorOk + ", cell=" + cellColorOk + ", dlg=" + dlgColorOk);
                 }
                 finally
                 {

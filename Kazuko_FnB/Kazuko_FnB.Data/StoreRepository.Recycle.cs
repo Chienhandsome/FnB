@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE C.STATUS = @S ORDER BY C.NAME",
+                    SelectSql + "WHERE C.STATUS = @S AND " + AliasItemFilter + " ORDER BY C.NAME",
                     "@S", RecycleBin.RecycledStatus);
                 var list = new List<StoreRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -60,9 +60,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = StoreText.NotFound;
                     return;
                 }
-                DbHelper.Exec(conn, tx,
-                    "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
-                    "@T", StoreText.TableName, "@I", id);
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name ?? "");

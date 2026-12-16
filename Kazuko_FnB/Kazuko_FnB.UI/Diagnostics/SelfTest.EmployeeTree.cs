@@ -26,7 +26,6 @@ namespace Kazuko_FnB.UI.Diagnostics
                 AppSession.Current = adminSess;
 
                 EmployeeTreeRepoAndServiceTests(db, adminSess);
-                EmployeeTreeUiTests(db, adminSess);
             }
             finally
             {

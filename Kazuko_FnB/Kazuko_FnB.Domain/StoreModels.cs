@@ -114,6 +114,9 @@ namespace Kazuko_FnB.Domain
     {
         public const string FunctionId = "8fdde6f3-568b-439d-9c42-92b622228ff5";
         public const string FunctionName = "Danh mục cửa hàng";
+        public const string Kind = "Cửa hàng";
+        public const string CatalogTitle = "Cửa hàng";
+        public const string CatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục cửa hàng";
         public const string TableName = "DCUAHANG";
         public const string StableDescId = "71442d6c-3236-44af-b312-21042b8ea94f";
         public const string InvoiceTemplateFormId = "5f029a5b-8ec2-4229-bd1d-03fed9569db2";

@@ -69,7 +69,7 @@ namespace Kazuko_FnB.Domain
 
         public bool IsFolder { get { return ItemType.HasValue && ItemType.Value == EmployeeItemType.Folder; } }
         public bool IsSeparator { get { return ItemType.HasValue && ItemType.Value == EmployeeItemType.Separator; } }
-        public bool IsEmployee { get { return !ItemType.HasValue || ItemType.Value == EmployeeItemType.Employee; } }
+        public bool IsEmployee { get { return !ItemType.HasValue || (ItemType.Value != EmployeeItemType.Folder && ItemType.Value != EmployeeItemType.Separator); } }
 
         public bool IsOffSunday
         {
@@ -197,6 +197,9 @@ namespace Kazuko_FnB.Domain
     public static class EmployeeText
     {
         public const string FunctionName = "Danh mục nhân viên";
+        public const string Kind = "Nhân viên";
+        public const string CatalogTitle = "Nhân viên";
+        public const string CatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục nhân viên";
         public const string TableName = "DNHANVIEN";
         public const string ConfigUseTimekeeperKey = "TinhLuongSuDungMayChamCong";
         public const string SeparatorName = "___________";

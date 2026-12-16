@@ -79,7 +79,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink Employees(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhân viên",
                 CatalogKeys.Employee,
                 EmployeeText.TableName,
@@ -90,6 +90,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new EmployeeEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { EmployeeCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink ProductGroups(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -199,7 +201,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink Stores(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Cửa hàng",
                 CatalogKeys.Store,
                 StoreText.TableName,
@@ -210,6 +212,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new StoreEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { StoreCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink Areas(UserSession session, Func<IList<LookupItem>> loadItems)

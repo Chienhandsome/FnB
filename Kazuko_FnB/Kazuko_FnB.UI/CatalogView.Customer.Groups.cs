@@ -144,7 +144,7 @@ namespace Kazuko_FnB.UI
 
         private void TreeNodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            if ((!_customerMode && !_supplierMode && !_giftVoucherMode && !_wifiPasswordMode && !_prepaidCardMode && !_employeeMode
+            if ((!_customerMode && !_supplierMode && !_giftVoucherMode && !_wifiPasswordMode && !_prepaidCardMode
                  && !_productMode && !_roomMode) || e.Node == null)
                 return;
             string id = e.Node.Tag as string;
@@ -163,8 +163,6 @@ namespace Kazuko_FnB.UI
                 OpenWifiGroupFromTree();
             else if (_prepaidCardMode)
                 OpenPrepaidCardGroupFromTree();
-            else if (_employeeMode)
-                OpenEmployeeFolderFromTree();
             else
                 OpenCustomerGroupFromTree();
         }

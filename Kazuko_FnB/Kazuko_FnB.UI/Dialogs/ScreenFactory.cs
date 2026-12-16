@@ -166,16 +166,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new CatalogView(session.DatabasePath, stableId,
                         string.IsNullOrWhiteSpace(node.Title) ? PromotionText.FunctionName : node.Title);
             }
-            // Màn "Danh mục cửa hàng" (HOẠT ĐỘNG > Danh mục cửa hàng, DCUAHANG, SMENU.SORTORDER = ZZZ003).
-            if (IsStoreCatalogMenu(node, session))
-            {
-                string stableId = !string.IsNullOrEmpty(node.StableDescId)
-                    ? node.StableDescId
-                    : new Data.CatalogRepository(session.DatabasePath).FindIdByTable(StoreText.TableName);
-                if (!string.IsNullOrEmpty(stableId))
-                    return new CatalogView(session.DatabasePath, stableId,
-                        string.IsNullOrWhiteSpace(node.Title) ? StoreText.FunctionName : node.Title);
-            }
             Control extraView = TryCreateSimpleCatalogView(node, session) ?? TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
             if (extraView != null) return extraView;
             if (string.IsNullOrEmpty(node.StableDescId) || node.Operation != 0)

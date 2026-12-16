@@ -53,6 +53,17 @@ namespace Kazuko_FnB.Services
             return _repo.LoadById(id);
         }
 
+        public string LoadDefaultId()
+        {
+            return CanView ? _repo.LoadDefaultId() : null;
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            if (CanEdit)
+                _repo.SaveDefaultId(id);
+        }
+
         public List<LookupItem> LoadActiveWarehouses()
         {
             return _repo.LoadActiveWarehouses();
@@ -249,6 +260,7 @@ namespace Kazuko_FnB.Services
                     outcome = StoreDeleteResult.Fail(StoreText.NotFound);
                     return;
                 }
+                StoreRepository.ClearDefaultIfMatchesIn(conn, tx, id);
 
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 _activityLogger.WriteBatch(conn, tx, new[]

@@ -127,13 +127,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                     && afterRestore.ParentId == folderId && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI EmployeeCatalogView + RecycleBinDialog.
                 EmployeeRow eUi = EmployeeRow.NewDefault();
                 eUi.Name = "NV UI Thùng Rác " + tag;
                 eUi.ParentId = folderId;
                 empUiId = svc.Save(eUi).SavedId;
-                VerifyCatalogTrashUi(db, EmployeeText.TableName, EmployeeText.FunctionName, EmployeeText.FunctionName,
-                    empUiId, empAId, eUi.Name,
+                VerifySimpleCatalogTrashUi(db, admin, s => new EmployeeCatalogView(s),
+                    "", EmployeeText.FunctionName, empUiId, empAId,
                     id => { EmployeeRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác NV §5 (e)");
             }

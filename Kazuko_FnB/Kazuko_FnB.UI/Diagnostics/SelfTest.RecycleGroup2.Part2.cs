@@ -67,11 +67,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     restored.Ok && afterRestore != null && afterRestore.Status == RecycleBin.ActiveStatus && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI StoreCatalogView + RecycleBinDialog.
                 var sUi = new StoreRow { Code = "CHTRU" + tag, Name = "CH UI Thùng Rác " + tag };
                 storeUiId = svc.Save(sUi).SavedId;
-                VerifyCatalogTrashUi(db, StoreText.TableName, StoreText.FunctionName, StoreText.FunctionName,
-                    storeUiId, storeAId, sUi.Name,
+                VerifySimpleCatalogTrashUi(db, admin, s => new StoreCatalogView(s),
+                    StoreText.FunctionId, StoreText.FunctionName, storeUiId, storeAId,
                     id => { StoreRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác CH §5 (e)");
             }

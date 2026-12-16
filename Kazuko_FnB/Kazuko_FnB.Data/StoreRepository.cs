@@ -16,6 +16,9 @@ namespace Kazuko_FnB.Data
     public sealed partial class StoreRepository
     {
         public const int ActiveStatus = StoreText.ActiveStatus;
+        /// <summary>Bỏ qua dòng thư mục (ITEMTYPE = 1) và phân cách (ITEMTYPE = 2) do app gốc tạo.</summary>
+        public const string StoreItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(C.ITEMTYPE, 0) NOT IN (1, 2)";
 
         /// <summary>4 bảng tham chiếu tới DCUAHANG.ID theo nghiep-vu.md §5.</summary>
         public static readonly StoreReferenceColumn[] ReferenceColumns =
@@ -58,7 +61,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE C.STATUS = @S ORDER BY C.NAME",
+                    SelectSql + "WHERE C.STATUS = @S AND " + AliasItemFilter + " ORDER BY C.NAME",
                     "@S", ActiveStatus);
                 var list = new List<StoreRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -73,6 +76,31 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrEmpty(id))
                 return null;
             return DbHelper.Read(_databasePath, conn => LoadByIdIn(conn, null, id));
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", StoreText.TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", NullIfEmpty(id), "@T", StoreText.TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", StoreText.TableName, "@I", id);
         }
 
         public static StoreRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
@@ -129,7 +157,7 @@ namespace Kazuko_FnB.Data
                 if (isAdmin)
                 {
                     dt = DbHelper.Table(conn, null,
-                        "SELECT ID, NAME, DKHOHANGID FROM DCUAHANG WHERE STATUS = @S " +
+                        "SELECT ID, NAME, DKHOHANGID FROM DCUAHANG WHERE STATUS = @S AND " + StoreItemFilter + " " +
                         "ORDER BY CASE WHEN SORTORDER IS NULL OR TRIM(SORTORDER) = '' THEN 1 ELSE 0 END, SORTORDER, NAME",
                         "@S", ActiveStatus);
                 }
@@ -141,7 +169,7 @@ namespace Kazuko_FnB.Data
                         "SELECT C.ID, C.NAME, C.DKHOHANGID " +
                         "FROM TNGUOIDUNGTHEOCUAHANG T " +
                         "INNER JOIN DCUAHANG C ON C.ID = T.DCUAHANGID " +
-                        "WHERE T.SUSERID = @U AND COALESCE(T.STATUS, 0) = @S AND C.STATUS = @S " +
+                        "WHERE T.SUSERID = @U AND COALESCE(T.STATUS, 0) = @S AND C.STATUS = @S AND " + AliasItemFilter + " " +
                         "ORDER BY CASE WHEN T.TIMECREATED IS NULL THEN 1 ELSE 0 END, T.TIMECREATED, " +
                         "CASE WHEN C.SORTORDER IS NULL OR TRIM(C.SORTORDER) = '' THEN 1 ELSE 0 END, C.SORTORDER, C.NAME",
                         "@U", userId, "@S", ActiveStatus);
@@ -178,7 +206,7 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(code))
                 return false;
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, CODE FROM DCUAHANG WHERE CODE IS NOT NULL AND STATUS = @S",
+                "SELECT ID, CODE FROM DCUAHANG WHERE CODE IS NOT NULL AND STATUS = @S AND " + StoreItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -204,7 +232,7 @@ namespace Kazuko_FnB.Data
                 return false;
             string target = StoreText.FoldNoTrim(name);
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, NAME FROM DCUAHANG WHERE NAME IS NOT NULL AND STATUS = @S",
+                "SELECT ID, NAME FROM DCUAHANG WHERE NAME IS NOT NULL AND STATUS = @S AND " + StoreItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -240,7 +268,7 @@ namespace Kazuko_FnB.Data
         public static int CountActiveIn(FbConnection conn, FbTransaction tx)
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DCUAHANG WHERE STATUS = @S", "@S", ActiveStatus));
+                "SELECT COUNT(*) FROM DCUAHANG WHERE STATUS = @S AND " + StoreItemFilter, "@S", ActiveStatus));
         }
 
         /// <summary>Đếm tham chiếu cửa hàng trên đủ 4 bảng tham chiếu (kể cả bảng có 0 dòng).</summary>

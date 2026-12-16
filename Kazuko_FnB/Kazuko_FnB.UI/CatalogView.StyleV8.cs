@@ -162,8 +162,6 @@ namespace Kazuko_FnB.UI
             if (_giftVoucherMode) { leftTitle = "Nhóm phiếu quà tặng"; rightTitle = "Phiếu quà tặng"; return; }
             if (_prepaidCardMode) { leftTitle = "Nhóm thẻ trả trước"; rightTitle = "Thẻ trả trước"; return; }
             if (_wifiPasswordMode) { leftTitle = "Nhóm mật khẩu wifi"; rightTitle = "Mật khẩu wifi"; return; }
-            if (_employeeMode) { leftTitle = "Thư mục nhân viên"; rightTitle = "Nhân viên"; return; }
-            if (_storeMode) { leftTitle = "Nhóm cửa hàng"; rightTitle = "Cửa hàng"; return; }
             if (_promotionMode) { leftTitle = "Nhóm khuyến mại"; rightTitle = "Khuyến mại"; return; }
             if (_rewardPenaltyMode) { leftTitle = "Nhóm thưởng phạt"; rightTitle = "Thưởng phạt"; return; }
             if (_repairNoticeMode) { leftTitle = "Nhóm sửa chữa"; rightTitle = "Thông báo sửa chữa"; return; }

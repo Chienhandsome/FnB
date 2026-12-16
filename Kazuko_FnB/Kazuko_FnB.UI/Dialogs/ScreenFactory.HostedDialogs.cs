@@ -42,6 +42,18 @@ namespace Kazuko_FnB.UI.Dialogs
                     ShowModalDialog(owner, dlg);
                 return true;
             }
+            if (IsEmployeeCatalogMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = EmployeeCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
+            if (IsStoreCatalogMenu(node, session))
+            {
+                using (CatalogHostDialog dlg = StoreCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
+                return true;
+            }
             Func<Control> create = null;
             if (string.Equals(node.Id, FundBalanceView.MenuId, StringComparison.Ordinal))
                 create = delegate { return new FundBalanceView(session); };
@@ -139,6 +151,10 @@ namespace Kazuko_FnB.UI.Dialogs
                 return new BankAccountCatalogView(session);
             if (IsShiftCatalogMenu(node, session))
                 return new ShiftCatalogView(session);
+            if (IsEmployeeCatalogMenu(node, session))
+                return new EmployeeCatalogView(session);
+            if (IsStoreCatalogMenu(node, session))
+                return new StoreCatalogView(session);
             return null;
         }
 
@@ -163,6 +179,16 @@ namespace Kazuko_FnB.UI.Dialogs
                 || string.Equals(id, "preview.shift", StringComparison.OrdinalIgnoreCase))
             {
                 return ShiftCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + EmployeeText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.employee", StringComparison.OrdinalIgnoreCase))
+            {
+                return EmployeeCatalogView.CreateHostDialog(session, null);
+            }
+            if (string.Equals(id, "catalog:" + StoreText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.store", StringComparison.OrdinalIgnoreCase))
+            {
+                return StoreCatalogView.CreateHostDialog(session, null);
             }
             return null;
         }

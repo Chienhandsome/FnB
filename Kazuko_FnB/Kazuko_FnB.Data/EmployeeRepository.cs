@@ -16,6 +16,9 @@ namespace Kazuko_FnB.Data
     {
         public const int ActiveStatus = EmployeeText.ActiveStatus;
         public const string ActiveEmployeeWhere = "STATUS = 30 AND (ITEMTYPE IS NULL OR ITEMTYPE = 0)";
+        /// <summary>Bỏ qua dòng thư mục (ITEMTYPE = 1) và phân cách (ITEMTYPE = 2); nhân viên trong thư mục vẫn hiện.</summary>
+        public const string EmployeeItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(E.ITEMTYPE, 0) NOT IN (1, 2)";
 
         /// <summary>8 bảng tham chiếu tới DNHANVIEN.ID theo spec §2.</summary>
         public static readonly EmployeeReferenceColumn[] ReferenceColumns =
@@ -67,7 +70,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE E.STATUS = @S AND (E.ITEMTYPE IS NULL OR E.ITEMTYPE = 0) ORDER BY E.NAME",
+                    SelectSql + "WHERE E.STATUS = @S AND " + AliasItemFilter + " ORDER BY E.NAME",
                     "@S", ActiveStatus);
                 var list = new List<EmployeeRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -89,6 +92,31 @@ namespace Kazuko_FnB.Data
                     FillIdCards(conn, new List<EmployeeRow> { row });
                 return row;
             });
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", EmployeeText.TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", NullIfEmpty(id), "@T", EmployeeText.TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", EmployeeText.TableName, "@I", id);
         }
 
         public static EmployeeRow LoadByIdIn(FbConnection conn, FbTransaction tx, string id)
@@ -139,7 +167,7 @@ namespace Kazuko_FnB.Data
             string target = EmployeeText.FoldNoTrim(name);
             DataTable dt = DbHelper.Table(conn, tx,
                 "SELECT ID, NAME FROM DNHANVIEN " +
-                "WHERE NAME IS NOT NULL AND STATUS = @S AND (ITEMTYPE IS NULL OR ITEMTYPE = 0)",
+                "WHERE NAME IS NOT NULL AND STATUS = @S AND " + EmployeeItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -166,7 +194,7 @@ namespace Kazuko_FnB.Data
             string target = code.Trim();
             DataTable dt = DbHelper.Table(conn, tx,
                 "SELECT ID, CODE FROM DNHANVIEN " +
-                "WHERE CODE IS NOT NULL AND CODE <> '' AND STATUS = @S AND (ITEMTYPE IS NULL OR ITEMTYPE = 0)",
+                "WHERE CODE IS NOT NULL AND CODE <> '' AND STATUS = @S AND " + EmployeeItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {

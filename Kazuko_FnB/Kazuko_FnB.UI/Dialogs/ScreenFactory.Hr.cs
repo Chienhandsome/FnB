@@ -13,15 +13,6 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private static Control TryCreateHrCatalogView(MenuNode node, UserSession session)
         {
-            if (IsEmployeeCatalogMenu(node, session))
-            {
-                string stableId = !string.IsNullOrEmpty(node.StableDescId)
-                    ? node.StableDescId
-                    : new CatalogRepository(session.DatabasePath).FindIdByTable(EmployeeText.TableName);
-                if (!string.IsNullOrEmpty(stableId))
-                    return new CatalogView(session.DatabasePath, stableId,
-                        string.IsNullOrWhiteSpace(node.Title) ? EmployeeText.FunctionName : node.Title);
-            }
             if (IsRewardPenaltyMenu(node, session))
             {
                 string stableId = !string.IsNullOrEmpty(node.StableDescId)

@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI
             get
             {
                 return _customerMode || _productMode || _roomMode
-                    || _employeeMode || _supplierMode || _storeMode
+                    || _supplierMode
                     || _promotionMode || _giftVoucherMode || _prepaidCardMode || _wifiPasswordMode;
             }
         }
@@ -81,12 +81,8 @@ namespace Kazuko_FnB.UI
                 ReloadProductRowsForTrash();
             else if (_roomMode)
                 ReloadRoomRowsForTrash();
-            else if (_employeeMode)
-                ReloadEmployeeRowsForTrash();
             else if (_supplierMode)
                 ReloadSupplierRowsForTrash();
-            else if (_storeMode)
-                ReloadStoreRowsForTrash();
             else if (_promotionMode)
                 ReloadPromotionRowsForTrash();
             else if (_giftVoucherMode)
@@ -151,12 +147,8 @@ namespace Kazuko_FnB.UI
                 RestoreProductFromTrash();
             else if (_roomMode)
                 RestoreRoomFromTrash();
-            else if (_employeeMode)
-                RestoreEmployeeFromTrash();
             else if (_supplierMode)
                 RestoreSupplierFromTrash();
-            else if (_storeMode)
-                RestoreStoreFromTrash();
             else if (_promotionMode)
                 RestorePromotionFromTrash();
             else if (_giftVoucherMode)
@@ -175,12 +167,8 @@ namespace Kazuko_FnB.UI
                 DeleteProductPermanently();
             else if (_roomMode)
                 DeleteRoomPermanently();
-            else if (_employeeMode)
-                DeleteEmployeePermanently();
             else if (_supplierMode)
                 DeleteSupplierPermanently();
-            else if (_storeMode)
-                DeleteStorePermanently();
             else if (_promotionMode)
                 DeletePromotionPermanently();
             else if (_giftVoucherMode)

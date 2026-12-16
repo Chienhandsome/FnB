@@ -130,7 +130,8 @@ namespace Kazuko_FnB.Data
                     conds.Add("STATUS = 30 AND " + WarehouseRepository.WarehouseItemFilter);
                 else if (string.Equals(table, CashReasonRepository.TableName, StringComparison.OrdinalIgnoreCase)
                     || string.Equals(table, BankAccountRepository.TableName, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(table, ShiftText.TableName, StringComparison.OrdinalIgnoreCase))
+                    || string.Equals(table, ShiftText.TableName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(table, StoreText.TableName, StringComparison.OrdinalIgnoreCase))
                     conds.Add("STATUS = 30 AND COALESCE(ITEMTYPE, 0) NOT IN (1, 2)");
                 string where = conds.Count == 0 ? "" : " WHERE " + string.Join(" AND ", conds.ToArray());
                 DataTable dt;

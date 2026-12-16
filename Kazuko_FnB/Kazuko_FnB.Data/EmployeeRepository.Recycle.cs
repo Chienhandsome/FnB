@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE E.STATUS = @S AND (E.ITEMTYPE IS NULL OR E.ITEMTYPE = 0) ORDER BY COALESCE(E.SORTORDER, ''), E.NAME",
+                    SelectSql + "WHERE E.STATUS = @S AND " + AliasItemFilter + " ORDER BY COALESCE(E.SORTORDER, ''), E.NAME",
                     "@S", RecycleBin.RecycledStatus);
                 var list = new List<EmployeeRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -50,6 +50,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = EmployeeText.NotFound;
                     return;
                 }
+                ClearDefaultIfMatchesIn(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name ?? "");

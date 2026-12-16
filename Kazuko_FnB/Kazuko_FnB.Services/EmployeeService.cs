@@ -61,6 +61,17 @@ namespace Kazuko_FnB.Services
             return _repo.LoadById(id);
         }
 
+        public string LoadDefaultId()
+        {
+            return CanView ? _repo.LoadDefaultId() : null;
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            if (CanEdit)
+                _repo.SaveDefaultId(id);
+        }
+
         public List<LookupItem> LoadActiveShifts()
         {
             return _repo.LoadActiveShifts();
@@ -308,6 +319,7 @@ namespace Kazuko_FnB.Services
                     outcome = EmployeeDeleteResult.Fail(EmployeeText.NotFound);
                     return;
                 }
+                EmployeeRepository.ClearDefaultIfMatchesIn(conn, tx, id);
 
                 string kindLabel = existing.IsFolder ? "thư mục nhân viên"
                     : (existing.IsSeparator ? "phân cách nhân viên" : "nhân viên");

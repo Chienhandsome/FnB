@@ -119,7 +119,8 @@ namespace Kazuko_FnB.Data
                 else if (cols.Contains("ITEMTYPE")
                     && (string.Equals(name, CashReasonRepository.TableName, StringComparison.OrdinalIgnoreCase)
                         || string.Equals(name, BankAccountRepository.TableName, StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(name, ShiftText.TableName, StringComparison.OrdinalIgnoreCase)))
+                        || string.Equals(name, ShiftText.TableName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(name, StoreText.TableName, StringComparison.OrdinalIgnoreCase)))
                 {
                     const string itemOnly = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
                     extra = string.IsNullOrEmpty(extra) ? itemOnly : "(" + extra + ") AND " + itemOnly;
