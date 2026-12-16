@@ -235,13 +235,19 @@ namespace Kazuko_FnB.Services
         /// kiểm tra trạng thái bill, cấu hình in bếp, file trạm chế biến, tính chênh lệch chưa in so với TINCHEBIEN
         /// và gom thành phiếu theo từng trạm đang dùng.
         /// </summary>
-        public KitchenPrintPlan BuildKitchenPrintPlan(string billId, IKitchenPrinterStore printerStore)
+        public KitchenPrintPlan BuildKitchenPrintPlan(
+            string billId,
+            IKitchenPrinterStore printerStore,
+            string defaultWindowsPrinter = null)
         {
             IList<string> installed = printerStore != null ? printerStore.GetInstalledPrinters() : null;
-            return BuildKitchenPrintPlan(billId, installed);
+            return BuildKitchenPrintPlan(billId, installed, defaultWindowsPrinter);
         }
 
-        public KitchenPrintPlan BuildKitchenPrintPlan(string billId, IList<string> installedPrinters)
+        public KitchenPrintPlan BuildKitchenPrintPlan(
+            string billId,
+            IList<string> installedPrinters,
+            string defaultWindowsPrinter = null)
         {
             var plan = new KitchenPrintPlan { BillId = billId };
             if (string.IsNullOrEmpty(billId))
@@ -302,11 +308,18 @@ namespace Kazuko_FnB.Services
                     stationSnap.Stations,
                     stationSnap.ResolveStationId,
                     installedPrinters,
-                    out skipped);
+                    out skipped,
+                    defaultWindowsPrinter);
 
                 plan.SkippedItemCount = skipped;
                 if (batches.Count == 0)
                 {
+                    if (skipped == 0)
+                    {
+                        plan.NoItemsToPrint = true;
+                        plan.ErrorMessage = ServicePrintConstants.KitchenNoItemToPrint;
+                        return plan;
+                    }
                     plan.NoStationItems = true;
                     plan.NoItemsToPrint = true;
                     plan.ErrorMessage = ServicePrintConstants.KitchenNoStationItems;

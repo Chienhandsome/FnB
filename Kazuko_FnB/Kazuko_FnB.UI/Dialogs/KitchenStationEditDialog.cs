@@ -121,20 +121,21 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_txtName);
             y += step;
 
-            // 2. Máy in
+            // 2. Máy in (trạm mặc định để trống hiện "Mặc định của Windows")
             AddLabel("Máy in", leftPad, y, labelW, rowH);
-            _cboPrinter.Items.Add("");
+            bool isDefault = KitchenStationConstants.IsDefaultStation(_station.Id);
+            _cboPrinter.Items.Add(isDefault ? KitchenStationConstants.WindowsDefaultPrinterLabel : "");
             if (installedPrinters != null)
             {
                 for (int i = 0; i < installedPrinters.Count; i++)
                 {
                     string p = (installedPrinters[i] ?? "").Trim();
-                    if (p.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, p))
+                    if (p.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, p, 1))
                         _cboPrinter.Items.Add(p);
                 }
             }
             string existingPrinter = (_station.PrinterName ?? "").Trim();
-            if (existingPrinter.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, existingPrinter))
+            if (existingPrinter.Length > 0 && !ContainsIgnoreCase(_cboPrinter.Items, existingPrinter, 1))
                 _cboPrinter.Items.Add(existingPrinter);
 
             var printerFrame = new FieldFrame(_cboPrinter, 0);
@@ -203,22 +204,27 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void BindValues()
         {
+            bool isDefault = KitchenStationConstants.IsDefaultStation(_station.Id);
             _txtName.Text = _station.Name ?? "";
             string prn = (_station.PrinterName ?? "").Trim();
             int selIdx = 0;
-            for (int i = 0; i < _cboPrinter.Items.Count; i++)
+            if (prn.Length > 0)
             {
-                if (string.Equals(Convert.ToString(_cboPrinter.Items[i]), prn, StringComparison.OrdinalIgnoreCase))
+                for (int i = 1; i < _cboPrinter.Items.Count; i++)
                 {
-                    selIdx = i;
-                    break;
+                    if (string.Equals(Convert.ToString(_cboPrinter.Items[i]), prn, StringComparison.OrdinalIgnoreCase))
+                    {
+                        selIdx = i;
+                        break;
+                    }
                 }
             }
             _cboPrinter.SelectedIndex = selIdx;
             _numCopies.Value = Math.Max(1, Math.Min(5, _station.Copies));
             int modeIdx = (int)KdsRules.NormalizeDisplayMode((int)_station.DisplayMode);
             _cboDisplayMode.SelectedIndex = modeIdx >= 0 && modeIdx < _cboDisplayMode.Items.Count ? modeIdx : 0;
-            _chkActive.Checked = _station.Active;
+            _chkActive.Checked = isDefault ? true : _station.Active;
+            _chkActive.Enabled = !isDefault;
             UpdatePaperFieldsState();
         }
 
@@ -238,13 +244,16 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void DoSave()
         {
+            bool isDefault = KitchenStationConstants.IsDefaultStation(_station.Id);
             KitchenDisplayMode mode = SelectedDisplayMode();
             _station.Name = (_txtName.Text ?? "").Trim();
             _station.DisplayMode = mode;
-            _station.PrinterName = (Convert.ToString(_cboPrinter.SelectedItem) ?? "").Trim();
+            _station.PrinterName = _cboPrinter.SelectedIndex <= 0
+                ? ""
+                : (Convert.ToString(_cboPrinter.SelectedItem) ?? "").Trim();
             int copies = Convert.ToInt32(_numCopies.Value);
             _station.Copies = mode == KitchenDisplayMode.Screen && (copies < 1 || copies > 5) ? 1 : copies;
-            _station.Active = _chkActive.Checked;
+            _station.Active = isDefault ? true : _chkActive.Checked;
 
             string error;
             string savedId;
@@ -272,9 +281,9 @@ namespace Kazuko_FnB.UI.Dialogs
             Close();
         }
 
-        private static bool ContainsIgnoreCase(ComboBox.ObjectCollection items, string value)
+        private static bool ContainsIgnoreCase(ComboBox.ObjectCollection items, string value, int startIndex)
         {
-            for (int i = 0; i < items.Count; i++)
+            for (int i = startIndex; i < items.Count; i++)
             {
                 if (string.Equals(Convert.ToString(items[i]), value, StringComparison.OrdinalIgnoreCase))
                     return true;

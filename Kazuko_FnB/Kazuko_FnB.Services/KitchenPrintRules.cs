@@ -225,11 +225,93 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Phân nhóm các dòng cần in thành danh sách phiếu theo Trạm chế biến (nghiep-vu.md §4):
+        /// Phân giải máy in thực tế cho một trạm chế biến (docs/specs/tram-mac-dinh.md §3):
+        /// - Trạm mặc định để trống máy in → dùng máy in mặc định của Windows trên máy đang in.
+        /// - Trạm mặc định đã chọn máy nhưng không có trên máy này → báo thiếu máy in (không tự đổi sang máy khác).
+        /// - Windows không có máy in mặc định → báo thiếu máy in.
+        /// - Trạm khác: giữ nguyên như cũ (để trống = chưa chọn máy).
+        /// </summary>
+        public static string ResolveStationPrinter(
+            KitchenStation station,
+            IList<string> installedPrinters,
+            string defaultWindowsPrinter,
+            out bool printerMissing,
+            out string errorMessage)
+        {
+            printerMissing = false;
+            errorMessage = null;
+            if (station == null)
+            {
+                printerMissing = true;
+                errorMessage = "Chưa chọn trạm chế biến.";
+                return "";
+            }
+
+            if (!KdsRules.UsesPaper(station.DisplayMode))
+                return "";
+
+            var installedMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (installedPrinters != null)
+            {
+                for (int i = 0; i < installedPrinters.Count; i++)
+                {
+                    string p = (installedPrinters[i] ?? "").Trim();
+                    if (p.Length > 0 && !installedMap.ContainsKey(p))
+                        installedMap[p] = p;
+                }
+            }
+
+            return ResolveStationPrinterCore(station, installedMap, defaultWindowsPrinter, out printerMissing, out errorMessage);
+        }
+
+        private static string ResolveStationPrinterCore(
+            KitchenStation station,
+            Dictionary<string, string> installedMap,
+            string defaultWindowsPrinter,
+            out bool printerMissing,
+            out string errorMessage)
+        {
+            printerMissing = false;
+            errorMessage = null;
+            string rawPrinter = (station.PrinterName ?? "").Trim();
+            if (rawPrinter.Length == 0 && KitchenStationConstants.IsDefaultStation(station.Id))
+            {
+                string winDef = (defaultWindowsPrinter ?? "").Trim();
+                if (winDef.Length == 0)
+                {
+                    printerMissing = true;
+                    errorMessage = "Trạm \"" + station.Name + "\": Windows chưa đặt máy in mặc định.";
+                    return "";
+                }
+                string matchedWin;
+                if (installedMap.TryGetValue(winDef, out matchedWin))
+                    return matchedWin;
+                printerMissing = true;
+                errorMessage = "Trạm \"" + station.Name + "\": không tìm thấy máy in mặc định của Windows \"" + winDef + "\" trên máy này.";
+                return winDef;
+            }
+
+            if (rawPrinter.Length == 0)
+            {
+                printerMissing = true;
+                errorMessage = "Trạm \"" + station.Name + "\" chưa chọn máy in.";
+                return "";
+            }
+
+            string matched;
+            if (installedMap.TryGetValue(rawPrinter, out matched))
+                return matched;
+
+            printerMissing = true;
+            errorMessage = "Trạm \"" + station.Name + "\": không tìm thấy máy in \"" + rawPrinter + "\" trên máy này.";
+            return rawPrinter;
+        }
+
+        /// <summary>
+        /// Phân nhóm các dòng cần in thành danh sách phiếu theo Trạm chế biến (nghiep-vu.md §4, tram-mac-dinh.md §2–§3):
         /// - Mỗi trạm đang dùng có ít nhất 1 món → một <see cref="KitchenPrintBatch"/> (theo thứ tự trạm).
-        /// - Món thuộc nhóm không gán trạm hoặc gán trạm ngừng dùng → bỏ qua, đếm vào <paramref name="skippedItemCount"/>.
-        /// - Trạm có máy in chưa chọn hoặc không tồn tại trong <paramref name="installedPrinters"/> → đánh dấu
-        ///   <see cref="KitchenPrintBatch.PrinterMissing"/> = true để UI tô cảnh báo và bỏ qua khi in, các trạm khác vẫn in.
+        /// - Món không xác định được trạm (chỉ còn khi không tạo được trạm mặc định) → bỏ qua, đếm vào <paramref name="skippedItemCount"/>.
+        /// - Trạm thiếu máy in → đánh dấu <see cref="KitchenPrintBatch.PrinterMissing"/> = true để UI tô cảnh báo và bỏ qua khi in, các trạm khác vẫn in.
         /// </summary>
         public static List<KitchenPrintBatch> BuildBatches(
             KitchenPrintSettings settings,
@@ -237,7 +319,8 @@ namespace Kazuko_FnB.Services
             IList<KitchenStation> stations,
             Func<string, string> resolveStationIdForGroup,
             IList<string> installedPrinters,
-            out int skippedItemCount)
+            out int skippedItemCount,
+            string defaultWindowsPrinter = null)
         {
             skippedItemCount = 0;
             var batches = new List<KitchenPrintBatch>();
@@ -268,6 +351,8 @@ namespace Kazuko_FnB.Services
                 if (item == null)
                     continue;
                 string stationId = resolveStationIdForGroup != null ? resolveStationIdForGroup(item.GroupId) : null;
+                if (KitchenStationConstants.IsNoPrintStation(stationId))
+                    continue; // §6: Nhóm đã tắt "Trạm in" -> không in, không đếm vào skippedItemCount.
                 if (string.IsNullOrEmpty(stationId) || !activeById.ContainsKey(stationId))
                 {
                     skippedItemCount++;
@@ -301,26 +386,18 @@ namespace Kazuko_FnB.Services
                     continue;
 
                 bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
-                string rawPrinter = (st.PrinterName ?? "").Trim();
-                string matchedPrinter = null;
-                bool hasPrinter = usesPaper && rawPrinter.Length > 0 && installedMap.TryGetValue(rawPrinter, out matchedPrinter);
-
                 string err = null;
                 bool printerMissing = false;
-                if (usesPaper && !hasPrinter)
-                {
-                    printerMissing = true;
-                    err = rawPrinter.Length == 0
-                        ? "Trạm \"" + st.Name + "\" chưa chọn máy in."
-                        : "Trạm \"" + st.Name + "\": không tìm thấy máy in \"" + rawPrinter + "\" trên máy này.";
-                }
+                string resolvedPrinter = usesPaper
+                    ? ResolveStationPrinterCore(st, installedMap, defaultWindowsPrinter, out printerMissing, out err)
+                    : "";
 
                 batches.Add(new KitchenPrintBatch
                 {
                     StationId = st.Id,
                     Caption = st.Name ?? "",
                     DisplayMode = st.DisplayMode,
-                    PrinterName = usesPaper ? (hasPrinter ? matchedPrinter : rawPrinter) : "",
+                    PrinterName = resolvedPrinter,
                     Copies = Math.Max(1, Math.Min(5, st.Copies)),
                     PrinterMissing = printerMissing,
                     ErrorMessage = err,

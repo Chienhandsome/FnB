@@ -210,10 +210,15 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 KitchenStation st = _stationsData[i];
                 bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
+                string printerText = !usesPaper
+                    ? "—"
+                    : (string.IsNullOrWhiteSpace(st.PrinterName) && KitchenStationConstants.IsDefaultStation(st.Id)
+                        ? KitchenStationConstants.WindowsDefaultPrinterLabel
+                        : st.PrinterName);
                 int idx = _stationsGrid.Rows.Add(
                     st.Name,
                     KdsRules.StationModeLabel(st.DisplayMode),
-                    usesPaper ? st.PrinterName : "—",
+                    printerText,
                     usesPaper ? st.Copies.ToString() : "—",
                     st.Active ? "Có" : "Ngừng");
                 _stationsGrid.Rows[idx].Tag = st;
@@ -252,9 +257,10 @@ namespace Kazuko_FnB.UI.Dialogs
             int idx = _stationsGrid != null && _stationsGrid.CurrentRow != null ? _stationsGrid.CurrentRow.Index : -1;
             bool has = idx >= 0 && idx < count;
             KitchenStation current = CurrentStation();
+            bool isDefault = current != null && KitchenStationConstants.IsDefaultStation(current.Id);
             bool canTestPrint = has && (current == null || KdsRules.UsesPaper(current.DisplayMode));
             if (_btnStationEdit != null) _btnStationEdit.Enabled = has;
-            if (_btnStationDelete != null) _btnStationDelete.Enabled = has;
+            if (_btnStationDelete != null) _btnStationDelete.Enabled = has && !isDefault;
             if (_btnStationUp != null) _btnStationUp.Enabled = has && idx > 0;
             if (_btnStationDown != null) _btnStationDown.Enabled = has && idx < count - 1;
             if (_btnStationTest != null) _btnStationTest.Enabled = canTestPrint;
@@ -286,7 +292,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void DeleteSelectedStation()
         {
             KitchenStation st = CurrentStation();
-            if (st == null)
+            if (st == null || KitchenStationConstants.IsDefaultStation(st.Id))
                 return;
             if (!Msg.Confirm(this, "Bạn có chắc chắn muốn xóa trạm \"" + st.Name + "\" không?"))
                 return;
@@ -329,11 +335,12 @@ namespace Kazuko_FnB.UI.Dialogs
             KitchenStation st = CurrentStation();
             if (st == null)
                 return;
+            string usedPrinter;
             string err;
-            if (!KitchenPrintCoordinator.PrintTestStation(this, _session.DatabasePath, _session, st, out err))
+            if (!KitchenPrintCoordinator.PrintTestStation(this, _session.DatabasePath, _session, st, out usedPrinter, out err))
                 Msg.Warning(this, err);
             else
-                Msg.Info(this, "Đã gửi phiếu in thử tới máy in \"" + st.PrinterName + "\".");
+                Msg.Info(this, "Đã gửi phiếu in thử tới máy in \"" + usedPrinter + "\".");
         }
 
         private void OpenKdsScreenDialog()

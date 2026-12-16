@@ -43,13 +43,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                 svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdDrinkId, 1m, 40000m);
                 svc.AddItem(open.Bill.Id, fx.Table3Id, fx.ProdServiceId, 1m, 10000m);
 
-                // 1. KitchenPrintDialog thật: khi thiếu MAY-IN-BAR thì dòng Bar tô màu cảnh báo, hiện dòng bỏ qua món không trạm,
-                //    in phần Bếp thành công (ghi TINCHEBIEN cho Bếp); sau đó có đủ máy in thì in tiếp phần Bar.
+                // 1. KitchenPrintDialog thật: món chưa gán vào trạm mặc định (dùng máy in mặc định Windows MAY-IN-BAR);
+                //    khi thiếu MAY-IN-BAR thì Bar và trạm mặc định tô màu cảnh báo, không còn món bỏ qua,
+                //    in phần Bếp thành công (ghi TINCHEBIEN cho Bếp); sau đó có đủ máy in thì in tiếp Bar và trạm mặc định.
                 var partialRec = new ServicePrintOutputRecorder();
                 bool partialWarnColorOk = false;
-                bool skippedLabelOk = false;
+                bool noSkippedLabelOk = false;
                 int rowsAfterPartial = 0;
-                using (var kDlg = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP" }, true))
+                using (var kDlg = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP" }, true, "MAY-IN-BAR"))
                 {
                     kDlg.PrintOutputHandlerForTest = partialRec;
                     kDlg.StartPosition = FormStartPosition.Manual;
@@ -58,10 +59,18 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
                     try
                     {
-                        partialWarnColorOk = kDlg.StationGridForTest.Rows.Count == 2
-                            && kDlg.StationGridForTest.Rows[1].DefaultCellStyle.ForeColor == ThemeManager.Current.Danger;
-                        skippedLabelOk = kDlg.SkippedLabelForTest.Visible
-                            && kDlg.SkippedLabelForTest.Text.Contains("1 món không thuộc trạm");
+                        bool barWarn = false;
+                        bool defWarn = false;
+                        for (int r = 0; r < kDlg.StationGridForTest.Rows.Count; r++)
+                        {
+                            var b = kDlg.StationGridForTest.Rows[r].Tag as KitchenPrintBatch;
+                            if (b != null && b.StationId == stationBarId)
+                                barWarn = kDlg.StationGridForTest.Rows[r].DefaultCellStyle.ForeColor == ThemeManager.Current.Danger;
+                            if (b != null && b.StationId == KitchenStationConstants.DefaultStationId)
+                                defWarn = kDlg.StationGridForTest.Rows[r].DefaultCellStyle.ForeColor == ThemeManager.Current.Danger;
+                        }
+                        partialWarnColorOk = kDlg.StationGridForTest.Rows.Count == 3 && barWarn && defWarn;
+                        noSkippedLabelOk = !kDlg.SkippedLabelForTest.Visible && kDlg.CurrentPlanForTest.SkippedItemCount == 0;
 
                         kDlg.PrintButtonForTest.PerformClick();
                         Application.DoEvents();
@@ -73,7 +82,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 var fullRec = new ServicePrintOutputRecorder();
                 bool themeOk = false;
                 int rowsAfterFull = 0;
-                using (var kDlg2 = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP", "MAY-IN-BAR" }, true))
+                using (var kDlg2 = new KitchenPrintDialog(svc, admin, open.Bill.Id, new[] { "MAY-IN-BEP", "MAY-IN-BAR" }, true, "MAY-IN-BAR"))
                 {
                     kDlg2.PrintOutputHandlerForTest = fullRec;
                     kDlg2.StartPosition = FormStartPosition.Manual;
@@ -94,9 +103,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 }
 
                 Check("SDDV In UI §1 KitchenPrintDialog thật: tô cảnh báo trạm thiếu máy in, hiện số món bỏ qua, chỉ ghi TINCHEBIEN cho trạm in được và in bù phần còn lại",
-                    partialWarnColorOk && skippedLabelOk && partialRec.PrintCalls.Count == 1 && rowsAfterPartial == 1
-                    && themeOk && fullRec.PrintCalls.Count == 1 && rowsAfterFull == 2,
-                    "warn=" + partialWarnColorOk + ", skip=" + skippedLabelOk + ", p1=" + rowsAfterPartial + ", p2=" + rowsAfterFull);
+                    partialWarnColorOk && noSkippedLabelOk && partialRec.PrintCalls.Count == 1 && rowsAfterPartial == 1
+                    && themeOk && fullRec.PrintCalls.Count == 2 && rowsAfterFull == 3,
+                    "warn=" + partialWarnColorOk + ", noSkip=" + noSkippedLabelOk + ", p1=" + rowsAfterPartial + ", p2=" + rowsAfterFull);
 
                 // 2. PaymentDialog thật: bấm "In thử bill (F8)" gọi ShowPreview, dialog giữ nguyên mở và KHÔNG đổi SOLANINTAMTINH / DATHANHTOAN.
                 var previewRec = new ServicePrintOutputRecorder();
@@ -177,7 +186,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Check("SDDV In UI §3 ServiceOrderView thật: nút In tạm tính/In chế biến/In lại bill >= 28px, thao tác thật cập nhật TempPrinted, TINCHEBIEN và in đúng tiêu đề",
                             btnHeightsOk && tempCntAfter == 1
                             && card3 != null && card3.Status == TableStatus.TempPrinted
-                            && kRowsAfterView == 3 && allPrintCallsOk,
+                            && kRowsAfterView == 4 && allPrintCallsOk,
                             "btn=" + btnHeightsOk + ", tmp=" + tempCntAfter + ", kRows=" + kRowsAfterView + ", calls=" + viewRec.PrintCalls.Count);
                     }
                     finally { host.Close(); }

@@ -675,6 +675,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             HopDanhMucD3Tests(db);
             HopDanhMucD4Tests(db);
             VoucherTrashTests(db);
+            DefaultStationTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

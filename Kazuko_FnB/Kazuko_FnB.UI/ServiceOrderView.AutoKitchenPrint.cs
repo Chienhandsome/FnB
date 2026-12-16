@@ -221,7 +221,8 @@ namespace Kazuko_FnB.UI
                     null,
                     delegate (string msg) { LastPrintMessageForTest = msg; },
                     null,
-                    delegate (IList<string> errs) { errors = errs; });
+                    delegate (IList<string> errs) { errors = errs; },
+                    DefaultWindowsPrinterForTest);
 
                 if (errors != null && errors.Count > 0)
                 {

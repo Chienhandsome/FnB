@@ -2,6 +2,25 @@ using System;
 
 namespace Kazuko_FnB.Domain
 {
+    /// <summary>Hằng số nhận diện Trạm chế biến mặc định và cờ không in (docs/specs/tram-mac-dinh.md §1, §3, §6).</summary>
+    public static class KitchenStationConstants
+    {
+        public const string DefaultStationId = "TRAM_MAC_DINH";
+        public const string DefaultStationName = "Trạm chế biến mặc định";
+        public const string NoPrintStationId = "KHONG_IN";
+        public const string WindowsDefaultPrinterLabel = "Mặc định của Windows";
+
+        public static bool IsDefaultStation(string stationId)
+        {
+            return string.Equals((stationId ?? "").Trim(), DefaultStationId, StringComparison.Ordinal);
+        }
+
+        public static bool IsNoPrintStation(string stationId)
+        {
+            return string.Equals((stationId ?? "").Trim(), NoPrintStationId, StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>Chế độ nhận món của trạm chế biến (lưu ở cột TR_TRAM.HIENTHI, docs/specs/kds/nghiep-vu.md §1).</summary>
     public enum KitchenDisplayMode
     {

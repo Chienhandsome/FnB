@@ -23,6 +23,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly UserSession _session;
         private readonly string _billId;
         private readonly IList<string> _installedPrintersOverride;
+        private readonly string _defaultWindowsPrinterOverride;
         private readonly KitchenPrintCoordinator _coordinator = new KitchenPrintCoordinator();
 
         private readonly DataGridView _stationGrid = new DataGridView { Dock = DockStyle.Top };
@@ -57,7 +58,8 @@ namespace Kazuko_FnB.UI.Dialogs
             UserSession session,
             string billId,
             IList<string> installedPrinters = null,
-            bool suppressPopup = false)
+            bool suppressPopup = false,
+            string defaultWindowsPrinter = null)
             : base("IN CHẾ BIẾN", "Kiểm tra danh sách phiếu sẽ in theo từng trạm chế biến", 660, 500)
         {
             if (service == null) throw new ArgumentNullException("service");
@@ -66,6 +68,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _session = session;
             _billId = billId;
             _installedPrintersOverride = installedPrinters;
+            _defaultWindowsPrinterOverride = defaultWindowsPrinter;
             SuppressPopup = suppressPopup;
 
             float s = Dpi;
@@ -200,7 +203,10 @@ namespace Kazuko_FnB.UI.Dialogs
         public void ReloadPlan(bool autoPrint)
         {
             IList<string> installed = _installedPrintersOverride ?? KitchenPrintCoordinator.LoadInstalledPrinters();
-            _currentPlan = _service.BuildKitchenPrintPlan(_billId, installed);
+            string defaultPrinter = _defaultWindowsPrinterOverride != null
+                ? _defaultWindowsPrinterOverride
+                : KitchenPrintCoordinator.GetDefaultWindowsPrinter();
+            _currentPlan = _service.BuildKitchenPrintPlan(_billId, installed, defaultPrinter);
             NoItemsToPrint = _currentPlan.NoItemsToPrint;
 
             if (!_currentPlan.Ok)
@@ -217,7 +223,17 @@ namespace Kazuko_FnB.UI.Dialogs
                 _lblEmpty.BringToFront();
                 _btnPrint.Enabled = false;
                 if (!autoPrint && !string.IsNullOrEmpty(_currentPlan.ErrorMessage))
-                    Warn(_currentPlan.ErrorMessage);
+                {
+                    if (_currentPlan.NoStationItems)
+                    {
+                        LastWarningForTest = _currentPlan.ErrorMessage;
+                        KitchenNoStationAlert.Show(this, _session, _currentPlan.ErrorMessage, false, SuppressPopup);
+                    }
+                    else
+                    {
+                        Warn(_currentPlan.ErrorMessage);
+                    }
+                }
                 return;
             }
 

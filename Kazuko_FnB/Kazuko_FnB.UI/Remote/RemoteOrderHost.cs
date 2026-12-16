@@ -313,7 +313,10 @@ namespace Kazuko_FnB.UI
                 var svc = new TableService(phoneUser);
                 svc.ActivityDevice = activityDevice;
 
-                KitchenPrintPlan plan = svc.BuildKitchenPrintPlan(billId, KitchenPrintCoordinator.LoadInstalledPrinters());
+                KitchenPrintPlan plan = svc.BuildKitchenPrintPlan(
+                    billId,
+                    KitchenPrintCoordinator.LoadInstalledPrinters(),
+                    KitchenPrintCoordinator.GetDefaultWindowsPrinter());
                 if (!plan.Ok)
                 {
                     string errMsg = !string.IsNullOrEmpty(plan.ErrorMessage)

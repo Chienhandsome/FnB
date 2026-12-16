@@ -33,6 +33,7 @@ namespace Kazuko_FnB.UI
         internal Func<IWin32Window, IList<PrintTemplateRecord>, PrintSelectionResult> PrintTemplatePickerForTest { get; set; }
         internal Func<string, List<PrintTemplateRecord>> PrintTemplateLoaderForTest { get; set; }
         internal IKitchenPrinterStore KitchenPrinterStoreForTest { get; set; }
+        internal string DefaultWindowsPrinterForTest { get; set; }
         internal Func<PrintTemplateRecord> KitchenTemplateOverrideForTest { get; set; }
 
         // In tạm tính nằm ở menu "Khác ▾" (ServiceOrderView.ActionColumn.cs); mục ẩn khi thiếu quyền xem giá.
@@ -154,6 +155,10 @@ namespace Kazuko_FnB.UI
             if (!autoPrint)
                 StopAutoKitchenPrint();
 
+            string defPrinter = DefaultWindowsPrinterForTest != null
+                ? DefaultWindowsPrinterForTest
+                : (KitchenPrinterStoreForTest != null ? "" : null);
+
             _kitchenPrintCoordinator.RunKitchenPrint(
                 this,
                 _btnKitchenPrint,
@@ -170,14 +175,16 @@ namespace Kazuko_FnB.UI
                 delegate (string msg) { LastPrintMessageForTest = msg; },
                 delegate (KitchenPrintPlan plan, IList<string> installedPrinters)
                 {
-                    using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, installedPrinters))
+                    using (var dlg = new KitchenPrintDialog(_service, _session, _currentBill.Id, installedPrinters, false, defPrinter))
                     {
                         dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                         dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;
                         dlg.ShowDialog(this);
                         return dlg.PrintedSuccessfully;
                     }
-                });
+                },
+                null,
+                DefaultWindowsPrinterForTest);
         }
     }
 }

@@ -19,6 +19,7 @@ namespace Kazuko_FnB.UI.Touch
         internal TableTransferResult LastTransferResultForTest { get; private set; }
         internal IPrintOutputHandler PrintOutputHandlerForTest { get; set; }
         internal IKitchenPrinterStore KitchenPrinterStoreForTest { get; set; }
+        internal string DefaultWindowsPrinterForTest { get; set; }
         internal Func<PrintTemplateRecord> KitchenTemplateOverrideForTest { get; set; }
         internal Func<string, string, UserSession> ReLoginOverrideForTest { get; set; }
         internal Func<string> CancelReasonOverrideForTest { get; set; }
@@ -370,30 +371,25 @@ namespace Kazuko_FnB.UI.Touch
 
         private void DoKitchenPrint(bool autoPrint)
         {
+            string defPrinter = DefaultWindowsPrinterForTest != null
+                ? DefaultWindowsPrinterForTest
+                : (KitchenPrinterStoreForTest != null ? "" : null);
             _kitchenPrintCoordinator.RunKitchenPrint(
-                this,
-                _btnKitchen,
-                _service,
-                _session,
-                _bill != null ? _bill.Id : null,
-                _table != null,
-                autoPrint,
-                SuppressPopup,
-                KitchenPrinterStoreForTest,
-                PrintOutputHandlerForTest,
-                KitchenTemplateOverrideForTest,
-                ShowWarning,
-                delegate (string msg) { LastPrintMessageForTest = msg; },
+                this, _btnKitchen, _service, _session, _bill != null ? _bill.Id : null, _table != null,
+                autoPrint, SuppressPopup, KitchenPrinterStoreForTest, PrintOutputHandlerForTest,
+                KitchenTemplateOverrideForTest, ShowWarning, delegate (string msg) { LastPrintMessageForTest = msg; },
                 delegate (KitchenPrintPlan plan, IList<string> installedPrinters)
                 {
-                    using (var dlg = new TouchKitchenPrintDialog(_service, _session, _bill.Id, installedPrinters, SuppressPopup))
+                    using (var dlg = new TouchKitchenPrintDialog(_service, _session, _bill.Id, installedPrinters, SuppressPopup, defPrinter))
                     {
                         dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                         dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;
                         dlg.ShowDialog(this);
                         return dlg.PrintedSuccessfully;
                     }
-                });
+                },
+                null,
+                DefaultWindowsPrinterForTest);
         }
 
         private void TryAutoKitchenPrint()
@@ -408,7 +404,7 @@ namespace Kazuko_FnB.UI.Touch
                 this, _btnKitchen, _service, _session, _bill.Id, true, true, SuppressPopup,
                 KitchenPrinterStoreForTest, PrintOutputHandlerForTest, KitchenTemplateOverrideForTest,
                 null, delegate (string msg) { LastPrintMessageForTest = msg; }, null,
-                delegate (IList<string> errs) { errors = errs; });
+                delegate (IList<string> errs) { errors = errs; }, DefaultWindowsPrinterForTest);
 
             if (errors == null || errors.Count == 0)
                 return;
@@ -425,7 +421,8 @@ namespace Kazuko_FnB.UI.Touch
             }
             if (SuppressPopup)
                 return;
-            using (var dlg = new TouchKitchenPrintDialog(_service, _session, _bill.Id, installed, SuppressPopup))
+            string defPrn = DefaultWindowsPrinterForTest != null ? DefaultWindowsPrinterForTest : (KitchenPrinterStoreForTest != null ? "" : null);
+            using (var dlg = new TouchKitchenPrintDialog(_service, _session, _bill.Id, installed, SuppressPopup, defPrn))
             {
                 dlg.PrintOutputHandlerForTest = PrintOutputHandlerForTest;
                 dlg.TemplateOverrideForTest = KitchenTemplateOverrideForTest;

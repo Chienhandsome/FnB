@@ -31,6 +31,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly Panel _scroll = new Panel { AutoScroll = true };
         private readonly Label _message = new Label { AutoSize = false, UseMnemonic = false, UseCompatibleTextRendering = true };
         private readonly Panel _icon = new Panel();
+        private readonly bool _customButtons;
         private bool _chosen;
 
         public ThemedMessageDialog(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
@@ -68,6 +69,45 @@ namespace Kazuko_FnB.UI.Dialogs
                 : defaultButton == MessageBoxDefaultButton.Button2 ? 1 : 0;
             _default = _choices[Math.Min(def, _choices.Count - 1)];
             AcceptButton = _default;
+
+            BuildBody(s, caption);
+        }
+
+        /// <summary>Hộp cảnh báo theo theme với nhãn nút tùy chỉnh (1 nút đóng hoặc 1 nút chính + 1 nút đóng).</summary>
+        public ThemedMessageDialog(
+            string text,
+            string caption,
+            MessageBoxIcon icon,
+            string primaryButtonText,
+            string closeButtonText)
+            : base(caption, "", MinWidth, 200)
+        {
+            _text = text ?? "";
+            _kind = MessageBoxButtons.OKCancel;
+            _iconKind = icon;
+            _customButtons = true;
+            float s = Dpi;
+            ControlBox = true;
+            AccessibleRole = AccessibleRole.Alert;
+
+            string closeText = string.IsNullOrWhiteSpace(closeButtonText) ? "Đóng" : closeButtonText.Trim();
+            FlatButton btnClose = Choice(closeText, DialogResult.Cancel);
+            _choices.Insert(0, btnClose);
+            if (!string.IsNullOrWhiteSpace(primaryButtonText))
+            {
+                FlatButton btnPrimary = AddButton(primaryButtonText.Trim(), "primary", delegate
+                {
+                    _chosen = true;
+                    DialogResult = DialogResult.OK;
+                    Close();
+                });
+                _choices.Insert(0, btnPrimary);
+            }
+            for (int i = 0; i < _choices.Count; i++)
+                _choices[i].TabIndex = i;
+            _default = _choices[0];
+            AcceptButton = _default;
+            CancelButton = btnClose;
 
             BuildBody(s, caption);
         }
@@ -208,7 +248,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 CopyToClipboard();
                 return true;
             }
-            if (_kind != MessageBoxButtons.OK && (keyData == Keys.Y || keyData == Keys.N))
+            if (!_customButtons && _kind != MessageBoxButtons.OK && (keyData == Keys.Y || keyData == Keys.N))
             {
                 _choices[keyData == Keys.Y ? 0 : 1].PerformClick();
                 return true;

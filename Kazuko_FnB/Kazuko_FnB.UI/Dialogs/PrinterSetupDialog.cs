@@ -41,6 +41,9 @@ namespace Kazuko_FnB.UI.Dialogs
         internal Panel AreaWarningPanelForTest { get { return _pnlAreaWarningOuter; } }
         internal FlatButton OpenConfigButtonForTest { get { return _btnOpenConfig; } }
         internal DataGridView StationsGridForTest { get { return _stationsGrid; } }
+        internal FlatButton DeleteStationButtonForTest { get { return _btnStationDelete; } }
+        internal FlatButton EditStationButtonForTest { get { return _btnStationEdit; } }
+        internal FlatButton TestPrintStationButtonForTest { get { return _btnStationTest; } }
         internal FlatButton CloseButtonForTest { get { return _btnClose; } }
 
         public PrinterSetupDialog(UserSession session, IKitchenPrinterStore store, IList<AreaRow> areas = null)

@@ -29,7 +29,8 @@ namespace Kazuko_FnB.UI.Printing
             Action<string> onWarning,
             Action<string> onRecordMessage,
             Func<KitchenPrintPlan, IList<string>, bool> showDialog,
-            Action<IList<string>> onAutoPrintErrors = null)
+            Action<IList<string>> onAutoPrintErrors = null,
+            string defaultWindowsPrinterOverride = null)
         {
             if (string.IsNullOrEmpty(billId) || !hasTable)
             {
@@ -46,14 +47,32 @@ namespace Kazuko_FnB.UI.Printing
             List<string> installedPrinters = printerStoreOverride != null
                 ? printerStoreOverride.GetInstalledPrinters()
                 : LoadInstalledPrinters();
-            KitchenPrintPlan plan = service.BuildKitchenPrintPlan(billId, installedPrinters);
+            string defaultWindowsPrinter = defaultWindowsPrinterOverride != null
+                ? defaultWindowsPrinterOverride
+                : (printerStoreOverride != null ? "" : GetDefaultWindowsPrinter());
+            KitchenPrintPlan plan = service.BuildKitchenPrintPlan(billId, installedPrinters, defaultWindowsPrinter);
 
             if (!plan.Ok)
             {
                 if (!autoPrint)
                 {
-                    if (!string.IsNullOrEmpty(plan.ErrorMessage) && onWarning != null)
+                    if (plan.NoStationItems)
+                    {
+                        string msg = !string.IsNullOrEmpty(plan.ErrorMessage)
+                            ? plan.ErrorMessage
+                            : ServicePrintConstants.KitchenNoStationItems;
+                        if (onRecordMessage != null)
+                            onRecordMessage(msg);
+                        if (suppressPopup && onWarning != null)
+                            onWarning(msg);
+                        bool touchMode = hostControl is Touch.TouchOrderForm || Msg.CustomOpenHandler != null;
+                        IWin32Window owner = hostControl == null ? null : hostControl.FindForm();
+                        KitchenNoStationAlert.Show(owner, session, msg, touchMode, suppressPopup);
+                    }
+                    else if (!string.IsNullOrEmpty(plan.ErrorMessage) && onWarning != null)
+                    {
                         onWarning(plan.ErrorMessage);
+                    }
                 }
                 else if (IsAutoPrintPlanError(plan))
                 {

@@ -34,6 +34,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly List<TouchButton> _choices = new List<TouchButton>();
         private readonly List<DialogResult> _choiceResults = new List<DialogResult>();
         private readonly TouchButton _default;
+        private readonly bool _customButtons;
         private readonly bool _built;
 
         private readonly Panel _header = new Panel();
@@ -52,11 +53,24 @@ namespace Kazuko_FnB.UI.Touch
 
         public TouchMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
             MessageBoxDefaultButton defaultButton)
+            : this(text, caption, buttons, icon, false, null, null, defaultButton)
+        {
+        }
+
+        /// <summary>Hộp cảnh báo cảm ứng theo theme với nhãn nút tùy chỉnh (1 nút đóng hoặc 1 nút chính + 1 nút đóng).</summary>
+        public TouchMessageBox(string text, string caption, MessageBoxIcon icon, string primaryButtonText, string closeButtonText)
+            : this(text, caption, MessageBoxButtons.OKCancel, icon, true, primaryButtonText, closeButtonText, MessageBoxDefaultButton.Button1)
+        {
+        }
+
+        private TouchMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+            bool customButtons, string primaryButtonText, string closeButtonText, MessageBoxDefaultButton defaultButton)
         {
             _text = text ?? "";
             _caption = string.IsNullOrWhiteSpace(caption) ? "Thông báo" : caption.Trim();
             _kind = buttons;
             _iconKind = icon;
+            _customButtons = customButtons;
 
             Text = _caption;
             FormBorderStyle = FormBorderStyle.None;
@@ -70,7 +84,18 @@ namespace Kazuko_FnB.UI.Touch
             _msgFont = TouchPalette.CreateBodyFont(2f, FontStyle.Regular);
             _btnFont = TouchPalette.CreateHeadingFont(2f, FontStyle.Bold);
 
-            BuildChoices(buttons, defaultButton, out _default, out _selectedIndex);
+            if (customButtons)
+            {
+                if (!string.IsNullOrWhiteSpace(primaryButtonText))
+                    AddChoice(primaryButtonText.Trim(), DialogResult.OK);
+                AddChoice(string.IsNullOrWhiteSpace(closeButtonText) ? "Đóng" : closeButtonText.Trim(), DialogResult.Cancel);
+                _selectedIndex = 0;
+                _default = _choices[0];
+            }
+            else
+            {
+                BuildChoices(buttons, defaultButton, out _default, out _selectedIndex);
+            }
             BuildControls();
             _built = true;
 
@@ -320,7 +345,9 @@ namespace Kazuko_FnB.UI.Touch
                 TouchButton btn = _choices[i];
                 DialogResult res = _choiceResults[i];
                 btn.ForeColor = t.OnPrimary;
-                if (_kind == MessageBoxButtons.OK)
+                if (_customButtons)
+                    btn.FillColor = res == DialogResult.OK ? t.Primary : t.TextMuted;
+                else if (_kind == MessageBoxButtons.OK)
                     btn.FillColor = t.Primary;
                 else if (res == DialogResult.OK || res == DialogResult.Yes)
                     btn.FillColor = t.Success;

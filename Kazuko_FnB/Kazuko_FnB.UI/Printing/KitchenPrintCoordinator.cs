@@ -45,6 +45,21 @@ namespace Kazuko_FnB.UI.Printing
             return new FileKitchenPrinterStore(LoadInstalledPrinters);
         }
 
+        public static string GetDefaultWindowsPrinter()
+        {
+            try
+            {
+                var settings = new PrinterSettings();
+                if (!settings.IsValid)
+                    return "";
+                return (settings.PrinterName ?? "").Trim();
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
         public static List<string> LoadInstalledPrinters()
         {
             var list = new List<string>();
@@ -223,7 +238,13 @@ namespace Kazuko_FnB.UI.Printing
 
                 int skippedCount;
                 List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(
-                    settings, items, snap.Stations, snap.ResolveStationId, LoadInstalledPrinters(), out skippedCount);
+                    settings,
+                    items,
+                    snap.Stations,
+                    snap.ResolveStationId,
+                    LoadInstalledPrinters(),
+                    out skippedCount,
+                    GetDefaultWindowsPrinter());
                 if (batches.Count == 0)
                 {
                     message = skippedCount > 0
@@ -291,38 +312,63 @@ namespace Kazuko_FnB.UI.Printing
             out string errorMessage,
             IPrintOutputHandler outputOverride = null)
         {
+            string usedPrinter;
+            return PrintTestStation(host, databasePath, session, station, out usedPrinter, out errorMessage, outputOverride);
+        }
+
+        /// <summary>In thử trạm chế biến theo luật §3 (trạm mặc định để trống dùng máy in mặc định của Windows); trả tên máy in đã dùng.</summary>
+        public static bool PrintTestStation(
+            Control host,
+            string databasePath,
+            UserSession session,
+            KitchenStation station,
+            out string resolvedPrinterName,
+            out string errorMessage,
+            IPrintOutputHandler outputOverride = null,
+            IList<string> installedPrintersOverride = null,
+            string defaultWindowsPrinterOverride = null)
+        {
+            resolvedPrinterName = "";
             errorMessage = null;
             if (station == null)
             {
                 errorMessage = "Chưa chọn trạm chế biến.";
                 return false;
             }
-            string printer = (station.PrinterName ?? "").Trim();
-            if (printer.Length == 0)
-            {
-                errorMessage = "Trạm \"" + station.Name + "\" chưa chọn máy in.";
-                return false;
-            }
 
-            if (outputOverride == null)
+            string defaultWin = defaultWindowsPrinterOverride != null ? defaultWindowsPrinterOverride : GetDefaultWindowsPrinter();
+            string printer;
+            if (outputOverride != null && installedPrintersOverride == null)
             {
-                List<string> installed = LoadInstalledPrinters();
-                bool found = false;
-                for (int i = 0; i < installed.Count; i++)
+                string raw = (station.PrinterName ?? "").Trim();
+                if (raw.Length == 0 && KitchenStationConstants.IsDefaultStation(station.Id))
                 {
-                    if (string.Equals(installed[i], printer, StringComparison.OrdinalIgnoreCase))
+                    printer = (defaultWin ?? "").Trim();
+                    if (printer.Length == 0)
                     {
-                        printer = installed[i];
-                        found = true;
-                        break;
+                        errorMessage = "Trạm \"" + station.Name + "\": Windows chưa đặt máy in mặc định.";
+                        return false;
                     }
                 }
-                if (!found)
+                else if (raw.Length == 0)
                 {
-                    errorMessage = "Không tìm thấy máy in \"" + printer + "\" trên máy này.";
+                    errorMessage = "Trạm \"" + station.Name + "\" chưa chọn máy in.";
                     return false;
                 }
+                else
+                {
+                    printer = raw;
+                }
             }
+            else
+            {
+                IList<string> installed = installedPrintersOverride ?? LoadInstalledPrinters();
+                bool missing;
+                printer = KitchenPrintRules.ResolveStationPrinter(station, installed, defaultWin, out missing, out errorMessage);
+                if (missing || string.IsNullOrEmpty(printer))
+                    return false;
+            }
+            resolvedPrinterName = printer;
 
             try
             {

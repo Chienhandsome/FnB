@@ -53,6 +53,11 @@ namespace Kazuko_FnB.Services
                 errorMessage = "Không có dữ liệu trạm chế biến.";
                 return null;
             }
+            if (KitchenStationConstants.IsDefaultStation(station.Id) && !station.Active)
+            {
+                errorMessage = "Không thể tắt \"Đang dùng\" của trạm chế biến mặc định.";
+                return null;
+            }
             string name = (station.Name ?? "").Trim();
             if (name.Length == 0)
             {
@@ -81,9 +86,11 @@ namespace Kazuko_FnB.Services
             return savedId;
         }
 
-        /// <summary>Xóa trạm; chặn nếu còn nhóm đang dùng ở DATA.FDB gán vào trạm này.</summary>
+        /// <summary>Xóa trạm; chặn nếu là trạm mặc định hoặc còn nhóm đang dùng ở DATA.FDB gán vào trạm này.</summary>
         public string DeleteStation(string stationId)
         {
+            if (KitchenStationConstants.IsDefaultStation(stationId))
+                return "Không thể xóa trạm chế biến mặc định.";
             KitchenStation existing = _repo.LoadStation(stationId);
             Dictionary<string, string> activeGroups = DbHelper.Read(_databasePath, conn => ProductGroupRepository.LoadParentMapIn(conn, null));
             string err = _repo.DeleteStation(stationId, activeGroups.Keys);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
@@ -31,12 +32,33 @@ namespace Kazuko_FnB.Data
 
         // ------------------------------------------------------------------ TR_TRAM
 
-        /// <summary>Đọc toàn bộ trạm sắp theo THUTU, TEN. File chưa có trả danh sách rỗng (không tạo file).</summary>
+        /// <summary>
+        /// Đọc toàn bộ trạm sắp theo THUTU, TEN. Tự bảo đảm có trạm mặc định TRAM_MAC_DINH (tạo file _TRAM.FDB nếu cần);
+        /// nếu tạo lỗi (file khóa/không ghi được) thì không văng và không chặn đọc trạm hiện có.
+        /// </summary>
         public List<KitchenStation> LoadStations()
         {
-            if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
-                return new List<KitchenStation>();
-            return DbHelper.Read(_storePath, conn => LoadStationsIn(conn, null));
+            List<KitchenStation> existing = null;
+            if (KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
+                existing = DbHelper.Read(_storePath, conn => LoadStationsIn(conn, null));
+
+            if (existing != null && ContainsDefaultStation(existing))
+                return existing;
+
+            if (KitchenStationStore.TryEnsureDefaultStation(_mainDatabasePath)
+                && KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
+            {
+                try
+                {
+                    return DbHelper.Read(_storePath, conn => LoadStationsIn(conn, null));
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceWarning("KitchenStationRepository reload after ensure failed: " + ex.Message);
+                }
+            }
+
+            return existing ?? new List<KitchenStation>();
         }
 
         /// <summary>Đọc một trạm theo ID; null nếu không có hoặc file chưa tồn tại.</summary>
@@ -72,6 +94,11 @@ namespace Kazuko_FnB.Data
             if (station == null)
             {
                 errorMessage = "Không có dữ liệu trạm chế biến.";
+                return null;
+            }
+            if (KitchenStationConstants.IsDefaultStation(station.Id) && !station.Active)
+            {
+                errorMessage = "Không thể tắt \"Đang dùng\" của trạm chế biến mặc định.";
                 return null;
             }
             string name = NormalizeName(station.Name);
@@ -204,6 +231,8 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(stationId))
                 return "Chưa chọn trạm để xóa.";
+            if (KitchenStationConstants.IsDefaultStation(stationId))
+                return "Không thể xóa trạm chế biến mặc định.";
             if (!KitchenStationStore.EnsureUpgradedIfExists(_mainDatabasePath))
                 return "Trạm chế biến không còn tồn tại.";
 
@@ -381,6 +410,16 @@ namespace Kazuko_FnB.Data
                 if (!string.IsNullOrEmpty(excludeId) && string.Equals(id, excludeId, StringComparison.Ordinal))
                     continue;
                 if (string.Equals(NormalizeName(DbHelper.Str(r["TEN"])), normalizedName, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool ContainsDefaultStation(IList<KitchenStation> list)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] != null && KitchenStationConstants.IsDefaultStation(list[i].Id))
                     return true;
             }
             return false;

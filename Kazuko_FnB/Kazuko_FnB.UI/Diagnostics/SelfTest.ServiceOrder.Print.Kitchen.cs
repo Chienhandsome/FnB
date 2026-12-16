@@ -34,51 +34,59 @@ namespace Kazuko_FnB.UI.Diagnostics
                     !disabledPlan.Ok && disabledPlan.ErrorMessage == ServicePrintConstants.KitchenFeatureDisabled,
                     SingleLineDetail(disabledPlan.ErrorMessage));
 
-                // 2. Bật In bếp nhưng chưa gán nhóm nào vào trạm -> NoStationItems = true + thông báo hướng dẫn Cấu hình ▸ Trạm chế biến.
+                // 2. Bật In bếp nhưng chưa gán nhóm nào vào trạm -> tự tạo trạm mặc định TRAM_MAC_DINH, gom toàn bộ 3 món và dùng máy in mặc định Windows.
                 SetPrintConfigInt(db, cfgRepo, fx, "SuDungChucNangInXuongBep", 30);
                 SetPrintConfigInt(db, cfgRepo, fx, "InDonGiaTrenMauInBep", 30);
                 SetPrintConfigInt(db, cfgRepo, fx, "SoLienInCheBien", 1);
                 SetPrintConfigInt(db, cfgRepo, fx, "InMoiDoRa1To", 0);
                 SetPrintConfigInt(db, cfgRepo, fx, "InThem1LienTaiQuay", 0);
 
-                KitchenPrintPlan noStationPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed);
+                KitchenPrintPlan defaultPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed, "MAY-IN-BEP");
                 Check("SDDV In Bếp §2 Chưa có món thuộc trạm chế biến báo hướng dẫn Cấu hình Trạm chế biến",
-                    !noStationPlan.Ok && noStationPlan.NoStationItems
-                    && noStationPlan.ErrorMessage == ServicePrintConstants.KitchenNoStationItems,
-                    "noStation=" + noStationPlan.NoStationItems + ", err=" + SingleLineDetail(noStationPlan.ErrorMessage));
+                    defaultPlan.Ok && !defaultPlan.NoStationItems
+                    && defaultPlan.Batches.Count == 1
+                    && defaultPlan.Batches[0].StationId == KitchenStationConstants.DefaultStationId
+                    && defaultPlan.Batches[0].Items.Count == 3
+                    && !defaultPlan.Batches[0].PrinterMissing
+                    && defaultPlan.Batches[0].PrinterName == "MAY-IN-BEP"
+                    && defaultPlan.SkippedItemCount == 0
+                    && ServicePrintConstants.KitchenNoStationItems == "Chưa có trạm chế biến để in. Vui lòng tạo trạm in.",
+                    "ok=" + defaultPlan.Ok + ", batches=" + defaultPlan.Batches.Count + ", skipped=" + defaultPlan.SkippedItemCount);
 
-                // 3. Tạo 2 trạm Bếp + Bar, gán nhóm ăn/uống (nhóm dịch vụ để trống); kiểm in lỗi KHÔNG ghi TINCHEBIEN.
+                // 3. Tạo 2 trạm Bếp + Bar, gán nhóm ăn/uống (nhóm dịch vụ để trống -> vào trạm mặc định); kiểm in lỗi KHÔNG ghi TINCHEBIEN.
                 string err;
                 stationBepId = stationSvc.SaveStation(new KitchenStation { Name = "Bếp PRT " + fx.Tag, PrinterName = "MAY-IN-BEP", Copies = 1, Active = true }, out err);
                 stationBarId = stationSvc.SaveStation(new KitchenStation { Name = "Bar PRT " + fx.Tag, PrinterName = "MAY-IN-BAR", Copies = 1, Active = true }, out err);
                 stationSvc.SaveGroupSetting(fx.GroupFoodId, stationBepId, null);
                 stationSvc.SaveGroupSetting(fx.GroupDrinkId, stationBarId, null);
 
-                KitchenPrintPlan readyPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed);
+                KitchenPrintPlan readyPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed, "MAY-IN-BEP");
                 var failRec = new ServicePrintOutputRecorder { ThrowOnPrint = true, ThrowMessage = "Hết giấy bếp" };
                 bool failOk = coord.ExecuteBatches(null, null, svc, db, admin, readyPlan, false, failRec, null, null);
                 int printedAfterFail = CountKitchenRows(db, open.Bill.Id);
                 Check("SDDV In Bếp §3 Lỗi máy in bếp không ghi TINCHEBIEN để tránh mất món chưa in",
-                    readyPlan.Ok && readyPlan.Batches.Count == 2 && readyPlan.SkippedItemCount == 1
+                    readyPlan.Ok && readyPlan.Batches.Count == 3 && readyPlan.SkippedItemCount == 0
                     && !failOk && failRec.ErrorMessages.Count >= 1 && printedAfterFail == 0,
                     "batches=" + readyPlan.Batches.Count + ", skipped=" + readyPlan.SkippedItemCount + ", rows=" + printedAfterFail);
 
-                // 4. In bếp thành công: 2 phiếu (Bếp -> MAY-IN-BEP, Bar -> MAY-IN-BAR), món không trạm không in và không ghi TINCHEBIEN.
+                // 4. In bếp thành công: 3 phiếu (Bếp -> MAY-IN-BEP, Bar -> MAY-IN-BAR, Trạm mặc định -> MAY-IN-BEP), tất cả ghi TINCHEBIEN.
                 var okRec = new ServicePrintOutputRecorder();
                 bool execOk = coord.ExecuteBatches(null, null, svc, db, admin, readyPlan, false, okRec, null, null);
                 int printedAfterOk = CountKitchenRows(db, open.Bill.Id);
-                bool slipContentOk = okRec.PrintCalls.Count == 2
-                    && okRec.PrintCalls[0].PrinterName == "MAY-IN-BEP"
-                    && okRec.PrintCalls[1].PrinterName == "MAY-IN-BAR"
-                    && PageTextsContain(okRec.PrintCalls[0].PageTexts, "Pho Bo PRT " + fx.Tag)
-                    && PageTextsContain(okRec.PrintCalls[0].PageTexts, fx.AreaName)
-                    && PageTextsContain(okRec.PrintCalls[0].PageTexts, admin.DisplayName)
-                    && PageTextsContain(okRec.PrintCalls[1].PageTexts, "Tra Dao PRT " + fx.Tag);
+                bool hasFoodSlip = okRec.PrintCalls.Exists(c => c.PrinterName == "MAY-IN-BEP"
+                    && PageTextsContain(c.PageTexts, "Pho Bo PRT " + fx.Tag)
+                    && PageTextsContain(c.PageTexts, fx.AreaName)
+                    && PageTextsContain(c.PageTexts, admin.DisplayName));
+                bool hasDrinkSlip = okRec.PrintCalls.Exists(c => c.PrinterName == "MAY-IN-BAR"
+                    && PageTextsContain(c.PageTexts, "Tra Dao PRT " + fx.Tag));
+                bool hasDefaultSlip = okRec.PrintCalls.Exists(c => c.PrinterName == "MAY-IN-BEP"
+                    && PageTextsContain(c.PageTexts, "Khan Lanh PRT " + fx.Tag));
+                bool slipContentOk = okRec.PrintCalls.Count == 3 && hasFoodSlip && hasDrinkSlip && hasDefaultSlip;
 
-                // Lần gọi thứ 2 khi không thêm món -> chỉ còn Khăn lạnh không thuộc trạm nào (NoItemsToPrint = true).
-                KitchenPrintPlan secondPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed);
+                // Lần gọi thứ 2 khi không thêm món -> không còn món chưa in (NoItemsToPrint = true).
+                KitchenPrintPlan secondPlan = svc.BuildKitchenPrintPlan(open.Bill.Id, installed, "MAY-IN-BEP");
                 Check("SDDV In Bếp §4 In bếp theo trạm thành công, bỏ món không trạm, ghi TINCHEBIEN và lần sau không còn món thuộc trạm",
-                    execOk && slipContentOk && printedAfterOk == 2
+                    execOk && slipContentOk && printedAfterOk == 3
                     && !secondPlan.Ok && secondPlan.NoItemsToPrint,
                     "calls=" + okRec.PrintCalls.Count + ", rows=" + printedAfterOk + ", msg2=" + SingleLineDetail(secondPlan.ErrorMessage));
 

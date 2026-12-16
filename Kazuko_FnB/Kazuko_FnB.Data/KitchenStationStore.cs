@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using FirebirdSql.Data.FirebirdClient;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
@@ -148,7 +150,7 @@ namespace Kazuko_FnB.Data
             return true;
         }
 
-        /// <summary>Tạo file và bảng nếu chưa có, đồng thời nâng lên <see cref="SchemaVersion"/>; trả đường dẫn file trạm. Chỉ gọi khi GHI.</summary>
+        /// <summary>Tạo file và bảng nếu chưa có, đồng thời nâng lên <see cref="SchemaVersion"/>; trả đường dẫn file trạm.</summary>
         public static string EnsureCreated(string databasePath)
         {
             string path = PathFor(databasePath);
@@ -159,9 +161,18 @@ namespace Kazuko_FnB.Data
                     bool created = false;
                     if (!File.Exists(path))
                     {
-                        FbConnection.CreateDatabase(KazukoConnection.BuildConnectionString(path), 8192, true, false);
-                        UpgradedPaths.Remove(path);
-                        created = true;
+                        try
+                        {
+                            FbConnection.CreateDatabase(KazukoConnection.BuildConnectionString(path), 8192, true, false);
+                            UpgradedPaths.Remove(path);
+                            created = true;
+                        }
+                        catch (FbException)
+                        {
+                            // Hai máy tạo file cùng lúc: nếu máy kia vừa tạo xong thì tiếp tục mở/nâng cấp.
+                            if (!File.Exists(path))
+                                throw;
+                        }
                     }
                     if (created || !UpgradedPaths.Contains(path))
                     {
@@ -176,6 +187,67 @@ namespace Kazuko_FnB.Data
                 }
             }
             return path;
+        }
+
+        /// <summary>
+        /// Bảo đảm trạm mặc định <see cref="KitchenStationConstants.DefaultStationId"/> tồn tại trong TR_TRAM
+        /// (tạo file _TRAM.FDB nếu cần). Không ghi đè nếu đã có; bỏ qua lỗi trùng khóa khi hai máy tạo cùng lúc;
+        /// lỗi khóa file / không ghi được chỉ ghi Trace và trả false, không văng ngoại lệ (docs/specs/tram-mac-dinh.md §1).
+        /// </summary>
+        public static bool TryEnsureDefaultStation(string databasePath)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath))
+                return false;
+            lock (CreateLock)
+            {
+                try
+                {
+                    string path = EnsureCreated(databasePath);
+                    DbHelper.InTransaction(path, (conn, tx) =>
+                    {
+                        object exists = DbHelper.Scalar(conn, tx,
+                            "SELECT COUNT(*) FROM TR_TRAM WHERE ID = @I",
+                            "@I", KitchenStationConstants.DefaultStationId);
+                        if (DbHelper.Int(exists) > 0)
+                            return;
+                        int nextOrder = DbHelper.Int(DbHelper.Scalar(conn, tx,
+                            "SELECT COALESCE(MAX(THUTU), 0) + 1 FROM TR_TRAM"));
+                        DbHelper.Exec(conn, tx,
+                            "INSERT INTO TR_TRAM (ID, TEN, MAYIN, SOLIEN, DANGDUNG, THUTU, HIENTHI) " +
+                            "VALUES (@ID, @TEN, @MAYIN, @SOLIEN, @DANGDUNG, @THUTU, @HIENTHI)",
+                            "@ID", KitchenStationConstants.DefaultStationId,
+                            "@TEN", KitchenStationConstants.DefaultStationName,
+                            "@MAYIN", "",
+                            "@SOLIEN", 1,
+                            "@DANGDUNG", 1,
+                            "@THUTU", nextOrder,
+                            "@HIENTHI", (int)KitchenDisplayMode.Paper);
+                    });
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    if (IsUniqueKeyViolation(ex))
+                        return true;
+                    Trace.TraceWarning("KitchenStationStore.TryEnsureDefaultStation failed: " + ex.Message);
+                    return false;
+                }
+            }
+        }
+
+        internal static bool IsUniqueKeyViolation(Exception ex)
+        {
+            for (Exception cur = ex; cur != null; cur = cur.InnerException)
+            {
+                var fb = cur as FbException;
+                if (fb != null && (fb.ErrorCode == 335544665 || string.Equals(fb.SQLSTATE, "23000", StringComparison.Ordinal)))
+                    return true;
+                string msg = cur.Message ?? "";
+                if (msg.IndexOf("PRIMARY or UNIQUE KEY", StringComparison.OrdinalIgnoreCase) >= 0
+                    || msg.IndexOf("violation of PRIMARY", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+            return false;
         }
 
         private static void UpgradeIn(FbConnection conn)

@@ -1052,6 +1052,9 @@
     <Compile Include="Diagnostics\SelfTest.Voucher.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.VoucherTrash.cs" />
     <Compile Include="Diagnostics\SelfTest.VoucherTrash.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.DefaultStation.cs" />
+    <Compile Include="Diagnostics\SelfTest.DefaultStation.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.DefaultStation.NoPrint.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Store.cs" />
@@ -1241,6 +1244,7 @@
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Kds.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Flow.cs" />
+    <Compile Include="Printing\KitchenNoStationAlert.cs" />
     <Compile Include="Printing\ListPrintBuilder.cs" />
     <Compile Include="Printing\ListPrintWidthLayout.cs" />
     <Compile Include="Printing\ListPrintTemplateInjector.cs" />
@@ -1748,6 +1752,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ProductGroupEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\ProductGroupEditDialog.Station.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ProductGroupPickerDialog.cs">

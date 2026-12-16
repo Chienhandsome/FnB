@@ -37,23 +37,65 @@ namespace Kazuko_FnB.Services
             LoadError = loadError;
         }
 
-        /// <summary>ID trạm đã kế thừa cho nhóm (có thể là trạm ngừng dùng); rỗng/null nếu không gán.</summary>
-        public string ResolveStationId(string groupId)
+        /// <summary>Trạm mặc định đang dùng trong ảnh chụp hiện tại; null nếu không tồn tại hoặc ngừng dùng.</summary>
+        public KitchenStation DefaultActiveStation
         {
-            if (string.IsNullOrEmpty(groupId))
-                return null;
-            ProductGroupStationSetting s;
-            return ResolvedByGroupId.TryGetValue(groupId, out s) ? s.StationId : null;
+            get
+            {
+                KitchenStation def;
+                return StationById.TryGetValue(KitchenStationConstants.DefaultStationId, out def) && def != null && def.Active
+                    ? def
+                    : null;
+            }
         }
 
-        /// <summary>Trạm đang dùng của nhóm (đã kế thừa nhóm cha); null nếu chưa gán hoặc trạm ngừng dùng.</summary>
+        /// <summary>True nếu nhóm (hoặc nhóm cha gần nhất có đặt) đã tắt "Trạm in" (TRAMID = KHONG_IN, §6).</summary>
+        public bool IsGroupNoPrint(string groupId)
+        {
+            string key = string.IsNullOrWhiteSpace(groupId) ? null : groupId.Trim();
+            if (key == null)
+                return false;
+            ProductGroupStationSetting s;
+            return ResolvedByGroupId.TryGetValue(key, out s)
+                && s != null
+                && KitchenStationConstants.IsNoPrintStation(s.StationId);
+        }
+
+        /// <summary>
+        /// ID trạm đang dùng sau định tuyến cho nhóm (§2 &amp; §6):
+        /// - Nhóm đã tắt "Trạm in" (trực tiếp hoặc kế thừa cha) → trả <see cref="KitchenStationConstants.NoPrintStationId"/>.
+        /// - Nhóm có trạm hợp lệ hoặc rơi về trạm mặc định → trả ID trạm đang dùng.
+        /// - Null chỉ khi không có trạm hợp lệ lẫn không có trạm mặc định.
+        /// </summary>
+        public string ResolveStationId(string groupId)
+        {
+            if (IsGroupNoPrint(groupId))
+                return KitchenStationConstants.NoPrintStationId;
+            KitchenStation st = ResolveActiveStation(groupId);
+            return st != null ? st.Id : null;
+        }
+
+        /// <summary>
+        /// Trạm đang dùng của nhóm (đã kế thừa nhóm cha):
+        /// nhóm tắt "Trạm in" (KHONG_IN) → null (không rơi về trạm mặc định, §6);
+        /// nhóm chưa gán, gán trạm tắt/không còn hoặc món không rõ nhóm → trạm mặc định (§2).
+        /// </summary>
         public KitchenStation ResolveActiveStation(string groupId)
         {
-            string stationId = ResolveStationId(groupId);
-            if (string.IsNullOrEmpty(stationId))
-                return null;
-            KitchenStation st;
-            return StationById.TryGetValue(stationId, out st) && st.Active ? st : null;
+            string key = string.IsNullOrWhiteSpace(groupId) ? null : groupId.Trim();
+            if (key != null)
+            {
+                ProductGroupStationSetting s;
+                if (ResolvedByGroupId.TryGetValue(key, out s) && s != null && !string.IsNullOrEmpty(s.StationId))
+                {
+                    if (KitchenStationConstants.IsNoPrintStation(s.StationId))
+                        return null;
+                    KitchenStation st;
+                    if (StationById.TryGetValue(s.StationId, out st) && st != null && st.Active)
+                        return st;
+                }
+            }
+            return DefaultActiveStation;
         }
 
         /// <summary>Thuế suất riêng đã kế thừa cho nhóm (sẵn sàng cho đợt 2); null = theo thuế chung.</summary>
@@ -104,14 +146,14 @@ namespace Kazuko_FnB.Services
                 }
 
                 KitchenStationSnapshot loaded = LoadFresh(path);
-                if (!loaded.HasError)
+                if (!loaded.HasError && loaded.DefaultActiveStation != null)
                 {
                     _snapshot = loaded;
                     _loadedFrom = path;
                 }
                 else
                 {
-                    // Không giữ cache lỗi lâu dài để khi file phụ được khắc phục thì F10 chạy ngay không cần mở lại app.
+                    // Không giữ cache khi lỗi đọc hoặc chưa tạo được trạm mặc định để khi file hết khóa thì F10 chạy ngay.
                     _snapshot = null;
                     _loadedFrom = null;
                 }
@@ -192,6 +234,34 @@ namespace Kazuko_FnB.Services
             }
 
             return resolved;
+        }
+
+        /// <summary>
+        /// Tính giá trị TRAMID cần lưu vào TR_NHOM cho hộp sửa nhóm mặt hàng (docs/specs/tram-mac-dinh.md §6):
+        /// - Tắt "Trạm in": nếu nhóm chưa đặt và cha đang tắt → giữ null (tiếp tục theo cha); ngược lại lưu KHONG_IN.
+        /// - Bật "Trạm in" và có chọn trạm → lưu trạm đã chọn.
+        /// - Bật "Trạm in" nhưng để trống trạm trong khi cha đang tắt → lưu TRAM_MAC_DINH để thắng kế thừa từ cha.
+        /// - Bật "Trạm in", để trống trạm, cha không tắt → lưu null (chưa đặt).
+        /// </summary>
+        public static string ResolveGroupStationIdToSave(
+            string initialOwnStationId,
+            bool parentNoPrint,
+            bool printEnabled,
+            string selectedStationId)
+        {
+            string init = (initialOwnStationId ?? "").Trim();
+            string sel = (selectedStationId ?? "").Trim();
+            if (!printEnabled)
+            {
+                if (init.Length == 0 && parentNoPrint)
+                    return null;
+                return KitchenStationConstants.NoPrintStationId;
+            }
+            if (sel.Length > 0)
+                return sel;
+            if (parentNoPrint)
+                return KitchenStationConstants.DefaultStationId;
+            return null;
         }
 
         private static KitchenStationSnapshot LoadFresh(string databasePath)
