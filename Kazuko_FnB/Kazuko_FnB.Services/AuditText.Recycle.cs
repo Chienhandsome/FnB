@@ -82,6 +82,20 @@ namespace Kazuko_FnB.Services
             return Clip("Chuyển nhóm wifi vào thùng rác: " + (name ?? "").Trim());
         }
 
+        public static string VoucherRecycled(VoucherKind kind, string number, decimal amount)
+        {
+            string kindText = kind == VoucherKind.Income ? "phiếu thu" : "phiếu chi";
+            return Clip(string.Format("Chuyển {0} vào thùng rác: {1} (Số tiền: {2})",
+                kindText, (number ?? "").Trim(), VoucherConstants.FormatMoneyVi(amount)));
+        }
+
+        public static string VoucherRestored(VoucherKind kind, string number, decimal amount)
+        {
+            string kindText = kind == VoucherKind.Income ? "phiếu thu" : "phiếu chi";
+            return Clip(string.Format("Khôi phục {0} từ thùng rác: {1} (Số tiền: {2})",
+                kindText, (number ?? "").Trim(), VoucherConstants.FormatMoneyVi(amount)));
+        }
+
         // ------------------------------------------------------------------ Dựng ActivityLogEntry
 
         public static List<ActivityLogEntry> ProductRecycledEntries(UserSession session, string productId, string productName)

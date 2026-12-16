@@ -352,7 +352,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             addTc("CTHD-PT01", new DateTime(2004, 7, 10, 8, 30, 0), fx.StoreAId, fx.Cashier2Id, 85000m, 0m, null, 30, 0);
             addTc("CTHD-PC01", new DateTime(2004, 7, 11, 19, 10, 0), fx.StoreAId, fx.Cashier1Id, 0m, 22000m, 0, 0, 30);
             addTc("CTHD-PT02", new DateTime(2004, 7, 10, 12, 0, 0), fx.StoreAId, fx.Cashier1Id, 65000m, 0m, 1, 0, 30);
-            addTc("CTHD-PC02", new DateTime(2004, 7, 10, 16, 0, 0), fx.StoreBId, fx.Cashier2Id, 0m, 19000m, 30, 0, -30);
+            addTc("CTHD-PC02", new DateTime(2004, 7, 10, 16, 0, 0), fx.StoreBId, fx.Cashier2Id, 0m, 19000m, 30, 0, 0);
             addTc("CTHD-TC-OUT", new DateTime(2004, 7, 12, 0, 0, 0), fx.StoreAId, fx.Cashier1Id, 777000m, 0m, 0, 0, 30);
         }
 

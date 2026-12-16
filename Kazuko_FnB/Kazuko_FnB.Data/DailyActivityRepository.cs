@@ -352,13 +352,16 @@ namespace Kazuko_FnB.Data
         }
 
         /// <summary>
-        /// Khối 4: TTHUCHI dùng chung BillReportScopeSql.AppendDateAndStoreWhere (không lọc STATUS, LOAI, LATAMUNG),
+        /// Khối 4: TTHUCHI dùng chung BillReportScopeSql.AppendDateAndStoreWhere (loại phiếu trong thùng rác STATUS = -30; không lọc LOAI, LATAMUNG),
         /// lọc thu ngân theo USERCREATEDID; tách tiền mặt (CHUYENKHOAN NULL/0) và chuyển khoản (khác 0). Sắp NGAY, NAME.
         /// </summary>
         private static List<DailyCashFlowRow> LoadCashFlows(FbConnection conn, BillReportScope scope, string cashierId)
         {
-            var conditions = new List<string>(6);
-            var args = new List<object>(12);
+            var conditions = new List<string>(8);
+            var args = new List<object>(16);
+            conditions.Add("COALESCE(T.STATUS, 0) <> @TcDel");
+            args.Add("@TcDel");
+            args.Add(VoucherRepository.DeletedStatus);
             BillReportScopeSql.AppendDateAndStoreWhere("T", scope, conditions, args, "Tc");
 
             if (!string.IsNullOrEmpty(cashierId))

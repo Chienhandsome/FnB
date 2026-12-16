@@ -355,6 +355,9 @@
     <Compile Include="VoucherListView.ListPrint.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="VoucherListView.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="PurchaseListView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -904,6 +907,9 @@
     <Compile Include="Controls\FilterTree.Images.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\FilterTree.Trash.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\TreeGroupImages.cs" />
     <Compile Include="Controls\FilterTree.cs">
       <SubType>Component</SubType>
@@ -1038,6 +1044,8 @@
     <Compile Include="Diagnostics\SelfTest.SalesManage.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Voucher.cs" />
     <Compile Include="Diagnostics\SelfTest.Voucher.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.VoucherTrash.cs" />
+    <Compile Include="Diagnostics\SelfTest.VoucherTrash.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Store.cs" />

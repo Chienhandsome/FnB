@@ -219,7 +219,7 @@ namespace Kazuko_FnB.Data
         /// <summary>
         /// THU KHÁC, CHI KHÁC từ TTHUCHI: dùng chung <see cref="BillReportScopeSql.AppendDateAndStoreWhere"/>
         /// (NGAY trong [FromDate, ToDate + 1 ngày) và lọc cửa hàng theo user/admin).
-        /// KHÔNG lọc STATUS, LOAI, LATAMUNG, CHUYENKHOAN (spec §2.3, §3 P1/Q13a).
+        /// Loại phiếu trong thùng rác (STATUS = -30); KHÔNG lọc LOAI, LATAMUNG, CHUYENKHOAN (spec §2.3, §3 P1/Q13a; thung-rac-phieu-thu-chi.md §3).
         /// </summary>
         public RevenueCashFlowTotals LoadOtherCashFlow(BillReportScope scope)
         {
@@ -228,8 +228,11 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                var conditions = new List<string>(4);
-                var args = new List<object>(8);
+                var conditions = new List<string>(6);
+                var args = new List<object>(12);
+                conditions.Add("COALESCE(T.STATUS, 0) <> @TcDel");
+                args.Add("@TcDel");
+                args.Add(VoucherRepository.DeletedStatus);
                 BillReportScopeSql.AppendDateAndStoreWhere("T", scope, conditions, args, "Tc");
 
                 string sql =

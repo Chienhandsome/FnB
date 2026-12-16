@@ -23,9 +23,11 @@ namespace Kazuko_FnB.UI
             ToolStripMenuItem edit = _gridMenu.AddItem("Chỉnh sửa", Keys.F4, delegate { EditVoucher(); });
             ToolStripMenuItem viewItem = _gridMenu.AddItem("Xem chi tiết", delegate { ViewVoucherReadOnly(); });
             ToolStripMenuItem del = _gridMenu.AddItem("Xóa", Keys.Delete, delegate { DeleteVoucher(); });
+            ToolStripMenuItem restore = _gridMenu.AddItem(RecycleText.RestoreMenu, delegate { RestoreVoucherFromTrash(); });
+            ToolStripMenuItem permDel = _gridMenu.AddItem(RecycleText.PermanentDeleteMenu, delegate { DeleteVoucherPermanently(); });
             _gridMenu.AddSeparator();
             _gridMenu.AddItem("Làm mới", delegate { Reload(); });
-            _gridMenu.AddItem("In danh sách", delegate { PrintList(); });
+            ToolStripMenuItem printItem = _gridMenu.AddItem("In danh sách", delegate { PrintList(); });
             _gridMenu.AddItem("Xuất excel", delegate { ExportGridToExcel(); });
             _gridMenu.AddSeparator();
             ToolStripMenuItem copy = _gridMenu.AddItem("Sao chép", null);
@@ -40,15 +42,21 @@ namespace Kazuko_FnB.UI
 
             _gridMenu.Opening += delegate
             {
+                bool inTrash = IsTrashView;
                 bool hasRow = CurrentVoucherRow() != null;
                 add.Visible = _service.CanAdd;
-                add.Enabled = _service.CanAdd;
+                add.Enabled = !inTrash && _service.CanAdd;
                 edit.Visible = _service.CanEdit;
-                edit.Enabled = _service.CanEdit && hasRow;
-                viewItem.Visible = !_service.CanEdit && _service.CanView;
-                viewItem.Enabled = hasRow;
-                del.Visible = _service.CanRemove;
-                del.Enabled = _service.CanRemove && hasRow;
+                edit.Enabled = !inTrash && _service.CanEdit && hasRow;
+                viewItem.Visible = !inTrash && !_service.CanEdit && _service.CanView;
+                viewItem.Enabled = !inTrash && hasRow;
+                del.Visible = !inTrash && _service.CanRemove;
+                del.Enabled = !inTrash && _service.CanRemove && hasRow;
+                restore.Visible = inTrash && _service.CanRemove;
+                restore.Enabled = inTrash && _service.CanRemove && hasRow;
+                permDel.Visible = inTrash && _service.CanRemove;
+                permDel.Enabled = inTrash && _service.CanDeletePermanently && hasRow;
+                printItem.Enabled = !inTrash;
                 copy.Enabled = _grid.CurrentCell != null;
                 DetailGridMenu.FillColumnsMenu(columns, _grid, _gridMenu.Font);
             };
@@ -109,12 +117,20 @@ namespace Kazuko_FnB.UI
             _loading = true;
             try
             {
-                _rows = _service.LoadList(CurrentFilter());
+                bool inTrash = IsTrashView;
+                _rows = inTrash
+                    ? _service.LoadRecycled(
+                        _kind,
+                        _session.IsAdmin ? null : new List<string>(_allowedStoreIds),
+                        _txtSearch.Text)
+                    : _service.LoadList(CurrentFilter());
                 _empty.Visible = _rows.Count == 0;
                 string label = _kind == VoucherKind.Expense ? "phiếu chi" : "phiếu thu";
-                _empty.Text = _service.CanView
-                    ? "Không có " + label + " nào trong khoảng lọc."
-                    : VoucherConstants.NoPermission;
+                _empty.Text = !_service.CanView
+                    ? VoucherConstants.NoPermission
+                    : (inTrash
+                        ? "Thùng rác chưa có " + label + " nào."
+                        : "Không có " + label + " nào trong khoảng lọc.");
             }
             catch (DataAccessException ex)
             {
@@ -184,19 +200,23 @@ namespace Kazuko_FnB.UI
 
         private void UpdateButtons()
         {
+            bool inTrash = IsTrashView;
             bool hasRow = CurrentVoucherRow() != null;
             _btnAdd.Visible = _service.CanAdd;
-            _btnAdd.Enabled = _service.CanAdd;
+            _btnAdd.Enabled = !inTrash && _service.CanAdd;
             _btnEdit.Visible = _service.CanEdit;
-            _btnEdit.Enabled = _service.CanEdit && hasRow;
+            _btnEdit.Enabled = !inTrash && _service.CanEdit && hasRow;
             _btnRemove.Visible = _service.CanRemove;
-            _btnRemove.Enabled = _service.CanRemove && hasRow;
+            _btnRemove.Enabled = (inTrash ? _service.CanDeletePermanently : _service.CanRemove) && hasRow;
+            _btnPrint.Enabled = !inTrash;
         }
 
         // ------------------------------------------------------------------ CRUD & Xuất Excel
 
         private void AddVoucher()
         {
+            if (IsTrashView)
+                return;
             if (!_service.CanAdd)
             {
                 ShowWarning(VoucherConstants.NoPermission);
@@ -207,6 +227,8 @@ namespace Kazuko_FnB.UI
 
         private void OpenCurrentVoucher()
         {
+            if (IsTrashView)
+                return;
             if (_service.CanEdit)
                 EditVoucher();
             else if (_service.CanView)
@@ -215,6 +237,8 @@ namespace Kazuko_FnB.UI
 
         private void EditVoucher()
         {
+            if (IsTrashView)
+                return;
             if (!_service.CanEdit)
             {
                 ShowWarning(VoucherConstants.NoPermission);
@@ -236,7 +260,7 @@ namespace Kazuko_FnB.UI
 
         private void ViewVoucherReadOnly()
         {
-            if (!_service.CanView)
+            if (IsTrashView || !_service.CanView)
                 return;
             VoucherRow row = CurrentVoucherRow();
             if (row == null || string.IsNullOrEmpty(row.Id))
@@ -263,43 +287,12 @@ namespace Kazuko_FnB.UI
 
         private void DeleteVoucher()
         {
-            if (!_service.CanRemove)
+            if (IsTrashView)
             {
-                ShowWarning(VoucherConstants.NoPermission);
+                DeleteVoucherPermanently();
                 return;
             }
-            VoucherRow row = CurrentVoucherRow();
-            if (row == null || string.IsNullOrEmpty(row.Id))
-                return;
-
-            string linkedErr = VoucherRules.GetLinkedBlockMessage(row);
-            if (linkedErr != null)
-            {
-                ShowWarning(linkedErr);
-                return;
-            }
-
-            if (!SuppressPopup && !Msg.Confirm(this, VoucherConstants.DeleteConfirm))
-                return;
-
-            VoucherDeleteResult res;
-            try
-            {
-                res = _service.Delete(row.Id);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
-                return;
-            }
-
-            if (!res.Ok)
-            {
-                ShowWarning(res.ErrorMessage);
-                return;
-            }
-            LastWarningMessageForTest = null;
-            ReloadAndSelect(null);
+            MoveVoucherToTrash();
         }
 
         internal bool ExportGridToExcel()
@@ -343,7 +336,7 @@ namespace Kazuko_FnB.UI
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
-            bool inEditor = sender is TextBox || sender is ComboBox;
+            bool inEditor = sender is TextBoxBase || sender is ComboBox;
             if (e.KeyCode == Keys.F3)
             {
                 Reload();
@@ -354,6 +347,11 @@ namespace Kazuko_FnB.UI
             }
             if (inEditor)
                 return;
+            if (IsTrashView && (e.KeyCode == Keys.Insert || e.KeyCode == Keys.F4 || (e.Control && e.KeyCode == Keys.P)))
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.KeyCode == Keys.Insert && _service.CanAdd)
             {
                 AddVoucher();
@@ -366,7 +364,10 @@ namespace Kazuko_FnB.UI
             }
             else if (e.KeyCode == Keys.Delete && _service.CanRemove)
             {
-                DeleteVoucher();
+                if (e.Shift || IsTrashView)
+                    DeleteVoucherPermanently();
+                else
+                    MoveVoucherToTrash();
                 e.Handled = true;
             }
         }

@@ -32,6 +32,7 @@ namespace Kazuko_FnB.Services
         public bool CanAdd { get { return VoucherRules.CanVoucher(_session, RoleModes.Add); } }
         public bool CanEdit { get { return VoucherRules.CanVoucher(_session, RoleModes.Edit); } }
         public bool CanRemove { get { return VoucherRules.CanVoucher(_session, RoleModes.Remove); } }
+        public bool CanDeletePermanently { get { return CanRemove && _session.IsAdmin; } }
         public bool CanChangeDate { get { return VoucherRules.CanChangeDate(_session); } }
 
         public string GenerateNumber(VoucherKind kind, DateTime? forDate = null)
@@ -54,6 +55,18 @@ namespace Kazuko_FnB.Services
             List<VoucherRow> rows = _repo.LoadList(filter);
             if (!string.IsNullOrWhiteSpace(filter.SearchText))
                 rows = rows.FindAll(r => VoucherRules.MatchesSearch(r, filter.SearchText));
+            return rows;
+        }
+
+        /// <summary>Nạp phiếu trong thùng rác (STATUS = -30) theo loại, giữ giới hạn cửa hàng tài khoản và lọc tìm kiếm.</summary>
+        public List<VoucherRow> LoadRecycled(VoucherKind kind, IList<string> allowedStoreIds = null, string searchText = null)
+        {
+            if (!CanView)
+                return new List<VoucherRow>();
+
+            List<VoucherRow> rows = _repo.LoadRecycled(kind, allowedStoreIds);
+            if (!string.IsNullOrWhiteSpace(searchText))
+                rows = rows.FindAll(r => VoucherRules.MatchesSearch(r, searchText));
             return rows;
         }
 
@@ -169,13 +182,110 @@ namespace Kazuko_FnB.Services
             return outcome ?? VoucherSaveResult.Fail("Không thể lưu phiếu.");
         }
 
-        /// <summary>Xóa cứng phiếu thu / chi thường và ghi lưu vết TLUUVET trong một transaction duy nhất (§2, §4 #8, §5 T4).</summary>
+        /// <summary>Chuyển phiếu thu / chi thường vào thùng rác (STATUS = -30) và ghi lưu vết TLUUVET trong một transaction duy nhất.</summary>
+        public VoucherDeleteResult MoveToRecycle(string id, Action testHookAfterMove = null)
+        {
+            if (string.IsNullOrEmpty(id))
+                return VoucherDeleteResult.Fail(VoucherConstants.VoucherNotFound);
+            if (!CanRemove)
+                return VoucherDeleteResult.Fail(VoucherConstants.NoPermission);
+
+            VoucherDeleteResult outcome = null;
+            _repo.RunInTransaction((conn, tx) =>
+            {
+                VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, id);
+                if (existing == null)
+                {
+                    outcome = VoucherDeleteResult.Fail(VoucherConstants.VoucherNotFound);
+                    return;
+                }
+
+                string linkedErr = VoucherRules.GetLinkedBlockMessage(existing);
+                if (linkedErr != null)
+                {
+                    outcome = VoucherDeleteResult.Fail(linkedErr);
+                    return;
+                }
+
+                if (VoucherRepository.MoveToRecycleIn(conn, tx, id, _session.UserId) == 0)
+                {
+                    outcome = VoucherDeleteResult.Fail(VoucherConstants.VoucherNotFound);
+                    return;
+                }
+
+                WriteVoucherAudit(conn, tx, existing,
+                    AuditText.VoucherRecycled(existing.Kind, existing.Name, existing.Amount));
+
+                if (testHookAfterMove != null)
+                    testHookAfterMove();
+
+                outcome = new VoucherDeleteResult { Ok = true };
+            });
+
+            return outcome ?? VoucherDeleteResult.Fail("Không thể chuyển phiếu vào thùng rác.");
+        }
+
+        /// <summary>Khôi phục phiếu thu / chi từ thùng rác (STATUS -30 → 30), chặn trùng số phiếu đang hoạt động và ghi lưu vết cùng transaction.</summary>
+        public VoucherDeleteResult Restore(string id, Action testHookAfterRestore = null)
+        {
+            if (string.IsNullOrEmpty(id))
+                return VoucherDeleteResult.Fail(VoucherConstants.VoucherNotFound);
+            if (!CanRemove)
+                return VoucherDeleteResult.Fail(VoucherConstants.NoPermission);
+
+            VoucherDeleteResult outcome = null;
+            _repo.RunInTransaction((conn, tx) =>
+            {
+                VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, id);
+                if (existing == null || existing.Status != VoucherRepository.DeletedStatus)
+                {
+                    outcome = VoucherDeleteResult.Fail("Phiếu không còn trong thùng rác.");
+                    return;
+                }
+
+                string linkedErr = VoucherRules.GetLinkedBlockMessage(existing);
+                if (linkedErr != null)
+                {
+                    outcome = VoucherDeleteResult.Fail(linkedErr);
+                    return;
+                }
+
+                if (VoucherRepository.IsNumberTakenIn(conn, tx, existing.Name, existing.Id))
+                {
+                    string kindText = existing.Kind == VoucherKind.Income ? "phiếu thu" : "phiếu chi";
+                    outcome = VoucherDeleteResult.Fail(string.Format(
+                        "Không khôi phục được {0} '{1}' vì đã có phiếu trùng số đang dùng.",
+                        kindText, existing.Name ?? ""));
+                    return;
+                }
+
+                if (VoucherRepository.RestoreIn(conn, tx, id, _session.UserId) == 0)
+                {
+                    outcome = VoucherDeleteResult.Fail("Phiếu không còn trong thùng rác.");
+                    return;
+                }
+
+                WriteVoucherAudit(conn, tx, existing,
+                    AuditText.VoucherRestored(existing.Kind, existing.Name, existing.Amount));
+
+                if (testHookAfterRestore != null)
+                    testHookAfterRestore();
+
+                outcome = new VoucherDeleteResult { Ok = true };
+            });
+
+            return outcome ?? VoucherDeleteResult.Fail("Không thể khôi phục phiếu.");
+        }
+
+        /// <summary>Xóa vĩnh viễn phiếu thu / chi thường (chỉ quản trị) và ghi lưu vết TLUUVET trong một transaction duy nhất.</summary>
         public VoucherDeleteResult Delete(string id, Action testHookAfterDelete = null)
         {
             if (string.IsNullOrEmpty(id))
                 return VoucherDeleteResult.Fail(VoucherConstants.VoucherNotFound);
             if (!CanRemove)
                 return VoucherDeleteResult.Fail(VoucherConstants.NoPermission);
+            if (!_session.IsAdmin)
+                return VoucherDeleteResult.Fail(RecycleText.PermanentDeleteAdminOnly);
 
             VoucherDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
@@ -200,25 +310,10 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
-                DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 string kindText = existing.Kind == VoucherKind.Income ? "phiếu thu" : "phiếu chi";
-                string funcName = existing.Kind == VoucherKind.Income ? "Danh mục phiếu thu" : "Danh mục phiếu chi";
-                _activityLogger.WriteBatch(conn, tx, new[]
-                {
-                    new ActivityLogRequest
-                    {
-                        FunctionName = funcName,
-                        Kind = ActivityKind.Khac,
-                        BillId = existing.Id,
-                        TableName = existing.Name ?? "",
-                        Note = string.Format("Xóa {0} số {1} (Số tiền: {2})",
-                            kindText, existing.Name ?? "", VoucherConstants.FormatMoneyVi(existing.Amount)),
-                        Amount = existing.Amount,
-                        Account = _session.UserName,
-                        UserId = _session.UserId,
-                        Time = serverNow
-                    }
-                });
+                string note = AuditText.Clip(string.Format("Xóa {0} số {1} (Số tiền: {2})",
+                    kindText, existing.Name ?? "", VoucherConstants.FormatMoneyVi(existing.Amount)));
+                WriteVoucherAudit(conn, tx, existing, note);
 
                 if (testHookAfterDelete != null)
                     testHookAfterDelete();
@@ -227,6 +322,27 @@ namespace Kazuko_FnB.Services
             });
 
             return outcome ?? VoucherDeleteResult.Fail("Không thể xóa phiếu.");
+        }
+
+        private void WriteVoucherAudit(FbConnection conn, FbTransaction tx, VoucherRow existing, string note)
+        {
+            DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
+            string funcName = existing.Kind == VoucherKind.Income ? "Danh mục phiếu thu" : "Danh mục phiếu chi";
+            _activityLogger.WriteBatch(conn, tx, new[]
+            {
+                new ActivityLogRequest
+                {
+                    FunctionName = funcName,
+                    Kind = ActivityKind.Khac,
+                    BillId = existing.Id,
+                    TableName = AuditText.Clip(existing.Name ?? ""),
+                    Note = AuditText.Clip(note ?? ""),
+                    Amount = existing.Amount,
+                    Account = _session.UserName,
+                    UserId = _session.UserId,
+                    Time = serverNow
+                }
+            });
         }
 
         /// <summary>Kiểm tra chi tiền mặt vượt quỹ trong transaction (dùng chung cho Phiếu chi và Tạm ứng lương).</summary>

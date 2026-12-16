@@ -20,6 +20,8 @@ namespace Kazuko_FnB.UI
 
         internal bool PrintList()
         {
+            if (IsTrashView)
+                return false;
             LastListPrintMessageForTest = null;
             string title = _kind == VoucherKind.Expense ? "Danh mục phiếu chi" : "Danh mục phiếu thu";
             return _listPrint.Print(

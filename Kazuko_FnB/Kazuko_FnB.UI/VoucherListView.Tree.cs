@@ -24,6 +24,7 @@ namespace Kazuko_FnB.UI
                 VoucherRules.CanReasonCatalog(_session, RoleModes.Add),
                 VoucherRules.CanReasonCatalog(_session, RoleModes.Edit),
                 VoucherRules.CanReasonCatalog(_session, RoleModes.Remove));
+            _groupTree.ShowTrashNode = _service.CanRemove;
             _groupTree.CanDeleteItem = delegate(string id) { return !_systemReasonIds.Contains(id); };
             _groupTree.GroupChanged += delegate { if (!_loading) Reload(); };
             _groupTree.AddRequested += delegate { EditReasonFromTree(null); };
@@ -159,12 +160,14 @@ namespace Kazuko_FnB.UI
             {
                 if (keyData == (Keys.Shift | Keys.Delete))
                 {
-                    DeleteReasonPermanentlyFromTree(_groupTree.GroupId);
+                    if (!_groupTree.IsTrashSelected)
+                        DeleteReasonPermanentlyFromTree(_groupTree.GroupId);
                     return true;
                 }
                 if (keyData == Keys.Delete)
                 {
-                    DeleteReasonFromTree(_groupTree.GroupId);
+                    if (!_groupTree.IsTrashSelected)
+                        DeleteReasonFromTree(_groupTree.GroupId);
                     return true;
                 }
             }

@@ -412,7 +412,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             string c3Bill = addBill("KQKD-C3-BILL", 0, 30, 30, new DateTime(2006, 10, 10, 10, 0, 0), fx.StoreAId, 300000m, 0m, 0m, 0m);
             addLine(c3Bill, fx.ProdCoffeeId, 300000m, 2m, 0m, 50000m, 0, "");
 
-            // Phiếu chi TTHUCHI: kiểm không lọc STATUS/LOAI/LATAMUNG, tính 15:30 ngày cuối, lọc cửa hàng, bỏ lý do LOAILYDO != 1/2.
+            // Phiếu chi TTHUCHI: kiểm tính STATUS=0 & LATAMUNG=30 (loại STATUS=-30 ở SelfTest.VoucherTrash), tính 15:30 ngày cuối, lọc cửa hàng, bỏ lý do LOAILYDO != 1/2.
             Action<string, DateTime, string, string, decimal, int, int> addChi =
                 delegate(string name, DateTime ngay, string storeId, string reasonId, decimal chi, int status, int tamUng)
                 {
@@ -442,7 +442,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
             if (!string.IsNullOrEmpty(fx.OtherReason1Id))
             {
-                addChi("KQKD-PC-OA1", new DateTime(2005, 4, 20, 9, 0, 0), fx.StoreAId, fx.OtherReason1Id, 120000m, -30, 0);
+                addChi("KQKD-PC-OA1", new DateTime(2005, 4, 20, 9, 0, 0), fx.StoreAId, fx.OtherReason1Id, 120000m, 0, 0);
                 addChi("KQKD-PC-OB1", new DateTime(2005, 4, 12, 11, 0, 0), fx.StoreBId, fx.OtherReason1Id, 80000m, 30, 0);
                 addChi("KQKD-PC-POA1", new DateTime(2005, 3, 31, 15, 30, 0), fx.StoreAId, fx.OtherReason1Id, 90000m, 30, 0);
                 addChi("KQKD-PC-POB1", new DateTime(2005, 3, 20, 11, 0, 0), fx.StoreBId, fx.OtherReason1Id, 40000m, 30, 0);

@@ -108,7 +108,7 @@ namespace Kazuko_FnB.UI.Controls
             };
             _tree.NodeMouseDoubleClick += delegate(object sender, TreeNodeMouseClickEventArgs e)
             {
-                if (_canEdit && !string.IsNullOrEmpty(e.Node.Tag as string))
+                if (_canEdit && !IsTrashNode(e.Node) && !string.IsNullOrEmpty(e.Node.Tag as string))
                     Raise(EditRequested);
             };
 
@@ -116,10 +116,10 @@ namespace Kazuko_FnB.UI.Controls
             Controls.Add(_toolbar);
         }
 
-        /// <summary>Dòng đang chọn: null = Tất cả, rỗng = Chưa thiết lập, còn lại là ID.</summary>
+        /// <summary>Dòng đang chọn: null = Tất cả hoặc Thùng rác, rỗng = Chưa thiết lập, còn lại là ID.</summary>
         public string GroupId
         {
-            get { return _tree.SelectedNode == null ? null : _tree.SelectedNode.Tag as string; }
+            get { return _tree.SelectedNode == null || IsTrashSelected ? null : _tree.SelectedNode.Tag as string; }
         }
 
         internal TreeView TreeForTest { get { return _tree; } }
@@ -148,6 +148,7 @@ namespace Kazuko_FnB.UI.Controls
         /// <summary>Nạp lại các nút, giữ dòng đang chọn nếu còn.</summary>
         public void SetItems(IEnumerable<LookupItem> items)
         {
+            bool keepTrash = IsTrashSelected;
             string keep = GroupId;
             _filling = true;
             _tree.BeginUpdate();
@@ -165,6 +166,7 @@ namespace Kazuko_FnB.UI.Controls
                 if (item.Id == keep)
                     selected = node;
             }
+            AppendTrashNode(root, keepTrash, ref selected);
             _tree.Nodes.Add(root);
             root.Expand();
             _tree.SelectedNode = selected;

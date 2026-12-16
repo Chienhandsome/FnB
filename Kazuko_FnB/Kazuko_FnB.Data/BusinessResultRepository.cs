@@ -239,8 +239,8 @@ namespace Kazuko_FnB.Data
         /// <summary>
         /// Định phí (LOAILYDO = 1) và Chi khác (LOAILYDO = 2):
         /// đi từ DLYDOTHUCHI (không ORDER BY, không lọc thêm để giữ nguyên thứ tự gốc và hiện đủ cả 0/0);
-        /// mỗi kỳ cộng SUM(COALESCE(TTHUCHI.CHI, 0)) độc lập theo DLYDOTHUCHIID, không lọc STATUS/LOAI/LATAMUNG,
-        /// áp lọc ngày + cửa hàng + ràng buộc user cho TTHUCHI.DCUAHANGID.
+        /// mỗi kỳ cộng SUM(COALESCE(TTHUCHI.CHI, 0)) độc lập theo DLYDOTHUCHIID, loại phiếu trong thùng rác (STATUS = -30),
+        /// không lọc LOAI/LATAMUNG, áp lọc ngày + cửa hàng + ràng buộc user cho TTHUCHI.DCUAHANGID.
         /// </summary>
         private static void LoadExpenseReasons(
             FbConnection conn,
@@ -303,6 +303,11 @@ namespace Kazuko_FnB.Data
             args.Add(BusinessResultConstants.ReasonLoaiFixedCost);
             args.Add(pL2);
             args.Add(BusinessResultConstants.ReasonLoaiOtherCost);
+
+            string pDel = "@" + prefix + "Del";
+            conditions.Add("COALESCE(T.STATUS, 0) <> " + pDel);
+            args.Add(pDel);
+            args.Add(VoucherRepository.DeletedStatus);
 
             BillReportScopeSql.AppendDateAndStoreWhere("T", scope, conditions, args, prefix);
 

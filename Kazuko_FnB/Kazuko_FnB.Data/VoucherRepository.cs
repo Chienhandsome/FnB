@@ -116,6 +116,33 @@ namespace Kazuko_FnB.Data
             });
         }
 
+        /// <summary>Nạp danh sách phiếu trong thùng rác (STATUS = -30) theo loại, bỏ qua ngày/cửa hàng chọn nhưng giữ giới hạn cửa hàng tài khoản.</summary>
+        public List<VoucherRow> LoadRecycled(VoucherKind kind, IList<string> allowedStoreIds)
+        {
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT " + SelectColumns + " " + SelectFrom +
+                    "WHERE COALESCE(T.LOAI, 0) = @Loai AND COALESCE(T.STATUS, 0) = @Del " +
+                    "ORDER BY T.NGAY DESC, T.TIMECREATED DESC, T.NAME DESC",
+                    "@Loai", (int)kind, "@Del", DeletedStatus);
+
+                HashSet<string> allowed = null;
+                if (allowedStoreIds != null)
+                    allowed = new HashSet<string>(allowedStoreIds, StringComparer.Ordinal);
+
+                var list = new List<VoucherRow>(dt.Rows.Count);
+                foreach (DataRow r in dt.Rows)
+                {
+                    VoucherRow row = RowFrom(r);
+                    if (allowed != null && !allowed.Contains(row.StoreId ?? ""))
+                        continue;
+                    list.Add(row);
+                }
+                return list;
+            });
+        }
+
         public VoucherRow LoadById(string id)
         {
             if (string.IsNullOrEmpty(id))
@@ -254,6 +281,16 @@ namespace Kazuko_FnB.Data
                 "@TM", row.ModifiedAt ?? DbHelper.Now(),
                 "@ID", row.Id,
                 "@Del", DeletedStatus);
+        }
+
+        public static int MoveToRecycleIn(FbConnection conn, FbTransaction tx, string id, string actorId)
+        {
+            return RecycleBin.MoveIn(conn, tx, "TTHUCHI", id, actorId ?? "");
+        }
+
+        public static int RestoreIn(FbConnection conn, FbTransaction tx, string id, string actorId)
+        {
+            return RecycleBin.RestoreIn(conn, tx, "TTHUCHI", id, actorId ?? "");
         }
 
         public static int DeleteIn(FbConnection conn, FbTransaction tx, string id)
