@@ -16,7 +16,7 @@ Spec: `docs/specs/tram-mac-dinh.md` (ĐÃ DUYỆT 16/12; §6 thêm cùng ngày).
 - Selftest lỗi "Nghiệm thu 2" (`btn=True/False`): chọn dòng bằng code thì `SelectionChanged` chạy trước khi `CurrentRow` đổi. Thêm `CurrentCellChanged` ở `PrinterSetupDialog.StationTab.cs`. Bấm chuột/phím mũi tên vốn không bị.
 
 ## Chưa kiểm
-- Selftest chưa chạy lại sau dòng sửa (lần chạy trước đó: 2530 đạt, 1 lỗi là ca trên).
+- Selftest sau dòng sửa (16/12, base `2129550`, bản chép `DATA.fdb` gốc): **2531 đạt, 0 lỗi**.
 - Chưa bấm thử trên app, chưa in thật.
 
 ## Còn lại
