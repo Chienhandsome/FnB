@@ -68,6 +68,7 @@
     <Compile Include="BillReportScopeSql.cs" />
     <Compile Include="CancelledBillRepository.cs" />
     <Compile Include="CatalogRepository.cs" />
+    <Compile Include="CatalogFilterRepository.cs" />
     <Compile Include="DataAccessException.cs" />
     <Compile Include="ConfigRepository.cs" />
     <Compile Include="CustomerGroupRepository.cs" />

@@ -462,6 +462,7 @@ namespace Kazuko_FnB.UI
                     _btnQuickAdd.Visible = _roomMode;
                     _btnTotal.Visible = _productMode || _roomMode;
                 }
+                SetupCatalogFilters();
             }
             catch (Exception ex)
             {
@@ -750,6 +751,7 @@ namespace Kazuko_FnB.UI
                 if (_prepaidCardMode && _chkPrepaidUnlockedOnly.Checked)
                     parts.Add("[" + ColPrepaidUnlocked + "] = true");
                 AppendPromotionFilterParts(parts);
+                AppendCatalogFilterParts(parts);
                 _view.RowFilter = string.Join(" AND ", parts.ToArray());
                 _grid.ClearSelection();
                 if (_promotionMode)
@@ -879,6 +881,8 @@ namespace Kazuko_FnB.UI
             _empty.BackColor = _grid.BackgroundColor;
             _empty.ForeColor = _error != null ? t.Danger : t.TextMuted;
             ThemeApplier.ApplyInput(_search, t, page, Draw.StrongBorder(t));
+            if (_filterPanel != null)
+                _filterPanel.ApplyTheme(t, page);
             _split.BackColor = Draw.StrongBorder(t);
             _split.Panel1.BackColor = page;
             _split.Panel2.BackColor = page;

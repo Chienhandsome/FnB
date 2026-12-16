@@ -228,6 +228,7 @@
     <Compile Include="PayrollPayoutService.cs" />
     <Compile Include="SupplierRules.cs" />
     <Compile Include="SupplierService.cs" />
+    <Compile Include="CatalogFilterService.cs" />
     <Compile Include="TaxCodeLookupService.cs" />
     <Compile Include="SupplierGroupService.cs" />
     <Compile Include="GiftVoucherRules.cs" />

@@ -261,6 +261,15 @@
     <Compile Include="CatalogView.WifiPassword.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.Filters.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CatalogFilterPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogFilterDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="CatalogView.Trash.cs">
       <SubType>Component</SubType>
     </Compile>
