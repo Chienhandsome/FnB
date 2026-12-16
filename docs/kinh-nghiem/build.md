@@ -23,3 +23,5 @@
 - **Firebird -804:** không đặt `@param` trong `NULLIF`, `COALESCE`, `UPPER`, `CASE`, danh sách SELECT; dùng `CAST(@X AS VARCHAR(n))`.
 - **Cột có giới hạn:** chuỗi ghi vào cột `VARCHAR(255)` (kể cả `Note`, `TableName` của lưu vết) phải cắt cho vừa; ca biên "tên dài đúng 255 ký tự" bắt được lỗi này.
 - **`using` và namespace:** control chung ở `Kazuko_FnB.UI.Controls` (`FlatButton`...): nhắc agy khi giao phiếu mới.
+- **Selftest có việc `await`:** không có `Application.Run` nên `Application.DoEvents` gỡ ngữ cảnh đồng bộ WinForms, phần sau `await` chạy trên luồng khác và đua với ca test; đặt `WindowsFormsSynchronizationContext.AutoInstall = false` và tự gán context, xong trả lại.
+- **Đừng viết ca test giả định CSDL mẫu trống:** `POS TAP/Database/DATA.fdb` có thể đã thêm dữ liệu; tính kỳ vọng từ SQL đếm riêng của test.
