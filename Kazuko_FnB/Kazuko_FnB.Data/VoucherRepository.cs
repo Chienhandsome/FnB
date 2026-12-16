@@ -68,23 +68,40 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                DateTime from = filter.FromDate.Date;
-                DateTime toExcl = filter.ToDate.Date.AddDays(1);
-                if (toExcl <= from)
-                    toExcl = from.AddDays(1);
-
                 var args = new List<object>
                 {
                     "@Loai", (int)filter.Kind,
-                    "@Del", DeletedStatus,
-                    "@From", from,
-                    "@ToExcl", toExcl
+                    "@Del", DeletedStatus
                 };
 
                 string where =
                     "WHERE COALESCE(T.LOAI, 0) = @Loai " +
-                    "AND COALESCE(T.STATUS, 0) <> @Del " +
-                    "AND T.NGAY >= @From AND T.NGAY < @ToExcl ";
+                    "AND COALESCE(T.STATUS, 0) <> @Del ";
+
+                if (filter.FromDate.HasValue && filter.ToDate.HasValue)
+                {
+                    DateTime from = filter.FromDate.Value.Date;
+                    DateTime toExcl = filter.ToDate.Value.Date.AddDays(1);
+                    if (toExcl <= from)
+                        toExcl = from.AddDays(1);
+                    where += "AND T.NGAY >= @From AND T.NGAY < @ToExcl ";
+                    args.Add("@From");
+                    args.Add(from);
+                    args.Add("@ToExcl");
+                    args.Add(toExcl);
+                }
+                else if (filter.FromDate.HasValue)
+                {
+                    where += "AND T.NGAY >= @From ";
+                    args.Add("@From");
+                    args.Add(filter.FromDate.Value.Date);
+                }
+                else if (filter.ToDate.HasValue)
+                {
+                    where += "AND T.NGAY < @ToExcl ";
+                    args.Add("@ToExcl");
+                    args.Add(filter.ToDate.Value.Date.AddDays(1));
+                }
 
                 if (!string.IsNullOrEmpty(filter.StoreId))
                 {

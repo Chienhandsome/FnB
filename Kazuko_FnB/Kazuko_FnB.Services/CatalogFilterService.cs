@@ -21,19 +21,46 @@ namespace Kazuko_FnB.Services
 
         public CatalogFilterSetup Load(string tableName)
         {
+            return Load(tableName, null);
+        }
+
+        /// <summary>
+        /// Đọc định nghĩa cột và cấu hình FILTERCONFIG của bảng; chỉ nạp danh sách mục chọn cho các ô lọc
+        /// đang bật mà màn hình chưa tự cấp control (boundColumnNames).
+        /// </summary>
+        public CatalogFilterSetup Load(string tableName, ICollection<string> boundColumnNames)
+        {
             CatalogFilterSetup setup = _repository.LoadSetup(tableName);
+            var bound = boundColumnNames == null
+                ? null
+                : new HashSet<string>(boundColumnNames, StringComparer.OrdinalIgnoreCase);
+            var activeRefTables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (AutoReportFilterConfigItem cfg in AutoReportXmlParser.ParseFilterConfig(setup.Xml))
             {
                 CatalogFilterColumn column = setup.Find(cfg.ColId);
-                if (column != null)
-                    setup.Items.Add(new CatalogFilterItem { ColId = column.ColId, Key = column.Key, DefaultValue = cfg.DefaultValue });
+                if (column == null)
+                    continue;
+                setup.Items.Add(new CatalogFilterItem { ColId = column.ColId, Key = column.Key, DefaultValue = cfg.DefaultValue });
+                if (column.Kind == CatalogFilterKind.Choice && !string.IsNullOrEmpty(column.RefTable)
+                    && (bound == null || column.IsChild || !bound.Contains(column.ColumnName)))
+                {
+                    activeRefTables.Add(column.RefTable);
+                }
             }
+            if (activeRefTables.Count > 0)
+                _repository.LoadChoices(setup, activeRefTables);
             return setup;
         }
 
         public CatalogFilterData LoadData(CatalogFilterSetup setup)
         {
             return _repository.LoadData(setup);
+        }
+
+        /// <summary>Chỉ đọc giá trị cột lọc cho đúng các chứng từ đang nạp trên lưới (chia lô theo ID).</summary>
+        public CatalogFilterData LoadDataByIds(CatalogFilterSetup setup, ICollection<string> ids)
+        {
+            return _repository.LoadDataByIds(setup, ids);
         }
 
         /// <summary>Lưu danh sách ô lọc; dòng cột chưa hỗ trợ trong cấu hình cũ được giữ nguyên.</summary>

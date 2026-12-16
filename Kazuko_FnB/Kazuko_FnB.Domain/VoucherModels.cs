@@ -203,12 +203,12 @@ namespace Kazuko_FnB.Domain
         }
     }
 
-    /// <summary>Bộ lọc danh sách phiếu thu / chi.</summary>
+    /// <summary>Bộ lọc danh sách phiếu thu / chi. Ngày null = không giới hạn biên đó.</summary>
     public sealed class VoucherFilter
     {
         public VoucherKind Kind { get; set; }
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         /// <summary>Rỗng = tất cả cửa hàng được phép.</summary>
         public string StoreId { get; set; }
         /// <summary>Dòng đang chọn trên cây bên trái: null = tất cả, rỗng = chưa thiết lập.</summary>

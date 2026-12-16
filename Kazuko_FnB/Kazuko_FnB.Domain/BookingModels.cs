@@ -132,12 +132,12 @@ namespace Kazuko_FnB.Domain
         public DateTime? ModifiedAt { get; set; }
     }
 
-    /// <summary>Điều kiện lọc màn danh sách (§1.1). MethodId: null = Tất cả, "" = Chưa thiết lập.</summary>
+    /// <summary>Điều kiện lọc màn danh sách (§1.1). MethodId: null = Tất cả, "" = Chưa thiết lập. Ngày null = không giới hạn biên đó.</summary>
     public sealed class BookingFilter
     {
         public string NumberText { get; set; }
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string CustomerId { get; set; }
         public string MethodId { get; set; }
         /// <summary>Lọc theo cả thư mục và các thư mục con (ưu tiên hơn MethodId khi có phần tử).</summary>

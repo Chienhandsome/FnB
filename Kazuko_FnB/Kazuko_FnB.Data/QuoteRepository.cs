@@ -39,13 +39,23 @@ namespace Kazuko_FnB.Data
                     "LEFT JOIN \"DKHACHHANG\" C ON C.\"ID\" = Q.\"DKHACHHANGID\" " +
                     "LEFT JOIN \"SUSER\" UC ON UC.\"ID\" = Q.\"USERCREATEDID\" " +
                     "LEFT JOIN \"SUSER\" UM ON UM.\"ID\" = Q.\"USERMODIFIEDID\" " +
-                    "WHERE Q.\"STATUS\" = @status AND Q.\"NGAY\" >= @from AND Q.\"NGAY\" < @toNext";
+                    "WHERE Q.\"STATUS\" = @status";
                 var args = new List<object>
                 {
-                    "@status", QuoteConstants.ActiveStatus,
-                    "@from", filter.FromDate.Date,
-                    "@toNext", filter.ToDate.Date.AddDays(1)
+                    "@status", QuoteConstants.ActiveStatus
                 };
+                if (filter.FromDate.HasValue)
+                {
+                    sql += " AND Q.\"NGAY\" >= @from";
+                    args.Add("@from");
+                    args.Add(filter.FromDate.Value.Date);
+                }
+                if (filter.ToDate.HasValue)
+                {
+                    sql += " AND Q.\"NGAY\" < @toNext";
+                    args.Add("@toNext");
+                    args.Add(filter.ToDate.Value.Date.AddDays(1));
+                }
                 if (!string.IsNullOrWhiteSpace(filter.NumberText))
                 {
                     sql += " AND Q.\"NAME\" CONTAINING @num";

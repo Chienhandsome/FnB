@@ -15,11 +15,15 @@ namespace Kazuko_FnB.UI
     /// Khung ô lọc giữa tiêu đề khung cây và thanh nút của cây; nút bánh răng nằm trên tiêu đề (<see cref="Gear"/>).
     /// Cao tối đa 60% panel cha, quá thì phần ô tự cuộn để cây luôn còn thấy.
     /// </summary>
-    internal sealed class CatalogFilterPanel : Panel
+    internal sealed partial class CatalogFilterPanel : Panel
     {
         private sealed class Entry
         {
             public CatalogFilterColumn Column;
+            public bool IsBound;
+            public bool FullDateLabels;
+            public Control BoundField;
+            public Control BoundHost;
             public Label Caption;
             public InputBox Text;
             public ComboBox Choice;
@@ -36,11 +40,14 @@ namespace Kazuko_FnB.UI
         private readonly ToolTip _tip = new ToolTip();
         private readonly Panel _fields = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         private readonly List<Entry> _entries = new List<Entry>();
+        private readonly Dictionary<string, BoundSlot> _bound = new Dictionary<string, BoundSlot>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<Control> _persistent = new HashSet<Control>();
         private CatalogFilterSetup _setup;
         private bool _building;
 
         public event EventHandler CriteriaChanged;
         public event EventHandler ConfigureClicked;
+        public event KeyEventHandler FilterKeyDown;
 
         public CatalogFilterPanel()
         {
@@ -71,6 +78,17 @@ namespace Kazuko_FnB.UI
             set { _gear.Enabled = value; }
         }
 
+        /// <summary>Dùng màu nền trang (t.Background) thay vì t.Surface — cho các màn chứng từ không bọc trong CardPanel.</summary>
+        public bool UsePageBackground { get; set; }
+
+        /// <summary>Chiều cao tối thiểu cần chừa cho các phần khác trong cùng cột (tiêu đề, tìm kiếm, cây) khi tính FitHeight.</summary>
+        public int ReservedSiblingHeight { get; set; }
+
+        public bool IsBuilding
+        {
+            get { return _building; }
+        }
+
         /// <summary>Dựng lại ô theo cấu hình. Ô đã có giữ giá trị đang gõ; ô mới nhận giá trị ban đầu.</summary>
         public void SetFields(CatalogFilterSetup setup, DateTime today)
         {
@@ -91,16 +109,29 @@ namespace Kazuko_FnB.UI
                     continue;
                 Entry previous;
                 old.TryGetValue(column.ColId, out previous);
-                Entry entry = Build(column, setup);
+                BoundSlot slot = null;
+                if (!column.IsChild)
+                    _bound.TryGetValue(column.ColumnName, out slot);
+
+                Entry entry = slot != null ? BuildBound(column, slot) : Build(column, setup);
                 if (previous != null)
-                    Copy(previous, entry);
+                {
+                    if (!entry.IsBound)
+                        Copy(previous, entry);
+                }
                 else if (column.Kind == CatalogFilterKind.Date)
+                {
                     ApplyDefault(entry, item.DefaultValue, today);
+                }
                 _entries.Add(entry);
                 _fields.Controls.AddRange(entry.Controls.ToArray());
             }
+
+            ResetUnusedBound();
+
             foreach (Control c in dropped)
-                c.Dispose();
+                if (!_persistent.Contains(c))
+                    c.Dispose();
             _fields.ResumeLayout();
             _building = false;
             LayoutRows();
@@ -112,6 +143,8 @@ namespace Kazuko_FnB.UI
             var list = new List<CatalogFilterCriterion>();
             foreach (Entry e in _entries)
             {
+                if (e.IsBound)
+                    continue;
                 var c = new CatalogFilterCriterion { Column = e.Column };
                 if (e.Text != null)
                 {
@@ -124,7 +157,10 @@ namespace Kazuko_FnB.UI
                     var choice = e.Choice.SelectedItem as CatalogFilterChoice;
                     if (choice == null || string.IsNullOrEmpty(choice.Id))
                         continue;
-                    c.Ids = CatalogFilterService.WithDescendants(_setup.Choices[e.Column.RefTable], choice.Id);
+                    List<CatalogFilterChoice> choices;
+                    c.Ids = _setup.Choices.TryGetValue(e.Column.RefTable, out choices)
+                        ? CatalogFilterService.WithDescendants(choices, choice.Id)
+                        : new HashSet<string>(StringComparer.OrdinalIgnoreCase) { choice.Id };
                 }
                 else if (e.Flag != null)
                 {
@@ -144,27 +180,58 @@ namespace Kazuko_FnB.UI
             return list;
         }
 
-        /// <summary>Chiều cao theo nội dung, không quá 60% panel cha.</summary>
+        /// <summary>Chiều cao vừa đủ cho mọi ô đang hiện.</summary>
+        public int ContentHeight()
+        {
+            if (_fields.Controls.Count == 0)
+                return 0;
+            float s = DeviceDpi / 96f;
+            return _fields.Controls.Cast<Control>().Max(c => c.Bottom - _fields.AutoScrollPosition.Y) + (int)(4 * s);
+        }
+
+        /// <summary>Chiều cao theo nội dung, không quá 60% panel cha (và chừa chỗ cho cây nếu có).</summary>
         public void FitHeight()
         {
-            if (Parent == null)
+            if (Parent == null || Dock == DockStyle.Fill)
                 return;
-            float s = DeviceDpi / 96f;
-            int content = _fields.Controls.Count == 0 ? 0
-                : _fields.Controls.Cast<Control>().Max(c => c.Bottom - _fields.AutoScrollPosition.Y) + (int)(4 * s);
-            Height = Math.Min(content, (int)(Parent.ClientSize.Height * 0.6));
+            int content = ContentHeight();
+            int maxByRatio = (int)(Parent.ClientSize.Height * 0.6);
+            if (ReservedSiblingHeight > 0)
+            {
+                int avail = Math.Max(0, Parent.ClientSize.Height - ReservedSiblingHeight);
+                maxByRatio = Math.Min(maxByRatio, avail);
+            }
+            Height = Math.Min(content, maxByRatio);
         }
 
         public void ApplyTheme(ThemeTokens t, Color page)
         {
-            BackColor = t.Surface;
-            _fields.BackColor = t.Surface;
-            ThemeApplier.Apply(_fields, t, t.Surface);
+            Color surface = UsePageBackground ? page : t.Surface;
+            BackColor = surface;
+            _fields.BackColor = surface;
+            ThemeApplier.Apply(_fields, t, surface);
             foreach (Entry e in _entries)
+            {
                 if (e.ChoiceFrame != null)
-                    e.ChoiceFrame.SurfaceColor = t.Surface;
+                    e.ChoiceFrame.ApplyTheme(t, surface);
+                if (e.BoundHost is FieldFrame)
+                    ((FieldFrame)e.BoundHost).ApplyTheme(t, surface);
+                if (e.From != null)
+                    e.From.ApplyTheme(t, surface);
+                if (e.To != null)
+                    e.To.ApplyTheme(t, surface);
+            }
+            foreach (BoundSlot slot in _bound.Values)
+            {
+                if (slot.Host is FieldFrame)
+                    ((FieldFrame)slot.Host).ApplyTheme(t, surface);
+                if (slot.From != null)
+                    slot.From.ApplyTheme(t, surface);
+                if (slot.To != null)
+                    slot.To.ApplyTheme(t, surface);
+            }
             ThemeApplier.ApplyButton(_gear, t, null);
-            _gear.SurfaceColor = Draw.Mix(t.Surface, t.Primary, 0.08f);
+            _gear.SurfaceColor = UsePageBackground ? surface : Draw.Mix(t.Surface, t.Primary, 0.08f);
             _gear.Invalidate();
         }
 
@@ -182,16 +249,20 @@ namespace Kazuko_FnB.UI
                 entry.Text = new InputBox { Height = (int)(30 * s) };
                 entry.Text.Inner.Font = font;
                 entry.Text.TextChanged += changed;
+                entry.Text.Inner.KeyDown += OnFilterKeyDown;
                 entry.Controls.Add(entry.Text);
             }
             else if (column.Kind == CatalogFilterKind.Choice)
             {
                 entry.Choice = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Font = font };
                 entry.Choice.Items.Add(new CatalogFilterChoice { Id = "", Name = "" });
-                foreach (CatalogFilterChoice c in setup.Choices[column.RefTable])
-                    entry.Choice.Items.Add(c);
+                List<CatalogFilterChoice> choices;
+                if (setup.Choices.TryGetValue(column.RefTable, out choices))
+                    foreach (CatalogFilterChoice c in choices)
+                        entry.Choice.Items.Add(c);
                 entry.Choice.SelectedIndex = 0;
                 entry.Choice.SelectedIndexChanged += changed;
+                entry.Choice.KeyDown += OnFilterKeyDown;
                 entry.ChoiceFrame = new FieldFrame(entry.Choice, 0) { Height = (int)(30 * s) };
                 entry.Controls.Add(entry.ChoiceFrame);
             }
@@ -199,17 +270,26 @@ namespace Kazuko_FnB.UI
             {
                 entry.Flag = new ThemedCheckBox { ThreeState = true, CheckState = CheckState.Indeterminate, AutoSize = false, Size = new Size((int)(34 * s), (int)(30 * s)) };
                 entry.Flag.CheckStateChanged += changed;
+                entry.Flag.KeyDown += OnFilterKeyDown;
                 entry.Controls.Add(entry.Flag);
             }
             else
             {
                 entry.From = MakeDate(font, s, changed);
                 entry.To = MakeDate(font, s, changed);
+                entry.From.Inner.KeyDown += OnFilterKeyDown;
+                entry.To.Inner.KeyDown += OnFilterKeyDown;
                 entry.FromLabel = MakeLabel("Từ", font);
                 entry.ToLabel = MakeLabel("Đến", font);
                 entry.Controls.AddRange(new Control[] { entry.FromLabel, entry.From, entry.ToLabel, entry.To });
             }
             return entry;
+        }
+
+        private void OnFilterKeyDown(object sender, KeyEventArgs e)
+        {
+            if (FilterKeyDown != null)
+                FilterKeyDown(sender, e);
         }
 
         private static DateBox MakeDate(Font font, float s, EventHandler changed)
@@ -229,7 +309,11 @@ namespace Kazuko_FnB.UI
         {
             AutoReportDatePreset preset;
             if (!AutoReportDatePresets.TryParse(defaultValue, out preset))
+            {
+                entry.From.NullableValue = null;
+                entry.To.NullableValue = null;
                 return; // trống = không điền
+            }
             DateTime? from, to;
             AutoReportDatePresets.ComputeRange(preset, today, out from, out to);
             entry.From.NullableValue = from;
@@ -276,18 +360,39 @@ namespace Kazuko_FnB.UI
             _fields.SuspendLayout();
             foreach (Entry e in _entries)
             {
-                e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
-                if (e.Text != null)
+                if (e.BoundHost != null)
+                {
+                    e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
+                    e.BoundHost.SetBounds(x, y, w, e.BoundHost.Height);
+                }
+                else if (e.Text != null)
+                {
+                    e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
                     e.Text.SetBounds(x, y, w, e.Text.Height);
+                }
                 else if (e.Choice != null)
+                {
+                    e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
                     e.ChoiceFrame.SetBounds(x, y, w, e.ChoiceFrame.Height);
+                }
                 else if (e.Flag != null)
+                {
+                    e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
                     e.Flag.SetBounds(x, y, e.Flag.Width, e.Flag.Height);
+                }
+                else if (e.FullDateLabels)
+                {
+                    e.FromLabel.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
+                    e.From.SetBounds(x, y, w, e.From.Height);
+                    y += row;
+                    e.ToLabel.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
+                    e.To.SetBounds(x, y, w, e.To.Height);
+                }
                 else
                 {
                     // "Từ"/"Đến" nằm cuối cột nhãn để ô ngày đủ rộng cho dd/MM/yyyy.
                     int small = (int)(34 * s);
-                    e.Caption.Width = labelW - pad - small;
+                    e.Caption.SetBounds(pad, y, labelW - pad - small, row - (int)(4 * s));
                     e.FromLabel.SetBounds(x - small, y, small, row - (int)(4 * s));
                     e.From.SetBounds(x, y, w, e.From.Height);
                     y += row;

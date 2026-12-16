@@ -25,10 +25,11 @@ namespace Kazuko_FnB.UI
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly InputBox _txtNumber = new InputBox(); // ô bo góc như ô tìm của các màn danh mục
-        private readonly List<FieldFrame> _frames = new List<FieldFrame>(); // khung bo góc bọc ô ngày/khách hàng
         // dd/MM/yyyy cố định như app gốc (không theo định dạng ngày của máy, vd. M/d/yyyy).
-        private readonly DateBox _dtFrom = new DateBox();
-        private readonly DateBox _dtTo = new DateBox();
+        private readonly DateBox _dtFrom = new DateBox(true);
+        private readonly DateBox _dtTo = new DateBox(true);
+        private DocumentListFilter _filter;
+        private List<BookingListRow> _allRows = new List<BookingListRow>();
         private readonly LookupCombo _customer = new LookupCombo();
         private readonly FlatButton _btnFilter = new FlatButton { Text = "Lọc (F3)" };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false };
@@ -144,36 +145,17 @@ namespace Kazuko_FnB.UI
 
         private void BuildFilterPanel(float s)
         {
-            // Lưới 2 cột (nhãn cố định | ô nhập giãn hết chiều ngang) nên mọi ô cùng lề, cùng bề rộng, cùng font,
-            // ô ngày không bị cắt chữ (trước đây đặt từng ô theo tọa độ tay).
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 4,
-                Padding = new Padding((int)(8 * s), (int)(6 * s), (int)(8 * s), (int)(6 * s)),
-                Height = (int)(4 * 36 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112 * s));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < 4; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 36 * s));
-            Font fieldFont = AppFonts.Body(10f);
             _txtNumber.Inner.KeyDown += OnKeyDown;
             _dtFrom.Value = DateTime.Today.AddDays(-30);
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Value = DateTime.Today;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _customer.KeyDown += OnKeyDown;
-            AddFilterRow(panel, 0, "Số phiếu", _txtNumber, fieldFont, s);
-            AddFilterRow(panel, 1, "Từ ngày", _dtFrom, fieldFont, s);
-            AddFilterRow(panel, 2, "Đến ngày", _dtTo, fieldFont, s);
-            AddFilterRow(panel, 3, "Khách hàng", _customer, fieldFont, s);
 
             // K4: nút "Lọc (F3)" nằm ở thanh nút bên phải (BuildBar), không ở panel lọc.
             _btnFilter.Click += delegate { Reload(); };
 
-            _split.Panel1.Controls.Add(panel);
+            BuildConfiguredFilters(s);
 
             var treeTitle = new Label
             {
@@ -189,42 +171,33 @@ namespace Kazuko_FnB.UI
             LoadTreeNodes();
         }
 
-        private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
+        /// <summary>Ô lọc theo cấu hình TDATHANG; dải "Điều kiện lọc" phía trên mang nút bánh răng.</summary>
+        private void BuildConfiguredFilters(float s)
         {
-            var lbl = new Label
+            var title = new Label
             {
-                Text = caption,
-                AutoSize = false,
-                Dock = DockStyle.Fill,
+                Text = "Điều kiện lọc",
+                Dock = DockStyle.Top,
+                Height = (int)(30 * s),
+                Padding = new Padding((int)(8 * s), 0, 0, 0),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = font
+                Font = AppFonts.Body(10f)
             };
-            var input = field as InputBox;
-            var date = field as DateBox;
-            if (input != null)
-                input.Inner.Font = font;
-            else if (date != null)
-                date.Inner.Font = font;
-            else
-                field.Font = font;
-            // Cả bốn ô lọc cùng kiểu bo góc: InputBox, DateBox (tự có khung), combo được bọc khung FieldFrame.
-            Control host = field;
-            if (date != null)
-            {
-                _frames.Add(date);
-            }
-            else if (field is ComboBox)
-            {
-                ((ComboBox)field).FlatStyle = FlatStyle.Flat;
-                var frame = new FieldFrame(field, 0);
-                _frames.Add(frame);
-                host = frame;
-            }
-            host.Height = (int)(32 * s);
-            host.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            host.Margin = new Padding(0, (int)(2 * s), 0, (int)(2 * s));
-            panel.Controls.Add(lbl, 0, row);
-            panel.Controls.Add(host, 1, row);
+            _filter = new DocumentListFilter(this, _databasePath, "TDATHANG", BookingText.FunctionName, _canEdit);
+            _filter.Panel.ReservedSiblingHeight = (int)(190 * s); // chừa chỗ cho tiêu đề, thanh nút và vài dòng cây
+            _filter.Panel.BindDate("NGAY", _dtFrom, _dtTo);
+            _filter.Panel.BindControl("NAME", _txtNumber, delegate { _txtNumber.Text = ""; });
+            _filter.Panel.BindControl("DKHACHHANGID", _customer, delegate { _customer.SelectedIndex = -1; });
+            _filter.Panel.FilterKeyDown += OnKeyDown;
+            _filter.Panel.CriteriaChanged += delegate { if (!_loading) ShowRows(); };
+            _filter.FieldsChanged += delegate { _filter.Panel.FitHeight(); };
+            _filter.Configured += delegate { Reload(); };
+
+            _split.Panel1.Controls.Add(_filter.Panel);
+            _split.Panel1.Controls.Add(title);
+            _split.Panel1.Resize += delegate { _filter.Panel.FitHeight(); };
+            _filter.AttachGear(title);
+            _filter.Load();
         }
 
         // Icon cây như app gốc: Tất cả (quả cầu xanh), Chưa thiết lập (sao vàng), phương thức (thoi tím).
@@ -795,8 +768,8 @@ namespace Kazuko_FnB.UI
             return new BookingFilter
             {
                 NumberText = _txtNumber.Text,
-                FromDate = _dtFrom.Value.Date,
-                ToDate = _dtTo.Value.Date,
+                FromDate = _dtFrom.NullableValue,
+                ToDate = _dtTo.NullableValue,
                 CustomerId = _customer.SelectedId,
                 MethodId = method,
                 MethodIds = methodIds
@@ -806,24 +779,38 @@ namespace Kazuko_FnB.UI
         private void Reload()
         {
             _loading = true;
+            string error = null;
             try
             {
-                _rows = _repo.LoadBookings(CurrentFilter());
-                _empty.Visible = _rows.Count == 0;
-                _empty.Text = "Không có phiếu đặt nào trong khoảng lọc.";
+                _allRows = _repo.LoadBookings(CurrentFilter());
             }
             catch (DataAccessException ex)
             {
-                _rows = new List<BookingListRow>();
-                _empty.Visible = true;
-                _empty.Text = "Không đọc được dữ liệu: " + ex.Message;
+                _allRows = new List<BookingListRow>();
+                error = "Không đọc được dữ liệu: " + ex.Message;
             }
+            _filter.Invalidate();
+            ShowRows();
+            if (error != null)
+            {
+                _empty.Visible = true;
+                _empty.Text = error;
+            }
+            ApplyTheme(ThemeManager.Current);
+        }
+
+        /// <summary>Đổ lưới từ các dòng đã nạp, sau khi áp các ô lọc thêm.</summary>
+        private void ShowRows()
+        {
+            _loading = true;
+            _rows = _filter.Apply(_allRows, r => r.Id);
+            _empty.Visible = _rows.Count == 0;
+            _empty.Text = "Không có phiếu đặt nào trong khoảng lọc.";
             FillGrid();
             _count.Text = _rows.Count + " phiếu";
             _loading = false;
             UpdateButtons();
             UpdateInfo();
-            ApplyTheme(ThemeManager.Current);
         }
 
         private void FillGrid()
@@ -1013,8 +1000,7 @@ namespace Kazuko_FnB.UI
             _bottom.BackColor = t.Background;
             _tree.BackColor = t.Surface;
             _tree.ForeColor = t.Text;
-            foreach (FieldFrame f in _frames)
-                f.ApplyTheme(t, t.Background);
+            _filter.Panel.ApplyTheme(t, t.Background);
             _infoTabs.BackColor = t.Background;
             _infoTabs.ForeColor = t.Text;
             foreach (TabPage p in _infoTabs.TabPages)

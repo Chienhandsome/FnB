@@ -103,8 +103,8 @@ namespace Kazuko_FnB.UI
             return new VoucherFilter
             {
                 Kind = _kind,
-                FromDate = _dtFrom.Value.Date,
-                ToDate = _dtTo.Value.Date,
+                FromDate = _dtFrom.NullableValue,
+                ToDate = _dtTo.NullableValue,
                 StoreId = storeId,
                 GroupId = _groupTree.GroupId,
                 AllowedStoreIds = _session.IsAdmin ? null : new List<string>(_allowedStoreIds),
@@ -115,29 +115,43 @@ namespace Kazuko_FnB.UI
         public void Reload()
         {
             _loading = true;
+            string error = null;
             try
             {
-                bool inTrash = IsTrashView;
-                _rows = inTrash
+                _allRows = IsTrashView
                     ? _service.LoadRecycled(
                         _kind,
                         _session.IsAdmin ? null : new List<string>(_allowedStoreIds),
                         _txtSearch.Text)
                     : _service.LoadList(CurrentFilter());
-                _empty.Visible = _rows.Count == 0;
-                string label = _kind == VoucherKind.Expense ? "phiếu chi" : "phiếu thu";
-                _empty.Text = !_service.CanView
-                    ? VoucherConstants.NoPermission
-                    : (inTrash
-                        ? "Thùng rác chưa có " + label + " nào."
-                        : "Không có " + label + " nào trong khoảng lọc.");
             }
             catch (DataAccessException ex)
             {
-                _rows = new List<VoucherRow>();
-                _empty.Visible = true;
-                _empty.Text = "Không đọc được dữ liệu: " + ex.Message;
+                _allRows = new List<VoucherRow>();
+                error = "Không đọc được dữ liệu: " + ex.Message;
             }
+            _filter.Invalidate();
+            ShowRows();
+            if (error != null)
+            {
+                _empty.Visible = true;
+                _empty.Text = error;
+            }
+        }
+
+        /// <summary>Đổ lưới và tổng từ các dòng đã nạp, sau khi áp các ô lọc thêm (thùng rác không áp).</summary>
+        private void ShowRows()
+        {
+            _loading = true;
+            bool inTrash = IsTrashView;
+            _rows = inTrash ? _allRows : _filter.Apply(_allRows, r => r.Id);
+            _empty.Visible = _rows.Count == 0;
+            string label = _kind == VoucherKind.Expense ? "phiếu chi" : "phiếu thu";
+            _empty.Text = !_service.CanView
+                ? VoucherConstants.NoPermission
+                : (inTrash
+                    ? "Thùng rác chưa có " + label + " nào."
+                    : "Không có " + label + " nào trong khoảng lọc.");
 
             FillGrid();
             decimal total = 0m;
@@ -400,8 +414,7 @@ namespace Kazuko_FnB.UI
             _rightSplit.Panel1.BackColor = t.Background;
             _rightSplit.Panel2.BackColor = t.Background;
             ThemeApplier.ApplyInput(_txtSearch, t, t.Background, Draw.StrongBorder(t));
-            foreach (FieldFrame f in _frames)
-                f.ApplyTheme(t, t.Background);
+            _filter.Panel.ApplyTheme(t, t.Background);
             _infoTabs.BackColor = t.Background;
             _infoTabs.ForeColor = t.Text;
             foreach (TabPage p in _infoTabs.TabPages)

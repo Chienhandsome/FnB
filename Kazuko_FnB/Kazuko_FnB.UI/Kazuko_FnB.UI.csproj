@@ -267,6 +267,10 @@
     <Compile Include="CatalogFilterPanel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogFilterPanel.Bound.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="DocumentListFilter.cs" />
     <Compile Include="Dialogs\CatalogFilterDialog.cs">
       <SubType>Form</SubType>
     </Compile>

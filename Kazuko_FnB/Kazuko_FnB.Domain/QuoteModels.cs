@@ -156,11 +156,11 @@ namespace Kazuko_FnB.Domain
         public string ModifiedByName { get; set; }
     }
 
-    /// <summary>Điều kiện lọc màn danh sách Báo giá (3 lọc: Ngày, Số phiếu, Khách hàng).</summary>
+    /// <summary>Điều kiện lọc màn danh sách Báo giá (3 lọc: Ngày, Số phiếu, Khách hàng). Ngày null = không giới hạn biên đó.</summary>
     public sealed class QuoteFilter
     {
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string NumberText { get; set; }
         public string CustomerId { get; set; }
     }

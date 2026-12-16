@@ -28,6 +28,8 @@ namespace Kazuko_FnB.Data
         /// <summary>Danh sách phiếu đặt (mỗi dòng TDATHANG một hàng, §6.2 Q6), lọc theo §1.1.</summary>
         public List<BookingListRow> LoadBookings(BookingFilter filter)
         {
+            if (filter == null)
+                filter = new BookingFilter();
             return DbHelper.Read(_databasePath, conn =>
             {
                 string sql =
@@ -43,8 +45,18 @@ namespace Kazuko_FnB.Data
                     "LEFT JOIN \"DMUCDICHDAT\" P ON P.\"ID\" = B.\"DMUCDICHDATID\" " +
                     "LEFT JOIN \"DBAN\" R ON R.\"ID\" = B.\"DBANID\" " +
                     "LEFT JOIN \"DKHACHHANG\" C ON C.\"ID\" = B.\"DKHACHHANGID\" " +
-                    "WHERE B.\"STATUS\" = 30 AND B.\"NGAY\" >= @from AND B.\"NGAY\" < @toNext";
-                var args = new List<object> { "@from", filter.FromDate.Date, "@toNext", filter.ToDate.Date.AddDays(1) };
+                    "WHERE B.\"STATUS\" = 30";
+                var args = new List<object>();
+                if (filter.FromDate.HasValue)
+                {
+                    sql += " AND B.\"NGAY\" >= @from";
+                    args.Add("@from"); args.Add(filter.FromDate.Value.Date);
+                }
+                if (filter.ToDate.HasValue)
+                {
+                    sql += " AND B.\"NGAY\" < @toNext";
+                    args.Add("@toNext"); args.Add(filter.ToDate.Value.Date.AddDays(1));
+                }
                 if (!string.IsNullOrWhiteSpace(filter.NumberText))
                 {
                     sql += " AND B.\"NAME\" CONTAINING @num";

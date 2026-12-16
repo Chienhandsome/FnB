@@ -86,8 +86,8 @@ namespace Kazuko_FnB.UI
                 custId = null;
             return new QuoteFilter
             {
-                FromDate = _dtFrom.Value.Date,
-                ToDate = _dtTo.Value.Date,
+                FromDate = _dtFrom.NullableValue,
+                ToDate = _dtTo.NullableValue,
                 NumberText = _txtNumber.Text,
                 CustomerId = custId
             };
@@ -96,20 +96,34 @@ namespace Kazuko_FnB.UI
         public void Reload()
         {
             _loading = true;
+            string error = null;
             try
             {
-                _rows = _service.LoadQuotes(CurrentFilter());
-                _empty.Visible = _rows.Count == 0;
-                _empty.Text = _service.CanView
-                    ? "Không có phiếu báo giá nào trong khoảng lọc."
-                    : QuoteText.NoPermission;
+                _allRows = _service.LoadQuotes(CurrentFilter());
             }
             catch (DataAccessException ex)
             {
-                _rows = new List<QuoteListRow>();
-                _empty.Visible = true;
-                _empty.Text = "Không đọc được dữ liệu: " + ex.Message;
+                _allRows = new List<QuoteListRow>();
+                error = "Không đọc được dữ liệu: " + ex.Message;
             }
+            _filter.Invalidate();
+            ShowRows();
+            if (error != null)
+            {
+                _empty.Visible = true;
+                _empty.Text = error;
+            }
+        }
+
+        /// <summary>Đổ lưới từ các dòng đã nạp, sau khi áp các ô lọc thêm.</summary>
+        private void ShowRows()
+        {
+            _loading = true;
+            _rows = _filter.Apply(_allRows, r => r.Id);
+            _empty.Visible = _rows.Count == 0;
+            _empty.Text = _service.CanView
+                ? "Không có phiếu báo giá nào trong khoảng lọc."
+                : QuoteText.NoPermission;
             FillGrid();
             _count.Text = _rows.Count + " phiếu";
             _loading = false;
@@ -365,8 +379,7 @@ namespace Kazuko_FnB.UI
             _rightSplit.BackColor = Draw.StrongBorder(t);
             _rightSplit.Panel1.BackColor = t.Background;
             _rightSplit.Panel2.BackColor = t.Background;
-            foreach (FieldFrame f in _frames)
-                f.ApplyTheme(t, t.Background);
+            _filter.Panel.ApplyTheme(t, t.Background);
             _infoTabs.BackColor = t.Background;
             _infoTabs.ForeColor = t.Text;
             foreach (TabPage p in _infoTabs.TabPages)

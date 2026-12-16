@@ -13,6 +13,7 @@ namespace Kazuko_FnB.Data
     {
         private const string RecipeTable = "DDINHLUONG";
         private const string RecipeParent = "DMATHANGID";
+        private const int IdBatchSize = 200;
         private static readonly string[] RecipeColumns = { "NOTE", "DMATHANGID", "DVATTUID" };
 
         private static readonly HashSet<string> SystemColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -54,10 +55,82 @@ namespace Kazuko_FnB.Data
                             Text(child.Rows[0]["DESCRIPTION"], "Định lượng"), RecipeColumns, true));
                 }
 
-                foreach (CatalogFilterColumn c in setup.Columns)
-                    if (c.Kind == CatalogFilterKind.Choice && !setup.Choices.ContainsKey(c.RefTable))
-                        setup.Choices[c.RefTable] = ReadChoices(conn, c.RefTable);
                 return setup;
+            });
+        }
+
+        /// <summary>Chỉ nạp danh sách mục chọn cho các bảng tham chiếu đang thật sự dùng làm ô lọc (tránh đọc cả bảng lớn như TDONHANG).</summary>
+        public void LoadChoices(CatalogFilterSetup setup, ICollection<string> refTables)
+        {
+            if (setup == null || refTables == null || refTables.Count == 0)
+                return;
+            var need = new List<string>();
+            foreach (string table in refTables)
+            {
+                if (string.IsNullOrEmpty(table))
+                    continue;
+                string upper = table.ToUpperInvariant();
+                if (!setup.Choices.ContainsKey(upper) && !need.Contains(upper) && CatalogRepository.IsIdentifier(upper))
+                    need.Add(upper);
+            }
+            if (need.Count == 0)
+                return;
+            DbHelper.Read(_databasePath, conn =>
+            {
+                foreach (string table in need)
+                {
+                    if (CatalogRepository.TableExists(conn, table))
+                        setup.Choices[table] = ReadChoices(conn, table);
+                }
+                return true;
+            });
+        }
+
+        /// <summary>Chỉ đọc giá trị cột lọc cho đúng các bản ghi có ID trong danh sách, tham số hóa và chia lô (tránh đọc cả bảng chứng từ).</summary>
+        public CatalogFilterData LoadDataByIds(CatalogFilterSetup setup, ICollection<string> ids)
+        {
+            var data = new CatalogFilterData();
+            if (setup == null || ids == null || ids.Count == 0)
+                return data;
+            if (!CatalogRepository.IsIdentifier(setup.TableName))
+                return data;
+
+            var distinctIds = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string id in ids)
+                if (!string.IsNullOrEmpty(id) && seen.Add(id))
+                    distinctIds.Add(id);
+            if (distinctIds.Count == 0)
+                return data;
+
+            List<CatalogFilterColumn> main = setup.Columns.Where(c => !c.IsChild).ToList();
+            if (main.Count == 0)
+                return data;
+
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                string prefix = Select("ID", main, setup.TableName) + " WHERE \"ID\" IN (";
+                for (int offset = 0; offset < distinctIds.Count; offset += IdBatchSize)
+                {
+                    int take = Math.Min(IdBatchSize, distinctIds.Count - offset);
+                    var sql = new StringBuilder(prefix);
+                    var args = new object[take * 2];
+                    for (int i = 0; i < take; i++)
+                    {
+                        if (i > 0)
+                            sql.Append(", ");
+                        string param = "@id" + i;
+                        sql.Append(param);
+                        args[i * 2] = param;
+                        args[i * 2 + 1] = distinctIds[offset + i];
+                    }
+                    sql.Append(')');
+                    Read(conn, sql.ToString(), main, delegate(string id, Dictionary<string, object> values)
+                    {
+                        data.Rows[id] = values;
+                    }, args);
+                }
+                return data;
             });
         }
 
@@ -210,9 +283,9 @@ namespace Kazuko_FnB.Data
         }
 
         private static void Read(FbConnection conn, string sql, List<CatalogFilterColumn> columns,
-            Action<string, Dictionary<string, object>> add)
+            Action<string, Dictionary<string, object>> add, params object[] args)
         {
-            using (FbCommand cmd = DbHelper.Command(conn, null, sql))
+            using (FbCommand cmd = DbHelper.Command(conn, null, sql, args))
             using (FbDataReader r = cmd.ExecuteReader())
                 while (r.Read())
                 {

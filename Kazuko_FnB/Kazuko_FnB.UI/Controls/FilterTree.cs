@@ -418,13 +418,15 @@ namespace Kazuko_FnB.UI.Controls
             column.Controls.Add(tree);
             column.Controls.Add(title);
             column.Controls.Add(box);
-            column.SizeChanged += delegate
+            EventHandler fit = delegate
             {
                 int treeMin = tree._toolbar.Height + MinimumVisibleNodes * tree._tree.ItemHeight;
                 int free = column.ClientSize.Height - title.Height - treeMin;
                 int floor = Math.Min(filters.Height, tree._tree.ItemHeight * 3);
                 box.Height = Math.Max(floor, Math.Min(filters.Height, free));
             };
+            column.SizeChanged += fit;
+            filters.SizeChanged += fit; // ô lọc theo cấu hình: thêm, bớt ô thì chiều cao đổi
         }
 
         private void LayoutToolbar()

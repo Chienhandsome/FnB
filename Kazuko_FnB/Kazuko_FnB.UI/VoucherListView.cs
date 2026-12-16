@@ -28,9 +28,10 @@ namespace Kazuko_FnB.UI
         private readonly FormRepository _formRepo;
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
-        private readonly List<FieldFrame> _frames = new List<FieldFrame>();
-        private readonly DateBox _dtFrom = new DateBox();
-        private readonly DateBox _dtTo = new DateBox();
+        private readonly DateBox _dtFrom = new DateBox(true);
+        private readonly DateBox _dtTo = new DateBox(true);
+        private DocumentListFilter _filter;
+        private List<VoucherRow> _allRows = new List<VoucherRow>();
         private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
@@ -61,7 +62,6 @@ namespace Kazuko_FnB.UI
         private bool _loading;
         private bool _splitPlaced;
         private bool _rightSplitPlaced;
-        private int _filterPaneWidth;
 
         // Hook kiểm thử UI (selftest).
         internal bool SuppressPopup { get; set; }
@@ -142,7 +142,7 @@ namespace Kazuko_FnB.UI
             if (_splitPlaced)
                 return;
             float s = DeviceDpi / 96f;
-            int want = Math.Max((int)(300 * s), _filterPaneWidth);
+            int want = (int)(300 * s);
             if (_split.Width > want + (int)(240 * s))
             {
                 _split.SplitterDistance = want;
@@ -177,23 +177,6 @@ namespace Kazuko_FnB.UI
                 Font = headingFont
             };
 
-            string[] captions = { "Từ ngày", "Đến ngày", "Cửa hàng", "Tìm kiếm" };
-            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
-            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 4,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
-                Height = (int)(4 * 40 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < 4; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
             _dtFrom.Value = DateTime.Today.AddDays(-30);
             _dtTo.Value = DateTime.Today;
             _txtSearch.Placeholder = "Số phiếu, đối tượng, lý do...";
@@ -201,53 +184,79 @@ namespace Kazuko_FnB.UI
             _dtTo.Inner.KeyDown += OnKeyDown;
             _store.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
-            _store.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
+            _store.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
 
-            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
-            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
-            AddFilterRow(panel, 2, "Cửa hàng", _store, bodyFont, s);
-            AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, bodyFont, s);
-
             LoadStoreLookup();
-            BuildReasonTree(title, panel);
+            Control filters = BuildConfiguredFilters(s, title, bodyFont);
+            BuildReasonTree(title, filters);
         }
 
-        private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
+        /// <summary>Ô lọc theo cấu hình TTHUCHI, dưới đó là ô "Tìm kiếm" luôn hiện (không thuộc cấu hình).</summary>
+        private Control BuildConfiguredFilters(float s, Label title, Font font)
         {
-            var lbl = new Label
+            var host = new Panel();
+            var search = new TableLayoutPanel
             {
-                Text = caption,
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = font
+                Dock = DockStyle.Top,
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding((int)(8 * s), 0, (int)(8 * s), (int)(6 * s)),
+                Height = (int)(40 * s)
             };
-            var input = field as InputBox;
-            var date = field as DateBox;
-            if (input != null)
-                input.Inner.Font = font;
-            else if (date != null)
-                date.Inner.Font = font;
-            else
-                field.Font = font;
+            search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48f));
+            search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52f));
+            search.RowStyles.Add(new RowStyle(SizeType.Absolute, 34 * s));
+            _txtSearch.Inner.Font = AppFonts.Body(10f);
+            _txtSearch.Height = (int)(30 * s);
+            _txtSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            _txtSearch.Margin = Padding.Empty;
+            search.Controls.Add(new Label
+            {
+                Text = "Tìm kiếm",
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = AppFonts.Body(10f)
+            }, 0, 0);
+            search.Controls.Add(_txtSearch, 1, 0);
 
-            Control host = field;
-            if (date != null)
+            string function = _kind == VoucherKind.Income ? "Danh mục phiếu thu" : "Danh mục phiếu chi";
+            _filter = new DocumentListFilter(this, _session.DatabasePath, "TTHUCHI", function, _service.CanEdit);
+            _filter.Panel.ParentScrolls = true;
+            _filter.Panel.BindDate("NGAY", _dtFrom, _dtTo);
+            _filter.Panel.BindControl("DCUAHANGID", _store, delegate
             {
-                _frames.Add(date);
-            }
-            else if (field is ComboBox)
+                if (_store.Items.Count > 0)
+                    _store.SelectedIndex = 0;
+            });
+            _filter.Panel.FilterKeyDown += OnKeyDown;
+            _filter.Panel.CriteriaChanged += delegate { if (!_loading) ShowRows(); };
+            var header = new Label
             {
-                var frame = new FieldFrame(field, 0);
-                _frames.Add(frame);
-                host = frame;
-            }
-            host.Height = (int)(34 * s);
-            host.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            host.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
-            panel.Controls.Add(lbl, 0, row);
-            panel.Controls.Add(host, 1, row);
+                Text = "Điều kiện lọc",
+                Dock = DockStyle.Top,
+                Height = (int)(30 * s),
+                Padding = new Padding((int)(8 * s), 0, 0, 0),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = AppFonts.Body(10f)
+            };
+            EventHandler fit = delegate
+            {
+                _filter.Panel.Height = _filter.Panel.ContentHeight();
+                host.Height = header.Height + _filter.Panel.Height + search.Height;
+            };
+            _filter.FieldsChanged += fit;
+            _filter.Configured += delegate { Reload(); ApplyTheme(ThemeManager.Current); };
+            host.Width = (int)(300 * s); // để nút bánh răng neo đúng mép phải trước khi được dock
+            host.Controls.Add(search);
+            host.Controls.Add(_filter.Panel);
+            host.Controls.Add(header);
+            header.Width = host.Width;
+            _filter.AttachGear(header);
+            _filter.Load();
+            fit(this, EventArgs.Empty);
+            return host;
         }
 
         private void LoadStoreLookup()
@@ -448,17 +457,6 @@ namespace Kazuko_FnB.UI
                 if (sampleW > w) w = sampleW;
             }
             return w;
-        }
-
-        private static int MeasureMaxWidth(string[] texts, Font font, int pad)
-        {
-            int max = 0;
-            foreach (string t in texts)
-            {
-                int w = TextRenderer.MeasureText(t, font).Width + pad;
-                if (w > max) max = w;
-            }
-            return max;
         }
 
         private static void AddInfoLabel(TabPage page, string caption, Label value, int x, int y, int capW, float s, Font font)
