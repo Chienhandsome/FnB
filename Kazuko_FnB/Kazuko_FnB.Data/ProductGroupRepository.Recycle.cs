@@ -75,6 +75,7 @@ namespace Kazuko_FnB.Data
                     error = "Nhóm không còn tồn tại.";
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, id);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);

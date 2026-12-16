@@ -831,7 +831,15 @@
     <Compile Include="BookingPurposeCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="HierarchicalCatalogView.cs" />
     <Compile Include="BookingMethodCatalogView.cs" />
+    <Compile Include="AreaCatalogView.cs" />
+    <Compile Include="CustomerGroupCatalogView.cs" />
+    <Compile Include="ProductGroupCatalogView.cs" />
+    <Compile Include="SupplierGroupCatalogView.cs" />
+    <Compile Include="GiftVoucherGroupCatalogView.cs" />
+    <Compile Include="PrepaidCardGroupCatalogView.cs" />
+    <Compile Include="WifiGroupCatalogView.cs" />
     <Compile Include="Dialogs\BookingPurposeEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -2059,6 +2067,8 @@
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD2.cs" />
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD3.cs" />
     <Compile Include="Diagnostics\SelfTest.HopDanhMucD3.Part2.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD4.cs" />
+    <Compile Include="Diagnostics\SelfTest.HopDanhMucD4.Part2.cs" />
     <Compile Include="Touch\Touch3DSurface.cs" />
     <Compile Include="Touch\TouchButton.cs" />
     <Compile Include="Touch\TouchCheckBox.cs" />

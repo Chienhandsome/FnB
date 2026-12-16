@@ -63,7 +63,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink CustomerGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm khách hàng",
                 CatalogKeys.CustomerGroup,
                 CustomerTableName,
@@ -74,6 +74,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new CustomerGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { CustomerGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink Employees(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -95,7 +97,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink ProductGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm mặt hàng",
                 CatalogKeys.ProductGroup,
                 "DMATHANG",
@@ -106,6 +108,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new ProductGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { ProductGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink Suppliers(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -140,7 +144,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink SupplierGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm nhà cung cấp",
                 CatalogKeys.SupplierGroup,
                 SupplierText.TableName,
@@ -151,11 +155,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new SupplierGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { SupplierGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink GiftVoucherGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm voucher",
                 CatalogKeys.GiftVoucherGroup,
                 GiftVoucherText.TableName,
@@ -166,11 +172,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new GiftVoucherGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { GiftVoucherGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink PrepaidCardGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm thẻ trả trước",
                 CatalogKeys.PrepaidCardGroup,
                 PrepaidCardText.TableName,
@@ -181,11 +189,13 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new PrepaidCardGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { PrepaidCardGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink WifiGroups(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Nhóm wifi",
                 CatalogKeys.WifiGroup,
                 WifiPasswordText.TableName,
@@ -196,6 +206,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new WifiGroupEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { WifiGroupCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink Stores(UserSession session, Func<IList<LookupItem>> loadItems)
@@ -217,7 +229,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static LookupCatalogLink Areas(UserSession session, Func<IList<LookupItem>> loadItems)
         {
-            return Build(
+            LookupCatalogLink link = Build(
                 "Khu vực",
                 CatalogKeys.Area,
                 CatalogKeys.Room,
@@ -228,6 +240,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 {
                     return RunAddDialog(owner, delegate { return new AreaEditDialog(ResolveSession(session), null, null); }, dlg => dlg.SavedId);
                 });
+            link.OpenCatalog = delegate(IWin32Window owner) { AreaCatalogView.ShowCatalogDialog(owner, ResolveSession(session)); };
+            return link;
         }
 
         public static LookupCatalogLink Rooms(UserSession session, Func<IList<LookupItem>> loadItems)

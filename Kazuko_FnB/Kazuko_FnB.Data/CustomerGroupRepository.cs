@@ -14,6 +14,7 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class CustomerGroupRepository
     {
+        public const string TableName = "DNHOMKHACHHANG";
         private const int ActiveStatus = 30;
 
         private const string SelectColumns =
@@ -228,6 +229,7 @@ namespace Kazuko_FnB.Data
                     result.ErrorMessage = "Nhóm khách hàng không còn tồn tại.";
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, groupId);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);
@@ -237,6 +239,28 @@ namespace Kazuko_FnB.Data
                 result.Ok = true;
             });
             return result;
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        private static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
         }
 
         // ------------------------------------------------------------------ Nội bộ trong transaction

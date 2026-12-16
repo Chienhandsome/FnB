@@ -226,6 +226,20 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 return BookingMethodCatalogView.CreateHostDialog(session, null);
             }
+            if (string.Equals(id, "catalog:" + CatalogKeys.Area, StringComparison.OrdinalIgnoreCase))
+                return AreaCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.CustomerGroup, StringComparison.OrdinalIgnoreCase))
+                return CustomerGroupCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.ProductGroup, StringComparison.OrdinalIgnoreCase))
+                return ProductGroupCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.SupplierGroup, StringComparison.OrdinalIgnoreCase))
+                return SupplierGroupCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.GiftVoucherGroup, StringComparison.OrdinalIgnoreCase))
+                return GiftVoucherGroupCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.PrepaidCardGroup, StringComparison.OrdinalIgnoreCase))
+                return PrepaidCardGroupCatalogView.CreateHostDialog(session, null);
+            if (string.Equals(id, "catalog:" + CatalogKeys.WifiGroup, StringComparison.OrdinalIgnoreCase))
+                return WifiGroupCatalogView.CreateHostDialog(session, null);
             return null;
         }
 

@@ -67,6 +67,7 @@ namespace Kazuko_FnB.Data
                     error = PrepaidCardText.GroupNotFound;
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, groupId);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(existing.Name ?? "");

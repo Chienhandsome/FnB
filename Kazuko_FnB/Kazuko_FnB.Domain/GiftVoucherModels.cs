@@ -65,6 +65,7 @@ namespace Kazuko_FnB.Domain
         public string SortOrder { get; set; }
         public int ItemType { get; set; }
         public int AutoId { get; set; }
+        public string ImageId { get; set; }
         public int Status { get; set; }
         public string CreatedById { get; set; }
         public DateTime? CreatedAt { get; set; }

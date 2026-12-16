@@ -65,6 +65,7 @@ namespace Kazuko_FnB.Data
                     error = RoomText.AreaGone;
                     return;
                 }
+                ClearDefaultIfMatches(conn, tx, areaId);
                 if (auditEntriesFactory != null)
                 {
                     IEnumerable<ActivityLogEntry> entries = auditEntriesFactory(name);

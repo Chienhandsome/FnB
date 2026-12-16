@@ -13,12 +13,13 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class GiftVoucherGroupRepository
     {
+        public const string TableName = GiftVoucherText.GroupTableName;
         public const int ActiveStatus = GiftVoucherText.ActiveStatus;
 
         private static string SelectColumns =>
             "ID, NAME, NOTE, COALESCE(STATUS, 0) AS STATUS, USERMODIFIEDID, TIMEMODIFIED, TIMECREATED, " +
             "SORTORDER, USERCREATEDID, PARENTID, PARENTDIR, COALESCE(ITEMTYPE, 0) AS ITEMTYPE, " +
-            "COALESCE(AUTOID, 0) AS AUTOID";
+            "COALESCE(AUTOID, 0) AS AUTOID, SIMAGEID";
 
         private readonly string _databasePath;
 
@@ -170,7 +171,32 @@ namespace Kazuko_FnB.Data
 
         public static int DeleteIn(FbConnection conn, FbTransaction tx, string id)
         {
-            return DbHelper.Exec(conn, tx, "DELETE FROM DNHOMVOUCHER WHERE ID = @I", "@I", id);
+            int deleted = DbHelper.Exec(conn, tx, "DELETE FROM DNHOMVOUCHER WHERE ID = @I", "@I", id);
+            if (deleted > 0)
+                ClearDefaultIfMatches(conn, tx, id);
+            return deleted;
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
         }
 
         private static GiftVoucherGroupRow RowFrom(DataRow r)
@@ -189,7 +215,8 @@ namespace Kazuko_FnB.Data
                 ParentId = DbHelper.Str(r["PARENTID"]) ?? "",
                 ParentDir = DbHelper.Str(r["PARENTDIR"]) ?? "",
                 ItemType = DbHelper.Int(r["ITEMTYPE"]),
-                AutoId = DbHelper.Int(r["AUTOID"])
+                AutoId = DbHelper.Int(r["AUTOID"]),
+                ImageId = DbHelper.Str(r["SIMAGEID"])
             };
         }
     }

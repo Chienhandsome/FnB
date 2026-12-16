@@ -18,6 +18,7 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public sealed partial class AreaRepository
     {
+        public const string TableName = "DKHUVUC";
         private const int ActiveStatus = 30;
 
         /// <summary>ID của form "Hóa đơn bán hàng" — combo Mẫu hóa đơn chỉ liệt kê mẫu có SFORMID này (3.4).</summary>
@@ -225,6 +226,28 @@ namespace Kazuko_FnB.Data
                 DbHelper.Int(DbHelper.Scalar(conn, null,
                     "SELECT COUNT(*) FROM DBAN WHERE DKHUVUCID = @A AND STATUS = @S",
                     "@A", areaId, "@S", ActiveStatus)));
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", string.IsNullOrEmpty(id) ? null : id, "@T", TableName);
+            });
+        }
+
+        private static void ClearDefaultIfMatches(FbConnection conn, FbTransaction tx, string id)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", TableName, "@I", id);
         }
 
         private static bool IsNameTakenIn(FbConnection conn, FbTransaction tx, string name, string excludeId)
