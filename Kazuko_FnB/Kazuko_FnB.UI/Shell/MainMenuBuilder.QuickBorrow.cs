@@ -12,8 +12,9 @@ namespace Kazuko_FnB.UI
     {
         private static readonly Dictionary<string, string[]> QuickBorrowed = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            // Đơn khách đặt trước (nhóm Hoạt động, thẻ Hoạt động chưa có).
-            { "Khách hàng", new[] { "Khách đặt hàng" } },
+            // Đơn khách đặt trước (nhóm Hoạt động, thẻ Hoạt động chưa có); công nợ khách (Chiến chọn 16/12/2026,
+            // trùng thẻ Công nợ là chủ ý).
+            { "Khách hàng", new[] { "Khách đặt hàng", "Công nợ khách hàng" } },
             // Xem các lần thu nợ khách / trả nợ nhà cung cấp (nhóm Quỹ, thẻ Quỹ chưa có).
             { "Công nợ", new[] { "Danh mục phiếu thu", "Danh mục phiếu chi" } },
             // Điều chỉnh hóa đơn (liên quan phát hành lại HĐĐT) và mục menu ngoài "Từ xa" (S9, 14/12/2026).
