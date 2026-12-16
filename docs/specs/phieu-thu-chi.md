@@ -50,4 +50,4 @@
 - **T1. Định dạng số phiếu** `PT yy / 00000` suy từ một dòng dữ liệu mẫu (`PT20/00001`) và cách `GenerateNumber` các màn khác; chưa thấy mã gốc sinh số cho `TTHUCHI`. Nếu lệch thì chỉ đổi hàm sinh.
 - **T2. Phiếu có `TDONHANGID`/`TDATHANGID` không sửa/xóa ở màn này** (an toàn: không phá liên kết bill/cọc). App gốc có thể cho sửa; chưa kiểm.
 - **T3. Chi tiền mặt làm quỹ âm:** mặc định **chặn** (cùng tinh thần chốt 26/11 cho âm kho: chặn mặc định), nêu số dư hiện có; cấu hình toàn hệ thống cho phép sẽ thêm sau. App gốc có chặn hay không chưa kiểm.
-- **T4. Xóa cứng** (theo luật dự án "xóa cứng cả app") kèm lưu vết.
+- **T4. Xóa cứng** (theo luật dự án "xóa cứng cả app") kèm lưu vết. Đã đổi 16/12: chuyển thùng rác, xem `thung-rac-phieu-thu-chi.md`.
