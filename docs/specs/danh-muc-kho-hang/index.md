@@ -14,7 +14,7 @@ Xem, thêm, sửa, xóa kho với cùng trường và ràng buộc như app gố
 
 ## Phạm vi
 
-- **Làm:** màn lưới, hộp thoại thêm/sửa, quyền.
+- **Làm:** hộp danh mục dạng cây phẳng như app gốc (đã duyệt 16/12; `giao-dien.md` thắng chỗ nói về lưới ở các file khác), hộp thêm/sửa, quyền.
 - **Không làm:** phiếu nhập, xuất, chuyển, kiểm kê; tồn kho; luật kiểm tồn khi bán (cờ âm kho chỉ được **lưu**, việc áp dụng thuộc spec bán hàng và kho).
 - App gốc chặn màn này khi bản quyền dưới mức "chuyên nghiệp" (`SharedCode`, kiểm `licMode < 3`). Bản mới không dựng cơ chế bản quyền.
 

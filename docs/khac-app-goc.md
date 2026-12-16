@@ -82,3 +82,7 @@ Gom từ mục "Chỗ khác app gốc" của các spec trong `docs/specs/` (13/1
 - Đợt 4: chưa đối chiếu app gốc.
 - Hộp trừ điểm: bỏ tên người sót; form khách chưa có Trước, Sau, Tạo mới, Sao chép, Xóa, Lưu & Mới.
 - Ghi chú món: đọc được ghi chú định dạng của bản desktop (gốc chỉ chữ thô).
+
+## Danh mục kho hàng (16/12)
+- Không thư mục, thư mục con, phân cách; dòng app gốc đã tạo bị bỏ qua.
+- Chưa làm Sắp xếp theo, Sao chép, Đổi tên tại chỗ, Biểu tượng, Thuộc tính.
