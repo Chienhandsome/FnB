@@ -149,36 +149,6 @@ namespace Kazuko_FnB.Data
             }
         }
 
-        public List<StoreRecord> GetStores(string userId)
-        {
-            return DbHelper.Guard(() => GetStoresCore(userId));
-        }
-
-        private List<StoreRecord> GetStoresCore(string userId)
-        {
-            var list = new List<StoreRecord>();
-            using (var conn = KazukoConnection.Open(_databasePath))
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText =
-                    "SELECT C.ID, C.NAME, C.DKHOHANGID FROM TNGUOIDUNGTHEOCUAHANG T " +
-                    "INNER JOIN DCUAHANG C ON C.ID = T.DCUAHANGID " +
-                    "WHERE T.SUSERID = @UserId ORDER BY C.NAME";
-                cmd.Parameters.Add("@UserId", FbDbType.VarChar).Value = userId;
-                using (var r = cmd.ExecuteReader())
-                {
-                    while (r.Read())
-                        list.Add(new StoreRecord
-                        {
-                            Id = AsString(r[0]),
-                            Name = AsString(r[1]),
-                            DefaultWarehouseId = AsString(r[2])
-                        });
-                }
-            }
-            return list;
-        }
-
         private static string AsString(object v)
         {
             return v == null || v is DBNull ? null : v.ToString();

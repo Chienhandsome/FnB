@@ -39,7 +39,8 @@ namespace Kazuko_FnB.Services
                     return Fail(LoginResultCode.NoLoginPermission, "Bạn không có quyền đăng nhập.");
                 }
 
-                List<StoreRecord> stores = repo.GetStores(u.Id);
+                // Cùng luật với StoreService.RefreshSessionStores (danh-muc-cua-hang/nghiep-vu.md §3).
+                List<StoreRecord> stores = new StoreRepository(databasePath).LoadSessionStores(u.Id, u.IsAdmin);
                 string groupName = repo.GetGroupName(u.GroupId);
                 TryLogLogin(databasePath, account, u.Id, AuditText.LoginSucceeded());
                 return new LoginResult
