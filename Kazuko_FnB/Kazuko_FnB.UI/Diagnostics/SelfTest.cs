@@ -1085,8 +1085,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                 BookingCustomerInfo cust = bookingRepo.LoadCustomer(customerId);
                 Check("LoadCustomer đúng tên", cust != null && cust.Name == "KHÁCH THỬ KĐH", cust == null ? "null" : cust.Name);
 
+                string expectedNum1 = PredictNextBookingNumberSql(db, DateTime.Today, 1);
+                string expectedNum2 = PredictNextBookingNumberSql(db, DateTime.Today, 2);
                 string number = bookingRepo.GenerateNumber();
-                Check("Sinh số phiếu DH26/00001 trên DB trống", number == "DH26/00001", number);
+                Check("Sinh số phiếu đặt hàng kế tiếp theo dữ liệu hiện có", number == expectedNum1,
+                    "actual=" + number + ", expected=" + expectedNum1);
                 var lines = new List<BookingLine>
                 {
                     new BookingLine { ProductId = productId, ProductName = "MẶT HÀNG THỬ KĐH", UnitId = unitId, UnitName = units[0].Name, Quantity = 2m, Price = 30000m, DiscountPct = 0m, Amount = 60000m }
@@ -1134,7 +1137,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 retryId = r2.SavedId;
                 if (retryId == null)
                     return;
-                Check("Hồi quy: số mới là DH26/00002", retry.Name == "DH26/00002", retry.Name);
+                Check("Hồi quy: số mới tăng kế tiếp sau phiếu vừa lưu", retry.Name == expectedNum2,
+                    "actual=" + retry.Name + ", expected=" + expectedNum2);
 
                 // Đoàn: thêm bàn → 2 dòng cùng GUID, chi tiết chép sang cả 2 dòng.
                 BookingRow retryBack = bookingRepo.LoadBooking(retryId);
@@ -1386,12 +1390,12 @@ namespace Kazuko_FnB.UI.Diagnostics
             var calRepo = new BookingCalendarRepository(db);
             var bookingRepo = new BookingRepository(db);
             var formRepo = new FormRepository(db);
+            CalendarBaselineSql baseline = ReadCalendarBaselineSql(db, from, days);
             CalendarData before = calRepo.LoadCalendar(from, days, "");
-            Check("Lịch DB trống ban đầu: 0 loại, 0 phòng, 0 thanh (DEMO)",
-                before.Types.Count == 0 && before.Rooms.Count == 0 && before.Bars.Count == 0,
-                before.Types.Count + "/" + before.Rooms.Count + "/" + before.Bars.Count);
-            if (before.Types.Count != 0 || before.Rooms.Count != 0 || before.Bars.Count != 0)
-                return;
+            Check("Lịch ban đầu khớp dữ liệu hiện có (loại/phòng/thanh)",
+                before.Types.Count == baseline.TypeCount && before.Rooms.Count == baseline.RoomCount && before.Bars.Count == baseline.BarCount,
+                "actual=" + before.Types.Count + "/" + before.Rooms.Count + "/" + before.Bars.Count
+                + ", expected=" + baseline.TypeCount + "/" + baseline.RoomCount + "/" + baseline.BarCount);
             int existingRooms = CountActiveRoomsSql(db);
             int expectedTotalRooms = existingRooms + 4;
             string typeVip = DbHelper.NewId();
@@ -1450,19 +1454,26 @@ namespace Kazuko_FnB.UI.Diagnostics
                     return;
 
                 CalendarData loaded = calRepo.LoadCalendar(from, days, "");
+                int idxVip = loaded.Types.FindIndex(t => t.Id == typeVip);
+                int idxThuong = loaded.Types.FindIndex(t => t.Id == typeThuong);
                 Check("Lịch tải lưới: 2 loại theo SORTORDER",
-                    loaded.Types.Count == 2 && loaded.Types[0].Id == typeVip && loaded.Types[1].Id == typeThuong);
+                    loaded.Types.Count == baseline.TypeCount + 2 && idxVip >= 0 && idxThuong >= 0 && idxVip < idxThuong,
+                    "n=" + loaded.Types.Count + ", exp=" + (baseline.TypeCount + 2) + ", idx=" + idxVip + "/" + idxThuong);
                 Check("Lịch tải lưới: màu loại VIP/Thường đúng ARGB",
-                    loaded.Types[0].ForeColorArgb == -16777216 && loaded.Types[0].BackColorArgb == -1 &&
-                    loaded.Types[1].ForeColorArgb == -1 && loaded.Types[1].BackColorArgb == -65536);
+                    idxVip >= 0 && idxThuong >= 0 &&
+                    loaded.Types[idxVip].ForeColorArgb == -16777216 && loaded.Types[idxVip].BackColorArgb == -1 &&
+                    loaded.Types[idxThuong].ForeColorArgb == -1 && loaded.Types[idxThuong].BackColorArgb == -65536);
                 Check("Lịch tải lưới: 3 phòng có loại (phòng không loại không hiện)",
-                    loaded.Rooms.Count == 3 && loaded.Rooms.Exists(r => r.Id == room1Id) &&
-                    loaded.Rooms.Exists(r => r.Id == room2Id) && loaded.Rooms.Exists(r => r.Id == room3Id));
+                    loaded.Rooms.Count == baseline.RoomCount + 3 && loaded.Rooms.Exists(r => r.Id == room1Id) &&
+                    loaded.Rooms.Exists(r => r.Id == room2Id) && loaded.Rooms.Exists(r => r.Id == room3Id) &&
+                    !loaded.Rooms.Exists(r => r.Id == room4Id),
+                    "n=" + loaded.Rooms.Count + ", exp=" + (baseline.RoomCount + 3));
                 Check("Lịch tải lưới: tổng số phòng = P + 4 (kể cả phòng không loại)",
                     loaded.TotalRooms == expectedTotalRooms,
                     "actual=" + loaded.TotalRooms + ", expected=" + expectedTotalRooms + " (P=" + existingRooms + ")");
-                Check("Lịch tải lưới: 4 thanh (B3 bao trùm không hiện)", loaded.Bars.Count == 4,
-                    loaded.Bars.Count.ToString());
+                Check("Lịch tải lưới: thêm 4 thanh so với ban đầu (B3 bao trùm không hiện)",
+                    loaded.Bars.Count == baseline.BarCount + 4,
+                    "actual=" + loaded.Bars.Count + ", expected=" + (baseline.BarCount + 4));
                 Check("Lịch tải lưới: B3 không có trong danh sách", !loaded.Bars.Exists(b => b.Id == b3Id));
                 Check("Lịch tải lưới: B4 có (DENNGAY trong cửa sổ)", loaded.Bars.Exists(b => b.Id == b4Id));
                 CalendarData vipOnly = calRepo.LoadCalendar(from, days, typeVip);
@@ -1474,11 +1485,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     "actual=" + vipOnly.TotalRooms + ", expected=" + expectedTotalRooms + " (P=" + existingRooms + ")");
 
                 BookingCalendarRules.CalendarTotals lt = BookingCalendarRules.BuildTotals(loaded, from, days);
-                Check("Lịch tổng trên DB: Đã bán [1,2,3,1,0,0,0]",
-                    lt.SoldPerDay[0] == 1 && lt.SoldPerDay[1] == 2 && lt.SoldPerDay[2] == 3 &&
-                    lt.SoldPerDay[3] == 1 && lt.SoldPerDay[4] == 0,
-                    string.Join(",", Array.ConvertAll(lt.SoldPerDay, i => i.ToString())));
-                CheckCalendarTotalsOnDb(lt, existingRooms);
+                CheckCalendarTotalsOnDb(lt, existingRooms, baseline.SoldPerDay);
                 Check("Lịch tổng trên DB: hàng nhóm VIP ngày 2 = 2, Thường ngày 2 = 1",
                     lt.SoldPerDayByType[typeVip][2] == 2 && lt.SoldPerDayByType[typeThuong][2] == 1);
                 Check("Lịch tổng trên DB: cột Tổng bàn 1 = 2, bàn 2 = 1, bàn 3 = 0",

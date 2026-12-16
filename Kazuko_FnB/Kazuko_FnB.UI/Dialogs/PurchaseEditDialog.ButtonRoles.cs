@@ -26,11 +26,98 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnExportExcel.Width = MeasureDetailRoleButtonWidth(_btnExportExcel, _btnExportExcel.Width, s, 26);
 
             // Chạy sau ThemedDialog.Load → ApplyDialogTheme (nút danger đã in đậm, khung đã có ClientSize thật).
+            Action applyResponsiveSearchRow = CreateResponsiveSearchRowUpdater(split, searchRow, s);
             Load += delegate
             {
                 EnsureSearchRowHasRoom(split, searchRow, lineFlow, s);
+                applyResponsiveSearchRow();
+                if (split != null)
+                    split.Panel1.SizeChanged += delegate { applyResponsiveSearchRow(); };
                 if (lineFlow != null)
                     ToolbarFit.Attach(lineFlow);
+            };
+        }
+
+        /// <summary>
+        /// Khi Panel1 hẹp (ví dụ hộp 1320×760 ở 125% DPI) thì tách hàng tìm sang 2 dòng để ô Tìm (F3) và ô ĐVT
+        /// đủ rộng và nút Thêm không bị cắt/tràn; khi Panel1 đủ rộng (phóng to 1920 ngang) giữ nguyên bố cục 1 dòng.
+        /// </summary>
+        private Action CreateResponsiveSearchRowUpdater(SplitContainer split, TableLayoutPanel searchRow, float s)
+        {
+            if (split == null || searchRow == null || searchRow.ColumnStyles.Count <= 5)
+                return delegate { };
+
+            var lblSearch = searchRow.GetControlFromPosition(0, 0) as Label;
+            var lblQty = searchRow.GetControlFromPosition(2, 0) as Label;
+            if (lblSearch == null || lblQty == null)
+                return delegate { };
+
+            float col0W = searchRow.ColumnStyles[0].Width;
+            float col2W = searchRow.ColumnStyles[2].Width;
+            float col3W = searchRow.ColumnStyles[3].Width;
+            float col5W = searchRow.ColumnStyles[5].Width;
+            int oneRowH = searchRow.Height;
+            int twoRowH = (int)(80 * s);
+            int oneRowMinW = (int)Math.Ceiling(col0W + col2W + col3W + col5W + searchRow.Padding.Horizontal)
+                + (int)Math.Ceiling(140 * s);
+            bool isTwoRow = false;
+
+            return delegate
+            {
+                int panelW = split.Panel1.ClientSize.Width;
+                if (panelW <= 0)
+                    return;
+                bool wantTwoRow = panelW < oneRowMinW;
+                if (wantTwoRow == isTwoRow)
+                    return;
+                isTwoRow = wantTwoRow;
+
+                searchRow.SuspendLayout();
+                searchRow.Controls.Clear();
+                searchRow.ColumnStyles.Clear();
+                searchRow.RowStyles.Clear();
+                if (wantTwoRow)
+                {
+                    searchRow.ColumnCount = 4;
+                    searchRow.RowCount = 2;
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(col0W, col2W)));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col3W));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col5W));
+                    searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+                    searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+                    lblQty.TextAlign = ContentAlignment.MiddleLeft;
+                    searchRow.Controls.Add(lblSearch, 0, 0);
+                    searchRow.Controls.Add(_txtSearch, 1, 0);
+                    searchRow.SetColumnSpan(_txtSearch, 3);
+                    searchRow.Controls.Add(lblQty, 0, 1);
+                    searchRow.Controls.Add(_numQty, 1, 1);
+                    searchRow.Controls.Add(_cboAddUnit, 2, 1);
+                    searchRow.Controls.Add(_btnAddProduct, 3, 1);
+                    searchRow.Height = twoRowH;
+                }
+                else
+                {
+                    searchRow.ColumnCount = 6;
+                    searchRow.RowCount = 1;
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col0W));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60f));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col2W));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col3W));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
+                    searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, col5W));
+                    searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+                    lblQty.TextAlign = ContentAlignment.MiddleRight;
+                    searchRow.Controls.Add(lblSearch, 0, 0);
+                    searchRow.Controls.Add(_txtSearch, 1, 0);
+                    searchRow.Controls.Add(lblQty, 2, 0);
+                    searchRow.Controls.Add(_numQty, 3, 0);
+                    searchRow.Controls.Add(_cboAddUnit, 4, 0);
+                    searchRow.Controls.Add(_btnAddProduct, 5, 0);
+                    searchRow.Height = oneRowH;
+                }
+                searchRow.ResumeLayout(true);
+                split.Panel1.PerformLayout();
             };
         }
 

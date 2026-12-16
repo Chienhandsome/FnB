@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 using FirebirdSql.Data.FirebirdClient;
@@ -203,7 +204,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && view.TotalValueLabelForTest.Text == "158.000"
                         && view.TaxValueLabelForTest.Text == "11.703,7037";
 
-                    // Gõ ô tìm "Alpha" trên InputBox thật -> còn 1 dòng HD-C01, 4 ô tổng đổi theo.
+                    // Gõ ô tìm "Alpha" trên InputBox thật -> còn 1 dòng 9100001, 4 ô tổng đổi theo.
                     view.SearchBoxForTest.Text = "Alpha";
                     Application.DoEvents();
                     bool searchOk = view.GridForTest.Rows.Count == 1
@@ -212,7 +213,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && view.TotalValueLabelForTest.Text == "50.000"
                         && view.TaxValueLabelForTest.Text == "3.703,7037";
 
-                    // Xóa ô tìm, về trạng thái Tất cả, lọc Cửa hàng B -> còn 1 dòng HD-C02, 4 ô tổng đổi theo.
+                    // Xóa ô tìm, về trạng thái Tất cả, lọc Cửa hàng B -> còn 1 dòng 9100002, 4 ô tổng đổi theo.
                     view.SearchBoxForTest.Text = "";
                     HddtKzposCSelectComboText(view.StatusComboForTest, "Tất cả");
                     bool selStoreB = HddtKzposCSelectStore(view.StoreComboForTest, storeB);
@@ -248,10 +249,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && HeadersMatch(snap, VisibleGridHeaders(view.GridForTest))
                         && snap.RowCount == CountVisibleGridRows(view.GridForTest) + 1
                         && snap.RowCount == 3
-                        && XlsSheetContainsSubstring(snap, "HD-C01")
-                        && XlsSheetContainsSubstring(snap, "HD-C02")
-                        && !XlsSheetContainsSubstring(snap, "HD-C03")
-                        && !XlsSheetContainsSubstring(snap, "HD-C05");
+                        && XlsSheetContainsSubstring(snap, "9100001")
+                        && XlsSheetContainsSubstring(snap, "9100002")
+                        && !XlsSheetContainsSubstring(snap, "9100003")
+                        && !XlsSheetContainsSubstring(snap, "9100005");
 
                     Check("hddt-kzpos-c §2.6 Xuất Excel: xuất đúng số dòng lưới đang lọc, tên file có HDDT và khoảng ngày",
                         excelFilteredOk,
@@ -322,21 +323,21 @@ namespace Kazuko_FnB.UI.Diagnostics
             {
                 DbHelper.Exec(conn, tx, "INSERT INTO DCUAHANG (ID, NAME, STATUS, USERCREATEDID) VALUES (@I, @N, 30, 'selftest-c')", "@I", storeA, "@N", "Cửa hàng A");
                 DbHelper.Exec(conn, tx, "INSERT INTO DCUAHANG (ID, NAME, STATUS, USERCREATEDID) VALUES (@I, @N, 30, 'selftest-c')", "@I", storeB, "@N", "Cửa hàng B");
-                HddtKzposCInsertBill(conn, tx, "B-C01", "HD-C01", sampleDay.AddHours(9), storeA, 50000m);
-                HddtKzposCInsertBill(conn, tx, "B-C02", "HD-C02", sampleDay.AddHours(10), storeB, 108000m);
-                HddtKzposCInsertBill(conn, tx, "B-C03", "HD-C03", sampleDay.AddHours(11), storeA, 220000m);
-                HddtKzposCInsertBill(conn, tx, "B-C04", "HD-C04", sampleDay.AddHours(12), storeA, 33000m);
-                HddtKzposCInsertBill(conn, tx, "B-C05", "HD-C05", sampleDay.AddHours(13), storeA, 75000m);
+                HddtKzposCInsertBill(conn, tx, "B-C01", 9100001, sampleDay.AddHours(9), storeA, 50000m);
+                HddtKzposCInsertBill(conn, tx, "B-C02", 9100002, sampleDay.AddHours(10), storeB, 108000m);
+                HddtKzposCInsertBill(conn, tx, "B-C03", 9100003, sampleDay.AddHours(11), storeA, 220000m);
+                HddtKzposCInsertBill(conn, tx, "B-C04", 9100004, sampleDay.AddHours(12), storeA, 33000m);
+                HddtKzposCInsertBill(conn, tx, "B-C05", 9100005, sampleDay.AddHours(13), storeA, 75000m);
             });
 
             var repo = new EInvoiceRepository(EInvoiceStore.EnsureCreated(mainDbPath));
             // Bill 1 từng có HĐ cũ Đã bị thay thế (990.000) và HĐ thay thế Thành công số lẻ 46.296,2963.
-            HddtKzposCInsertRec(repo, "R-C01-OLD", "B-C01", "HD-C01", sampleDay.AddHours(9), storeA, 1, "0000001", EInvoiceStatus.Replaced, 900000m, 90000m, 990000m, "Cty Alpha", null, null);
-            HddtKzposCInsertRec(repo, "R-C01-NEW", "B-C01", "HD-C01", sampleDay.AddHours(9).AddMinutes(5), storeA, 2, "0000002", EInvoiceStatus.Succeeded, 46296.2963m, 3703.7037m, 50000m, "Cty Alpha", "R-C01-OLD", null);
+            HddtKzposCInsertRec(repo, "R-C01-OLD", "B-C01", "9100001", sampleDay.AddHours(9), storeA, 1, "0000001", EInvoiceStatus.Replaced, 900000m, 90000m, 990000m, "Cty Alpha", null, null);
+            HddtKzposCInsertRec(repo, "R-C01-NEW", "B-C01", "9100001", sampleDay.AddHours(9).AddMinutes(5), storeA, 2, "0000002", EInvoiceStatus.Succeeded, 46296.2963m, 3703.7037m, 50000m, "Cty Alpha", "R-C01-OLD", null);
             // Bill 2 Thành công (cửa hàng B); Bill 3 Đã bị thay thế; Bill 4 Lỗi; Bill 5 chưa xuất.
-            HddtKzposCInsertRec(repo, "R-C02", "B-C02", "HD-C02", sampleDay.AddHours(10), storeB, 1, "0000003", EInvoiceStatus.Succeeded, 100000m, 8000m, 108000m, "Cty Beta", null, null);
-            HddtKzposCInsertRec(repo, "R-C03", "B-C03", "HD-C03", sampleDay.AddHours(11), storeA, 1, "0000004", EInvoiceStatus.Replaced, 200000m, 20000m, 220000m, "Cty Cu", null, null);
-            HddtKzposCInsertRec(repo, "R-C04", "B-C04", "HD-C04", sampleDay.AddHours(12), storeA, 1, null, EInvoiceStatus.Failed, 30000m, 3000m, 33000m, "Cty Loi", null, "Lỗi kết nối mẫu");
+            HddtKzposCInsertRec(repo, "R-C02", "B-C02", "9100002", sampleDay.AddHours(10), storeB, 1, "0000003", EInvoiceStatus.Succeeded, 100000m, 8000m, 108000m, "Cty Beta", null, null);
+            HddtKzposCInsertRec(repo, "R-C03", "B-C03", "9100003", sampleDay.AddHours(11), storeA, 1, "0000004", EInvoiceStatus.Replaced, 200000m, 20000m, 220000m, "Cty Cu", null, null);
+            HddtKzposCInsertRec(repo, "R-C04", "B-C04", "9100004", sampleDay.AddHours(12), storeA, 1, null, EInvoiceStatus.Failed, 30000m, 3000m, 33000m, "Cty Loi", null, "Lỗi kết nối mẫu");
         }
 
         private static void HddtKzposCInsertRec(
@@ -383,12 +384,13 @@ namespace Kazuko_FnB.UI.Diagnostics
             });
         }
 
-        private static void HddtKzposCInsertBill(FbConnection conn, FbTransaction tx, string id, string billNo, DateTime date, string storeId, decimal total)
+        private static void HddtKzposCInsertBill(FbConnection conn, FbTransaction tx, string id, int billNo, DateTime date, string storeId, decimal total)
         {
+            string billText = billNo.ToString(CultureInfo.InvariantCulture);
             DbHelper.Exec(conn, tx,
                 "INSERT INTO TDONHANG (ID, NAME, SOHD, LOAI, STATUS, DATHANHTOAN, NGAY, GIOTHANHTOAN, TONGCONG, TIENMAT, DCUAHANGID, USERCREATEDID, TIMECREATED) " +
                 "VALUES (@I, @N, @S, 0, 30, 30, @D, @D, @T, @T, @ST, 'selftest-c', @D)",
-                "@I", id, "@N", billNo, "@S", billNo, "@D", date, "@T", total, "@ST", storeId);
+                "@I", id, "@N", billText, "@S", billNo, "@D", date, "@T", total, "@ST", storeId);
         }
 
         private static bool HddtKzposCSelectComboText(ComboBox combo, string text)

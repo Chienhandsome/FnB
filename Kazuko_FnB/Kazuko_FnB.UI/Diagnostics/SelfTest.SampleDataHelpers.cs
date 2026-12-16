@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
@@ -119,34 +121,158 @@ namespace Kazuko_FnB.UI.Diagnostics
                 DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM DBAN WHERE STATUS = 30")));
         }
 
-        private static void CheckCalendarTotalsOnDb(BookingCalendarRules.CalendarTotals lt, int existingRooms)
+        private static string PredictNextBookingNumberSql(string db, DateTime date, int offset)
         {
-            int expectedTotalRooms = existingRooms + 4;
-            int[] baseRemaining = { 3, 2, 1, 3, 4, 4, 4 };
-            bool remainingOk = lt.RemainingPerDay != null && lt.RemainingPerDay.Length == 7;
-            if (remainingOk)
+            DateTime d = date.Date;
+            return DbHelper.Read(db, conn =>
             {
-                for (int d = 0; d < 7; d++)
+                object rawTpl = DbHelper.Scalar(conn, null,
+                    "SELECT FIRST 1 NOTEMPLATE FROM STABLEDESC WHERE NAME = 'TDATHANG' AND STATUS = 30");
+                string template = DbHelper.Str(rawTpl);
+                if (string.IsNullOrWhiteSpace(template))
+                    template = DocumentNumberCatalog.Get(DocumentNumberKind.Booking).DefaultTemplate;
+
+                DocumentNumberPattern pattern = DocumentNumber.Parse(template, d);
+                var args = new List<object> { "@Len", pattern.ExpectedLength };
+                var where = new List<string>
                 {
-                    if (lt.RemainingPerDay[d] != baseRemaining[d] + existingRooms)
+                    "NAME IS NOT NULL",
+                    "CHAR_LENGTH(NAME) = @Len"
+                };
+                if (pattern.Prefix.Length > 0)
+                {
+                    where.Add("NAME STARTING WITH @Prefix");
+                    args.Add("@Prefix");
+                    args.Add(pattern.Prefix);
+                }
+                if (pattern.HasYear)
+                {
+                    where.Add("EXTRACT(YEAR FROM NGAY) = @Yr");
+                    args.Add("@Yr");
+                    args.Add(d.Year);
+                }
+                if (pattern.HasMonth)
+                {
+                    where.Add("EXTRACT(MONTH FROM NGAY) = @Mo");
+                    args.Add("@Mo");
+                    args.Add(d.Month);
+                }
+                if (pattern.HasDay)
+                {
+                    where.Add("EXTRACT(DAY FROM NGAY) = @Dy");
+                    args.Add("@Dy");
+                    args.Add(d.Day);
+                }
+                DataTable dt = DbHelper.Table(conn, null,
+                    "SELECT NAME FROM TDATHANG WHERE " + string.Join(" AND ", where.ToArray()),
+                    args.ToArray());
+                int maxSeq = 0;
+                foreach (DataRow row in dt.Rows)
+                {
+                    int seq = pattern.ExtractSequence(DbHelper.Str(row[0]), true);
+                    if (seq > maxSeq)
+                        maxSeq = seq;
+                }
+                return pattern.FormatSequence(maxSeq + offset);
+            });
+        }
+
+        private sealed class CalendarBaselineSql
+        {
+            public int TypeCount;
+            public int RoomCount;
+            public int BarCount;
+            public int[] SoldPerDay;
+        }
+
+        private static CalendarBaselineSql ReadCalendarBaselineSql(string db, DateTime from, int days)
+        {
+            DateTime to = from.AddDays(days - 1);
+            return DbHelper.Read(db, conn =>
+            {
+                var baseline = new CalendarBaselineSql
+                {
+                    TypeCount = DbHelper.Int(DbHelper.Scalar(conn, null,
+                        "SELECT COUNT(*) FROM DLOAIPHONG WHERE STATUS = 30")),
+                    RoomCount = DbHelper.Int(DbHelper.Scalar(conn, null,
+                        "SELECT COUNT(*) FROM DBAN B INNER JOIN DLOAIPHONG T ON T.ID = B.DLOAIPHONGID AND T.STATUS = 30 WHERE B.STATUS = 30")),
+                    SoldPerDay = new int[days]
+                };
+                var booked = new HashSet<string>(StringComparer.Ordinal);
+                using (FbCommand cmd = new FbCommand(
+                    "SELECT A.DBANID, A.TUNGAY, A.DENNGAY " +
+                    "FROM TDATHANG A INNER JOIN DBAN B ON B.ID = A.DBANID " +
+                    "WHERE A.STATUS = 30 AND (A.TUNGAY BETWEEN @from AND @to OR A.DENNGAY BETWEEN @from AND @to)", conn))
+                {
+                    cmd.Parameters.Add("@from", FbDbType.TimeStamp).Value = from;
+                    cmd.Parameters.Add("@to", FbDbType.TimeStamp).Value = to;
+                    using (FbDataReader r = cmd.ExecuteReader())
                     {
-                        remainingOk = false;
-                        break;
+                        while (r.Read())
+                        {
+                            baseline.BarCount++;
+                            if (r.IsDBNull(0) || r.IsDBNull(1) || r.IsDBNull(2))
+                                continue;
+                            string roomId = r.GetString(0);
+                            DateTime tuNgay = r.GetDateTime(1);
+                            DateTime denNgay = r.GetDateTime(2);
+                            int first, last;
+                            if (!BookingCalendarRules.TryClipBar(tuNgay, denNgay, from, days, out first, out last))
+                                continue;
+                            for (int day = first; day <= last; day++)
+                            {
+                                string key = roomId + "|" + day.ToString(CultureInfo.InvariantCulture);
+                                if (booked.Add(key))
+                                    baseline.SoldPerDay[day]++;
+                            }
+                        }
                     }
                 }
+                return baseline;
+            });
+        }
+
+        private static void CheckCalendarTotalsOnDb(BookingCalendarRules.CalendarTotals lt, int existingRooms, int[] baselineSoldPerDay)
+        {
+            int expectedTotalRooms = existingRooms + 4;
+            int[] addedSold = { 1, 2, 3, 1, 0, 0, 0 };
+            var expectedSold = new int[7];
+            var expectedRemaining = new int[7];
+            for (int d = 0; d < 7; d++)
+            {
+                int baseSold = baselineSoldPerDay != null && d < baselineSoldPerDay.Length ? baselineSoldPerDay[d] : 0;
+                expectedSold[d] = baseSold + addedSold[d];
+                expectedRemaining[d] = expectedTotalRooms - expectedSold[d];
             }
+
+            bool soldOk = lt.SoldPerDay != null && lt.SoldPerDay.Length == 7;
+            for (int d = 0; soldOk && d < 7; d++)
+                if (lt.SoldPerDay[d] != expectedSold[d])
+                    soldOk = false;
+            string actualSoldStr = lt.SoldPerDay == null
+                ? "null"
+                : string.Join(",", Array.ConvertAll(lt.SoldPerDay, i => i.ToString(CultureInfo.InvariantCulture)));
+            string expectedSoldStr = string.Join(",", Array.ConvertAll(expectedSold, i => i.ToString(CultureInfo.InvariantCulture)));
+            Check("Lịch tổng trên DB: Đã bán khớp ban đầu + [1,2,3,1,0,0,0] đủ 7 ngày",
+                soldOk,
+                "actual=[" + actualSoldStr + "], expected=[" + expectedSoldStr + "]");
+
+            bool remainingOk = lt.RemainingPerDay != null && lt.RemainingPerDay.Length == 7;
+            for (int d = 0; remainingOk && d < 7; d++)
+                if (lt.RemainingPerDay[d] != expectedRemaining[d])
+                    remainingOk = false;
             string actualRem = lt.RemainingPerDay == null
                 ? "null"
-                : string.Join(",", Array.ConvertAll(lt.RemainingPerDay, i => i.ToString()));
-            string expectedRem = string.Join(",", Array.ConvertAll(baseRemaining, i => (i + existingRooms).ToString()));
-            Check("Lịch tổng trên DB: Còn lại [3,2,1,3,4,4,4] + P đủ 7 ngày",
+                : string.Join(",", Array.ConvertAll(lt.RemainingPerDay, i => i.ToString(CultureInfo.InvariantCulture)));
+            string expectedRem = string.Join(",", Array.ConvertAll(expectedRemaining, i => i.ToString(CultureInfo.InvariantCulture)));
+            Check("Lịch tổng trên DB: Còn lại khớp (P + 4) - Đã bán đủ 7 ngày",
                 remainingOk,
                 "actual=[" + actualRem + "], expected=[" + expectedRem + "] (P=" + existingRooms + ")");
 
-            double expectedCapDay2 = Math.Round(3 * 100.0 / expectedTotalRooms, 1, MidpointRounding.AwayFromZero);
-            Check("Lịch tổng trên DB: Công suất ngày 2 = 3 / (P + 4)",
+            double expectedCapDay2 = Math.Round(expectedSold[2] * 100.0 / expectedTotalRooms, 1, MidpointRounding.AwayFromZero);
+            Check("Lịch tổng trên DB: Công suất ngày 2 = Đã bán / (P + 4)",
                 lt.CapacityPerDay[2] == expectedCapDay2,
-                "actual=" + lt.CapacityPerDay[2] + ", expected=" + expectedCapDay2 + " (P=" + existingRooms + ")");
+                "actual=" + lt.CapacityPerDay[2] + ", expected=" + expectedCapDay2 + " (sold=" + expectedSold[2] + ", P=" + existingRooms + ")");
         }
     }
 }

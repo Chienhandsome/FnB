@@ -82,9 +82,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                 }
                 using (FbTransaction tx = conn.BeginTransaction())
                 {
+                    string encodedCfg = EInvoiceSettingsCodec.Encode(new Dictionary<string, string>
+                    {
+                        { UnsupportedEInvoiceProvider.KeyTaxCode, "0123456789" }
+                    });
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO HDDT_KETNOI (ID, DCUAHANGID, NHACUNGCAP, MOITRUONG, CAUHINH, BIMAT, KYHIEUID, KYHIEU, MAUSO, THUESUAT, DANGDUNG, CHEDO, NGUOISUA, GIOSUA) " +
-                        "VALUES ('K-OLD-1', '', 'gialap', 1, 'taxCode=0123456789', '', 'sim-1', '1C26MGL', '1', '8', 1, 0, 'admin', @G)",
+                        "VALUES ('K-OLD-1', '', 'gialap', 1, @C, '', 'sim-1', '1C26MGL', '1', '8', 1, 0, 'admin', @G)",
+                        "@C", encodedCfg,
                         "@G", DateTime.Now);
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO HDDT_HOADON (ID, TDONHANGID, SOHD, NGAYBILL, DCUAHANGID, NHACUNGCAP, KHOA, LAN, KHOAHIEULUC, TRANGTHAI, TONGTIEN) " +
@@ -124,31 +129,40 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void HddtKzposAConfigUiTests(string tempDbPath)
         {
-            var session = new UserSession
+            bool oldAutoInstall = WindowsFormsSynchronizationContext.AutoInstall;
+            SynchronizationContext oldSyncContext = SynchronizationContext.Current;
+            WindowsFormsSynchronizationContext testSyncContext = null;
+            try
             {
-                UserId = "admin-test",
-                UserName = "admin-test",
-                DisplayName = "Admin Test",
-                IsAdmin = true,
-                DatabasePath = tempDbPath,
-                Stores = new List<StoreRecord>(),
-                Permissions = new FunctionPermissions(true)
-            };
+                WindowsFormsSynchronizationContext.AutoInstall = false;
+                testSyncContext = new WindowsFormsSynchronizationContext();
+                SynchronizationContext.SetSynchronizationContext(testSyncContext);
 
-            using (var host = new Form
-            {
-                StartPosition = FormStartPosition.Manual,
-                ShowInTaskbar = false,
-                Location = new Point(-20000, -20000),
-                ClientSize = new Size(1340, 720)
-            })
-            {
-                var view = new EInvoiceConfigView(session) { Dock = DockStyle.Fill };
-                host.Controls.Add(view);
-                host.Show();
-                Application.DoEvents();
-                try
+                var session = new UserSession
                 {
+                    UserId = "admin-test",
+                    UserName = "admin-test",
+                    DisplayName = "Admin Test",
+                    IsAdmin = true,
+                    DatabasePath = tempDbPath,
+                    Stores = new List<StoreRecord>(),
+                    Permissions = new FunctionPermissions(true)
+                };
+
+                using (var host = new Form
+                {
+                    StartPosition = FormStartPosition.Manual,
+                    ShowInTaskbar = false,
+                    Location = new Point(-20000, -20000),
+                    ClientSize = new Size(1340, 720)
+                })
+                {
+                    var view = new EInvoiceConfigView(session) { Dock = DockStyle.Fill };
+                    host.Controls.Add(view);
+                    host.Show();
+                    Application.DoEvents();
+                    try
+                    {
                     var svc = new EInvoiceService(tempDbPath);
 
                     // Chọn nhà cung cấp Giả lập
@@ -335,11 +349,19 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Check("hddt-kzpos-a bố cục: nhà cung cấp nhiều ô nhất (VNPT) gọn trong khung không tràn dọc",
                         view.ContentBottomForTest > 0 && view.ContentBottomForTest <= maxAllowedH,
                         "bottom=" + view.ContentBottomForTest + ", limit=" + maxAllowedH + ", dpi=" + view.DeviceDpi);
+                    }
+                    finally
+                    {
+                        host.Close();
+                    }
                 }
-                finally
-                {
-                    host.Close();
-                }
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(oldSyncContext);
+                WindowsFormsSynchronizationContext.AutoInstall = oldAutoInstall;
+                if (testSyncContext != null)
+                    testSyncContext.Dispose();
             }
         }
 

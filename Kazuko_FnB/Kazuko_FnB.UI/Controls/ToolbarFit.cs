@@ -42,7 +42,7 @@ namespace Kazuko_FnB.UI.Controls
             }
             int maxPad = textPad, maxGap = gap;
 
-            flow.Resize += delegate
+            Action fit = delegate
             {
                 int avail = flow.ClientSize.Width - flow.Padding.Horizontal;
                 if (avail <= 0)
@@ -101,6 +101,27 @@ namespace Kazuko_FnB.UI.Controls
                 }
                 flow.ResumeLayout();
             };
+
+            flow.Resize += delegate { fit(); };
+
+            // Nếu khung đã có kích thước và hàng nút đang tràn ngay lúc gắn (mở hộp không phát sinh Resize) thì co ngay;
+            // khi không tràn thì giữ nguyên bề rộng ban đầu của mọi nút.
+            int initAvail = flow.ClientSize.Width - flow.Padding.Horizontal;
+            if (initAvail > 0)
+            {
+                int used = 0;
+                int lastRightMargin = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (buttons[i].Visible || !flow.Visible)
+                    {
+                        used += buttons[i].Margin.Left + buttons[i].Width + buttons[i].Margin.Right;
+                        lastRightMargin = buttons[i].Margin.Right;
+                    }
+                }
+                if (used - lastRightMargin > initAvail)
+                    fit();
+            }
         }
 
         /// <summary>

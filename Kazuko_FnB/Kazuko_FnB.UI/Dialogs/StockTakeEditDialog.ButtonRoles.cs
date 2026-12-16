@@ -37,9 +37,15 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnImportExcel.Width = MeasureDetailRoleButtonWidth(_btnImportExcel, _btnImportExcel.Width, s, 26);
             _btnExportExcel.Width = MeasureDetailRoleButtonWidth(_btnExportExcel, _btnExportExcel.Width, s, 26);
 
-            // Gắn ToolbarFit sau khi ThemedDialog.Load → ApplyDialogTheme đã in đậm nút danger.
+            // Gắn ToolbarFit sau khi ThemedDialog.Load → ApplyDialogTheme đã in đậm nút danger và Body đã có kích thước thật.
             if (lineFlow != null)
-                Load += delegate { ToolbarFit.Attach(lineFlow); };
+            {
+                Load += delegate
+                {
+                    Body.PerformLayout();
+                    ToolbarFit.Attach(lineFlow);
+                };
+            }
         }
 
         private static void SetDetailRole(FlatButton button, string iconName, string roleTag)
