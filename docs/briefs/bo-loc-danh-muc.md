@@ -7,7 +7,7 @@
   lọc chữ/ô chọn/ô tích, giữ giá trị sau Làm mới, ghi lại XML gốc y hệt (Mặt hàng, Khách hàng), lưu rồi mở lại điền ngày đúng.
 - Chưa kiểm: cột định lượng (bản chép không có dữ liệu khớp để thử), chọn nhóm cha, tài khoản không phải Admin,
   app gốc đọc cấu hình do bản mới lưu, lưu vết sau khi lưu, ghép ô lọc với F3 và nút cây, bấm tay.
-- Selftest: một lần chạy ngoài ý muốn (quên `-SkipSelfTest`): 2530 đạt, 1 lỗi "Trạm mặc định [Nghiệm thu 2]" (chưa xem nguyên nhân).
+- Selftest: một lần chạy ngoài ý muốn (quên `-SkipSelfTest`): 2530 đạt, 1 lỗi "Trạm mặc định [Nghiệm thu 2]" (nguyên nhân và cách sửa: `tram-mac-dinh.md`).
 - Còn lại: đợt 2 (danh mục cây khác), đợt 3 (màn danh sách, cần duyệt riêng).
 
 ## Ghi chú app gốc

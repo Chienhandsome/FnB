@@ -112,6 +112,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _stationsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _stationsGrid.DataError += delegate (object sender, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             _stationsGrid.SelectionChanged += delegate { UpdateStationButtons(); };
+            _stationsGrid.CurrentCellChanged += delegate { UpdateStationButtons(); }; // chọn bằng code: SelectionChanged chạy trước khi CurrentRow đổi
             _stationsGrid.CellDoubleClick += delegate (object sender, DataGridViewCellEventArgs e)
             {
                 if (e.RowIndex >= 0)

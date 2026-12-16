@@ -12,8 +12,11 @@ Spec: `docs/specs/tram-mac-dinh.md` (ĐÃ DUYỆT 16/12; §6 thêm cùng ngày).
 ## Đã kiểm
 Đọc hết diff, build 0 lỗi, `Test-Rules` đạt, ảnh: 4 hộp cảnh báo, tab theo trạm, hộp sửa trạm, hộp nhóm bật/tắt.
 
+## Sửa thêm 16/12
+- Selftest lỗi "Nghiệm thu 2" (`btn=True/False`): chọn dòng bằng code thì `SelectionChanged` chạy trước khi `CurrentRow` đổi. Thêm `CurrentCellChanged` ở `PrinterSetupDialog.StationTab.cs`. Bấm chuột/phím mũi tên vốn không bị.
+
 ## Chưa kiểm
-- **Selftest chưa chạy** (ca mới và ca cũ đã sửa kỳ vọng).
+- Selftest chưa chạy lại sau dòng sửa (lần chạy trước đó: 2530 đạt, 1 lỗi là ca trên).
 - Chưa bấm thử trên app, chưa in thật.
 
 ## Còn lại
