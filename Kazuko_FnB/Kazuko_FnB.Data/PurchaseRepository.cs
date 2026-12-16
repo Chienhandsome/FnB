@@ -277,7 +277,7 @@ namespace Kazuko_FnB.Data
                 "SELECT K.ID, K.NAME, K.DCUAHANGID, COALESCE(K.CHOPHEPAMKHO, 0) AS CHOPHEPAMKHO, " +
                 "K.NOTE, COALESCE(K.STATUS, 0) AS STATUS, COALESCE(CH.NAME, '') AS STORENAME, K.SIMAGEID " +
                 "FROM DKHOHANG K LEFT JOIN DCUAHANG CH ON CH.ID = K.DCUAHANGID " +
-                "WHERE K.STATUS = @S ORDER BY K.NAME",
+                "WHERE K.STATUS = @S AND COALESCE(K.ITEMTYPE, 0) NOT IN (1, 2) ORDER BY K.NAME",
                 "@S", ActiveStatus);
 
             HashSet<string> allowedStores = null;

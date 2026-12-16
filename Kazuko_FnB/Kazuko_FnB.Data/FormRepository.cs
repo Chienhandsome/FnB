@@ -111,6 +111,11 @@ namespace Kazuko_FnB.Data
                     string empOnly = "(ITEMTYPE IS NULL OR ITEMTYPE = 0)";
                     extra = string.IsNullOrEmpty(extra) ? empOnly : "(" + extra + ") AND " + empOnly;
                 }
+                else if (string.Equals(name, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase))
+                {
+                    string whOnly = WarehouseRepository.WarehouseItemFilter;
+                    extra = string.IsNullOrEmpty(extra) ? whOnly : "(" + extra + ") AND " + whOnly;
+                }
                 string sql = "SELECT \"ID\", \"NAME\"" + (hasAddress ? ", \"DIACHI\"" : "") +
                              " FROM \"" + name + "\" WHERE STATUS = @status" +
                              (string.IsNullOrEmpty(extra) ? "" : " AND " + extra);

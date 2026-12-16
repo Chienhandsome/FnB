@@ -109,6 +109,9 @@ namespace Kazuko_FnB.Domain
         public const string FunctionId = "49cc3a6a-afc6-4efb-ad5d-af9da000f4c7";
         public const string FunctionName = "Danh mục kho hàng";
         public const string TableName = "DKHOHANG";
+        public const string Kind = "Kho hàng";
+        public const string CatalogTitle = "Kho hàng";
+        public const string CatalogSubtitle = "Cho phép bạn quản lý và chỉnh sửa danh mục kho hàng";
         public const int ActiveStatus = 30;
         public const int AllowNegativeOn = 30;
         public const int AllowNegativeOff = 0;

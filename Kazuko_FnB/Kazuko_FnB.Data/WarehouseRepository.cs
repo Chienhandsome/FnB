@@ -17,6 +17,10 @@ namespace Kazuko_FnB.Data
     {
         public const int ActiveStatus = WarehouseText.ActiveStatus;
 
+        /// <summary>Bỏ qua dòng thư mục (ITEMTYPE = 1) và phân cách (ITEMTYPE = 2) do app gốc tạo; kho trong thư mục vẫn hiện.</summary>
+        public const string WarehouseItemFilter = "COALESCE(ITEMTYPE, 0) NOT IN (1, 2)";
+        private const string AliasItemFilter = "COALESCE(K.ITEMTYPE, 0) NOT IN (1, 2)";
+
         /// <summary>6 cột tham chiếu tới DKHOHANG.ID theo nghiep-vu.md §4.</summary>
         public static readonly WarehouseReferenceColumn[] ReferenceColumns =
         {
@@ -60,7 +64,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable dt = DbHelper.Table(conn, null,
-                    SelectSql + "WHERE K.STATUS = @S ORDER BY K.NAME",
+                    SelectSql + "WHERE K.STATUS = @S AND " + AliasItemFilter + " ORDER BY K.NAME",
                     "@S", ActiveStatus);
                 var list = new List<WarehouseRow>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
@@ -111,7 +115,7 @@ namespace Kazuko_FnB.Data
                 return false;
             string target = WarehouseText.FoldNoTrim(name);
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT ID, NAME FROM DKHOHANG WHERE NAME IS NOT NULL AND STATUS = @S",
+                "SELECT ID, NAME FROM DKHOHANG WHERE NAME IS NOT NULL AND STATUS = @S AND " + WarehouseItemFilter,
                 "@S", ActiveStatus);
             foreach (DataRow r in dt.Rows)
             {
@@ -133,11 +137,37 @@ namespace Kazuko_FnB.Data
             return n > 0;
         }
 
-        /// <summary>Số kho hàng đang dùng (STATUS = 30) để chặn xóa kho cuối cùng (Q1).</summary>
+        /// <summary>Số kho hàng đang dùng (STATUS = 30, không tính thư mục/phân cách) để chặn xóa kho cuối cùng (Q1).</summary>
         public static int CountActiveIn(FbConnection conn, FbTransaction tx)
         {
             return DbHelper.Int(DbHelper.Scalar(conn, tx,
-                "SELECT COUNT(*) FROM DKHOHANG WHERE STATUS = @S", "@S", ActiveStatus));
+                "SELECT COUNT(*) FROM DKHOHANG WHERE STATUS = @S AND " + WarehouseItemFilter,
+                "@S", ActiveStatus));
+        }
+
+        public string LoadDefaultId()
+        {
+            return DbHelper.Read(_databasePath, conn => DbHelper.Str(DbHelper.Scalar(conn, null,
+                "SELECT FIRST 1 DEFAULTID FROM STABLEDESC WHERE NAME = @T", "@T", WarehouseText.TableName)));
+        }
+
+        public void SaveDefaultId(string id)
+        {
+            DbHelper.InTransaction(_databasePath, (conn, tx) =>
+            {
+                DbHelper.Exec(conn, tx,
+                    "UPDATE STABLEDESC SET DEFAULTID = @D WHERE NAME = @T",
+                    "@D", NullIfEmpty(id), "@T", WarehouseText.TableName);
+            });
+        }
+
+        public static void ClearDefaultIfMatchesIn(FbConnection conn, FbTransaction tx, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            DbHelper.Exec(conn, tx,
+                "UPDATE STABLEDESC SET DEFAULTID = NULL WHERE NAME = @T AND DEFAULTID = @I",
+                "@T", WarehouseText.TableName, "@I", id);
         }
 
         /// <summary>Đếm tham chiếu kho trên đủ 6 cột tham chiếu (kể cả cột có 0 dòng).</summary>

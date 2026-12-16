@@ -170,11 +170,6 @@ namespace Kazuko_FnB.UI
                         UpdateFundCatalogAuditPanel();
                         UpdateFundCatalogButtons();
                     }
-                    else if (_warehouseMode)
-                    {
-                        UpdateWarehouseAuditPanel();
-                        UpdateWarehouseButtons();
-                    }
                     else if (_storeMode)
                     {
                         UpdateStoreAuditPanel();
@@ -239,8 +234,6 @@ namespace Kazuko_FnB.UI
                     OpenCustomerFromGrid();
                 else if (IsFundCatalogMode)
                     OpenFundCatalogFromGrid();
-                else if (_warehouseMode)
-                    OpenWarehouseFromGrid();
                 else if (_storeMode)
                     OpenStoreFromGrid();
                 else if (_supplierMode)
@@ -310,11 +303,6 @@ namespace Kazuko_FnB.UI
                     UpdateEmployeeButtons();
                     UpdateEmployeeAuditPanel();
                 }
-                else if (_warehouseMode)
-                {
-                    UpdateWarehouseButtons();
-                    UpdateWarehouseAuditPanel();
-                }
                 else if (_storeMode)
                 {
                     UpdateStoreButtons();
@@ -346,7 +334,6 @@ namespace Kazuko_FnB.UI
             BuildRoomUi();
             BuildCustomerUi();
             BuildFundCatalogUi();
-            BuildWarehouseUi();
             BuildStoreUi();
             BuildSupplierUi();
             BuildGiftVoucherUi();
@@ -401,7 +388,6 @@ namespace Kazuko_FnB.UI
                 _customerMode = string.Equals(_def.TableName, "DKHACHHANG", StringComparison.OrdinalIgnoreCase);
                 _reasonMode = string.Equals(_def.TableName, "DLYDOTHUCHI", StringComparison.OrdinalIgnoreCase);
                 _bankAccountMode = string.Equals(_def.TableName, "DTAIKHOANNGANHANG", StringComparison.OrdinalIgnoreCase);
-                _warehouseMode = string.Equals(_def.TableName, "DKHOHANG", StringComparison.OrdinalIgnoreCase);
                 _storeMode = string.Equals(_def.TableName, "DCUAHANG", StringComparison.OrdinalIgnoreCase);
                 _supplierMode = string.Equals(_def.TableName, "DNHACUNGCAP", StringComparison.OrdinalIgnoreCase);
                 _giftVoucherMode = string.Equals(_def.TableName, "DVOUCHER", StringComparison.OrdinalIgnoreCase);
@@ -428,10 +414,6 @@ namespace Kazuko_FnB.UI
                 else if (IsFundCatalogMode)
                 {
                     LoadFundCatalogData(data);
-                }
-                else if (_warehouseMode)
-                {
-                    LoadWarehouseData(data);
                 }
                 else if (_storeMode)
                 {
@@ -512,10 +494,6 @@ namespace Kazuko_FnB.UI
                 else if (IsFundCatalogMode)
                 {
                     ApplyFundCatalogBarVisibility();
-                }
-                else if (_warehouseMode)
-                {
-                    ApplyWarehouseBarVisibility();
                 }
                 else if (_storeMode)
                 {
@@ -911,7 +889,7 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
             int pad = (int)(6 * s);
             int h = _bar.ClientSize.Height - 2 * pad;
-            if (!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_warehouseMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_rewardPenaltyMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode)
+            if (!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_rewardPenaltyMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode)
             {
                 int btnW = (int)(100 * s);
                 _search.SetBounds(pad, pad + (h - _search.Height) / 2, (int)(340 * s), _search.Height);
@@ -925,12 +903,12 @@ namespace Kazuko_FnB.UI
                 ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnQuickAdd, _btnExcelAdd, _btnExcelExport, _btnPrint, _btnTotal }
                 : (_customerMode
                     ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnPrint, _btnTotal }
-                    : ((IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
+                    : ((IsFundCatalogMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
                         ? new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelExport, _btnTotal }
                         : new[] { _btnAdd, _btnEdit, _btnRemove, _refresh, _btnExcelAdd, _btnExcelExport, _btnExcelImport, _btnPrint, _btnPrintBarcode, _btnTotal }));
             var shown = new List<FlatButton>();
             foreach (FlatButton b in buttons)
-                if (!((_customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible))
+                if (!((_customerMode || IsFundCatalogMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible))
                     shown.Add(b);
             int x = PlaceSearchAndButtons(shown, pad, h, s);
             if (_giftVoucherMode && _chkVoucherUsableOnly.Visible)
@@ -959,16 +937,16 @@ namespace Kazuko_FnB.UI
                 return true;
             }
             // Chỉ khi focus đang ở lưới/cây (không phải ô tìm): Insert thêm, F4 sửa, Del xóa.
-            if ((_productMode || _roomMode || _customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !_search.Inner.Focused && (_grid.Focused || _tree.Focused))
+            if ((_productMode || _roomMode || _customerMode || IsFundCatalogMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !_search.Inner.Focused && (_grid.Focused || _tree.Focused))
             {
                 if (keyData == Keys.Insert)
                 {
-                    if (_productMode) AddProduct(); else if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (_warehouseMode) AddWarehouse(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) AddEmployee(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddFundCatalogItem();
+                    if (_productMode) AddProduct(); else if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) AddEmployee(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddFundCatalogItem();
                     return true;
                 }
                 if (keyData == Keys.F4)
                 {
-                    if (_productMode) EditProduct(); else if (_roomMode) EditRoom(); else if (_customerMode) OpenCustomerFromGrid(); else if (_warehouseMode) OpenWarehouseFromGrid(); else if (_storeMode) OpenStoreFromGrid(); else if (_supplierMode) OpenSupplierFromGrid(); else if (_giftVoucherMode) OpenGiftVoucherFromGrid(); else if (_promotionMode) OpenPromotionFromGrid(); else if (_employeeMode) { if (_tree.Focused) OpenEmployeeFolderFromTree(); else OpenEmployeeFromGrid(); } else if (_shiftMode) OpenShiftFromGrid(); else if (_rewardPenaltyMode) OpenRewardPenaltyFromGrid(); else if (_repairNoticeMode) OpenRepairNoticeFromGrid(); else if (_wifiPasswordMode) OpenWifiPasswordFromGrid(); else if (_prepaidCardMode) OpenPrepaidCardFromGrid(); else OpenFundCatalogFromGrid();
+                    if (_productMode) EditProduct(); else if (_roomMode) EditRoom(); else if (_customerMode) OpenCustomerFromGrid(); else if (_storeMode) OpenStoreFromGrid(); else if (_supplierMode) OpenSupplierFromGrid(); else if (_giftVoucherMode) OpenGiftVoucherFromGrid(); else if (_promotionMode) OpenPromotionFromGrid(); else if (_employeeMode) { if (_tree.Focused) OpenEmployeeFolderFromTree(); else OpenEmployeeFromGrid(); } else if (_shiftMode) OpenShiftFromGrid(); else if (_rewardPenaltyMode) OpenRewardPenaltyFromGrid(); else if (_repairNoticeMode) OpenRepairNoticeFromGrid(); else if (_wifiPasswordMode) OpenWifiPasswordFromGrid(); else if (_prepaidCardMode) OpenPrepaidCardFromGrid(); else OpenFundCatalogFromGrid();
                     return true;
                 }
                 if (keyData == Keys.F2 && _employeeMode && _tree.Focused)
@@ -980,7 +958,7 @@ namespace Kazuko_FnB.UI
                     return true;
                 if (keyData == Keys.Delete || (_employeeMode && _tree.Focused && keyData == (Keys.Shift | Keys.Delete)))
                 {
-                    if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
+                    if (_productMode) DeleteProduct(); else if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) { if (_tree.Focused) DeleteEmployeeFolder(); else DeleteEmployee(); } else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteFundCatalogItem();
                     return true;
                 }
             }
@@ -1005,7 +983,7 @@ namespace Kazuko_FnB.UI
             ThemeApplier.ApplyButton(_refresh, t, null); // mọi nút cùng kiểu cam (style-chung S1)
             _refresh.SurfaceColor = page;
             _refresh.Invalidate();
-            if (_productMode || _roomMode || _customerMode || IsFundCatalogMode || _warehouseMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
+            if (_productMode || _roomMode || _customerMode || IsFundCatalogMode || _storeMode || _supplierMode || _giftVoucherMode || _promotionMode || _employeeMode || _shiftMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode)
             {
                 _groupBar.BackColor = page;
                 _bottom.BackColor = page;
@@ -1028,11 +1006,6 @@ namespace Kazuko_FnB.UI
                 {
                     UpdateCustomerButtons();
                     UpdateCustomerAuditPanel();
-                }
-                else if (_warehouseMode)
-                {
-                    UpdateWarehouseButtons();
-                    UpdateWarehouseAuditPanel();
                 }
                 else if (_storeMode)
                 {
@@ -1110,9 +1083,9 @@ namespace Kazuko_FnB.UI
             _btnRemove.Tag = "danger";
             _removeFont = AppFonts.Body(10f);
             _btnRemove.Font = _removeFont;
-            _btnAdd.Click += delegate { if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (IsFundCatalogMode) AddFundCatalogItem(); else if (_warehouseMode) AddWarehouse(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) ShowEmployeeAddMenu(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddProduct(); };
-            _btnEdit.Click += delegate { if (_roomMode) EditRoom(); else if (_customerMode) EditCustomer(); else if (IsFundCatalogMode) EditFundCatalogItem(); else if (_warehouseMode) EditWarehouse(); else if (_storeMode) EditStore(); else if (_supplierMode) EditSupplier(); else if (_giftVoucherMode) EditGiftVoucher(); else if (_promotionMode) EditPromotion(); else if (_employeeMode) EditEmployee(); else if (_shiftMode) EditShift(); else if (_rewardPenaltyMode) EditRewardPenalty(); else if (_repairNoticeMode) EditRepairNotice(); else if (_wifiPasswordMode) EditWifiPassword(); else if (_prepaidCardMode) EditPrepaidCard(); else EditProduct(); };
-            _btnRemove.Click += delegate { if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (IsFundCatalogMode) DeleteFundCatalogItem(); else if (_warehouseMode) DeleteWarehouse(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) DeleteEmployee(); else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteProduct(); };
+            _btnAdd.Click += delegate { if (_roomMode) AddRoom(); else if (_customerMode) AddCustomer(); else if (IsFundCatalogMode) AddFundCatalogItem(); else if (_storeMode) AddStore(); else if (_supplierMode) AddSupplier(); else if (_giftVoucherMode) AddGiftVoucher(); else if (_promotionMode) AddPromotion(); else if (_employeeMode) ShowEmployeeAddMenu(); else if (_shiftMode) AddShift(); else if (_rewardPenaltyMode) AddRewardPenalty(); else if (_repairNoticeMode) AddRepairNotice(); else if (_wifiPasswordMode) AddWifiPassword(); else if (_prepaidCardMode) AddPrepaidCard(); else AddProduct(); };
+            _btnEdit.Click += delegate { if (_roomMode) EditRoom(); else if (_customerMode) EditCustomer(); else if (IsFundCatalogMode) EditFundCatalogItem(); else if (_storeMode) EditStore(); else if (_supplierMode) EditSupplier(); else if (_giftVoucherMode) EditGiftVoucher(); else if (_promotionMode) EditPromotion(); else if (_employeeMode) EditEmployee(); else if (_shiftMode) EditShift(); else if (_rewardPenaltyMode) EditRewardPenalty(); else if (_repairNoticeMode) EditRepairNotice(); else if (_wifiPasswordMode) EditWifiPassword(); else if (_prepaidCardMode) EditPrepaidCard(); else EditProduct(); };
+            _btnRemove.Click += delegate { if (_roomMode) DeleteRoom(); else if (_customerMode) DeleteCustomer(); else if (IsFundCatalogMode) DeleteFundCatalogItem(); else if (_storeMode) DeleteStore(); else if (_supplierMode) DeleteSupplier(); else if (_giftVoucherMode) DeleteGiftVoucher(); else if (_promotionMode) DeletePromotion(); else if (_employeeMode) DeleteEmployee(); else if (_shiftMode) DeleteShift(); else if (_rewardPenaltyMode) DeleteRewardPenalty(); else if (_repairNoticeMode) DeleteRepairNotice(); else if (_wifiPasswordMode) DeleteWifiPassword(); else if (_prepaidCardMode) DeletePrepaidCard(); else DeleteProduct(); };
             _btnExcelAdd.Click += delegate { if (_productMode) OpenProductQuickAddExcel(); else Msg.Info(this, UnsupportedText); };
             _btnExcelExport.Click += delegate { ExportGridToExcel(); };
             _btnExcelImport.Click += delegate { if (_productMode) OpenRecipeImportExcel(); else Msg.Info(this, UnsupportedText); };
@@ -1804,7 +1777,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Vẽ số thứ tự (STT) lên row header, theo thứ tự đang hiện trên lưới.</summary>
         private void DrawRowNumber(object sender, DataGridViewRowPostPaintEventArgs e)
         {
-            if ((!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_warehouseMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode) || !_grid.RowHeadersVisible)
+            if ((!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode) || !_grid.RowHeadersVisible)
                 return;
             if (_employeeMode && IsEmployeeSeparatorRowIndex(e.RowIndex))
                 return;
@@ -2255,7 +2228,7 @@ namespace Kazuko_FnB.UI
 
         private void GridMouseDown(object sender, MouseEventArgs e)
         {
-            if ((!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_warehouseMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_rewardPenaltyMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode) || e.Button != MouseButtons.Right)
+            if ((!_productMode && !_roomMode && !_customerMode && !IsFundCatalogMode && !_storeMode && !_supplierMode && !_giftVoucherMode && !_promotionMode && !_employeeMode && !_shiftMode && !_rewardPenaltyMode && !_repairNoticeMode && !_wifiPasswordMode && !_prepaidCardMode) || e.Button != MouseButtons.Right)
                 return;
             DataGridView.HitTestInfo hit = _grid.HitTest(e.X, e.Y);
             if (hit.RowIndex >= 0)
@@ -2276,8 +2249,6 @@ namespace Kazuko_FnB.UI
                 _customerGridMenu.Show(_grid, e.Location);
             else if (IsFundCatalogMode)
                 _fundGridMenu.Show(_grid, e.Location);
-            else if (_warehouseMode)
-                _warehouseGridMenu.Show(_grid, e.Location);
             else if (_storeMode)
                 _storeGridMenu.Show(_grid, e.Location);
             else if (_supplierMode)
@@ -2419,7 +2390,6 @@ namespace Kazuko_FnB.UI
                 _trashGridMenu.Dispose();
                 _customerTreeMenu.Dispose();
                 _fundGridMenu.Dispose();
-                _warehouseGridMenu.Dispose();
                 _storeGridMenu.Dispose();
                 _supplierGridMenu.Dispose();
                 _supplierTreeMenu.Dispose();

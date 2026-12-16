@@ -301,11 +301,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                     restored.Ok && afterRestore != null && afterRestore.Status == RecycleBin.ActiveStatus && backActive && goneTrash,
                     SingleLine(restored.ErrorMessage ?? ("st=" + (afterRestore == null ? 0 : afterRestore.Status))));
 
-                // (e) UI CatalogView.
+                // (e) UI WarehouseCatalogView + RecycleBinDialog.
                 var wUi = new WarehouseRow { Name = "Kho UI Thùng Rác " + tag, StoreId = storeId };
                 whUiId = svc.Save(wUi).SavedId;
-                VerifyCatalogTrashUi(db, WarehouseText.TableName, WarehouseText.FunctionName, WarehouseText.FunctionName,
-                    whUiId, whAId, wUi.Name,
+                VerifyWarehouseCatalogTrashUi(db, admin, whUiId, whAId,
                     id => { WarehouseRow r = repo.LoadById(id); return r == null ? (int?)null : r.Status; },
                     "Thùng rác Kho §5 (e)");
             }
@@ -319,6 +318,66 @@ namespace Kazuko_FnB.UI.Diagnostics
                     SafeDeleteById(db, "DKHOHANG", wid);
                 }
                 if (!string.IsNullOrEmpty(storeId)) SafeDeleteById(db, "DCUAHANG", storeId);
+            }
+        }
+
+        private static void VerifyWarehouseCatalogTrashUi(
+            string db, UserSession admin, string targetId, string activeId, Func<string, int?> loadStatus, string prefix)
+        {
+            using (var host = MakeOffscreenHost())
+            {
+                var view = new WarehouseCatalogView(admin) { Dock = DockStyle.Fill, SuppressPopupForTest = true };
+                host.Controls.Add(view);
+                host.Show();
+                Application.DoEvents();
+                try
+                {
+                    bool selNormal = view.SelectRowByIdForTest(targetId);
+                    view.RemoveButtonForTest.PerformClick();
+                    Application.DoEvents();
+                    int? stMove = loadStatus(targetId);
+                    Check(prefix + " (Xóa trên danh sách): đưa vào thùng rác STATUS=-30",
+                        selNormal && stMove == RecycleBin.RecycledStatus,
+                        "sel=" + selNormal + ", status=" + stMove);
+
+                    bool foundTarget = false, foundActive = false, adminDelVisible = false;
+                    using (RecycleBinDialog trash = view.CreateTrashDialogForTest())
+                    {
+                        trash.SuppressConfirmForTest = true;
+                        ShowDialogOffscreen(trash);
+                        try
+                        {
+                            foreach (DataGridViewRow r in trash.GridForTest.Rows)
+                            {
+                                string rid = r.Tag as string;
+                                if (rid == targetId) { foundTarget = true; trash.GridForTest.CurrentCell = r.Cells[0]; }
+                                if (rid == activeId) foundActive = true;
+                            }
+                            adminDelVisible = trash.DeleteButtonForTest.Visible && trash.DeleteButtonForTest.Enabled;
+                            trash.DeleteButtonForTest.PerformClick();
+                            Application.DoEvents();
+                        }
+                        finally { trash.Close(); }
+                    }
+                    Check(prefix + " (Thùng rác Admin): chỉ hiện kho -30 và xóa vĩnh viễn hẳn khỏi DB",
+                        foundTarget && !foundActive && adminDelVisible && loadStatus(targetId) == null,
+                        "target=" + foundTarget + ", active=" + foundActive + ", after=" + loadStatus(targetId));
+                }
+                finally { host.Close(); }
+            }
+            var staffPerms = new FunctionPermissions(false);
+            staffPerms.Add(WarehouseText.FunctionId, WarehouseText.FunctionName, RoleModes.View | RoleModes.Add | RoleModes.Edit | RoleModes.Remove);
+            var staff = new UserSession { UserId = "u_staff_wh", IsAdmin = false, DatabasePath = db, Permissions = staffPerms };
+            using (var viewStaff = new WarehouseCatalogView(staff))
+            using (RecycleBinDialog trashStaff = viewStaff.CreateTrashDialogForTest())
+            {
+                ShowDialogOffscreen(trashStaff);
+                try
+                {
+                    Check(prefix + " (quyền không phải quản trị ở thùng rác): ẩn nút Xóa vĩnh viễn",
+                        !trashStaff.DeleteButtonForTest.Visible);
+                }
+                finally { trashStaff.Close(); }
             }
         }
 

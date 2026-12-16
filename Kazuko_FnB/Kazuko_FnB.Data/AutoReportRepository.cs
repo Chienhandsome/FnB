@@ -295,12 +295,15 @@ namespace Kazuko_FnB.Data
             bool hasStatus = cols.Contains("STATUS")
                 && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
+            bool isWarehouse = string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
 
             var where = new List<string>();
             if (hasStatus)
                 where.Add("STATUS = @S");
             if (isEmployee)
                 where.Add("(ITEMTYPE IS NULL OR ITEMTYPE = 0)");
+            else if (isWarehouse)
+                where.Add(WarehouseRepository.WarehouseItemFilter);
 
             string sql = "SELECT \"ID\", \"NAME\" FROM \"" + tableName + "\""
                 + (where.Count > 0 ? " WHERE " + string.Join(" AND ", where.ToArray()) : "")
@@ -342,6 +345,7 @@ namespace Kazuko_FnB.Data
             bool hasStatus = cols.Contains("STATUS")
                 && !string.Equals(tableName, "TLUUVET", StringComparison.OrdinalIgnoreCase);
             bool isEmployee = string.Equals(tableName, "DNHANVIEN", StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
+            bool isWarehouse = string.Equals(tableName, WarehouseText.TableName, StringComparison.OrdinalIgnoreCase) && cols.Contains("ITEMTYPE");
 
             var where = new List<string>();
             where.Add("\"" + colName + "\" IS NOT NULL");
@@ -349,6 +353,8 @@ namespace Kazuko_FnB.Data
                 where.Add("STATUS = @S");
             if (isEmployee)
                 where.Add("(ITEMTYPE IS NULL OR ITEMTYPE = 0)");
+            else if (isWarehouse)
+                where.Add(WarehouseRepository.WarehouseItemFilter);
 
             string sql = "SELECT DISTINCT \"" + colName + "\" FROM \"" + tableName + "\""
                 + " WHERE " + string.Join(" AND ", where.ToArray())

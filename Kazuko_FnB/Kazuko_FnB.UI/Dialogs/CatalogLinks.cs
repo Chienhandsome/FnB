@@ -197,21 +197,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 });
         }
 
-        public static LookupCatalogLink Warehouses(UserSession session, Func<IList<LookupItem>> loadItems)
-        {
-            return Build(
-                "Kho hàng",
-                CatalogKeys.Warehouse,
-                WarehouseText.TableName,
-                WarehouseText.FunctionName,
-                session,
-                loadItems,
-                delegate(IWin32Window owner)
-                {
-                    return RunAddDialog(owner, delegate { return new WarehouseEditDialog(ResolveSession(session), null); }, dlg => dlg.SavedId);
-                });
-        }
-
         public static LookupCatalogLink Stores(UserSession session, Func<IList<LookupItem>> loadItems)
         {
             return Build(

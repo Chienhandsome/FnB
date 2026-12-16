@@ -90,7 +90,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 DataTable whs = DbHelper.Table(conn, null,
-                    "SELECT ID FROM DKHOHANG WHERE DCUAHANGID = @C AND STATUS = @S",
+                    "SELECT ID FROM DKHOHANG WHERE DCUAHANGID = @C AND STATUS = @S AND " + WarehouseRepository.WarehouseItemFilter,
                     "@C", storeId, "@S", ActiveStatus);
                 if (whs.Rows.Count == 0)
                     return 0;

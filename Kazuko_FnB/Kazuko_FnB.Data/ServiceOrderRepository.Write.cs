@@ -171,7 +171,7 @@ namespace Kazuko_FnB.Data
             if (!string.IsNullOrEmpty(areaWarehouseId))
                 return areaWarehouseId;
             return DbHelper.Str(DbHelper.Scalar(conn, tx,
-                "SELECT FIRST 1 ID FROM DKHOHANG WHERE STATUS = @S ORDER BY NAME",
+                "SELECT FIRST 1 ID FROM DKHOHANG WHERE STATUS = @S AND " + WarehouseRepository.WarehouseItemFilter + " ORDER BY NAME",
                 "@S", ActiveStatus));
         }
 

@@ -277,9 +277,6 @@
     <Compile Include="CatalogView.FundCatalog.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CatalogView.Warehouse.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="CatalogView.Store.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -823,6 +820,13 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\CatalogLinks.Unit.cs" />
+    <Compile Include="WarehouseCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="WarehouseCatalogView.Actions.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogLinks.Warehouse.cs" />
     <Compile Include="ProductTypeCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>

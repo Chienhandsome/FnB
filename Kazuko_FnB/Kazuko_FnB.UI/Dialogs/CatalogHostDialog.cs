@@ -63,8 +63,19 @@ namespace Kazuko_FnB.UI.Dialogs
             ApplyDialogTheme();
         }
 
-        public CatalogHostDialog(Control contentView, string title, Action<ThemeTokens> applyContentTheme = null, IWin32Window owner = null, string subtitle = "")
-            : base(FormatTitle(title), subtitle ?? "", MinWidth96, MinHeight96)
+        public CatalogHostDialog(
+            Control contentView,
+            string title,
+            Action<ThemeTokens> applyContentTheme = null,
+            IWin32Window owner = null,
+            string subtitle = "",
+            Size? preferredSize96 = null,
+            Size? minSize96 = null)
+            : base(
+                FormatTitle(title),
+                subtitle ?? "",
+                preferredSize96.HasValue ? preferredSize96.Value.Width : MinWidth96,
+                preferredSize96.HasValue ? preferredSize96.Value.Height : MinHeight96)
         {
             if (contentView == null)
                 throw new ArgumentNullException("contentView");
@@ -73,7 +84,7 @@ namespace Kazuko_FnB.UI.Dialogs
             MaximizeBox = true;
             MinimizeBox = true;
 
-            ApplySizingForOwner(owner);
+            ApplySizingForOwner(owner, preferredSize96, minSize96);
 
             float s = Dpi;
             Body.Padding = new Padding((int)Math.Round(6 * s));
@@ -128,7 +139,9 @@ namespace Kazuko_FnB.UI.Dialogs
             Func<Control> createView,
             string title,
             Action<Control, ThemeTokens> applyTheme = null,
-            string subtitle = "")
+            string subtitle = "",
+            Size? preferredSize96 = null,
+            Size? minSize96 = null)
         {
             if (createView == null)
                 return;
@@ -147,7 +160,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Action<ThemeTokens> themeAction = applyTheme == null
                 ? (Action<ThemeTokens>)null
                 : delegate(ThemeTokens t) { applyTheme(view, t); };
-            using (var dlg = new CatalogHostDialog(view, title, themeAction, owner, subtitle))
+            using (var dlg = new CatalogHostDialog(view, title, themeAction, owner, subtitle, preferredSize96, minSize96))
                 dlg.ShowDialog(owner);
         }
 
@@ -157,15 +170,27 @@ namespace Kazuko_FnB.UI.Dialogs
             return clean.ToUpper(ViCulture);
         }
 
-        private void ApplySizingForOwner(IWin32Window owner)
+        private void ApplySizingForOwner(IWin32Window owner, Size? preferredSize96 = null, Size? minSize96 = null)
         {
             float s = Dpi;
-            int minW = (int)Math.Ceiling(MinWidth96 * s);
-            int minH = (int)Math.Ceiling(MinHeight96 * s);
+            int baseMinW = minSize96.HasValue ? minSize96.Value.Width : MinWidth96;
+            int baseMinH = minSize96.HasValue ? minSize96.Value.Height : MinHeight96;
+            int minW = (int)Math.Ceiling(baseMinW * s);
+            int minH = (int)Math.Ceiling(baseMinH * s);
 
             Rectangle wa = ResolveWorkingArea(owner);
-            int targetW = Math.Max(minW, (int)Math.Round(wa.Width * 0.90));
-            int targetH = Math.Max(minH, (int)Math.Round(wa.Height * 0.90));
+            int targetW;
+            int targetH;
+            if (preferredSize96.HasValue)
+            {
+                targetW = Math.Max(minW, (int)Math.Ceiling(preferredSize96.Value.Width * s));
+                targetH = Math.Max(minH, (int)Math.Ceiling(preferredSize96.Value.Height * s));
+            }
+            else
+            {
+                targetW = Math.Max(minW, (int)Math.Round(wa.Width * 0.90));
+                targetH = Math.Max(minH, (int)Math.Round(wa.Height * 0.90));
+            }
             if (wa.Width > 0)
                 targetW = Math.Min(targetW, wa.Width);
             if (wa.Height > 0)
@@ -174,7 +199,7 @@ namespace Kazuko_FnB.UI.Dialogs
             MinimumSize = new Size(
                 wa.Width > 0 ? Math.Min(minW, wa.Width) : minW,
                 wa.Height > 0 ? Math.Min(minH, wa.Height) : minH);
-            Size = new Size(targetW, targetH);
+            Size = new Size(Math.Max(MinimumSize.Width, targetW), Math.Max(MinimumSize.Height, targetH));
         }
 
         private static Rectangle ResolveWorkingArea(IWin32Window owner)

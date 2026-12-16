@@ -101,19 +101,21 @@ namespace Kazuko_FnB.UI.Diagnostics
                         whStableId = sid;
                 }
 
-                // Kiểm CatalogHostDialog cho Kho hàng dựng đúng WarehouseMode và tiêu đề chữ hoa.
+                // Kiểm CatalogHostDialog cho Kho hàng dựng đúng WarehouseCatalogView, tiêu đề chữ hoa và dòng phụ.
                 if (!string.IsNullOrEmpty(whStableId))
                 {
-                    using (var hostDlg = new CatalogHostDialog(db, whStableId, WarehouseText.FunctionName))
+                    using (CatalogHostDialog hostDlg = WarehouseCatalogView.CreateHostDialog(admin, null))
                     {
                         ShowDialogOffscreen(hostDlg);
                         try
                         {
-                            string expectedTitle = WarehouseText.FunctionName.ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
-                            if (hostDlg.ViewForTest == null || !hostDlg.ViewForTest.IsWarehouseModeForTest)
-                                failures.Add("hostNotWarehouseMode");
+                            string expectedTitle = WarehouseText.CatalogTitle.ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
+                            if (!(hostDlg.ContentViewForTest is WarehouseCatalogView))
+                                failures.Add("hostNotWarehouseCatalogView");
                             if (hostDlg.Text != expectedTitle)
                                 failures.Add("whHostTitle=" + hostDlg.Text);
+                            if (hostDlg.SubtitleDisplayForTest != WarehouseText.CatalogSubtitle)
+                                failures.Add("whHostSub=" + hostDlg.SubtitleDisplayForTest);
                         }
                         finally { hostDlg.Close(); }
                     }

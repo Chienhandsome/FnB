@@ -94,7 +94,7 @@ namespace Kazuko_FnB.Data
                     case "DTAIKHOANNGANHANG":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DTAIKHOANNGANHANG WHERE STATUS = @S ORDER BY NAME", true);
                     case "DKHOHANG":
-                        return ReadLookupTable(conn, "SELECT ID, NAME FROM DKHOHANG WHERE STATUS = @S ORDER BY NAME", true);
+                        return ReadLookupTable(conn, "SELECT ID, NAME FROM DKHOHANG WHERE STATUS = @S AND " + WarehouseRepository.WarehouseItemFilter + " ORDER BY NAME", true);
                     case "DMATHANG":
                         return ReadLookupTable(conn, "SELECT ID, NAME FROM DMATHANG WHERE STATUS = @S ORDER BY NAME", true);
                     case "SGROUPUSER":

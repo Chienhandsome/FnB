@@ -17,10 +17,11 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (session == null || string.IsNullOrEmpty(session.DatabasePath))
                 return false;
-            // Danh mục kho hàng: app gốc mở hộp thoại (Chiến báo 16/12); CreateView vẫn dựng CatalogView.
-            if (IsWarehouseCatalogMenu(node))
+            // Danh mục kho hàng: hộp gọn WarehouseCatalogView (docs/specs/danh-muc-kho-hang/giao-dien.md).
+            if (IsWarehouseCatalogMenu(node, session))
             {
-                CatalogHostDialog.ShowForTable(owner, session.DatabasePath, WarehouseText.TableName, node.Title);
+                using (CatalogHostDialog dlg = WarehouseCatalogView.CreateHostDialog(session, owner))
+                    ShowModalDialog(owner, dlg);
                 return true;
             }
             Func<Control> create = null;
@@ -41,10 +42,44 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Mục "KHO HÀNG > Danh mục kho hàng" (nhận diện theo tên không dấu, không phân biệt hoa thường).</summary>
         internal static bool IsWarehouseCatalogMenu(MenuNode node)
         {
+            return IsWarehouseCatalogMenu(node, null);
+        }
+
+        internal static bool IsWarehouseCatalogMenu(MenuNode node, UserSession session)
+        {
             if (node == null)
                 return false;
             string folded = Data.CatalogRepository.Fold((node.Title ?? "").Trim());
-            return string.Equals(folded, "danh muc kho hang", StringComparison.Ordinal);
+            if (string.Equals(folded, "danh muc kho hang", StringComparison.Ordinal))
+                return true;
+            if (session == null || string.IsNullOrEmpty(session.DatabasePath) || string.IsNullOrEmpty(node.StableDescId))
+                return false;
+            try
+            {
+                return string.Equals(
+                    new Data.FormRepository(session.DatabasePath).TableNameOf(node.StableDescId),
+                    WarehouseText.TableName,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static Control TryCreateWarehouseView(MenuNode node, UserSession session)
+        {
+            return IsWarehouseCatalogMenu(node, session) ? new WarehouseCatalogView(session) : null;
+        }
+
+        private static Form TryCreateWarehousePreview(string id, UserSession session)
+        {
+            if (string.Equals(id, "catalog:" + WarehouseText.TableName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.warehouse", StringComparison.OrdinalIgnoreCase))
+            {
+                return WarehouseCatalogView.CreateHostDialog(session, null);
+            }
+            return null;
         }
 
         private static void ApplyHostedViewTheme(Control view, ThemeTokens theme)

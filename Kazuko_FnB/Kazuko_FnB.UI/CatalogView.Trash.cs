@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI
             get
             {
                 return _customerMode || _productMode || _roomMode
-                    || _employeeMode || _supplierMode || _warehouseMode || _storeMode
+                    || _employeeMode || _supplierMode || _storeMode
                     || _shiftMode || _reasonMode || _bankAccountMode
                     || _promotionMode || _giftVoucherMode || _prepaidCardMode || _wifiPasswordMode;
             }
@@ -86,8 +86,6 @@ namespace Kazuko_FnB.UI
                 ReloadEmployeeRowsForTrash();
             else if (_supplierMode)
                 ReloadSupplierRowsForTrash();
-            else if (_warehouseMode)
-                ReloadWarehouseRowsForTrash();
             else if (_storeMode)
                 ReloadStoreRowsForTrash();
             else if (_shiftMode)
@@ -164,8 +162,6 @@ namespace Kazuko_FnB.UI
                 RestoreEmployeeFromTrash();
             else if (_supplierMode)
                 RestoreSupplierFromTrash();
-            else if (_warehouseMode)
-                RestoreWarehouseFromTrash();
             else if (_storeMode)
                 RestoreStoreFromTrash();
             else if (_shiftMode)
@@ -196,8 +192,6 @@ namespace Kazuko_FnB.UI
                 DeleteEmployeePermanently();
             else if (_supplierMode)
                 DeleteSupplierPermanently();
-            else if (_warehouseMode)
-                DeleteWarehousePermanently();
             else if (_storeMode)
                 DeleteStorePermanently();
             else if (_shiftMode)

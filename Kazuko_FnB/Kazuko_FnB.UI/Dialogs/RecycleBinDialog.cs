@@ -28,6 +28,10 @@ namespace Kazuko_FnB.UI.Dialogs
         public bool Changed { get; private set; }
 
         internal DataGridView GridForTest { get { return _grid; } }
+        internal FlatButton RestoreButtonForTest { get { return _btnRestore; } }
+        internal FlatButton DeleteButtonForTest { get { return _btnDelete; } }
+        internal bool SuppressConfirmForTest { get; set; }
+        internal string LastErrorForTest { get; private set; }
 
         public RecycleBinDialog(
             string catalogName,
@@ -125,8 +129,9 @@ namespace Kazuko_FnB.UI.Dialogs
             string id = SelectedId;
             if (id == null || action == null)
                 return;
-            if (confirm != null && !Msg.Confirm(this, confirm(SelectedName)))
+            if (confirm != null && !SuppressConfirmForTest && !Msg.Confirm(this, confirm(SelectedName)))
                 return;
+            LastErrorForTest = null;
             string error;
             try
             {
@@ -134,12 +139,16 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, failPrefix + ex.Message);
+                LastErrorForTest = failPrefix + ex.Message;
+                if (!SuppressConfirmForTest)
+                    Msg.Error(this, LastErrorForTest);
                 return;
             }
             if (error != null)
             {
-                Msg.Warning(this, error);
+                LastErrorForTest = error;
+                if (!SuppressConfirmForTest)
+                    Msg.Warning(this, error);
                 return;
             }
             Changed = true;
