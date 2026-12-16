@@ -1,0 +1,66 @@
+# Đợt 3: bộ lọc ở màn danh sách chứng từ
+
+- Trạng thái: **ĐÃ DUYỆT** (Chiến 16/12/2026: làm 3a, ô lọc đặt ở khung trái). 3b chờ xem kết quả 3a.
+- Quy tắc lọc, hộp thiết lập, lưu cấu hình: như [`nghiep-vu.md`](nghiep-vu.md) và [`giao-dien.md`](giao-dien.md). File này chỉ ghi phần khác.
+
+## 1. Hiện trạng (đọc bản chép CSDL gốc và code, 16/12)
+
+| Màn bản mới | Cấu hình gốc ở | Ô đang cấu hình trong gốc | Dải lọc cố định đang có |
+|---|---|---|---|
+| Báo giá (`QuoteListView`) | `STABLEDESC` TBAOGIA | Ngày (30 ngày), Số phiếu, Khách hàng | Từ, Đến, Số phiếu |
+| Đặt bàn (`BookingListView`) | `STABLEDESC` TDATHANG | Số phiếu, Ngày (30 ngày), Khách hàng | Từ, Đến, Số phiếu |
+| Phiếu thu/chi (`VoucherListView`) | `STABLEDESC` TTHUCHI | Ngày (30 ngày), Cửa hàng | Từ, Đến, Cửa hàng, ô tìm |
+| Nhập kho (`PurchaseListView`) | `SFORM` | Ngày (Tháng này), Kho nhập, NV nhập, NCC, Số phiếu, Kho xuất, Giờ thanh toán, Người thanh toán, Đặt hàng | Từ, Đến, Kho, NV nhập, ô tìm |
+| Xuất kho (`StockDocumentListView`) | `SFORM` | Ngày (30 ngày), NV xuất, Kho xuất | Từ, Đến, Kho, NV, ô tìm |
+| Chuyển kho (cùng view) | `SFORM` | Ngày (30 ngày), Kho nhập, Kho xuất, NV nhập, NV xuất | Từ, Đến, Kho, NV, ô tìm |
+| Kiểm kê (`StockTakeListView`) | `SFORM` | Ngày (30 ngày), Kho nhập | Từ, Đến, Kho, ô tìm |
+| Công nợ NCC (`DebtListView`) | `SFORM` | Nhóm NCC | ô tìm |
+| Công nợ KH (cùng view) | `SFORM` | (trống) | ô tìm |
+| Bán hàng (`SalesManageView`) | không có ở `SFORM` | — | Ngày, Từ, Đến, ô tìm |
+
+Khoảng ngày mặc định của các màn (30 ngày, Nhập kho là tháng này) đã trùng giá trị ban đầu trong cấu hình gốc.
+
+## 2. Cách làm (Chiến chốt hướng 16/12)
+
+Dải lọc đang có **chính là các ô app gốc đã chọn sẵn**, không phải dải cố định riêng. Vì vậy:
+
+- Các ô lọc của màn đọc từ `FILTERCONFIG`, không viết cứng nữa. Bánh răng thêm, xóa, đổi thứ tự được **mọi ô**, kể cả Ngày, Kho, Nhân viên.
+- Mở lần đầu thì thấy đúng những ô gốc đã cấu hình (bảng ở §1). Ô gốc có mà dải bản mới đang thiếu (vd Khách hàng ở Báo giá) sẽ hiện thêm.
+- Giá trị ban đầu (vd "30 ngày gần nhất", "Tháng này") lấy từ cấu hình.
+- Bỏ ô Ngày khỏi cấu hình thì màn nạp mọi phiếu, không giới hạn ngày (đề xuất, **chưa thử** ở gốc).
+- Ô nào đang lọc ngay trong câu truy vấn (ngày, kho, nhân viên…) thì vẫn đưa vào truy vấn; ô còn lại lọc trên dòng đã nạp.
+- Ô tìm nhanh (F3) và nút lệnh trên thanh công cụ giữ nguyên, không thuộc cấu hình.
+- Tổng ở chân lưới tính theo dòng đang hiện.
+- Vị trí ô lọc: khung bên trái như gốc và như đợt 1, 2 (màn có cây: nằm trên cây). Dải ngang cũ bỏ.
+- `SFORM`: đọc/ghi `SFORM.FILTERCONFIG`, cột lấy theo `SFORM.STABLEDESCID`.
+- Ai được thiết lập: người có quyền Sửa của màn đó.
+
+## 3. Phạm vi
+
+Chia hai phần, mỗi phần duyệt kết quả rồi mới làm tiếp:
+
+- **3a:** Báo giá, Đặt bàn, Phiếu thu/chi (`STABLEDESC`).
+- **3b:** Nhập, Xuất, Chuyển kho, Kiểm kê, Công nợ (`SFORM`).
+
+Không làm: Bán hàng (gốc không có cấu hình), màn Báo cáo, đổi CSDL.
+
+## 4. Nghiệm thu
+
+- [ ] Mỗi màn: các ô hiện đúng theo cấu hình gốc, đúng thứ tự, đúng giá trị ban đầu.
+- [ ] Xóa một ô ở hộp thiết lập thì ô mất khỏi màn và không còn lọc; thêm lại thì có lại.
+- [ ] Với cấu hình gốc, số dòng và tổng bằng đúng trước khi làm (cùng khoảng ngày, kho, nhân viên).
+- [ ] Ô mới lọc đúng, VÀ với các ô khác, cây và F3.
+- [ ] Mở lại app gốc thấy đúng cấu hình vừa lưu.
+
+Kế hoạch: giao `agy` theo `docs/workflow-agy.md`; Claude kiểm.
+
+## 5. Câu hỏi mở (kèm đề xuất)
+
+- **Q1.** **Chiến chốt 16/12:** ô lọc đặt ở khung trái, bỏ dải ngang.
+- **Q2.** **Chiến chốt 16/12:** làm 3a trước.
+- **Q3.** Các cột "Đặt hàng", "Giờ thanh toán", "Người thanh toán" ở Nhập kho: cho vào hộp nếu đúng loại cột hỗ trợ, không làm thêm kiểu lọc theo giờ. Đề xuất: đúng vậy.
+
+## 6. Chưa xác minh
+
+- Chưa mở lại app gốc để xem bố cục các màn này.
+- Chưa đối chiếu từng màn bản mới với đúng bản ghi `SFORM` của gốc (ghép theo tên form).

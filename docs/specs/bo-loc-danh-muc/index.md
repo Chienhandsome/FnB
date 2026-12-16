@@ -31,3 +31,4 @@ Màn có cấu hình sẵn trong CSDL gốc (app gốc còn hiện bánh răng �
 - [`nghiep-vu.md`](nghiep-vu.md): quy tắc lọc, lưu cấu hình.
 - [`giao-dien.md`](giao-dien.md): khung ô lọc và hộp thiết lập.
 - [`nghiem-thu.md`](nghiem-thu.md): tiêu chí, kế hoạch, câu hỏi mở.
+- [`dot-3.md`](dot-3.md): màn danh sách chứng từ (3a đã duyệt).
