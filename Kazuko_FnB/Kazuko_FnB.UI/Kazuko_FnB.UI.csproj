@@ -181,6 +181,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controls\ContextMenuStyler.cs" />
+    <Compile Include="Shell\ContextMenuIcons.cs" />
     <Compile Include="Dialogs\StockDocumentEditDialog.ReturnLink.cs" />
     <Compile Include="Dialogs\SupplierDebtPayDialog.Actions.cs" />
     <Compile Include="Dialogs\SupplierDebtPayDialog.cs" />

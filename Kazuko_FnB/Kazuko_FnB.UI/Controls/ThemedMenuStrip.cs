@@ -373,7 +373,10 @@ namespace Kazuko_FnB.UI.Controls
             Rectangle r = e.ImageRectangle;
             int bs = Math.Min(r.Width, r.Height);
             var badge = new Rectangle(r.X + (r.Width - bs) / 2, r.Y + (r.Height - bs) / 2, bs, bs);
-            Image itemIcon = Kazuko_FnB.UI.IconCatalog.ForItem(e.Item.Text);
+            // Menu chuột phải (kể cả menu con) tra bảng riêng ContextMenuIcons; menu chính giữ nguyên IconCatalog.ForItem.
+            Image itemIcon = ContextMenuStyler.IsContextMenuItem(e.Item)
+                ? Kazuko_FnB.UI.ContextMenuIcons.ForItem(e.Item.Text)
+                : Kazuko_FnB.UI.IconCatalog.ForItem(e.Item.Text);
             if (itemIcon != null)
             {
                 // Icon màu trực tiếp trên ô trắng viền nhạt.
@@ -396,6 +399,15 @@ namespace Kazuko_FnB.UI.Controls
                 g.FillPath(bb, bp);
             TextRenderer.DrawText(g, Kazuko_FnB.UI.GlyphMap.ForItem(e.Item.Text), IconFont, badge, Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            // Menu chuột phải: dấu chọn theo theme, nằm ở ô dấu chọn riêng, không đè ô icon.
+            if (ContextMenuStyler.IsContextMenuItem(e.Item))
+                ContextMenuStyler.DrawCheck(e.Graphics, e.ImageRectangle, _t);
+            else
+                base.OnRenderItemCheck(e);
         }
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
