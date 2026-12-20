@@ -62,12 +62,13 @@ namespace Kazuko_FnB.Services
         public static string EnsureDefaultDataDirectory()
         {
             string dir = DefaultDataDirectory;
-            bool existed = Directory.Exists(dir);
             Directory.CreateDirectory(dir);
-            if (existed)
-                return null;
             try
             {
+                // Thư mục có thể do chỗ khác tạo trước (ví dụ sao lưu tự động): chỉ bỏ qua khi Users đã đủ quyền.
+                if (UsersCanModify(new DirectoryInfo(dir)))
+                    return null;
+
                 var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
                 foreach (string d in new[] { DefaultRoot, dir })
                 {
@@ -95,6 +96,35 @@ namespace Kazuko_FnB.Services
             {
                 return CannotGrantMessage;
             }
+        }
+
+        /// <summary>
+        /// Tạo thư mục (và thư mục cha). Nếu nằm trong thư mục data mặc định thì đi qua
+        /// <see cref="EnsureDefaultDataDirectory"/> để luôn cấp quyền cho Users; cảnh báo cấp quyền bỏ qua ở đây.
+        /// </summary>
+        public static void EnsureDirectory(string dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                return;
+            if (IsInDefaultDataDirectory(dir.TrimEnd('\\') + "\\"))
+                EnsureDefaultDataDirectory();
+            Directory.CreateDirectory(dir);
+        }
+
+        private static bool UsersCanModify(DirectoryInfo info)
+        {
+            var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+            const FileSystemRights need = FileSystemRights.Modify & ~FileSystemRights.Synchronize;
+            AuthorizationRuleCollection rules = info.GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
+            FileSystemRights allowed = 0;
+            foreach (FileSystemAccessRule r in rules)
+            {
+                if (r.AccessControlType == AccessControlType.Allow && r.IdentityReference.Equals(users)
+                    && (r.InheritanceFlags & (InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit))
+                        == (InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit))
+                    allowed |= r.FileSystemRights;
+            }
+            return (allowed & need) == need;
         }
 
         public const string CannotGrantMessage =

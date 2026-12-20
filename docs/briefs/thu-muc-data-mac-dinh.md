@@ -11,3 +11,10 @@ Spec: [thu-muc-data-mac-dinh](../specs/thu-muc-data-mac-dinh/index.md) (ĐÃ DUY
 
 Đã kiểm: build (`dotnet msbuild`, máy không có MSBuild.exe của VS), `Test-Rules.ps1` ĐẠT (cảnh báo: `LoginForm.cs` 852 → 860 dòng, file cũ).
 Chưa kiểm (chưa chạy app, không selftest): AC1 đến AC11, nhất là cấp quyền `Users` thật và tài khoản Windows thứ hai (AC8), thư mục `ProgramData` không ghi được (AC9). `SelfTest.HeThong.cs:271` so `InitialDirectory` với hằng cũ, nay là thuộc tính; chưa chạy.
+
+## Sửa lỗi 20/12/2026 (sau lần chạy thử app)
+
+- Lỗi: sao lưu tự động chạy lúc đăng nhập tạo `...\Data` bằng `Directory.CreateDirectory`, không cấp quyền; `EnsureDefaultDataDirectory` thấy thư mục có rồi nên bỏ qua. Kết quả: `Users` chỉ có đọc và tạo file, không sửa được (AC8 sai nếu sao lưu chạy trước "Tạo dữ liệu mới").
+- Sửa: `EnsureDefaultDataDirectory` không bỏ qua theo "thư mục đã có" nữa, mà kiểm `Users` đã đủ Modify (kế thừa) chưa, thiếu thì cấp. Thêm `AppPaths.EnsureDirectory(dir)`: thư mục trong `...\Data` đi qua hàm trên; `AutoBackupService` và `DataWipeService` dùng nó thay `Directory.CreateDirectory`.
+- Đã thử: build ĐẠT, `Test-Rules` ĐẠT; gọi hàm từ DLL mới trên thư mục thật đang thiếu quyền: `Users` thành Modify (kế thừa xuống `Backup`), gọi lần 2 không đổi và không cảnh báo.
+- Chạy thử app 20/12: "Tạo mới cơ sở dữ liệu" mở sẵn `...\Data`, tạo `DATA.FDB` đúng bằng `TEMPLATE.FDB` (AC1, AC2 đạt). AC8 mới thử phần cấp quyền, chưa thử đăng nhập tài khoản Windows thứ hai.

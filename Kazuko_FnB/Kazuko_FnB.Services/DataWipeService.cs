@@ -164,7 +164,7 @@ namespace Kazuko_FnB.Services
                     string configuredDir = Path.GetFullPath(
                         AutoBackupService.ResolveBackupDirectory(SystemConfig.DuongDanSaoLuu, _appBaseDirectory, out isDefaultDir));
                     if (!hasExplicitBackup || DatabaseMaintenanceService.PathsEqual(backupDir, configuredDir))
-                        Directory.CreateDirectory(backupDir);
+                        AppPaths.EnsureDirectory(backupDir);
                 }
             }
             catch (Exception ex)

@@ -318,7 +318,7 @@ namespace Kazuko_FnB.Services
             if (onProgress != null)
                 onProgress("Đang sao lưu tự động...");
 
-            try { Directory.CreateDirectory(fullDir); }
+            try { AppPaths.EnsureDirectory(fullDir); }
             catch (Exception ex) { return Failed(ex); }
 
             string finalPath = Path.Combine(fullDir, plan.TargetFileName);
