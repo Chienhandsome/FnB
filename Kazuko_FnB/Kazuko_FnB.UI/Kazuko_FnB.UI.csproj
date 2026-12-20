@@ -974,6 +974,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\GridContextMenu.cs" />
+    <Compile Include="Controls\TreeContextMenu.cs" />
     <Compile Include="Controls\ThemedContextMenu.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -1215,6 +1216,7 @@
     <Compile Include="Diagnostics\SelfTest.ComboFooter.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooter.Actions.cs" />
     <Compile Include="Diagnostics\SelfTest.GridMenu.cs" />
+    <Compile Include="Diagnostics\SelfTest.TreeMenu.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB1.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB1.Live.cs" />
     <Compile Include="Diagnostics\SelfTest.ComboFooterB2.cs" />

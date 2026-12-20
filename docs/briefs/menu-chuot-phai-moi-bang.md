@@ -25,3 +25,8 @@ Chiến: "ở đâu có component table là thêm hết". Không giao agy. Base 
   hộp thoại tiêu đề rỗng.
 - Bảng cảm ứng `TouchPagedGrid` (không phải DataGridView) không có menu này, cố ý.
 - Việc còn: `DetailGridMenu` (menu pane dưới) vẫn là menu riêng, giữ nguyên.
+
+## Menu chung cho cây (TreeView) — 20/12
+- `Controls/TreeContextMenu.cs`: Sao chép tên nhánh, Mở rộng tất cả, Thu gọn tất cả; gắn từ `ThemeApplier` và `FilterTree.ApplyTheme` (cây con của FilterTree không đi qua ThemeApplier). Cùng cách đếm menu như bảng, không đổi nút đang chọn.
+- `SelfTest.TreeMenu.cs` 5 ca. Selftest: 2540 đạt, 1 lỗi cũ (`ComboFooterB1 (f)`). Ca cây có ContextMenuStrip chỉ kiểm menu mặc định không hiện (TreeView gốc có thể không sinh WM_CONTEXTMENU từ thông điệp giả).
+- Chưa làm: ListView `ImageLibraryDialog` (cần menu riêng); cây nhóm cần Thêm/Sửa/Xóa (UserManagerDialog...) chờ đối chiếu app gốc. Chưa bấm tay.

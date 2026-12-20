@@ -105,7 +105,7 @@ namespace Kazuko_FnB.UI.Diagnostics
         }
 
         // Gửi thông điệp chuột thật vào bảng (qua vòng thông điệp, có cả bộ lọc thông điệp lẫn WM_CONTEXTMENU).
-        private static void SimulateGridClick(DataGridView grid, MouseButtons button)
+        private static void SimulateGridClick(Control grid, MouseButtons button)
         {
             bool right = button == MouseButtons.Right;
             IntPtr lParam = (IntPtr)((40 << 16) | 40);

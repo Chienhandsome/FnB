@@ -44,7 +44,10 @@ namespace Kazuko_FnB.UI.Controls
             }
         }
 
-        private static void EnsureRightDownFilter()
+        /// <summary>OpeningCount lúc nút phải vừa nhấn xuống (ghi ở tầng thông điệp); TreeContextMenu dùng chung.</summary>
+        internal static int OpeningAtRightDown { get { return _openingAtRightDown; } }
+
+        internal static void EnsureRightDownFilter()
         {
             if (_filterInstalled)
                 return;

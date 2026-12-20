@@ -144,6 +144,7 @@ namespace Kazuko_FnB.UI
                     ThemedBorder.AttachNonClient(tree);
                 }
                 ThemedNativeParts.AttachTreeSelection(tree);
+                TreeContextMenu.AttachDefault(tree); // menu chuột phải mặc định cho cây chưa có menu riêng
                 return;
             }
 

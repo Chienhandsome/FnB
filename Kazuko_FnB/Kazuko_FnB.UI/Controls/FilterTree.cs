@@ -183,6 +183,7 @@ namespace Kazuko_FnB.UI.Controls
             _tree.BackColor = t.Surface;
             _tree.ForeColor = t.Text;
             _tree.LineColor = t.Border;
+            TreeContextMenu.AttachDefault(_tree); // cây con riêng của FilterTree không đi qua ThemeApplier
             foreach (FlatButton b in new[] { _add, _edit, _delete, _refresh })
             {
                 ThemeApplier.ApplyButton(b, t, b.Tag as string);
