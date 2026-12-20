@@ -92,6 +92,21 @@ namespace Kazuko_FnB.UI
         };
 
         /// <summary>Icon cho mục menu / chức năng; null nếu chưa có file ảnh.</summary>
+        private static readonly KeyValuePair<string, string>[] ConfigRules =
+        {
+            P("thông tin chung", "info"), P("mẫu hóa đơn", "document"), P("máy in", "print"), P("số phiếu", "todo_list"),
+            P("bán hàng", "shop"), P("bán sỉ", "paid"), P("mobile imei", "data_sheet"), P("ký gửi", "todo_list"),
+            P("thanh toán", "paid"), P("công nợ", "debt"), P("tích điểm", "rating"), P("kho hàng", "filing_cabinet"),
+            P("mặt hàng", "icons8_cup"), P("cây hiển thị giá", "sales_performance"), P("cân điện tử", "settings"),
+            P("máy quét", "todo_list"), P("cảnh báo", "support"), P("bảo mật", "key")
+        };
+
+        /// <summary>Icon cho một mục trong Cấu hình toàn hệ thống.</summary>
+        public static Image ForConfigGroup(string title)
+        {
+            return Load(Find(ConfigRules, title, "settings"));
+        }
+
         public static Image ForItem(string title)
         {
             return Load(Find(ItemRules, title, "document"));

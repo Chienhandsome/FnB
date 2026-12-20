@@ -68,6 +68,9 @@ namespace Kazuko_FnB.UI.Controls
     /// </summary>
     internal sealed class ThemedListBox : ListBox
     {
+        /// <summary>Tùy chọn: trả icon cho văn bản mục (null = không icon). Có thì vẽ icon bên trái chữ.</summary>
+        public Func<string, Image> ItemIcon { get; set; }
+
         public ThemedListBox()
         {
             DrawMode = DrawMode.OwnerDrawFixed;
@@ -95,7 +98,16 @@ namespace Kazuko_FnB.UI.Controls
             using (var back = new SolidBrush(selected ? t.Primary : BackColor))
                 e.Graphics.FillRectangle(back, e.Bounds);
             string text = GetItemText(Items[e.Index]);
-            var r = new Rectangle(e.Bounds.X + 6, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 8), e.Bounds.Height);
+            int left = 6;
+            Image icon = ItemIcon != null ? ItemIcon(text) : null;
+            if (icon != null)
+            {
+                int size = Math.Max(16, e.Bounds.Height - 10);
+                e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                e.Graphics.DrawImage(icon, new Rectangle(e.Bounds.X + 8, e.Bounds.Y + (e.Bounds.Height - size) / 2, size, size));
+                left = 8 + size + 8;
+            }
+            var r = new Rectangle(e.Bounds.X + left, e.Bounds.Y, Math.Max(0, e.Bounds.Width - left - 2), e.Bounds.Height);
             TextRenderer.DrawText(e.Graphics, text, Font, r, selected ? t.OnPrimary : ForeColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
         }

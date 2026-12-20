@@ -69,8 +69,9 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _groups.Dock = DockStyle.Left;
             _groups.Width = (int)(200 * s);
-            _groups.ItemHeight = (int)(26 * s);
+            _groups.ItemHeight = (int)(34 * s);
             _groups.IntegralHeight = false;
+            ((ThemedListBox)_groups).ItemIcon = IconCatalog.ForConfigGroup;
             foreach (ConfigGroup g in _vm.Groups)
                 _groups.Items.Add(g.Name);
             _groups.SelectedIndexChanged += delegate { if (!_building) ShowCurrent(); };
