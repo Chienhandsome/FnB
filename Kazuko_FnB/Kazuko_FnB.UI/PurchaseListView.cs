@@ -49,7 +49,7 @@ namespace Kazuko_FnB.UI
         private List<PurchaseRow> _allRows = new List<PurchaseRow>();
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
-        private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _warehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly LookupCombo _supplier = new LookupCombo();
         private readonly InputBox _txtSearch = new InputBox();
 

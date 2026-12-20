@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI
         private List<StockTakeRow> _allRows = new List<StockTakeRow>();
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
-        private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _warehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };

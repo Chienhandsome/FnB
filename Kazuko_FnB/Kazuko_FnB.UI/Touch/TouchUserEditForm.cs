@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Touch
     internal sealed class TouchUserEditForm : TouchFormShell
     {
         private readonly UserSession _session;
-        private readonly ComboBox _emp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _emp = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _group = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly CheckedListBox _stores = new CheckedListBox { CheckOnClick = true, IntegralHeight = false };
         private readonly Font _storeFont = TouchPalette.CreateHeadingFont(2.6f, FontStyle.Regular);
@@ -39,6 +39,8 @@ namespace Kazuko_FnB.UI.Touch
 
         public string SavedId { get; private set; }
 
+        internal ComboBox EmployeeComboForTest { get { return _emp; } }
+
         public TouchUserEditForm(UserSession session, UserRow existing, string defaultGroupId, IList<UserRow> navigation)
             : base("TÀI KHOẢN NGƯỜI DÙNG", true)
         {
@@ -60,19 +62,18 @@ namespace Kazuko_FnB.UI.Touch
             side.Controls.Add(_stores);
             SetSidePanel(side);
 
-            _emp.Items.Add(new Choice("", ""));
-            foreach (KeyValuePair<string, string> p in _repo.LoadEmployees())
-                _emp.Items.Add(new Choice(p.Key, p.Value));
+            _emp.SetItems(LoadEmployeeItems());
+            _emp.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeItems));
             foreach (GroupRow g in new GroupRepository(session.DatabasePath).LoadAll())
                 _group.Items.Add(new Choice(g.Id, g.Name));
             _emp.SelectedIndexChanged += delegate
             {
                 if (_loading)
                     return;
-                var choice = _emp.SelectedItem as Choice;
-                bool linked = choice != null && choice.Key.Length > 0;
+                var emp = _emp.SelectedItem as LookupItem;
+                bool linked = emp != null && !string.IsNullOrEmpty(emp.Id);
                 if (linked)
-                    _name.Text = choice.Text;
+                    _name.Text = emp.Name ?? "";
                 _name.Enabled = !linked;
             };
 
@@ -133,21 +134,41 @@ namespace Kazuko_FnB.UI.Touch
             _navIndex = i;
             LoadUser(_repo.Get(_nav[i].Id) ?? _nav[i]);
         }
+        private IList<LookupItem> LoadEmployeeItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            foreach (KeyValuePair<string, string> p in _repo.LoadEmployees())
+                items.Add(new LookupItem { Id = p.Key, Name = p.Value });
+            return items;
+        }
+
         private static string Key(ComboBox box)
         {
+            var li = box.SelectedItem as LookupItem;
+            if (li != null)
+                return li.Id ?? "";
             var choice = box.SelectedItem as Choice;
             return choice == null ? "" : choice.Key;
+        }
+
+        private static string ItemKey(object item)
+        {
+            var li = item as LookupItem;
+            if (li != null)
+                return li.Id ?? "";
+            var choice = item as Choice;
+            return choice == null ? "" : (choice.Key ?? "");
         }
 
         private static void Select(ComboBox box, string key)
         {
             for (int i = 0; i < box.Items.Count; i++)
-                if (string.Equals(((Choice)box.Items[i]).Key, key ?? "", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(ItemKey(box.Items[i]), key ?? "", StringComparison.OrdinalIgnoreCase))
                 {
                     box.SelectedIndex = i;
                     return;
                 }
-            box.SelectedIndex = box.Items.Count > 0 && ((Choice)box.Items[0]).Key.Length == 0 ? 0 : -1;
+            box.SelectedIndex = box.Items.Count > 0 && ItemKey(box.Items[0]).Length == 0 ? 0 : -1;
         }
 
         private string Snapshot()

@@ -79,15 +79,19 @@ namespace Kazuko_FnB.UI
             LoadCurrentWarehouseDocument();
         }
 
+        private IList<LookupItem> LoadAllowedWarehouseItems()
+        {
+            _allowedWarehouses = _service.LoadAllowedWarehouses();
+            var items = new List<LookupItem>(_allowedWarehouses.Count);
+            foreach (WarehouseRow w in _allowedWarehouses)
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
+        }
+
         private void LoadWarehouses()
         {
             string keepId = SelectedWarehouseId();
-            _allowedWarehouses = _service.LoadAllowedWarehouses();
-
-            _warehouse.Items.Clear();
-            foreach (WarehouseRow w in _allowedWarehouses)
-                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            _warehouse.DisplayMember = "Name";
+            _warehouse.SetItems(LoadAllowedWarehouseItems());
 
             if (_warehouse.Items.Count == 0)
             {

@@ -56,7 +56,7 @@ namespace Kazuko_FnB.UI
 
         private readonly Panel _filterPanel = new Panel { Dock = DockStyle.Top };
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
-        private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _warehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly DateBox _dtDate = new DateBox(false);
         private readonly InputBox _txtSearch = new InputBox();
         private readonly CheckBox _chkOnlyEntered = new ThemedCheckBox { Text = "Chỉ hiện hàng đã nhập tồn", AutoSize = true };
@@ -209,6 +209,7 @@ namespace Kazuko_FnB.UI
 
             AddInlineLabel(flow, "Kho", s);
             _warehouse.Font = _bodyFont;
+            _warehouse.CatalogLink = CatalogLinks.Warehouses(_session, LoadAllowedWarehouseItems);
             var whFrame = new FieldFrame(_warehouse, 0)
             {
                 Width = (int)(220 * s),

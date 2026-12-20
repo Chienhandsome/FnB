@@ -9,6 +9,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
@@ -31,7 +32,7 @@ namespace Kazuko_FnB.UI
         private readonly FlowLayoutPanel _topBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         private readonly DateBox _fromDate = new DateBox(true);
         private readonly DateBox _toDate = new DateBox(true);
-        private readonly ComboBox _cboStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _cboStore = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _storeFrame;
         private readonly FlatButton _btnLoad = new FlatButton { Text = "Tải dữ liệu (F5)", Tag = "primary" };
 
@@ -98,6 +99,7 @@ namespace Kazuko_FnB.UI
             _toDate.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s));
 
             _cboStore.Font = _bodyFont;
+            _cboStore.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             _storeFrame.Size = new Size((int)(220 * s), (int)(32 * s));
             _storeFrame.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(10 * s), (int)(3 * s));
 
@@ -188,29 +190,34 @@ namespace Kazuko_FnB.UI
             LoadReportDataCore(from, to);
         }
 
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            foreach (StoreRecord st in _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin))
+                items.Add(new LookupItem { Id = st.Id, Name = st.Name });
+            return items;
+        }
+
         private void LoadStores(bool applySingleStoreDefault)
         {
-            var keep = applySingleStoreDefault ? null : (_cboStore.SelectedItem as StoreRecord);
+            var keep = applySingleStoreDefault ? null : (_cboStore.SelectedItem as LookupItem);
             string keepId = keep == null ? "" : (keep.Id ?? "");
 
-            List<StoreRecord> stores = _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin);
-            _cboStore.Items.Clear();
-            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "" });
-            foreach (StoreRecord st in stores)
-                _cboStore.Items.Add(st);
+            IList<LookupItem> items = LoadStoreFilterItems();
+            _cboStore.SetItems(items);
 
             int idx = 0;
             if (applySingleStoreDefault)
             {
                 // C9: chỉ chọn sẵn khi user có đúng 1 cửa hàng được phép; còn lại để trống.
-                if (stores.Count == 1)
+                if (items.Count == 2)
                     idx = 1;
             }
             else if (keepId.Length > 0)
             {
                 for (int i = 1; i < _cboStore.Items.Count; i++)
                 {
-                    var item = _cboStore.Items[i] as StoreRecord;
+                    var item = _cboStore.Items[i] as LookupItem;
                     if (item != null && string.Equals(item.Id, keepId, StringComparison.Ordinal))
                     {
                         idx = i;
@@ -252,7 +259,7 @@ namespace Kazuko_FnB.UI
 
         private void LoadReportDataCore(DateTime from, DateTime to)
         {
-            var store = _cboStore.SelectedItem as StoreRecord;
+            var store = _cboStore.SelectedItem as LookupItem;
             string storeId = store == null ? "" : (store.Id ?? "");
 
             BusinessResultPeriodRange prevPeriod = BusinessResultCalculator.CalculatePreviousPeriod(from, to);
@@ -388,7 +395,7 @@ namespace Kazuko_FnB.UI
             {
                 for (int i = 0; i < _cboStore.Items.Count; i++)
                 {
-                    var st = _cboStore.Items[i] as StoreRecord;
+                    var st = _cboStore.Items[i] as LookupItem;
                     if (st != null && (string.Equals(st.Id, parts[1], StringComparison.OrdinalIgnoreCase)
                         || string.Equals(st.Name, parts[1], StringComparison.OrdinalIgnoreCase)))
                     {

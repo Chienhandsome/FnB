@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -81,23 +84,39 @@ namespace Kazuko_FnB.UI
             _rpGridMenu.Opening += delegate { UpdateRewardPenaltyGridMenuState(); };
         }
 
+        private IList<LookupItem> LoadRpEmployeeFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả nhân viên" } };
+            try
+            {
+                _rpEmployees = _rewardPenaltyService != null
+                    ? _rewardPenaltyService.LoadActiveEmployees()
+                    : new RewardPenaltyRepository(_databasePath).LoadActiveEmployees();
+            }
+            catch (DataAccessException)
+            {
+                _rpEmployees = new List<LookupItem>();
+            }
+            items.AddRange(_rpEmployees);
+            return items;
+        }
+
         private void PopulateRewardPenaltyEmployeeFilter()
         {
             string prevKey = SelectedRpEmployeeId();
             _updatingRpFilters = true;
             try
             {
-                _cboRpEmp.Items.Clear();
-                _cboRpEmp.Items.Add(new Choice("", "Tất cả nhân viên"));
-                foreach (LookupItem emp in _rpEmployees)
-                    _cboRpEmp.Items.Add(new Choice(emp.Id, emp.Name));
+                var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả nhân viên" } };
+                items.AddRange(_rpEmployees);
+                _cboRpEmp.SetItems(items);
                 int sel = 0;
                 if (!string.IsNullOrEmpty(prevKey))
                 {
                     for (int i = 1; i < _cboRpEmp.Items.Count; i++)
                     {
-                        var ch = _cboRpEmp.Items[i] as Choice;
-                        if (ch != null && string.Equals(ch.Key, prevKey, StringComparison.Ordinal))
+                        var item = _cboRpEmp.Items[i] as LookupItem;
+                        if (item != null && string.Equals(item.Id, prevKey, StringComparison.Ordinal))
                         {
                             sel = i;
                             break;
@@ -114,8 +133,8 @@ namespace Kazuko_FnB.UI
 
         private string SelectedRpEmployeeId()
         {
-            var ch = _cboRpEmp.SelectedItem as Choice;
-            return ch == null ? "" : (ch.Key ?? "");
+            var item = _cboRpEmp.SelectedItem as LookupItem;
+            return item == null ? "" : (item.Id ?? "");
         }
 
         private void LayoutRewardPenaltyFilterBar()

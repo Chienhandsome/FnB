@@ -145,7 +145,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Application.DoEvents();
                 try
                 {
-                    var selected = view.StoreComboForTest.SelectedItem as StoreRecord;
+                    var selected = view.StoreComboForTest.SelectedItem as LookupItem;
                     string actualId = selected == null ? "" : (selected.Id ?? "");
                     Check("KQKD UI (§7/C9 chọn sẵn cửa hàng user " + userName + ": items=" + expectedItemCount + ", idx=" + expectedSelectedIndex + ")",
                         view.StoreComboForTest.Items.Count == expectedItemCount

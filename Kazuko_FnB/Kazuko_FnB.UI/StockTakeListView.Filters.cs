@@ -29,6 +29,7 @@ namespace Kazuko_FnB.UI
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _warehouse.KeyDown += OnKeyDown;
+            _warehouse.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Warehouses(_session, LoadWarehouseFilterItems));
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _warehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
@@ -105,7 +106,7 @@ namespace Kazuko_FnB.UI
             RefreshFilters();
         }
 
-        private void LoadFilterLookups()
+        private IList<LookupItem> LoadWarehouseFilterItems()
         {
             try
             {
@@ -115,12 +116,18 @@ namespace Kazuko_FnB.UI
             {
                 _allowedWarehouses = new List<WarehouseRow>();
             }
-
-            _warehouse.Items.Clear();
-            _warehouse.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
+            var items = new List<LookupItem>(_allowedWarehouses.Count + 1)
+            {
+                new LookupItem { Id = "", Name = "Tất cả kho" }
+            };
             foreach (WarehouseRow w in _allowedWarehouses)
-                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            _warehouse.DisplayMember = "Name";
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
+        }
+
+        private void LoadFilterLookups()
+        {
+            _warehouse.SetItems(LoadWarehouseFilterItems());
             if (_warehouse.Items.Count > 0)
                 _warehouse.SelectedIndex = 0;
 

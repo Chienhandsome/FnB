@@ -32,7 +32,7 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _dtTo = new DateBox(true);
         private DocumentListFilter _filter;
         private List<VoucherRow> _allRows = new List<VoucherRow>();
-        private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _store = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
@@ -183,6 +183,7 @@ namespace Kazuko_FnB.UI
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _store.KeyDown += OnKeyDown;
+            _store.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _store.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
@@ -259,7 +260,7 @@ namespace Kazuko_FnB.UI
             return host;
         }
 
-        private void LoadStoreLookup()
+        private IList<LookupItem> LoadStoreFilterItems()
         {
             List<LookupItem> allStores;
             try
@@ -291,14 +292,16 @@ namespace Kazuko_FnB.UI
                 allStores.Select(x => x.Id).ToList(),
                 userIds);
 
-            _store.Items.Clear();
-            _store.Items.Add(new LookupItem { Id = "", Name = "Tất cả cửa hàng" });
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả cửa hàng" } };
             foreach (LookupItem st in allStores)
-            {
                 if (_allowedStoreIds.Contains(st.Id))
-                    _store.Items.Add(st);
-            }
-            _store.DisplayMember = "Name";
+                    items.Add(st);
+            return items;
+        }
+
+        private void LoadStoreLookup()
+        {
+            _store.SetItems(LoadStoreFilterItems());
             if (_store.Items.Count > 0)
                 _store.SelectedIndex = 0;
         }

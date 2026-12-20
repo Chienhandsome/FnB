@@ -426,6 +426,10 @@ namespace Kazuko_FnB.UI
                 {
                     SelectedIndex = foundIndex;
                 }
+                else if (items.Count > 0 && _catalogLink != null && string.IsNullOrEmpty(items[0].Id) && !_catalogLink.IsEditableItem(items[0].Id))
+                {
+                    SelectedIndex = 0;
+                }
                 else
                 {
                     SelectedIndex = -1;
@@ -460,7 +464,12 @@ namespace Kazuko_FnB.UI
                 if (other != null && other != this && other._catalogLink != null
                     && string.Equals(other._catalogLink.CatalogKey, catalogKey, StringComparison.OrdinalIgnoreCase))
                 {
-                    other.ReplaceItemsAndSelect(items, other.SelectedId);
+                    IList<LookupItem> otherItems = (other._catalogLink.LoadItems != null
+                        && (_catalogLink == null || !ReferenceEquals(other._catalogLink.LoadItems, _catalogLink.LoadItems)))
+                        ? other.TryLoadItems(other._catalogLink)
+                        : items;
+                    if (otherItems != null)
+                        other.ReplaceItemsAndSelect(otherItems, other.SelectedId);
                 }
                 if (child.HasChildren)
                     ReloadSiblingsRecursive(child, catalogKey, items);

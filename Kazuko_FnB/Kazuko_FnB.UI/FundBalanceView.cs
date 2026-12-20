@@ -10,6 +10,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -44,7 +45,7 @@ namespace Kazuko_FnB.UI
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = false };
         private readonly DateBox _from = new DateBox();
         private readonly DateBox _to = new DateBox();
-        private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _store = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FlatButton _refresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
         private readonly FlowLayoutPanel _filters = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         private readonly FlowLayoutPanel _summary = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
@@ -65,6 +66,8 @@ namespace Kazuko_FnB.UI
         private Node _selected = new Node { Kind = FundNodeKind.All };
         private bool _loading = true;
         private bool _splitPlaced;
+
+        internal ComboBox StoreComboForTest { get { return _store; } }
 
         public FundBalanceView(UserSession session)
         {
@@ -137,6 +140,7 @@ namespace Kazuko_FnB.UI
             _from.Inner.Font = font;
             _to.Inner.Font = font;
             _store.Font = font;
+            _store.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             var storeFrame = new FieldFrame(_store, 0);
             _frames.Add(_from);
             _frames.Add(_to);
@@ -283,21 +287,37 @@ namespace Kazuko_FnB.UI
             return _session.Stores == null ? new List<string>() : _session.Stores.Select(x => x.Id).ToList();
         }
 
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả cửa hàng" } };
+            List<LookupItem> allStores;
+            try { allStores = new FormRepository(_session.DatabasePath).LoadAll("DCUAHANG"); }
+            catch (DataAccessException)
+            {
+                allStores = _data == null ? new List<LookupItem>() : _data.Stores.Select(x => new LookupItem { Id = x.Id, Name = x.Name }).ToList();
+            }
+            List<string> allowed = FundLedgerRules.AllowedStores(_session.IsAdmin, allStores.Select(x => x.Id).ToList(), UserStoreIds());
+            foreach (LookupItem store in allStores)
+                if (allowed.Contains(store.Id))
+                    items.Add(store);
+            return items;
+        }
+
         private void FillStores()
         {
-            var keep = _store.SelectedItem as StoreRecord;
+            var keep = _store.SelectedItem as LookupItem;
             List<string> allowed = FundLedgerRules.AllowedStores(_session.IsAdmin,
                 _data.Stores.Select(x => x.Id).ToList(), UserStoreIds());
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả cửa hàng" } };
+            foreach (StoreRecord store in _data.Stores.Where(x => allowed.Contains(x.Id)))
+                items.Add(new LookupItem { Id = store.Id, Name = store.Name });
 
             bool was = _loading;
             _loading = true;
-            _store.Items.Clear();
-            _store.Items.Add(new StoreRecord { Id = "", Name = "Tất cả cửa hàng" });
-            foreach (StoreRecord store in _data.Stores.Where(x => allowed.Contains(x.Id)))
-                _store.Items.Add(store);
+            _store.SetItems(items);
             int index = 0;
             for (int i = 0; i < _store.Items.Count; i++)
-                if (keep != null && ((StoreRecord)_store.Items[i]).Id == keep.Id)
+                if (keep != null && ((LookupItem)_store.Items[i]).Id == keep.Id)
                     index = i;
             _store.SelectedIndex = index;
             _loading = was;
@@ -320,7 +340,7 @@ namespace Kazuko_FnB.UI
         {
             if (_data == null)
                 return;
-            var selectedStore = _store.SelectedItem as StoreRecord;
+            var selectedStore = _store.SelectedItem as LookupItem;
             FundStoreScope scope = FundLedgerRules.ResolveScope(_session.IsAdmin,
                 _data.Stores.Select(x => x.Id).ToList(), UserStoreIds(), selectedStore == null ? "" : selectedStore.Id);
 

@@ -651,6 +651,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ComboFooterB2Tests(db);
             ComboFooterB3Tests(db);
             ComboFooterB4Tests(db);
+            ComboFilterTests(db);
             GridMenuTests(db);
             TreeMenuTests(db);
             ReportDateMenuTests(db);
@@ -4083,8 +4084,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && view.FindGroupNodeById(grpMatId) == null
                             && !TreeContainsText(view.GroupTreeForTest.Nodes, "Chưa thiết lập");
                         bool storeBlankFirst = view.StoreComboForTest.Items.Count >= 3
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
+                            && ((LookupItem)view.StoreComboForTest.Items[0]).Id == ""
+                            && ((LookupItem)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
                         bool radioDefaultCost = view.RadioCostPriceForTest.Checked && !view.RadioBuyPriceForTest.Checked
                             && view.RadioCostPriceForTest.Text == "Theo giá vốn" && view.RadioBuyPriceForTest.Text == "Theo giá nhập";
 
@@ -4154,7 +4155,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         int storeAIdx = -1;
                         for (int i = 0; i < view.StoreComboForTest.Items.Count; i++)
                         {
-                            var sr = view.StoreComboForTest.Items[i] as StoreRecord;
+                            var sr = view.StoreComboForTest.Items[i] as LookupItem;
                             if (sr != null && sr.Id == storeAId) { storeAIdx = i; break; }
                         }
                         if (storeAIdx >= 0)
@@ -4339,8 +4340,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && viewNoCost.GridForTest.Columns["colTiLeGiamGia"].Visible;
                         // Combo cửa hàng của userA chỉ có mục trống + storeA (không có storeB).
                         bool userAStoreLookupOk = viewNoCost.StoreComboForTest.Items.Count == 2
-                            && ((StoreRecord)viewNoCost.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)viewNoCost.StoreComboForTest.Items[1]).Id == storeAId;
+                            && ((LookupItem)viewNoCost.StoreComboForTest.Items[0]).Id == ""
+                            && ((LookupItem)viewNoCost.StoreComboForTest.Items[1]).Id == storeAId;
 
                         Check("Thống kê MH bán UI (§6/§2.1 quyền Xem giá nhập): không có quyền ẩn đúng 5 cột, khối tổng và nút In (dùng đúng phiên của view); lookup chỉ liệt kê cửa hàng của user",
                             hidden5 && visible6 && !viewNoCost.BottomPanelForTest.Visible && !viewNoCost.PrintButtonForTest.Visible && userAStoreLookupOk,
@@ -5034,8 +5035,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && tip.IndexOf("CÔNG NỢ", StringComparison.OrdinalIgnoreCase) >= 0;
 
                         bool storeBlankFirst = view.StoreComboForTest.Items.Count >= 3
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
+                            && ((LookupItem)view.StoreComboForTest.Items[0]).Id == ""
+                            && ((LookupItem)view.StoreComboForTest.Items[0]).Name == "Tất cả cửa hàng";
 
                         bool themeColorOk = view.NetReceiptValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Primary // style-v8-2 §3: TỔNG THỰC THU màu chính
                             && view.TotalRevenueValueLabelForTest.ForeColor == Theme.ThemeManager.Current.Primary;
@@ -5180,7 +5181,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         int storeAIdx = -1;
                         for (int i = 0; i < view.StoreComboForTest.Items.Count; i++)
                         {
-                            var sr = view.StoreComboForTest.Items[i] as StoreRecord;
+                            var sr = view.StoreComboForTest.Items[i] as LookupItem;
                             if (sr != null && sr.Id == storeAId) { storeAIdx = i; break; }
                         }
                         if (storeAIdx > 0)
@@ -5251,8 +5252,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     try
                     {
                         bool lookupOnlyA = viewUserA.StoreComboForTest.Items.Count == 2
-                            && ((StoreRecord)viewUserA.StoreComboForTest.Items[0]).Id == ""
-                            && ((StoreRecord)viewUserA.StoreComboForTest.Items[1]).Id == storeAId;
+                            && ((LookupItem)viewUserA.StoreComboForTest.Items[0]).Id == ""
+                            && ((LookupItem)viewUserA.StoreComboForTest.Items[1]).Id == storeAId;
 
                         viewUserA.FromDateBoxForTest.Inner.Text = "10/08/2003";
                         viewUserA.FromDateBoxForTest.Commit();

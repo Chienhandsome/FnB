@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private string _snapshot = "";
         private bool _loading;
 
-        private readonly ComboBox _emp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _emp = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly TextBox _name = new TextBox();
         private readonly TextBox _user = new TextBox();
         private readonly TextBox _pass = new TextBox();
@@ -41,6 +41,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
         /// <summary>ID tài khoản được ghi gần nhất.</summary>
         public string LastSavedId { get; private set; }
+
+        internal ComboBox EmployeeComboForTest { get { return _emp; } }
 
         public UserEditDialog(UserSession session, UserRow existing, string defaultGroupId, IList<UserRow> navigation)
             : base("TÀI KHOẢN NGƯỜI DÙNG", "Tài khoản người dùng", 580, 640)
@@ -105,9 +107,8 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(bar);
 
             // Danh sách nhân viên / nhóm.
-            _emp.Items.Add(new Choice("", ""));
-            foreach (KeyValuePair<string, string> p in _repo.LoadEmployees())
-                _emp.Items.Add(new Choice(p.Key, p.Value));
+            _emp.SetItems(LoadEmployeeItems());
+            _emp.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeItems));
             foreach (GroupRow g in new GroupRepository(session.DatabasePath).LoadAll())
                 _group.Items.Add(new Choice(g.Id, g.Name));
 
@@ -176,32 +177,52 @@ namespace Kazuko_FnB.UI.Dialogs
             _user.Focus();
         }
 
+        private IList<LookupItem> LoadEmployeeItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            foreach (KeyValuePair<string, string> p in _repo.LoadEmployees())
+                items.Add(new LookupItem { Id = p.Key, Name = p.Value });
+            return items;
+        }
+
         private static string SelectedKey(ComboBox c)
         {
+            var li = c.SelectedItem as LookupItem;
+            if (li != null)
+                return li.Id ?? "";
             var ch = c.SelectedItem as Choice;
             return ch == null ? "" : ch.Key;
+        }
+
+        private static string ItemKey(object item)
+        {
+            var li = item as LookupItem;
+            if (li != null)
+                return li.Id ?? "";
+            var ch = item as Choice;
+            return ch == null ? "" : (ch.Key ?? "");
         }
 
         private static void SelectKey(ComboBox c, string key)
         {
             for (int i = 0; i < c.Items.Count; i++)
-                if (string.Equals(((Choice)c.Items[i]).Key, key ?? "", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(ItemKey(c.Items[i]), key ?? "", StringComparison.OrdinalIgnoreCase))
                 {
                     c.SelectedIndex = i;
                     return;
                 }
             // Ô nhân viên có dòng trống ở đầu (chọn dòng đó); ô nhóm để trống cho tới khi người dùng chọn.
-            c.SelectedIndex = c.Items.Count > 0 && ((Choice)c.Items[0]).Key.Length == 0 ? 0 : -1;
+            c.SelectedIndex = c.Items.Count > 0 && ItemKey(c.Items[0]).Length == 0 ? 0 : -1;
         }
 
         private void OnEmployeeChanged()
         {
             if (_loading)
                 return;
-            var ch = _emp.SelectedItem as Choice;
-            if (ch != null && ch.Key.Length > 0)
+            var emp = _emp.SelectedItem as LookupItem;
+            if (emp != null && !string.IsNullOrEmpty(emp.Id))
             {
-                _name.Text = ch.Text;
+                _name.Text = emp.Name ?? "";
                 _name.Enabled = false;
             }
             else

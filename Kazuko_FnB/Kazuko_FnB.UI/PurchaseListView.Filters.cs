@@ -17,10 +17,11 @@ namespace Kazuko_FnB.UI
     /// <summary>Ô lọc và cây kho bên trái.</summary>
     internal sealed partial class PurchaseListView
     {
-        private readonly ComboBox _importEmployee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _importEmployee = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly FilterTree _groupTree = new FilterTree();
 
         internal FilterTree GroupTreeForTest { get { return _groupTree; } }
+        internal ComboBox ImportEmployeeComboForTest { get { return _importEmployee; } }
 
         private void BuildFilterPanel(float s)
         {
@@ -31,9 +32,11 @@ namespace Kazuko_FnB.UI
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _warehouse.KeyDown += OnKeyDown;
+            _warehouse.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Warehouses(_session, LoadWarehouseFilterItems));
             _supplier.KeyDown += OnKeyDown;
             _supplier.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Suppliers(_session, LoadSupplierFilterItems));
             _importEmployee.KeyDown += OnKeyDown;
+            _importEmployee.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeFilterItems));
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _warehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _importEmployee.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
@@ -114,7 +117,7 @@ namespace Kazuko_FnB.UI
             RefreshFilters();
         }
 
-        private void LoadFilterLookups()
+        private IList<LookupItem> LoadWarehouseFilterItems()
         {
             try
             {
@@ -124,12 +127,18 @@ namespace Kazuko_FnB.UI
             {
                 _allowedWarehouses = new List<WarehouseRow>();
             }
-
-            _warehouse.Items.Clear();
-            _warehouse.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
+            var items = new List<LookupItem>(_allowedWarehouses.Count + 1)
+            {
+                new LookupItem { Id = "", Name = "Tất cả kho" }
+            };
             foreach (WarehouseRow w in _allowedWarehouses)
-                _warehouse.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            _warehouse.DisplayMember = "Name";
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
+        }
+
+        private void LoadFilterLookups()
+        {
+            _warehouse.SetItems(LoadWarehouseFilterItems());
             if (_warehouse.Items.Count > 0)
                 _warehouse.SelectedIndex = 0;
 
@@ -140,7 +149,16 @@ namespace Kazuko_FnB.UI
             _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
             _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
                 .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
-            FillEmployees(_importEmployee, LoadFilterEmployees());
+            _importEmployee.SetItems(LoadEmployeeFilterItems());
+            if (_importEmployee.Items.Count > 0)
+                _importEmployee.SelectedIndex = 0;
+        }
+
+        private IList<LookupItem> LoadEmployeeFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            items.AddRange(LoadFilterEmployees());
+            return items;
         }
 
         /// <summary>Danh sách cho ô lọc nhà cung cấp: mục rỗng đầu = không lọc.</summary>
@@ -171,16 +189,6 @@ namespace Kazuko_FnB.UI
             _supplier.SelectId(keepSupplier);
             _loading = false;
             Reload();
-        }
-
-        private void FillEmployees(ComboBox combo, List<LookupItem> employees)
-        {
-            combo.Items.Clear();
-            combo.Items.Add(new LookupItem { Id = "", Name = "" });
-            foreach (LookupItem e in employees)
-                combo.Items.Add(e);
-            combo.DisplayMember = "Name";
-            combo.SelectedIndex = 0;
         }
 
         private List<LookupItem> LoadFilterEmployees()

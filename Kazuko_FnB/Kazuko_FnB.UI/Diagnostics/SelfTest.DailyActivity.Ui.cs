@@ -72,7 +72,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 Application.DoEvents();
                 try
                 {
-                    var selectedStore = view1.StoreComboForTest.SelectedItem as StoreRecord;
+                    var selectedStore = view1.StoreComboForTest.SelectedItem as LookupItem;
                     bool q15SingleOk = view1.StoreComboForTest.Items.Count == 2
                         && view1.StoreComboForTest.SelectedIndex == 1
                         && selectedStore != null && selectedStore.Id == fx.StoreAId;

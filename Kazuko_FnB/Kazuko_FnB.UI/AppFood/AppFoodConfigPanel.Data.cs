@@ -86,7 +86,7 @@ namespace Kazuko_FnB.UI
 
         private string SelectedStoreId()
         {
-            var opt = _store.SelectedItem as StoreOption;
+            var opt = _store.SelectedItem as LookupItem;
             return opt == null ? "" : (opt.Id ?? "");
         }
 
@@ -107,7 +107,7 @@ namespace Kazuko_FnB.UI
         {
             if (!_multiStore || !IsSharedStoreSelected())
                 return "";
-            var opt = _receiveStore.SelectedItem as StoreOption;
+            var opt = _receiveStore.SelectedItem as LookupItem;
             return opt == null ? "" : (opt.Id ?? "");
         }
 
@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
             int idx = 0;
             for (int i = 0; i < _receiveStore.Items.Count; i++)
             {
-                var opt = _receiveStore.Items[i] as StoreOption;
+                var opt = _receiveStore.Items[i] as LookupItem;
                 if (opt != null && string.Equals(opt.Id ?? "", target, StringComparison.OrdinalIgnoreCase))
                 {
                     idx = i;

@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -24,19 +27,13 @@ namespace Kazuko_FnB.UI
             public InputBox Box;
         }
 
-        private sealed class StoreOption
-        {
-            public string Id;
-            public string Name;
-            public override string ToString() { return Name; }
-        }
-
         private const int MaxExtraFields = 6;
 
+        private readonly UserSession _session;
         private readonly AppFoodService _service;
         private readonly bool _multiStore;
         private readonly Panel _topBar = new Panel { Dock = DockStyle.Top };
-        private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _store = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly Panel _left = new Panel { Dock = DockStyle.Left };
         private readonly Panel _cardHost = new Panel { Dock = DockStyle.Fill };
         private readonly List<AppFoodPlatformCard> _cards = new List<AppFoodPlatformCard>();
@@ -54,7 +51,7 @@ namespace Kazuko_FnB.UI
         private readonly InputBox _warnMinutes = new InputBox();
         private readonly InputBox _accountName = new InputBox { Placeholder = "Tên cửa hàng hiển thị (tùy chọn)" };
         private readonly Label _receiveStoreCap = new Label { Text = "Cửa hàng nhận đơn", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-        private readonly ComboBox _receiveStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _receiveStore = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _receiveStoreFrame;
         private readonly InputBox _merchantId = new InputBox { Placeholder = "Mã cửa hàng trên hãng (bắt buộc khi Tự động)" };
         private readonly InputBox _clientId = new InputBox { Placeholder = "Client ID đối tác" };
@@ -81,6 +78,7 @@ namespace Kazuko_FnB.UI
 
         public AppFoodConfigPanel(UserSession session, AppFoodService service)
         {
+            _session = session ?? AppSession.Current;
             _service = service;
             _multiStore = session != null && session.Stores != null && session.Stores.Count > 1;
             DoubleBuffered = true;
@@ -92,13 +90,9 @@ namespace Kazuko_FnB.UI
             _topBar.Padding = new Padding((int)(12 * s), (int)(2 * s), (int)(12 * s), (int)(2 * s));
             _topBar.Visible = _multiStore;
             _store.Font = font;
-            _store.Items.Add(new StoreOption { Id = "", Name = "Tất cả (dùng chung)" });
-            if (session != null && session.Stores != null)
-            {
-                foreach (StoreRecord st in session.Stores)
-                    _store.Items.Add(new StoreOption { Id = st.Id, Name = st.Name });
-            }
+            _store.SetItems(BuildSessionStoreItems("Tất cả (dùng chung)"));
             _store.SelectedIndex = 0;
+            _store.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             var storeFrame = new FieldFrame(_store, 0);
             _frames.Add(storeFrame);
             Panel grp = AppFoodUi.LabeledField(s, font, "Cửa hàng", storeFrame, 260);
@@ -106,13 +100,9 @@ namespace Kazuko_FnB.UI
             _topBar.Controls.Add(grp);
 
             _receiveStore.Font = font;
-            _receiveStore.Items.Add(new StoreOption { Id = "", Name = "(Theo cửa hàng đăng nhập)" });
-            if (session != null && session.Stores != null)
-            {
-                foreach (StoreRecord st in session.Stores)
-                    _receiveStore.Items.Add(new StoreOption { Id = st.Id, Name = st.Name });
-            }
+            _receiveStore.SetItems(BuildSessionStoreItems("(Theo cửa hàng đăng nhập)"));
             _receiveStore.SelectedIndex = 0;
+            _receiveStore.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadReceiveStoreFilterItems));
             _receiveStoreFrame = new FieldFrame(_receiveStore, 0);
             _frames.Add(_receiveStoreFrame);
 
@@ -397,11 +387,58 @@ namespace Kazuko_FnB.UI
             return SelectStoreOption(_receiveStore, storeId);
         }
 
+        private IList<LookupItem> BuildSessionStoreItems(string emptyLabel)
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = emptyLabel } };
+            if (_session != null && _session.Stores != null)
+            {
+                foreach (StoreRecord st in _session.Stores)
+                    items.Add(new LookupItem { Id = st.Id, Name = st.Name });
+            }
+            return items;
+        }
+
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            return LoadAllowedStoreItems("Tất cả (dùng chung)");
+        }
+
+        private IList<LookupItem> LoadReceiveStoreFilterItems()
+        {
+            return LoadAllowedStoreItems("(Theo cửa hàng đăng nhập)");
+        }
+
+        private IList<LookupItem> LoadAllowedStoreItems(string emptyLabel)
+        {
+            if (_session == null || string.IsNullOrEmpty(_session.DatabasePath))
+                return BuildSessionStoreItems(emptyLabel);
+            try
+            {
+                var repo = new FormRepository(_session.DatabasePath);
+                List<LookupItem> allStores = repo.LoadAll("DCUAHANG");
+                List<string> userIds = _session.Stores == null
+                    ? new List<string>()
+                    : _session.Stores.Select(x => x.Id).ToList();
+                if (!_session.IsAdmin && userIds.Count == 0 && !string.IsNullOrEmpty(_session.UserId))
+                    userIds = repo.LoadStoresOfUser(_session.UserId).Select(x => x.Id).ToList();
+                List<string> allowed = FundLedgerRules.AllowedStores(_session.IsAdmin, allStores.Select(x => x.Id).ToList(), userIds);
+                var items = new List<LookupItem> { new LookupItem { Id = "", Name = emptyLabel } };
+                foreach (LookupItem st in allStores)
+                    if (allowed.Contains(st.Id))
+                        items.Add(st);
+                return items;
+            }
+            catch (DataAccessException)
+            {
+                return BuildSessionStoreItems(emptyLabel);
+            }
+        }
+
         private static bool SelectStoreOption(ComboBox combo, string storeId)
         {
             for (int i = 0; i < combo.Items.Count; i++)
             {
-                var opt = combo.Items[i] as StoreOption;
+                var opt = combo.Items[i] as LookupItem;
                 if (opt != null && string.Equals(opt.Id ?? "", storeId ?? "", StringComparison.OrdinalIgnoreCase))
                 {
                     combo.SelectedIndex = i;

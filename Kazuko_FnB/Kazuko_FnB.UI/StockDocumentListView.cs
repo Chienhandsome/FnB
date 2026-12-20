@@ -32,8 +32,8 @@ namespace Kazuko_FnB.UI
         private List<StockDocumentRow> _allRows = new List<StockDocumentRow>();
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
-        private readonly ComboBox _sourceWarehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-        private readonly ComboBox _destWarehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _sourceWarehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _destWarehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };

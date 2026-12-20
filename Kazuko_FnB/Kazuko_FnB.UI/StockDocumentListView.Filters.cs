@@ -17,11 +17,13 @@ namespace Kazuko_FnB.UI
     /// <summary>Ô lọc và cây kho bên trái.</summary>
     internal sealed partial class StockDocumentListView
     {
-        private readonly ComboBox _exportEmployee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        private readonly ComboBox _importEmployee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _exportEmployee = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _importEmployee = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly FilterTree _groupTree = new FilterTree();
 
         internal FilterTree GroupTreeForTest { get { return _groupTree; } }
+        internal ComboBox ExportEmployeeComboForTest { get { return _exportEmployee; } }
+        internal ComboBox ImportEmployeeComboForTest { get { return _importEmployee; } }
 
         private void BuildFilterPanel(float s)
         {
@@ -34,9 +36,13 @@ namespace Kazuko_FnB.UI
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _sourceWarehouse.KeyDown += OnKeyDown;
+            _sourceWarehouse.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Warehouses(_session, LoadWarehouseFilterItems));
             _destWarehouse.KeyDown += OnKeyDown;
+            _destWarehouse.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Warehouses(_session, LoadWarehouseFilterItems));
             _exportEmployee.KeyDown += OnKeyDown;
+            _exportEmployee.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeFilterItems));
             _importEmployee.KeyDown += OnKeyDown;
+            _importEmployee.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeFilterItems));
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _sourceWarehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _destWarehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
@@ -122,7 +128,7 @@ namespace Kazuko_FnB.UI
             RefreshFilters();
         }
 
-        private void LoadFilterLookups()
+        private IList<LookupItem> LoadWarehouseFilterItems()
         {
             try
             {
@@ -132,26 +138,40 @@ namespace Kazuko_FnB.UI
             {
                 _allowedWarehouses = new List<WarehouseRow>();
             }
+            var items = new List<LookupItem>(_allowedWarehouses.Count + 1)
+            {
+                new LookupItem { Id = "", Name = "Tất cả kho" }
+            };
+            foreach (WarehouseRow w in _allowedWarehouses)
+                items.Add(new LookupItem { Id = w.Id, Name = w.Name });
+            return items;
+        }
 
-            FillWarehouseCombo(_sourceWarehouse);
+        private void LoadFilterLookups()
+        {
+            IList<LookupItem> warehouses = LoadWarehouseFilterItems();
+            FillWarehouseCombo(_sourceWarehouse, warehouses);
             if (_kind == StockDocumentKind.Transfer)
-                FillWarehouseCombo(_destWarehouse);
+                FillWarehouseCombo(_destWarehouse, warehouses);
 
             _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
             _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
                 .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
-            List<LookupItem> employees = LoadFilterEmployees();
+            IList<LookupItem> employees = LoadEmployeeFilterItems();
             FillEmployees(_exportEmployee, employees);
             FillEmployees(_importEmployee, employees);
         }
 
-        private void FillWarehouseCombo(ComboBox combo)
+        private IList<LookupItem> LoadEmployeeFilterItems()
         {
-            combo.Items.Clear();
-            combo.Items.Add(new LookupItem { Id = "", Name = "Tất cả kho" });
-            foreach (WarehouseRow w in _allowedWarehouses)
-                combo.Items.Add(new LookupItem { Id = w.Id, Name = w.Name });
-            combo.DisplayMember = "Name";
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
+            items.AddRange(LoadFilterEmployees());
+            return items;
+        }
+
+        private static void FillWarehouseCombo(LookupCombo combo, IList<LookupItem> items)
+        {
+            combo.SetItems(items);
             if (combo.Items.Count > 0)
                 combo.SelectedIndex = 0;
         }
@@ -173,14 +193,11 @@ namespace Kazuko_FnB.UI
             Reload();
         }
 
-        private void FillEmployees(ComboBox combo, List<LookupItem> employees)
+        private static void FillEmployees(LookupCombo combo, IList<LookupItem> employees)
         {
-            combo.Items.Clear();
-            combo.Items.Add(new LookupItem { Id = "", Name = "" });
-            foreach (LookupItem e in employees)
-                combo.Items.Add(e);
-            combo.DisplayMember = "Name";
-            combo.SelectedIndex = 0;
+            combo.SetItems(employees);
+            if (combo.Items.Count > 0)
+                combo.SelectedIndex = 0;
         }
 
         private List<LookupItem> LoadFilterEmployees()

@@ -9,6 +9,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -33,7 +34,7 @@ namespace Kazuko_FnB.UI
         private readonly FlowLayoutPanel _topBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         private readonly DateBox _fromDate = new DateBox(false);
         private readonly DateBox _toDate = new DateBox(false);
-        private readonly ComboBox _cboStore = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _cboStore = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FieldFrame _storeFrame;
         private readonly FlatButton _btnRefresh = new FlatButton { Text = "Làm mới (F5)", Tag = "primary" };
         private readonly FlatButton _btnPrint = new FlatButton { Text = "In báo cáo" };
@@ -195,6 +196,7 @@ namespace Kazuko_FnB.UI
             _toDate.ValueChanged += delegate { if (!_loading) ReloadReportData(true); };
 
             _cboStore.Font = _bodyFont;
+            _cboStore.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             _storeFrame.Size = new Size((int)(220 * s), (int)(32 * s));
             _storeFrame.Margin = new Padding((int)(2 * s), (int)(3 * s), (int)(12 * s), (int)(3 * s));
             _cboStore.SelectedIndexChanged += delegate { if (!_loading) ReloadReportData(true); };
@@ -552,24 +554,27 @@ namespace Kazuko_FnB.UI
             ReloadReportData(true);
         }
 
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả cửa hàng" } };
+            foreach (StoreRecord st in _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin))
+                items.Add(new LookupItem { Id = st.Id, Name = st.Name });
+            return items;
+        }
+
         private void LoadStores()
         {
-            var keep = _cboStore.SelectedItem as StoreRecord;
+            var keep = _cboStore.SelectedItem as LookupItem;
             string keepId = keep == null ? "" : (keep.Id ?? "");
 
-            List<StoreRecord> stores = _repository.LoadAllowedStores(_session.UserId, _session.IsAdmin);
-            _cboStore.Items.Clear();
-            // Mục đầu danh sách = không chọn cửa hàng (Id rỗng; admin: mọi cửa hàng, user: các cửa hàng của mình).
-            _cboStore.Items.Add(new StoreRecord { Id = "", Name = "Tất cả cửa hàng" });
-            foreach (StoreRecord st in stores)
-                _cboStore.Items.Add(st);
+            _cboStore.SetItems(LoadStoreFilterItems());
 
             int idx = 0;
             if (keepId.Length > 0)
             {
                 for (int i = 1; i < _cboStore.Items.Count; i++)
                 {
-                    var item = _cboStore.Items[i] as StoreRecord;
+                    var item = _cboStore.Items[i] as LookupItem;
                     if (item != null && string.Equals(item.Id, keepId, StringComparison.Ordinal))
                     {
                         idx = i;
@@ -582,7 +587,7 @@ namespace Kazuko_FnB.UI
 
         private BillReportScope BuildCurrentScope()
         {
-            var selectedStore = _cboStore.SelectedItem as StoreRecord;
+            var selectedStore = _cboStore.SelectedItem as LookupItem;
             return new BillReportScope
             {
                 FromDate = _fromDate.Value.Date,

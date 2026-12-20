@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.UI.Printing;
 
 namespace Kazuko_FnB.UI
@@ -27,10 +30,11 @@ namespace Kazuko_FnB.UI
             public bool Emphasized;
         }
 
+        private readonly UserSession _session;
         private readonly AppFoodService _service;
         private readonly DateBox _from = new DateBox();
         private readonly DateBox _to = new DateBox();
-        private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _store = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly FlowLayoutPanel _filters = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         private readonly TableLayoutPanel _summaryStrip = new TableLayoutPanel
         {
@@ -78,6 +82,7 @@ namespace Kazuko_FnB.UI
 
         public AppFoodReportPanel(UserSession session, AppFoodService service)
         {
+            _session = session ?? AppSession.Current;
             _service = service;
             DoubleBuffered = true;
             float s = DeviceDpi / 96f;
@@ -88,14 +93,9 @@ namespace Kazuko_FnB.UI
             _from.Inner.Font = font;
             _to.Inner.Font = font;
             _store.Font = font;
-            _store.Items.Add(new StoreRecord { Id = "", Name = "Tất cả" });
-            if (session != null && session.Stores != null)
-            {
-                foreach (StoreRecord st in session.Stores)
-                    _store.Items.Add(st);
-            }
-            _store.DisplayMember = "Name";
+            _store.SetItems(BuildSessionStoreItems());
             _store.SelectedIndex = 0;
+            _store.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
 
             var storeFrame = new FieldFrame(_store, 0);
             _frames.Add(_from);
@@ -227,9 +227,46 @@ namespace Kazuko_FnB.UI
             };
         }
 
+        private IList<LookupItem> BuildSessionStoreItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả" } };
+            if (_session != null && _session.Stores != null)
+            {
+                foreach (StoreRecord st in _session.Stores)
+                    items.Add(new LookupItem { Id = st.Id, Name = st.Name });
+            }
+            return items;
+        }
+
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            if (_session == null || string.IsNullOrEmpty(_session.DatabasePath))
+                return BuildSessionStoreItems();
+            try
+            {
+                var repo = new FormRepository(_session.DatabasePath);
+                List<LookupItem> allStores = repo.LoadAll("DCUAHANG");
+                List<string> userIds = _session.Stores == null
+                    ? new List<string>()
+                    : _session.Stores.Select(x => x.Id).ToList();
+                if (!_session.IsAdmin && userIds.Count == 0 && !string.IsNullOrEmpty(_session.UserId))
+                    userIds = repo.LoadStoresOfUser(_session.UserId).Select(x => x.Id).ToList();
+                List<string> allowed = FundLedgerRules.AllowedStores(_session.IsAdmin, allStores.Select(x => x.Id).ToList(), userIds);
+                var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả" } };
+                foreach (LookupItem st in allStores)
+                    if (allowed.Contains(st.Id))
+                        items.Add(st);
+                return items;
+            }
+            catch (DataAccessException)
+            {
+                return BuildSessionStoreItems();
+            }
+        }
+
         private string SelectedStoreId()
         {
-            var st = _store.SelectedItem as StoreRecord;
+            var st = _store.SelectedItem as LookupItem;
             return st == null ? "" : (st.Id ?? "");
         }
 

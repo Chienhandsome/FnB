@@ -4,10 +4,12 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -29,7 +31,7 @@ namespace Kazuko_FnB.UI
         private EInvoiceService _service;
         private readonly DateBox _from = new DateBox();
         private readonly DateBox _to = new DateBox();
-        private readonly ComboBox _store = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _store = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly ComboBox _status = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _search = new InputBox { Placeholder = "Số bill, số HĐ, người mua" };
         private readonly FlatButton _reload = new FlatButton { Text = "Tải lại (F5)", Tag = "primary" };
@@ -113,12 +115,9 @@ namespace Kazuko_FnB.UI
             _store.Font = font;
             _status.Font = font;
             _search.Inner.Font = font;
-            _store.Items.Add(new StoreRecord { Id = "", Name = "Tất cả" });
-            if (_session.Stores != null)
-                foreach (StoreRecord st in _session.Stores)
-                    _store.Items.Add(st);
-            _store.DisplayMember = "Name";
+            _store.SetItems(BuildSessionStoreItems());
             _store.SelectedIndex = 0;
+            _store.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Stores(_session, LoadStoreFilterItems));
             _status.Items.Add(new StatusOption { Text = "Tất cả" });
             _status.Items.Add(new StatusOption { Text = "Cần xuất tay", NeedsManualOnly = true });
             foreach (EInvoiceStatus st in Enum.GetValues(typeof(EInvoiceStatus)))
@@ -257,11 +256,47 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        private IList<LookupItem> BuildSessionStoreItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả" } };
+            if (_session.Stores != null)
+                foreach (StoreRecord st in _session.Stores)
+                    items.Add(new LookupItem { Id = st.Id, Name = st.Name });
+            return items;
+        }
+
+        private IList<LookupItem> LoadStoreFilterItems()
+        {
+            if (_session == null || string.IsNullOrEmpty(_session.DatabasePath))
+                return BuildSessionStoreItems();
+            try
+            {
+                var repo = new FormRepository(_session.DatabasePath);
+                List<LookupItem> allStores = repo.LoadAll("DCUAHANG");
+                List<string> userIds = _session.Stores == null
+                    ? new List<string>()
+                    : _session.Stores.Select(x => x.Id).ToList();
+                if (!_session.IsAdmin && userIds.Count == 0 && !string.IsNullOrEmpty(_session.UserId))
+                    userIds = repo.LoadStoresOfUser(_session.UserId).Select(x => x.Id).ToList();
+                List<string> allowed = FundLedgerRules.AllowedStores(_session.IsAdmin, allStores.Select(x => x.Id).ToList(), userIds);
+                var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả" } };
+                foreach (LookupItem st in allStores)
+                    if (allowed.Contains(st.Id))
+                        items.Add(st);
+                return items;
+            }
+            catch (DataAccessException)
+            {
+                return BuildSessionStoreItems();
+            }
+        }
+
         private void Reload()
         {
             if (_busy)
                 return;
-            string storeId = _store.SelectedItem is StoreRecord ? ((StoreRecord)_store.SelectedItem).Id : "";
+            var selStore = _store.SelectedItem as LookupItem;
+            string storeId = selStore == null ? "" : (selStore.Id ?? "");
             try
             {
                 _rows = Service.ListRows(_from.Value, _to.Value, storeId);

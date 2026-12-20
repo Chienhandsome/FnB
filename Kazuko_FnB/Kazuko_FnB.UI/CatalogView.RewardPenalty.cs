@@ -36,7 +36,7 @@ namespace Kazuko_FnB.UI
         private readonly Label _lblRpTo = new Label { Text = "Đến ngày:", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
         private readonly DateBox _dtRpTo = new DateBox();
         private readonly Label _lblRpEmp = new Label { Text = "Nhân viên:", AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-        private readonly ComboBox _cboRpEmp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LookupCombo _cboRpEmp = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly FlatButton _btnRpFilter = new FlatButton { Text = "Lọc" };
 
         private readonly Panel _rpTotalBar = new Panel { Dock = DockStyle.Bottom, Visible = false };
@@ -83,6 +83,7 @@ namespace Kazuko_FnB.UI
         {
             UserSession sess = ResolveRewardPenaltySession();
             _rewardPenaltyService = new RewardPenaltyService(sess);
+            _cboRpEmp.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(sess, LoadRpEmployeeFilterItems));
             _canViewRewardPenalty = _rewardPenaltyService.CanView;
             _canAdd = _rewardPenaltyService.CanAdd;
             _canEdit = _rewardPenaltyService.CanEdit;

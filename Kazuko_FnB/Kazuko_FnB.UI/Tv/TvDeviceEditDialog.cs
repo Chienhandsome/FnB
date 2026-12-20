@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Services.Tv;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
@@ -26,12 +28,13 @@ namespace Kazuko_FnB.UI.Tv
 
         private readonly TvConfig _config;
         private readonly TvDevice _source;
+        private readonly IList<AreaRow> _initialAreas;
         private readonly Font _font;
         private readonly Font _smallFont;
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
 
         private readonly InputBox _txtName = new InputBox();
-        private readonly ComboBox _cboArea = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _cboArea = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly ComboBox _cboPlaylist = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtTicker = new InputBox();
         private readonly Label _lblTickerCount = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleRight, Tag = "muted", UseMnemonic = false };
@@ -40,6 +43,7 @@ namespace Kazuko_FnB.UI.Tv
         private readonly ComboBox _cboTransition = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
 
         public TvDevice Result { get; private set; }
+        internal ComboBox AreaComboForTest { get { return _cboArea; } }
 
         public TvDeviceEditDialog(TvConfig config, TvDevice existing, IList<AreaRow> areas)
             : base(
@@ -50,6 +54,7 @@ namespace Kazuko_FnB.UI.Tv
         {
             _config = config ?? TvConfig.CreateDefault();
             _source = existing != null ? existing.Clone() : new TvDevice();
+            _initialAreas = areas;
 
             _font = TvUiHelpers.MakeFont(ThemeManager.BodyFontSize, false);
             _smallFont = TvUiHelpers.MakeFont(ThemeManager.SmallFontSize, false);
@@ -93,16 +98,8 @@ namespace Kazuko_FnB.UI.Tv
             AddLabeledRow(table, 0, "Tên TV *", _txtName);
 
             _cboArea.Font = _font;
-            _cboArea.Items.Add(new OptionItem { Id = "", Text = "(Không)" });
-            if (areas != null)
-            {
-                for (int i = 0; i < areas.Count; i++)
-                {
-                    AreaRow a = areas[i];
-                    if (a != null && !string.IsNullOrWhiteSpace(a.Id))
-                        _cboArea.Items.Add(new OptionItem { Id = a.Id, Text = a.Name ?? "" });
-                }
-            }
+            _cboArea.SetItems(BuildAreaItems(areas));
+            _cboArea.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Areas(AppSession.Current, LoadAreaFilterItems));
             AddLabeledRow(table, 1, "Khu vực", WrapCombo(_cboArea, s));
 
             _cboPlaylist.Font = _font;
@@ -183,12 +180,45 @@ namespace Kazuko_FnB.UI.Tv
             UpdateVolumeLabel();
         }
 
+        private IList<LookupItem> LoadAreaFilterItems()
+        {
+            UserSession session = AppSession.Current;
+            if (session == null || string.IsNullOrEmpty(session.DatabasePath))
+                return BuildAreaItems(_initialAreas);
+            try
+            {
+                return BuildAreaItems(new AreaRepository(session.DatabasePath).LoadAll());
+            }
+            catch (DataAccessException)
+            {
+                return BuildAreaItems(_initialAreas);
+            }
+        }
+
+        private static IList<LookupItem> BuildAreaItems(IList<AreaRow> areas)
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "(Không)" } };
+            if (areas != null)
+            {
+                for (int i = 0; i < areas.Count; i++)
+                {
+                    AreaRow a = areas[i];
+                    if (a != null && !string.IsNullOrWhiteSpace(a.Id))
+                        items.Add(new LookupItem { Id = a.Id, Name = a.Name ?? "" });
+                }
+            }
+            return items;
+        }
+
         private static void SelectOption(ComboBox combo, string id)
         {
             for (int i = 0; i < combo.Items.Count; i++)
             {
-                var it = combo.Items[i] as OptionItem;
-                if (it != null && string.Equals(it.Id ?? "", id ?? "", StringComparison.OrdinalIgnoreCase))
+                var li = combo.Items[i] as LookupItem;
+                string itemId = li != null
+                    ? (li.Id ?? "")
+                    : (combo.Items[i] is OptionItem ? (((OptionItem)combo.Items[i]).Id ?? "") : null);
+                if (itemId != null && string.Equals(itemId, id ?? "", StringComparison.OrdinalIgnoreCase))
                 {
                     combo.SelectedIndex = i;
                     return;
@@ -211,7 +241,7 @@ namespace Kazuko_FnB.UI.Tv
 
         private void OnOkClick()
         {
-            var area = _cboArea.SelectedItem as OptionItem;
+            var area = _cboArea.SelectedItem as LookupItem;
             var pl = _cboPlaylist.SelectedItem as OptionItem;
             var tr = _cboTransition.SelectedItem as OptionItem;
 

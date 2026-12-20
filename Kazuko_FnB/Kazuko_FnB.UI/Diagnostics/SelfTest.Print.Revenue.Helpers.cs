@@ -436,8 +436,9 @@ namespace Kazuko_FnB.UI.Diagnostics
         {
             for (int i = 0; i < combo.Items.Count; i++)
             {
-                var st = combo.Items[i] as StoreRecord;
-                if (st != null && string.Equals(st.Id, storeId, StringComparison.Ordinal))
+                var li = combo.Items[i] as LookupItem;
+                string itemId = li != null ? li.Id : (combo.Items[i] is StoreRecord ? ((StoreRecord)combo.Items[i]).Id : null);
+                if (itemId != null && string.Equals(itemId, storeId, StringComparison.Ordinal))
                 {
                     combo.SelectedIndex = i;
                     return;

@@ -151,6 +151,14 @@ namespace Kazuko_FnB.UI
             Reload();
         }
 
+        private IList<LookupItem> LoadEmployeeFilterItems()
+        {
+            var items = new List<LookupItem> { new LookupItem { Id = "", Name = "Tất cả nhân viên" } };
+            try { items.AddRange(_service.LoadActiveEmployees()); }
+            catch (DataAccessException) { }
+            return items;
+        }
+
         private SalaryAdvanceFilter CurrentFilter()
         {
             var selEmp = _employee.SelectedItem as LookupItem;

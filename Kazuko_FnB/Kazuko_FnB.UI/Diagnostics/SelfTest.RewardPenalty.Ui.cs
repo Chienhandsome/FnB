@@ -147,8 +147,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     int empAIdx = -1;
                     for (int i = 0; i < view.RpEmployeeFilterForTest.Items.Count; i++)
                     {
-                        var ch = view.RpEmployeeFilterForTest.Items[i] as Choice;
-                        if (ch != null && ch.Key == empAId) { empAIdx = i; break; }
+                        var li = view.RpEmployeeFilterForTest.Items[i] as LookupItem;
+                        if (li != null && li.Id == empAId) { empAIdx = i; break; }
                     }
                     if (empAIdx >= 0)
                         view.RpEmployeeFilterForTest.SelectedIndex = empAIdx;

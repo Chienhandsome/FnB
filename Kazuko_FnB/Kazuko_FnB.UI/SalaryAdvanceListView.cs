@@ -35,7 +35,7 @@ namespace Kazuko_FnB.UI
         private readonly DateBox _dtTo = new DateBox(true);
         private DateTime _lastFromDate = DateTime.Today;
         private DateTime _lastToDate = DateTime.Today;
-        private readonly ComboBox _employee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        private readonly LookupCombo _employee = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
         private readonly Panel _bar = new Panel { Dock = DockStyle.Top };
@@ -213,6 +213,7 @@ namespace Kazuko_FnB.UI
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _employee.KeyDown += OnKeyDown;
+            _employee.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Employees(_session, LoadEmployeeFilterItems));
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _chkFrom.CheckedChanged += delegate { OnDateCheckChanged(_chkFrom, _dtFrom, ref _lastFromDate); };
             _chkTo.CheckedChanged += delegate { OnDateCheckChanged(_chkTo, _dtTo, ref _lastToDate); };
@@ -305,15 +306,7 @@ namespace Kazuko_FnB.UI
                 allStores.Select(x => x.Id).ToList(),
                 userIds);
 
-            List<LookupItem> emps;
-            try { emps = _service.LoadActiveEmployees(); }
-            catch (DataAccessException) { emps = new List<LookupItem>(); }
-
-            _employee.Items.Clear();
-            _employee.Items.Add(new LookupItem { Id = "", Name = "Tất cả nhân viên" });
-            foreach (LookupItem e in emps)
-                _employee.Items.Add(e);
-            _employee.DisplayMember = "Name";
+            _employee.SetItems(LoadEmployeeFilterItems());
             if (_employee.Items.Count > 0)
                 _employee.SelectedIndex = 0;
         }
