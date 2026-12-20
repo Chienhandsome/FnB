@@ -8,6 +8,12 @@ namespace Kazuko_FnB.UI.Dialogs
         private void AttachCatalogLinks()
         {
             _group.CatalogLink = CatalogLinks.GiftVoucherGroups(_session, LoadGroupLookupItems);
+            _partner.CatalogLink = CatalogLinks.Customers(_session, LoadPartnerLookupItems);
+        }
+
+        private IList<LookupItem> LoadPartnerLookupItems()
+        {
+            return _formRepo.LoadAll("DKHACHHANG");
         }
 
         private IList<LookupItem> LoadGroupLookupItems()

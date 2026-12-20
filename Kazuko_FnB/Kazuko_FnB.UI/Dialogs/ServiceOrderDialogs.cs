@@ -176,7 +176,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public string UnitId { get { return _cboUnit.SelectedId; } }
         public decimal UnitPrice { get { return _numPrice.Value; } }
 
-        public ServiceOpenItemDialog(ServiceMenuItem item, List<LookupItem> units)
+        public ServiceOpenItemDialog(ServiceMenuItem item, List<LookupItem> units, Func<List<LookupItem>> reloadUnits = null)
             : base("MẶT HÀNG MỞ", "Nhập tên hàng, đơn vị tính và đơn giá bán", 430, 260)
         {
             float s = Dpi;
@@ -194,6 +194,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _txtName.Text = item != null ? (item.Name ?? "") : "";
             _cboUnit.SetItems(units ?? new List<LookupItem>());
+            if (reloadUnits != null)
+                _cboUnit.CatalogLink = CatalogLinks.Units(null, delegate { return reloadUnits(); });
             if (item != null && !string.IsNullOrEmpty(item.UnitId))
                 _cboUnit.SelectId(item.UnitId);
             _numPrice.Value = item != null ? Math.Max(0m, item.SellPrice) : 0m;

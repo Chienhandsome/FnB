@@ -47,7 +47,7 @@ namespace Kazuko_FnB.UI
             {
                 if (item.ProductTypeId == ProductRules.TypeOpen)
                 {
-                    using (var dlg = new ServiceOpenItemDialog(item, _tableService.LoadUnits()))
+                    using (var dlg = new ServiceOpenItemDialog(item, _tableService.LoadUnits(), _tableService.LoadUnits))
                     {
                         if (dlg.ShowDialog(this) != DialogResult.OK)
                             return;

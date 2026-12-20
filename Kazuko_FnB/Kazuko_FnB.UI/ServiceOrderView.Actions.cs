@@ -234,7 +234,7 @@ namespace Kazuko_FnB.UI
             {
                 if (plan.PromptKind == ServiceAddItemPromptKind.OpenItem)
                 {
-                    using (var dlg = new ServiceOpenItemDialog(item, _service.LoadUnits()))
+                    using (var dlg = new ServiceOpenItemDialog(item, _service.LoadUnits(), _service.LoadUnits))
                     {
                         if (dlg.ShowDialog(this) != DialogResult.OK)
                             return;

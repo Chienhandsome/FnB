@@ -47,3 +47,8 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 - `LookupFooterPopup`: không còn `Hide()` ngay trong `Deactivate` (đợi bằng `BeginInvoke`); khi đóng bằng chọn mục/Esc/nút chân thì kích hoạt lại form chủ trước khi ẩn.
 - Build 0 lỗi (ra thư mục tạm, app đang mở), Test-Rules ĐẠT. Làm tay, không qua agy, không chạy selftest.
 - Chưa kiểm: chưa tái hiện lỗi và chưa bấm thử bản sửa (bấm ra ngoài, bấm lại mũi tên, chọn mục, Esc, 3 nút).
+
+## Gắn nốt combo còn lại (20/12, base `5855918`)
+- Gắn thanh chân cho: `GiftVoucherEditDialog._partner` (nạp từ DKHACHHANG, dùng `CatalogLinks.Customers`); `ProductQuickAddDialog._cboCommonUnit`, `_cboCommonBigUnit` (`CatalogLinks.Units`, Tải nạp lại snapshot); `ServiceOpenItemDialog._cboUnit` (thêm tham số tùy chọn `reloadUnits`, hai nơi gọi truyền `LoadUnits`).
+- Chưa gắn vì bản mới chưa có danh mục/dialog Thêm-Sửa: Lý do thưởng phạt (DLYDOTHUONGPHAT), Nhóm hiển thị bàn (DNHOMHIENTHI), Bảng giá, Mẫu in, Hàng ký gửi. Cố ý không gắn: bộ lọc, `_icon`, `_drinkType`, `_cboCommonType`, `_returnSource`.
+- Build 0 lỗi (ra thư mục tạm), Test-Rules ĐẠT. Làm tay, không qua agy, không chạy selftest. Chưa bấm thử, chưa commit.

@@ -8,6 +8,14 @@ namespace Kazuko_FnB.UI.Dialogs
         private void AttachCatalogLinks()
         {
             _cboCommonGroup.CatalogLink = CatalogLinks.ProductGroups(null, LoadGroupLookupItems);
+            _cboCommonUnit.CatalogLink = CatalogLinks.Units(null, LoadUnitLookupItems);
+            _cboCommonBigUnit.CatalogLink = CatalogLinks.Units(null, LoadUnitLookupItems);
+        }
+
+        private IList<LookupItem> LoadUnitLookupItems()
+        {
+            _snapshot = _repo.LoadSnapshot();
+            return _snapshot.ActiveUnits;
         }
 
         private IList<LookupItem> LoadGroupLookupItems()
