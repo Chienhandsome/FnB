@@ -239,43 +239,17 @@ namespace Kazuko_FnB.UI
             string key = node.Id;
             if (_tabs.Find(key) == null)
             {
+                Cursor.Current = Cursors.WaitCursor; // màn cũ đứng yên trong lúc tạo màn mới; tự trả lại khi xong
                 // Mục có màn thật (danh mục dựa vào bảng nhập liệu) thì dựng màn đó; không thì tab tạm.
                 Control view = CreateTabView(node) ?? new PlaceholderView(node.Title);
                 view.Dock = DockStyle.Fill;
                 view.Visible = false;
                 _views[key] = view;
-                _content.Controls.Add(Kazuko_FnB.UI.Controls.FieldLabels.BoldWhenShown(view)); // #7 nhãn đậm
+                _boldPending.Add(view); // #7 nhãn đậm, tô ở lần hiện đầu
+                _content.Controls.Add(view);
                 _tabs.Add(key, node.Title, false);
             }
             _tabs.Select(key);
-        }
-
-        private void CloseTab(string key)
-        {
-            DocTab t = _tabs.Find(key);
-            if (t == null || t.Fixed)
-                return;
-            Control view;
-            if (_views.TryGetValue(key, out view))
-            {
-                var guard = view as IConfirmCloseView;
-                if (guard != null && !guard.ConfirmClose())
-                    return;
-                FlushAutoKitchenPrintForView(view); _views.Remove(key);
-                _content.Controls.Remove(view);
-                view.Dispose();
-            }
-            _tabs.Remove(key);
-        }
-
-        private void CloseAllTabs()
-        {
-            var toClose = new List<string>();
-            foreach (DocTab t in _tabs.Tabs)
-                if (!t.Fixed && !t.Pinned)
-                    toClose.Add(t.Key);
-            foreach (string k in toClose)
-                CloseTab(k);
         }
 
         private void TogglePin()
@@ -283,17 +257,6 @@ namespace Kazuko_FnB.UI
             DocTab t = _tabs.SelectedTab;
             if (t != null && !t.Fixed)
                 _tabs.SetPinned(t.Key, !t.Pinned);
-        }
-
-        private void ShowSelectedView()
-        {
-            string key = _tabs.SelectedKey;
-            foreach (KeyValuePair<string, Control> kv in _views)
-                kv.Value.Visible = kv.Key == key;
-            Control shown;
-            if (key != null && _views.TryGetValue(key, out shown))
-                ActivateView(shown);
-            UpdateStatus();
         }
 
         private void DoLogout()

@@ -47,9 +47,12 @@ namespace Kazuko_FnB.UI
                 var target = existing as IReportParameterView;
                 // Đánh dấu là màn đang hiện để lần chuyển tab này không tự nạp lại với tham số cũ.
                 _activeView = existing;
-                _tabs.Select(key);
-                if (target != null)
-                    target.ApplyParametersAndLoad(parameters);
+                SwitchUnderCover(delegate
+                {
+                    _tabs.Select(key);
+                    if (target != null)
+                        target.ApplyParametersAndLoad(parameters);
+                });
                 return;
             }
 
@@ -60,7 +63,8 @@ namespace Kazuko_FnB.UI
             view.Dock = DockStyle.Fill;
             view.Visible = false;
             _views[key] = view;
-            _content.Controls.Add(Kazuko_FnB.UI.Controls.FieldLabels.BoldWhenShown(view)); // #7 nhãn đậm
+            _boldPending.Add(view); // #7 nhãn đậm, tô ở lần hiện đầu
+            _content.Controls.Add(view);
             _tabs.Add(key, report.Title, false);
             _tabs.Select(key);
         }

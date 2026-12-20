@@ -1809,6 +1809,8 @@
     <Compile Include="AppFood\AppFoodPreviewForm.cs" />
     <Compile Include="Dialogs\ScreenFactory.AppFood.cs" />
     <Compile Include="MainForm.Content.cs" />
+    <Compile Include="MainForm.SwitchCover.cs" />
+    <Compile Include="SwitchCover.cs" />
     <Compile Include="MainForm.AppFood.cs" />
     <Compile Include="MainForm.AppFoodPoller.cs">
       <SubType>Form</SubType>

@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI
 {
@@ -9,6 +10,8 @@ namespace Kazuko_FnB.UI
     {
         // Màn đã hiện ít nhất một lần: lần đầu vừa nạp xong nên không nạp lại.
         private readonly HashSet<Control> _shownViews = new HashSet<Control>();
+        // Màn chờ tô đậm nhãn: tô ở lần hiện đầu, sau khi đã bố cục.
+        private readonly HashSet<Control> _boldPending = new HashSet<Control>();
         private Control _activeView;
 
         private void ActivateView(Control view)
@@ -19,6 +22,13 @@ namespace Kazuko_FnB.UI
             _activeView = view;
             if (switched && previous != null)
                 FlushAutoKitchenPrintForView(previous);
+            if (_boldPending.Remove(view))
+            {
+                if (view.Visible && view.IsHandleCreated)
+                    FieldLabels.Bold(view);
+                else
+                    FieldLabels.BoldWhenShown(view); // khung chính chưa hiện
+            }
             if (_shownViews.Add(view) || !switched)
                 return;
             var target = view as IReloadOnActivate;

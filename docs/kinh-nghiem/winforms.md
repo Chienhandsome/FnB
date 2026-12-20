@@ -33,3 +33,4 @@
 - **Trang app gốc ít cột hơn mẫu `.frx` thì có luật ẩn cột:** `TableColumn VisibleByConfigID` trỏ vào `SCONFIG` (26/11, lớp in P0 bỏ sót). Trước khi viết prompt cho mẫu mới, tìm chuỗi này trong `.frx`.
 - **Mẫu in gắn theo bảng:** `STEMPLATE.SFORMID` của mẫu phiếu (Đặt hàng, Báo giá) rỗng, liên kết bằng `STABLEDESCID` (bảng `TDATHANG`, `TBAOGIA` trong `STABLEDESC`). Hàm trong biểu thức ô chữ (`ToVndWords`) phải đăng ký bằng `FastReport.Utils.RegisteredObjects.AddFunction`.
 - **FastReport dựng bằng XML:** thuộc tính `Landscape` đứng trước `PaperWidth`/`PaperHeight`, đứng sau thì rộng/cao bị đổi chỗ.
+- **`TabControl` vẽ lại một lần sau khi tạo** (20/12): nó tự gửi thông điệp `WindowsForms12_TabBaseReLayout`, chạy ở vòng thông điệp kế tiếp. Muốn màn hiện đủ một lần phải xử lý thông điệp này trước khi cho hiện (`SwitchCover.RunPendingTabLayout`).
