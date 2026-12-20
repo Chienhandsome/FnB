@@ -80,7 +80,7 @@ namespace Kazuko_FnB.UI
                     delegate (string progress) { PostAutoBackupStatus(progress); });
 
                 if (result.Status == AutoBackupRunStatus.Succeeded)
-                    PostAutoBackupStatus("Đã sao lưu: " + result.BackupPath);
+                    PostAutoBackupStatus("Đã sao lưu: " + System.IO.Path.GetFileName(result.BackupPath ?? ""));
                 else if (result.Status == AutoBackupRunStatus.Failed)
                     PostAutoBackupStatus("Lỗi sao lưu: " + (result.Message ?? "không thành công."));
                 return result;

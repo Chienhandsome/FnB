@@ -432,6 +432,9 @@
     <Compile Include="DebtListView.Render.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="DebtListView.BuiltInFilters.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="LoyaltyView.cs">
       <SubType>Component</SubType>
     </Compile>

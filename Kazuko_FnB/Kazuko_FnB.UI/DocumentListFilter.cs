@@ -29,6 +29,9 @@ namespace Kazuko_FnB.UI
         /// <summary>Tiêu chí của riêng màn cũng cho thêm, bỏ, đổi thứ tự trong hộp thiết lập (null = không có).</summary>
         public IList<CatalogFilterColumn> BuiltIns { get; set; }
 
+        /// <summary>Chưa ai thiết lập thì có hiện các tiêu chí riêng của màn không (false = ẩn hết).</summary>
+        public bool ShowBuiltInsWhenUnset { get; set; } = true;
+
         /// <summary>Danh sách ô vừa dựng lại (lúc mở màn hoặc sau khi lưu cấu hình): chiều cao có thể đổi.</summary>
         public event EventHandler FieldsChanged;
 
@@ -66,7 +69,7 @@ namespace Kazuko_FnB.UI
         {
             try
             {
-                _setup = new CatalogFilterService(_databasePath).Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns);
+                _setup = new CatalogFilterService(_databasePath).Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns, ShowBuiltInsWhenUnset);
             }
             catch (Exception ex)
             {
@@ -116,7 +119,7 @@ namespace Kazuko_FnB.UI
             try
             {
                 var service = new CatalogFilterService(_databasePath);
-                CatalogFilterSetup latest = service.Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns);
+                CatalogFilterSetup latest = service.Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns, ShowBuiltInsWhenUnset);
                 using (var dialog = new CatalogFilterDialog(latest))
                 {
                     if (dialog.ShowDialog(_owner.FindForm()) != DialogResult.OK)

@@ -34,7 +34,7 @@ namespace Kazuko_FnB.UI
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
         private readonly InputBox _txtSearch = new InputBox();
-        private readonly CheckBox _chkOnlyDebt = new ThemedCheckBox { AutoSize = true, Checked = true };
+        private readonly CheckBox _chkOnlyDebt = new ThemedCheckBox { AutoSize = true };
         private readonly Label _treeTitle = new Label { Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft };
         private readonly TreeView _tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, ShowLines = true, ShowRootLines = true };
 
@@ -64,7 +64,6 @@ namespace Kazuko_FnB.UI
         private bool _loading;
         private bool _splitPlaced;
         private bool _rightSplitPlaced;
-        private int _filterPaneWidth;
 
         // Hook kiểm thử UI (selftest).
         internal bool SuppressPopup { get; set; }
@@ -151,7 +150,7 @@ namespace Kazuko_FnB.UI
             if (_splitPlaced)
                 return;
             float s = DeviceDpi / 96f;
-            int want = Math.Max((int)(290 * s), _filterPaneWidth);
+            int want = (int)(290 * s);
             if (_split.Width > want + (int)(320 * s))
             {
                 _split.SplitterDistance = want;
@@ -183,50 +182,11 @@ namespace Kazuko_FnB.UI
                 Font = _headingFont
             };
 
+            // Ô Tìm kiếm và ô tích "chỉ hiện còn nợ" không còn vẽ cứng: chúng là tiêu chí riêng của màn,
+            // chỉ hiện khi được thêm trong hộp thiết lập (chưa thiết lập thì ẩn hết, đúng cấu hình trống của app gốc).
             _chkOnlyDebt.Text = IsCustomer ? "Chỉ hiện khách còn nợ" : "Chỉ hiện NCC còn nợ";
-            _chkOnlyDebt.Font = _bodyFont;
-            _chkOnlyDebt.Checked = true;
-            _chkOnlyDebt.Margin = new Padding((int)(2 * s), (int)(4 * s), 0, (int)(2 * s));
-            _chkOnlyDebt.CheckedChanged += delegate { if (!_loading) ApplyLocalFilter(); };
-
-            int lblColW = MeasureMaxWidth(new[] { "Tìm kiếm" }, _bodyFont, (int)Math.Ceiling(16 * s));
-            int rowMinW = lblColW + (int)Math.Ceiling(190 * s);
-            int chkMinW = TextRenderer.MeasureText(_chkOnlyDebt.Text, _bodyFont).Width + (int)Math.Ceiling(48 * s);
-            _filterPaneWidth = Math.Max(rowMinW, chkMinW);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 2,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(6 * s)),
-                Height = (int)(40 * s + 32 * s + 12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 32 * s));
-
             _txtSearch.Placeholder = IsCustomer ? "Mã, tên, SĐT, địa chỉ khách..." : "Mã, tên, SĐT, địa chỉ NCC...";
-            _txtSearch.Inner.Font = _bodyFont;
-            _txtSearch.Height = (int)(34 * s);
-            _txtSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            _txtSearch.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
             _txtSearch.Inner.KeyDown += OnKeyDown;
-            _txtSearch.TextChanged += delegate { if (!_loading) ApplyLocalFilter(); };
-
-            var lblSearch = new Label
-            {
-                Text = "Tìm kiếm",
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = _bodyFont
-            };
-            panel.Controls.Add(lblSearch, 0, 0);
-            panel.Controls.Add(_txtSearch, 1, 0);
-            panel.Controls.Add(_chkOnlyDebt, 0, 1);
-            panel.SetColumnSpan(_chkOnlyDebt, 2);
 
             _treeTitle.Text = IsCustomer ? "Nhóm khách hàng" : "Nhóm nhà cung cấp";
             _treeTitle.Font = _headingFont;
@@ -250,15 +210,19 @@ namespace Kazuko_FnB.UI
             string function = IsCustomer ? DebtConstants.CustomerDebtFunctionName : DebtConstants.SupplierDebtFunctionName;
             _filter = new DocumentListFilter(this, _session.DatabasePath, IsCustomer ? "DKHACHHANG" : "DNHACUNGCAP",
                 function, AppSession.Can(_session, function, RoleModes.Edit), function);
+            _filter.BuiltIns = BuiltInFilters();
+            _filter.ShowBuiltInsWhenUnset = false;
             _filter.Panel.Dock = DockStyle.Top;
-            _filter.Panel.ReservedSiblingHeight = (int)(300 * s); // tiêu đề, ô tìm kiếm và phần cây tối thiểu
+            _filter.Panel.LabelRatio = 0.4f;
+            _filter.Panel.ReservedSiblingHeight = (int)(190 * s); // tiêu đề và phần cây tối thiểu
+            _filter.Panel.BindControl(FilterSearch, _txtSearch, delegate { _txtSearch.Text = ""; });
+            _filter.Panel.BindControl(FilterOnlyDebt, _chkOnlyDebt, delegate { _chkOnlyDebt.Checked = false; });
             _filter.Panel.FilterKeyDown += OnKeyDown;
             _filter.Panel.CriteriaChanged += delegate { if (!_loading) ApplyLocalFilter(); };
             _filter.Configured += delegate { ApplyLocalFilter(); ApplyTheme(ThemeManager.Current); };
 
             _split.Panel1.Controls.Add(_tree);
             _split.Panel1.Controls.Add(_treeTitle);
-            _split.Panel1.Controls.Add(panel);
             _split.Panel1.Controls.Add(_filter.Panel);
             _split.Panel1.Controls.Add(title);
             title.Width = (int)(290 * s); // để nút bánh răng neo đúng mép phải trước khi được dock

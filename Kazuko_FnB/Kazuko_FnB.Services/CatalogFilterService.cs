@@ -29,14 +29,15 @@ namespace Kazuko_FnB.Services
         /// đang bật mà màn hình chưa tự cấp control (boundColumnNames).
         /// </summary>
         public CatalogFilterSetup Load(string tableName, ICollection<string> boundColumnNames, string formName = null,
-            IList<CatalogFilterColumn> builtIns = null)
+            IList<CatalogFilterColumn> builtIns = null, bool showBuiltInsWhenUnset = true)
         {
             CatalogFilterSetup setup = _repository.LoadSetup(tableName, formName);
-            // Màn chưa ai thiết lập (XML trống) thì hiện đủ tiêu chí riêng của màn như trước.
+            // Màn chưa ai thiết lập (XML trống) thì hiện đủ tiêu chí riêng của màn như trước,
+            // trừ màn đặt showBuiltInsWhenUnset = false (ẩn hết, chỉ hiện khi thêm trong hộp thiết lập).
             if (builtIns != null)
             {
                 setup.Columns.InsertRange(0, builtIns);
-                if (string.IsNullOrWhiteSpace(setup.Xml))
+                if (showBuiltInsWhenUnset && string.IsNullOrWhiteSpace(setup.Xml))
                     setup.Items.AddRange(builtIns.Select(c => new CatalogFilterItem { ColId = c.ColId, Key = c.Key, DefaultValue = "" }));
             }
             var bound = boundColumnNames == null
