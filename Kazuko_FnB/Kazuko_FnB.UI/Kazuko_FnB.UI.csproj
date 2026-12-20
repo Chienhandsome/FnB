@@ -601,6 +601,9 @@
     <Compile Include="TableMapView.Menu.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="TableMapView.Update.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="TableMapView.cs">
       <SubType>Component</SubType>
     </Compile>

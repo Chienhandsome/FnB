@@ -371,6 +371,37 @@ namespace Kazuko_FnB.UI
         /// Thay danh sách mục và chọn lại <paramref name="targetId"/>; chỉ bắn SelectedIndexChanged/ValueChanged
         /// khi Id đang chọn thực sự thay đổi (tránh đánh dấu sai trạng thái "có thay đổi" của dialog).
         /// </summary>
+        /// <summary>
+        /// Như SetItems rồi SelectId, nhưng danh sách không đổi thì giữ các mục đang có: nạp lại làm ô chọn
+        /// tạo lại cửa sổ và danh sách gợi ý, mất khoảng 20 ms dù chỉ vài mục.
+        /// </summary>
+        internal void SetItemsAndSelect(IList<LookupItem> items, string id)
+        {
+            if (!HasSameItems(items))
+                SetItems(items);
+            else if (Text != GetItemText(SelectedItem))
+            {
+                SelectedIndex = -1; // bỏ chữ đang gõ dở, như khi nạp lại
+                Text = "";
+            }
+            SelectId(id);
+        }
+
+        private bool HasSameItems(IList<LookupItem> items)
+        {
+            if (items == null || items.Count != Items.Count)
+                return false;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var old = Items[i] as LookupItem;
+                if (old == null || !string.Equals(old.Id, items[i].Id, StringComparison.Ordinal)
+                    || !string.Equals(old.Name, items[i].Name, StringComparison.Ordinal)
+                    || !string.Equals(old.Address, items[i].Address, StringComparison.Ordinal))
+                    return false;
+            }
+            return true;
+        }
+
         private void ReplaceItemsAndSelect(IList<LookupItem> items, string targetId)
         {
             string oldId = SelectedId;

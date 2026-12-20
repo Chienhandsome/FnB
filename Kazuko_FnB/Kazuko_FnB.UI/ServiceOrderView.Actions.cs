@@ -136,8 +136,7 @@ namespace Kazuko_FnB.UI
             try
             {
                 string currentCust = _currentBill != null ? _currentBill.CustomerId : "";
-                _cboCustomer.SetItems(customers);
-                _cboCustomer.SelectId(currentCust ?? "");
+                _cboCustomer.SetItemsAndSelect(customers, currentCust ?? "");
             }
             finally { _updatingUi = false; }
 

@@ -137,6 +137,7 @@
     <Compile Include="UserRepository.cs" />
     <Compile Include="InvoiceNumberRepository.cs" />
     <Compile Include="ServiceOrderRepository.cs" />
+    <Compile Include="ServiceOrderRepository.TableStatus.cs" />
     <Compile Include="ServiceOrderRepository.Write.cs" />
     <Compile Include="ServicePaymentRepository.cs" />
     <Compile Include="ServicePaymentRepository.Lookups.cs" />

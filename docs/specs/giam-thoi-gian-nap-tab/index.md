@@ -48,3 +48,4 @@ Không làm:
 
 - [`cach-lam.md`](cach-lam.md): quy tắc của từng cách
 - [`nghiem-thu.md`](nghiem-thu.md): tiêu chí nghiệm thu, kế hoạch, rủi ro
+- [`su-dung-dich-vu.md`](su-dung-dich-vu.md): phần làm tiếp cho tab Sử dụng dịch vụ (D1 đến D3)

@@ -106,24 +106,7 @@ namespace Kazuko_FnB.Data
                     "COALESCE(B.TRANGTHAI, 0) AS TRANGTHAI, B.TAIKHOANGIU, B.GIULUC, " +
                     "CASE WHEN B.TAIKHOANGIU IS NOT NULL AND TRIM(B.TAIKHOANGIU) <> '' " +
                     "AND B.GIULUC > DATEADD(@ExpireSec SECOND TO CURRENT_TIMESTAMP) THEN 1 ELSE 0 END AS LOCKACTIVE, " +
-                    "H.ID AS BILLID, COALESCE(H.TONGCONG, 0) AS BILLTOTAL, H.NOTE AS BILLNOTE, H.BATDAU AS BILLSTART, COALESCE(H.SOLANINTAMTINH, 0) AS SOLANIN, " +
-                    "(SELECT COUNT(*) FROM TSUACHUA SC WHERE SC.DBANID = B.ID AND COALESCE(SC.DASUAXONG, 0) = 0) AS SUACHUACNT, " +
-                    "(SELECT FIRST 1 D.ID FROM TDATHANG D WHERE D.DBANID = B.ID AND D.STATUS = @S " +
-                    "AND NOT EXISTS (SELECT 1 FROM TDONHANG H2 WHERE H2.TDATHANGID = D.ID) " +
-                    "AND D.TUGIO BETWEEN DATEADD(-30 MINUTE TO CURRENT_TIMESTAMP) AND DATEADD(30 MINUTE TO CURRENT_TIMESTAMP) " +
-                    "ORDER BY D.TUGIO) AS BOOKINGID, " +
-                    "(SELECT FIRST 1 COALESCE(D.TENKHACH, '') FROM TDATHANG D WHERE D.DBANID = B.ID AND D.STATUS = @S " +
-                    "AND NOT EXISTS (SELECT 1 FROM TDONHANG H2 WHERE H2.TDATHANGID = D.ID) " +
-                    "AND D.TUGIO BETWEEN DATEADD(-30 MINUTE TO CURRENT_TIMESTAMP) AND DATEADD(30 MINUTE TO CURRENT_TIMESTAMP) " +
-                    "ORDER BY D.TUGIO) AS BOOKINGGUEST, " +
-                    "(SELECT FIRST 1 COALESCE(D.DIENTHOAI, '') FROM TDATHANG D WHERE D.DBANID = B.ID AND D.STATUS = @S " +
-                    "AND NOT EXISTS (SELECT 1 FROM TDONHANG H2 WHERE H2.TDATHANGID = D.ID) " +
-                    "AND D.TUGIO BETWEEN DATEADD(-30 MINUTE TO CURRENT_TIMESTAMP) AND DATEADD(30 MINUTE TO CURRENT_TIMESTAMP) " +
-                    "ORDER BY D.TUGIO) AS BOOKINGPHONE, " +
-                    "(SELECT FIRST 1 D.TUGIO FROM TDATHANG D WHERE D.DBANID = B.ID AND D.STATUS = @S " +
-                    "AND NOT EXISTS (SELECT 1 FROM TDONHANG H2 WHERE H2.TDATHANGID = D.ID) " +
-                    "AND D.TUGIO BETWEEN DATEADD(-30 MINUTE TO CURRENT_TIMESTAMP) AND DATEADD(30 MINUTE TO CURRENT_TIMESTAMP) " +
-                    "ORDER BY D.TUGIO) AS BOOKINGTIME " +
+                    "H.ID AS BILLID, COALESCE(H.TONGCONG, 0) AS BILLTOTAL, H.NOTE AS BILLNOTE, H.BATDAU AS BILLSTART, COALESCE(H.SOLANINTAMTINH, 0) AS SOLANIN " +
                     "FROM DBAN B " +
                     "INNER JOIN DKHUVUC K ON K.ID = B.DKHUVUCID AND K.STATUS = @S " +
                     "LEFT JOIN DNHOMHIENTHI G ON G.ID = B.DNHOMHIENTHIID " +
@@ -132,21 +115,28 @@ namespace Kazuko_FnB.Data
                     "ORDER BY B.NAME";
 
                 DataTable dt = DbHelper.Table(conn, null, sql, args.ToArray());
+                Dictionary<string, int> repairs = LoadOpenRepairCounts(conn);
+                Dictionary<string, DataRow> bookings = LoadUpcomingBookings(conn);
                 var list = new List<ServiceTableInfo>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                 {
+                    string tableId = DbHelper.Str(r["ID"]) ?? "";
+                    int repairCount;
+                    repairs.TryGetValue(tableId, out repairCount);
+                    DataRow booking;
+                    bookings.TryGetValue(tableId, out booking);
                     string lockedBy = (DbHelper.Str(r["TAIKHOANGIU"]) ?? "").Trim();
                     bool lockActive = DbHelper.Int(r["LOCKACTIVE"]) == 1;
                     bool lockedByOther = lockActive && lockedBy.Length > 0
                         && !string.Equals(lockedBy, (currentUserName ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
 
-                    string bookingId = DbHelper.Str(r["BOOKINGID"]);
+                    string bookingId = booking == null ? null : DbHelper.Str(booking["ID"]);
                     string reservationText = "";
                     if (!string.IsNullOrEmpty(bookingId))
                     {
-                        string guest = (DbHelper.Str(r["BOOKINGGUEST"]) ?? "").Trim();
-                        string phone = (DbHelper.Str(r["BOOKINGPHONE"]) ?? "").Trim();
-                        DateTime? bTime = ReadDateTime(r["BOOKINGTIME"]);
+                        string guest = (DbHelper.Str(booking["TENKHACH"]) ?? "").Trim();
+                        string phone = (DbHelper.Str(booking["DIENTHOAI"]) ?? "").Trim();
+                        DateTime? bTime = ReadDateTime(booking["TUGIO"]);
                         string timePart = bTime.HasValue ? bTime.Value.ToString("HH:mm") : "";
                         reservationText = phone.Length > 0
                             ? string.Format("{0} [{1}]-{2}", guest, phone, timePart)
@@ -155,7 +145,7 @@ namespace Kazuko_FnB.Data
 
                     list.Add(new ServiceTableInfo
                     {
-                        Id = DbHelper.Str(r["ID"]) ?? "",
+                        Id = tableId,
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         AreaId = DbHelper.Str(r["DKHUVUCID"]) ?? "",
                         AreaName = DbHelper.Str(r["AREANAME"]) ?? "",
@@ -172,7 +162,7 @@ namespace Kazuko_FnB.Data
                         LockedByAccount = lockedBy,
                         LockedAt = ReadDateTime(r["GIULUC"]),
                         IsLockedByOther = lockedByOther,
-                        UnderRepairCount = DbHelper.Int(r["SUACHUACNT"]),
+                        UnderRepairCount = repairCount,
                         ReservationBookingId = bookingId,
                         ReservationText = reservationText
                     });

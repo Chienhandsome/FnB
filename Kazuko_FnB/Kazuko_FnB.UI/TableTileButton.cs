@@ -17,7 +17,7 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal sealed class TableTileButton : Control
     {
-        private readonly ServiceTableInfo _table;
+        private ServiceTableInfo _table;
         private readonly bool _showBillNote;
         private bool _showBillTotal;
         private ThemeTokens _theme;
@@ -46,6 +46,16 @@ namespace Kazuko_FnB.UI
             Cursor = Cursors.Hand;
             Text = table.Name ?? "";
             ApplyTheme(theme);
+        }
+
+        /// <summary>Đổ số liệu mới vào ô đang có (cùng bàn), vẽ lại vì giờ đã ngồi cũng đổi.</summary>
+        public void Rebind(ServiceTableInfo table, Image icon)
+        {
+            _table = table;
+            Icon = icon;
+            if (Text != (table.Name ?? ""))
+                Text = table.Name ?? "";
+            ApplyTheme(_theme);
         }
 
         public void SetSelected(bool selected)

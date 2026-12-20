@@ -146,9 +146,13 @@ namespace Kazuko_FnB.UI
             SuspendLayout();
             try
             {
-                _tilesById.Clear();
-                PopulateTabs(_topTabs, topAreas, topAreaId);
-                PopulateTabs(_bottomTabs, bottomAreas, bottomAreaId);
+                if (!TryUpdateTiles(topAreas, bottomAreas))
+                {
+                    _tilesById.Clear();
+                    PopulateTabs(_topTabs, topAreas, topAreaId);
+                    PopulateTabs(_bottomTabs, bottomAreas, bottomAreaId);
+                    RememberLayout(topAreas, bottomAreas);
+                }
                 _split.Panel2Collapsed = bottomAreas.Count == 0;
                 if (!_split.Panel2Collapsed && _split.Height > 200)
                     _split.SplitterDistance = Math.Max(100, _split.Height / 2);
@@ -244,35 +248,34 @@ namespace Kazuko_FnB.UI
                     Padding = new Padding((int)(4 * s))
                 };
 
-                List<ServiceTableInfo> areaTables = _tables.FindAll(tb => string.Equals(tb.AreaId, area.Id, StringComparison.Ordinal));
-                areaTables.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
-
-                foreach (ServiceTableInfo table in areaTables)
+                foreach (ServiceTableInfo table in TablesOf(area))
                 {
                     // Như app gốc: bàn trống hiện biểu tượng xám.
                     Image icon = _icons.Get(area, table.Status == TableStatus.Empty);
                     Size size = icon == null ? tileSize : new Size(tileSize.Width, tileSize.Height + (int)(28 * s));
                     var tile = new TableTileButton(table, _showBillNote, size, _theme, _canViewPrice) { Icon = icon };
                     tile.SetSelected(string.Equals(table.Id, _selectedTableId, StringComparison.Ordinal));
-                    ServiceTableInfo captured = table;
+                    // Ô được dùng lại khi làm tươi nên luôn hỏi ô lấy số liệu mới nhất.
                     tile.Click += delegate
                     {
-                        SelectTableVisual(captured.Id);
+                        ServiceTableInfo current = tile.TableInfo;
+                        SelectTableVisual(current.Id);
                         if (TableSelected != null)
-                            TableSelected(this, captured);
+                            TableSelected(this, current);
                     };
                     tile.DoubleClick += delegate
                     {
-                        SelectTableVisual(captured.Id);
+                        ServiceTableInfo current = tile.TableInfo;
+                        SelectTableVisual(current.Id);
                         if (TableDoubleClicked != null)
-                            TableDoubleClicked(this, captured);
+                            TableDoubleClicked(this, current);
                     };
                     tile.MouseUp += delegate(object sender, MouseEventArgs e)
                     {
                         if (e.Button != MouseButtons.Right || PickerMode)
                             return;
-                        SelectTableVisual(captured.Id);
-                        ShowTableMenu(tile, captured, e.Location);
+                        SelectTableVisual(tile.TableInfo.Id);
+                        ShowTableMenu(tile, tile.TableInfo, e.Location);
                     };
                     _tilesById[table.Id] = tile;
                     flow.Controls.Add(tile);

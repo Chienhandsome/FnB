@@ -16,7 +16,13 @@
 | Chi tiết hoạt động ngày | 244 → 46 | 259 → 237 |
 | Tổng hợp kết quả kinh doanh | 405 → 33 | 422 → 398 |
 
-Cả 18 màn đều nhanh hơn. **A1 chưa đạt một chỗ:** quay lại Sử dụng dịch vụ giảm 25%, spec đòi 30%. Phần còn lại là dựng ô bàn và đổ ô khách hàng, ngoài ba cách đã duyệt.
+Cả 18 màn đều nhanh hơn. Bảng trên là của commit `c007af4`.
+
+## Làm tiếp: Sử dụng dịch vụ (base `c007af4`)
+- Theo [D1 đến D3](../specs/giam-thoi-gian-nap-tab/su-dung-dich-vu.md): `ServiceOrderRepository.TableStatus.cs`, `TableMapView.Update.cs`, `LookupCombo.SetItemsAndSelect`.
+- Đo ba lượt: quay lại tab 111 → 24 ms, mở mới 91 → 61 ms. A1 đạt cả ba màn.
+- 33 tình huống (đổi tiền, đặt bàn, sửa chữa, khách, thêm/đổi/xóa bàn và khu vực, đổi màu, nhấp đúp, menu chuột phải, tự làm tươi): nội dung và hình ô bàn giống hệt bản `c007af4`.
+- Chưa kiểm: chạy thật bản cảm ứng và đặt món từ xa (dùng chung câu đọc bàn), CSDL nhiều phiếu đặt.
 
 ## Đã kiểm (script trên bản chép CSDL, so với bản `a31f3cf`)
 - A2 đạt. A3: 125 màn và báo cáo, 1.125 bản chụp nội dung giống hệt. A4: sửa số liệu bằng kết nối khác, quay lại thấy số mới.
