@@ -38,6 +38,14 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrEmpty(stableDescId))
                 return null;
+            ReadScope scope = ReadScope.For(_databasePath);
+            return scope == null
+                ? ReadTableName(stableDescId)
+                : scope.TableName(stableDescId, () => ReadTableName(stableDescId));
+        }
+
+        private string ReadTableName(string stableDescId)
+        {
             return DbHelper.Read(_databasePath, conn =>
             {
                 string n = DbHelper.Str(DbHelper.Scalar(conn, null, "SELECT NAME FROM STABLEDESC WHERE ID = @id", "@id", stableDescId));

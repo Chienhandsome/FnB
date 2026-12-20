@@ -1255,6 +1255,7 @@
     <Compile Include="Printing\SqlReportPrintDataBuilder.cs" />
     <Compile Include="Printing\AutoReportPrintBuilder.cs" />
     <Compile Include="Printing\EmbeddedReportPreviewController.cs" />
+    <Compile Include="Printing\ReportFingerprint.cs" />
     <Compile Include="Printing\SalesInvoicePrintDataBuilder.cs" />
     <Compile Include="Printing\ServiceInvoicePrintCoordinator.cs" />
     <Compile Include="Printing\ShiftClosingReportDataBuilder.cs" />

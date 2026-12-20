@@ -14,6 +14,9 @@ namespace Kazuko_FnB.UI.Controls
     /// </summary>
     internal sealed class ThemedContextMenu : ContextMenuStrip
     {
+        // Mỗi mục thêm vào làm cả menu bố cục lại; hoãn tới lúc menu sắp mở lần đầu.
+        private bool _layoutHeld;
+
         public ThemedContextMenu()
         {
             float s = DeviceDpi / 96f;
@@ -27,6 +30,8 @@ namespace Kazuko_FnB.UI.Controls
             Renderer = new ThemedMenuRenderer(ThemeManager.Current);
             ThemeManager.ThemeChanged += OnThemeChanged;
             Resize += delegate { ApplyRoundedRegion(); };
+            SuspendLayout();
+            _layoutHeld = true;
         }
 
         /// <summary>Thêm một mục. onClick có thể null (gán sau).</summary>
@@ -67,6 +72,17 @@ namespace Kazuko_FnB.UI.Controls
             var mi = e.Item as ToolStripMenuItem;
             if (mi != null)
                 ContextMenuStyler.Adopt(mi, this);
+        }
+
+        // Phải bố cục trước base: menu chưa bố cục thì WinForms coi là không có mục nào và tự hủy việc mở.
+        protected override void SetVisibleCore(bool visible)
+        {
+            if (visible && _layoutHeld)
+            {
+                _layoutHeld = false;
+                ResumeLayout(true);
+            }
+            base.SetVisibleCore(visible);
         }
 
         // Sau khi các handler Opening của màn đã đổ lại mục / đổi trạng thái chọn thì xử lý lại cả cây mục.

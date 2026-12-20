@@ -22,6 +22,8 @@ namespace Kazuko_FnB.UI.Printing
         private readonly PreviewControl _previewControl = new PreviewControl { Dock = DockStyle.Fill };
         private Report _currentReport;
         private PrintJobData _currentJob;
+        private string _currentFingerprint;
+        private bool _keepIfUnchanged;
         private bool _isBusy;
         private bool _disposed;
 
@@ -30,6 +32,24 @@ namespace Kazuko_FnB.UI.Printing
         public bool IsBusy { get { return _isBusy; } }
         public string LastErrorMessage { get; private set; }
         public int DisposedReportCount { get; private set; }
+
+        /// <summary>
+        /// Chạy <paramref name="reload"/> khi quay lại tab: vẫn đọc lại số liệu và mẫu, nhưng giống hệt lần dựng trước
+        /// thì giữ trang đang xem (dựng lại phải biên dịch script của mẫu, mất 115 đến 260 ms).
+        /// </summary>
+        public void ReloadKeepingUnchanged(Action reload)
+        {
+            bool old = _keepIfUnchanged;
+            _keepIfUnchanged = true;
+            try
+            {
+                reload();
+            }
+            finally
+            {
+                _keepIfUnchanged = old;
+            }
+        }
 
         /// <summary>Hook cho selftest thay thế việc đọc mẫu từ CSDL mà không sửa SREPORT/SREPORTTEMPLATE.</summary>
         internal EmbeddedReportTemplateLoader TemplateLoaderForTest { get; set; }
@@ -113,6 +133,15 @@ namespace Kazuko_FnB.UI.Printing
                     return false;
                 }
 
+                string fingerprint = ReportFingerprint.Compute(template, job);
+                if (_keepIfUnchanged && _currentReport != null && fingerprint != null
+                    && string.Equals(fingerprint, _currentFingerprint, StringComparison.Ordinal))
+                {
+                    job.Dispose();
+                    LastErrorMessage = null;
+                    return true;
+                }
+
                 Report prepared;
                 string prepareError;
                 if (!FastReportEngine.TryPrepare(template, job, out prepared, out prepareError))
@@ -123,6 +152,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
 
                 ReplaceCurrentReport(prepared, job);
+                _currentFingerprint = fingerprint;
                 LastErrorMessage = null;
                 return true;
             }
@@ -143,6 +173,7 @@ namespace Kazuko_FnB.UI.Printing
 
             _currentReport = null;
             _currentJob = null;
+            _currentFingerprint = null;
 
             if (oldReport != null)
             {

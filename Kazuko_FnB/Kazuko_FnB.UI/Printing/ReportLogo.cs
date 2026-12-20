@@ -23,20 +23,28 @@ namespace Kazuko_FnB.UI.Printing
         {
             if (report == null || report.FindObject(PictureName) == null)
                 return;
+            byte[] bytes;
+            if (TryLoad(out bytes))
+                Apply(report, bytes);
+        }
+
+        /// <summary>Đọc ảnh logo đang cấu hình (null nếu chưa đặt). Trả false khi đọc CSDL lỗi.</summary>
+        internal static bool TryLoad(out byte[] bytes)
+        {
+            bytes = null;
             string db = AppSession.DatabasePath;
             if (string.IsNullOrEmpty(db))
-                return;
-            byte[] bytes;
+                return true;
             try
             {
                 bytes = new ConfigRepository(db).LoadBlob(ConfigKey);
+                return true;
             }
             catch (Exception ex)
             {
                 Trace.TraceWarning("ReportLogo: đọc SCONFIG Logo lỗi: " + ex.Message);
-                return;
+                return false;
             }
-            Apply(report, bytes);
         }
 
         /// <summary>Gắn ảnh <paramref name="bytes"/> vào "ptLogo". Trả true khi đã gắn.</summary>

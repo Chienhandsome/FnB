@@ -34,3 +34,7 @@
 - **Mẫu in gắn theo bảng:** `STEMPLATE.SFORMID` của mẫu phiếu (Đặt hàng, Báo giá) rỗng, liên kết bằng `STABLEDESCID` (bảng `TDATHANG`, `TBAOGIA` trong `STABLEDESC`). Hàm trong biểu thức ô chữ (`ToVndWords`) phải đăng ký bằng `FastReport.Utils.RegisteredObjects.AddFunction`.
 - **FastReport dựng bằng XML:** thuộc tính `Landscape` đứng trước `PaperWidth`/`PaperHeight`, đứng sau thì rộng/cao bị đổi chỗ.
 - **`TabControl` vẽ lại một lần sau khi tạo** (20/12): nó tự gửi thông điệp `WindowsForms12_TabBaseReLayout`, chạy ở vòng thông điệp kế tiếp. Muốn màn hiện đủ một lần phải xử lý thông điệp này trước khi cho hiện (`SwitchCover.RunPendingTabLayout`).
+
+## Hoãn bố cục ToolStripDropDown thì menu tự hủy (20/12/2026)
+
+`SuspendLayout` trên `ContextMenuStrip` để khỏi bố cục sau mỗi mục: nếu tới `OnOpening` mới bố cục thì đã muộn. WinForms xét `DisplayedItems.Count == 0` trước khi gọi `OnOpening`, coi menu rỗng và đặt `Cancel = true`, nên menu không hiện mà không báo lỗi. Phải `ResumeLayout(true)` ở đầu `SetVisibleCore(true)`.

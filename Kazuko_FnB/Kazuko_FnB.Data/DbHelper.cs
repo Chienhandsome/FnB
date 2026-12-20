@@ -111,11 +111,14 @@ namespace Kazuko_FnB.Data
             }
         }
 
-        /// <summary>Mở kết nối chỉ đọc một lần cho một nhóm truy vấn.</summary>
+        /// <summary>Mở kết nối chỉ đọc một lần cho một nhóm truy vấn; trong <see cref="ReadScope"/> thì dùng kết nối chung.</summary>
         public static T Read<T>(string databasePath, Func<FbConnection, T> work)
         {
             try
             {
+                ReadScope scope = ReadScope.For(databasePath);
+                if (scope != null)
+                    return scope.Run(work);
                 using (FbConnection conn = KazukoConnection.Open(databasePath))
                     return work(conn);
             }

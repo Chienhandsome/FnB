@@ -78,6 +78,7 @@
     <Compile Include="CustomerRepository.Recycle.cs" />
     <Compile Include="RecycleBin.cs" />
     <Compile Include="DbHelper.cs" />
+    <Compile Include="ReadScope.cs" />
     <Compile Include="DbSmokeTest.cs" />
     <Compile Include="DocumentNumberRepository.cs" />
     <Compile Include="FormRepository.cs" />

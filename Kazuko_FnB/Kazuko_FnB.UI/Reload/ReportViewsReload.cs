@@ -1,4 +1,4 @@
-﻿using Kazuko_FnB.Domain;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -7,7 +7,7 @@ namespace Kazuko_FnB.UI
     {
         void IReloadOnActivate.ReloadOnActivate()
         {
-            ReloadAll();
+            _reportController.ReloadKeepingUnchanged(ReloadAll);
         }
     }
 
@@ -15,7 +15,7 @@ namespace Kazuko_FnB.UI
     {
         void IReloadOnActivate.ReloadOnActivate()
         {
-            ReloadAll();
+            _reportController.ReloadKeepingUnchanged(ReloadAll);
         }
     }
 
@@ -94,7 +94,7 @@ namespace Kazuko_FnB.UI
         {
             if (_loadedResult != null)
             {
-                ReloadAll();
+                _reportController.ReloadKeepingUnchanged(ReloadAll);
                 return;
             }
             if (_accessDenied)

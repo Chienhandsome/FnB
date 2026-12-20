@@ -85,6 +85,12 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (node == null || session == null || string.IsNullOrEmpty(session.DatabasePath))
                 return null;
+            using (Data.ReadScope.Begin(session.DatabasePath)) // mở một màn chỉ dùng một kết nối đọc
+                return CreateViewCore(node, session);
+        }
+
+        private static Control CreateViewCore(MenuNode node, UserSession session)
+        {
             // Mục lá của cây menu Báo cáo (SREPORT): nối KQKD / Chi tiết HĐ ngày / các báo cáo SQL đã làm; mục chưa làm mở panel thông báo.
             if (!string.IsNullOrEmpty(node.ReportId) && node.IsLeaf)
                 return CreateReportView(node, session, true);

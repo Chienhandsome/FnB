@@ -39,7 +39,8 @@ namespace Kazuko_FnB.UI
             try
             {
                 ViewState state = ViewState.Capture(view);
-                target.ReloadOnActivate();
+                using (Data.ReadScope.Begin(_session.DatabasePath))
+                    target.ReloadOnActivate();
                 state.Restore();
             }
             catch (Exception ex)
