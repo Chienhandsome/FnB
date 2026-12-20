@@ -413,6 +413,16 @@ namespace Kazuko_FnB.UI.Dialogs
             };
         }
 
+        /// <summary>
+        /// Dùng cho ô lọc có mục rỗng đầu danh sách (nghĩa là "Tất cả"): mục rỗng không phải bản ghi nên không cho Sửa.
+        /// </summary>
+        public static LookupCatalogLink ForFilter(LookupCatalogLink link)
+        {
+            if (link != null)
+                link.CanEditItem = delegate(string id) { return !string.IsNullOrEmpty(id); };
+            return link;
+        }
+
         private static LookupCatalogLink Build(
             string catalogName,
             string catalogKey,

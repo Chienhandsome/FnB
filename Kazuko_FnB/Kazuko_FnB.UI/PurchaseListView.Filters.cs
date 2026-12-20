@@ -32,6 +32,7 @@ namespace Kazuko_FnB.UI
             _dtTo.Inner.KeyDown += OnKeyDown;
             _warehouse.KeyDown += OnKeyDown;
             _supplier.KeyDown += OnKeyDown;
+            _supplier.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Suppliers(_session, LoadSupplierFilterItems));
             _importEmployee.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
             _warehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
@@ -132,6 +133,19 @@ namespace Kazuko_FnB.UI
             if (_warehouse.Items.Count > 0)
                 _warehouse.SelectedIndex = 0;
 
+            _supplier.SetItems(LoadSupplierFilterItems());
+            if (_supplier.Items.Count > 0)
+                _supplier.SelectedIndex = 0;
+
+            _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
+            _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
+                .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
+            FillEmployees(_importEmployee, LoadFilterEmployees());
+        }
+
+        /// <summary>Danh sách cho ô lọc nhà cung cấp: mục rỗng đầu = không lọc.</summary>
+        private IList<LookupItem> LoadSupplierFilterItems()
+        {
             var suppliers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             try
             {
@@ -141,14 +155,7 @@ namespace Kazuko_FnB.UI
             {
                 // Ô lọc NCC để trống nếu lỗi đọc.
             }
-            _supplier.SetItems(suppliers);
-            if (_supplier.Items.Count > 0)
-                _supplier.SelectedIndex = 0;
-
-            _groupTree.SetItems(_allowedWarehouses.Select(w => new LookupItem { Id = w.Id, Name = w.Name }).ToList());
-            _groupTree.SetItemImages(_session.DatabasePath, _allowedWarehouses
-                .Where(w => !string.IsNullOrEmpty(w.Id)).GroupBy(w => w.Id).ToDictionary(g => g.Key, g => g.First().ImageId));
-            FillEmployees(_importEmployee, LoadFilterEmployees());
+            return suppliers;
         }
 
         /// <summary>Nạp lại ô lọc và cây, giữ lựa chọn đang có.</summary>

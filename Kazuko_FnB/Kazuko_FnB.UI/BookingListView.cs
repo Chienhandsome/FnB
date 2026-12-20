@@ -143,6 +143,11 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        private IList<LookupItem> LoadCustomerFilterItems()
+        {
+            return _formRepo.LoadAll("DKHACHHANG");
+        }
+
         private void BuildFilterPanel(float s)
         {
             _txtNumber.Inner.KeyDown += OnKeyDown;
@@ -151,6 +156,7 @@ namespace Kazuko_FnB.UI
             _dtTo.Value = DateTime.Today;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _customer.KeyDown += OnKeyDown;
+            _customer.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Customers(AppSession.Current, LoadCustomerFilterItems));
 
             // K4: nút "Lọc (F3)" nằm ở thanh nút bên phải (BuildBar), không ở panel lọc.
             _btnFilter.Click += delegate { Reload(); };
@@ -274,7 +280,7 @@ namespace Kazuko_FnB.UI
             AddMethodFolders();
             try
             {
-                _customer.SetItems(_formRepo.LoadAll("DKHACHHANG"));
+                _customer.SetItems(LoadCustomerFilterItems());
             }
             catch (DataAccessException)
             {

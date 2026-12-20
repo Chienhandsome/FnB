@@ -52,3 +52,6 @@ Spec: `docs/specs/combo-chan-them-tai-danh-muc/` (ĐÃ DUYỆT 07/12/2026, Q1–
 - Gắn thanh chân cho: `GiftVoucherEditDialog._partner` (nạp từ DKHACHHANG, dùng `CatalogLinks.Customers`); `ProductQuickAddDialog._cboCommonUnit`, `_cboCommonBigUnit` (`CatalogLinks.Units`, Tải nạp lại snapshot); `ServiceOpenItemDialog._cboUnit` (thêm tham số tùy chọn `reloadUnits`, hai nơi gọi truyền `LoadUnits`).
 - Chưa gắn vì bản mới chưa có danh mục/dialog Thêm-Sửa: Lý do thưởng phạt (DLYDOTHUONGPHAT), Nhóm hiển thị bàn (DNHOMHIENTHI), Bảng giá, Mẫu in, Hàng ký gửi. Cố ý không gắn: bộ lọc, `_icon`, `_drinkType`, `_cboCommonType`, `_returnSource`.
 - Build 0 lỗi (ra thư mục tạm), Test-Rules ĐẠT. Làm tay, không qua agy, không chạy selftest. Chưa bấm thử, chưa commit.
+
+## Ô lọc (20/12)
+Chiến chốt: ô lọc danh mục cũng có thanh chân. Đã gắn 3 ô `LookupCombo`: `BookingListView._customer`, `QuoteListView._customer` (Khách hàng), `PurchaseListView._supplier` (Nhà cung cấp). Mục rỗng "Tất cả" không cho Sửa (`CatalogLinks.ForFilter`). Chưa bấm thử. Còn lại: các ô lọc là `ComboBox` thường (cửa hàng, thu ngân, nhân viên, kho...) cần đổi sang `LookupCombo` trước khi gắn.

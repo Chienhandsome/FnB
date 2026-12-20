@@ -8,6 +8,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI
 {
@@ -175,6 +176,7 @@ namespace Kazuko_FnB.UI
             _dtTo.Inner.KeyDown += OnKeyDown;
             _txtNumber.Inner.KeyDown += OnKeyDown;
             _customer.KeyDown += OnKeyDown;
+            _customer.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Customers(_session, LoadCustomerFilterItems));
             LoadCustomerLookup();
 
             _filter = new DocumentListFilter(this, _session.DatabasePath, "TBAOGIA", QuoteConstants.FunctionName, _service.CanEdit);
@@ -197,7 +199,8 @@ namespace Kazuko_FnB.UI
             _filter.Load();
         }
 
-        private void LoadCustomerLookup()
+        /// <summary>Danh sách cho ô lọc khách hàng: mục rỗng đầu = không lọc.</summary>
+        private IList<LookupItem> LoadCustomerFilterItems()
         {
             var items = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             try
@@ -208,6 +211,12 @@ namespace Kazuko_FnB.UI
             {
                 // Ô lọc khách hàng để trống, lưới vẫn hoạt động bình thường.
             }
+            return items;
+        }
+
+        private void LoadCustomerLookup()
+        {
+            var items = LoadCustomerFilterItems();
             _customer.SetItems(items);
             if (_customer.Items.Count > 0)
                 _customer.SelectedIndex = 0;

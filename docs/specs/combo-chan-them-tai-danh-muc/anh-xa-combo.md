@@ -31,6 +31,6 @@ Thêm = dialog Thêm mới của danh mục (lớp `*EditDialog` tương ứng);
 | Mẫu in/mẫu hóa đơn | AreaEditDialog `_template`; StoreEditDialog `_template` | `?` (xem [`mau-hoa-don.md`](../mau-hoa-don.md)) |
 | Hàng ký gửi | ProductQuickAddDialog.CommonProps `_cboCommonConsign` | `?` |
 
-**Không gắn (cố định hoặc bộ lọc):** AreaEditDialog `_icon`; ProductGroupEditDialog `_drinkType`; ProductQuickAddDialog `_cboCommonType`; BookingCalendarView `_cboType`; bộ lọc `BookingListView._customer`, `PurchaseListView._supplier`, `QuoteListView._customer`; combo do `DynamicForm` tạo ([`DynamicForm.cs:340`](../../../Kazuko_FnB/Kazuko_FnB.UI/DynamicForm.cs)) chỉ gắn khi biết danh mục (đợt sau).
+**Không gắn (cố định hoặc bộ lọc):** AreaEditDialog `_icon`; ProductGroupEditDialog `_drinkType`; ProductQuickAddDialog `_cboCommonType`; BookingCalendarView `_cboType`; combo do `DynamicForm` tạo ([`DynamicForm.cs:340`](../../../Kazuko_FnB/Kazuko_FnB.UI/DynamicForm.cs)) chỉ gắn khi biết danh mục (đợt sau).
 
 Danh mục chưa có trong bản mới (Đơn vị tính, Mục đích đặt, Tỉnh thành, Bảng giá, Mẫu…): **chưa hiện thanh chân** cho tới khi Chiến quyết (làm danh mục đó, hay chỉ có Tải). Xem [`nghiem-thu.md`](nghiem-thu.md) câu hỏi Q2.
