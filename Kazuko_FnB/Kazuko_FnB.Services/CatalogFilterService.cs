@@ -28,9 +28,17 @@ namespace Kazuko_FnB.Services
         /// Đọc định nghĩa cột và cấu hình FILTERCONFIG của bảng; chỉ nạp danh sách mục chọn cho các ô lọc
         /// đang bật mà màn hình chưa tự cấp control (boundColumnNames).
         /// </summary>
-        public CatalogFilterSetup Load(string tableName, ICollection<string> boundColumnNames)
+        public CatalogFilterSetup Load(string tableName, ICollection<string> boundColumnNames, string formName = null,
+            IList<CatalogFilterColumn> builtIns = null)
         {
-            CatalogFilterSetup setup = _repository.LoadSetup(tableName);
+            CatalogFilterSetup setup = _repository.LoadSetup(tableName, formName);
+            // Màn chưa ai thiết lập (XML trống) thì hiện đủ tiêu chí riêng của màn như trước.
+            if (builtIns != null)
+            {
+                setup.Columns.InsertRange(0, builtIns);
+                if (string.IsNullOrWhiteSpace(setup.Xml))
+                    setup.Items.AddRange(builtIns.Select(c => new CatalogFilterItem { ColId = c.ColId, Key = c.Key, DefaultValue = "" }));
+            }
             var bound = boundColumnNames == null
                 ? null
                 : new HashSet<string>(boundColumnNames, StringComparer.OrdinalIgnoreCase);
@@ -67,7 +75,8 @@ namespace Kazuko_FnB.Services
         public void Save(CatalogFilterSetup setup, IList<CatalogFilterItem> items, UserSession session, string functionName)
         {
             // Đọc lại XML ngay trước khi ghi: máy khác có thể vừa đổi phần mình không hỗ trợ.
-            CatalogFilterSetup current = _repository.LoadSetup(setup.TableName);
+            CatalogFilterSetup current = _repository.LoadSetup(setup.TableName, setup.FormName);
+            current.Columns.InsertRange(0, setup.Columns.Where(c => c.IsBuiltIn));
             string xml = CatalogFilterXml.Write(current.Xml, current.Columns.Select(c => c.ColId).ToList(), items);
             List<ActivityLogEntry> entries = AuditText.PrepareEntries(_databasePath, session, new ActivityLogRequest
             {
@@ -75,9 +84,9 @@ namespace Kazuko_FnB.Services
                 Kind = ActivityKind.Khac,
                 BillId = "",
                 TableName = "",
-                Note = "Thiết lập bộ lọc: " + current.TableCaption
+                Note = "Thiết lập bộ lọc: " + (current.FormName ?? current.TableCaption)
             });
-            _repository.Save(current.StableDescId, xml, entries);
+            _repository.Save(current, xml, entries);
         }
 
         // ------------------------------------------------------------------ Khớp điều kiện

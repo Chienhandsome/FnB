@@ -56,6 +56,7 @@ namespace Kazuko_FnB.UI
                 }
 
                 _allPartners = _service.LoadPartnerDebts(_kind);
+                _filter.Invalidate();
             }
             catch (DataAccessException ex)
             {
@@ -172,7 +173,8 @@ namespace Kazuko_FnB.UI
         private void ApplyLocalFilter(string selectPartnerId = null)
         {
             DebtFilter filter = CurrentFilter();
-            _visiblePartners = _allPartners.FindAll(r => DebtRules.MatchesFilter(r, filter));
+            // Lọc theo cột cấu hình trên toàn bộ danh sách trước (giá trị cột được đọc một lần), rồi mới tới nhóm và ô tìm.
+            _visiblePartners = _filter.Apply(_allPartners, r => r.Id).FindAll(r => DebtRules.MatchesFilter(r, filter));
             FillMasterGrid(selectPartnerId);
             UpdateActionState();
             LoadSelectedDetail();

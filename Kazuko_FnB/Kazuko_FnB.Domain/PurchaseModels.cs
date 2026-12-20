@@ -212,8 +212,8 @@ namespace Kazuko_FnB.Domain
     /// <summary>Bộ lọc lưới Quản lý nhập kho.</summary>
     public sealed class PurchaseFilter
     {
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string WarehouseId { get; set; }
         public string SupplierId { get; set; }
         public string ImportEmployeeId { get; set; }

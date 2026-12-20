@@ -67,23 +67,33 @@ namespace Kazuko_FnB.Data
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                DateTime from = filter.FromDate.Date;
-                DateTime toExcl = filter.ToDate.Date.AddDays(1);
-                if (toExcl <= from)
-                    toExcl = from.AddDays(1);
+                // Ngày rỗng = không chặn đầu đó (khi bỏ ô "Ngày" khỏi cấu hình bộ lọc).
+                DateTime? from = filter.FromDate.HasValue ? filter.FromDate.Value.Date : (DateTime?)null;
+                DateTime? toExcl = filter.ToDate.HasValue ? filter.ToDate.Value.Date.AddDays(1) : (DateTime?)null;
+                if (from.HasValue && toExcl.HasValue && toExcl <= from)
+                    toExcl = from.Value.AddDays(1);
 
                 var args = new List<object>
                 {
                     "@Loai", OrderType,
-                    "@St", ActiveStatus,
-                    "@From", from,
-                    "@ToExcl", toExcl
+                    "@St", ActiveStatus
                 };
 
                 string where =
                     "WHERE COALESCE(H.LOAI, 0) = @Loai " +
-                    "AND COALESCE(H.STATUS, 0) = @St " +
-                    "AND H.NGAY >= @From AND H.NGAY < @ToExcl ";
+                    "AND COALESCE(H.STATUS, 0) = @St ";
+                if (from.HasValue)
+                {
+                    where += "AND H.NGAY >= @From ";
+                    args.Add("@From");
+                    args.Add(from.Value);
+                }
+                if (toExcl.HasValue)
+                {
+                    where += "AND H.NGAY < @ToExcl ";
+                    args.Add("@ToExcl");
+                    args.Add(toExcl.Value);
+                }
 
                 if (!string.IsNullOrEmpty(filter.WarehouseId))
                 {

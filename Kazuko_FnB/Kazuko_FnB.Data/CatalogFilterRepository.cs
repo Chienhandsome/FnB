@@ -29,7 +29,8 @@ namespace Kazuko_FnB.Data
             _databasePath = databasePath;
         }
 
-        public CatalogFilterSetup LoadSetup(string tableName)
+        /// <param name="formName">SFORM.NAME khi màn giữ cấu hình ở SFORM; cột vẫn lấy theo tableName.</param>
+        public CatalogFilterSetup LoadSetup(string tableName, string formName = null)
         {
             return DbHelper.Read(_databasePath, conn =>
             {
@@ -55,6 +56,16 @@ namespace Kazuko_FnB.Data
                             Text(child.Rows[0]["DESCRIPTION"], "Định lượng"), RecipeColumns, true));
                 }
 
+                if (formName != null)
+                {
+                    DataTable form = DbHelper.Table(conn, null,
+                        "SELECT FIRST 1 ID, FILTERCONFIG FROM SFORM WHERE NAME = @n", "@n", formName);
+                    if (form.Rows.Count == 0)
+                        throw new InvalidOperationException("Không tìm thấy định nghĩa màn " + formName + ".");
+                    setup.FormName = formName;
+                    setup.FormId = Convert.ToString(form.Rows[0]["ID"]);
+                    setup.Xml = DecodeXml(form.Rows[0]["FILTERCONFIG"]);
+                }
                 return setup;
             });
         }
@@ -103,35 +114,50 @@ namespace Kazuko_FnB.Data
             if (distinctIds.Count == 0)
                 return data;
 
-            List<CatalogFilterColumn> main = setup.Columns.Where(c => !c.IsChild).ToList();
+            List<CatalogFilterColumn> main = setup.Columns.Where(c => !c.IsChild && !c.IsBuiltIn).ToList();
+            List<CatalogFilterColumn> child = setup.Columns.Where(c => c.IsChild).ToList();
             if (main.Count == 0)
                 return data;
 
             return DbHelper.Read(_databasePath, conn =>
             {
-                string prefix = Select("ID", main, setup.TableName) + " WHERE \"ID\" IN (";
-                for (int offset = 0; offset < distinctIds.Count; offset += IdBatchSize)
-                {
-                    int take = Math.Min(IdBatchSize, distinctIds.Count - offset);
-                    var sql = new StringBuilder(prefix);
-                    var args = new object[take * 2];
-                    for (int i = 0; i < take; i++)
-                    {
-                        if (i > 0)
-                            sql.Append(", ");
-                        string param = "@id" + i;
-                        sql.Append(param);
-                        args[i * 2] = param;
-                        args[i * 2 + 1] = distinctIds[offset + i];
-                    }
-                    sql.Append(')');
-                    Read(conn, sql.ToString(), main, delegate(string id, Dictionary<string, object> values)
-                    {
-                        data.Rows[id] = values;
-                    }, args);
-                }
+                ReadBatches(conn, Select("ID", main, setup.TableName) + " WHERE \"ID\" IN (", distinctIds, main,
+                    delegate(string id, Dictionary<string, object> values) { data.Rows[id] = values; });
+                if (child.Count > 0)
+                    ReadBatches(conn, Select(RecipeParent, child, RecipeTable) + " WHERE STATUS = 30 AND \"" + RecipeParent + "\" IN (",
+                        distinctIds, child, delegate(string id, Dictionary<string, object> values) { AddChild(data, id, values); });
                 return data;
             });
+        }
+
+        private static void ReadBatches(FbConnection conn, string prefix, List<string> ids,
+            List<CatalogFilterColumn> columns, Action<string, Dictionary<string, object>> add)
+        {
+            for (int offset = 0; offset < ids.Count; offset += IdBatchSize)
+            {
+                int take = Math.Min(IdBatchSize, ids.Count - offset);
+                var sql = new StringBuilder(prefix);
+                var args = new object[take * 2];
+                for (int i = 0; i < take; i++)
+                {
+                    if (i > 0)
+                        sql.Append(", ");
+                    string param = "@id" + i;
+                    sql.Append(param);
+                    args[i * 2] = param;
+                    args[i * 2 + 1] = ids[offset + i];
+                }
+                sql.Append(')');
+                Read(conn, sql.ToString(), columns, add, args);
+            }
+        }
+
+        private static void AddChild(CatalogFilterData data, string parentId, Dictionary<string, object> values)
+        {
+            List<Dictionary<string, object>> list;
+            if (!data.ChildRows.TryGetValue(parentId, out list))
+                data.ChildRows[parentId] = list = new List<Dictionary<string, object>>();
+            list.Add(values);
         }
 
         public CatalogFilterData LoadData(CatalogFilterSetup setup)
@@ -139,7 +165,7 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 var data = new CatalogFilterData();
-                List<CatalogFilterColumn> main = setup.Columns.Where(c => !c.IsChild).ToList();
+                List<CatalogFilterColumn> main = setup.Columns.Where(c => !c.IsChild && !c.IsBuiltIn).ToList();
                 Read(conn, Select("ID", main, setup.TableName), main, delegate(string id, Dictionary<string, object> values)
                 {
                     data.Rows[id] = values;
@@ -149,26 +175,23 @@ namespace Kazuko_FnB.Data
                 if (child.Count > 0)
                 {
                     string sql = Select(RecipeParent, child, RecipeTable) + " WHERE STATUS = 30";
-                    Read(conn, sql, child, delegate(string id, Dictionary<string, object> values)
-                    {
-                        List<Dictionary<string, object>> list;
-                        if (!data.ChildRows.TryGetValue(id, out list))
-                            data.ChildRows[id] = list = new List<Dictionary<string, object>>();
-                        list.Add(values);
-                    });
+                    Read(conn, sql, child, delegate(string id, Dictionary<string, object> values) { AddChild(data, id, values); });
                 }
                 return data;
             });
         }
 
         /// <summary>Ghi cấu hình (UTF-8 không BOM) và lưu vết trong cùng một transaction.</summary>
-        public void Save(string stableDescId, string xml, IEnumerable<ActivityLogEntry> entries)
+        public void Save(CatalogFilterSetup setup, string xml, IEnumerable<ActivityLogEntry> entries)
         {
+            bool onForm = setup.FormName != null;
+            string sql = onForm
+                ? "UPDATE SFORM SET FILTERCONFIG = @x WHERE ID = @id"
+                : "UPDATE STABLEDESC SET FILTERCONFIG = @x WHERE ID = @id";
             byte[] bytes = new UTF8Encoding(false).GetBytes(xml);
             DbHelper.InTransaction(_databasePath, delegate(FbConnection conn, FbTransaction tx)
             {
-                if (DbHelper.Exec(conn, tx, "UPDATE STABLEDESC SET FILTERCONFIG = @x WHERE ID = @id",
-                        "@x", bytes, "@id", stableDescId) != 1)
+                if (DbHelper.Exec(conn, tx, sql, "@x", bytes, "@id", onForm ? setup.FormId : setup.StableDescId) != 1)
                     throw new InvalidOperationException("Không ghi được cấu hình bộ lọc.");
                 if (entries != null)
                     ActivityLogRepository.InsertBatch(conn, tx, entries);

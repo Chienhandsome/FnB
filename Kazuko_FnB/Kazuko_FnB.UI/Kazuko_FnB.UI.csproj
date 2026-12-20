@@ -271,6 +271,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="DocumentListFilter.cs" />
+    <Compile Include="DocumentListFilter.Host.cs" />
     <Compile Include="Dialogs\CatalogFilterDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -412,6 +413,7 @@
     <Compile Include="InventoryView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="InventoryView.ConfiguredFilter.cs" />
     <Compile Include="InventoryView.Actions.cs">
       <SubType>Component</SubType>
     </Compile>

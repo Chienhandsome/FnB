@@ -25,43 +25,10 @@ namespace Kazuko_FnB.UI
 
         private void BuildFilterPanel(float s)
         {
-            Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-
-            var title = new Label
-            {
-                Text = "Điều kiện lọc",
-                Dock = DockStyle.Top,
-                Height = (int)(32 * s),
-                Padding = new Padding((int)(10 * s), 0, 0, 0),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = headingFont
-            };
-
             bool transfer = _kind == StockDocumentKind.Transfer;
-            string[] captions = transfer
-                ? new[] { "Từ ngày", "Đến ngày", "Kho nhập", "Kho xuất", "Nhân viên nhập", "Nhân viên xuất", "Tìm kiếm" }
-                : new[] { "Từ ngày", "Đến ngày", "Nhân viên xuất", "Kho xuất", "Tìm kiếm" };
-            int rows = captions.Length;
-            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
-            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = rows,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
-                Height = (int)(rows * 40 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < rows; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
             _dtFrom.Value = DateTime.Today.AddDays(-30);
             _dtTo.Value = DateTime.Today;
-            _txtSearch.Placeholder = _kind == StockDocumentKind.Transfer
+            _txtSearch.Placeholder = transfer
                 ? "Số phiếu, kho xuất/nhập, diễn giải..."
                 : "Số phiếu, kho xuất, ghi chú...";
             _dtFrom.Inner.KeyDown += OnKeyDown;
@@ -71,25 +38,39 @@ namespace Kazuko_FnB.UI
             _exportEmployee.KeyDown += OnKeyDown;
             _importEmployee.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
-            _sourceWarehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _destWarehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _exportEmployee.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _importEmployee.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
+            _sourceWarehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
+            _destWarehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
+            _exportEmployee.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
+            _importEmployee.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
 
-            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
-            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
-            Control[] fields = transfer
-                ? new Control[] { _destWarehouse, _sourceWarehouse, _importEmployee, _exportEmployee }
-                : new Control[] { _exportEmployee, _sourceWarehouse };
-            for (int i = 0; i < fields.Length; i++)
-                AddFilterRow(panel, i + 2, captions[i + 2], fields[i], bodyFont, s);
-            AddFilterRow(panel, rows - 1, "Tìm kiếm", _txtSearch, bodyFont, s);
-
             BuildWarehouseTree();
-            title.Text = "Kho hàng";
-            FilterTree.Arrange(_split.Panel1, title, panel, _groupTree);
             LoadFilterLookups();
+
+            _filter = new DocumentListFilter(this, _session.DatabasePath, "TDONHANG", transfer ? StockDocumentConstants.TransferFunctionName : StockDocumentConstants.ExportFunctionName, _service.CanEdit,
+                transfer ? "Quản lý chuyển kho" : "Quản lý xuất kho");
+            _filter.Panel.BindDate("NGAY", _dtFrom, _dtTo);
+            _filter.Panel.BindControl("DKHOXUATID", _sourceWarehouse, delegate { ResetCombo(_sourceWarehouse); });
+            _filter.Panel.BindControl("DNHANVIENXUATID", _exportEmployee, delegate { ResetCombo(_exportEmployee); });
+            if (transfer)
+            {
+                _filter.Panel.BindControl("DKHONHAPID", _destWarehouse, delegate { ResetCombo(_destWarehouse); });
+                _filter.Panel.BindControl("DNHANVIENNHAPID", _importEmployee, delegate { ResetCombo(_importEmployee); });
+            }
+            _filter.Panel.FilterKeyDown += OnKeyDown;
+            _filter.Panel.CriteriaChanged += delegate { if (!_loading) ShowRows(); };
+            _filter.Configured += delegate { Reload(); ApplyTheme(ThemeManager.Current); };
+
+            var title = new Label
+            {
+                Text = "Kho hàng",
+                Dock = DockStyle.Top,
+                Height = (int)(32 * s),
+                Padding = new Padding((int)(10 * s), 0, 0, 0),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize)
+            };
+            FilterTree.Arrange(_split.Panel1, title, _filter.BuildHost(_txtSearch, s), _groupTree);
         }
 
         private void BuildWarehouseTree()

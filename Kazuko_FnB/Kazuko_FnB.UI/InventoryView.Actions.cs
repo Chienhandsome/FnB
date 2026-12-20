@@ -105,6 +105,7 @@ namespace Kazuko_FnB.UI
                 _loading = false;
             }
 
+            _filter.Invalidate();
             ApplyLocalFilter();
         }
 
@@ -345,7 +346,8 @@ namespace Kazuko_FnB.UI
         internal void ApplyLocalFilter()
         {
             InventoryFilter filter = CurrentFilter();
-            _visibleItems = _warehouseItems.FindAll(r => InventoryRules.MatchesFilter(r, filter));
+            // Cột cấu hình lọc trên toàn bộ mặt hàng đã nạp (giá trị cột đọc một lần), rồi mới tới nhóm, loại, ô tìm.
+            _visibleItems = _filter.Apply(_warehouseItems, r => r.ProductId).FindAll(r => InventoryRules.MatchesFilter(r, filter));
             FillGrid();
         }
 

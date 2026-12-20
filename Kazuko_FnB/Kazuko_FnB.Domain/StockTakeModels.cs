@@ -163,8 +163,8 @@ namespace Kazuko_FnB.Domain
     /// <summary>Bộ lọc lưới Quản lý kiểm kê.</summary>
     public sealed class StockTakeFilter
     {
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string WarehouseId { get; set; }
         /// <summary>Dòng đang chọn trên cây bên trái: null = tất cả, rỗng = chưa thiết lập.</summary>
         public string GroupId { get; set; }

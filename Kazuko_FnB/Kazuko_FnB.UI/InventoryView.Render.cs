@@ -293,8 +293,7 @@ namespace Kazuko_FnB.UI
             _dtAsOf.ApplyTheme(t, t.Background);
             _lblCutoff.ForeColor = IsViewingHistoricalDate() ? t.Primary : t.TextMuted;
             _lblPriceNote.ForeColor = t.TextMuted;
-            foreach (FieldFrame f in _frames)
-                f.ApplyTheme(t, t.Background);
+            _filter.Panel.ApplyTheme(t, t.Background);
             ThemeApplier.ApplyGrid(_grid, t);
 
             foreach (DataGridViewRow r in _grid.Rows)

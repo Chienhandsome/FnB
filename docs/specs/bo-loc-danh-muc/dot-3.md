@@ -1,6 +1,6 @@
 # Đợt 3: bộ lọc ở màn danh sách chứng từ
 
-- Trạng thái: **ĐÃ DUYỆT** (Chiến 16/12/2026: làm 3a, ô lọc đặt ở khung trái). 3b chờ xem kết quả 3a.
+- Trạng thái: **ĐÃ DUYỆT** (Chiến 16/12/2026: làm 3a, ô lọc đặt ở khung trái). 3b làm tiếp (Chiến: "tiếp", 16/12).
 - Quy tắc lọc, hộp thiết lập, lưu cấu hình: như [`nghiep-vu.md`](nghiep-vu.md) và [`giao-dien.md`](giao-dien.md). File này chỉ ghi phần khác.
 
 ## 1. Hiện trạng (đọc bản chép CSDL gốc và code, 16/12)
@@ -66,3 +66,14 @@ Kế hoạch: giao `agy` theo `docs/workflow-agy.md`; Claude kiểm.
 
 - Chưa mở lại app gốc để xem bố cục các màn này.
 - Chưa đối chiếu từng màn bản mới với đúng bản ghi `SFORM` của gốc (ghép theo tên form).
+
+## Thêm: Tồn kho, Tồn nhiều kho (Chiến chốt 16/12: "Thêm, lưu riêng")
+
+- App gốc **không có** bánh răng ở hai màn này (đã mở bản chép xem 16/12); đây là phần thêm có chủ đích.
+- Sáu tiêu chí có sẵn (Kho, Tồn đến ngày, Loại hàng, Tìm kiếm, "dưới mức tồn tối thiểu", "Ẩn hàng tồn 0") cũng thêm, bỏ,
+  đổi thứ tự được (Chiến nói 16/12). Chưa ai thiết lập thì hiện đủ sáu như cũ; bỏ tiêu chí nào thì giá trị về mặc định
+  (Kho: kho mặc định; ngày: hôm nay).
+- Ngoài ra thêm được cột của mặt hàng (`DMATHANG`, kể cả cột định lượng `DDINHLUONG`).
+- Cấu hình lưu ở `SFORM` "Tồn kho", dùng chung hai màn, tách khỏi màn Danh mục mặt hàng. Sáu tiêu chí có sẵn ghi bằng
+  Id cố định trong `InventoryView.ConfiguredFilter.cs`, tên khoá bắt đầu bằng `_` (không phải cột CSDL).
+- Sửa cấu hình cần quyền Sửa của chức năng "Tồn kho" (Admin luôn được).

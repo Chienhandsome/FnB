@@ -23,6 +23,8 @@ namespace Kazuko_FnB.Domain
         public CatalogFilterKind Kind { get; set; }
         public string RefTable { get; set; }
         public bool IsChild { get; set; }
+        /// <summary>Tiêu chí của riêng màn (Kho, Tồn đến ngày...), không phải cột CSDL: không đưa vào câu truy vấn.</summary>
+        public bool IsBuiltIn { get; set; }
 
         /// <summary>Tên ghi vào XML của app gốc: cột bảng con có tiền tố tên bảng.</summary>
         public string Key
@@ -85,6 +87,9 @@ namespace Kazuko_FnB.Domain
         public string TableName { get; set; }
         public string TableCaption { get; set; }
         public string Xml { get; set; }
+        /// <summary>Cấu hình nằm ở SFORM (màn danh sách chứng từ); null = nằm ở STABLEDESC.</summary>
+        public string FormName { get; set; }
+        public string FormId { get; set; }
         /// <summary>Mọi cột lọc được.</summary>
         public List<CatalogFilterColumn> Columns { get; private set; }
         /// <summary>Ô đang dùng mà bản này hỗ trợ.</summary>

@@ -16,7 +16,18 @@
   Đã kiểm: build, Test-Rules, script trên bản chép (cấu hình gốc đúng ô và khoảng ngày, bỏ/thêm ô, lọc chữ, tổng theo dòng hiện, ảnh dựng).
   Chưa kiểm: bấm tay, hộp thiết lập mở từ 3 màn này, tài khoản không phải Admin, thùng rác, app gốc đọc lại. Không viết ca selftest, không chạy.
   Cột `TUGIO`/`DENGIO` (FORMAT trống) hiện thành ô ngày nếu người dùng tự thêm.
-- Còn lại: đợt 3 (màn danh sách, cần duyệt riêng). Thưởng phạt, Thông báo sửa chữa không có cây nên chưa có bánh răng.
+- Đợt 3b (16/12, base `5bbefab`, Claude viết vì agy hết hạn mức): Nhập, Xuất, Chuyển kho, Kiểm kê, Công nợ NCC/KH.
+  Cấu hình đọc, ghi ở `SFORM` ("Quản lý ...", "Công nợ ..."); cột lấy từ `TDONHANG`, `DNHACUNGCAP`, `DKHACHHANG`.
+  4 màn kho thêm tiêu đề "Điều kiện lọc" + bánh răng, ô "Tìm kiếm" luôn hiện (`DocumentListFilter.Host.cs`); bỏ ô Ngày thì nạp mọi phiếu.
+  Nhãn theo cấu hình gốc ("Kho kiểm kê" thành "Kho nhập"). Công nợ KH gốc để trống nên chưa hiện ô nào.
+  Đã kiểm: build, Test-Rules, script trên bản chép (ô đúng cấu hình gốc, lọc ngày, lọc chữ, bỏ/thêm ô, ảnh dựng).
+  Chưa kiểm: bấm tay, hộp thiết lập mở từ 6 màn, lọc theo nhóm NCC (bản chép không có nhóm), tài khoản không phải Admin, in, app gốc đọc lại. Không chạy selftest.
+- 16/12, Tồn kho và Tồn nhiều kho (gốc không có, Chiến chốt thêm và lưu riêng): `InventoryView.ConfiguredFilter.cs`,
+  6 tiêu chí có sẵn và cột mặt hàng đều thiết lập được, lưu `SFORM` "Tồn kho". `LoadDataByIds` đọc thêm được cột định lượng; sửa thanh cuộn ngang thừa khi ô lọc dài (`FitHeight`).
+  Đã kiểm trên bản chép: thêm, gỡ ô; lọc chữ, ô chọn, định lượng (chèn 1 dòng); cấu hình Mặt hàng không đổi; ảnh dựng. Chưa bấm tay, chưa chạy selftest.
+  Thấy thêm: Tồn nhiều kho bản mới khác gốc (gốc mỗi kho một cột), theo spec `quan-tri-nho.md` §4, chưa đổi.
+- Còn lại: Thưởng phạt, Thông báo sửa chữa không có cây nên chưa có bánh răng.
+  Thấy trên ảnh, chưa tra: tab dưới lưới phiếu kho lặp "Phiếu thu / Phiếu chi / Phiếu thu công nợ" hai lần (không thuộc phần sửa).
 
 - 16/12 (sau `9d11464`): Chiến xem hộp thiết lập, bảo làm đẹp hai bảng: dòng cao hơn, tiêu đề cột thay nhãn rời, tên bảng chữ mờ,
   dòng chọn tô nhạt, hộp 900×600. Build, Test-Rules đạt, xem ảnh dựng; chưa bấm thử.

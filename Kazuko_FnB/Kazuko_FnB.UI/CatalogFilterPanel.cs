@@ -81,6 +81,9 @@ namespace Kazuko_FnB.UI
         /// <summary>Dùng màu nền trang (t.Background) thay vì t.Surface — cho các màn chứng từ không bọc trong CardPanel.</summary>
         public bool UsePageBackground { get; set; }
 
+        /// <summary>Phần bề rộng dành cho cột nhãn.</summary>
+        public float LabelRatio { get; set; } = 0.48f;
+
         /// <summary>Chiều cao tối thiểu cần chừa cho các phần khác trong cùng cột (tiêu đề, tìm kiếm, cây) khi tính FitHeight.</summary>
         public int ReservedSiblingHeight { get; set; }
 
@@ -202,6 +205,9 @@ namespace Kazuko_FnB.UI
                 maxByRatio = Math.Min(maxByRatio, avail);
             }
             Height = Math.Min(content, maxByRatio);
+            // Cột bị thấp đi thì thanh cuộn dọc hiện ra, bề rộng hẹp lại mà Resize không báo: xếp lại rồi tính lại vùng cuộn.
+            LayoutRows();
+            _fields.PerformLayout();
         }
 
         public void ApplyTheme(ThemeTokens t, Color page)
@@ -353,14 +359,18 @@ namespace Kazuko_FnB.UI
             int pad = (int)(8 * s);
             int row = (int)(34 * s);
             int width = Math.Max((int)(160 * s), _fields.ClientSize.Width);
-            int labelW = (int)(width * 0.48);
+            int labelW = (int)(width * LabelRatio);
             int x = pad + labelW;
             int w = width - x - pad;
             int y = (int)(4 * s) + _fields.AutoScrollPosition.Y;
             _fields.SuspendLayout();
             foreach (Entry e in _entries)
             {
-                if (e.BoundHost != null)
+                if (e.BoundHost != null && e.Caption == null)
+                {
+                    e.BoundHost.SetBounds(pad, y, width - 2 * pad, e.BoundHost.Height);
+                }
+                else if (e.BoundHost != null)
                 {
                     e.Caption.SetBounds(pad, y, labelW - pad, row - (int)(4 * s));
                     e.BoundHost.SetBounds(x, y, w, e.BoundHost.Height);

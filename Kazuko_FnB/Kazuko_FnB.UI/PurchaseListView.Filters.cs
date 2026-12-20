@@ -24,36 +24,6 @@ namespace Kazuko_FnB.UI
 
         private void BuildFilterPanel(float s)
         {
-            Font bodyFont = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
-            Font headingFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize);
-
-            var title = new Label
-            {
-                Text = "Điều kiện lọc",
-                Dock = DockStyle.Top,
-                Height = (int)(32 * s),
-                Padding = new Padding((int)(10 * s), 0, 0, 0),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = headingFont
-            };
-
-            string[] captions = { "Từ ngày", "Đến ngày", "Kho nhập", "Nhân viên nhập", "Nhà cung cấp", "Tìm kiếm" };
-            int lblColW = MeasureMaxWidth(captions, bodyFont, (int)Math.Ceiling(16 * s));
-            _filterPaneWidth = lblColW + (int)Math.Ceiling(190 * s);
-
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 6,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(8 * s)),
-                Height = (int)(6 * 40 * s) + (int)(12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (int i = 0; i < 6; i++)
-                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-
             var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1); // mặc định "Tháng này"
             _dtFrom.Value = monthStart;
             _dtTo.Value = monthStart.AddMonths(1).AddDays(-1);
@@ -63,23 +33,35 @@ namespace Kazuko_FnB.UI
             _warehouse.KeyDown += OnKeyDown;
             _supplier.KeyDown += OnKeyDown;
             _importEmployee.KeyDown += OnKeyDown;
-            _importEmployee.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
             _txtSearch.Inner.KeyDown += OnKeyDown;
-            _warehouse.SelectedIndexChanged += delegate { if (!_loading) Reload(); };
-            _supplier.ValueChanged += delegate { if (!_loading) Reload(); };
+            _warehouse.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
+            _importEmployee.SelectedIndexChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
+            _supplier.ValueChanged += delegate { if (!_loading && !_filter.Panel.IsBuilding) Reload(); };
             _txtSearch.TextChanged += delegate { if (!_loading) Reload(); };
 
-            AddFilterRow(panel, 0, "Từ ngày", _dtFrom, bodyFont, s);
-            AddFilterRow(panel, 1, "Đến ngày", _dtTo, bodyFont, s);
-            AddFilterRow(panel, 2, "Kho nhập", _warehouse, bodyFont, s);
-            AddFilterRow(panel, 3, "Nhân viên nhập", _importEmployee, bodyFont, s);
-            AddFilterRow(panel, 4, "Nhà cung cấp", _supplier, bodyFont, s);
-            AddFilterRow(panel, 5, "Tìm kiếm", _txtSearch, bodyFont, s);
-
             BuildWarehouseTree();
-            title.Text = "Kho hàng";
-            FilterTree.Arrange(_split.Panel1, title, panel, _groupTree);
             LoadFilterLookups();
+
+            _filter = new DocumentListFilter(this, _session.DatabasePath, "TDONHANG", PurchaseConstants.FunctionName, _service.CanEdit,
+                "Quản lý nhập kho");
+            _filter.Panel.BindDate("NGAY", _dtFrom, _dtTo);
+            _filter.Panel.BindControl("DKHONHAPID", _warehouse, delegate { ResetCombo(_warehouse); });
+            _filter.Panel.BindControl("DNHANVIENNHAPID", _importEmployee, delegate { ResetCombo(_importEmployee); });
+            _filter.Panel.BindControl("DNHACUNGCAPID", _supplier, delegate { ResetCombo(_supplier); });
+            _filter.Panel.FilterKeyDown += OnKeyDown;
+            _filter.Panel.CriteriaChanged += delegate { if (!_loading) ShowRows(); };
+            _filter.Configured += delegate { Reload(); ApplyTheme(ThemeManager.Current); };
+
+            var title = new Label
+            {
+                Text = "Kho hàng",
+                Dock = DockStyle.Top,
+                Height = (int)(32 * s),
+                Padding = new Padding((int)(10 * s), 0, 0, 0),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize)
+            };
+            FilterTree.Arrange(_split.Panel1, title, _filter.BuildHost(_txtSearch, s), _groupTree);
         }
 
         private void BuildWarehouseTree()

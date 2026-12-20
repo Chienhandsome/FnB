@@ -24,9 +24,10 @@ namespace Kazuko_FnB.UI
         private readonly StockTakeService _service;
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
-        private readonly List<FieldFrame> _frames = new List<FieldFrame>();
-        private readonly DateBox _dtFrom = new DateBox();
-        private readonly DateBox _dtTo = new DateBox();
+        private DocumentListFilter _filter;
+        private List<StockTakeRow> _allRows = new List<StockTakeRow>();
+        private readonly DateBox _dtFrom = new DateBox(true);
+        private readonly DateBox _dtTo = new DateBox(true);
         private readonly ComboBox _warehouse = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 
@@ -58,7 +59,6 @@ namespace Kazuko_FnB.UI
         private bool _loading;
         private bool _splitPlaced;
         private bool _rightSplitPlaced;
-        private int _filterPaneWidth;
 
         // Hook kiểm thử UI (selftest).
         internal bool SuppressPopup { get; set; }
@@ -137,7 +137,7 @@ namespace Kazuko_FnB.UI
             if (_splitPlaced)
                 return;
             float s = DeviceDpi / 96f;
-            int want = Math.Max((int)(300 * s), _filterPaneWidth);
+            int want = (int)(300 * s);
             if (_split.Width > want + (int)(240 * s))
             {
                 _split.SplitterDistance = want;
@@ -157,42 +157,11 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, Font font, float s)
+        /// <summary>Trả ô chọn về dòng đầu (tất cả) khi ô đó không còn trong cấu hình bộ lọc.</summary>
+        private static void ResetCombo(ComboBox combo)
         {
-            var lbl = new Label
-            {
-                Text = caption,
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = font
-            };
-            var input = field as InputBox;
-            var date = field as DateBox;
-            if (input != null)
-                input.Inner.Font = font;
-            else if (date != null)
-                date.Inner.Font = font;
-            else
-                field.Font = font;
-
-            Control host = field;
-            if (date != null)
-            {
-                _frames.Add(date);
-            }
-            else if (field is ComboBox)
-            {
-                ((ComboBox)field).FlatStyle = FlatStyle.Flat;
-                var frame = new FieldFrame(field, 0);
-                _frames.Add(frame);
-                host = frame;
-            }
-            host.Height = (int)(34 * s);
-            host.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            host.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
-            panel.Controls.Add(lbl, 0, row);
-            panel.Controls.Add(host, 1, row);
+            if (combo.Items.Count > 0)
+                combo.SelectedIndex = 0;
         }
 
         private void BuildBar(float s)
@@ -358,17 +327,6 @@ namespace Kazuko_FnB.UI
                 if (sampleW > w) w = sampleW;
             }
             return w;
-        }
-
-        private static int MeasureMaxWidth(string[] texts, Font font, int pad)
-        {
-            int max = 0;
-            foreach (string t in texts)
-            {
-                int w = TextRenderer.MeasureText(t, font).Width + pad;
-                if (w > max) max = w;
-            }
-            return max;
         }
 
         private static void AddInfoLabel(TabPage page, string caption, Label value, int x, int y, int capW, float s, Font font)

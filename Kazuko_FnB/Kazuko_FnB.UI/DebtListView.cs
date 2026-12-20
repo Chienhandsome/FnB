@@ -55,6 +55,7 @@ namespace Kazuko_FnB.UI
         private readonly DataGridView _voucherGrid = new DataGridView();
 
         private ThemedContextMenu _gridMenu;
+        private DocumentListFilter _filter;
         private ThemeTokens _theme = ThemeManager.Current;
         private List<DebtGroupNode> _allGroups = new List<DebtGroupNode>();
         private List<DebtPartnerRow> _allPartners = new List<DebtPartnerRow>();
@@ -245,10 +246,25 @@ namespace Kazuko_FnB.UI
                 ApplyLocalFilter();
             };
 
+            // Ô lọc theo cấu hình (bánh răng): cột của bảng đối tượng, cấu hình nằm ở SFORM như app gốc.
+            string function = IsCustomer ? DebtConstants.CustomerDebtFunctionName : DebtConstants.SupplierDebtFunctionName;
+            _filter = new DocumentListFilter(this, _session.DatabasePath, IsCustomer ? "DKHACHHANG" : "DNHACUNGCAP",
+                function, AppSession.Can(_session, function, RoleModes.Edit), function);
+            _filter.Panel.Dock = DockStyle.Top;
+            _filter.Panel.ReservedSiblingHeight = (int)(300 * s); // tiêu đề, ô tìm kiếm và phần cây tối thiểu
+            _filter.Panel.FilterKeyDown += OnKeyDown;
+            _filter.Panel.CriteriaChanged += delegate { if (!_loading) ApplyLocalFilter(); };
+            _filter.Configured += delegate { ApplyLocalFilter(); ApplyTheme(ThemeManager.Current); };
+
             _split.Panel1.Controls.Add(_tree);
             _split.Panel1.Controls.Add(_treeTitle);
             _split.Panel1.Controls.Add(panel);
+            _split.Panel1.Controls.Add(_filter.Panel);
             _split.Panel1.Controls.Add(title);
+            title.Width = (int)(290 * s); // để nút bánh răng neo đúng mép phải trước khi được dock
+            _filter.AttachGear(title);
+            _filter.Load();
+            _split.Panel1.SizeChanged += delegate { _filter.Panel.FitHeight(); }; // lúc dựng màn cột trái chưa có cỡ thật
             _tree.BringToFront();
         }
 

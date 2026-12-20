@@ -44,6 +44,11 @@ namespace Kazuko_FnB.UI
                 combo.FlatStyle = FlatStyle.Flat;
                 host = new FieldFrame(combo, 0) { Height = (int)(30 * s) };
             }
+            else if (field is DateBox)
+            {
+                ((DateBox)field).Inner.Font = font;
+                field.Height = (int)(30 * s);
+            }
             else
             {
                 field.Font = font;
@@ -133,6 +138,14 @@ namespace Kazuko_FnB.UI
                 return entry;
             }
 
+            if (slot.Field is CheckBox)
+            {
+                // Ô tích tự mang chữ: chiếm cả hàng, không có nhãn bên trái.
+                entry.BoundField = slot.Field;
+                entry.BoundHost = slot.Host;
+                entry.Controls.Add(slot.Host);
+                return entry;
+            }
             entry.Caption = MakeLabel(column.Caption, font);
             _tip.SetToolTip(entry.Caption, column.Caption);
             entry.BoundField = slot.Field;
@@ -147,7 +160,7 @@ namespace Kazuko_FnB.UI
             if (disposing)
             {
                 foreach (BoundSlot slot in _bound.Values)
-                    if (slot.Host != null && slot.Host != slot.Field && slot.Host.Parent == null && !slot.Host.IsDisposed)
+                    if (slot.Host != null && slot.Host.Parent == null && !slot.Host.IsDisposed)
                         slot.Host.Dispose();
                 _tip.Dispose();
             }

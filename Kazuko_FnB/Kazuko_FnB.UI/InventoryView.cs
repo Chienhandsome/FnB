@@ -43,7 +43,6 @@ namespace Kazuko_FnB.UI
         private readonly Font _smallFont;
 
         private readonly SplitContainer _split = new SplitContainer { Dock = DockStyle.Fill };
-        private readonly List<FieldFrame> _frames = new List<FieldFrame>();
         // LookupCombo để có thanh chân Thêm / Sửa / Tải / Danh mục; DropDownList vì ô lọc chỉ cho chọn.
         private readonly LookupCombo _warehouse = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly DateBox _dtAsOf = new DateBox();
@@ -194,43 +193,24 @@ namespace Kazuko_FnB.UI
                 TextRenderer.MeasureText(_chkHideZero.Text, _bodyFont).Width) + (int)Math.Ceiling(48 * s);
             _filterPaneWidth = Math.Max(rowMinW, chkMinW);
 
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                ColumnCount = 2,
-                RowCount = 8,
-                Padding = new Padding((int)(8 * s), (int)(4 * s), (int)(8 * s), (int)(6 * s)),
-                Height = (int)(4 * 40 * s + 2 * 30 * s + 24 * s + 22 * s + 12 * s)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, lblColW));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 30 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 30 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24 * s));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 22 * s));
-
             _txtSearch.Placeholder = "Mã hàng, tên mặt hàng...";
             _warehouse.KeyDown += OnKeyDown;
             _dtAsOf.Inner.KeyDown += OnKeyDown;
             _productType.KeyDown += OnKeyDown;
             _txtSearch.Inner.KeyDown += OnKeyDown;
-            _warehouse.SelectedIndexChanged += delegate { if (!_loading) ReloadStock(); };
+            _warehouse.SelectedIndexChanged += delegate { if (!Busy) ReloadStock(); };
             AttachWarehouseCatalog();
-            _dtAsOf.ValueChanged += delegate { if (!_loading) ReloadStock(); };
-            _productType.SelectedIndexChanged += delegate { if (!_loading) ApplyLocalFilter(); };
-            _txtSearch.TextChanged += delegate { if (!_loading) ApplyLocalFilter(); };
+            _dtAsOf.ValueChanged += delegate { if (!Busy) ReloadStock(); };
+            _productType.SelectedIndexChanged += delegate { if (!Busy) ApplyLocalFilter(); };
+            _txtSearch.TextChanged += delegate { if (!Busy) ApplyLocalFilter(); };
 
             _chkBelowMin.Font = _bodyFont;
             _chkBelowMin.Margin = new Padding((int)(2 * s), (int)(4 * s), 0, (int)(2 * s));
-            _chkBelowMin.CheckedChanged += delegate { if (!_loading) ApplyLocalFilter(); };
+            _chkBelowMin.CheckedChanged += delegate { if (!Busy) ApplyLocalFilter(); };
 
             _chkHideZero.Font = _bodyFont;
             _chkHideZero.Margin = new Padding((int)(2 * s), (int)(4 * s), 0, (int)(2 * s));
-            _chkHideZero.CheckedChanged += delegate { if (!_loading) ApplyLocalFilter(); };
+            _chkHideZero.CheckedChanged += delegate { if (!Busy) ApplyLocalFilter(); };
 
             _lblCutoff.Font = _smallFont;
             _lblCutoff.Text = "Ngày chốt: hiện tại";
@@ -241,20 +221,6 @@ namespace Kazuko_FnB.UI
             _lblPriceNote.Text = InventoryConstants.HistoricalPriceNote;
             _lblPriceNote.Dock = DockStyle.Fill;
             _lblPriceNote.Margin = new Padding((int)(2 * s), 0, 0, 0);
-
-            AddFilterRow(panel, 0, "Kho", _warehouse, s);
-            AddFilterRow(panel, 1, "Tồn đến ngày", _dtAsOf, s);
-            AddFilterRow(panel, 2, "Loại hàng", _productType, s);
-            AddFilterRow(panel, 3, "Tìm kiếm", _txtSearch, s);
-
-            panel.Controls.Add(_chkBelowMin, 0, 4);
-            panel.SetColumnSpan(_chkBelowMin, 2);
-            panel.Controls.Add(_chkHideZero, 0, 5);
-            panel.SetColumnSpan(_chkHideZero, 2);
-            panel.Controls.Add(_lblCutoff, 0, 6);
-            panel.SetColumnSpan(_lblCutoff, 2);
-            panel.Controls.Add(_lblPriceNote, 0, 7);
-            panel.SetColumnSpan(_lblPriceNote, 2);
 
             _treeTitle.Font = _headingFont;
             _treeTitle.Height = (int)(30 * s);
@@ -273,45 +239,7 @@ namespace Kazuko_FnB.UI
                 ApplyLocalFilter();
             };
 
-            _split.Panel1.Controls.Add(_tree);
-            _split.Panel1.Controls.Add(_treeTitle);
-            _split.Panel1.Controls.Add(panel);
-            _split.Panel1.Controls.Add(title);
-            _tree.BringToFront();
-        }
-
-        private void AddFilterRow(TableLayoutPanel panel, int row, string caption, Control field, float s)
-        {
-            var lbl = new Label
-            {
-                Text = caption,
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Font = _bodyFont
-            };
-            var input = field as InputBox;
-            var dateBox = field as DateBox;
-            if (input != null)
-                input.Inner.Font = _bodyFont;
-            else if (dateBox != null)
-                dateBox.Inner.Font = _bodyFont;
-            else
-                field.Font = _bodyFont;
-
-            Control host = field;
-            if (field is ComboBox)
-            {
-                ((ComboBox)field).FlatStyle = FlatStyle.Flat;
-                var frame = new FieldFrame(field, 0);
-                _frames.Add(frame);
-                host = frame;
-            }
-            host.Height = (int)(34 * s);
-            host.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            host.Margin = new Padding(0, (int)(3 * s), 0, (int)(3 * s));
-            panel.Controls.Add(lbl, 0, row);
-            panel.Controls.Add(host, 1, row);
+            BuildConfiguredColumn(title, s);
         }
 
         private void BuildBar(float s)

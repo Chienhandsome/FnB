@@ -92,8 +92,8 @@ namespace Kazuko_FnB.UI
             return new StockDocumentFilter
             {
                 Kind = _kind,
-                FromDate = _dtFrom.Value.Date,
-                ToDate = _dtTo.Value.Date,
+                FromDate = _dtFrom.NullableValue,
+                ToDate = _dtTo.NullableValue,
                 SourceWarehouseId = selSrc == null ? "" : (selSrc.Id ?? ""),
                 DestWarehouseId = _kind == StockDocumentKind.Transfer && selDst != null ? (selDst.Id ?? "") : "",
                 ExportEmployeeId = SelectedItemId(_exportEmployee),
@@ -107,21 +107,30 @@ namespace Kazuko_FnB.UI
         public void Reload()
         {
             _loading = true;
+            string error = null;
             try
             {
-                _rows = _service.LoadList(CurrentFilter());
-                _empty.Visible = _rows.Count == 0;
-                string emptyDoc = _kind == StockDocumentKind.Transfer ? "phiếu chuyển kho" : "phiếu xuất kho";
-                _empty.Text = _service.CanView
-                    ? "Không có " + emptyDoc + " nào trong khoảng lọc."
-                    : PurchaseConstants.NoPermission;
+                _allRows = _service.LoadList(CurrentFilter());
             }
             catch (DataAccessException ex)
             {
-                _rows = new List<StockDocumentRow>();
-                _empty.Visible = true;
-                _empty.Text = "Không đọc được dữ liệu: " + ex.Message;
+                _allRows = new List<StockDocumentRow>();
+                error = "Không đọc được dữ liệu: " + ex.Message;
             }
+            _filter.Invalidate();
+            ShowRows(error);
+        }
+
+        /// <summary>Đổ lưới từ các dòng đã nạp, qua các ô lọc thêm của cấu hình.</summary>
+        private void ShowRows(string error = null)
+        {
+            _loading = true;
+            _rows = _filter.Apply(_allRows, r => r.Id);
+            _empty.Visible = _rows.Count == 0;
+            string emptyDoc = _kind == StockDocumentKind.Transfer ? "phiếu chuyển kho" : "phiếu xuất kho";
+            _empty.Text = error ?? (_service.CanView
+                ? "Không có " + emptyDoc + " nào trong khoảng lọc."
+                : PurchaseConstants.NoPermission);
 
             FillGrid();
             decimal sumTong = 0m;
@@ -392,7 +401,7 @@ namespace Kazuko_FnB.UI
             _rightSplit.BackColor = Draw.StrongBorder(t);
             _rightSplit.Panel1.BackColor = _rightSplit.Panel2.BackColor = t.Background;
             ThemeApplier.ApplyInput(_txtSearch, t, t.Background, Draw.StrongBorder(t));
-            foreach (FieldFrame f in _frames) f.ApplyTheme(t, t.Background);
+            _filter.Panel.ApplyTheme(t, t.Background);
             _infoTabs.BackColor = t.Background;
             _infoTabs.ForeColor = t.Text;
             foreach (TabPage p in _infoTabs.TabPages) p.BackColor = t.Background;

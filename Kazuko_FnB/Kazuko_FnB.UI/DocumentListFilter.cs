@@ -14,16 +14,20 @@ namespace Kazuko_FnB.UI
     /// Khung ô lọc theo cấu hình của màn danh sách chứng từ (đợt 3a): đọc FILTERCONFIG, mở hộp thiết lập,
     /// và lọc thêm trên các dòng đã nạp bằng những cột không nằm trong câu truy vấn.
     /// </summary>
-    internal sealed class DocumentListFilter
+    internal sealed partial class DocumentListFilter
     {
         private readonly Control _owner;
         private readonly string _databasePath;
         private readonly string _tableName;
         private readonly string _functionName;
+        private readonly string _formName;
         private readonly bool _canEdit;
         private readonly CatalogFilterPanel _panel = new CatalogFilterPanel { UsePageBackground = true };
         private CatalogFilterSetup _setup;
         private CatalogFilterData _data;
+
+        /// <summary>Tiêu chí của riêng màn cũng cho thêm, bỏ, đổi thứ tự trong hộp thiết lập (null = không có).</summary>
+        public IList<CatalogFilterColumn> BuiltIns { get; set; }
 
         /// <summary>Danh sách ô vừa dựng lại (lúc mở màn hoặc sau khi lưu cấu hình): chiều cao có thể đổi.</summary>
         public event EventHandler FieldsChanged;
@@ -31,12 +35,14 @@ namespace Kazuko_FnB.UI
         /// <summary>Người dùng vừa lưu cấu hình mới: màn cần đọc lại danh sách.</summary>
         public event EventHandler Configured;
 
-        public DocumentListFilter(Control owner, string databasePath, string tableName, string functionName, bool canEdit)
+        public DocumentListFilter(Control owner, string databasePath, string tableName, string functionName, bool canEdit,
+            string formName = null)
         {
             _owner = owner;
             _databasePath = databasePath;
             _tableName = tableName;
             _functionName = functionName;
+            _formName = formName;
             _canEdit = canEdit;
             _panel.ConfigureClicked += delegate { Configure(); };
         }
@@ -60,7 +66,7 @@ namespace Kazuko_FnB.UI
         {
             try
             {
-                _setup = new CatalogFilterService(_databasePath).Load(_tableName, _panel.BoundColumnNames);
+                _setup = new CatalogFilterService(_databasePath).Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns);
             }
             catch (Exception ex)
             {
@@ -110,7 +116,7 @@ namespace Kazuko_FnB.UI
             try
             {
                 var service = new CatalogFilterService(_databasePath);
-                CatalogFilterSetup latest = service.Load(_tableName, _panel.BoundColumnNames);
+                CatalogFilterSetup latest = service.Load(_tableName, _panel.BoundColumnNames, _formName, BuiltIns);
                 using (var dialog = new CatalogFilterDialog(latest))
                 {
                     if (dialog.ShowDialog(_owner.FindForm()) != DialogResult.OK)

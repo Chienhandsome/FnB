@@ -141,6 +141,7 @@ namespace Kazuko_FnB.UI
             _rightSplit.BackColor = Draw.StrongBorder(t);
             _rightSplit.Panel1.BackColor = _rightSplit.Panel2.BackColor = t.Background;
             ThemeApplier.ApplyInput(_txtSearch, t, t.Background, Draw.StrongBorder(t));
+            _filter.Panel.ApplyTheme(t, t.Background);
             _detailTabs.BackColor = t.Background;
             _detailTabs.ForeColor = t.Text;
             foreach (TabPage p in _detailTabs.TabPages)

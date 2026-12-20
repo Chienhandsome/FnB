@@ -235,8 +235,8 @@ namespace Kazuko_FnB.Domain
     public sealed class StockDocumentFilter
     {
         public StockDocumentKind Kind { get; set; }
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string SourceWarehouseId { get; set; }
         public string DestWarehouseId { get; set; }
         public string SupplierId { get; set; }
