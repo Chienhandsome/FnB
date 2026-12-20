@@ -149,7 +149,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             _pick = CreateSideButton("CHỌN FILE", PickTarget);
             _target = AddField("TỆP MỚI", side: _pick);
-            string folder = DatabaseMaintenanceService.ResolveInitialDirectory(DatabaseMaintenanceService.NewDatabaseInitialDirectory);
+            string folder = DatabaseMaintenanceService.PrepareNewDatabaseInitialDirectory();
             if (!string.IsNullOrEmpty(folder))
                 _target.Text = folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             _target.SelectionStart = _target.Text.Length;

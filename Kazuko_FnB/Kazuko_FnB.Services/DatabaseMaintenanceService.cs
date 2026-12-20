@@ -29,7 +29,30 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public sealed class DatabaseMaintenanceService
     {
-        public const string NewDatabaseInitialDirectory = @"C:\Users\Public";
+        /// <summary>Thư mục mở sẵn khi tạo CSDL mới: thư mục data mặc định (%ProgramData%\KAZUKO FnB\Data).</summary>
+        public static string NewDatabaseInitialDirectory
+        {
+            get { return AppPaths.DefaultDataDirectory; }
+        }
+
+        /// <summary>
+        /// Tạo thư mục data mặc định nếu chưa có (cấp quyền cho Users), rồi trả về nó nếu dùng được; không được thì rỗng
+        /// để hộp thoại dùng mặc định Windows (không chặn người dùng chọn nơi khác).
+        /// </summary>
+        public static string PrepareNewDatabaseInitialDirectory()
+        {
+            try
+            {
+                AppPaths.EnsureDefaultDataDirectory();
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+            return ResolveInitialDirectory(NewDatabaseInitialDirectory);
+        }
         public const string DatabaseFileFilter = "Database file (*.fdb)|*.fdb";
         public const string BackupFileFilter = "Database backup file (*.gbk)|*.gbk";
 
@@ -153,7 +176,10 @@ namespace Kazuko_FnB.Services
             string err = _databaseService.CreateFromTemplate(fullTarget);
             if (err != null)
                 return DatabaseOperationResult.Fail(err);
-            return DatabaseOperationResult.Ok(CreateSuccessMessage, fullTarget);
+            string warning = _databaseService.LastWarning;
+            return DatabaseOperationResult.Ok(
+                string.IsNullOrEmpty(warning) ? CreateSuccessMessage : CreateSuccessMessage + Environment.NewLine + warning,
+                fullTarget);
         }
 
         /// <summary>Sao lưu CSDL đang mở ra tệp .gbk (hoặc đường dẫn tệp tạm chính xác khi ensureGbkExtension = false).</summary>

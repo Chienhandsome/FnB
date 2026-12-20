@@ -97,7 +97,10 @@ namespace Kazuko_FnB.UI
             _auto.Checked = settings.RememberLogin && settings.AutoLogin;
             if (settings.RememberLogin)
                 _pass.Text = settings.GetPassword() ?? "";
-            _dbPath.Text = settings.DatabasePath ?? "";
+            // Máy chưa có đường dẫn đã lưu: gợi ý thư mục data mặc định. Máy đã lưu đường dẫn thì giữ nguyên.
+            _dbPath.Text = string.IsNullOrWhiteSpace(settings.DatabasePath)
+                ? AppPaths.DefaultDatabasePath
+                : settings.DatabasePath;
             _fbUser.Text = string.IsNullOrWhiteSpace(settings.FbUser) ? AppSettings.DefaultFbUser : settings.FbUser;
             _fbPass.Text = settings.GetFbPassword();
             _host.Text = settings.ServerHost ?? "";
@@ -772,8 +775,11 @@ namespace Kazuko_FnB.UI
             {
                 dlg.Title = "Tạo dữ liệu mới từ mẫu";
                 dlg.Filter = "Dữ liệu Firebird (*.fdb)|*.fdb";
-                dlg.FileName = "DATA.FDB";
+                dlg.FileName = AppPaths.DefaultDatabaseFileName;
                 dlg.OverwritePrompt = false;
+                string initialDir = DatabaseMaintenanceService.PrepareNewDatabaseInitialDirectory();
+                if (initialDir.Length > 0)
+                    dlg.InitialDirectory = initialDir;
                 if (dlg.ShowDialog(this) != DialogResult.OK)
                     return;
                 string err = _db.CreateFromTemplate(dlg.FileName);
@@ -783,7 +789,9 @@ namespace Kazuko_FnB.UI
                     return;
                 }
                 _dbPath.Text = dlg.FileName;
-                SetDbStatus("Đã tạo dữ liệu mới từ mẫu. Bấm KẾT NỐI để dùng.", StatusKind.Info);
+                string warn = _db.LastWarning;
+                SetDbStatus("Đã tạo dữ liệu mới từ mẫu. Bấm KẾT NỐI để dùng."
+                    + (string.IsNullOrEmpty(warn) ? "" : " " + warn), StatusKind.Info);
             }
         }
 

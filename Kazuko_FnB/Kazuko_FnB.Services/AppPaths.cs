@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
+
+namespace Kazuko_FnB.Services
+{
+    /// <summary>
+    /// Thư mục dữ liệu mặc định: %ProgramData%\KAZUKO FnB\Data (spec thu-muc-data-mac-dinh).
+    /// DATA.FDB và các tệp phụ (_HDDT, _TRAM, _APPFOOD) nằm cạnh nhau; sao lưu mặc định vào Data\Backup.
+    /// </summary>
+    public static class AppPaths
+    {
+        public const string DefaultDatabaseFileName = "DATA.FDB";
+
+        /// <summary>%ProgramData%\KAZUKO FnB. Thư mục "Data" nằm trong đây (quy ước chung của sao lưu: &lt;gốc&gt;\Data\Backup).</summary>
+        public static string DefaultRoot
+        {
+            get
+            {
+                return Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "KAZUKO FnB");
+            }
+        }
+
+        public static string DefaultDataDirectory
+        {
+            get { return Path.Combine(DefaultRoot, "Data"); }
+        }
+
+        public static string DefaultDatabasePath
+        {
+            get { return Path.Combine(DefaultDataDirectory, DefaultDatabaseFileName); }
+        }
+
+        /// <summary>Đường dẫn có nằm trong thư mục data mặc định (không phân biệt hoa thường).</summary>
+        public static bool IsInDefaultDataDirectory(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
+            try
+            {
+                string dir = Path.GetFullPath(path.Trim());
+                string root = Path.GetFullPath(DefaultDataDirectory).TrimEnd('\\') + "\\";
+                return dir.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Tạo thư mục data mặc định và cấp nhóm Users quyền Modify (kế thừa) để tài khoản Windows khác ghi được.
+        /// Trả null nếu xong; trả lời cảnh báo ngắn nếu thư mục đã tạo nhưng chưa cấp được quyền.
+        /// Ném <see cref="IOException"/>/<see cref="UnauthorizedAccessException"/> nếu không tạo được thư mục.
+        /// </summary>
+        public static string EnsureDefaultDataDirectory()
+        {
+            string dir = DefaultDataDirectory;
+            bool existed = Directory.Exists(dir);
+            Directory.CreateDirectory(dir);
+            if (existed)
+                return null;
+            try
+            {
+                var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+                foreach (string d in new[] { DefaultRoot, dir })
+                {
+                    var info = new DirectoryInfo(d);
+                    DirectorySecurity sec = info.GetAccessControl();
+                    sec.AddAccessRule(new FileSystemAccessRule(
+                        users,
+                        FileSystemRights.Modify,
+                        InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                        PropagationFlags.None,
+                        AccessControlType.Allow));
+                    info.SetAccessControl(sec);
+                }
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return CannotGrantMessage;
+            }
+            catch (InvalidOperationException)
+            {
+                return CannotGrantMessage;
+            }
+            catch (IOException)
+            {
+                return CannotGrantMessage;
+            }
+        }
+
+        public const string CannotGrantMessage =
+            "Thư mục data đã tạo nhưng chưa cấp quyền cho các tài khoản Windows khác.";
+    }
+}

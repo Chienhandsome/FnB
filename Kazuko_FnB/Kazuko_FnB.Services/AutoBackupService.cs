@@ -79,7 +79,7 @@ namespace Kazuko_FnB.Services
         {
             _maintenance = maintenance ?? new DatabaseMaintenanceService();
             _appBaseDirectory = string.IsNullOrWhiteSpace(appBaseDirectory)
-                ? AppDomain.CurrentDomain.BaseDirectory
+                ? AppPaths.DefaultRoot
                 : appBaseDirectory.Trim();
         }
 
@@ -147,7 +147,7 @@ namespace Kazuko_FnB.Services
                 && IsDigit(fileName[12]) && IsDigit(fileName[13]);
         }
 
-        /// <summary>Xác định thư mục sao lưu (thêm dấu <c>\</c> cuối nếu thiếu; rỗng thì <c>&lt;appBase&gt;\Data\Backup\</c>).</summary>
+        /// <summary>Xác định thư mục sao lưu (thêm dấu <c>\</c> cuối nếu thiếu; rỗng thì <c>&lt;gốc&gt;\Data\Backup\</c>; gốc mặc định là <see cref="AppPaths.DefaultRoot"/> = %ProgramData%\KAZUKO FnB).</summary>
         public static string ResolveBackupDirectory(
             string customDirectory,
             string appBaseDirectory,
@@ -161,7 +161,7 @@ namespace Kazuko_FnB.Services
             }
             isDefaultDirectory = true;
             string baseDir = string.IsNullOrWhiteSpace(appBaseDirectory)
-                ? AppDomain.CurrentDomain.BaseDirectory
+                ? AppPaths.DefaultRoot
                 : appBaseDirectory.Trim();
             return EnsureTrailingBackslash(Path.Combine(baseDir, "Data", "Backup"));
         }

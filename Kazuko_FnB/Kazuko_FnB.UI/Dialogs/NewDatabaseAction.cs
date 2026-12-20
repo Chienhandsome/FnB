@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
     /// <summary>
     /// Hành động cho mục menu Hệ thống ▸ Cơ sở dữ liệu... ▸ Tạo mới cơ sở dữ liệu ("sys.db.new").
-    /// Mở hộp Save As (*.fdb, thư mục ban đầu C:\Users\Public), tạo CSDL mới từ TEMPLATE.FDB,
+    /// Mở hộp Save As (*.fdb, thư mục ban đầu là thư mục data mặc định %ProgramData%\KAZUKO FnB\Data), tạo CSDL mới từ TEMPLATE.FDB,
     /// báo 3 dòng thông báo chuẩn và không tự chuyển kết nối.
     /// </summary>
     internal static class NewDatabaseAction
@@ -39,8 +39,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 AddExtension = true,
                 OverwritePrompt = false
             };
-            string initialDir = DatabaseMaintenanceService.ResolveInitialDirectory(
-                DatabaseMaintenanceService.NewDatabaseInitialDirectory);
+            string initialDir = DatabaseMaintenanceService.PrepareNewDatabaseInitialDirectory();
             if (!string.IsNullOrEmpty(initialDir))
                 dlg.InitialDirectory = initialDir;
             return dlg;

@@ -275,6 +275,7 @@
     <Compile Include="PrepaidCardVoucherService.cs" />
     <Compile Include="DatabaseMaintenanceService.cs" />
     <Compile Include="AutoBackupService.cs" />
+    <Compile Include="AppPaths.cs" />
     <Compile Include="DataWipeRules.cs" />
     <Compile Include="DataWipeService.cs" />
     <Compile Include="SqlReportService.cs" />

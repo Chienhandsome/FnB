@@ -36,7 +36,7 @@ namespace Kazuko_FnB.Services
             _maintenance = maintenance ?? new DatabaseMaintenanceService();
             _backupExecutor = backupExecutor ?? ((src, dst) => _maintenance.Backup(src, dst, true));
             _appBaseDirectory = string.IsNullOrWhiteSpace(appBaseDirectory)
-                ? AppDomain.CurrentDomain.BaseDirectory
+                ? AppPaths.DefaultRoot
                 : appBaseDirectory.Trim();
             if (_session != null && !string.IsNullOrWhiteSpace(_session.DatabasePath))
                 _repo = new DataWipeRepository(_session.DatabasePath);

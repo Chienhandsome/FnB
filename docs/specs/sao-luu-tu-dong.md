@@ -8,7 +8,7 @@ Quyết định của Chiến 03/12: chạy lúc mở app (đăng nhập) khi đ
 
 - Chỉ chạy khi `TuDongSaoLuuDuLieu` = 30 và CSDL là máy này (embedded/localhost).
 - `SoNgaySaoLuu` ép về 0..30; 0 thì không chạy.
-- Thư mục: `DuongDanSaoLuu` (thêm `\` cuối nếu thiếu); rỗng thì `<thư mục app>\Data\Backup\`.
+- Thư mục: `DuongDanSaoLuu` (thêm `\` cuối nếu thiếu); rỗng thì `<thư mục app>\Data\Backup\` (đã đổi: mặc định mới `%ProgramData%\KAZUKO FnB\Data\Backup\`, xem [thu-muc-data-mac-dinh](thu-muc-data-mac-dinh/index.md)).
 - Đến hạn: không tồn tại tệp `bak_MM_dd_yyyy.gbk` nào cho N ngày gần nhất (hôm nay, hôm qua, ... hôm nay-(N-1)) trong thư mục đó.
 - Tệp tạo ra: `bak_MM_dd_yyyy.gbk` (ngày hôm nay).
 - Chạy nền, không chặn người dùng; báo bằng thông báo góc màn hình; lỗi chỉ báo, không chặn.

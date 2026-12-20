@@ -38,9 +38,13 @@ namespace Kazuko_FnB.Services
             }
         }
 
+        /// <summary>Cảnh báo (không chặn) của lần <see cref="CreateFromTemplate"/> gần nhất; null nếu không có.</summary>
+        public string LastWarning { get; private set; }
+
         /// <summary>Chép TEMPLATE.FDB ra đường dẫn mới. Không ghi đè tệp đã có.</summary>
         public string CreateFromTemplate(string targetPath)
         {
+            LastWarning = null;
             if (!File.Exists(TemplatePath))
                 return "Thiếu tệp mẫu TEMPLATE.FDB cạnh chương trình.";
             if (File.Exists(targetPath))
@@ -48,7 +52,9 @@ namespace Kazuko_FnB.Services
             try
             {
                 string dir = Path.GetDirectoryName(targetPath);
-                if (!string.IsNullOrEmpty(dir))
+                if (AppPaths.IsInDefaultDataDirectory(targetPath))
+                    LastWarning = AppPaths.EnsureDefaultDataDirectory();
+                else if (!string.IsNullOrEmpty(dir))
                     Directory.CreateDirectory(dir);
                 File.Copy(TemplatePath, targetPath, false);
                 File.SetAttributes(targetPath, FileAttributes.Normal);
