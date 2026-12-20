@@ -17,6 +17,9 @@ namespace Kazuko_FnB.UI.Controls
         // Mỗi mục thêm vào làm cả menu bố cục lại; hoãn tới lúc menu sắp mở lần đầu.
         private bool _layoutHeld;
 
+        /// <summary>Số lần mọi menu chuột phải bắt đầu mở (kể cả lần bị hủy); GridContextMenu dùng để biết màn đã tự mở menu riêng chưa.</summary>
+        internal static int OpeningCount { get; private set; }
+
         public ThemedContextMenu()
         {
             float s = DeviceDpi / 96f;
@@ -88,6 +91,7 @@ namespace Kazuko_FnB.UI.Controls
         // Sau khi các handler Opening của màn đã đổ lại mục / đổi trạng thái chọn thì xử lý lại cả cây mục.
         protected override void OnOpening(CancelEventArgs e)
         {
+            OpeningCount++;
             base.OnOpening(e);
             if (!e.Cancel)
                 ContextMenuStyler.PrepareRoot(this);

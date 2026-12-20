@@ -379,6 +379,7 @@ namespace Kazuko_FnB.UI
             ThemedNativeParts.AttachGridChecks(g);
             AttachHeaderBorder(g);
             GridEmptyState.Attach(g);
+            GridContextMenu.AttachDefault(g); // menu chuột phải mặc định cho bảng chưa có menu riêng
             GridInputStyle.Attach(g, t);
             g.BackgroundColor = t.Surface;
             g.GridColor = Draw.Mix(t.Border, t.Surface, 0.4f);

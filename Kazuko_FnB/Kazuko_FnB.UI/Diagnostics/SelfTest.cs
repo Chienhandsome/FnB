@@ -651,6 +651,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             ComboFooterB2Tests(db);
             ComboFooterB3Tests(db);
             ComboFooterB4Tests(db);
+            GridMenuTests(db);
             ReportDateMenuTests(db);
             GroupTaxTests(db);
             TouchPosTests(db);
