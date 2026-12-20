@@ -1,0 +1,9 @@
+# Kiểm cài/gỡ bộ cài
+
+- Thêm `tools/check/Test-Installer.ps1`: chụp máy trước / sau cài / sau gỡ, so sánh; ĐẠT khi sau gỡ không còn gì khác trước. Có `-Watch` theo dõi thư mục dữ liệu (mặc định ProgramData/Local/Roaming `KazukoFnB`). File phải có BOM (PowerShell 5.1 đọc tiếng Việt).
+- 20/12/2026, bộ cài FnB 1.0.0 (build 16/12): cài mã 0, gỡ mã 0, ĐẠT.
+- 20/12/2026, bộ cài FnB 1.0.3 build từ main 8a32bb6: cài mã 0, gỡ mã 0, ĐẠT. Cài thêm: khóa HKCU Uninstall `{6C1D3B0E-...}_is1`, shortcut Start Menu và Desktop `Kazuko FnB`; gỡ xong không sót; dữ liệu dev theo dõi không đổi.
+- Gỡ khi có `Data\*.FDB` giả trong thư mục cài: file `.FDB` và `.log` được giữ, thư mục `Data` còn lại (đúng thông báo "giữ dữ liệu").
+- Build: máy không có `MSBuild.exe` (`D:\VisualStudioInstallation` thiếu), `Build-Installer.ps1` dừng ở bước tìm MSBuild. Đã build bằng `dotnet msbuild ... -p:Configuration=Release -p:Platform=AnyCPU -restore` rồi chạy `Build-Installer.ps1 -Version 1.0.3 -SkipBuild`. Chưa so với bản MSBuild của Visual Studio.
+- Chưa kiểm: gỡ khi app đang mở; cài đè bản cũ; chữ ký số (bộ cài chưa ký, SmartScreen sẽ cảnh báo).
+- Bộ cài V9 của KAZUKO SHOP (không thuộc repo) cũng đã thử cùng quy trình: sạch, nhưng gỡ xóa luôn dữ liệu `ProgramData\KAZUKO SHOP V9` và mở tường lửa `profile=any` cho cổng 3050/8090-8110.
