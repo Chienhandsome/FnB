@@ -271,6 +271,18 @@ namespace Kazuko_FnB.UI.Dialogs
                 (s, r) => new UnitEditDialog(s, r));
         }
 
+        private static void EditRewardPenaltyReason(IWin32Window owner, UserSession session, string id)
+        {
+            LoadAndEdit(
+                owner,
+                session,
+                id,
+                (s, key) => new RewardPenaltyReasonRepository(s.DatabasePath).Load(key),
+                null,
+                RewardPenaltyReasonRepository.Gone,
+                (s, r) => new RewardPenaltyReasonEditDialog(s, r));
+        }
+
         private static void EditProvince(IWin32Window owner, UserSession session, string id)
         {
             LoadAndEdit(

@@ -211,6 +211,11 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 return ProvinceCatalogView.CreateHostDialog(session, null);
             }
+            if (string.Equals(id, "catalog:" + CatalogKeys.RewardPenaltyReason, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "preview.rewardpenaltyreason", StringComparison.OrdinalIgnoreCase))
+            {
+                return RewardPenaltyReasonCatalogView.CreateHostDialog(session, null);
+            }
             if (string.Equals(id, "catalog:" + CatalogKeys.RoomType, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(id, "preview.roomtype", StringComparison.OrdinalIgnoreCase))
             {

@@ -27,7 +27,7 @@
 | 4 | Khu vực (`DKHUVUC`) | nút | **sai:** nút mở Danh mục bàn | suy |
 | 4 | Nhóm khách hàng, nhà cung cấp, mặt hàng, voucher, thẻ trả trước, wifi (`DNHOM...`) | nút | nút mở cả danh mục cha | suy |
 
-**Không làm:** Bảng giá (`DBANGGIA`, tiền giờ, đã bỏ khỏi phạm vi). Nhóm hiển thị, Loại đồ, Nhà sản xuất, Đối tác ký gửi, Giá mặt hàng, Ghi chú pha chế, Lý do hủy, Lý do thưởng phạt, Nhóm chỉ tiêu doanh thu: bản mới chưa có màn danh mục nào, không phải việc đổi giao diện.
+**Không làm:** Bảng giá (`DBANGGIA`, tiền giờ, đã bỏ khỏi phạm vi). Nhóm hiển thị, Loại đồ, Nhà sản xuất, Đối tác ký gửi, Giá mặt hàng, Ghi chú pha chế, Lý do hủy, Nhóm chỉ tiêu doanh thu: bản mới chưa có màn danh mục nào, không phải việc đổi giao diện.
 **Không phải hộp thoại (giữ nguyên):** Mặt hàng, Bàn khu vực, Khách hàng, Nhà cung cấp, Thẻ trả trước, Voucher, Đợt khuyến mại, Mật khẩu wifi, Chỉ tiêu doanh thu (lưới); Khách đặt hàng, Sửa chữa, Thưởng phạt (chứng từ).
 
 ## 3. Giao diện chung

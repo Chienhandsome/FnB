@@ -810,6 +810,13 @@
     <Compile Include="ProvinceCatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="RewardPenaltyReasonCatalogView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\RewardPenaltyReasonEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialogs\CatalogLinks.RewardPenaltyReason.cs" />
     <Compile Include="Dialogs\ProvinceEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>

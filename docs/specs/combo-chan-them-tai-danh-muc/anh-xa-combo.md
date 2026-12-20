@@ -22,7 +22,7 @@ Thêm = dialog Thêm mới của danh mục (lớp `*EditDialog` tương ứng);
 | Ca làm việc | EmployeeEditDialog `_shift` | C |
 | Tài khoản ngân hàng | PaymentDialog `_cboBank`; CustomerDebtCollectDialog `_bank`; RefundDepositDialog `_cboBank`; PurchaseEditDialog `_bankAccount`; PhieuThuDialog `_bank` | C |
 | Lý do thu chi | CustomerDebtCollectDialog `_reason`; RefundDepositDialog `_cboReason`; PhieuThuDialog `_reason` | C |
-| Lý do thưởng phạt | RewardPenaltyEditDialog `_reason` | `?` (cùng danh mục lý do thu chi hay danh mục riêng) |
+| Lý do thưởng phạt | RewardPenaltyEditDialog `_reason` | đã gắn 20/12 (danh mục riêng `DLYDOTHUONGPHAT`, `../danh-muc-ly-do-thuong-phat/`) |
 | Phương thức đặt phòng | BookingEditDialog `_method` | C (danh mục nằm trong `BookingListView`) |
 | Đơn vị tính | ProductEditDialog `_unit`, `_bigUnit`; ProductQuickAddDialog.CommonProps `_cboCommonUnit`, `_cboCommonBigUnit`; ServiceOrderDialogs `_cboUnit`; ProductQuickUpdateDialog (combo tạo động) | `?` **bản mới chưa có danh mục Đơn vị tính** |
 | Mục đích đặt | BookingEditDialog `_purpose` (`DMUCDICHDAT`) | `?` chưa có danh mục |

@@ -139,16 +139,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _employee.SetItems(new List<LookupItem>());
             }
 
-            var reasons = new List<LookupItem> { new LookupItem { Id = null, Name = "(Không chọn)" } };
-            try
-            {
-                reasons.AddRange(_service.LoadActiveReasons());
-            }
-            catch (DataAccessException)
-            {
-                // Bỏ qua nếu không tải được lý do.
-            }
-            _reason.SetItems(reasons);
+            _reason.SetItems(LoadReasonLookupItems());
         }
 
         private void InitNewRecord()
@@ -200,6 +191,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 _employee.SelectId(string.IsNullOrEmpty(_row.EmployeeId) ? null : _row.EmployeeId);
                 _bonus.Value = ClampAmount(_row.Bonus);
                 _penalty.Value = ClampAmount(_row.Penalty);
+                // Nạp lại để giữ lý do phiếu đang dùng dù đã vào thùng rác (spec danh-muc-ly-do-thuong-phat, quy tắc 7).
+                _reason.SetItems(LoadReasonLookupItems());
                 _reason.SelectId(string.IsNullOrEmpty(_row.ReasonId) ? null : _row.ReasonId);
                 _note.Text = _row.Note ?? "";
                 ClearError();

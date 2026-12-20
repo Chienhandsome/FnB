@@ -113,6 +113,7 @@
     <Compile Include="BookingMethodRepository.cs" />
     <Compile Include="BookingMethodRepository.Recycle.cs" />
     <Compile Include="ProvinceRepository.cs" />
+    <Compile Include="RewardPenaltyReasonRepository.cs" />
     <Compile Include="UnitRepository.cs" />
     <Compile Include="BookingPurposeRepository.cs" />
     <Compile Include="RoomTypeRepository.cs" />

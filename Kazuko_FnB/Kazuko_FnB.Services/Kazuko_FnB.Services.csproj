@@ -130,6 +130,7 @@
     <Compile Include="AuditText.RoomType.cs" />
     <Compile Include="AuditText.Ops.cs" />
     <Compile Include="AuditText.Province.cs" />
+    <Compile Include="AuditText.RewardPenaltyReason.cs" />
     <Compile Include="AuditText.Unit.cs" />
     <Compile Include="AuditText.ProductType.cs" />
     <Compile Include="AuditText.BookingPurpose.cs" />

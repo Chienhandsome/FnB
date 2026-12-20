@@ -66,6 +66,12 @@ namespace Kazuko_FnB.Services
             return _repo.LoadActiveReasons();
         }
 
+        /// <summary>Danh sách lý do cho ô chọn; <paramref name="keepId"/> là lý do phiếu đang giữ (kể cả đã vào thùng rác).</summary>
+        public List<LookupItem> LoadReasonLookup(string keepId)
+        {
+            return new RewardPenaltyReasonRepository(_session.DatabasePath).LoadLookup(keepId);
+        }
+
         public RewardPenaltySaveResult Save(
             RewardPenaltyRow row,
             RewardPenaltyMonthLimit monthLimit = null,

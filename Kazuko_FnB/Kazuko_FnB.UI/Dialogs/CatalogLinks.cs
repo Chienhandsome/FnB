@@ -34,6 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public const string Province = "DTINHTHANH";
         public const string BookingPurpose = "DMUCDICHDAT";
         public const string RoomType = "DLOAIPHONG";
+        public const string RewardPenaltyReason = "DLYDOTHUONGPHAT";
         public const string Unit = UnitText.TableName;
     }
 
