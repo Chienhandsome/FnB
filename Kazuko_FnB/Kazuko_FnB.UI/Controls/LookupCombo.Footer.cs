@@ -379,9 +379,11 @@ namespace Kazuko_FnB.UI
         {
             if (!HasSameItems(items))
                 SetItems(items);
-            else if (Text != GetItemText(SelectedItem))
+            else
             {
-                SelectedIndex = -1; // bỏ chữ đang gõ dở, như khi nạp lại
+                // Luôn bỏ chữ đang gõ dở, như khi nạp lại. Không so bằng Text được: còn mục đang chọn thì
+                // Text trả tên mục đó chứ không phải chữ đang hiện trong ô.
+                SelectedIndex = -1;
                 Text = "";
             }
             SelectId(id);

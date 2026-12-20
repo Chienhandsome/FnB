@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
@@ -21,13 +22,15 @@ namespace Kazuko_FnB.UI
                 _billGrid.Rows.Clear();
 
                 int targetIdx = -1;
+                var rows = new List<DataGridViewRow>(_allBills.Count);
                 foreach (PaidBillListItem item in _allBills)
                 {
                     if (!OrderModePolicy.MatchesBillFilter(item, q))
                         continue;
                     _filteredBills.Add(item);
 
-                    int idx = _billGrid.Rows.Add(
+                    var row = (DataGridViewRow)_billGrid.RowTemplate.Clone();
+                    row.CreateCells(_billGrid,
                         item.Name ?? "",
                         item.Ngay.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
                         item.CustomerCode ?? "",
@@ -57,10 +60,12 @@ namespace Kazuko_FnB.UI
                         MoneyCell(item.PhiDichVu),
                         MoneyCell(item.TilePhiDichVu),
                         item.OrderNumbers ?? "");
-                    _billGrid.Rows[idx].Tag = item;
+                    row.Tag = item;
                     if (!string.IsNullOrEmpty(selectBillId) && string.Equals(item.Id, selectBillId, StringComparison.Ordinal))
-                        targetIdx = idx;
+                        targetIdx = rows.Count;
+                    rows.Add(row);
                 }
+                _billGrid.Rows.AddRange(rows.ToArray()); // thêm một lượt để lưới chỉ bố cục một lần
 
                 _leftEmpty.Visible = _filteredBills.Count == 0;
                 _billGrid.ClearSelection();

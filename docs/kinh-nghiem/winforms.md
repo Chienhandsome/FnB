@@ -39,3 +39,4 @@
 
 `SuspendLayout` trên `ContextMenuStrip` để khỏi bố cục sau mỗi mục: nếu tới `OnOpening` mới bố cục thì đã muộn. WinForms xét `DisplayedItems.Count == 0` trước khi gọi `OnOpening`, coi menu rỗng và đặt `Cancel = true`, nên menu không hiện mà không báo lỗi. Phải `ResumeLayout(true)` ở đầu `SetVisibleCore(true)`.
 - **`Items.Clear` rồi đổ lại một `ComboBox` có gợi ý tốn khoảng 20 ms dù chỉ vài mục.** Màn nạp lại thường xuyên thì so danh sách trước, giống thì chỉ chọn lại. Dựng lại control cũng vậy: đổ số liệu mới vào control đang có.
+- **`ComboBox.Text` trả tên mục đang chọn, không phải chữ đang hiện.** Gõ đè lên một mục đã chọn thì `Text` vẫn là tên mục cũ. Muốn kiểm thì so hình hoặc đọc bằng `GetWindowText`; muốn bỏ chữ gõ dở thì đặt `SelectedIndex = -1` rồi chọn lại.

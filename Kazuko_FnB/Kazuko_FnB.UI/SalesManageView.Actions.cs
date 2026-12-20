@@ -128,7 +128,9 @@ namespace Kazuko_FnB.UI
             _menuPicker.SetData(menuGroups, _tableService.LoadMenuItems(), _tableService.LoadMenuImages(menuGroups));
             IList<LookupItem> items = LoadCustomerLookupItems();
             _updatingUi = true;
-            try { _cboCustomer.SetItems(items); }
+            // Giữ khách đang chọn; danh sách không đổi thì không đổ lại ô.
+            var selected = _cboCustomer.SelectedItem as LookupItem;
+            try { _cboCustomer.SetItemsAndSelect(items, selected == null ? null : selected.Id); }
             finally { _updatingUi = false; }
         }
 

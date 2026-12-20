@@ -1,4 +1,5 @@
-﻿using Kazuko_FnB.Domain;
+using System;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -81,9 +82,10 @@ namespace Kazuko_FnB.UI
             string billId = _activeBillId;
             _isDirty = false;
             _pendingLogs.Clear();
-            ViewState.KeepCombos(this, LoadLookups);
+            LoadLookups();
             ReloadBillList(billId);
-            if (!string.IsNullOrEmpty(billId))
+            // Hóa đơn có trong danh sách thì ReloadBillList đã mở lại; chỉ mở ở đây khi nó bị lọc khỏi danh sách.
+            if (!string.IsNullOrEmpty(billId) && !string.Equals(_activeBillId, billId, StringComparison.Ordinal))
                 LoadBillIntoRightPane(billId);
         }
     }
