@@ -96,6 +96,8 @@ namespace Kazuko_FnB.UI
                 return true;
             if (DroppedTitles.Contains((n.Title ?? "").Trim()))
                 return false;
+            if (!FeatureMap.AllowsMenu(n.Id)) // phần chưa có trong gói (docs/specs/ban-theo-goi)
+                return false;
             if (!string.IsNullOrEmpty(n.VisibleConfigId) && configById != null)
             {
                 int val;
@@ -247,7 +249,7 @@ namespace Kazuko_FnB.UI
 
         private static void AddIfAllowed(List<MenuNode> into, FunctionPermissions perms, MenuNode n)
         {
-            if (perms.AllowsName(n.FunctionName))
+            if (perms.AllowsName(n.FunctionName) && FeatureMap.AllowsMenu(n.Id))
                 into.Add(n);
         }
 

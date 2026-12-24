@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
 {
@@ -85,7 +86,7 @@ namespace Kazuko_FnB.UI
                     return folder.Children.Count > 0 ? folder : null;
                 }
 
-                if (!allowsReport(src.Id))
+                if (!allowsReport(src.Id) || !FeatureMap.AllowsReport(src.Id))
                     return null;
 
                 return new MenuNode

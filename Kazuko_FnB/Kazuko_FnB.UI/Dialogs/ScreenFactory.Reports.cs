@@ -12,6 +12,8 @@ namespace Kazuko_FnB.UI.Dialogs
         /// </summary>
         public static Control CreateReportView(MenuNode node, UserSession session, bool autoLoad)
         {
+            if (!InPlan(node))
+                return NotInPlanView(node);
             if (ReportMenuConstants.IsBusinessResultReport(node.ReportId))
                 return new BusinessResultView(session, autoLoad);
             if (ReportMenuConstants.IsDailyActivityReport(node.ReportId))

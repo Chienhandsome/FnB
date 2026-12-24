@@ -98,6 +98,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
 
             var grpContent = BuildContentGroup(s);
             var idleBar = BuildIdlePlaylistBar(s);
+            idleBar.Visible = Services.FeatureGate.Has(Services.FeaturePart.Tv); // danh sách phát thuộc phần TV
             var grpScreen = BuildScreenGroup(s);
             var grpPole = BuildPoleGroup(s);
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
 {
@@ -24,10 +25,14 @@ namespace Kazuko_FnB.UI
             }
 
             int at = IndexBefore(model);
-            model.Roots.Insert(at, Leaf(AppFoodUi.MenuId, AppFoodUi.Title));
-            model.Roots.Insert(at + 1, invoice);
-            model.Roots.Insert(at + 2, Leaf(RemoteOrderUi.MenuId, RemoteOrderUi.Title));
-            model.QuickGroups.Add(group);
+            if (FeatureMap.AllowsMenu(AppFoodUi.MenuId))
+                model.Roots.Insert(at++, Leaf(AppFoodUi.MenuId, AppFoodUi.Title));
+            if (FeatureMap.AllowsMenu(invoice.Id))
+            {
+                model.Roots.Insert(at++, invoice);
+                model.QuickGroups.Add(group);
+            }
+            model.Roots.Insert(at, Leaf(RemoteOrderUi.MenuId, RemoteOrderUi.Title));
         }
 
         /// <summary>Trước "Nhân sự"; người không thấy nhóm đó thì đặt trước "Báo cáo" / "Trợ giúp".</summary>

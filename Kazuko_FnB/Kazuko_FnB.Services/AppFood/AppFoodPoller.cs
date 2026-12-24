@@ -226,7 +226,7 @@ namespace Kazuko_FnB.Services
         public void RunTick(DateTime now, bool pollNow)
         {
             // Đang khóa thì không nhận đơn, mở khóa là chạy tiếp (theo-kivaro/nghiep-vu.md §3).
-            if (LicenseGate.IsBlocked)
+            if (LicenseGate.IsBlocked || !FeatureGate.Has(FeaturePart.AppFood))
                 return;
             string dbPath = _databasePath;
             UserSession session = _session;

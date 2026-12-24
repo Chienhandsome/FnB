@@ -63,6 +63,11 @@ namespace Kazuko_FnB.UI
         {
             if (string.IsNullOrEmpty(_session.DatabasePath))
                 return;
+            if (!FeatureGate.Has(FeaturePart.AppFood)) // không đếm, không kêu, không hiện chuông
+            {
+                _bar.ShowBell = false;
+                return;
+            }
             DateTime now = AppFoodNow();
             bool watching = _tabs.SelectedKey == AppFoodUi.MenuId;
             if (watching)

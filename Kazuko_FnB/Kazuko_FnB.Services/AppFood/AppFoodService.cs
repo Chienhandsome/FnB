@@ -162,6 +162,8 @@ namespace Kazuko_FnB.Services
         {
             if (LicenseGate.IsBlocked)
                 return AppFoodResult.Fail(LicenseGate.BlockedMessage);
+            if (!FeatureGate.Has(FeaturePart.AppFood))
+                return AppFoodResult.Fail(FeatureGate.RequireMessage);
             if (!EnabledPlatforms().Contains(order.Platform))
                 return AppFoodResult.Fail("Nền tảng " + AppFoodText.Platform(order.Platform) + " đang tắt.");
             order.PlatformOrderId = (order.PlatformOrderId ?? "").Trim();

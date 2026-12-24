@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void OpenMenuNode(MenuNode node)
         {
-            if (node == null)
+            if (node == null || ScreenFactory.RefusedByPlan(this, node))
                 return;
 
             string dbPathBefore = _session.DatabasePath;

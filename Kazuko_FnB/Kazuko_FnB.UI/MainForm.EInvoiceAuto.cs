@@ -36,6 +36,7 @@ namespace Kazuko_FnB.UI
 
             _einvoiceAutoWired = true;
             WireEInvoiceBadgeClicks();
+            Resize += delegate { PositionEInvoiceToast(); };
             EInvoiceAutoSignal.RegisterConfigChanged(OnEInvoiceConfigChanged);
 
             string path = EInvoiceStore.PathFor(_session.DatabasePath);
@@ -70,7 +71,6 @@ namespace Kazuko_FnB.UI
                         ApplyNeedsManualFilterToOpenList();
                 };
             }
-            Resize += delegate { PositionEInvoiceToast(); };
         }
 
         private void OnEInvoiceConfigChanged()

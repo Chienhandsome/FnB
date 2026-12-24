@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
         private const string HomeKey = "home";
 
         private readonly UserSession _session;
-        private readonly MenuModel _model;
+        private MenuModel _model; // dựng lại khi đổi gói (MainForm.Features.cs)
         private readonly AppBar _bar = new AppBar();
         private readonly ThemedMenuStrip _menu = new ThemedMenuStrip();
         private readonly IconToolbar _toolbar = new IconToolbar();
@@ -71,6 +71,7 @@ namespace Kazuko_FnB.UI
         {
             _session = session;
             AppSession.Current = session;
+            FeatureGate.Changed += OnFeaturesChanged; // trước khi dựng menu để không lỡ lần đổi nào
             _model = MainMenuBuilder.Build(session);
 
             Text = AppBrand.Name + " - " + session.DisplayName +
@@ -91,18 +92,14 @@ namespace Kazuko_FnB.UI
             _bar.LogoutClicked += delegate { DoLogout(); };
 
             BuildMenu();
-            new ToolbarLayout(_model, session).Attach(_toolbar, this, HandleNode);
+            AttachToolbar();
 
             _tabs.SelectedChanged += delegate { ShowSelectedView(); };
             _tabs.TabCloseRequested += delegate (object s, string key) { CloseTab(key); };
             _tabs.CloseAllRequested += delegate { CloseAllTabs(); };
             _tabs.PinToggleRequested += delegate { TogglePin(); };
 
-            _home = new QuickAccessView(_model.QuickGroups, _model.Roots); // Roots: 5 ô số liệu mở chức năng tương ứng
-            _home.ItemClicked += delegate (object s, MenuNode n) { HandleNode(n); };
-            _home.Dock = DockStyle.Fill;
-            _views[HomeKey] = _home;
-            _content.Controls.Add(_home);
+            CreateHome();
             _tabs.Add(HomeKey, "Truy cập nhanh", true);
             _tabs.Select(HomeKey);
 
@@ -115,7 +112,7 @@ namespace Kazuko_FnB.UI
             MainMenuStrip = _menu;
 
             _clock.Interval = 1000;
-            _clock.Tick += delegate { UpdateStatus(); AppFoodTick(); };
+            _clock.Tick += delegate { UpdateStatus(); AppFoodTick(); ApplyFeatureChangeIfIdle(); };
             _clock.Start();
 
             ApplyFormTheme();
@@ -455,7 +452,7 @@ namespace Kazuko_FnB.UI
             if (disposing)
             {
                 _clock.Stop();
-                _clock.Dispose(); UnwireLicense(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
+                _clock.Dispose(); FeatureGate.Changed -= OnFeaturesChanged; UnwireLicense(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
             }
             base.Dispose(disposing);
         }

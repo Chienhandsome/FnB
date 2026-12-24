@@ -91,6 +91,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnStationDown = MakeStationButton("Xuống", null, s, delegate { MoveSelectedStation(1); });
             _btnStationTest = MakeStationButton("In thử", null, s, delegate { TestPrintSelectedStation(); });
             _btnStationKds = MakeStationButton("Màn hình bếp…", null, s, delegate { OpenKdsScreenDialog(); });
+            _btnStationKds.Visible = FeatureGate.Has(FeaturePart.Bep);
 
             _stationBar.Controls.AddRange(new Control[]
             {

@@ -135,7 +135,7 @@ namespace Kazuko_FnB.Services.Remote
                     showAddress = content.ShowAddress,
                     showPhone = content.ShowPhone,
                     showLogo = content.ShowLogo,
-                    idlePlaylistEnabled = content.IdlePlaylistEnabled,
+                    idlePlaylistEnabled = content.IdlePlaylistEnabled && FeatureGate.Has(FeaturePart.Tv),
                     idlePlaylistId = content.IdlePlaylistId ?? ""
                 },
                 theme = new

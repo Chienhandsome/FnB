@@ -64,6 +64,8 @@
     <Compile Include="TableSplitRules.cs" />
     <Compile Include="StockDocumentService.ReturnLink.cs" />
     <Compile Include="DebtService.SupplierPay.cs" />
+    <Compile Include="Licensing\FeatureGate.cs" />
+    <Compile Include="Licensing\FeatureMap.cs" />
     <Compile Include="Licensing\KivaroKey.cs" />
     <Compile Include="Licensing\RegistrationRules.cs" />
     <Compile Include="Licensing\ShopDataExport.cs" />

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Kazuko_FnB.Services.CustomerDisplay;
 using Kazuko_FnB.Services.Tv;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.CustomerDisplay
@@ -40,7 +41,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             CustomerDisplayContentOptions content = st != null ? st.Content : null;
             bool wantSlideshow = EffectiveMode() == CustomerDisplayMode.Idle
                 && content != null
-                && content.IdlePlaylistEnabled;
+                && content.IdlePlaylistEnabled && FeatureGate.Has(FeaturePart.Tv);
 
             if (!wantSlideshow)
             {

@@ -49,7 +49,8 @@ namespace Kazuko_FnB.Services
                     stats.OrderCount = orders;
                 });
 
-                Try("tồn kho sắp hết", delegate { stats.LowStockCount = repo.CountLowStock(storeId); });
+                if (FeatureGate.Has(FeaturePart.Kho))
+                    Try("tồn kho sắp hết", delegate { stats.LowStockCount = repo.CountLowStock(storeId); });
             }
 
             Try("bàn đang phục vụ", delegate
@@ -60,10 +61,13 @@ namespace Kazuko_FnB.Services
                 stats.TotalTables = total;
             });
 
-            Try("công nợ phải thu", delegate
+            if (FeatureGate.Has(FeaturePart.CongNo))
             {
-                stats.CustomerDebt = SumPositiveDebt(new DebtRepository(_session.DatabasePath).LoadCustomerDebts());
-            });
+                Try("công nợ phải thu", delegate
+                {
+                    stats.CustomerDebt = SumPositiveDebt(new DebtRepository(_session.DatabasePath).LoadCustomerDebts());
+                });
+            }
 
             return stats;
         }

@@ -24,6 +24,16 @@ namespace Kazuko_FnB.Services
         public string Reason = "";
         public string Customer = "";
         public DateTime? ExpiresUtc;
+        /// <summary>Dòng features trong key: "GOI,KHO,...". Trống hoặc không có chữ GOI = đủ chức năng.</summary>
+        public string Features = "";
+
+        /// <summary>Gói có phần này không. Có chữ GOI thì chỉ dùng các phần được ghi.</summary>
+        public bool Allows(string part)
+        {
+            string f = "," + (Features ?? "").Replace(" ", "") + ",";
+            return f.IndexOf(",GOI,", StringComparison.OrdinalIgnoreCase) < 0
+                || f.IndexOf("," + part + ",", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
     }
 
     public sealed class ServerReply
@@ -146,7 +156,7 @@ namespace Kazuko_FnB.Services
                 int days; if (!int.TryParse(Val(f, "offline"), out days)) days = 30;
                 if (now > issued.Value.AddDays(days)) return new KeyInfo { Locked = true, Reason = "Máy đã mất mạng quá " + days + " ngày. Nối mạng rồi chờ phần mềm tự mở lại." };
             }
-            return new KeyInfo { Valid = true, Customer = Val(f, "customer"), ExpiresUtc = expires };
+            return new KeyInfo { Valid = true, Customer = Val(f, "customer"), ExpiresUtc = expires, Features = Val(f, "features") };
         }
 
         /// <summary>Giờ trễ nhất từng thấy kể từ khi nhận key này, để chỉnh lùi ngày máy không kéo dài được key. Key mới thì tính lại.</summary>

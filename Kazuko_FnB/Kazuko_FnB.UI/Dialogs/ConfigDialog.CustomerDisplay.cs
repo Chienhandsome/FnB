@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Forms;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.CustomerDisplay;
 
@@ -14,7 +15,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void AttachCustomerDisplayButton(Panel row, int full, float s)
         {
-            if (row == null || _btnPrinterSetup == null)
+            if (row == null || _btnPrinterSetup == null || !FeatureGate.Has(FeaturePart.ManPhu))
                 return;
 
             int gap = (int)(8 * s);

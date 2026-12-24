@@ -53,6 +53,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             {
                 SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
                 ThemeManager.ThemeChanged += OnThemeChanged;
+                FeatureGate.Changed += OnFeaturesChanged;
             }
 
             RefreshFromConfig(session);
@@ -113,6 +114,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             {
                 try { SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged; } catch { }
                 try { ThemeManager.ThemeChanged -= OnThemeChanged; } catch { }
+                FeatureGate.Changed -= OnFeaturesChanged;
             }
 
             try { CloseWindowOnUi(); } catch { }
@@ -154,6 +156,12 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             PostToUi(ApplyWindowPolicyOnUi);
         }
 
+        /// <summary>Đổi gói khi app đang mở: nạp lại để đóng hoặc mở cửa sổ màn 2 theo phần MANPHU, TV.</summary>
+        private void OnFeaturesChanged(object sender, EventArgs e)
+        {
+            RefreshFromConfig();
+        }
+
         private void OnThemeChanged(object sender, EventArgs e)
         {
             try
@@ -180,7 +188,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                 return;
             }
 
-            bool enabled = SystemConfig.CoManHinhPhu;
+            bool enabled = SystemConfig.CoManHinhPhu && FeatureGate.Has(FeaturePart.ManPhu);
             Func<Screen[]> provider = ScreensProviderForTest;
             Screen[] screens = provider != null ? provider() : Screen.AllScreens;
             if (!enabled || screens == null || screens.Length < 2)

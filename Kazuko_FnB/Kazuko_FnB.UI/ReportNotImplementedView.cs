@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI
         internal Label MessageLabelForTest { get { return _messageLabel; } }
         internal Panel CardPanelForTest { get { return _card; } }
 
-        public ReportNotImplementedView(string reportTitle)
+        public ReportNotImplementedView(string reportTitle, string message = null)
         {
             DoubleBuffered = true;
             _titleFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 4f, FontStyle.Bold);
@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI
             _titleLabel.AutoSize = false;
             _titleLabel.TextAlign = ContentAlignment.BottomCenter;
 
-            _messageLabel.Text = ReportMenuConstants.NotImplementedMessage;
+            _messageLabel.Text = message ?? ReportMenuConstants.NotImplementedMessage;
             _messageLabel.Font = _messageFont;
             _messageLabel.AutoSize = false;
             _messageLabel.TextAlign = ContentAlignment.TopCenter;

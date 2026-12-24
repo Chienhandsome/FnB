@@ -266,7 +266,7 @@ namespace Kazuko_FnB.Services.Remote
 
             CustomerDisplayState st = _hub.GetState();
             CustomerDisplayContentOptions content = st != null ? st.Content : null;
-            if (content == null || !content.IdlePlaylistEnabled)
+            if (content == null || !content.IdlePlaylistEnabled || !FeatureGate.Has(FeaturePart.Tv))
             {
                 WriteCdJson(res, 403, CustomerDisplayJson.BuildErrorJson("Chưa bật chiếu danh sách phát lúc rảnh."));
                 return;
@@ -296,7 +296,7 @@ namespace Kazuko_FnB.Services.Remote
             CustomerDisplayState st = _hub.GetState();
             CustomerDisplayContentOptions content = st != null ? st.Content : null;
             DateTime now = DateTime.Now;
-            if (content == null || !content.IdlePlaylistEnabled)
+            if (content == null || !content.IdlePlaylistEnabled || !FeatureGate.Has(FeaturePart.Tv))
             {
                 WriteCdJson(res, 200, TvJson.BuildCdIdleJson(false, "", null, null, now));
                 return;

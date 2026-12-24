@@ -16,3 +16,11 @@ Spec [ban-theo-goi](../specs/ban-theo-goi/index.md), **Chiến duyệt 24/12/202
 - Chưa build, chưa mở app, chưa có ảnh màn. Mọi mục nghiệm thu G1–G17, N1–N7 chưa chạy.
 - Cột giá vốn, nợ, điểm trong từng mẫu báo cáo và mẫu in.
 - Trả món đã gửi bếp rồi thanh toán ngay: đọc mã thấy bếp có thể không được báo, chưa dựng lại.
+
+## Đợt 1 (24/12/2026): mã đã viết, CHƯA thử
+- Base `b5de078`, nhánh `claude/beautiful-joliot-3601bb`, chưa push. Claude tự viết.
+- Lõi: `FeatureGate.cs`, `FeatureMap.cs`; `MainForm.Features.cs` nhận gói mới khi app đang mở (đồng hồ 1 giây, đợi đóng hộp thoại).
+- Build Debug 0 lỗi; Test-Rules đạt. Chưa build Release, chưa mở app, chưa chạy G1-G17, chưa selftest.
+- Thử tiếp: key ký bằng cặp khóa tự tạo, nạp qua `LicenseGate.Configure`. Không ghi key thử vào ProgramData, tránh đè key thật của máy.
+- Để đợt 3: phần con trong màn Cơ bản (tab Định lượng, nợ/thẻ/điểm ở Khách hàng, kiểu trạm "Màn hình"), ép tắt công tắc, tiền, kho, nợ.
+- Chưa bán gói thấp trước khi xong đợt 3.

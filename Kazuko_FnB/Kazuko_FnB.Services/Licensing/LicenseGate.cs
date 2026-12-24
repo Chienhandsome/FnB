@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace Kazuko_FnB.Services
@@ -32,6 +33,7 @@ namespace Kazuko_FnB.Services
         private static DateTime _loadedDay;
         private static KeyInfo _cachedKey;
         private static int _cachedTrialDays = TrialRules.TrialDays;
+        private static HashSet<string> _grantedParts; // null = đủ chức năng; chỉ thay cả tập, không sửa tại chỗ
 
         public static void Configure(
             Func<KeyInfo> loadKey,
@@ -48,6 +50,7 @@ namespace Kazuko_FnB.Services
                 _loadedDay = DateTime.MinValue;
                 _cachedKey = null;
                 _cachedTrialDays = TrialRules.TrialDays;
+                _grantedParts = null;
             }
         }
 
@@ -115,6 +118,21 @@ namespace Kazuko_FnB.Services
                         return null;
                     EnsureLoadedLocked();
                     return _cachedKey;
+                }
+            }
+        }
+
+        /// <summary>Các phần gói đang dùng cho phép; null = đủ chức năng (docs/specs/ban-theo-goi). Hỏi qua FeatureGate.</summary>
+        internal static HashSet<string> GrantedParts
+        {
+            get
+            {
+                lock (Sync)
+                {
+                    if (!_configured)
+                        return null;
+                    EnsureLoadedLocked();
+                    return _grantedParts;
                 }
             }
         }
@@ -223,6 +241,19 @@ namespace Kazuko_FnB.Services
             _cachedTrialDays = _getTrialDaysLeft != null ? _getTrialDaysLeft() : TrialRules.TrialDays;
             _loadedDay = today;
             _loaded = true;
+            UpdateGrantedPartsLocked();
+        }
+
+        private static void UpdateGrantedPartsLocked()
+        {
+            // Đang khóa: màn khóa đã che hết, giữ nguyên gói cũ để mở khóa xong menu không nhảy qua lại.
+            if (Evaluate(_cachedKey, _cachedTrialDays) == AppLicenseState.Blocked)
+                return;
+            HashSet<string> next = FeatureGate.Resolve(_cachedKey);
+            if (FeatureGate.Same(_grantedParts, next))
+                return;
+            _grantedParts = next;
+            FeatureGate.NotifyChanged();
         }
     }
 }

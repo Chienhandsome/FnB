@@ -96,6 +96,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private static Control CreateViewCore(MenuNode node, UserSession session)
         {
+            if (!InPlan(node)) return NotInPlanView(node);
             // Mục lá của cây menu Báo cáo (SREPORT): nối KQKD / Chi tiết HĐ ngày / các báo cáo SQL đã làm; mục chưa làm mở panel thông báo.
             if (!string.IsNullOrEmpty(node.ReportId) && node.IsLeaf)
                 return CreateReportView(node, session, true);
@@ -465,7 +466,7 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Mở hộp thoại (modal) nếu mục này đã có màn thật; trả về true nếu đã xử lý.</summary>
         public static bool TryOpen(IWin32Window owner, MenuNode node, UserSession session)
         {
-            if (node == null) return false;
+            if (node == null || RefusedByPlan(owner, node)) return node != null;
             if (string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
             if (IsNewIncomeVoucher(node, session))
             {

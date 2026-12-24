@@ -56,7 +56,7 @@ namespace Kazuko_FnB.Services.CustomerDisplay
 
         public static bool IsConfiguredEnabled()
         {
-            return SystemConfig.CoCayHienThiGia && !string.IsNullOrWhiteSpace(SystemConfig.CongSuDung);
+            return SystemConfig.CoCayHienThiGia && FeatureGate.Has(FeaturePart.ManPhu) && !string.IsNullOrWhiteSpace(SystemConfig.CongSuDung);
         }
 
         /// <summary>Gọi sau khi thêm món thành công ở quầy: kiểu 2 dòng hiện món vừa thêm, kiểu 1 dòng hiện tổng bill.</summary>

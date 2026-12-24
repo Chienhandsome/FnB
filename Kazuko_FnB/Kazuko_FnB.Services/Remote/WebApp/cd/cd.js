@@ -440,10 +440,11 @@
       if (xhr.status === 0) { markPollFailure(); return; }
       if (xhr.status === 401) { handleRevoked(); return; }
       if (xhr.status === 304) { markPollSuccess(); return; }
-      if (xhr.status !== 200) { markPollFailure(); return; }
-
       var parsed = null;
       try { parsed = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status === 403 && parsed && parsed.data && parsed.data.notInPlan) { window.location.reload(); return; }
+      if (xhr.status !== 200) { markPollFailure(); return; }
+
       if (!parsed || !parsed.ok) { markPollFailure(); return; }
 
       markPollSuccess();

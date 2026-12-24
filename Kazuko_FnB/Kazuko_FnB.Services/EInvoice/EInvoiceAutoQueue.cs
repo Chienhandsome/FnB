@@ -186,7 +186,8 @@ namespace Kazuko_FnB.Services
         private void RunOnceCore(DateTime now, bool respectRunning)
         {
             // Đang khóa thì bỏ lượt, mở khóa là chạy tiếp (theo-kivaro/nghiep-vu.md §3).
-            if (LicenseGate.IsBlocked)
+            // Gói không có HĐĐT cũng vậy: hàng chờ giữ nguyên, nâng gói là xuất tiếp.
+            if (LicenseGate.IsBlocked || !FeatureGate.Has(FeaturePart.Hddt))
                 return;
             string dbPath = _databasePath;
             if (string.IsNullOrEmpty(dbPath))

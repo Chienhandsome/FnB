@@ -333,8 +333,12 @@ namespace Kazuko_FnB.UI.Touch
             LayoutVerticalButtons(
                 new[] { _btnGroupSystem, _btnGroupAdmin, _btnGroupReports, _btnGroupHelp },
                 sideW, bodyH, gap, s);
+            bool hasStock = FeatureGate.Has(FeaturePart.Kho);
+            _btnInventory.Visible = hasStock;
             LayoutVerticalButtons(
-                new[] { _btnService, _btnInventory, _btnQuickNote, _btnLogout },
+                hasStock
+                    ? new[] { _btnService, _btnInventory, _btnQuickNote, _btnLogout }
+                    : new[] { _btnService, _btnQuickNote, _btnLogout },
                 sideW, bodyH, gap, s);
 
             _footerPanel.Invalidate();

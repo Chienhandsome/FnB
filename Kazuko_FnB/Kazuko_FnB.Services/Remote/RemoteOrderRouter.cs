@@ -75,6 +75,12 @@ namespace Kazuko_FnB.Services.Remote
                     HandleLicenseBlocked(path, res);
                     return;
                 }
+                // Màn bếp, màn phụ, TV theo gói (docs/specs/ban-theo-goi). Gọi món, chuyển bàn, thu tiền luôn chạy.
+                if (!IsPathInPlan(path))
+                {
+                    HandleNotInPlan(path, res);
+                    return;
+                }
                 if (_kdsRouter != null && KdsRouter.IsKdsPath(path))
                 {
                     _kdsRouter.Handle(method, path, req, res);

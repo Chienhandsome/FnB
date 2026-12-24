@@ -171,6 +171,11 @@
       var parsed = null;
       try { parsed = JSON.parse(xhr.responseText); } catch (e) {}
 
+      if (xhr.status === 403 && parsed && parsed.data && parsed.data.notInPlan) {
+        win.location.reload();
+        return;
+      }
+
       if (xhr.status === 401) {
         if (parsed && parsed.unknown && !parsed.revoked) {
           handleUnknown();

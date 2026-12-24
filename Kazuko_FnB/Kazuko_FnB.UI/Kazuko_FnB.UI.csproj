@@ -1851,10 +1851,14 @@
     <Compile Include="MainForm.AppFoodPoller.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="MainForm.Features.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="MainForm.EInvoiceAuto.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.EInvoice.cs" />
+    <Compile Include="Dialogs\ScreenFactory.Features.cs" />
     <Compile Include="Dialogs\ServiceOrderDialogs.cs">
       <SubType>Form</SubType>
     </Compile>

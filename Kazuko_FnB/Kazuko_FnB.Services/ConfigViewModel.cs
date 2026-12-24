@@ -60,7 +60,8 @@ namespace Kazuko_FnB.Services
             AllItems = new List<ConfigItem>();
             foreach (ConfigItem it in _repo.LoadItems())
             {
-                if (!visible.Contains(it.GroupId) || NotShown.Contains(it.Name))
+                // Công tắc của phần chưa có trong gói: không hiện, không ghi, giá trị trong CSDL giữ nguyên.
+                if (!visible.Contains(it.GroupId) || NotShown.Contains(it.Name) || !FeatureMap.ShowsConfig(it.Name))
                     continue;
                 // SORTORDER chung nhóm: ô phụ (Tab 30) nằm ngay sau ô cha, giữ nguyên thứ tự từ DB.
                 _byGroup[it.GroupId].Add(it);

@@ -44,8 +44,9 @@ namespace Kazuko_FnB.UI
                 Controls.Add(card);
             }
             // Ô thống kê cuối trang (docs/specs/o-thong-ke-trang-chu/): "—" tới khi tải xong lần đầu.
-            foreach (string[] def in StatDefs)
+            for (int i = 0; i < StatDefs.Length; i++)
             {
+                string[] def = StatDefs[i];
                 var tile = new StatTile { Caption = def[0], Icon = IconCatalog.Named(def[1]) };
                 tile.Click += delegate (object sender, EventArgs e)
                 {
@@ -55,6 +56,9 @@ namespace Kazuko_FnB.UI
                         h(this, node);
                 };
                 _tiles.Add(tile);
+                if (!TileInPlan(i))
+                    continue; // vẫn giữ chỗ trong _tiles vì các ô được gọi theo số thứ tự
+                _shownTiles.Add(tile);
                 Controls.Add(tile);
             }
             if (menuRoots != null)
@@ -97,6 +101,14 @@ namespace Kazuko_FnB.UI
         }
 
         private readonly List<StatTile> _tiles = new List<StatTile>();
+        private readonly List<StatTile> _shownTiles = new List<StatTile>(); // bớt ô của phần chưa có trong gói
+
+        private static bool TileInPlan(int index)
+        {
+            return index == TileLowStock ? FeatureGate.Has(FeaturePart.Kho)
+                : index != TileDebt || FeatureGate.Has(FeaturePart.CongNo);
+        }
+
         private readonly Label _notice = new Label { Visible = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleCenter };
 
         /// <summary>Dải nhắc hạn key trên cùng Trang chủ (theo-kivaro/giao-dien.md §5); null thì ẩn.</summary>
@@ -358,19 +370,19 @@ namespace Kazuko_FnB.UI
             }
 
             // Hàng ô thống kê nhỏ ở cuối: 5 ô một hàng; màn hẹp thì 3 ô hàng trên, 2 ô hàng dưới (căn trái).
-            int tileCols = avail >= (int)(900 * s) ? _tiles.Count : 3;
-            int tileRows = (_tiles.Count + tileCols - 1) / tileCols;
+            int tileCols = avail >= (int)(900 * s) ? _shownTiles.Count : 3;
+            int tileRows = (_shownTiles.Count + tileCols - 1) / tileCols;
             int tileGap = gap;
             int tileH = (int)(68 * s * tileScale);
             if (apply)
             {
                 int tw = (avail - tileGap * (tileCols - 1)) / tileCols;
-                for (int t = 0; t < _tiles.Count; t++)
+                for (int t = 0; t < _shownTiles.Count; t++)
                 {
                     int row = t / tileCols, col = t % tileCols;
                     int tx = pad + col * (tw + tileGap);
                     int w = (col == tileCols - 1 && tileCols > 1) ? Math.Max(tw, pad + avail - tx) : tw;
-                    _tiles[t].SetBounds(tx + ox, y + row * (tileH + tileGap) + oy, w, tileH);
+                    _shownTiles[t].SetBounds(tx + ox, y + row * (tileH + tileGap) + oy, w, tileH);
                 }
             }
             return y + tileRows * tileH + (tileRows - 1) * tileGap + pad;
@@ -382,6 +394,8 @@ namespace Kazuko_FnB.UI
             {
                 _bannerFont.Dispose();
                 _statsLoader.Dispose();
+                foreach (StatTile t in _tiles)
+                    t.Dispose();
             }
             base.Dispose(disposing);
         }

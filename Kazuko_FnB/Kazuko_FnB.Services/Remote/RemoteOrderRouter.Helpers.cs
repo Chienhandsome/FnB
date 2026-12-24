@@ -100,6 +100,26 @@ namespace Kazuko_FnB.Services.Remote
                     "<meta http-equiv=\"refresh\" content=\"15\"><title>Kivaro FnB</title><p>" + LicenseBlockedText + "</p>");
         }
 
+        private static bool IsPathInPlan(string path)
+        {
+            if (KdsRouter.IsKdsPath(path))
+                return FeatureGate.Has(FeaturePart.Bep);
+            if (CustomerDisplayRouter.IsCustomerDisplayPath(path))
+                return FeatureGate.Has(FeaturePart.ManPhu);
+            return !TvRouter.IsTvPath(path) || FeatureGate.Has(FeaturePart.Tv);
+        }
+
+        /// <summary>Trang đang mở nhận notInPlan thì tự tải lại để hiện câu báo; trang báo tự hỏi lại mỗi 15 giây.</summary>
+        private static void HandleNotInPlan(string path, HttpListenerResponse res)
+        {
+            if (path.IndexOf("/api/", StringComparison.Ordinal) >= 0)
+                WriteJson(res, 403, false, new { notInPlan = true }, FeatureGate.RequireMessage);
+            else
+                WriteText(res, 403, "text/html; charset=utf-8",
+                    "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
+                    "<meta http-equiv=\"refresh\" content=\"15\"><title>Kivaro FnB</title><p>" + FeatureGate.RequireMessage + "</p>");
+        }
+
         private static string SerializeApi(bool ok, object data, string message)
         {
             return JsonConvert.SerializeObject(new { ok = ok, data = data, message = message ?? "" });

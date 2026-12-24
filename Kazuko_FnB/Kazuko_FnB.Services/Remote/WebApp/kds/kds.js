@@ -91,6 +91,10 @@
       }
       var parsed = null;
       try { parsed = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status === 403 && parsed && parsed.data && parsed.data.notInPlan) {
+        window.location.reload();
+        return;
+      }
       if (xhr.status === 401 && withAuth) {
         handleRevoked();
         callback({ handled: true, status: 401, json: parsed });

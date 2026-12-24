@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
 
@@ -23,6 +24,8 @@ namespace Kazuko_FnB.UI
 
         private readonly MenuModel _model;
         private readonly UserSession _session;
+        private IconToolbar _toolbar;
+        private EventHandler<MenuNode> _onClick;
         private readonly List<MenuNode> _defaults = new List<MenuNode>();
         // ID → nút: nút mặc định (giữ nhãn rút gọn) ưu tiên, còn lại lấy từ mục cuối của thanh menu.
         private readonly Dictionary<string, MenuNode> _known = new Dictionary<string, MenuNode>(StringComparer.Ordinal);
@@ -53,13 +56,23 @@ namespace Kazuko_FnB.UI
         public void Attach(IconToolbar toolbar, Form owner, Action<MenuNode> open)
         {
             toolbar.SetItems(Compose());
-            toolbar.ItemClicked += delegate (object s, MenuNode n)
+            _toolbar = toolbar;
+            _onClick = delegate (object s, MenuNode n)
             {
                 if (n.Id != CustomizeId)
                     open(n);
                 else if (Customize(owner))
                     toolbar.SetItems(Compose());
             };
+            toolbar.ItemClicked += _onClick;
+        }
+
+        /// <summary>Gỡ khỏi thanh trước khi gắn bộ nút dựng lại (đổi gói khi app đang mở).</summary>
+        public void Detach()
+        {
+            if (_toolbar != null)
+                _toolbar.ItemClicked -= _onClick;
+            _toolbar = null;
         }
 
         /// <summary>Toàn bộ nút để vẽ lên thanh.</summary>
@@ -89,6 +102,7 @@ namespace Kazuko_FnB.UI
                     if (!n.IsSeparator && !_known.ContainsKey(n.Id))
                         _known[n.Id] = n;
                 }
+                KeepKeysOutOfPlan(keys);
                 try
                 {
                     ToolbarSettings.Save(_session.DatabasePath, _session.UserId, keys);
@@ -104,6 +118,29 @@ namespace Kazuko_FnB.UI
                     return false;
                 }
                 return true;
+            }
+        }
+
+        /// <summary>
+        /// Nút đã ghim thuộc phần chưa có trong gói không hiện ở hộp tùy chỉnh, nên trả lại vào danh sách lưu
+        /// (sau nút đứng trước nó) để nâng gói là hiện lại.
+        /// </summary>
+        private void KeepKeysOutOfPlan(List<string> keys)
+        {
+            List<string> saved = ToolbarSettings.Load(_session.DatabasePath, _session.UserId);
+            if (saved == null)
+                return;
+            string previous = null;
+            foreach (string key in saved)
+            {
+                if (key == ToolbarSettings.Separator)
+                    continue;
+                if (!FeatureMap.AllowsMenu(key) && !keys.Contains(key))
+                {
+                    int at = previous == null ? -1 : keys.IndexOf(previous);
+                    keys.Insert(previous == null ? 0 : at < 0 ? keys.Count : at + 1, key);
+                }
+                previous = key;
             }
         }
 
