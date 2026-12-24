@@ -8,6 +8,7 @@ Spec [theo-kivaro](../specs/theo-kivaro/index.md), Chiến duyệt 24/12/2026. C
 - **Dữ liệu (3):** nút Xuất dữ liệu ở màn khóa; điền thông tin cửa hàng vào cấu hình còn trống.
 - **Thương hiệu (4):** tên, logo, bảng màu Kivaro mặc định, nút phẳng; tiền `12,000` (gõ chấm hay phẩy vẫn là dấu thập phân); cổng 8240–8260 tự nhảy; chân hóa đơn "Powered by KIVARO"; câu lỗi bỏ chữ kỹ thuật, chi tiết ở `%LOCALAPPDATA%\Kivaro FnB\Logs`.
 - **Bộ cài (5):** `installer/KivaroFnB.iss`, AppId `{E83A74E9-…}` **không bao giờ đổi**; `SafetyBackup` sao lưu trước khi nâng cấp cột và trước khi gỡ; `SingleInstance` mỗi chế độ mở một lần; app đang chạy thì không cho cài đè hoặc gỡ.
+- **Màn đăng nhập theo mẫu Salon/Beauty/Nail (24/12, `f93645c`):** khung kính mờ gọn bên phải (`LoginForm.Layout.cs`, `Controls/FrostedCard.cs`), nút Thoát, bỏ thanh trên (Chiến sửa). Thử ngầm ở 125%: hai trang, báo sai mật khẩu, Thoát, Esc. Chờ ảnh nền FnB (`Assets/login-bg.jpg`, thêm vào csproj); chưa xem ở 100% và 150%.
 
 ## Đã kiểm
 - Key trên bản Release đã làm rối (AC26): số liệu KV §11 đúng, bỏ qua `KIVARO_KEY_URL`/`KIVARO_KEY_XML`. Máy chủ giả đủ trạng thái (đợt 1, 2). Xuất dữ liệu đối chiếu lệch 0 trên 2 bản chép DB.
