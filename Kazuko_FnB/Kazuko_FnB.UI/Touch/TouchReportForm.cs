@@ -128,6 +128,7 @@ namespace Kazuko_FnB.UI.Touch
 
             _preview.ToolbarVisible = false;
             _preview.StatusbarVisible = false;
+            _preview.UIStyle = FastReport.Utils.UIStyle.Office2007Silver;
             view.Dock = DockStyle.Fill;
             _previewHost.Controls.Add(view);
 
@@ -192,8 +193,59 @@ namespace Kazuko_FnB.UI.Touch
             return button;
         }
 
+        /// <summary>
+        /// Vùng quanh trang giấy và viền trang theo bảng màu (mặc định của FastReport là nền đen, viền vàng).
+        /// Mỗi lần tải dữ liệu FastReport tạo vùng xem mới nên phải gọi lại.
+        /// </summary>
+        private void ApplyPreviewTheme()
+        {
+            Color back = TouchPalette.MapBackground;
+            _preview.PageBorderColor = TouchPalette.TableTileBorder;
+            _preview.ActivePageBorderColor = TouchPalette.TableTileBorder;
+            PaintWorkspaces(_preview, back);
+        }
+
+        // Thư viện không mở thuộc tính màu nền vùng xem, chỉ có 4 trường protected (chuyển sắc trên, dưới).
+        // Không thấy trường (đổi bản thư viện) thì giữ nền xám nhạt của kiểu Office2007Silver.
+        private static readonly System.Reflection.FieldInfo[] WorkspaceColorFields =
+        {
+            WorkspaceColorField("FColor1"), WorkspaceColorField("FColor2"),
+            WorkspaceColorField("FColor3"), WorkspaceColorField("FColor4")
+        };
+
+        private static System.Reflection.FieldInfo WorkspaceColorField(string name)
+        {
+            return typeof(DevComponents.DotNetBar.PanelX).GetField(
+                name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        }
+
+        // Nền đã vẽ được thư viện giữ lại thành ảnh; phải bỏ ảnh đó thì màu mới mới hiện.
+        private static readonly System.Reflection.MethodInfo WorkspaceCacheReset =
+            typeof(DevComponents.DotNetBar.PanelX).GetMethod("DisposeThemeCachedBitmap",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        private static void PaintWorkspaces(Control root, Color back)
+        {
+            foreach (Control child in root.Controls)
+            {
+                if (child is DevComponents.DotNetBar.PanelX)
+                {
+                    foreach (System.Reflection.FieldInfo field in WorkspaceColorFields)
+                    {
+                        if (field != null)
+                            field.SetValue(child, back);
+                    }
+                    if (WorkspaceCacheReset != null)
+                        WorkspaceCacheReset.Invoke(child, null);
+                    child.Invalidate();
+                }
+                PaintWorkspaces(child, back);
+            }
+        }
+
         private void FitPage()
         {
+            ApplyPreviewTheme();
             _preview.ZoomPageWidth();
             UpdatePageLabel();
         }

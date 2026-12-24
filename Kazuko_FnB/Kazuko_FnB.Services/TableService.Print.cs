@@ -88,6 +88,7 @@ namespace Kazuko_FnB.Services
         /// Thực hiện phần nghiệp vụ DB của "In tạm tính" (§3.7, §4, goc-PrintInvoice-nhahang):
         /// kiểm quyền InTamTinh, kiểm bill chưa thanh toán + DuLieuHoaDonOk, kiểm SoLanInTamTinhToiDa,
         /// tăng SOLANINTAMTINH + ghi INTAMTINHLUC, ghi lưu vết TLUUVET (InBill), đọc lại dữ liệu mới từ CSDL.
+        /// Ghi nhận TRƯỚC khi in như app gốc để không có giấy nào ra mà không được đếm; in không ra thì gọi UndoTempPrint.
         /// </summary>
         public TempPrintPrepareResult PrepareAndRecordTempPrint(
             string billId,
@@ -148,6 +149,7 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
+                DateTime? previousTime = ServicePrintRepository.LoadTempPrintTimeIn(conn, tx, billId);
                 int updated = ServicePrintRepository.IncrementTempPrintIn(conn, tx, billId, actor.UserId, serverNow);
                 if (updated != 1)
                 {
@@ -178,11 +180,49 @@ namespace Kazuko_FnB.Services
                 {
                     Ok = true,
                     NewTempPrintCount = currentTempPrints + 1,
+                    PreviousTempPrintTime = previousTime,
+                    Actor = actor,
                     Document = doc
                 };
             });
 
             return outcome ?? TempPrintPrepareResult.Fail("Không thể in tạm tính hóa đơn.");
+        }
+
+        /// <summary>
+        /// Bỏ lần in tạm tính vừa ghi nhận khi chắc chắn không có gì được in ra (không có máy in, mẫu lỗi, người dùng hủy).
+        /// Bill đã thanh toán thì giữ nguyên. Có ghi lưu vết.
+        /// </summary>
+        public void UndoTempPrint(string billId, TempPrintPrepareResult recorded)
+        {
+            if (string.IsNullOrEmpty(billId) || recorded == null || !recorded.Ok)
+                return;
+
+            UserSession actor = recorded.Actor ?? _session;
+            PrintRepo().RunInTransaction((conn, tx) =>
+            {
+                DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
+                int updated = ServicePrintRepository.DecrementTempPrintIn(
+                    conn, tx, billId, recorded.NewTempPrintCount, recorded.PreviousTempPrintTime, actor.UserId, serverNow);
+                if (updated == 0)
+                    return;
+
+                ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
+                _activityLogger.WriteBatch(conn, tx, new[]
+                {
+                    new ActivityLogRequest
+                    {
+                        FunctionName = ActivityConstants.FuncSuDungDichVu,
+                        Kind = ActivityKind.InBill,
+                        BillId = billId,
+                        TableName = bill == null ? "" : bill.TableName,
+                        Note = "In tạm tính hóa đơn " + (bill == null ? "" : bill.Name) + " không ra giấy, không tính lần " + recorded.NewTempPrintCount,
+                        Account = actor.UserName,
+                        UserId = actor.UserId,
+                        Time = serverNow
+                    }
+                });
+            });
         }
 
         /// <summary>

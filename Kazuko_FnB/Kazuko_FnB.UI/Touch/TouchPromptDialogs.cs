@@ -130,7 +130,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnOk.Click += delegate { TryConfirm(); };
 
             _btnCancel.Font = _btnFont;
-            _btnCancel.FillColor = TouchPalette.DangerButtonBack;
+            _btnCancel.FillColor = TouchPalette.NeutralButtonBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
@@ -280,7 +280,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnYes.Click += delegate { DialogResult = DialogResult.OK; Close(); };
 
             _btnNo.Font = _btnFont;
-            _btnNo.FillColor = TouchPalette.DangerButtonBack;
+            _btnNo.FillColor = TouchPalette.NeutralButtonBack;
             _btnNo.ForeColor = TouchPalette.TextLight;
             _btnNo.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 

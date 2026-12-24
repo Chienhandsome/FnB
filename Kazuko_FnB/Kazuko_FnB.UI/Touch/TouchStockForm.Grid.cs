@@ -135,7 +135,7 @@ namespace Kazuko_FnB.UI.Touch
                         cells[i] = FieldText(r, columns[i].FieldName);
                     tile.Cells = cells;
                     if (r.StockQuantity < 0m)
-                        tile.ForeColor = TouchPalette.NumpadCancelBack;
+                        tile.ForeColor = TouchPalette.TotalHighlightFore;
                 }
                 tiles.Add(tile);
             }

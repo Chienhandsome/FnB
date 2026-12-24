@@ -102,7 +102,7 @@ namespace Kazuko_FnB.Theme
         // G9 Chọn bàn (chuyển/gộp — goc-chon-ban.jpg)
         public static Color PickTableBackground { get { return Strong; } }
         public static Color PickRefreshBack { get { return Main; } }
-        public static Color PickCancelBack { get { return T.Danger; } }
+        public static Color PickCancelBack { get { return T.Neutral; } }
 
         // G8 Xác nhận thanh toán (goc-thanh-toan.jpg)
         public static Color PayBackground { get { return Dark; } }
@@ -119,7 +119,7 @@ namespace Kazuko_FnB.Theme
         public static Color PayTempPrintBack { get { return TempPrint; } }
         public static Color PayClosePrintBack { get { return T.Success; } }
         public static Color PayCloseNoPrintBack { get { return Main; } }
-        public static Color PayCancelBack { get { return T.Danger; } }
+        public static Color PayCancelBack { get { return T.Neutral; } }
 
         // G10 Đang mở (goc-dang-mo.jpg) và hộp chọn số lượng Chuyển hóa đơn
         public static Color OpenBillTileBack { get { return Main; } }
@@ -176,12 +176,12 @@ namespace Kazuko_FnB.Theme
         public static Color LineEditTransferBack { get { return Main; } }
         public static Color LineEditNoteBack { get { return Main; } }
         public static Color LineEditDiscountBack { get { return Main; } }
-        public static Color LineEditCancelBack { get { return T.Danger; } }
+        public static Color LineEditCancelBack { get { return T.Neutral; } }
         public static Color NumpadHeaderBack { get { return Main; } }
         public static Color NumpadKeyBack { get { return Strong; } }
         public static Color NumpadBackspaceBack { get { return T.Neutral; } }
         public static Color NumpadOkBack { get { return T.Success; } }
-        public static Color NumpadCancelBack { get { return T.Danger; } }
+        public static Color NumpadCancelBack { get { return T.Neutral; } }
 
         // Nút chung và bàn phím cảm ứng
         public static Color PrimaryButtonBack { get { return Main; } }

@@ -87,7 +87,7 @@ namespace Kazuko_FnB.UI.Touch
             _keyboard.AttachTarget(delegate { return _password; });
             _keyboard.CloseRequested += delegate { _keyboard.Visible = false; };
 
-            StyleButton(_btnExecute, TouchPalette.NumpadCancelBack, Execute);
+            StyleButton(_btnExecute, TouchPalette.DangerButtonBack, Execute);
             StyleButton(_btnCancel, TouchPalette.NeutralButtonBack, Close);
 
             _built = true;

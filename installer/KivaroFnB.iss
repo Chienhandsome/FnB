@@ -38,49 +38,17 @@ AppMutex=KivaroFnB-dang-chay
 CloseApplications=no
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-
-[Messages]
-SetupAppTitle=Cài đặt
-SetupWindowTitle=Cài đặt - %1
-UninstallAppTitle=Gỡ cài đặt
-UninstallAppFullTitle=Gỡ cài đặt %1
-ButtonBack=< Quay lại
-ButtonNext=Tiếp tục >
-ButtonInstall=Cài đặt
-ButtonOK=Đồng ý
-ButtonCancel=Hủy
-ButtonYes=Có
-ButtonNo=Không
-ButtonFinish=Hoàn tất
-ButtonBrowse=Chọn...
-WelcomeLabel1=Cài đặt [name]
-WelcomeLabel2=Chương trình sẽ được cài vào máy này.%n%nKhông cần cài thêm Firebird hay phần mềm nào khác. Lần chạy đầu tiên, chương trình sẽ hỏi bạn muốn lưu dữ liệu ở đâu.
-SelectDirDesc=Chọn nơi cài đặt chương trình.
-SelectDirLabel3=Chương trình sẽ được cài vào thư mục sau.
-SelectDirBrowseLabel=Bấm Tiếp tục để dùng thư mục này, hoặc bấm Chọn để đổi thư mục khác.
-SelectTasksDesc=Chọn các việc cần làm thêm.
-SelectTasksLabel2=Chọn các việc muốn làm khi cài [name], rồi bấm Tiếp tục.
-ReadyLabel1=Sẵn sàng cài đặt.
-ReadyLabel2a=Bấm Cài đặt để bắt đầu.
-InstallingLabel=Vui lòng chờ trong khi [name] được cài vào máy.
-FinishedHeadingLabel=Đã cài xong [name]
-FinishedLabelNoIcons=Đã cài xong [name].
-FinishedLabel=Đã cài xong [name]. Bạn có thể mở chương trình từ biểu tượng vừa tạo.
-ClickFinish=Bấm Hoàn tất để thoát.
-ConfirmUninstall=Bạn có chắc muốn gỡ %1 và các thành phần của nó?%n%nDữ liệu bán hàng của bạn (tệp .FDB) sẽ được giữ nguyên.
-SetupAppRunningError=%1 đang chạy.%n%nHãy đóng phần mềm (kể cả biểu tượng ở khay đồng hồ), rồi bấm Đồng ý để tiếp tục, hoặc Hủy để thoát.
-UninstallAppRunningError=%1 đang chạy.%n%nHãy đóng phần mềm (kể cả biểu tượng ở khay đồng hồ), rồi bấm Đồng ý để tiếp tục, hoặc Hủy để thoát.
-UninstalledAll=Đã gỡ %1 khỏi máy. Dữ liệu của bạn vẫn được giữ nguyên.
+; Mọi chữ của trình cài và trình gỡ nằm trong Vietnamese.isl.
+Name: "vietnamese"; MessagesFile: "Vietnamese.isl"
 
 [CustomMessages]
-english.DesktopIcon=Tạo thư mục Kivaro FnB ngoài màn hình (Desktop)
-english.LaunchApp=Mở Kivaro FnB ngay
-english.DirNotWritable=Không ghi được vào thư mục:%n%1%n%nThư mục này cần quyền quản trị (ví dụ C:\Program Files). Chương trình cần ghi tệp cấu hình cạnh tệp chạy, nên hãy chọn thư mục khác, ví dụ:%n%2
-english.NeedNet48=Chương trình cần .NET Framework 4.8. Máy này chưa có.%n%nWindows 10 (bản 1903 trở lên) và Windows 11 đã có sẵn. Với Windows cũ hơn, hãy cài .NET Framework 4.8 từ trang Microsoft rồi chạy lại bộ cài.
+vietnamese.DesktopIcon=Tạo thư mục Kivaro FnB ngoài màn hình (Desktop)
+vietnamese.LaunchApp=Mở Kivaro FnB ngay
+vietnamese.DirNotWritable=Không ghi được vào thư mục:%n%1%n%nThư mục này cần quyền quản trị (ví dụ C:\Program Files). Chương trình cần ghi tệp cấu hình cạnh tệp chạy, nên hãy chọn thư mục khác, ví dụ:%n%2
+vietnamese.NeedNet48=Chương trình cần .NET Framework 4.8. Máy này chưa có.%n%nWindows 10 (bản 1903 trở lên) và Windows 11 đã có sẵn. Với Windows cũ hơn, hãy cài .NET Framework 4.8 từ trang Microsoft rồi chạy lại bộ cài.
 
-english.BackupNotRun=Chưa gỡ vì không chạy được bước sao lưu dữ liệu.
-english.UninstallStopped=Đã dừng gỡ. Phần mềm và dữ liệu vẫn còn nguyên.
+vietnamese.BackupNotRun=Chưa gỡ vì không chạy được bước sao lưu dữ liệu.
+vietnamese.UninstallStopped=Đã dừng gỡ. Phần mềm và dữ liệu vẫn còn nguyên.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

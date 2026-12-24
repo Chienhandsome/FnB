@@ -290,6 +290,40 @@ namespace Kazuko_FnB.Data
                 "@Now", serverNow, "@U", actorId ?? "", "@B", billId);
         }
 
+        /// <summary>Đọc INTAMTINHLUC hiện tại của bill (null = chưa in tạm tính lần nào).</summary>
+        public static DateTime? LoadTempPrintTimeIn(FbConnection conn, FbTransaction tx, string billId)
+        {
+            return ReadDateTime(DbHelper.Scalar(conn, tx,
+                "SELECT INTAMTINHLUC FROM TDONHANG WHERE ID = @B", "@B", billId));
+        }
+
+        /// <summary>
+        /// Bớt đúng một lần in tạm tính đã ghi nhận mà in không ra. Chỉ trả lại giờ in cũ khi chưa có lần in nào khác chen vào
+        /// (số lần vẫn bằng <paramref name="recordedCount"/>).
+        /// </summary>
+        public static int DecrementTempPrintIn(
+            FbConnection conn,
+            FbTransaction tx,
+            string billId,
+            int recordedCount,
+            DateTime? previousTime,
+            string actorId,
+            DateTime serverNow)
+        {
+            const string where = "WHERE ID = @B AND COALESCE(DATHANHTOAN, 0) = 0 AND COALESCE(SOLANINTAMTINH, 0) ";
+            int updated = DbHelper.Exec(conn, tx,
+                "UPDATE TDONHANG SET SOLANINTAMTINH = SOLANINTAMTINH - 1, " +
+                "INTAMTINHLUC = @Prev, USERMODIFIEDID = @U, TIMEMODIFIED = @Now " + where + "= @N",
+                "@Prev", previousTime.HasValue ? (object)previousTime.Value : null,
+                "@U", actorId ?? "", "@Now", serverNow, "@B", billId, "@N", recordedCount);
+            if (updated > 0)
+                return updated;
+            return DbHelper.Exec(conn, tx,
+                "UPDATE TDONHANG SET SOLANINTAMTINH = SOLANINTAMTINH - 1, " +
+                "USERMODIFIEDID = @U, TIMEMODIFIED = @Now " + where + "> 0",
+                "@U", actorId ?? "", "@Now", serverNow, "@B", billId);
+        }
+
         /// <summary>Tìm bill đã thanh toán gần nhất (ưu tiên đúng bàn đang chọn, nếu không có thì gần nhất toàn hệ thống).</summary>
         public string FindLatestPaidBillId(string preferredTableId)
         {

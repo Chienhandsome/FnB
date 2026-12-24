@@ -71,12 +71,8 @@ namespace Kazuko_FnB.UI
             }
 
             // Bàn chuyển ngay sang trạng thái "Đã in tạm tính" (ResolveTableStatus theo SOLANINTAMTINH > 0).
-            _currentBill = _service.LoadBill(_currentBill.Id);
-            _tableMap.ReloadAll();
-            _currentTable = _tableMap.FindTable(_currentTable.Id);
-            if (_currentTable != null)
-                _tableMap.SelectTableVisual(_currentTable.Id);
-            RenderCurrentBill();
+            string billId = _currentBill.Id;
+            ReloadCurrentBillAndTable();
 
             IKitchenPrinterStore store = KitchenPrinterStoreForTest ?? KitchenPrintCoordinator.CreateDefaultPrinterStore();
             _invoicePrintCoordinator.PrintTempBill(
@@ -90,6 +86,23 @@ namespace Kazuko_FnB.UI
                 PrintTemplatePickerForTest,
                 PrintTemplateLoaderForTest,
                 delegate (string msg) { LastPrintMessageForTest = msg; });
+
+            if (_invoicePrintCoordinator.UndoTempPrintIfNoOutput(
+                this, _service, billId, prep, PrintOutputHandlerForTest,
+                delegate (string msg) { LastPrintMessageForTest = msg; }))
+                ReloadCurrentBillAndTable();
+        }
+
+        private void ReloadCurrentBillAndTable()
+        {
+            if (_currentBill == null || _currentTable == null)
+                return;
+            _currentBill = _service.LoadBill(_currentBill.Id);
+            _tableMap.ReloadAll();
+            _currentTable = _tableMap.FindTable(_currentTable.Id);
+            if (_currentTable != null)
+                _tableMap.SelectTableVisual(_currentTable.Id);
+            RenderCurrentBill();
         }
 
         private void DoReprintBill()

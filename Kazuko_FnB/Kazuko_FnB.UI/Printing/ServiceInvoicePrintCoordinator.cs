@@ -19,6 +19,7 @@ namespace Kazuko_FnB.UI.Printing
     internal sealed class ServiceInvoicePrintCoordinator
     {
         private bool _isBusy;
+        private bool _mayHaveOutput;
 
         public bool IsBusy
         {
@@ -124,6 +125,36 @@ namespace Kazuko_FnB.UI.Printing
                 recordMessage: recordMessage);
         }
 
+        /// <summary>
+        /// Gọi ngay sau <see cref="PrintTempBill"/>: chắc chắn chưa có gì được in, xem trước hay xuất ra thì bỏ lần in đã ghi nhận.
+        /// Đã ra một phần (hỏng ở liên sau, đứt giữa chừng) thì vẫn tính. Trả true khi đã bỏ lần in.
+        /// </summary>
+        public bool UndoTempPrintIfNoOutput(
+            Control hostControl,
+            TableService service,
+            string billId,
+            TempPrintPrepareResult recorded,
+            IPrintOutputHandler outputOverride,
+            Action<string> recordMessage)
+        {
+            if (_isBusy || _mayHaveOutput)
+                return false;
+            try
+            {
+                service.UndoTempPrint(billId, recorded);
+                return true;
+            }
+            catch (DataAccessException ex)
+            {
+                ReportError(
+                    hostControl == null ? null : hostControl.FindForm(),
+                    outputOverride ?? new WinFormsPrintOutputHandler(),
+                    recordMessage,
+                    "Phiếu tạm tính chưa in được nhưng không bỏ được trạng thái \"Đã in tạm tính\" của bàn: " + UserError.Text(ex));
+                return false;
+            }
+        }
+
         public bool ReprintPaidBill(
             Control hostControl,
             Control triggerButton,
@@ -199,6 +230,7 @@ namespace Kazuko_FnB.UI.Printing
             if (_isBusy)
                 return false;
 
+            _mayHaveOutput = false;
             IPrintOutputHandler output = outputOverride ?? new WinFormsPrintOutputHandler();
             IWin32Window owner = hostControl == null ? null : hostControl.FindForm();
             if (doc == null)
@@ -338,7 +370,10 @@ namespace Kazuko_FnB.UI.Printing
                     bool ok = true;
                     for (int c = 0; c < copies; c++)
                     {
-                        if (!PrintWorkflowService.Execute(owner, selection, job, output))
+                        bool copyOutput;
+                        bool copyOk = PrintWorkflowService.Execute(owner, selection, job, output, out copyOutput);
+                        _mayHaveOutput |= copyOutput;
+                        if (!copyOk)
                         {
                             ok = false;
                             break;

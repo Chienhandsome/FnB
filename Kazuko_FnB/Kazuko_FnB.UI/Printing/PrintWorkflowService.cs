@@ -16,6 +16,19 @@ namespace Kazuko_FnB.UI.Printing
             PrintJobData job,
             IPrintOutputHandler output)
         {
+            bool mayHaveOutput;
+            return Execute(owner, selection, job, output, out mayHaveOutput);
+        }
+
+        /// <param name="mayHaveOutput">true khi đã xem trước, đã xuất file, đã in, hoặc lỗi giữa chừng lúc đang gửi máy in.</param>
+        public static bool Execute(
+            IWin32Window owner,
+            PrintSelectionResult selection,
+            PrintJobData job,
+            IPrintOutputHandler output,
+            out bool mayHaveOutput)
+        {
+            mayHaveOutput = false;
             if (selection == null || selection.Template == null || output == null)
                 return false;
 
@@ -33,7 +46,7 @@ namespace Kazuko_FnB.UI.Printing
                 switch (selection.Action)
                 {
                     case PrintActionKind.Preview:
-                        return RunGuarded(owner, output, templateName, "xem trước", delegate
+                        return mayHaveOutput = RunGuarded(owner, output, templateName, "xem trước", delegate
                         {
                             string title = job != null && !string.IsNullOrWhiteSpace(job.PreviewTitle)
                                 ? job.PreviewTitle
@@ -42,16 +55,27 @@ namespace Kazuko_FnB.UI.Printing
                         });
 
                     case PrintActionKind.Print:
-                        return RunGuarded(owner, output, templateName, "in ra máy in", delegate
+                        bool interrupted = false;
+                        bool printed = RunGuarded(owner, output, templateName, "in ra máy in", delegate
                         {
-                            output.PrintToPrinter(preparedReport, selection.Template, selection.PrinterName);
+                            try
+                            {
+                                output.PrintToPrinter(preparedReport, selection.Template, selection.PrinterName);
+                            }
+                            catch (PrintInterruptedException)
+                            {
+                                interrupted = true;
+                                throw;
+                            }
                         });
+                        mayHaveOutput = printed || interrupted;
+                        return printed;
 
                     case PrintActionKind.ExportExcel:
-                        return ExecuteExport(owner, preparedReport, selection.Template, job, output, PrintActionKind.ExportExcel);
+                        return mayHaveOutput = ExecuteExport(owner, preparedReport, selection.Template, job, output, PrintActionKind.ExportExcel);
 
                     case PrintActionKind.ExportPdf:
-                        return ExecuteExport(owner, preparedReport, selection.Template, job, output, PrintActionKind.ExportPdf);
+                        return mayHaveOutput = ExecuteExport(owner, preparedReport, selection.Template, job, output, PrintActionKind.ExportPdf);
 
                     default:
                         return false;

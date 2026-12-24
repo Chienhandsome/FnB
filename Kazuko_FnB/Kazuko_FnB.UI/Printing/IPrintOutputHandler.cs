@@ -23,6 +23,12 @@ namespace Kazuko_FnB.UI.Printing
         void ShowInfo(IWin32Window owner, string message);
     }
 
+    /// <summary>Lỗi xảy ra khi đã bắt đầu gửi lệnh in: có thể một phần giấy đã ra, nên không được coi là chưa in.</summary>
+    internal sealed class PrintInterruptedException : Exception
+    {
+        public PrintInterruptedException(Exception inner) : base(inner.Message, inner) { }
+    }
+
     /// <summary>Triển khai mặc định trên WinForms dùng cho app thật.</summary>
     internal sealed class WinFormsPrintOutputHandler : IPrintOutputHandler
     {
@@ -36,13 +42,25 @@ namespace Kazuko_FnB.UI.Printing
         {
             if (PrinterSettings.InstalledPrinters.Count == 0)
                 throw new InvalidOperationException("Không tìm thấy máy in nào được cài đặt trên máy.");
+            var ps = new PrinterSettings();
             if (!string.IsNullOrWhiteSpace(printerName))
+                ps.PrinterName = printerName;
+            if (!ps.IsValid)
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(printerName)
+                    ? "Máy in mặc định của Windows không hợp lệ hoặc chưa sẵn sàng."
+                    : "Máy in '" + printerName + "' không hợp lệ hoặc chưa sẵn sàng.");
+            try
             {
-                var ps = new PrinterSettings { PrinterName = printerName };
-                if (!ps.IsValid)
-                    throw new InvalidOperationException("Máy in '" + printerName + "' không hợp lệ hoặc chưa sẵn sàng.");
+                FastReportEngine.PrintPrepared(preparedReport, printerName);
             }
-            FastReportEngine.PrintPrepared(preparedReport, printerName);
+            catch (InvalidPrinterException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new PrintInterruptedException(ex);
+            }
         }
 
         public string PromptSaveFile(IWin32Window owner, PrintActionKind exportKind, string defaultFileName)

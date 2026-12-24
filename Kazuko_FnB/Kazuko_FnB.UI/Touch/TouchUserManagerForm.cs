@@ -73,7 +73,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnManage = Button("QUẢN LÝ", TouchPalette.NeutralButtonBack, ShowGroupMenu);
             _btnAdd = Button("THÊM MỚI", TouchPalette.NumpadOkBack, delegate { EditUser(null); });
             _btnEdit = Button("SỬA", TouchPalette.NeutralButtonBack, delegate { if (SelectedUser != null) EditUser(SelectedUser); });
-            _btnDelete = Button("XÓA", TouchPalette.NumpadCancelBack, DeleteUser);
+            _btnDelete = Button("XÓA", TouchPalette.DangerButtonBack, DeleteUser);
             _btnExit = Button("THOÁT", TouchPalette.NumpadCancelBack, Close);
 
             Controls.AddRange(new Control[] { _lblTitle, _lblGroups, _groups, _lblUsers, _users, _right,

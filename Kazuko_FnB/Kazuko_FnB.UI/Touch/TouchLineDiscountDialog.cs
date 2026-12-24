@@ -163,7 +163,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnOk.Click += delegate { TryConfirm(); };
 
             _btnCancel.Font = _titleFont;
-            _btnCancel.FillColor = TouchPalette.DangerButtonBack;
+            _btnCancel.FillColor = TouchPalette.NeutralButtonBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 

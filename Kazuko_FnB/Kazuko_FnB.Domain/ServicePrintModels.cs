@@ -185,6 +185,10 @@ namespace Kazuko_FnB.Domain
         public string RequiredFunctionId { get; set; }
         public string ErrorMessage { get; set; }
         public int NewTempPrintCount { get; set; }
+        /// <summary>INTAMTINHLUC trước lần in này; dùng để trả lại khi in lỗi (UndoTempPrint).</summary>
+        public DateTime? PreviousTempPrintTime { get; set; }
+        /// <summary>Người thực hiện lần in (kể cả người đăng nhập lại để đủ quyền).</summary>
+        public UserSession Actor { get; set; }
         public ServiceInvoicePrintDocument Document { get; set; }
 
         public static TempPrintPrepareResult Fail(string msg)

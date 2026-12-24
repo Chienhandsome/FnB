@@ -346,15 +346,13 @@ namespace Kazuko_FnB.UI.Touch
                 DialogResult res = _choiceResults[i];
                 btn.ForeColor = t.OnPrimary;
                 if (_customButtons)
-                    btn.FillColor = res == DialogResult.OK ? t.Primary : t.TextMuted;
+                    btn.FillColor = res == DialogResult.OK ? t.Primary : t.Neutral;
                 else if (_kind == MessageBoxButtons.OK)
                     btn.FillColor = t.Primary;
                 else if (res == DialogResult.OK || res == DialogResult.Yes)
                     btn.FillColor = t.Success;
-                else if (res == DialogResult.No || (_kind == MessageBoxButtons.OKCancel && res == DialogResult.Cancel))
-                    btn.FillColor = t.Danger;
                 else
-                    btn.FillColor = t.TextMuted;
+                    btn.FillColor = t.Neutral;
                 btn.Invalidate();
             }
 

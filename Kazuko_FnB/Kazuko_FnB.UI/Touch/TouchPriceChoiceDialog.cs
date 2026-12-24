@@ -178,7 +178,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnW96 = Math.Min(MaxBtnW96, Math.Max(MinBtnW96, maxPrefW96));
 
             _btnCancel.Font = _cancelFont;
-            _btnCancel.FillColor = TouchPalette.DangerButtonBack;
+            _btnCancel.FillColor = TouchPalette.NeutralButtonBack;
             _btnCancel.ForeColor = TouchPalette.TextLight;
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             Controls.Add(_btnCancel);

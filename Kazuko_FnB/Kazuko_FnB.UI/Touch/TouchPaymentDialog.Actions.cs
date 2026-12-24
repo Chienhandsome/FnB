@@ -290,7 +290,6 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
 
-            TempPrinted = true;
             IKitchenPrinterStore store = KitchenPrinterStoreForTest ?? KitchenPrintCoordinator.CreateDefaultPrinterStore();
             _invoicePrintCoordinator.PrintTempBill(
                 this,
@@ -303,6 +302,11 @@ namespace Kazuko_FnB.UI.Touch
                 null,
                 PrintTemplateLoaderForTest,
                 delegate (string msg) { LastPrintMessageForTest = msg; });
+
+            if (!_invoicePrintCoordinator.UndoTempPrintIfNoOutput(
+                this, _service, _ctx.PrimaryBillId, prep, PrintOutputHandlerForTest,
+                delegate (string msg) { LastPrintMessageForTest = msg; }))
+                TempPrinted = true;
         }
 
         internal void TriggerSubmitForTest(bool printAfterClose)
