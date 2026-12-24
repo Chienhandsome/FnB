@@ -37,6 +37,6 @@ namespace Kazuko_FnB.UI
 {
     internal static class AppVersion
     {
-        public const string Number = "1.1.1";
+        public const string Number = "1.1.2";
     }
 }
