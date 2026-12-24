@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI.Touch
         private void RefreshChromeTexts()
         {
             _lblHeader.Text = TouchMenuCatalog.BuildHeaderTitle(_session);
-            _lblLicense.Text = TouchMenuCatalog.BuildLicenseStatusText(_installDate);
+            _lblLicense.Text = TouchMenuCatalog.BuildLicenseStatusText();
             _lblUser.Text = TouchMenuCatalog.BuildUserStatusText(_session);
             _lblDatabase.Text = TouchMenuCatalog.BuildDatabaseStatusText(_session);
         }

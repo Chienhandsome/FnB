@@ -27,7 +27,6 @@ namespace Kazuko_FnB.UI.Touch
         private static readonly object BackSentinel = new object();
 
         private readonly UserSession _session;
-        private readonly DateTime _installDate = InstallDate.GetOrCreate();
         private readonly List<MenuNode> _folderStack = new List<MenuNode>();
         private readonly bool _built;
 

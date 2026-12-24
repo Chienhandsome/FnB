@@ -69,9 +69,6 @@ namespace Kazuko_FnB
             if (args.Length >= 3 && args[0] == "--render-screen")
                 return RenderScreen(args);
 
-            // Ghi ngày cài ngay lần mở app đầu tiên, kể cả khi chưa đăng nhập.
-            InstallDate.GetOrCreate();
-
             if (UI.Touch.TouchModeRunner.IsTouchArgs(args))
                 return UI.Touch.TouchModeRunner.Run(settings);
 

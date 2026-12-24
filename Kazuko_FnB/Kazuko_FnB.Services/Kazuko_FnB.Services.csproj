@@ -64,9 +64,9 @@
     <Compile Include="TableSplitRules.cs" />
     <Compile Include="StockDocumentService.ReturnLink.cs" />
     <Compile Include="DebtService.SupplierPay.cs" />
-    <Compile Include="Licensing\LicenseKeys.cs" />
+    <Compile Include="Licensing\KivaroKey.cs" />
     <Compile Include="Licensing\LicenseGate.cs" />
-    <Compile Include="Licensing\LicenseCodec.cs" />
+    <Compile Include="Licensing\TrialStore.cs" />
     <Compile Include="EInvoice\Bkav\BkavClient.cs" />
     <Compile Include="EInvoice\Bkav\BkavCrypto.cs" />
     <Compile Include="EInvoice\Bkav\BkavEInvoiceProvider.cs" />

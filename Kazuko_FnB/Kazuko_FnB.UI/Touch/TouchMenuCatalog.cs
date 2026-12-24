@@ -142,9 +142,9 @@ namespace Kazuko_FnB.UI.Touch
             return shopName + "  —  " + appTitle;
         }
 
-        public static string BuildLicenseStatusText(DateTime installDate)
+        public static string BuildLicenseStatusText()
         {
-            return LicenseGate.StatusText(installDate);
+            return LicenseGate.StatusText();
         }
 
         public static string BuildUserStatusText(UserSession session)

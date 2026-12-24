@@ -34,7 +34,6 @@ namespace Kazuko_FnB.UI
         private readonly AppStatusBar _status = new AppStatusBar();
         private readonly Timer _clock = new Timer();
         private readonly Dictionary<string, Control> _views = new Dictionary<string, Control>();
-        private readonly DateTime _installDate = InstallDate.GetOrCreate();
         private QuickAccessView _home;
         private bool _closingConfirmed;
 

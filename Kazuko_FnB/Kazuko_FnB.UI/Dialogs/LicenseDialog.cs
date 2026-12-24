@@ -2,42 +2,36 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
-using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Trợ giúp ▸ Đăng ký bản quyền. (docs/specs/kich-hoat-ban-quyen).
+    /// Trợ giúp ▸ Đăng ký bản quyền (tạm cho đợt 1 theo-kivaro; đợt 2 làm lại hẳn màn khai báo/chờ/dán key).
     /// </summary>
     internal sealed class LicenseDialog : ThemedDialog, IScreenPreview
     {
         private const int ContentWidth = 520;
-        private const int ContentHeight = 262;
+        private const int ContentHeight = 236;
         private const int LabelWidth = 112;
 
-        private readonly UserSession _session;
         private readonly ThemedTabControl _tabs = new ThemedTabControl { Dock = DockStyle.Fill };
         private readonly TabPage _register = new TabPage("Đăng ký bản quyền");
         private readonly TabPage _buy = new TabPage("Mua key thế nào");
-        private readonly TextBox _name = new TextBox();
-        private readonly TextBox _unit = new TextBox();
         private readonly TextBox _machine = new TextBox { ReadOnly = true };
-        private readonly TextBox _key = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical };
-        private readonly LinkLabel _fromConfig = new LinkLabel { Text = "Lấy thông tin từ cấu hình", AutoSize = true };
-        private readonly FlatButton _show = new FlatButton { Text = "Xem" };
+        private readonly TextBox _key = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical };
+        private readonly FlatButton _copy = new FlatButton { Text = "Sao chép" };
         private readonly FlatButton _load = new FlatButton { Text = "Nạp file..." };
 
         public LicenseDialog(UserSession session)
             : base("Đăng ký bản quyền", "Phiên bản: " + AppVersion + "     Ngày phát hành: " + ProductInfo.ReleaseDate,
                    ContentWidth + 40, ContentHeight + 180)
         {
-            _session = session;
             Text = "Đăng ký";
 
             CancelButton = AddButton("Đóng", null, delegate { Close(); });
@@ -50,8 +44,8 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(_tabs);
             // Chỉ đo được trang tab sau khi form đã nạp.
             Load += delegate { FitTabs(_tabs, _register, ContentWidth, ContentHeight); };
-            Shown += delegate { _name.Focus(); };
-            ShowRegistered();
+            Shown += delegate { _key.Focus(); };
+            _machine.Text = KivaroKey.MachineCode();
         }
 
         internal static string AppVersion
@@ -72,24 +66,22 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             _register.Controls.Add(new Label
             {
-                Text = "Mời bạn điền thông tin nhận được từ email chúng tôi gửi",
+                Text = "Trạng thái: " + LicenseGate.StatusText(),
                 AutoSize = false,
                 Bounds = new Rectangle(Px(12), Px(10), Px(ContentWidth - 24), Px(24))
             });
 
             int full = ContentWidth - LabelWidth - 24;
-            AddRow("Họ và tên", _name, 44, full);
-            AddRow("Đơn vị", _unit, 80, full);
-            AddRow("Mã máy", _machine, 116, full - 88);
-            AddRow("Mã đăng ký", _key, 152, full - 108);
-            _key.Height = Px(60);
+            AddRow("Mã máy", _machine, 44, full - 108);
+            AddRow("Mã đăng ký", _key, 84, full - 108);
+            _key.Height = Px(128);
 
-            _show.Bounds = new Rectangle(Px(ContentWidth - 12 - 80), Px(112), Px(80), Px(34));
-            _show.Radius = Px(7);
-            _show.Click += delegate { ShowMachineCode(); };
-            _register.Controls.Add(_show);
+            _copy.Bounds = new Rectangle(Px(ContentWidth - 12 - 100), Px(40), Px(100), Px(34));
+            _copy.Radius = Px(7);
+            _copy.Click += delegate { CopyMachineCode(); };
+            _register.Controls.Add(_copy);
 
-            _load.Bounds = new Rectangle(Px(ContentWidth - 12 - 100), Px(152), Px(100), Px(34));
+            _load.Bounds = new Rectangle(Px(ContentWidth - 12 - 100), Px(84), Px(100), Px(34));
             _load.Radius = Px(7);
             _load.Click += delegate
             {
@@ -98,10 +90,6 @@ namespace Kazuko_FnB.UI.Dialogs
                     _key.Text = code;
             };
             _register.Controls.Add(_load);
-
-            _fromConfig.Location = new Point(Px(LabelWidth + 12), Px(228));
-            _fromConfig.LinkClicked += delegate { FillFromConfig(); };
-            _register.Controls.Add(_fromConfig);
         }
 
         private void AddRow(string label, TextBox box, int top, int width)
@@ -159,34 +147,20 @@ namespace Kazuko_FnB.UI.Dialogs
                 lines.Add(new[] { label, value });
         }
 
-        private void ShowMachineCode()
+        private void CopyMachineCode()
         {
-            string code = MachineCode.Get();
-            if (code.Length == 0)
-            {
-                Msg.Warning(this, "Không lấy được mã máy.");
-                return;
-            }
-            _machine.Text = code;
+            string code = _machine.Text;
+            if (string.IsNullOrEmpty(code))
+                code = _machine.Text = KivaroKey.MachineCode();
             _machine.Focus();
             _machine.SelectAll();
-        }
-
-        private void FillFromConfig()
-        {
             try
             {
-                var info = new PrintTemplateRepository(_session.DatabasePath).LoadCompanyInfo();
-                _name.Text = info.CompanyName ?? "";
-                _unit.Text = info.CompanyAddress ?? "";
+                if (!string.IsNullOrEmpty(code))
+                    Clipboard.SetText(code);
             }
-            catch (ArgumentException ex)
+            catch (ExternalException)
             {
-                Msg.Error(this, "Không đọc được cấu hình: " + ex.Message);
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không đọc được cấu hình: " + ex.Message);
             }
         }
 
@@ -201,36 +175,12 @@ namespace Kazuko_FnB.UI.Dialogs
             _key.Focus();
         }
 
-        private void ShowRegistered()
-        {
-            LicenseInfo license = LicenseGate.Current;
-            if (license == null)
-                return;
-            _name.Text = license.Name;
-            _unit.Text = license.Unit;
-            _machine.Text = license.MachineCode;
-            _key.Text = LicenseStore.Load().Trim();
-            _name.ReadOnly = _unit.ReadOnly = _key.ReadOnly = true;
-            _fromConfig.Visible = false;
-        }
-
-        protected override void ApplyDialogTheme()
-        {
-            base.ApplyDialogTheme();
-            ThemeTokens t = ThemeManager.Current;
-            // Liên kết dùng màu chữ của theme (gạch chân sẵn) để đọc được trên mọi bảng màu.
-            _fromConfig.LinkColor = t.Text;
-            _fromConfig.ActiveLinkColor = t.Primary;
-        }
-
         public void Preview(string option)
         {
             if (option == "buy")
                 _tabs.SelectedTab = _buy;
             else if (option == "code")
-                ShowMachineCode();
-            else if (option == "config")
-                FillFromConfig();
+                _machine.Text = KivaroKey.MachineCode();
         }
     }
 }

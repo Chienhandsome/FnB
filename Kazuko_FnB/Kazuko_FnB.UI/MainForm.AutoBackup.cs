@@ -38,7 +38,7 @@ namespace Kazuko_FnB.UI
         {
             if (!string.IsNullOrEmpty(_autoBackupStatusText))
                 return _autoBackupStatusText;
-            return LicenseGate.StatusText(_installDate);
+            return LicenseGate.StatusText();
         }
 
         private void StartAutoBackupIfEligible()

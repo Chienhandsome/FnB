@@ -57,26 +57,41 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Các dòng thông tin (nhãn, giá trị); nhãn null là dòng chữ chạy hết bề ngang.</summary>
         internal static List<string[]> InfoRows()
         {
-            int days = LicenseGate.DaysLeft(InstallDate.GetOrCreate());
-            LicenseInfo license = LicenseGate.Current;
+            KeyInfo key = LicenseGate.Current;
+            AppLicenseState state = LicenseGate.State;
+            int days = LicenseGate.TrialDaysLeft;
             const string day = "dd/MM/yyyy";
             CultureInfo invariant = CultureInfo.InvariantCulture;
             string foot = ProductInfo.Copyright;
             if (ProductInfo.Email.Length > 0)
                 foot += "     Email: " + ProductInfo.Email;
+
+            string shop = key != null && key.Valid && !string.IsNullOrWhiteSpace(key.Customer)
+                ? key.Customer
+                : NotRegistered;
+            string expiry;
+            if (key != null && key.Valid && key.ExpiresUtc.HasValue)
+            {
+                DateTime local = DateTime.SpecifyKind(key.ExpiresUtc.Value, DateTimeKind.Utc).ToLocalTime();
+                expiry = local.ToString(day, invariant);
+            }
+            else if (state == AppLicenseState.Trial)
+            {
+                expiry = "Còn " + days + " ngày dùng thử";
+            }
+            else
+            {
+                expiry = NotRegistered;
+            }
+
             return new List<string[]>
             {
                 new[] { "Phiên bản", LicenseDialog.AppVersion },
                 new[] { "Ngày phát hành", ProductInfo.ReleaseDate },
                 new[] { null, RegistrationCaption },
-                new[] { "Họ và tên", license == null ? NotRegistered : license.Name },
-                new[] { "Đơn vị", license == null ? NotRegistered : license.Unit },
-                new[] { "Mã đăng ký", license != null ? "Đã đăng ký ngày " + license.IssueDate.ToString(day, invariant)
-                    : days > 0 ? "Bạn còn " + days + " ngày dùng thử." : "Đã hết hạn dùng thử." },
-                new[] { "Phiên bản", license == null ? "Dùng thử" : "Bản quyền vĩnh viễn" },
-                new[] { "Bảo hành", license == null ? NotRegistered
-                    : license.WarrantyEnd < DateTime.Today ? "Đã hết bảo hành"
-                    : "Đến " + license.WarrantyEnd.ToString(day, invariant) },
+                new[] { "Cửa hàng", shop },
+                new[] { "Hạn dùng", expiry },
+                new[] { "Trạng thái", LicenseGate.StatusText() },
                 new[] { null, foot }
             };
         }

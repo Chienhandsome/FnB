@@ -1,6 +1,6 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
@@ -9,68 +9,44 @@ using Kazuko_FnB.UI.Dialogs;
 
 namespace Kazuko_FnB.UI.Touch
 {
-    /// <summary>Đăng ký bản quyền bản cảm ứng: cùng hành vi LicenseDialog.</summary>
+    /// <summary>Đăng ký bản quyền bản cảm ứng: tạm cho đợt 1 theo-kivaro, cùng hành vi LicenseDialog.</summary>
     internal sealed class TouchLicenseForm : TouchFormShell
     {
-        private readonly UserSession _session;
-        private readonly TextBox _name;
-        private readonly TextBox _unit;
         private readonly TextBox _machine;
         private readonly TextBox _key;
 
         public TouchLicenseForm(UserSession session)
             : base("ĐĂNG KÝ BẢN QUYỀN", true)
         {
-            _session = session;
-            AddMessage("Phiên bản: " + LicenseDialog.AppVersion + "     Ngày phát hành: " + ProductInfo.ReleaseDate);
-            _name = AddField("HỌ VÀ TÊN");
-            _unit = AddField("ĐƠN VỊ");
-            _machine = AddField("MÃ MÁY", readOnly: true, side: CreateSideButton("XEM", ShowMachineCode));
+            AddMessage("Phiên bản: " + LicenseDialog.AppVersion + "     Ngày phát hành: " + ProductInfo.ReleaseDate
+                + "     " + LicenseGate.StatusText());
+            _machine = AddField("MÃ MÁY", readOnly: true, side: CreateSideButton("SAO CHÉP", CopyMachineCode));
+            _machine.Text = KivaroKey.MachineCode();
             _key = AddField("MÃ ĐĂNG KÝ");
-            // Nhiều dòng để dán mã bị ngắt dòng không mất phần sau.
+            // Nhiều dòng, giữ nguyên xuống dòng cho key 3 dòng KIVARO-LICENSE-1.
             _key.Multiline = true;
+            _key.AcceptsReturn = true;
+            _key.ScrollBars = ScrollBars.Vertical;
 
             AddButton("THOÁT", TouchPalette.NumpadCancelBack, Close);
-            AddButton("LẤY TỪ CẤU HÌNH", TouchPalette.NeutralButtonBack, FillFromConfig);
             AddButton("MUA KEY THẾ NÀO", TouchPalette.NeutralButtonBack, ShowHowToBuy);
             AddButton("NẠP TỪ FILE", TouchPalette.NeutralButtonBack, LoadFile);
             AddButton("CẬP NHẬT", TouchPalette.NumpadOkBack, Submit);
             FinishBuild();
-            LicenseInfo license = LicenseGate.Current;
-            if (license != null)
-            {
-                _name.Text = license.Name;
-                _unit.Text = license.Unit;
-                _machine.Text = license.MachineCode;
-                _key.Text = LicenseStore.Load().Trim();
-                _name.ReadOnly = _unit.ReadOnly = _key.ReadOnly = true;
-            }
         }
 
-        private void ShowMachineCode()
+        private void CopyMachineCode()
         {
-            string code = MachineCode.Get();
-            if (code.Length == 0)
-                Msg.Warning(this, "Không lấy được mã máy.");
-            else
-                _machine.Text = code;
-        }
-
-        private void FillFromConfig()
-        {
+            string code = _machine.Text;
+            if (string.IsNullOrEmpty(code))
+                code = _machine.Text = KivaroKey.MachineCode();
             try
             {
-                var info = new PrintTemplateRepository(_session.DatabasePath).LoadCompanyInfo();
-                _name.Text = info.CompanyName ?? "";
-                _unit.Text = info.CompanyAddress ?? "";
+                if (!string.IsNullOrEmpty(code))
+                    Clipboard.SetText(code);
             }
-            catch (ArgumentException ex)
+            catch (ExternalException)
             {
-                Msg.Error(this, "Không đọc được cấu hình: " + ex.Message);
-            }
-            catch (DataAccessException ex)
-            {
-                Msg.Error(this, "Không đọc được cấu hình: " + ex.Message);
             }
         }
 

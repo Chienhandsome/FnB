@@ -42,7 +42,6 @@
   <ItemGroup>
     <Compile Include="SplitTableModels.cs" />
     <Compile Include="SupplierPayModels.cs" />
-    <Compile Include="LicenseModels.cs" />
     <Compile Include="AppFoodModels.cs" />
     <Compile Include="AppFoodReportModels.cs" />
     <Compile Include="ProvinceModels.cs" />

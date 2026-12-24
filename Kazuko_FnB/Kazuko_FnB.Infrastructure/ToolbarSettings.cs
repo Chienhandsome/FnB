@@ -7,7 +7,7 @@ using System.Text;
 namespace Kazuko_FnB.Infrastructure
 {
     /// <summary>
-    /// Thanh công cụ do người dùng chọn: một file trong %APPDATA%\KazukoFnB cho mỗi cặp (CSDL, tài khoản).
+    /// Thanh công cụ do người dùng chọn: một file trong %APPDATA%\Kivaro FnB cho mỗi cặp (CSDL, tài khoản).
     /// Dòng đầu là phiên bản, mỗi dòng sau là ID mục menu hoặc <see cref="Separator"/>.
     /// </summary>
     public static class ToolbarSettings

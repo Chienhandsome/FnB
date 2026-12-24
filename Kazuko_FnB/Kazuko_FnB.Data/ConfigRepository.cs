@@ -159,6 +159,40 @@ namespace Kazuko_FnB.Data
             }
         }
 
+        public const string KivaroTrialConfigName = "KivaroTrial";
+
+        /// <summary>Đọc dòng ẩn mốc dùng thử (NAME = 'KivaroTrial') trong SCONFIG; null nếu chưa có.</summary>
+        public string LoadTrialMarker()
+        {
+            return DbHelper.Read(_databasePath, delegate (FbConnection conn)
+            {
+                object v = DbHelper.Scalar(conn, null,
+                    "SELECT FIRST 1 TEXTVALUE FROM SCONFIG WHERE NAME = @N",
+                    "@N", KivaroTrialConfigName);
+                return DbHelper.Str(v);
+            });
+        }
+
+        /// <summary>Ghi dòng ẩn mốc dùng thử (NAME = 'KivaroTrial', DATATYPE = 1, CAPTION/SCONFIGGROUPID để NULL).</summary>
+        public void SaveTrialMarker(string value, string userId)
+        {
+            string uid = string.IsNullOrEmpty(userId) ? "system" : userId;
+            DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
+            {
+                DateTime now = DbHelper.Now();
+                int updated = DbHelper.Exec(conn, tx,
+                    "UPDATE SCONFIG SET DATATYPE = 1, TEXTVALUE = @V, TIMEMODIFIED = @T, USERMODIFIEDID = @U WHERE NAME = @N",
+                    "@V", value ?? "", "@T", now, "@U", uid, "@N", KivaroTrialConfigName);
+                if (updated == 0)
+                {
+                    DbHelper.Exec(conn, tx,
+                        "INSERT INTO SCONFIG (ID, NAME, DATATYPE, TEXTVALUE, STATUS, USERCREATEDID, TIMECREATED) " +
+                        "VALUES (@I, @N, 1, @V, 30, @U, @T)",
+                        "@I", DbHelper.NewId(), "@N", KivaroTrialConfigName, "@V", value ?? "", "@U", uid, "@T", now);
+                }
+            });
+        }
+
         /// <summary>
         /// Ghi các thay đổi trong MỘT transaction, theo NAME. Khóa chưa có dòng thì bỏ qua (không tự tạo).
         /// Trả về số khóa đã ghi.

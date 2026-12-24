@@ -122,6 +122,7 @@ namespace Kazuko_FnB.UI.Touch
 
                 AppSession.Current = session;
                 SystemConfig.Reload(session.DatabasePath);
+                LicenseUi.OnLoggedIn(session);
 
                 using (Control displayHost = CreateCustomerDisplayUiHost())
                 {

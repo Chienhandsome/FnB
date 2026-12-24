@@ -19,7 +19,7 @@ namespace Kazuko_FnB.Services
     }
 
     /// <summary>
-    /// Lưu cấu hình máy in bếp vào file cục bộ trong %LOCALAPPDATA%\KazukoFnB\kitchen-printers.dat
+    /// Lưu cấu hình máy in bếp vào file cục bộ trong %LOCALAPPDATA%\Kivaro FnB\kitchen-printers.dat
     /// (thay thế EasyReg của app gốc mà không sửa registry hay CSDL).
     /// </summary>
     public sealed class FileKitchenPrinterStore : IKitchenPrinterStore
@@ -38,7 +38,7 @@ namespace Kazuko_FnB.Services
             {
                 string dir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "KazukoFnB");
+                    "Kivaro FnB");
                 _filePath = Path.Combine(dir, "kitchen-printers.dat");
             }
         }

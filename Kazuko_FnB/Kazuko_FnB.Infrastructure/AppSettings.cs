@@ -8,7 +8,7 @@ using System.Text;
 namespace Kazuko_FnB.Infrastructure
 {
     /// <summary>
-    /// Cấu hình theo người dùng Windows, lưu ở %APPDATA%\KazukoFnB\settings.txt.
+    /// Cấu hình theo người dùng Windows, lưu ở %APPDATA%\Kivaro FnB\settings.txt.
     /// Mật khẩu ghi nhớ mã hóa bằng DPAPI (chỉ đúng tài khoản Windows này giải mã được).
     /// </summary>
     public sealed class AppSettings
@@ -38,7 +38,7 @@ namespace Kazuko_FnB.Infrastructure
             get
             {
                 return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KazukoFnB");
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Kivaro FnB");
             }
         }
 

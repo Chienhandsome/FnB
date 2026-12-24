@@ -6,20 +6,20 @@ using System.Security.Principal;
 namespace Kazuko_FnB.Services
 {
     /// <summary>
-    /// Thư mục dữ liệu mặc định: %ProgramData%\KAZUKO FnB\Data (spec thu-muc-data-mac-dinh).
+    /// Thư mục dữ liệu mặc định: %ProgramData%\Kivaro FnB\Data (spec theo-kivaro/bo-cai.md §1).
     /// DATA.FDB và các tệp phụ (_HDDT, _TRAM, _APPFOOD) nằm cạnh nhau; sao lưu mặc định vào Data\Backup.
     /// </summary>
     public static class AppPaths
     {
         public const string DefaultDatabaseFileName = "DATA.FDB";
 
-        /// <summary>%ProgramData%\KAZUKO FnB. Thư mục "Data" nằm trong đây (quy ước chung của sao lưu: &lt;gốc&gt;\Data\Backup).</summary>
+        /// <summary>%ProgramData%\Kivaro FnB. Thư mục "Data" nằm trong đây (quy ước chung của sao lưu: &lt;gốc&gt;\Data\Backup).</summary>
         public static string DefaultRoot
         {
             get
             {
                 return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "KAZUKO FnB");
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Kivaro FnB");
             }
         }
 
@@ -54,6 +54,37 @@ namespace Kazuko_FnB.Services
             }
         }
 
+        /// <summary>Đường dẫn có trùng với thư mục gốc mặc định (%ProgramData%\Kivaro FnB).</summary>
+        public static bool IsDefaultRoot(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
+            try
+            {
+                string dir = Path.GetFullPath(path.Trim()).TrimEnd('\\');
+                string root = Path.GetFullPath(DefaultRoot).TrimEnd('\\');
+                return string.Equals(dir, root, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Tạo thư mục gốc mặc định (%ProgramData%\Kivaro FnB) và cấp nhóm Users quyền Modify (kế thừa)
+        /// trước khi ghi key hoặc mốc dùng thử. Trả null nếu xong; trả lời cảnh báo nếu chưa cấp được quyền.
+        /// </summary>
+        public static string EnsureDefaultRootDirectory()
+        {
+            string root = DefaultRoot;
+            return EnsureUsersModify(root, new[] { root });
+        }
+
         /// <summary>
         /// Tạo thư mục data mặc định và cấp nhóm Users quyền Modify (kế thừa) để tài khoản Windows khác ghi được.
         /// Trả null nếu xong; trả lời cảnh báo ngắn nếu thư mục đã tạo nhưng chưa cấp được quyền.
@@ -62,15 +93,20 @@ namespace Kazuko_FnB.Services
         public static string EnsureDefaultDataDirectory()
         {
             string dir = DefaultDataDirectory;
-            Directory.CreateDirectory(dir);
+            return EnsureUsersModify(dir, new[] { DefaultRoot, dir });
+        }
+
+        private static string EnsureUsersModify(string targetDir, string[] grantDirs)
+        {
+            Directory.CreateDirectory(targetDir);
             try
             {
                 // Thư mục có thể do chỗ khác tạo trước (ví dụ sao lưu tự động): chỉ bỏ qua khi Users đã đủ quyền.
-                if (UsersCanModify(new DirectoryInfo(dir)))
+                if (UsersCanModify(new DirectoryInfo(targetDir)))
                     return null;
 
                 var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
-                foreach (string d in new[] { DefaultRoot, dir })
+                foreach (string d in grantDirs)
                 {
                     var info = new DirectoryInfo(d);
                     DirectorySecurity sec = info.GetAccessControl();
