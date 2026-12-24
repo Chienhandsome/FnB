@@ -41,6 +41,13 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && LicenseExpiry.Notice(new KeyInfo(), today) == null);
         }
 
+        private static void ShopInfoTests()
+        {
+            Check("Đổ cấu hình: chỉ đè ô trống hoặc chữ mẫu",
+                ShopInfoFiller.IsReplaceable("CompanyName", " ") && ShopInfoFiller.IsReplaceable("CompanyName", "(TÊN CÔNG TY)")
+                && !ShopInfoFiller.IsReplaceable("CompanyName", "Quán A") && !ShopInfoFiller.IsReplaceable("CompanyPhone", "(TÊN CÔNG TY)"));
+        }
+
         private static string BadField(IDictionary<string, string> good, string field, string value)
         {
             var d = new Dictionary<string, string>(good);

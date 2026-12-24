@@ -31,6 +31,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "sys.password", session => new ChangePasswordDialog(session) },
                 { "help.license", session => new RegisterForm(false, false) },
                 { "preview.register.touch", session => new RegisterForm(true, false) },
+                { "preview.export", session => new ExportDataForm(false, session.DatabasePath) },
+                { "preview.export.touch", session => new ExportDataForm(true, session.DatabasePath) },
                 { "preview.lock", session => new LockForm(false) },
                 { "preview.lock.touch", session => new LockForm(true) },
                 { "help.about", session => new AboutDialog(session) },

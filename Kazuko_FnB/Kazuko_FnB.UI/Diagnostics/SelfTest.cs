@@ -680,7 +680,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             VoucherTrashTests(db);
             DefaultStationTests(db);
             KivaroKeyTests(db);
-            RegistrationTests();
+            RegistrationTests(); ShopInfoTests();
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
@@ -17,6 +18,7 @@ namespace Kazuko_FnB.UI
         private static string _databasePath;
         private static string _userId;
         private static bool _loggedIn;
+        private static UserSession _session;
 
         public static KivaroKey Key
         {
@@ -47,8 +49,38 @@ namespace Kazuko_FnB.UI
                 _databasePath = session != null ? session.DatabasePath : null;
                 _userId = session != null ? session.UserId : null;
                 _loggedIn = true;
+                _session = session;
             }
             LicenseGate.Refresh();
+            FillShopInfo(false);
+        }
+
+        public static void OnLoggedOut()
+        {
+            lock (StateLock)
+                _session = null;
+        }
+
+        /// <summary>
+        /// Đổ thông tin khai báo vào Cấu hình của CSDL đang đăng nhập. Chưa đăng nhập hoặc không có quyền thì lần
+        /// đăng nhập sau làm; lỗi không được chặn đăng nhập hay việc gửi khai báo.
+        /// </summary>
+        public static void FillShopInfo(bool justSent)
+        {
+            UserSession session;
+            lock (StateLock)
+                session = _session;
+            KivaroKey key = Key;
+            if (session == null || !key.Registered)
+                return;
+            try
+            {
+                ShopInfoFiller.Apply(session, key.Sent, justSent);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("Chưa điền được thông tin cửa hàng: " + ex.Message);
+            }
         }
 
         /// <summary>

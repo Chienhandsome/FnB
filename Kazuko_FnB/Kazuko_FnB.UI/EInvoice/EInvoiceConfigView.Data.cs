@@ -278,6 +278,9 @@ namespace Kazuko_FnB.UI
                 {
                     row.Box.Placeholder = f.Placeholder ?? "";
                     row.Box.Text = sameProvider ? (c.Get(f.Key) ?? "") : "";
+                    // Cấu hình mới: điền sẵn mã số thuế đã khai báo với Kivaro (theo-kivaro/nghiep-vu.md §7).
+                    if (c == null && f.Key == UnsupportedEInvoiceProvider.KeyTaxCode)
+                        row.Box.Text = ShopInfoFiller.ShopTaxCode(_session.DatabasePath);
                 }
             }
             if (EInvoiceConfigRules.IsBkav(p))

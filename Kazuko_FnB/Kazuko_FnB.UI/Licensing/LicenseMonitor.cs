@@ -79,6 +79,8 @@ namespace Kazuko_FnB.UI
         {
             _promptsEnabled = on;
             _promptsPending = on;
+            if (!on)
+                LicenseUi.OnLoggedOut();
         }
 
         public static void RequestPoll()

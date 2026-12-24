@@ -2067,6 +2067,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LicenseUi.cs" />
+    <Compile Include="Licensing\ExportDataForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Licensing\ExportExcelWriter.cs" />
     <Compile Include="Licensing\IBusyForm.cs" />
     <Compile Include="Licensing\LicenseMonitor.cs" />
     <Compile Include="Licensing\LicenseReminders.cs" />

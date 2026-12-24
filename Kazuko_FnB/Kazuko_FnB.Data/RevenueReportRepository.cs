@@ -174,22 +174,8 @@ namespace Kazuko_FnB.Data
             return DbHelper.Read(_databasePath, conn =>
             {
                 string sql =
-                    "SELECT " +
-                    "D.ID, D.DMATHANGID, " +
-                    "D.TENHANG, " +
-                    "U.NAME AS DVT, " +
-                    "D.SLXUATCHUAQUYDOI, " +
-                    "D.DONGIA, " +
-                    "D.TILEGIAMGIA, " +
-                    "D.THANHTIEN, " +
-                    "D.NOTE " +
-                    "FROM TDONHANGCHITIET D " +
-                    "LEFT JOIN DMATHANG M ON M.ID = D.DMATHANGID " +
-                    "LEFT JOIN DDONVITINH U ON U.ID = D.DDONVITINHID " +
-                    "WHERE D.TDONHANGID = @BillId " +
-                    "AND COALESCE(D.XUATVATTU, 0) = 0 " +
-                    "AND COALESCE(M.DLOAIMATHANGID, '') <> @MatType " +
-                    "AND COALESCE(D.COMBOPARENTID, '') = '' " +
+                    LineSelect +
+                    "WHERE D.TDONHANGID = @BillId " + LineFilter +
                     "ORDER BY D.TIMECREATED, D.ID";
 
                 DataTable dt = DbHelper.Table(conn, null, sql,
@@ -198,22 +184,66 @@ namespace Kazuko_FnB.Data
 
                 var list = new List<RevenueBillLine>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
-                {
-                    list.Add(new RevenueBillLine
-                    {
-                        Id = DbHelper.Str(r["ID"]) ?? "",
-                        ProductId = DbHelper.Str(r["DMATHANGID"]) ?? "",
-                        ItemName = DbHelper.Str(r["TENHANG"]) ?? "",
-                        UnitName = DbHelper.Str(r["DVT"]) ?? "",
-                        Quantity = ReadDecimal(r["SLXUATCHUAQUYDOI"]),
-                        UnitPrice = ReadDecimal(r["DONGIA"]),
-                        DiscountRate = ReadDecimal(r["TILEGIAMGIA"]),
-                        Amount = ReadDecimal(r["THANHTIEN"]),
-                        Note = DbHelper.Str(r["NOTE"]) ?? ""
-                    });
-                }
+                    list.Add(ReadLine(r));
                 return list;
             });
+        }
+
+        /// <summary>
+        /// Chi tiết của mọi bill trong phạm vi, đọc một lượt cho việc xuất dữ liệu (theo-kivaro/nghiep-vu.md §8);
+        /// cùng câu chọn, điều kiện và thứ tự với <see cref="LoadBillLines"/>. Khóa là ID bill.
+        /// </summary>
+        public Dictionary<string, List<RevenueBillLine>> LoadLinesByBill(BillReportScope scope)
+        {
+            return DbHelper.Read(_databasePath, conn =>
+            {
+                var conditions = new List<string>(8);
+                var args = new List<object>(16) { "@MatType", RevenueReportConstants.MaterialProductTypeId };
+                BillReportScopeSql.AppendWhere("H", scope, conditions, args);
+                DataTable dt = DbHelper.Table(conn, null,
+                    LineSelect + "JOIN TDONHANG H ON H.ID = D.TDONHANGID " +
+                    "WHERE " + string.Join(" AND ", conditions.ToArray()) + " " + LineFilter +
+                    "ORDER BY D.TIMECREATED, D.ID", args.ToArray());
+
+                var map = new Dictionary<string, List<RevenueBillLine>>(StringComparer.Ordinal);
+                foreach (DataRow r in dt.Rows)
+                {
+                    string billId = DbHelper.Str(r["TDONHANGID"]) ?? "";
+                    List<RevenueBillLine> list;
+                    if (!map.TryGetValue(billId, out list))
+                        map[billId] = list = new List<RevenueBillLine>();
+                    list.Add(ReadLine(r));
+                }
+                return map;
+            });
+        }
+
+        private const string LineSelect =
+            "SELECT D.ID, D.TDONHANGID, D.DMATHANGID, D.TENHANG, U.NAME AS DVT, D.SLXUATCHUAQUYDOI, " +
+            "D.DONGIA, D.TILEGIAMGIA, D.THANHTIEN, D.NOTE " +
+            "FROM TDONHANGCHITIET D " +
+            "LEFT JOIN DMATHANG M ON M.ID = D.DMATHANGID " +
+            "LEFT JOIN DDONVITINH U ON U.ID = D.DDONVITINHID ";
+
+        private const string LineFilter =
+            "AND COALESCE(D.XUATVATTU, 0) = 0 " +
+            "AND COALESCE(M.DLOAIMATHANGID, '') <> @MatType " +
+            "AND COALESCE(D.COMBOPARENTID, '') = '' ";
+
+        private static RevenueBillLine ReadLine(DataRow r)
+        {
+            return new RevenueBillLine
+            {
+                Id = DbHelper.Str(r["ID"]) ?? "",
+                ProductId = DbHelper.Str(r["DMATHANGID"]) ?? "",
+                ItemName = DbHelper.Str(r["TENHANG"]) ?? "",
+                UnitName = DbHelper.Str(r["DVT"]) ?? "",
+                Quantity = ReadDecimal(r["SLXUATCHUAQUYDOI"]),
+                UnitPrice = ReadDecimal(r["DONGIA"]),
+                DiscountRate = ReadDecimal(r["TILEGIAMGIA"]),
+                Amount = ReadDecimal(r["THANHTIEN"]),
+                Note = DbHelper.Str(r["NOTE"]) ?? ""
+            };
         }
 
         /// <summary>

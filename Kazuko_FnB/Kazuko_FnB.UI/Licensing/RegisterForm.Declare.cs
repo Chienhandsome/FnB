@@ -222,6 +222,8 @@ namespace Kazuko_FnB.UI
                 {
                     ServerReply r = LicenseUi.Key.Register(info);
                     LicenseGate.Refresh();
+                    if (r.Ok)
+                        LicenseUi.FillShopInfo(true);
                     return r;
                 });
             }

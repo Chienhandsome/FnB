@@ -160,15 +160,23 @@ namespace Kazuko_FnB.Data
         }
 
         public const string KivaroTrialConfigName = "KivaroTrial";
+        /// <summary>Mã số thuế cửa hàng đã khai báo với Kivaro (theo-kivaro/nghiep-vu.md §7).</summary>
+        public const string CompanyTaxCodeConfigName = "CompanyTaxCode";
 
         /// <summary>Đọc dòng ẩn mốc dùng thử (NAME = 'KivaroTrial') trong SCONFIG; null nếu chưa có.</summary>
         public string LoadTrialMarker()
+        {
+            return LoadHiddenText(KivaroTrialConfigName);
+        }
+
+        /// <summary>Đọc một dòng ẩn của Kivaro (không hiện ở màn Cấu hình).</summary>
+        public string LoadHiddenText(string name)
         {
             return DbHelper.Read(_databasePath, delegate (FbConnection conn)
             {
                 object v = DbHelper.Scalar(conn, null,
                     "SELECT FIRST 1 TEXTVALUE FROM SCONFIG WHERE NAME = @N",
-                    "@N", KivaroTrialConfigName);
+                    "@N", name);
                 return DbHelper.Str(v);
             });
         }
@@ -176,19 +184,25 @@ namespace Kazuko_FnB.Data
         /// <summary>Ghi dòng ẩn mốc dùng thử (NAME = 'KivaroTrial', DATATYPE = 1, CAPTION/SCONFIGGROUPID để NULL).</summary>
         public void SaveTrialMarker(string value, string userId)
         {
+            SaveHiddenText(KivaroTrialConfigName, value, userId);
+        }
+
+        /// <summary>Ghi dòng ẩn, chưa có thì thêm dòng (không đổi cấu trúc bảng).</summary>
+        public void SaveHiddenText(string name, string value, string userId)
+        {
             string uid = string.IsNullOrEmpty(userId) ? "system" : userId;
             DbHelper.InTransaction(_databasePath, delegate (FbConnection conn, FbTransaction tx)
             {
                 DateTime now = DbHelper.Now();
                 int updated = DbHelper.Exec(conn, tx,
                     "UPDATE SCONFIG SET DATATYPE = 1, TEXTVALUE = @V, TIMEMODIFIED = @T, USERMODIFIEDID = @U WHERE NAME = @N",
-                    "@V", value ?? "", "@T", now, "@U", uid, "@N", KivaroTrialConfigName);
+                    "@V", value ?? "", "@T", now, "@U", uid, "@N", name);
                 if (updated == 0)
                 {
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO SCONFIG (ID, NAME, DATATYPE, TEXTVALUE, STATUS, USERCREATEDID, TIMECREATED) " +
                         "VALUES (@I, @N, 1, @V, 30, @U, @T)",
-                        "@I", DbHelper.NewId(), "@N", KivaroTrialConfigName, "@V", value ?? "", "@U", uid, "@T", now);
+                        "@I", DbHelper.NewId(), "@N", name, "@V", value ?? "", "@U", uid, "@T", now);
                 }
             });
         }

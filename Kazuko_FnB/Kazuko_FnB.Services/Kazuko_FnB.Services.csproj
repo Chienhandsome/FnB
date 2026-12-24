@@ -66,6 +66,8 @@
     <Compile Include="DebtService.SupplierPay.cs" />
     <Compile Include="Licensing\KivaroKey.cs" />
     <Compile Include="Licensing\RegistrationRules.cs" />
+    <Compile Include="Licensing\ShopDataExport.cs" />
+    <Compile Include="Licensing\ShopInfoFiller.cs" />
     <Compile Include="Licensing\LicenseGate.cs" />
     <Compile Include="Licensing\TrialStore.cs" />
     <Compile Include="EInvoice\Bkav\BkavClient.cs" />

@@ -52,6 +52,7 @@ namespace Kazuko_FnB.UI
             {
                 Button("Đăng ký", "key", true, OpenRegister),
                 Button("Chọn dữ liệu", "database", false, ChooseData),
+                Button("Xuất dữ liệu", "export", false, ExportData),
                 Button("Thoát", "cancel", false, Close)
             };
             ShowTexts();
@@ -179,6 +180,21 @@ namespace Kazuko_FnB.UI
         private void OpenRegister()
         {
             RunChild(delegate { LicenseMonitor.ShowRegister(this, true); });
+        }
+
+        private void ExportData()
+        {
+            RunChild(delegate
+            {
+                string db = LicenseMonitor.Settings == null ? "" : LicenseMonitor.Settings.DatabasePath;
+                if (!File.Exists(db ?? ""))
+                {
+                    Msg.Warning(this, "Chưa có dữ liệu để xuất. Hãy bấm Chọn dữ liệu trước.");
+                    return;
+                }
+                using (var form = new ExportDataForm(LicenseMonitor.IsTouch, db))
+                    form.ShowDialog(this);
+            });
         }
 
         private void ChooseData()
