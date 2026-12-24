@@ -1,0 +1,29 @@
+# Brief: Báo giá phần mềm Kivaro (bản nháp)
+
+Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-gia/bao-gia-kivaro.html` (Chiến đổi từ Excel sang HTML). Bản Excel cũ: `bao-gia/Bao-gia-Kivaro-nhap.xlsx`.
+
+## Đã làm
+- Trang HTML một file, không cần mạng: bảng tổng 8 phần mềm, trang từng phần mềm, phiếu tạm tính, in một trang A4. Sửa giá ở khối `PHAN_MEM`.
+- 3 gói, Chiến bảo lấy giá thấp hơn các bên khoảng 15% (24/12): Cơ bản 2.300.000 (Chiến hạ để rẻ hơn CukCuk 2.388.000), Chuyên nghiệp 3.500.000, Cao cấp 5.000.000 một năm. Trung bình giá mua 1 năm: gói thấp 2.904.000 (KiotViet, CukCuk, Sapo, iPOS), gói giữa 4.112.000 (KiotViet, CukCuk, Sapo), gói cao 5.934.000 (KiotViet, CukCuk). Không tính POS365 (đang mua 1 tặng 1) và DanTriSoft (mua một lần). Không tính tiền theo điện thoại. Vẫn mua lẻ được module.
+- 7 phần mềm ngoài FnB ghi "Đang chốt giá".
+- Bản Excel còn theo cách tính cũ (gói cơ bản + module + thiết bị), không cập nhật.
+- Style: Chiến chọn mẫu Ảnh quán (24/12). Ba mẫu ban đầu ở `bao-gia/mau-bao-gia-A4.pdf`.
+- Hai bản in, mỗi bản một trang A4 (Chiến chốt tách 24/12), dựng ở hàm `a4()`:
+  - **Bảng giá chung:** đủ 3 gói, bảng so sánh, giá mua lẻ, giá 2 năm.
+  - **Báo giá riêng:** chỉ gói đã chọn, tên quán, chức năng được dùng, chi tiết giá, chỗ ký. Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
+- Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Đang để `banMayCon:false`: ghi "Sắp có", không cộng vào tổng. App chạy được máy con thì đổi thành `true`.
+- Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 chừa dòng kẻ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
+
+## Chưa chốt
+- Mọi mức giá là số tạm. Module và bậc giá máy con chưa có giá bên khác để so, giữ số cũ. Giảm 10% khi mua từ 2 năm do Claude tự đặt.
+- Khôi: đồng ý bỏ tiền theo điện thoại không, danh sách phần mềm và module, VAT, cài đặt, đào tạo, thông tin công ty.
+
+## Lưu ý khi bán
+- App chưa khóa được theo gói hay module: key hợp lệ là mở hết. Cần làm trước khi bán theo gói.
+- Hai PC chưa dùng chung dữ liệu, chưa bán máy con. Phiên riêng "Kivaro FnB: chạy máy chủ + máy con" làm từ 24/12 (`docs/specs/may-chu-may-con/`).
+- Hóa đơn điện tử chưa thử với máy chủ thật; màn hình bếp, màn hình phụ, TV còn phải thử trên thiết bị thật.
+
+## Đã kiểm
+- Dò 192 cách chọn (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm, tên quán dài), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chỗ ký.
+- Xuất PDF bằng Edge 10 trường hợp của hai bản: đều 1 trang.
+- Chưa bấm tay hai nút in, chưa in ra giấy, chưa mở trên điện thoại thật.
