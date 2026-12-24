@@ -128,3 +128,6 @@ Làm theo thứ tự; "chưa có spec" thì viết spec nháp và tự duyệt t
 ## 14/12 (feedback sếp, Chiến trả lời)
 - 12 spec mới, đều **CHỜ CHIẾN DUYỆT**; bảng ý → spec và thứ tự làm ở [`../work/feedback-sep-14-12.md`](../work/feedback-sep-14-12.md): `fb1412-sua-nho.md`, `fb1412-giao-dien.md`, `tu-xa-may-khac.md`, `am-kho-theo-kho.md`, `trung-ten-ban-khu-vuc.md`, `nang-cap-csdl-va-du-lieu-pos-tap.md`, `mst-nha-cung-cap.md`, `quet-cccd-nhan-vien.md`, `tra-no-ncc-theo-phieu.md`, `danh-muc-don-vi-tinh.md`, `thung-rac-danh-muc.md`, `tach-ban.md` (tham chiếu `reference/tach-bill-kzpos-14-12.md`).
 - Đảo chốt: "xóa cứng cả app" (Ghi chú trên) → thùng rác mọi danh mục; âm kho từ cấu hình toàn hệ thống → theo từng kho; lần đầu thêm cột vào DATA.FDB.
+
+## 24/12 (Chiến giao)
+- `may-chu-may-con/index.md` **ĐÃ DUYỆT 24/12**, đang làm đợt 0, loại nặng: 1 máy chủ + nhiều máy con chung dữ liệu, 6 đợt (0–5). Thay `ket-noi-may-chu-firebird.md`.
