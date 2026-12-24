@@ -121,10 +121,12 @@ namespace Kazuko_FnB.Services
 
             PurchaseSaveResult outcome = null;
             bool assignedNewId = false;
+            DateTime? loadedModifiedAt = row.ModifiedAt;
             try
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     WarehouseRow targetWarehouse = WarehouseRepository.LoadByIdIn(conn, tx, row.WarehouseId);
                     if (targetWarehouse == null || targetWarehouse.Status != PurchaseRepository.ActiveStatus)
                     {
@@ -153,6 +155,11 @@ namespace Kazuko_FnB.Services
                             outcome = PurchaseSaveResult.Fail(PurchaseConstants.NotFound);
                             return;
                         }
+                        if (StaleEdit.IsStale(row.ModifiedAt, existing.ModifiedAt))
+                        {
+                            outcome = PurchaseSaveResult.Fail(StaleEdit.Message);
+                            return;
+                        }
                         if (!CanChangeDate)
                             row.Date = existing.Date;
                     }
@@ -163,8 +170,12 @@ namespace Kazuko_FnB.Services
 
                     if (PurchaseRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = PurchaseSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TDONHANG", row.Name)))
+                        {
+                            outcome = PurchaseSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = PurchaseRepository.GenerateNumberIn(conn, tx, row.Date);
                     }
 
                     // Tính lại SLNHAP, THANHTIEN, DKHOHANGID từng dòng và tổng đầu phiếu ở lớp Services.
@@ -248,11 +259,14 @@ namespace Kazuko_FnB.Services
             }
             catch
             {
+                row.ModifiedAt = loadedModifiedAt;
                 if (assignedNewId)
                     ResetNew(row);
                 throw;
             }
 
+            if (outcome == null || !outcome.Ok)
+                row.ModifiedAt = loadedModifiedAt;
             if ((outcome == null || !outcome.Ok) && assignedNewId)
                 ResetNew(row);
             // Tự động tính lại giá vốn sau khi commit (spec tinh-lai-gia-von §4): lỗi không làm hỏng phiếu đã lưu.
@@ -275,6 +289,7 @@ namespace Kazuko_FnB.Services
             PurchaseDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 PurchaseRow existing = PurchaseRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null || existing.Loai != PurchaseConstants.OrderType)
                 {

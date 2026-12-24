@@ -1100,6 +1100,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 SetTitle("ĐẶT HÀNG - SỬA");
                 ApplyConfigAndPermissions();
             }
+            SavedNumberNotice.Show(this, _txtNumber, _row.Name, SuppressPopup);
             LoadDepositLabels();
             _original = Snapshot();
             UpdateSaveButtons();

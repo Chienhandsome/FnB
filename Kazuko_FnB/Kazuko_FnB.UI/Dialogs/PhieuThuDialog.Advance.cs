@@ -92,6 +92,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 _editingId = null;
+                _loadedModifiedAt = null;
                 _isNew = true;
                 _linkedWarning = null;
                 SetTitle(BuildAdvanceTitle(true, _readOnly));
@@ -157,6 +158,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _loadFailed = true;
                 return;
             }
+            _loadedModifiedAt = row.ModifiedAt;
 
             _loading = true;
             try
@@ -249,6 +251,7 @@ namespace Kazuko_FnB.UI.Dialogs
             LastWarningForTest = null;
             SavedId = res.SavedId;
             SavedNumber = res.SavedNumber;
+            SavedNumberNotice.Show(this, _number, SavedNumber, SuppressPopup);
             AnySaved = true;
             RaiseSaved();
 

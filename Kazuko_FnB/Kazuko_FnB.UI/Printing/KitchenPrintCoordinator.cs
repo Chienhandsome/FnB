@@ -118,6 +118,8 @@ namespace Kazuko_FnB.UI.Printing
                 return false;
             }
 
+            if (IsBlockedElsewhere(service, plan, autoPrint, output, owner, recordMessage))
+                return false;
             _isBusy = true;
             bool oldEnabled = triggerButton != null && triggerButton.Enabled;
             Cursor oldCursor = hostControl != null ? hostControl.Cursor : Cursors.Default;

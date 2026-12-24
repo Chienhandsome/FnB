@@ -35,7 +35,10 @@ namespace Kazuko_FnB.Data
                 Password = _password,
                 Database = databasePath,
                 Charset = "UTF8",
-                Pooling = false
+                Pooling = false,
+                // Câu đọc không có giao dịch riêng: trả bản đã lưu mới nhất ngay. Với Firebird, giá trị này là
+                // "read committed, record version", KHÔNG đọc dữ liệu chưa lưu. ReadCommitted của thư viện lại chờ dòng đang ghi dở.
+                IsolationLevel = System.Data.IsolationLevel.ReadUncommitted
             };
             return csb.ToString();
         }

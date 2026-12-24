@@ -27,6 +27,7 @@ namespace Kazuko_FnB.Services
                 throw new ArgumentException("Chưa có đường dẫn cơ sở dữ liệu.", "session");
             _session = session;
             _databasePath = session.DatabasePath;
+            HolderMachine = Environment.MachineName;
             _repo = new ServiceOrderRepository(_databasePath);
             _customerRepo = new CustomerRepository(_databasePath);
             _activityLogger = new ActivityLogger(_databasePath, session.UserName, session.UserId);
@@ -97,7 +98,7 @@ namespace Kazuko_FnB.Services
 
         public List<ServiceTableInfo> LoadTables(string areaId = null)
         {
-            List<ServiceTableInfo> list = _repo.LoadTables(areaId, _session.UserName);
+            List<ServiceTableInfo> list = _repo.LoadTables(areaId, HolderId);
             foreach (ServiceTableInfo t in list)
             {
                 t.Status = OrderCalculator.ResolveTableStatus(
@@ -203,50 +204,6 @@ namespace Kazuko_FnB.Services
             });
         }
 
-        // ------------------------------------------------------------------ Chọn bàn & khóa bàn (§3.2, §6.5)
-
-        /// <summary>
-        /// Chọn bàn trên sơ đồ: kiểm tra khóa nhiều máy trạm (120 giây); nếu bàn có bill chưa thanh toán thì
-        /// khóa bàn cho tài khoản hiện tại và tải bill. Nếu bàn trống thì trả Ok với Bill = null.
-        /// </summary>
-        public ServiceOpResult SelectTable(string tableId, string previousTableId = null)
-        {
-            if (!string.IsNullOrEmpty(previousTableId) && !string.Equals(previousTableId, tableId, StringComparison.Ordinal))
-                UnlockTable(previousTableId);
-
-            if (string.IsNullOrEmpty(tableId))
-                return ServiceOpResult.Success(null);
-
-            ServiceTableInfo table = _repo.LoadTable(tableId, _session.UserName);
-            if (table == null)
-                return ServiceOpResult.Fail("Bàn không còn tồn tại.");
-
-            if (SystemConfig.HeThongChayNhieuMayTram)
-            {
-                string lockedBy;
-                if (_repo.IsTableLockedByOther(tableId, _session.UserName, out lockedBy))
-                    return ServiceOpResult.Fail(ServiceOrderConstants.TableLockedByOther(table.Name, lockedBy));
-            }
-
-            ServiceOrderHeader bill = _repo.LoadActiveBillByTable(tableId);
-            if (bill != null && SystemConfig.HeThongChayNhieuMayTram)
-                _repo.LockTable(tableId, _session.UserName);
-
-            return RefreshUnpaidBillOnSelect(bill, tableId);
-        }
-
-        public void RenewLock(string tableId)
-        {
-            if (SystemConfig.HeThongChayNhieuMayTram && !string.IsNullOrEmpty(tableId))
-                _repo.LockTable(tableId, _session.UserName);
-        }
-
-        public void UnlockTable(string tableId)
-        {
-            if (!string.IsNullOrEmpty(tableId))
-                _repo.UnlockTable(tableId, _session.UserName);
-        }
-
         // ------------------------------------------------------------------ Mở bàn (§3.3, P3, P7, §6.5)
 
         /// <summary>
@@ -266,19 +223,14 @@ namespace Kazuko_FnB.Services
             if (LicenseGate.IsBlocked)
                 return ServiceOpResult.Fail(LicenseGate.BlockedMessage);
 
-            ServiceTableInfo table = _repo.LoadTable(tableId, _session.UserName);
+            ServiceTableInfo table = _repo.LoadTable(tableId, HolderId);
             if (table == null)
                 return ServiceOpResult.Fail("Bàn không còn tồn tại.");
 
-            if (SystemConfig.HeThongChayNhieuMayTram)
-            {
-                string lockedBy;
-                if (_repo.IsTableLockedByOther(tableId, _session.UserName, out lockedBy))
-                    return ServiceOpResult.Fail(ServiceOrderConstants.TableLockedByOther(table.Name, lockedBy));
-            }
-
             if (!string.IsNullOrEmpty(table.ActiveBillId))
                 return ServiceOpResult.Fail(ServiceOrderConstants.TableOccupied);
+            if (UsesHolds && table.IsLockedByOther)
+                return ServiceOpResult.Fail(ServiceOrderConstants.TableLockedByOther(table.Name, table.LockedByAccount));
 
             if (table.UnderRepairCount > 0 && !confirmUnderRepair)
                 return ServiceOpResult.Confirm(ServiceOrderConstants.UnderRepairWarning(table.Name));
@@ -295,21 +247,21 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
-                if (SystemConfig.HeThongChayNhieuMayTram)
-                {
-                    string holder;
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, tableId, _session.UserName, out holder))
-                    {
-                        outcome = ServiceOpResult.Fail(ServiceOrderConstants.TableLockedByOther(table.Name, holder));
-                        return;
-                    }
-                }
-
+                // Khóa bàn rồi mới kiểm lại: hai máy cùng mở một bàn trống thì máy sau thấy bill của máy trước.
+                WriteLocks.TakeTablesIn(conn, tx, new[] { tableId });
                 if (ServiceOrderRepository.HasActiveBillOnTableIn(conn, tx, tableId))
                 {
                     outcome = ServiceOpResult.Fail(ServiceOrderConstants.TableOccupied);
                     return;
                 }
+                string held = LockTablesIn(conn, tx, true, tableId);
+                if (held != null)
+                {
+                    outcome = ServiceOpResult.Fail(held);
+                    return;
+                }
+                if (UsesHolds)
+                    ServiceOrderRepository.HoldTableIn(conn, tx, tableId, HolderId);
 
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 DateTime billDate = serverNow.Date;
@@ -386,9 +338,8 @@ namespace Kazuko_FnB.Services
                 outcome = ServiceOpResult.Success(loaded, promoWarning);
             });
 
-            if (outcome != null && outcome.Ok && SystemConfig.HeThongChayNhieuMayTram)
-                _repo.LockTable(tableId, _session.UserName);
-
+            if (outcome != null && outcome.Ok)
+                _currentHeldTableId = tableId;
             return outcome ?? ServiceOpResult.Fail("Không thể mở bàn.");
         }
     }

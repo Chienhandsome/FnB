@@ -25,6 +25,7 @@ namespace Kazuko_FnB.Domain
         public const string KitchenPrinterNotConfigured = "Mời bạn thiết lập máy in xuống bar/bếp trước";
         public const string KitchenNoItemToPrint = "Không có mặt hàng nào để in";
         public const string KitchenNoRemainingItem = "Không còn mặt hàng nào để in";
+        public const string KitchenSentElsewhere = "Bàn này vừa được gửi bếp từ máy khác. Mời bấm gửi bếp lại.";
         public const string KitchenBillAlreadyPaid = "Hóa đơn đã thanh toán, không thể in";
         public const string KitchenSelectPrinterPrompt = "Mời bạn chọn máy in";
         public const string KitchenFeatureDisabled = "Chức năng in xuống bếp chưa được kích hoạt.";
@@ -298,6 +299,8 @@ namespace Kazuko_FnB.Domain
         public string AreaId { get; set; }
         public string AreaName { get; set; }
         public List<KitchenPrintBatch> Batches { get; set; }
+        /// <summary>Số lần in bếp kế tiếp lúc lập kế hoạch; khác đi lúc in nghĩa là máy khác vừa gửi bếp bill này.</summary>
+        public int NextPrintSeq { get; set; }
 
         public KitchenPrintPlan()
         {

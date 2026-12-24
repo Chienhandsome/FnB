@@ -61,7 +61,7 @@ namespace Kazuko_FnB.Data
                 DataTable t = DbHelper.Table(conn, null,
                     "SELECT \"ID\", \"NAME\", \"NGAY\", \"TDATHANGID\", \"DKHACHHANGID\", \"DNHANVIENID\", " +
                     "\"DCUAHANGID\", \"DLYDOTHUCHIID\", \"DIENGIAI\", \"THU\", \"CHUYENKHOAN\", " +
-                    "\"DTAIKHOANNGANHANGID\", \"TENDOITUONG\", \"DIACHI\" " +
+                    "\"DTAIKHOANNGANHANGID\", \"TENDOITUONG\", \"DIACHI\", \"TIMEMODIFIED\" " +
                     "FROM \"TTHUCHI\" WHERE \"ID\" = @id AND \"STATUS\" = 30", "@id", receiptId);
                 if (t.Rows.Count == 0)
                     return null;
@@ -81,7 +81,8 @@ namespace Kazuko_FnB.Data
                     Transfer = DbHelper.Int(r["CHUYENKHOAN"]) != 0,
                     BankAccountId = DbHelper.Str(r["DTAIKHOANNGANHANGID"]),
                     CustomerName = DbHelper.Str(r["TENDOITUONG"]),
-                    Address = DbHelper.Str(r["DIACHI"])
+                    Address = DbHelper.Str(r["DIACHI"]),
+                    ModifiedAt = r["TIMEMODIFIED"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TIMEMODIFIED"])
                 };
             });
         }
@@ -95,14 +96,17 @@ namespace Kazuko_FnB.Data
 
         /// <summary>
         /// Lưu phiếu thu cọc: lập mới (Id rỗng, sinh số nếu chưa có) hoặc cập nhật phiếu đã có.
-        /// Trả Id đã lưu; null khi số phiếu bị trùng hoặc phiếu cập nhật không còn.
+        /// Trả Id đã lưu; null khi không lưu được, câu báo ở <see cref="BookingDeposit.ErrorMessage"/>.
         /// LOAI = 0 (phiếu thu thường); cọc không tính vào công nợ khách (TDATHANGID gắn kèm, §3.5).
         /// </summary>
         public string SaveDeposit(BookingDeposit deposit, string userId)
         {
             string savedId = null;
+            deposit.ErrorMessage = null;
+            DateTime? savedModifiedAt = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime now = DbHelper.Now();
                 bool isNew = string.IsNullOrEmpty(deposit.Id);
                 if (isNew)
@@ -112,7 +116,14 @@ namespace Kazuko_FnB.Data
                     object dup = DbHelper.Scalar(conn, tx,
                         "SELECT FIRST 1 \"ID\" FROM \"TTHUCHI\" WHERE \"NAME\" = @n", "@n", deposit.Number);
                     if (dup != null)
-                        return;
+                    {
+                        if (!DocumentNumberRepository.WasSuggested("TTHUCHI", deposit.Number))
+                        {
+                            deposit.ErrorMessage = VoucherConstants.NumberDuplicate(deposit.Number);
+                            return;
+                        }
+                        deposit.Number = GenerateNumberInTx(conn, tx, deposit.Date);
+                    }
                     deposit.Id = DbHelper.NewId();
                     // LOAIDOITUONG: 0 Khác, 1 Nhân viên, 2 Khách hàng, 3 Nhà cung cấp (theo PhieuThuRules).
                     DbHelper.Exec(conn, tx,
@@ -135,6 +146,19 @@ namespace Kazuko_FnB.Data
                 }
                 else
                 {
+                    DataTable current = DbHelper.Table(conn, tx,
+                        "SELECT \"TIMEMODIFIED\" FROM \"TTHUCHI\" WHERE \"ID\" = @id", "@id", deposit.Id);
+                    if (current.Rows.Count == 0)
+                    {
+                        deposit.ErrorMessage = VoucherConstants.VoucherNotFound;
+                        return;
+                    }
+                    object modified = current.Rows[0][0];
+                    if (StaleEdit.IsStale(deposit.ModifiedAt, modified is DBNull ? (DateTime?)null : Convert.ToDateTime(modified)))
+                    {
+                        deposit.ErrorMessage = StaleEdit.Message;
+                        return;
+                    }
                     int n = DbHelper.Exec(conn, tx,
                         "UPDATE \"TTHUCHI\" SET \"NGAY\" = @ngay, \"LOAIDOITUONG\" = @doituong, \"TENDOITUONG\" = @ten, \"DIACHI\" = @diachi, " +
                         "\"DKHACHHANGID\" = @cust, \"DNHANVIENID\" = @emp, \"DCUAHANGID\" = @store, " +
@@ -148,9 +172,14 @@ namespace Kazuko_FnB.Data
                         "@ck", deposit.Transfer ? 30 : 0, "@bank", deposit.BankAccountId,
                         "@user", userId, "@now", now, "@id", deposit.Id);
                     if (n > 0)
+                    {
                         savedId = deposit.Id;
+                        savedModifiedAt = now;
+                    }
                 }
             });
+            if (savedId != null)
+                deposit.ModifiedAt = savedModifiedAt;
             return savedId;
         }
 
@@ -171,6 +200,7 @@ namespace Kazuko_FnB.Data
             string number = input != null ? (input.Number ?? "").Trim() : "";
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime now = DbHelper.Now();
                 if (string.IsNullOrWhiteSpace(number))
                     number = GenerateExpenseNumberInTx(conn, tx, input.Date);
@@ -178,7 +208,11 @@ namespace Kazuko_FnB.Data
                 object dup = DbHelper.Scalar(conn, tx,
                     "SELECT FIRST 1 \"ID\" FROM \"TTHUCHI\" WHERE \"NAME\" = @n", "@n", number);
                 if (dup != null)
-                    return;
+                {
+                    if (!DocumentNumberRepository.WasSuggested("TTHUCHI", number))
+                        return;
+                    number = GenerateExpenseNumberInTx(conn, tx, input.Date);
+                }
 
                 string id = DbHelper.NewId();
                 int objType = string.IsNullOrEmpty(input.CustomerId) ? 0 : 2;

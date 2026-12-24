@@ -35,12 +35,17 @@ namespace Kazuko_FnB.Services
                 return TableTransferResult.Fail(ServiceTransferConstants.CancelReasonRequired);
             string finalReason = trimmedReason.Length > 0 ? trimmedReason : ServiceTransferConstants.CancelDefaultReason;
 
-            bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             int maxCancelMinutes = SystemConfig.ThoiGianChoPhepHuyBill;
 
             TableTransferResult outcome = null;
             TransferRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockBillIn(conn, tx, req.BillId, req.TableId, true);
+                if (held != null)
+                {
+                    outcome = TableTransferResult.Fail(held);
+                    return;
+                }
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, tx, req.BillId);
                 if (bill == null)
                 {
@@ -67,16 +72,6 @@ namespace Kazuko_FnB.Services
                     ServiceTableInfo tbl = ServiceTransferRepository.LoadTableIn(conn, tx, tableId);
                     if (tbl != null)
                         tableName = tbl.Name;
-                }
-
-                if (checkLock && !string.IsNullOrEmpty(tableId))
-                {
-                    string holder;
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, tableId, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(tableName, holder));
-                        return;
-                    }
                 }
 
                 // §3.8 & §7: chặn hủy bill thuộc nhóm thanh toán chung (NHOMGUID không rỗng).
@@ -124,7 +119,7 @@ namespace Kazuko_FnB.Services
                     req.TestHookAfterSnapshot();
 
                 ServiceTransferRepository.HardDeleteBillIn(conn, tx, bill.Id);
-                ServiceTransferRepository.TransferTableLockIn(conn, tx, tableId, null, actor.UserName, false);
+                ServiceTransferRepository.TransferTableLockIn(conn, tx, tableId, null, HolderId, false);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {

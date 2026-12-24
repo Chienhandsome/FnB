@@ -231,9 +231,21 @@ namespace Kazuko_FnB.Data
                     throw new InvalidOperationException(DocumentNumber.ExhaustedMessage(pattern.RawTemplate));
                 string candidate = pattern.FormatSequence(nextSeq);
                 if (reserved == null || !reserved.Contains(candidate))
+                {
+                    SuggestedNumbers.Remember(tx, tableName, pattern.RawTemplate, candidate);
                     return candidate;
+                }
                 nextSeq++;
             }
+        }
+
+        /// <summary>
+        /// Số này do app gợi ý (không phải người dùng tự gõ): lúc lưu bị trùng vì máy khác lấy trước thì cấp số mới,
+        /// không báo trùng (may-chu-may-con/nghiep-vu.md §2).
+        /// </summary>
+        public static bool WasSuggested(string tableName, string number)
+        {
+            return SuggestedNumbers.Contains(tableName, number);
         }
 
         private static DocumentNumberEntry ValidateForSave(DocumentNumberKind kind, string template)

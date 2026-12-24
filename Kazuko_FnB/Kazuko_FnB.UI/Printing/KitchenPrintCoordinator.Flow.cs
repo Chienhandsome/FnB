@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using FastReport;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 
@@ -104,6 +105,34 @@ namespace Kazuko_FnB.UI.Printing
             }
 
             return showDialog(plan, installedPrinters);
+        }
+
+        /// <summary>Nhiều máy trạm: bàn đã sang máy khác hoặc máy khác vừa gửi bếp thì không in, tránh bếp nhận hai lần.</summary>
+        private bool IsBlockedElsewhere(
+            TableService service,
+            KitchenPrintPlan plan,
+            bool autoPrint,
+            IPrintOutputHandler output,
+            IWin32Window owner,
+            Action<string> recordMessage)
+        {
+            string blocked;
+            try
+            {
+                blocked = service == null ? null : service.CheckBeforeKitchenPrint(plan);
+            }
+            catch (DataAccessException ex)
+            {
+                blocked = "Không thể in chế biến: " + UserError.Text(ex);
+            }
+            if (blocked == null)
+                return false;
+            _lastErrors.Add(blocked);
+            if (recordMessage != null)
+                recordMessage(blocked);
+            if (!autoPrint)
+                output.ShowError(owner, blocked);
+            return true;
         }
 
         private static bool IsAutoPrintPlanError(KitchenPrintPlan plan)

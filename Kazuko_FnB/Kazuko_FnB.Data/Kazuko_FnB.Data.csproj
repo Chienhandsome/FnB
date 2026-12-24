@@ -78,6 +78,8 @@
     <Compile Include="CustomerRepository.Recycle.cs" />
     <Compile Include="RecycleBin.cs" />
     <Compile Include="DbHelper.cs" />
+    <Compile Include="SuggestedNumbers.cs" />
+    <Compile Include="WriteLocks.cs" />
     <Compile Include="ReadScope.cs" />
     <Compile Include="DbSmokeTest.cs" />
     <Compile Include="DocumentNumberRepository.cs" />
@@ -144,6 +146,8 @@
     <Compile Include="ServicePaymentRepository.Lookups.cs" />
     <Compile Include="ServicePaymentRepository.Wifi.cs" />
     <Compile Include="ServicePaymentRepository.Write.cs" />
+    <Compile Include="ServicePaymentRepository.Groups.cs" />
+    <Compile Include="ServiceOrderRepository.Holds.cs" />
     <Compile Include="ServicePrintRepository.cs" />
     <Compile Include="KitchenStationStore.cs" />
     <Compile Include="MainDbUpgrade.cs" />

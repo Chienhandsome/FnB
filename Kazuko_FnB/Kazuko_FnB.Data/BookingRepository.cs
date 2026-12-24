@@ -290,6 +290,7 @@ namespace Kazuko_FnB.Data
             BookingSaveResult result = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime now = DbHelper.Now();
                 bool isNew = string.IsNullOrEmpty(row.Id);
                 string guid;
@@ -301,8 +302,12 @@ namespace Kazuko_FnB.Data
                         "SELECT FIRST 1 \"ID\" FROM \"TDATHANG\" WHERE \"NAME\" = @n", "@n", row.Name);
                     if (dup != null)
                     {
-                        result = BookingSaveResult.Fail(BookingText.NumberDuplicate(row.Name));
-                        return;
+                        if (!DocumentNumberRepository.WasSuggested("TDATHANG", row.Name))
+                        {
+                            result = BookingSaveResult.Fail(BookingText.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = GenerateNumberCore(conn, tx, row.Ngay, null);
                     }
                     row.Id = DbHelper.NewId();
                     guid = DbHelper.NewId();
@@ -415,6 +420,7 @@ namespace Kazuko_FnB.Data
             BookingDeleteResult result = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DataTable head = DbHelper.Table(conn, tx,
                     "SELECT \"GUID\", \"NAME\", \"TENKHACH\" FROM \"TDATHANG\" WHERE \"ID\" = @id", "@id", bookingId);
                 if (head.Rows.Count == 0)

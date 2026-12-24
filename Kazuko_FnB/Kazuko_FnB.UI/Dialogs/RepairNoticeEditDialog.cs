@@ -405,6 +405,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AnySaved = true;
             _isNew = false;
             SetTitle("THÔNG BÁO SỬA CHỮA - SỬA");
+            SavedNumberNotice.Show(this, _number, res.SavedNumber, SuppressPopup);
             _original = Snapshot();
             UpdateButtons();
             RaiseSaved();

@@ -61,6 +61,7 @@ namespace Kazuko_FnB.Services
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     PaidBillDetail dbDetail = SalesManageRepository.LoadPaidBillDetailIn(conn, tx, working.Id);
                     if (dbDetail == null || dbDetail.Header == null || dbDetail.Header.PaidFlag != 30)
                     {

@@ -31,7 +31,6 @@ namespace Kazuko_FnB.Services
             if (!IsReducePasswordAccepted(req.ReducePassword))
                 return TableTransferResult.Fail(ServiceOrderConstants.WrongReducePassword);
 
-            bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             bool allowAfterTemp = SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh;
             decimal roundStep = SystemConfig.LamTronTien;
             bool kitchenEnabled = SystemConfig.SuDungChucNangInXuongBep;
@@ -47,6 +46,12 @@ namespace Kazuko_FnB.Services
             var kdsMovedItems = new List<KdsItemTransferRequest>();
             TransferRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockTablesIn(conn, tx, false, req.SourceTableId, req.TargetTableId);
+                if (held != null)
+                {
+                    outcome = TableTransferResult.Fail(held);
+                    return;
+                }
                 int srcTempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, req.SourceBillId, req.SourceTableId, out srcTempPrint))
                 {
@@ -65,21 +70,6 @@ namespace Kazuko_FnB.Services
                 {
                     outcome = TableTransferResult.Fail("Bàn không còn tồn tại.");
                     return;
-                }
-
-                if (checkLock)
-                {
-                    string holder;
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, srcTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(srcTable.Name, holder));
-                        return;
-                    }
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, dstTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(dstTable.Name, holder));
-                        return;
-                    }
                 }
 
                 if (string.IsNullOrEmpty(dstTable.ActiveBillId))

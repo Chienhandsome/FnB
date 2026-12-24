@@ -177,7 +177,8 @@ namespace Kazuko_FnB.UI
         private void OnTableDoubleClicked(ServiceTableInfo table)
         {
             OnTableSelected(table);
-            if (_currentTable != null && _currentBill == null)
+            // Chọn không được (bàn đang của máy khác) thì vẫn ở bàn cũ: không mở nhầm bàn cũ.
+            if (table != null && _currentTable != null && _currentTable.Id == table.Id && _currentBill == null)
                 DoOpenTable();
         }
 

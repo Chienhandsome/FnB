@@ -189,6 +189,7 @@
     <Compile Include="TableService.Promotions.Deductions.cs" />
     <Compile Include="TableTransferRules.cs" />
     <Compile Include="TableService.Transfer.cs" />
+    <Compile Include="TableService.Holds.cs" />
     <Compile Include="TableService.TransferItem.cs" />
     <Compile Include="TableService.ReducePassword.cs" />
     <Compile Include="TableService.ReturnItems.cs" />

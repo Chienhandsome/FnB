@@ -91,6 +91,7 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 WarehouseRow targetWh = WarehouseRepository.LoadByIdIn(conn, tx, request.WarehouseId);
                 if (targetWh == null || targetWh.Status != OpeningStockConstants.ActiveStatus)
                 {

@@ -115,6 +115,9 @@ namespace Kazuko_FnB.Services.Remote
 
                 string prevTableId = _sessions.GetHeldTableId(session);
                 ServiceOpResult op = svc.SelectTable(tableId, prevTableId);
+                // Bàn mới đang của máy khác thì điện thoại về sơ đồ, nên vẫn nhả bàn cũ.
+                if (!op.Ok && !string.IsNullOrEmpty(prevTableId) && !string.Equals(prevTableId, tableId, StringComparison.Ordinal))
+                    svc.UnlockTable(prevTableId);
 
                 if (!string.IsNullOrEmpty(prevTableId) && !string.Equals(prevTableId, tableId, StringComparison.Ordinal))
                 {
@@ -207,16 +210,13 @@ namespace Kazuko_FnB.Services.Remote
                     _sessions.SetHeldTable(session, "", "");
                     return ApiResponse.Fail(ServiceOrderConstants.BillAlreadyPaid, 200, new { billClosed = true });
                 }
-                if (SystemConfig.HeThongChayNhieuMayTram && table.IsLockedByOther)
+                string lostMessage = null;
+                svc.TableHoldLost += delegate (object sender, TableHoldLostEventArgs lost) { lostMessage = lost.Message; };
+                if (!svc.RenewLock(tableId))
                 {
                     _sessions.SetHeldTable(session, "", "");
-                    return ApiResponse.Fail(
-                        ServiceOrderConstants.TableLockedByOther(table.Name, table.LockedByAccount),
-                        200,
-                        new { lockedByOther = true });
+                    return ApiResponse.Fail(lostMessage, 200, new { lockedByOther = true });
                 }
-
-                svc.RenewLock(tableId);
                 _sessions.SetHeldTable(session, tableId, table.Name);
                 return ApiResponse.Success(new { renewed = true });
             });
@@ -302,7 +302,7 @@ namespace Kazuko_FnB.Services.Remote
                 if (_kitchenPrintHandler == null)
                     return ApiResponse.Fail("Máy quầy chưa sẵn sàng in.");
 
-                RemoteKitchenResult kRes = _kitchenPrintHandler(session.User, billId, tableId, FormatRemoteDevice(clientIp));
+                RemoteKitchenResult kRes = _kitchenPrintHandler(session.User, billId, tableId, FormatRemoteDevice(session.ClientIp));
                 if (kRes == null)
                     return ApiResponse.Fail("Máy quầy chưa sẵn sàng in.");
 

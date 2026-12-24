@@ -226,6 +226,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     SingleLine(r2u.ErrorMessage ?? ("bal2u=" + bal2u)));
 
                 // §6 #3: Trùng số phiếu bị chặn; số phiếu dài 255 ký tự lưu được không làm lưu vết tràn.
+                // Màn phiếu mới đã gợi ý số khác, nên kkNum1 là số người dùng tự gõ lại.
+                svc.GenerateNumber(DateTime.Today);
                 StockTakeSaveResult rDupNum = svc.Save(new StockTakeRow
                 {
                     Name = kkNum1,

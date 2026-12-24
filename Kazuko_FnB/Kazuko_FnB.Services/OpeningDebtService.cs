@@ -96,6 +96,7 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 DateTime defaultDate = OpeningDebtRules.DefaultOpeningDate(serverNow);
                 DateTime requestedDate = request.Date == DateTime.MinValue ? defaultDate : request.Date.Date;

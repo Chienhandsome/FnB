@@ -61,6 +61,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 staffPerms.Add(ServiceOrderConstants.FuncXoaGiamMon, "Xóa giảm món", RoleModes.View);
                 var staffSvc = new TableService(new UserSession { UserId = "u-mkgd", UserName = "mkgd", IsAdmin = false, DatabasePath = db, Permissions = staffPerms });
                 BookingExec(db, "UPDATE TDONHANG SET SOLANINTAMTINH = 1 WHERE ID = @I", "@I", bill.Id);
+                // Tài khoản khác vào bàn: máy trước phải nhả bàn (may-chu-may-con/nghiep-vu.md §3).
+                svc.UnlockTable(fx.TableEmptyId);
                 ServiceOpResult tmpReduce = staffSvc.ReduceLineQty(bill.Id, fx.TableEmptyId, lineId, 1m, true, null, password);
                 ServiceOpResult tmpSet = staffSvc.SetLineQty(bill.Id, fx.TableEmptyId, lineId, 2m, null, password);
                 ServiceOpResult tmpDel = staffSvc.DeleteLine(bill.Id, fx.TableEmptyId, lineId, "test", null, password);

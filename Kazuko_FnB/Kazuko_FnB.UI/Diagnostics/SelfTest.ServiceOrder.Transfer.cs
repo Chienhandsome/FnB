@@ -162,7 +162,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 !rNoPerm.Ok && rNoPerm.NeedsReLogin && rNoPerm.RequiredFunctionId == ServiceOrderConstants.FuncChuyenBan
                 && !rSame.Ok && rSame.ErrorMessage == ServiceTransferConstants.ChooseDifferentTable
                 && !rBusy.Ok && rBusy.ErrorMessage == ServiceTransferConstants.DestTableInUseForMove
-                && !rLocked.Ok && rLocked.ErrorMessage != null && rLocked.ErrorMessage.Contains("đang bị giữ bởi")
+                && !rLocked.Ok && rLocked.ErrorMessage != null && rLocked.ErrorMessage.Contains("đang được thao tác bởi")
                 && !rTemp.Ok && rTemp.ErrorMessage == ServiceTransferConstants.TableTempPrintedBlocked,
                 (rBusy.ErrorMessage ?? "") + " | " + (rTemp.ErrorMessage ?? ""));
 
@@ -201,7 +201,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && string.IsNullOrEmpty(oldTableBill) && newTableBill == b1.Id
                 && moved.TargetBill.GroupGuid == keepGroupGuid && moved.TargetBill.BookingId == bookingId
                 && moved.TargetBill.Lines[0].UnitPrice == 40000m && moved.TargetBill.TongCong == 80000m
-                && string.IsNullOrEmpty(oldLock) && newLock == admin.UserName
+                && string.IsNullOrEmpty(oldLock) && TableHolder.IsSame(newLock, TableHolder.Make(admin.UserName, System.Environment.MachineName))
                 && moveLogs >= 1,
                 "tot=" + (moved.TargetBill != null ? moved.TargetBill.TongCong.ToString() : "null") + ", newLock=" + newLock);
 

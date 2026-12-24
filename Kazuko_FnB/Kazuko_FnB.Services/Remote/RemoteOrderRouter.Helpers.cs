@@ -191,7 +191,14 @@ namespace Kazuko_FnB.Services.Remote
         {
             var svc = new TableService(session.User);
             svc.ActivityDevice = FormatRemoteDevice(clientIp);
+            svc.HolderMachine = HolderMachineOf(session);
             return svc;
+        }
+
+        /// <summary>Điện thoại là một "máy" riêng khi giữ bàn, theo địa chỉ lúc đăng nhập để cả phiên dùng một tên.</summary>
+        internal static string HolderMachineOf(RemoteSession session)
+        {
+            return TableHolder.PhoneMachine(FormatRemoteDevice(session.ClientIp));
         }
 
         private static string FormatRemoteDevice(string clientIp)

@@ -96,6 +96,7 @@ namespace Kazuko_FnB.Services
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     RepairNoticeRow existing = null;
                     if (!isNew)
                     {
@@ -119,10 +120,14 @@ namespace Kazuko_FnB.Services
 
                     if (RepairNoticeRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = RepairNoticeSaveResult.Fail(
-                            RepairNoticeText.NumberDuplicate(row.Name),
-                            hasNumberError: true);
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TSUACHUA", row.Name)))
+                        {
+                            outcome = RepairNoticeSaveResult.Fail(
+                                RepairNoticeText.NumberDuplicate(row.Name),
+                                hasNumberError: true);
+                            return;
+                        }
+                        row.Name = RepairNoticeRepository.GenerateNumberIn(conn, tx, row.Date);
                     }
 
                     DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
@@ -199,6 +204,7 @@ namespace Kazuko_FnB.Services
             RepairNoticeDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 RepairNoticeRow existing = RepairNoticeRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null)
                 {

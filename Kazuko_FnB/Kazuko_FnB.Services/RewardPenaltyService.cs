@@ -102,6 +102,7 @@ namespace Kazuko_FnB.Services
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     RewardPenaltyRow existing = null;
                     if (!isNew)
                     {
@@ -131,10 +132,14 @@ namespace Kazuko_FnB.Services
 
                     if (RewardPenaltyRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = RewardPenaltySaveResult.Fail(
-                            RewardPenaltyText.NumberDuplicate(row.Name),
-                            hasNumberError: true);
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TTHUONGPHAT", row.Name)))
+                        {
+                            outcome = RewardPenaltySaveResult.Fail(
+                                RewardPenaltyText.NumberDuplicate(row.Name),
+                                hasNumberError: true);
+                            return;
+                        }
+                        row.Name = RewardPenaltyRepository.GenerateNumberIn(conn, tx, row.Date);
                     }
 
                     row.Bonus = Math.Round(row.Bonus, 2, MidpointRounding.AwayFromZero);
@@ -218,6 +223,7 @@ namespace Kazuko_FnB.Services
             RewardPenaltyDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 RewardPenaltyRow existing = RewardPenaltyRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null)
                 {

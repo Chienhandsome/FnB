@@ -233,6 +233,7 @@ namespace Kazuko_FnB.Services
             ServiceOpResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 ServiceOrderHeader dbBill = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 if (dbBill == null || dbBill.PaidFlag != 30)
                 {

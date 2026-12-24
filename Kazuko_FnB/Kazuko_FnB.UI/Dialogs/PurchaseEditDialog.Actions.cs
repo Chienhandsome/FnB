@@ -349,6 +349,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 SetTitle(_readOnly ? "PHIẾU NHẬP KHO - XEM CHI TIẾT" : "PHIẾU NHẬP KHO - SỬA");
                 ApplyPermissions();
             }
+            SavedNumberNotice.Show(this, _txtNumber, res.SavedNumber, SuppressPopup);
             _original = Snapshot();
             UpdateButtons();
             RaiseSaved();

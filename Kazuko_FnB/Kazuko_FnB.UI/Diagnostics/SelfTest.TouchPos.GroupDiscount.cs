@@ -135,6 +135,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             // Gắn khách A bằng tài khoản không có quyền giảm giá khi tắt ChoPhepNhapGiamGia & bật NhapMatKhauGiamDo (Quy tắc 4)
             SetGdConfigInt(db, cfgRepo, fx, "ChoPhepNhapGiamGia", 0);
             SetGdConfigInt(db, cfgRepo, fx, "NhapMatKhauGiamDo", 30);
+            // Tài khoản khác vào bàn: máy trước phải nhả bàn (may-chu-may-con/nghiep-vu.md §3).
+            svc.UnlockTable(fx.TableCoreId);
             ServiceOpResult rGopOn = noDiscSvc.UpdateBillMeta(b.Id, fx.TableCoreId, fx.CustAId, 2, "Gop bat");
             SetGdConfigInt(db, cfgRepo, fx, "ChoPhepNhapGiamGia", 30);
             SetGdConfigInt(db, cfgRepo, fx, "NhapMatKhauGiamDo", 0);

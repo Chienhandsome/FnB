@@ -337,7 +337,8 @@ namespace Kazuko_FnB.Services.Remote
                 return;
             try
             {
-                new TableService(session.User).UnlockTable(heldTableId);
+                var svc = new TableService(session.User) { HolderMachine = RemoteOrderRouter.HolderMachineOf(session) };
+                svc.UnlockTable(heldTableId);
             }
             catch
             {

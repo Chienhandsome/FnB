@@ -20,6 +20,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 _editingId = null;
+                _loadedModifiedAt = null;
                 _isNew = true;
                 _linkedWarning = null;
                 SetTitle(BuildTitle(_kind, true, _readOnly));
@@ -79,6 +80,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _loadFailed = true;
                 return;
             }
+            _loadedModifiedAt = row.ModifiedAt;
 
             string linkedErr = VoucherRules.GetLinkedBlockMessage(row);
             if (linkedErr != null)
@@ -136,6 +138,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (existing != null)
                 {
                     _editingId = existing.Id;
+                    _loadedModifiedAt = existing.ModifiedAt;
                     _isNew = false;
                     _lastAutoNumber = null;
                     _number.Text = existing.Number ?? "";
@@ -304,6 +307,7 @@ namespace Kazuko_FnB.UI.Dialogs
             LastWarningForTest = null;
             SavedId = res.SavedId;
             SavedNumber = res.SavedNumber;
+            SavedNumberNotice.Show(this, _number, SavedNumber, SuppressPopup);
             AnySaved = true;
             RaiseSaved();
 
@@ -324,6 +328,7 @@ namespace Kazuko_FnB.UI.Dialogs
             return new VoucherRow
             {
                 Id = _editingId,
+                ModifiedAt = _loadedModifiedAt,
                 Kind = _kind,
                 Name = (_number.Text ?? "").Trim(),
                 Date = _date.Value.Date,
@@ -372,51 +377,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
 
-            BookingDeposit existing = ResolveExistingDeposit();
-
-            var dep = new BookingDeposit
-            {
-                Id = existing == null ? null : existing.Id,
-                BookingId = _depositPreset.BookingId,
-                Number = (_number.Text ?? "").Trim(),
-                Date = _date.Value.Date,
-                ObjectType = _objectType.SelectedIndex < 0 ? 0 : _objectType.SelectedIndex,
-                CustomerId = _objectType.SelectedIndex == PhieuThuRules.Customer ? _customer.SelectedId : null,
-                CustomerName = (_partyName.Text ?? "").Trim(),
-                Address = (_partyAddress.Text ?? "").Trim(),
-                EmployeeId = _employee.SelectedId,
-                StoreId = _store.SelectedId,
-                ReasonId = _reason.SelectedId,
-                Note = GetOptionalText(_description),
-                Amount = GetAmount(),
-                Transfer = _transfer.Checked,
-                BankAccountId = _bank.SelectedId
-            };
-
-            string savedId;
-            try
-            {
-                savedId = _phieuThuRepo.SaveDeposit(dep, _session.UserId);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowError("Không ghi được dữ liệu: " + UserError.Text(ex));
+            if (!WriteDeposit())
                 return;
-            }
-            if (savedId == null)
-            {
-                ShowWarning(VoucherConstants.NumberDuplicate(dep.Number));
-                _number.Focus();
-                _number.SelectAll();
-                return;
-            }
-
-            SavedId = savedId;
-            SavedNumber = dep.Number;
-            _editingId = savedId;
-            _depositPreset.ExistingReceiptId = savedId;
-            _isNew = false;
-            AnySaved = true;
             RaiseSaved();
             DialogResult = DialogResult.OK;
             Close();

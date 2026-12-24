@@ -130,4 +130,4 @@ Làm theo thứ tự; "chưa có spec" thì viết spec nháp và tự duyệt t
 - Đảo chốt: "xóa cứng cả app" (Ghi chú trên) → thùng rác mọi danh mục; âm kho từ cấu hình toàn hệ thống → theo từng kho; lần đầu thêm cột vào DATA.FDB.
 
 ## 24/12 (Chiến giao)
-- `may-chu-may-con/index.md` **ĐÃ DUYỆT 24/12**, đang làm đợt 0, loại nặng: 1 máy chủ + nhiều máy con chung dữ liệu, 6 đợt (0–5). Thay `ket-noi-may-chu-firebird.md`.
+- `may-chu-may-con/index.md` **ĐÃ DUYỆT 24/12**, đợt 0 xong (`008f911`), đợt 1 đã lên main, loại nặng: 1 máy chủ + nhiều máy con chung dữ liệu, 6 đợt (0–5). Thay `ket-noi-may-chu-firebird.md`.

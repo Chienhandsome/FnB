@@ -142,11 +142,8 @@ namespace Kazuko_FnB.UI
             WireEvents();
 
             _lockRenewTimer.Interval = ServiceOrderConstants.TableLockRenewSeconds * 1000;
-            _lockRenewTimer.Tick += delegate
-            {
-                if (_currentTable != null && _currentBill != null)
-                    _service.RenewLock(_currentTable.Id);
-            };
+            _lockRenewTimer.Tick += OnRenewHoldTick;
+            _service.TableHoldLost += OnTableHoldLost;
 
             ThemeManager.ThemeChanged += OnThemeChanged;
             ApplyTheme(ThemeManager.Current);
@@ -335,6 +332,7 @@ namespace Kazuko_FnB.UI
                 DisposeAutoKitchenPrint();
                 _lockRenewTimer.Stop();
                 _lockRenewTimer.Dispose();
+                _service.TableHoldLost -= OnTableHoldLost;
                 if (_currentTable != null)
                 {
                     try { _service.UnlockTable(_currentTable.Id); } catch { }

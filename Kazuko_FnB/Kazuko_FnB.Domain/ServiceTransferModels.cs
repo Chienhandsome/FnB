@@ -42,11 +42,6 @@ namespace Kazuko_FnB.Domain
         public const string TransferItemInvalidQty = "Số lượng chuyển phải lớn hơn 0 và không vượt quá số lượng hiện có.";
         public const string TransferItemChildNotAllowed = "Không thể chuyển riêng dòng con của combo. Mời bạn chọn dòng combo chính.";
 
-        public static string TableLockedBy(string tableName, string account)
-        {
-            return string.Format("Bàn {0} đang bị giữ bởi {1}", tableName ?? "", account ?? "");
-        }
-
         public static string MoveTableConfirm(string fromTable, string toTable)
         {
             return string.Format("Bạn có muốn chuyển hóa đơn từ bàn '{0}' sang bàn '{1}' không?",

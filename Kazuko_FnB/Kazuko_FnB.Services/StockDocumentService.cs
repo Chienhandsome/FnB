@@ -123,11 +123,13 @@ namespace Kazuko_FnB.Services
 
             StockDocumentSaveResult outcome = null;
             bool assignedNewId = false;
+            DateTime? loadedModifiedAt = row.ModifiedAt;
             bool linkSupported = ReturnLinkSupported;
             try
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     WarehouseRow sourceWh = WarehouseRepository.LoadByIdIn(conn, tx, row.SourceWarehouseId);
                     if (sourceWh == null || sourceWh.Status != StockDocumentConstants.ActiveStatus)
                     {
@@ -170,6 +172,11 @@ namespace Kazuko_FnB.Services
                             outcome = StockDocumentSaveResult.Fail(StockDocumentConstants.NotFoundOf(_kind));
                             return;
                         }
+                        if (StaleEdit.IsStale(row.ModifiedAt, existing.ModifiedAt))
+                        {
+                            outcome = StockDocumentSaveResult.Fail(StaleEdit.Message);
+                            return;
+                        }
                         if (!CanChangeDate)
                             row.Date = existing.Date;
                     }
@@ -180,8 +187,12 @@ namespace Kazuko_FnB.Services
 
                     if (PurchaseRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = StockDocumentSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TDONHANG", row.Name)))
+                        {
+                            outcome = StockDocumentSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = StockDocumentRepository.GenerateNumberIn(conn, tx, _kind, row.Date);
                     }
 
                     // Tính lại SL đã quy đổi và THANHTIEN từng dòng; cắt chuỗi vừa 255 ký tự.
@@ -295,11 +306,14 @@ namespace Kazuko_FnB.Services
             }
             catch
             {
+                row.ModifiedAt = loadedModifiedAt;
                 if (assignedNewId)
                     ResetNew(row);
                 throw;
             }
 
+            if (outcome == null || !outcome.Ok)
+                row.ModifiedAt = loadedModifiedAt;
             if ((outcome == null || !outcome.Ok) && assignedNewId)
                 ResetNew(row);
             return outcome ?? StockDocumentSaveResult.Fail("Không thể lưu phiếu.");
@@ -319,6 +333,7 @@ namespace Kazuko_FnB.Services
             StockDocumentDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 StockDocumentRow existing = StockDocumentRepository.LoadByIdIn(conn, tx, id, _kind);
                 if (existing == null)
                 {

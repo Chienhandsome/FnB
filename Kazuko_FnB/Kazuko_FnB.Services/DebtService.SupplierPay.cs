@@ -64,6 +64,7 @@ namespace Kazuko_FnB.Services
             DebtCollectResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 string name, address;
                 if (!DebtRepository.SupplierActiveExistsIn(conn, tx, request.SupplierId, out name, out address))
                 {
@@ -79,8 +80,12 @@ namespace Kazuko_FnB.Services
 
                 if (VoucherRepository.IsNumberTakenIn(conn, tx, request.VoucherNumber, ""))
                 {
-                    outcome = DebtCollectResult.Fail(VoucherConstants.NumberDuplicate(request.VoucherNumber));
-                    return;
+                    if (!(DocumentNumberRepository.WasSuggested("TTHUCHI", request.VoucherNumber)))
+                    {
+                        outcome = DebtCollectResult.Fail(VoucherConstants.NumberDuplicate(request.VoucherNumber));
+                        return;
+                    }
+                    request.VoucherNumber = VoucherRepository.GenerateNumberIn(conn, tx, VoucherKind.Expense, request.Date);
                 }
 
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);

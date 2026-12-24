@@ -226,7 +226,7 @@ namespace Kazuko_FnB.Data
 
         private static void RunOne(FbConnection conn, string sql)
         {
-            using (FbTransaction tx = conn.BeginTransaction())
+            using (FbTransaction tx = DbHelper.BeginWrite(conn))
             {
                 DbHelper.Exec(conn, tx, sql);
                 tx.Commit();

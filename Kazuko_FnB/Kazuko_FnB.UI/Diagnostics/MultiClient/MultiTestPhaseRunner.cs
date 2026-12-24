@@ -91,12 +91,15 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             var allResultFiles = new List<string>();
             EventWaitHandle stopEvent = null;
             FbConnection keepOpen = null;
+            FbConnection keepStationsOpen = null;
 
             try
             {
                 // Bản nhúng xóa tệp khóa chung (fb_lock_*) khi kết nối cuối cùng đóng. Các tiến trình cùng đóng rồi cùng mở
                 // thì lần mở sau hỏng (isc 335544373), không liên quan nghiệp vụ. Giữ một kết nối, như máy chủ thật luôn làm.
                 keepOpen = KazukoConnection.Open(req.DatabasePath);
+                if (KitchenStationStore.Exists(req.DatabasePath))
+                    keepStationsOpen = KazukoConnection.Open(KitchenStationStore.PathFor(req.DatabasePath));
 
                 stopEvent = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\KazukoMT_" + runId + "_STOP");
 
@@ -162,6 +165,8 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 }
                 if (keepOpen != null)
                     keepOpen.Dispose();
+                if (keepStationsOpen != null)
+                    keepStationsOpen.Dispose();
             }
 
             ReadAllWorkerResults(allResultFiles, summary);

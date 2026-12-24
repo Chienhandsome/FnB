@@ -149,11 +149,8 @@ namespace Kazuko_FnB.UI.Touch
             WireEvents();
 
             _lockRenewTimer.Interval = ServiceOrderConstants.TableLockRenewSeconds * 1000;
-            _lockRenewTimer.Tick += delegate
-            {
-                if (_table != null && _bill != null && !_previewMode)
-                    _service.RenewLock(_table.Id);
-            };
+            _lockRenewTimer.Tick += OnRenewHoldTick;
+            _service.TableHoldLost += OnTableHoldLost;
 
             LoadCatalog();
             RenderBill();
@@ -472,6 +469,7 @@ namespace Kazuko_FnB.UI.Touch
             if (disposing)
             {
                 StopAndUnlock();
+                _service.TableHoldLost -= OnTableHoldLost;
                 _lockRenewTimer.Dispose();
                 _btnFont.Dispose();
                 _headerBoldFont.Dispose();

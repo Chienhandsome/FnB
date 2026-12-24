@@ -1129,6 +1129,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 });
                 Check("Lọc theo số phiếu thấy 1 dòng", found.Count == 1, "n=" + found.Count);
 
+                // Màn phiếu mới luôn gợi ý số mới, nên số cũ bên dưới là số người dùng tự gõ lại.
+                bookingRepo.GenerateNumber();
                 BookingRow dup = NewTestBooking(number, customerId, methodId, purposeId, lines);
                 BookingSaveResult d = bookingRepo.SaveBooking(dup, lines, new List<string> { room1Id }, "selftest");
                 Check("Trùng số phiếu bị chặn (nguyên văn)", !d.Ok && d.ErrorMessage == BookingText.NumberDuplicate(number), d.ErrorMessage);

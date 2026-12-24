@@ -14,7 +14,9 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         C3,
         C4,
         C5,
-        C6
+        C6,
+        C7,
+        C8
     }
 
     internal sealed class MultiTestOptions
@@ -31,7 +33,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             error = null;
             if (args == null || args.Length < 4)
             {
-                error = "Cú pháp: --multi-test <db> <C1|C2|C3|C4|C5|C6> <file kết quả> [workers] [rounds]";
+                error = "Cú pháp: --multi-test <db> <C1|C2|C3|C4|C5|C6|C7|C8> <file kết quả> [workers] [rounds]";
                 return false;
             }
 
@@ -42,7 +44,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             MultiTestCase parsedCase;
             if (!Enum.TryParse(rawCase, true, out parsedCase) || !Enum.IsDefined(typeof(MultiTestCase), parsedCase))
             {
-                error = "Ca không hợp lệ: '" + rawCase + "'. Chỉ chấp nhận C1, C2, C3, C4, C5, C6.";
+                error = "Ca không hợp lệ: '" + rawCase + "'. Chỉ chấp nhận C1 đến C8.";
                 return false;
             }
 
@@ -98,6 +100,8 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 case MultiTestCase.C4: return 10;
                 case MultiTestCase.C5: return 1;
                 case MultiTestCase.C6: return 20;
+                case MultiTestCase.C7: return 100;
+                case MultiTestCase.C8: return 30;
                 default: return 10;
             }
         }
@@ -268,6 +272,8 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         public const string VoucherExpense = "VoucherExpense";
         public const string PurchaseDoc = "PurchaseDoc";
         public const string StockExportDoc = "StockExportDoc";
+        public const string SelectTable = "SelectTable";
+        public const string KitchenSend = "KitchenSend";
     }
 
     internal sealed class WorkerJobSpec
@@ -296,6 +302,10 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         public string OpKind { get; set; }
         public string Tag { get; set; }
         public string TableId { get; set; }
+        public string PreviousTableId { get; set; }
+        public int DelayMs { get; set; }
+        /// <summary>Nhả bàn sau khi lập kế hoạch in, giả lập quyền giữ hết hạn lúc hộp gửi bếp còn mở.</summary>
+        public bool LoseHoldBeforePrint { get; set; }
         public string BillId { get; set; }
         public string CustomerId { get; set; }
         public string VoucherId { get; set; }
@@ -326,6 +336,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         public bool Ok { get; set; }
         public string CreatedId { get; set; }
         public string CreatedNumber { get; set; }
+        public decimal PrintedQuantity { get; set; }
         public double ElapsedMs { get; set; }
         public string ExceptionType { get; set; }
         public string ErrorMessage { get; set; }

@@ -21,6 +21,8 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {
@@ -81,6 +83,8 @@ namespace Kazuko_FnB.Services
             ServiceOpResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {
@@ -123,6 +127,8 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {
@@ -186,6 +192,8 @@ namespace Kazuko_FnB.Services
             decimal roundStep = SystemConfig.LamTronTien;
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {
@@ -231,6 +239,8 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {
@@ -284,6 +294,8 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
                 {

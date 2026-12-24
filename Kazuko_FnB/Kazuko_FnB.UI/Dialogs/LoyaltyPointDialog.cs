@@ -400,6 +400,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AnySaved = true;
             _isNew = false;
             SetTitle("TẶNG / GIẢM ĐIỂM - SỬA");
+            SavedNumberNotice.Show(this, _number, res.SavedNumber, SuppressPopup);
             _original = Snapshot();
             UpdateButtons();
 

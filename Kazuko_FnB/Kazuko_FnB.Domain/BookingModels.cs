@@ -294,6 +294,10 @@ namespace Kazuko_FnB.Domain
         public decimal Amount { get; set; }
         public bool Transfer { get; set; }
         public string BankAccountId { get; set; }
+        /// <summary>Giờ sửa cuối lúc mở phiếu, để chặn hai máy sửa chồng.</summary>
+        public DateTime? ModifiedAt { get; set; }
+        /// <summary>Câu báo khi không lưu được.</summary>
+        public string ErrorMessage { get; set; }
     }
 
     /// <summary>Câu chữ của chức năng Khách đặt hàng (nguyên văn app gốc / framework, §2.1/§3.4).</summary>

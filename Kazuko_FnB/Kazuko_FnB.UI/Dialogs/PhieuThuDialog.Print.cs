@@ -205,7 +205,9 @@ namespace Kazuko_FnB.UI.Dialogs
             LastWarningForTest = null;
             SavedId = res.SavedId;
             SavedNumber = res.SavedNumber;
+            SavedNumberNotice.Show(this, _number, SavedNumber, SuppressPopup);
             _editingId = res.SavedId;
+            _loadedModifiedAt = row.ModifiedAt;
             AnySaved = true;
             bool wasNew = _isNew;
             _isNew = false;
@@ -218,17 +220,6 @@ namespace Kazuko_FnB.UI.Dialogs
             CapturePrintSnapshot();
             RaiseSaved();
             return true;
-        }
-
-        private BookingDeposit ResolveExistingDeposit()
-        {
-            string targetId = !string.IsNullOrEmpty(_editingId)
-                ? _editingId
-                : (_depositPreset == null ? null : _depositPreset.ExistingReceiptId);
-            if (string.IsNullOrEmpty(targetId))
-                return null;
-            try { return _phieuThuRepo.LoadReceipt(targetId); }
-            catch (DataAccessException) { return null; }
         }
 
         private bool SaveDepositWithoutClosing()
@@ -258,51 +249,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 return false;
             }
 
-            BookingDeposit existing = ResolveExistingDeposit();
-            var dep = new BookingDeposit
-            {
-                Id = existing == null ? null : existing.Id,
-                BookingId = _depositPreset.BookingId,
-                Number = (_number.Text ?? "").Trim(),
-                Date = _date.Value.Date,
-                ObjectType = _objectType.SelectedIndex < 0 ? 0 : _objectType.SelectedIndex,
-                CustomerId = _objectType.SelectedIndex == PhieuThuRules.Customer ? _customer.SelectedId : null,
-                CustomerName = (_partyName.Text ?? "").Trim(),
-                Address = (_partyAddress.Text ?? "").Trim(),
-                EmployeeId = _employee.SelectedId,
-                StoreId = _store.SelectedId,
-                ReasonId = _reason.SelectedId,
-                Note = GetOptionalText(_description),
-                Amount = GetAmount(),
-                Transfer = _transfer.Checked,
-                BankAccountId = _bank.SelectedId
-            };
-
-            string savedId;
-            try
-            {
-                savedId = _phieuThuRepo.SaveDeposit(dep, _session.UserId);
-            }
-            catch (DataAccessException ex)
-            {
-                ShowError("Không ghi được dữ liệu: " + UserError.Text(ex));
+            if (!WriteDeposit())
                 return false;
-            }
-            if (savedId == null)
-            {
-                ShowWarning(VoucherConstants.NumberDuplicate(dep.Number));
-                _number.Focus();
-                _number.SelectAll();
-                return false;
-            }
-
-            LastWarningForTest = null;
-            SavedId = savedId;
-            SavedNumber = dep.Number;
-            _editingId = savedId;
-            _depositPreset.ExistingReceiptId = savedId;
-            _isNew = false;
-            AnySaved = true;
             CapturePrintSnapshot();
             RaiseSaved();
             return true;

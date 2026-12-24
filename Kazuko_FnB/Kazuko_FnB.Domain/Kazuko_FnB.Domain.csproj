@@ -41,6 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="SplitTableModels.cs" />
+    <Compile Include="MultiClientModels.cs" />
     <Compile Include="SupplierPayModels.cs" />
     <Compile Include="AppFoodModels.cs" />
     <Compile Include="AppFoodReportModels.cs" />

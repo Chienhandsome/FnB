@@ -99,7 +99,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 using (var fs = new FileStream(resultFile, FileMode.Create, FileAccess.Write, FileShare.Read))
                 using (var writer = new StreamWriter(fs, new UTF8Encoding(false)) { AutoFlush = true })
                 {
-                    var tableService = new TableService(session);
+                    var tableService = new TableService(session) { HolderMachine = CaseC7HoldTable.MachineName(job.WorkerIndex) };
                     var voucherService = new VoucherService(session);
                     var purchaseService = new PurchaseService(session);
                     var stockExportService = new StockDocumentService(session, StockDocumentKind.Export);
@@ -250,6 +250,18 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                         result.ErrorMessage = pay.ErrorMessage;
                         result.CreatedId = pay.PrimaryBillId;
                         result.CreatedNumber = pay.PaidBillNames;
+                        break;
+
+                    case MultiTestOpKinds.SelectTable:
+                        ServiceOpResult select = tableService.SelectTable(task.TableId, task.PreviousTableId);
+                        sw.Stop();
+                        result.Ok = select.Ok;
+                        result.ErrorMessage = select.ErrorMessage;
+                        result.CreatedId = select.Bill != null ? select.Bill.Id : null;
+                        break;
+
+                    case MultiTestOpKinds.KitchenSend:
+                        CaseC8KitchenSend.SendFromWorker(tableService, session, task, result, sw);
                         break;
 
                     case MultiTestOpKinds.VoucherIncome:

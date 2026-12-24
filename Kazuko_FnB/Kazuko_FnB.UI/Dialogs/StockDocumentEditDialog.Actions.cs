@@ -355,6 +355,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 SetTitle(_readOnly ? TitlePrefixOf(_kind) + " - XEM CHI TIẾT" : TitlePrefixOf(_kind) + " - SỬA");
                 ApplyPermissions();
             }
+            SavedNumberNotice.Show(this, _txtNumber, res.SavedNumber, SuppressPopup);
             _original = Snapshot();
             UpdateButtons();
             RaiseSaved();

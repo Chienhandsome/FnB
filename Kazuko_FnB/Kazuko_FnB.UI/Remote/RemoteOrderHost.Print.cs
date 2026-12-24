@@ -45,6 +45,7 @@ namespace Kazuko_FnB.UI
 
                 var svc = new TableService(phoneUser);
                 svc.ActivityDevice = activityDevice;
+                svc.HolderMachine = TableHolder.PhoneMachine(activityDevice);
 
                 var messages = new List<string>();
                 Action<string> capture = delegate (string msg)

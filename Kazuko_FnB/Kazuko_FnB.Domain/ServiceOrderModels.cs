@@ -92,7 +92,7 @@ namespace Kazuko_FnB.Domain
 
         public static string TableLockedByOther(string tableName, string account)
         {
-            return string.Format("{0} NÀY ĐANG ĐƯỢC THAO TÁC BỞI: {1}", tableName ?? "BÀN", account ?? "");
+            return TableHolder.BusyMessage(tableName, account);
         }
 
         public static string UnderRepairWarning(string tableName)

@@ -111,6 +111,12 @@ namespace Kazuko_FnB.Services
             TempPrintPrepareResult outcome = null;
             PrintRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockBillIn(conn, tx, billId, tableId);
+                if (held != null)
+                {
+                    outcome = TempPrintPrepareResult.Fail(held);
+                    return;
+                }
                 int currentTempPrints;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out currentTempPrints))
                 {
@@ -201,6 +207,7 @@ namespace Kazuko_FnB.Services
             UserSession actor = recorded.Actor ?? _session;
             PrintRepo().RunInTransaction((conn, tx) =>
             {
+                LockBillRowIn(conn, tx, billId);
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 int updated = ServicePrintRepository.DecrementTempPrintIn(
                     conn, tx, billId, recorded.NewTempPrintCount, recorded.PreviousTempPrintTime, actor.UserId, serverNow);
@@ -310,8 +317,16 @@ namespace Kazuko_FnB.Services
                 return plan;
             }
 
+            string held = HoldForKitchen(billId);
+            if (held != null)
+            {
+                plan.ErrorMessage = held;
+                return plan;
+            }
+
             return PrintRepo().Read(conn =>
             {
+                plan.NextPrintSeq = ServicePrintRepository.GetNextKitchenPrintSeqIn(conn, null, billId);
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, null, billId);
                 if (bill == null)
                 {
@@ -416,6 +431,10 @@ namespace Kazuko_FnB.Services
             bool logDetail = SystemConfig.LuuVetInCheBien;
             PrintRepo().RunInTransaction((conn, tx) =>
             {
+                string tableId = LockBillRowIn(conn, tx, billId);
+                string otherHolder;
+                if (UsesHolds && !ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, tableId, HolderId, out otherHolder))
+                    ServiceOrderRepository.HoldTableIn(conn, tx, tableId, HolderId);
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 if (bill == null || bill.PaidFlag != 0)
                 {

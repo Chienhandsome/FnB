@@ -327,6 +327,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
 
             SavedOk = true;
+            SavedNumberNotice.Show(this, _txtNumber, res.SavedVoucherNumber, SuppressPopup);
             DialogResult = DialogResult.OK;
             Close();
         }

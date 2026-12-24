@@ -141,6 +141,7 @@ namespace Kazuko_FnB.Services
 
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 HashSet<string> allowedStores = MaterialRegenRepository.ResolveAllowedStoreIdsIn(
                     conn, tx, _session.UserId, _session.IsAdmin, sessStores);

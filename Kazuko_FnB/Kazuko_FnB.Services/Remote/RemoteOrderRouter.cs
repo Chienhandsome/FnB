@@ -358,7 +358,7 @@ namespace Kazuko_FnB.Services.Remote
 
         private void HandleGetTables(RemoteSession session, HttpListenerRequest req, HttpListenerResponse res)
         {
-            var svc = new TableService(session.User);
+            var svc = CreateTableService(session, GetClientIp(req));
             bool canViewPrice = svc.CanViewPrice();
             List<ServiceAreaInfo> allowedAreas = svc.LoadAreas();
             var allowedIds = new HashSet<string>(StringComparer.Ordinal);
@@ -401,7 +401,7 @@ namespace Kazuko_FnB.Services.Remote
                     status = MapStatusCode(t.Status),
                     statusLabel = ServiceOrderConstants.TableStatusLabel(t.Status),
                     lockedByOther = t.IsLockedByOther,
-                    lockedBy = t.IsLockedByOther ? (t.LockedByAccount ?? "") : "",
+                    lockedBy = t.IsLockedByOther ? TableHolder.Display(t.LockedByAccount) : "",
                     total = total,
                     minutes = minutes,
                     startTime = startTime

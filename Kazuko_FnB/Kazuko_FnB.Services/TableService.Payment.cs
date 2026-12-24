@@ -32,17 +32,21 @@ namespace Kazuko_FnB.Services
 
         public List<BusyTableForGroupItem> LoadBusyTablesForGroup()
         {
-            return PayRepo().LoadBusyTablesForGroup(_session.UserName, SystemConfig.HeThongChayNhieuMayTram);
+            return PayRepo().LoadBusyTablesForGroup(HolderId, UsesHolds);
         }
 
         public GroupAssignResult AssignPaymentGroup(IList<string> billIds)
         {
-            return PayRepo().AssignPaymentGroup(billIds, _session.UserId);
+            GroupAssignResult result = PayRepo().AssignPaymentGroup(billIds, _session.UserId, UsesHolds ? HolderId : null);
+            if (result.Ok && UsesHolds)
+                _groupHeldTableIds = result.TableIds;
+            return result;
         }
 
         public void RestorePaymentGroup(IDictionary<string, string> previousGroupGuids)
         {
             PayRepo().RestorePaymentGroup(previousGroupGuids, _session.UserId);
+            ReleaseGroupHolds();
         }
 
         public List<LookupItem> LoadExpenseReasons()
@@ -122,7 +126,12 @@ namespace Kazuko_FnB.Services
             int revPerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
 
             ServicePaymentRepository payRepo = PayRepo();
-            RefreshTargetBillsTaxInTransaction(primaryBillId, primaryTableId, null, roundStep);
+            string held = RefreshTargetBillsTaxInTransaction(primaryBillId, primaryTableId, null, roundStep);
+            if (held != null)
+            {
+                ctx.ErrorMessage = held;
+                return ctx;
+            }
             payRepo.Read(conn =>
             {
                 List<ServiceOrderHeader> bills;

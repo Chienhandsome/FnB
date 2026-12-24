@@ -12,6 +12,43 @@ namespace Kazuko_FnB.Data
     /// </summary>
     public static class DbHelper
     {
+        /// <summary>Lệnh ghi chờ máy khác nhả khóa tối đa chừng này giây rồi báo lỗi (may-chu-may-con/nghiep-vu.md §1).</summary>
+        public const int LockWaitSeconds = 10;
+
+        /// <summary>
+        /// Mở giao dịch ghi: mỗi câu lệnh thấy dữ liệu đã lưu mới nhất, không chờ dòng người khác đang ghi dở khi đọc,
+        /// và không chờ khóa vô hạn khi ghi.
+        /// </summary>
+        public static FbTransaction BeginWrite(FbConnection conn)
+        {
+            return conn.BeginTransaction(new FbTransactionOptions
+            {
+                TransactionBehavior = FbTransactionBehavior.ReadCommitted | FbTransactionBehavior.RecVersion
+                    | FbTransactionBehavior.Wait | FbTransactionBehavior.Write,
+                WaitTimeout = LockWaitSeconds
+            });
+        }
+
+        /// <summary>Câu lệnh bị từ chối do máy khác đang giữ hoặc vừa sửa dòng đó (không phải lỗi mạng hay lỗi dữ liệu).</summary>
+        public static bool IsLockConflict(Exception ex)
+        {
+            for (Exception e = ex; e != null; e = e.InnerException)
+            {
+                var fb = e as FbException;
+                if (fb == null)
+                    continue;
+                switch (fb.ErrorCode)
+                {
+                    case 335544336: // isc_deadlock
+                    case 335544345: // isc_lock_conflict
+                    case 335544451: // isc_update_conflict
+                    case 335544510: // isc_lock_timeout
+                        return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>ID mới (GUID chuỗi chữ thường, đúng dạng ID trong DATA.FDB).</summary>
         public static string NewId()
         {
@@ -91,7 +128,7 @@ namespace Kazuko_FnB.Data
             try
             {
                 using (FbConnection conn = KazukoConnection.Open(databasePath))
-                using (FbTransaction tx = conn.BeginTransaction())
+                using (FbTransaction tx = BeginWrite(conn))
                 {
                     try
                     {

@@ -35,6 +35,7 @@ namespace Kazuko_FnB.Services
             BillCancelPaidResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, tx, req.BillId);
                 if (bill == null)
                 {

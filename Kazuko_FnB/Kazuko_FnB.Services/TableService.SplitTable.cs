@@ -74,7 +74,6 @@ namespace Kazuko_FnB.Services
 
         private TableTransferResult SplitPartial(SplitTableRequest req, List<SplitLinePick> picks, UserSession actor)
         {
-            bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             bool allowAfterTemp = SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh;
             decimal roundStep = SystemConfig.LamTronTien;
             bool kitchenEnabled = SystemConfig.SuDungChucNangInXuongBep;
@@ -88,6 +87,12 @@ namespace Kazuko_FnB.Services
             var kdsMovedItems = new List<KdsItemTransferRequest>();
             TransferRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockTablesIn(conn, tx, true, req.SourceTableId, req.TargetTableId);
+                if (held != null)
+                {
+                    outcome = TableTransferResult.Fail(held);
+                    return;
+                }
                 int srcTempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, req.SourceBillId, req.SourceTableId, out srcTempPrint))
                 {
@@ -107,19 +112,6 @@ namespace Kazuko_FnB.Services
                     outcome = TableTransferResult.Fail("Bàn không còn tồn tại.");
                     return;
                 }
-                if (checkLock)
-                {
-                    string holder;
-                    foreach (ServiceTableInfo t in new[] { srcTable, dstTable })
-                    {
-                        if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, t.Id, actor.UserName, out holder))
-                        {
-                            outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(t.Name, holder));
-                            return;
-                        }
-                    }
-                }
-
                 ServiceOrderHeader srcBill = ServiceOrderRepository.LoadBillIn(conn, tx, req.SourceBillId);
                 if (srcBill == null || srcBill.PaidFlag != 0)
                 {

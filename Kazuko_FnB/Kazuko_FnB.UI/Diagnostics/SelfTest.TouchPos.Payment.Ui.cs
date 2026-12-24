@@ -102,6 +102,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
 
             // Kiểm thiếu quyền bị chặn trên TouchPaymentDialog, ReLogin thành công + không thanh toán hai lần
+            // Tài khoản khác vào bàn: máy trước phải nhả bàn (may-chu-may-con/nghiep-vu.md §3).
+            svc.UnlockTable(fx.TablePayTcId);
             var limSvc = new TableService(limited);
             PaymentDialogContext limCtx = limSvc.PreparePayment(tcBill.Id, fx.TablePayTcId);
             bool noPermPayBlocked = false;

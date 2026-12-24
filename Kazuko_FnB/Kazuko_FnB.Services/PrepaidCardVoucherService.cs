@@ -90,10 +90,12 @@ namespace Kazuko_FnB.Services
 
             VoucherSaveResult outcome = null;
             bool assignedNewId = false;
+            DateTime? loadedModifiedAt = row.ModifiedAt;
             try
             {
                 _cardRepo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     VoucherRow existing = null;
                     if (!isNew)
                     {
@@ -101,6 +103,11 @@ namespace Kazuko_FnB.Services
                         if (existing == null)
                         {
                             outcome = VoucherSaveResult.Fail(PrepaidCardText.VoucherNotFound);
+                            return;
+                        }
+                        if (StaleEdit.IsStale(row.ModifiedAt, existing.ModifiedAt))
+                        {
+                            outcome = VoucherSaveResult.Fail(StaleEdit.Message);
                             return;
                         }
                         if (!PrepaidCardRules.IsEditableCardVoucher(existing, row.PrepaidCardId))
@@ -130,8 +137,12 @@ namespace Kazuko_FnB.Services
 
                     if (VoucherRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = VoucherSaveResult.Fail(VoucherConstants.NumberDuplicate(row.Name));
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TTHUCHI", row.Name)))
+                        {
+                            outcome = VoucherSaveResult.Fail(VoucherConstants.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = VoucherRepository.GenerateNumberIn(conn, tx, row.Kind, row.Date);
                     }
 
                     // Chiến chốt 28/11: KHÔNG chặn chi trả vượt số dư và KHÔNG chặn sửa phiếu làm số dư thẻ âm (như gốc).
@@ -203,11 +214,14 @@ namespace Kazuko_FnB.Services
             }
             catch
             {
+                row.ModifiedAt = loadedModifiedAt;
                 if (assignedNewId)
                     row.Id = null;
                 throw;
             }
 
+            if (outcome == null || !outcome.Ok)
+                row.ModifiedAt = loadedModifiedAt;
             if ((outcome == null || !outcome.Ok) && assignedNewId)
                 row.Id = null;
             return outcome ?? VoucherSaveResult.Fail("Không thể lưu phiếu thẻ trả trước.");
@@ -226,6 +240,7 @@ namespace Kazuko_FnB.Services
             VoucherDeleteResult outcome = null;
             _cardRepo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, voucherId);
                 if (existing == null)
                 {

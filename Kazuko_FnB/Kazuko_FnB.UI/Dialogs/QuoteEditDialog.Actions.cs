@@ -204,6 +204,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _readOnly = !_service.CanEdit;
                 ApplyConfigAndPermissions();
             }
+            SavedNumberNotice.Show(this, _txtNumber, _row.Name, SuppressPopup);
             _totalsDirty = false;
             _original = Snapshot();
             UpdateSaveButtons();

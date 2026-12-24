@@ -153,6 +153,8 @@ namespace Kazuko_FnB.Services
             ServiceOpResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                if (IsBillBlockedIn(conn, tx, bill.Id, tableId, out outcome))
+                    return;
                 int tempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, bill.Id, tableId, out tempPrint))
                 {

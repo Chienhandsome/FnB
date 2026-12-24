@@ -125,6 +125,7 @@ namespace Kazuko_FnB.Services
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     LoyaltyPointVoucherRow existing = null;
                     if (!isNew)
                     {
@@ -151,13 +152,17 @@ namespace Kazuko_FnB.Services
 
                     if (LoyaltyRepository.IsNumberTakenIn(conn, tx, row.Number, isNew ? "" : row.Id))
                     {
-                        outcome = new LoyaltySaveResult
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TTANGGIAMDIEM", row.Number)))
                         {
-                            Ok = false,
-                            HasNumberError = true,
-                            ErrorMessage = LoyaltyConstants.NumberDuplicate(row.Number)
-                        };
-                        return;
+                            outcome = new LoyaltySaveResult
+                            {
+                                Ok = false,
+                                HasNumberError = true,
+                                ErrorMessage = LoyaltyConstants.NumberDuplicate(row.Number)
+                            };
+                            return;
+                        }
+                        row.Number = LoyaltyRepository.GenerateNumberIn(conn, tx, row.Date);
                     }
 
                     DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
@@ -292,6 +297,7 @@ namespace Kazuko_FnB.Services
             LoyaltyDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 LoyaltyPointVoucherRow existing = LoyaltyRepository.LoadVoucherByIdIn(conn, tx, voucherId);
                 if (existing == null)
                 {

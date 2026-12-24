@@ -197,6 +197,7 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
             _saved = true;
+            SavedNumberNotice.Show(this, _number, result.SavedNumber, false);
             DialogResult = DialogResult.OK;
             Close();
         }

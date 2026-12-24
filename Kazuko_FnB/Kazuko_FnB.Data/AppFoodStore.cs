@@ -184,7 +184,7 @@ namespace Kazuko_FnB.Data
         {
             foreach (string sql in sqls)
             {
-                using (FbTransaction tx = conn.BeginTransaction())
+                using (FbTransaction tx = DbHelper.BeginWrite(conn))
                 {
                     DbHelper.Exec(conn, tx, sql);
                     tx.Commit();

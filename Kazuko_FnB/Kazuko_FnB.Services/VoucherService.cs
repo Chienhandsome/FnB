@@ -97,10 +97,12 @@ namespace Kazuko_FnB.Services
 
             VoucherSaveResult outcome = null;
             bool assignedNewId = false;
+            DateTime? loadedModifiedAt = row.ModifiedAt;
             try
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     VoucherRow existing = null;
                     if (!isNew)
                     {
@@ -108,6 +110,11 @@ namespace Kazuko_FnB.Services
                         if (existing == null)
                         {
                             outcome = VoucherSaveResult.Fail(VoucherConstants.VoucherNotFound);
+                            return;
+                        }
+                        if (StaleEdit.IsStale(row.ModifiedAt, existing.ModifiedAt))
+                        {
+                            outcome = VoucherSaveResult.Fail(StaleEdit.Message);
                             return;
                         }
                         string linkedErr = VoucherRules.GetLinkedBlockMessage(existing);
@@ -124,8 +131,12 @@ namespace Kazuko_FnB.Services
 
                     if (VoucherRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = VoucherSaveResult.Fail(VoucherConstants.NumberDuplicate(row.Name));
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TTHUCHI", row.Name)))
+                        {
+                            outcome = VoucherSaveResult.Fail(VoucherConstants.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = VoucherRepository.GenerateNumberIn(conn, tx, row.Kind, row.Date);
                     }
 
                     // §2 & §5 T3: Chi tiền mặt không được làm quỹ tiền mặt của cửa hàng bị âm (tính qua FundRepository + FundLedgerRules).
@@ -172,11 +183,14 @@ namespace Kazuko_FnB.Services
             }
             catch
             {
+                row.ModifiedAt = loadedModifiedAt;
                 if (assignedNewId)
                     row.Id = null;
                 throw;
             }
 
+            if (outcome == null || !outcome.Ok)
+                row.ModifiedAt = loadedModifiedAt;
             if ((outcome == null || !outcome.Ok) && assignedNewId)
                 row.Id = null;
             return outcome ?? VoucherSaveResult.Fail("Không thể lưu phiếu.");
@@ -193,6 +207,7 @@ namespace Kazuko_FnB.Services
             VoucherDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null)
                 {
@@ -236,6 +251,7 @@ namespace Kazuko_FnB.Services
             VoucherDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null || existing.Status != VoucherRepository.DeletedStatus)
                 {
@@ -290,6 +306,7 @@ namespace Kazuko_FnB.Services
             VoucherDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 VoucherRow existing = VoucherRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null)
                 {

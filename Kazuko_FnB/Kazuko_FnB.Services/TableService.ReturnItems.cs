@@ -83,6 +83,8 @@ namespace Kazuko_FnB.Services
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    if (IsBillBlockedIn(conn, tx, billId, null, out outcome))
+                        return;
                     ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                     if (header == null)
                     {

@@ -1004,6 +1004,8 @@
     <Compile Include="Diagnostics\MultiClient\CaseC4NegativeStock.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC5CardVoucherPoints.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC6Documents.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC7HoldTable.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC8KitchenSend.cs" />
     <Compile Include="Diagnostics\SelfTest.DetailTabs.cs" />
     <Compile Include="Diagnostics\SelfTest.Display0312.cs" />
     <Compile Include="Diagnostics\SelfTest.StockRounding.cs" />
@@ -2109,6 +2111,14 @@
     </Compile>
     <Compile Include="Theme\KivaroPalette.cs" />
     <Compile Include="Msg.cs" />
+    <Compile Include="HoldLostGuard.cs" />
+    <Compile Include="ServiceOrderView.Holds.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Dialogs\SavedNumberNotice.cs" />
+    <Compile Include="Dialogs\PhieuThuDialog.Deposit.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="MainDbUpgradeStep.cs" />
     <Compile Include="SingleInstance.cs" />
     <Compile Include="Dialogs\UninstallBackupDialog.cs">
@@ -2285,6 +2295,7 @@
     <Compile Include="Touch\TouchOrderForm.LineActions.cs" />
     <Compile Include="Touch\TouchOrderForm.TransferPay.cs" />
     <Compile Include="Touch\TouchOrderForm.SplitTable.cs" />
+    <Compile Include="Touch\TouchOrderForm.Holds.cs" />
     <Compile Include="Touch\TouchOrderForm.Customer.cs" />
     <Compile Include="Touch\TouchOrderForm.CustomerDisplay.cs" />
   </ItemGroup>

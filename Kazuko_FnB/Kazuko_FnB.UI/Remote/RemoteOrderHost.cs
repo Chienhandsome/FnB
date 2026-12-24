@@ -346,6 +346,7 @@ namespace Kazuko_FnB.UI
 
                 var svc = new TableService(phoneUser);
                 svc.ActivityDevice = activityDevice;
+                svc.HolderMachine = TableHolder.PhoneMachine(activityDevice);
 
                 KitchenPrintPlan plan = svc.BuildKitchenPrintPlan(
                     billId,

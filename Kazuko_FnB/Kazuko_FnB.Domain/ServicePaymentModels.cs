@@ -28,6 +28,7 @@ namespace Kazuko_FnB.Domain
         public const string PointsOverDue = "Số tiền trừ tích lũy không được vượt quá số tiền phải thanh toán.";
         public const string PointsRequireCustomer = "Mời bạn chọn khách hàng trước khi trừ tích lũy.";
         public const string GroupMinTables = "Mời bạn chọn ít nhất 2 bàn để thanh toán chung.";
+        public const string GroupChangedElsewhere = "Nhóm bàn vừa được máy khác thay đổi. Mời mở lại thanh toán.";
         public const string RefundDismissWarning =
             "Phiếu chi trả lại tiền đặt trước chưa được lưu. Nếu bỏ qua, quỹ tiền sẽ chưa trừ khoản trả lại khách này. " +
             "Bạn có chắc chắn muốn đóng mà không lưu không?";
@@ -382,6 +383,8 @@ namespace Kazuko_FnB.Domain
     /// <summary>Kết quả gán nhóm NHOMGUID tạm thời cho "Thanh toán chung" (lưu map cũ để gỡ khi hủy).</summary>
     public sealed class GroupAssignResult
     {
+        /// <summary>Các bàn của nhóm, để giữ và nhả cùng lúc.</summary>
+        public List<string> TableIds { get; set; }
         public bool Ok { get; set; }
         public string ErrorMessage { get; set; }
         public string GroupGuid { get; set; }

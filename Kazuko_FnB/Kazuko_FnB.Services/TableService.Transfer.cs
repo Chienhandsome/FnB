@@ -54,7 +54,6 @@ namespace Kazuko_FnB.Services
             if (!HasFunction(actor, ServiceOrderConstants.FuncChuyenBan))
                 return TableTransferResult.ReLogin(ServiceOrderConstants.FuncChuyenBan);
 
-            bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             bool allowAfterTemp = SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh;
             MoveTablePriceMode priceMode = TableTransferRules.NormalizePriceMode(SystemConfig.GiaMatHangKhiChuyenBan);
             decimal roundStep = SystemConfig.LamTronTien;
@@ -65,6 +64,12 @@ namespace Kazuko_FnB.Services
             string kdsDstAreaName = null;
             TransferRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockTablesIn(conn, tx, false, req.SourceTableId, req.TargetTableId);
+                if (held != null)
+                {
+                    outcome = TableTransferResult.Fail(held);
+                    return;
+                }
                 int srcTempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, req.SourceBillId, req.SourceTableId, out srcTempPrint))
                 {
@@ -83,21 +88,6 @@ namespace Kazuko_FnB.Services
                 {
                     outcome = TableTransferResult.Fail("Bàn không còn tồn tại.");
                     return;
-                }
-
-                if (checkLock)
-                {
-                    string holder;
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, srcTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(srcTable.Name, holder));
-                        return;
-                    }
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, dstTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(dstTable.Name, holder));
-                        return;
-                    }
                 }
 
                 if (ServiceOrderRepository.HasActiveBillOnTableIn(conn, tx, dstTable.Id))
@@ -126,7 +116,7 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
-                ServiceTransferRepository.TransferTableLockIn(conn, tx, srcTable.Id, dstTable.Id, actor.UserName, checkLock);
+                ServiceTransferRepository.TransferTableLockIn(conn, tx, srcTable.Id, dstTable.Id, HolderId, UsesHolds);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {
@@ -191,7 +181,6 @@ namespace Kazuko_FnB.Services
             if (!HasFunction(actor, ServiceOrderConstants.FuncGopBan))
                 return TableTransferResult.ReLogin(ServiceOrderConstants.FuncGopBan);
 
-            bool checkLock = SystemConfig.HeThongChayNhieuMayTram;
             bool allowAfterTemp = SystemConfig.ChoPhepThayDoiHoaDonSauKhiInTamTinh;
             MoveTablePriceMode priceMode = TableTransferRules.NormalizePriceMode(SystemConfig.GiaMatHangKhiChuyenBan);
             decimal roundStep = SystemConfig.LamTronTien;
@@ -202,6 +191,12 @@ namespace Kazuko_FnB.Services
             string kdsDstAreaName = null;
             TransferRepo().RunInTransaction((conn, tx) =>
             {
+                string held = LockTablesIn(conn, tx, true, req.SourceTableId, req.TargetTableId);
+                if (held != null)
+                {
+                    outcome = TableTransferResult.Fail(held);
+                    return;
+                }
                 int srcTempPrint;
                 if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, req.SourceBillId, req.SourceTableId, out srcTempPrint))
                 {
@@ -220,21 +215,6 @@ namespace Kazuko_FnB.Services
                 {
                     outcome = TableTransferResult.Fail("Bàn không còn tồn tại.");
                     return;
-                }
-
-                if (checkLock)
-                {
-                    string holder;
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, srcTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(srcTable.Name, holder));
-                        return;
-                    }
-                    if (ServiceOrderRepository.IsTableLockedByOtherIn(conn, tx, dstTable.Id, actor.UserName, out holder))
-                    {
-                        outcome = TableTransferResult.Fail(ServiceTransferConstants.TableLockedBy(dstTable.Name, holder));
-                        return;
-                    }
                 }
 
                 if (string.IsNullOrEmpty(dstTable.ActiveBillId))
@@ -299,7 +279,7 @@ namespace Kazuko_FnB.Services
                 ServiceOrderHeader mergedTarget = ServiceOrderRepository.LoadBillIn(conn, tx, dstBill.Id);
                 ApplyPromotionsAndRecalcIn(conn, tx, mergedTarget, roundStep, now, false, actor.UserId);
 
-                ServiceTransferRepository.TransferTableLockIn(conn, tx, srcTable.Id, dstTable.Id, actor.UserName, checkLock);
+                ServiceTransferRepository.TransferTableLockIn(conn, tx, srcTable.Id, dstTable.Id, HolderId, UsesHolds);
 
                 _activityLogger.WriteBatch(conn, tx, new[]
                 {

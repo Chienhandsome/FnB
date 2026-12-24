@@ -1,0 +1,58 @@
+using System;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Services;
+
+namespace Kazuko_FnB.UI
+{
+    /// <summary>Gia hạn giữ bàn và rời bill khi bàn đã sang máy khác (may-chu-may-con/nghiep-vu.md §3).</summary>
+    internal sealed partial class ServiceOrderView
+    {
+        private bool _renewingHold;
+
+        private void OnRenewHoldTick(object sender, EventArgs e)
+        {
+            if (_currentTable == null || _currentBill == null || _renewingHold)
+                return;
+            _renewingHold = true;
+            try
+            {
+                _service.RenewLock(_currentTable.Id);
+            }
+            catch (DataAccessException)
+            {
+                // Dữ liệu đang bận: nhịp sau thử lại, hạn giữ còn dài hơn nhiều nhịp.
+            }
+            finally
+            {
+                _renewingHold = false;
+            }
+        }
+
+        private void OnTableHoldLost(object sender, TableHoldLostEventArgs e)
+        {
+            if (!IsHandleCreated || IsDisposed)
+                return;
+            // Lệnh ghi bị chặn đã tự báo; chỉ nhịp gia hạn mới cần báo ở đây.
+            bool notify = _renewingHold;
+            BeginInvoke((Action)delegate { LeaveLostTable(e.TableId, notify ? e.Message : null); });
+        }
+
+        private void LeaveLostTable(string tableId, string message)
+        {
+            if (IsDisposed || _currentTable == null || !string.Equals(_currentTable.Id, tableId, StringComparison.Ordinal))
+                return;
+            if (!HoldLostGuard.IsFrontmost(FindForm()))
+                return;
+
+            StopAutoKitchenPrint();
+            _lockRenewTimer.Stop();
+            _currentTable = null;
+            _currentBill = null;
+            _tableMap.ReloadAll();
+            _tableMap.SelectTableVisual(null);
+            RenderCurrentBill();
+            if (message != null)
+                ShowWarning(message);
+        }
+    }
+}

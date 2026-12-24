@@ -76,6 +76,12 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                     case MultiTestCase.C6:
                         CaseC6Documents.Run(options, workDir, overallTimer, report);
                         break;
+                    case MultiTestCase.C7:
+                        CaseC7HoldTable.Run(options, workDir, overallTimer, report);
+                        break;
+                    case MultiTestCase.C8:
+                        CaseC8KitchenSend.Run(options, workDir, overallTimer, report);
+                        break;
                 }
             }
             catch (Exception ex)

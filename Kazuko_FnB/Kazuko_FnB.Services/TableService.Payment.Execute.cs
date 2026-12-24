@@ -52,12 +52,26 @@ namespace Kazuko_FnB.Services
             {
                 payRepo.RunInTransaction((conn, tx) =>
                 {
+                    List<string> lockedTables;
+                    string held = LockPaymentIn(
+                        conn, tx, request.PrimaryBillId, request.PrimaryTableId, request.GroupGuid, true, out lockedTables);
+                    if (held != null)
+                    {
+                        outcome = PaymentExecutionResult.Fail(held);
+                        return;
+                    }
+
                     List<ServiceOrderHeader> bills;
                     string loadErr = LoadAndValidateTargetBillsIn(
                         conn, tx, request.PrimaryBillId, request.PrimaryTableId, request.GroupGuid, roundStep, out bills);
                     if (loadErr != null)
                     {
                         outcome = PaymentExecutionResult.Fail(loadErr);
+                        return;
+                    }
+                    if (bills.Exists(b => !string.IsNullOrEmpty(b.TableId) && !lockedTables.Contains(b.TableId)))
+                    {
+                        outcome = PaymentExecutionResult.Fail(ServicePaymentConstants.GroupChangedElsewhere);
                         return;
                     }
 
@@ -336,6 +350,12 @@ namespace Kazuko_FnB.Services
                 catch { }
             }
 
+            if (outcome != null && outcome.Ok)
+            {
+                // Thanh toán xong đã nhả mọi bàn của bill trong cùng giao dịch.
+                _groupHeldTableIds = null;
+                _currentHeldTableId = null;
+            }
             return outcome ?? PaymentExecutionResult.Fail("Không thể thanh toán hóa đơn.");
         }
     }

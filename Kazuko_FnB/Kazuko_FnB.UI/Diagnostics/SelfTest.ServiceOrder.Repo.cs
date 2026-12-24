@@ -312,10 +312,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 !open2.Ok && open2.ErrorMessage == ServiceOrderConstants.TableOccupied,
                 open2.ErrorMessage);
 
-            // Hai phiên cùng mở một bàn (§3.2/§6.5/§7): phiên 2 bị chặn bằng "ĐANG ĐƯỢC THAO TÁC BỞI".
+            // Hai phiên cùng mở một bàn (§3.2/§6.5/§7): phiên 2 bị chặn bằng "đang được thao tác bởi".
             ServiceOpResult sel2Blocked = svc2.SelectTable(fx.TableEmptyId);
-            Check("SDDV §3.2/§6.5/§7 Hai phiên cùng mở một bàn: phiên 2 bị chặn bằng 'ĐANG ĐƯỢC THAO TÁC BỞI'",
-                !sel2Blocked.Ok && sel2Blocked.ErrorMessage != null && sel2Blocked.ErrorMessage.Contains("ĐANG ĐƯỢC THAO TÁC BỞI"),
+            Check("SDDV §3.2/§6.5/§7 Hai phiên cùng mở một bàn: phiên 2 bị chặn bằng 'đang được thao tác bởi'",
+                !sel2Blocked.Ok && sel2Blocked.ErrorMessage != null && sel2Blocked.ErrorMessage.Contains("đang được thao tác bởi"),
                 sel2Blocked.ErrorMessage);
 
             // Hết hạn 120 giây (§6.5/§7): lùi GIULUC > 120s -> phiên 2 chọn được; nhả khóa -> chọn được.
@@ -406,6 +406,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             var staffSvc = new TableService(staffSession);
 
             BookingExec(db, "UPDATE TDONHANG SET SOLANINTAMTINH = 1 WHERE ID = @I", "@I", bill.Id);
+            // Tài khoản khác vào bàn: máy trước phải nhả bàn (may-chu-may-con/nghiep-vu.md §3).
+            svc.UnlockTable(fx.TableEmptyId);
             ServiceOpResult tmpReduce = staffSvc.ReduceLineQty(bill.Id, fx.TableEmptyId, line.Id, 1m, true);
             ServiceOpResult tmpSet = staffSvc.SetLineQty(bill.Id, fx.TableEmptyId, line.Id, 2m);
             ServiceOpResult tmpDel = staffSvc.DeleteLine(bill.Id, fx.TableEmptyId, line.Id, "test");

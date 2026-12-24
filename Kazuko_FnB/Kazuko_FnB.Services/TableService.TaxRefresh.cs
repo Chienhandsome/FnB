@@ -77,17 +77,23 @@ namespace Kazuko_FnB.Services
         /// Transaction ghi ngắn chạy trước khối Read của <see cref="PreparePayment"/>:
         /// tự tính lại thuế theo nhóm cho bill chính và các bill mở cùng NHOMGUID nếu có lệch do đổi thuế suất nhóm.
         /// </summary>
-        private void RefreshTargetBillsTaxInTransaction(
+        /// <returns>Câu báo khi có bàn đang của máy khác (không ghi gì); null khi xong.</returns>
+        private string RefreshTargetBillsTaxInTransaction(
             string primaryBillId,
             string primaryTableId,
             string overrideGroupGuid,
             decimal roundStep)
         {
             if (string.IsNullOrEmpty(primaryBillId))
-                return;
+                return null;
 
+            string held = null;
             PayRepo().RunInTransaction((conn, tx) =>
             {
+                List<string> tables;
+                held = LockPaymentIn(conn, tx, primaryBillId, primaryTableId, overrideGroupGuid, false, out tables);
+                if (held != null)
+                    return;
                 ServiceOrderHeader primary = ServiceOrderRepository.LoadBillIn(conn, tx, primaryBillId);
                 if (primary == null || primary.PaidFlag != 0)
                     return;
@@ -115,6 +121,7 @@ namespace Kazuko_FnB.Services
                     RefreshOpenBillTaxIn(conn, tx, b, roundStep, serverNow, tblId);
                 }
             });
+            return held;
         }
 
         /// <summary>
@@ -128,6 +135,8 @@ namespace Kazuko_FnB.Services
 
             PrintRepo().RunInTransaction((conn, tx) =>
             {
+                if (LockBillIn(conn, tx, billId, null) != null)
+                    return;
                 ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
                 if (bill == null || bill.PaidFlag != 0)
                     return;

@@ -149,10 +149,12 @@ namespace Kazuko_FnB.Services
 
             StockTakeSaveResult outcome = null;
             bool assignedNewId = false;
+            DateTime? loadedModifiedAt = row.ModifiedAt;
             try
             {
                 _repo.RunInTransaction((conn, tx) =>
                 {
+                    WriteLocks.TakeDocumentsIn(conn, tx);
                     WarehouseRow targetWh = WarehouseRepository.LoadByIdIn(conn, tx, row.WarehouseId);
                     if (targetWh == null || targetWh.Status != StockTakeConstants.ActiveStatus)
                     {
@@ -181,6 +183,11 @@ namespace Kazuko_FnB.Services
                             outcome = StockTakeSaveResult.Fail(StockTakeConstants.NotFound);
                             return;
                         }
+                        if (StaleEdit.IsStale(row.ModifiedAt, existing.ModifiedAt))
+                        {
+                            outcome = StockTakeSaveResult.Fail(StaleEdit.Message);
+                            return;
+                        }
                         if (existing.Lines != null && existing.Lines.Count > 0
                             && !string.Equals(existing.WarehouseId ?? "", row.WarehouseId ?? "", StringComparison.Ordinal))
                         {
@@ -197,8 +204,12 @@ namespace Kazuko_FnB.Services
 
                     if (PurchaseRepository.IsNumberTakenIn(conn, tx, row.Name, isNew ? "" : row.Id))
                     {
-                        outcome = StockTakeSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
-                        return;
+                        if (!(isNew && DocumentNumberRepository.WasSuggested("TDONHANG", row.Name)))
+                        {
+                            outcome = StockTakeSaveResult.Fail(PurchaseConstants.NumberDuplicate(row.Name));
+                            return;
+                        }
+                        row.Name = StockTakeRepository.GenerateNumberIn(conn, tx, row.Date);
                     }
 
                     // Spec §2 (T2): tính lại tồn hệ thống ĐÚNG LÚC LƯU trong transaction (loại trừ chính phiếu đang sửa).
@@ -287,11 +298,14 @@ namespace Kazuko_FnB.Services
             }
             catch
             {
+                row.ModifiedAt = loadedModifiedAt;
                 if (assignedNewId)
                     ResetNew(row);
                 throw;
             }
 
+            if (outcome == null || !outcome.Ok)
+                row.ModifiedAt = loadedModifiedAt;
             if ((outcome == null || !outcome.Ok) && assignedNewId)
                 ResetNew(row);
             return outcome ?? StockTakeSaveResult.Fail("Không thể lưu phiếu kiểm kê.");
@@ -311,6 +325,7 @@ namespace Kazuko_FnB.Services
             StockTakeDeleteResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 StockTakeRow existing = StockTakeRepository.LoadByIdIn(conn, tx, id);
                 if (existing == null)
                 {

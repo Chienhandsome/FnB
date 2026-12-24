@@ -263,6 +263,7 @@ namespace Kazuko_FnB.Data
             QuoteSaveResult result = null;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                WriteLocks.TakeDocumentsIn(conn, tx);
                 DateTime now = DbHelper.Now();
                 bool isNew = string.IsNullOrEmpty(row.Id);
                 string number = (row.Name ?? "").Trim();
@@ -274,8 +275,12 @@ namespace Kazuko_FnB.Data
                         "@n", number);
                     if (dup != null)
                     {
-                        result = QuoteSaveResult.Fail(QuoteText.NumberDuplicate(number));
-                        return;
+                        if (!DocumentNumberRepository.WasSuggested("TBAOGIA", number))
+                        {
+                            result = QuoteSaveResult.Fail(QuoteText.NumberDuplicate(number));
+                            return;
+                        }
+                        number = GenerateNumberCore(conn, tx, row.Ngay);
                     }
                     string newId = DbHelper.NewId();
                     InsertHeader(conn, tx, newId, number, row, userId, now);

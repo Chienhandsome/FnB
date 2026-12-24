@@ -361,6 +361,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AnySaved = true;
             _isNew = false;
             SetTitle("THƯỞNG PHẠT - SỬA");
+            SavedNumberNotice.Show(this, _number, res.SavedNumber, SuppressPopup);
             _original = Snapshot();
             UpdateButtons();
             RaiseSaved();

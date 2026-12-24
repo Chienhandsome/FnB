@@ -34,27 +34,6 @@ namespace Kazuko_FnB.Data
             return true;
         }
 
-        public bool IsTableLockedByOther(string tableId, string currentUserName, out string lockedByAccount)
-        {
-            string holder = "";
-            bool locked = DbHelper.Read(_databasePath, conn => IsTableLockedByOtherIn(conn, null, tableId, currentUserName, out holder));
-            lockedByAccount = holder;
-            return locked;
-        }
-
-        /// <summary>Giữ/gia hạn khóa bàn (TAIKHOANGIU = tài khoản, GIULUC = CURRENT_TIMESTAMP, §6.5).</summary>
-        public void LockTable(string tableId, string userName)
-        {
-            if (string.IsNullOrEmpty(tableId) || string.IsNullOrEmpty(userName))
-                return;
-            DbHelper.InTransaction(_databasePath, (conn, tx) =>
-            {
-                DbHelper.Exec(conn, tx,
-                    "UPDATE DBAN SET TAIKHOANGIU = @U, GIULUC = CURRENT_TIMESTAMP WHERE ID = @I",
-                    "@U", userName, "@I", tableId);
-            });
-        }
-
         /// <summary>Nhả khóa bàn (chỉ nhả nếu đang thuộc đúng tài khoản hiện tại).</summary>
         public void UnlockTable(string tableId, string userName)
         {
@@ -62,6 +41,8 @@ namespace Kazuko_FnB.Data
                 return;
             DbHelper.InTransaction(_databasePath, (conn, tx) =>
             {
+                // Khóa dòng trước: ghi thẳng thì bị từ chối khi máy khác vừa khóa bàn này để xin giữ.
+                WriteLocks.TakeTablesIn(conn, tx, new[] { tableId });
                 if (string.IsNullOrEmpty(userName))
                 {
                     DbHelper.Exec(conn, tx, "UPDATE DBAN SET TAIKHOANGIU = NULL, GIULUC = NULL WHERE ID = @I", "@I", tableId);
