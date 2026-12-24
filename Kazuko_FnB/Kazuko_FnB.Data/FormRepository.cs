@@ -150,7 +150,7 @@ namespace Kazuko_FnB.Data
                             Address = hasAddress && !(r[2] is DBNull) ? Convert.ToString(r[2]) : (hasAddress ? "" : null)
                         });
                 }
-                CompareInfo vi = new CultureInfo("vi-VN").CompareInfo;
+                CompareInfo vi = AppCulture.Vi.CompareInfo;
                 list.Sort(delegate (LookupItem a, LookupItem b) { return vi.Compare(a.Name, b.Name, CompareOptions.IgnoreCase); });
                 return list;
             });

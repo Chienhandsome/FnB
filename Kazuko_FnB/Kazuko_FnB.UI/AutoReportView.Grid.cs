@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal sealed partial class AutoReportView
     {
-        private static readonly CultureInfo ViCulture = new CultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private void ConfigureGrid()
         {
@@ -207,7 +207,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastErrorMessage = "Không thể in báo cáo: " + ex.Message;
+                _lastErrorMessage = "Không thể in báo cáo: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastErrorMessage);
                 return false;

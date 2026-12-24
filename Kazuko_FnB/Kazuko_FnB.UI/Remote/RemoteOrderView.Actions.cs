@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Kazuko_FnB.Services.Remote;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -36,6 +37,7 @@ namespace Kazuko_FnB.UI
             string err;
             bool accessDenied;
             bool ok = RemoteOrderHost.Instance.ApplySettings(_session, cfg, out err, out accessDenied);
+            int usedPort = ShowSavedPort();
             RefreshStatusAndQr();
             RefreshDevices();
             if (!ok)
@@ -45,6 +47,23 @@ namespace Kazuko_FnB.UI
                 else
                     Msg.Error(FindForm(), err);
             }
+            else if (wantOn && usedPort != cfg.Port)
+            {
+                Msg.Info(FindForm(), PortChangedText(cfg.Port, usedPort));
+            }
+        }
+
+        /// <summary>Cổng đang lưu có thể khác cổng vừa nhập (cổng nhập đang bận): đưa lại lên ô.</summary>
+        private int ShowSavedPort()
+        {
+            int port = RemoteOrderHost.Instance.GetSettingsSnapshot().Port;
+            _numPort.Value = port;
+            return port;
+        }
+
+        private static string PortChangedText(int wanted, int used)
+        {
+            return "Cổng " + wanted + " đang bận nên đã dùng cổng " + used + ". Điện thoại cần quét lại mã QR.";
         }
 
         private void OnApplyPortClick()
@@ -61,6 +80,7 @@ namespace Kazuko_FnB.UI
             string err;
             bool accessDenied;
             bool ok = RemoteOrderHost.Instance.ApplySettings(_session, updated, out err, out accessDenied);
+            int usedPort = ShowSavedPort();
             RefreshStatusAndQr();
             RefreshDevices();
             if (!ok)
@@ -72,7 +92,9 @@ namespace Kazuko_FnB.UI
             }
             else if (wasRunning)
             {
-                Msg.Info(FindForm(), "Đã chuyển sang cổng " + newPort + ". Nếu chưa mở cổng mới, bấm \"Cài đặt mạng\".");
+                Msg.Info(FindForm(), usedPort != newPort
+                    ? PortChangedText(newPort, usedPort)
+                    : "Đã chuyển sang cổng " + newPort + ". Nếu chưa mở cổng mới, bấm \"Cài đặt mạng\".");
             }
         }
 
@@ -103,7 +125,7 @@ namespace Kazuko_FnB.UI
                     ApplyPermissions();
                     if (t.IsFaulted)
                     {
-                        Msg.Error(FindForm(), "Lỗi cài đặt mạng: " + (t.Exception != null ? t.Exception.GetBaseException().Message : ""));
+                        Msg.Error(FindForm(), "Lỗi cài đặt mạng: " + (t.Exception != null ? UserError.Text(t.Exception) : ""));
                         return;
                     }
                     NetworkSetupResult res = t.Result;
@@ -168,7 +190,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không đổi được mã kết nối: " + ex.Message);
+                Msg.Error(FindForm(), "Không đổi được mã kết nối: " + UserError.Text(ex));
             }
         }
 
@@ -257,7 +279,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Warning(FindForm(), "Không mở được Cài đặt mạng của Windows: " + ex.Message
+                Msg.Warning(FindForm(), "Không mở được Cài đặt mạng của Windows: " + UserError.Text(ex)
                     + Environment.NewLine + "Vào Settings > Network & internet > Wi-Fi (hoặc Ethernet) > tên mạng, chọn Private network.");
                 return;
             }

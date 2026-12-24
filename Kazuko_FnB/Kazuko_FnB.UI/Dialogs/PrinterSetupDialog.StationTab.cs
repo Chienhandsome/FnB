@@ -201,7 +201,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 catch (Exception ex)
                 {
                     _stationsData = new List<KitchenStation>();
-                    Msg.Error(this, "Không đọc được danh sách trạm chế biến: " + ex.Message);
+                    Msg.Error(this, "Không đọc được danh sách trạm chế biến: " + UserError.Text(ex));
                 }
             }
 
@@ -304,7 +304,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không xóa được trạm chế biến: " + ex.Message);
+                Msg.Error(this, "Không xóa được trạm chế biến: " + UserError.Text(ex));
                 return;
             }
             if (err != null)
@@ -327,7 +327,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không đổi được thứ tự trạm: " + ex.Message);
+                Msg.Error(this, "Không đổi được thứ tự trạm: " + UserError.Text(ex));
             }
         }
 

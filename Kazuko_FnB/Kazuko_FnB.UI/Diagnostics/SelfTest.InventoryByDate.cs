@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         printOk = cap.PreviewCount == 1 && cap.Errors.Count == 0
                             && dialogTitleSeen.IndexOf(expectedCaption, StringComparison.Ordinal) >= 0
                             && PageTextsContain(cap.LastTexts, "TN-" + tag)
-                            && PageTextsContain(cap.LastTexts, "120.000")
+                            && PageTextsContain(cap.LastTexts, "120,000")
                             && !PageTextsContain(cap.LastTexts, "163");
                     }
                     finally { host.Close(); }

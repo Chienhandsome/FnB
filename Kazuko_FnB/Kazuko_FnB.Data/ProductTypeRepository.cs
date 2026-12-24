@@ -46,7 +46,7 @@ namespace Kazuko_FnB.Data
                 var items = new List<KeyValuePair<string, ProductTypeRow>>(dt.Rows.Count);
                 foreach (DataRow r in dt.Rows)
                     items.Add(new KeyValuePair<string, ProductTypeRow>(DbHelper.Str(r["SORTORDER"]) ?? "", RowFrom(r)));
-                CompareInfo vi = new CultureInfo("vi-VN").CompareInfo;
+                CompareInfo vi = AppCulture.Vi.CompareInfo;
                 items.Sort(delegate (KeyValuePair<string, ProductTypeRow> a, KeyValuePair<string, ProductTypeRow> b)
                 {
                     return CompareTypeOrder(a.Value.Id, a.Key, a.Value.Name, b.Value.Id, b.Key, b.Value.Name, vi);

@@ -147,7 +147,7 @@ namespace Kazuko_FnB.UI
             {
                 gc.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 gc.DefaultCellStyle.Format = format;
-                gc.DefaultCellStyle.FormatProvider = new CultureInfo("vi-VN");
+                gc.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             else if (type == typeof(DateTime))
             {

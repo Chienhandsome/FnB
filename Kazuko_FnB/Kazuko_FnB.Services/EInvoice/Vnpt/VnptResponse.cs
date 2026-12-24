@@ -37,7 +37,7 @@ namespace Kazuko_FnB.Services
             {
                 return r.HttpKind == EInvoiceCallKind.Success
                     ? EInvoiceCallResult.Unclear(First(r.TransportError, "Phản hồi VNPT không đọc được."))
-                    : EInvoiceCallResult.Fail(First(r.TransportError, msg, "VNPT trả lỗi HTTP " + r.HttpStatus + "."));
+                    : EInvoiceCallResult.Fail(First(r.TransportError, msg, "VNPT báo lỗi, mã " + r.HttpStatus + "."));
             }
             if (r.ErrCode == "0")
                 return null;

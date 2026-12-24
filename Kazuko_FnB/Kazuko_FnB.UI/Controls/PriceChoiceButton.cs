@@ -141,43 +141,13 @@ namespace Kazuko_FnB.UI.Controls
                 : FillColor;
 
             float inset = 1.4f * s;
-            float shadow = sunken || !Enabled ? 0f : Math.Max(1.5f, 2f * s);
             float radius = Radius * s;
-            var body = new RectangleF(inset, inset, Width - inset * 2f - 0.5f, Height - inset * 2f - 0.5f - shadow);
-
-            if (shadow > 0f)
-            {
-                var shadowRect = new RectangleF(body.X, body.Y + shadow, body.Width, body.Height);
-                Color shadowBase = IsDefaultChoice ? Draw.Darken(FillColor, 0.45f) : Draw.Darken(BorderColor, 0.25f);
-                using (GraphicsPath sp = Draw.Rounded(shadowRect, radius))
-                using (var sb = new SolidBrush(Draw.Mix(SurfaceColor, shadowBase, IsDefaultChoice ? 0.45f : 0.30f)))
-                    g.FillPath(sb, sp);
-            }
+            var body = new RectangleF(inset, inset, Width - inset * 2f - 0.5f, Height - inset * 2f - 0.5f);
 
             using (GraphicsPath path = Draw.Rounded(body, radius))
             {
-                Color top = IsDefaultChoice
-                    ? (sunken ? Draw.Darken(fill, 0.10f) : Draw.Lighten(fill, 0.20f))
-                    : (sunken ? Draw.Darken(fill, 0.05f) : Draw.Lighten(fill, 0.45f));
-                Color bottom = IsDefaultChoice
-                    ? (sunken ? Draw.Lighten(fill, 0.06f) : Draw.Darken(fill, 0.12f))
-                    : (sunken ? Draw.Lighten(fill, 0.05f) : Draw.Darken(fill, 0.05f));
-
-                var gradRect = new RectangleF(body.X, body.Y - 1f, body.Width, body.Height + 2f);
-                using (var brush = new LinearGradientBrush(gradRect, top, bottom, LinearGradientMode.Vertical))
+                using (var brush = new SolidBrush(fill))
                     g.FillPath(brush, path);
-
-                if (!sunken && Enabled)
-                {
-                    float hi = Math.Max(1f, s);
-                    int alpha = IsDefaultChoice ? 115 : 180;
-                    using (var pen = new Pen(Color.FromArgb(alpha, Color.White), hi))
-                    {
-                        float y = body.Y + hi + 0.5f;
-                        float r = Math.Min(radius, body.Height / 2f);
-                        g.DrawLine(pen, body.X + r, y, body.Right - r, y);
-                    }
-                }
 
                 // Đường nhấn mảnh bên trong cho mức giá mặc định để phân biệt rõ ngay khi nhìn.
                 if (IsDefaultChoice && !_highlightRing.IsEmpty && !sunken)

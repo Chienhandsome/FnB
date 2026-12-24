@@ -114,7 +114,7 @@ namespace Kazuko_FnB.Services
             if (def == null)
                 SqlReportRegistry.TryResolve(request.ReportId, out def);
             if (def == null)
-                throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
+                throw new NotSupportedException("Báo cáo này chưa được hỗ trợ.");
 
             string resolvedTitle = string.IsNullOrWhiteSpace(request.ReportTitle) ? def.DefaultTitle : request.ReportTitle.Trim();
             if (!CanAccessReport(def, session))
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.Services
                         && !TryExecuteB4(def.Code, request, fromDate, toDate, out table)
                         && !TryExecuteB7(def.Code, request, out table))
                     {
-                        throw new NotSupportedException("Báo cáo này chưa được hỗ trợ thực thi SQL.");
+                        throw new NotSupportedException("Báo cáo này chưa được hỗ trợ.");
                     }
                     break;
             }

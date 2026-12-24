@@ -134,7 +134,7 @@ namespace Kazuko_FnB.Services
             }
             catch (DataAccessException ex)
             {
-                return new CustomerSaveResult { ErrorMessage = "Không ghi được dữ liệu: " + ex.Message };
+                return new CustomerSaveResult { ErrorMessage = "Không ghi được dữ liệu: " + UserError.Text(ex) };
             }
         }
 

@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 var cPrice = new DataGridViewTextBoxColumn { Name = "c_price", HeaderText = "Đơn giá", Width = 140 };
                 cPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 grid.Columns.Add(cPrice);
-                grid.Rows.Add("MH01", "Trà đào", "12", "25.000");
+                grid.Rows.Add("MH01", "Trà đào", "12", "25,000");
 
                 var cfg = new ListPrintConfig
                 {

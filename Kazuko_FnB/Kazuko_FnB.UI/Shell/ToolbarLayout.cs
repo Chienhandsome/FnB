@@ -95,12 +95,12 @@ namespace Kazuko_FnB.UI
                 }
                 catch (IOException ex)
                 {
-                    Msg.Error(owner, "Không lưu được thanh công cụ: " + ex.Message);
+                    Msg.Error(owner, "Không lưu được thanh công cụ: " + UserError.Text(ex));
                     return false;
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    Msg.Error(owner, "Không lưu được thanh công cụ: " + ex.Message);
+                    Msg.Error(owner, "Không lưu được thanh công cụ: " + UserError.Text(ex));
                     return false;
                 }
                 return true;

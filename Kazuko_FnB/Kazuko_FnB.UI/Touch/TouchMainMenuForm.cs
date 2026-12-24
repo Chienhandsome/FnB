@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Touch
 
             ExitResult = TouchMainMenuResult.ExitApplication;
 
-            Text = "KAZUKO F&B - Menu chính cảm ứng";
+            Text = AppBrand.Name + " - Menu chính cảm ứng";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;

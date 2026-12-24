@@ -64,7 +64,7 @@ namespace Kazuko_FnB.Services
             }
             catch (EInvoiceException ex)
             {
-                prep.Error = ex.Message;
+                prep.Error = UserError.Text(ex);
             }
             return prep;
         }

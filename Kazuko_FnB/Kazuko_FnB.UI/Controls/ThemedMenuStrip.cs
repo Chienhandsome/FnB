@@ -395,7 +395,7 @@ namespace Kazuko_FnB.UI.Controls
                 return;
             }
             using (GraphicsPath bp = Draw.Rounded(badge, 7 * k))
-            using (var bb = new LinearGradientBrush(badge, Draw.GradFrom(_t), Draw.GradTo(_t), LinearGradientMode.ForwardDiagonal))
+            using (var bb = new SolidBrush(_t.Primary))
                 g.FillPath(bb, bp);
             TextRenderer.DrawText(g, Kazuko_FnB.UI.GlyphMap.ForItem(e.Item.Text), IconFont, badge, Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -420,13 +420,11 @@ namespace Kazuko_FnB.UI.Controls
 
             if (inDrop)
             {
-                Color[] pair = { Draw.GradFrom(_t), Draw.GradTo(_t) };
                 if (item.Selected || item.Pressed)
                 {
                     var rr = new RectangleF(2, 1, item.Width - 5, item.Height - 3);
                     using (GraphicsPath p = Draw.Rounded(rr, 8 * k))
-                    using (var b = new LinearGradientBrush(new RectangleF(rr.X, rr.Y, rr.Width + 1, rr.Height + 1),
-                        Draw.Mix(_t.Surface, pair[0], 0.20f), Draw.Mix(_t.Surface, pair[1], 0.20f), LinearGradientMode.Horizontal))
+                    using (var b = new SolidBrush(Draw.Mix(_t.Surface, _t.Primary, 0.20f)))
                         g.FillPath(b, p);
                 }
                 return;
@@ -440,9 +438,8 @@ namespace Kazuko_FnB.UI.Controls
                 {
                     if (hot)
                     {
-                        // Hover / đang mở: gradient cam đậm, chữ và icon trắng.
-                        using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y, r.Width + 1, r.Height + 1),
-                            Draw.GradFrom(_t), Draw.GradTo(_t), LinearGradientMode.Horizontal))
+                        // Hover / đang mở: nền màu chính, chữ và icon trắng.
+                        using (var b = new SolidBrush(_t.Primary))
                             g.FillPath(b, p);
                         using (var pen = new Pen(Draw.Darken(_t.Primary, 0.1f), 1.6f))
                             g.DrawPath(pen, p);

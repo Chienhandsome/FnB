@@ -134,7 +134,7 @@ namespace Kazuko_FnB.Services
             }
             catch (Exception ex)
             {
-                res = AppFoodCallResult.Unclear("Lỗi kiểm tra kết nối: " + ex.Message);
+                res = AppFoodCallResult.Unclear("Lỗi kiểm tra kết nối: " + UserError.Text(ex));
             }
             string logResult = res.Kind == AppFoodCallKind.Success
                 ? (string.IsNullOrEmpty(res.StoreName) ? "OK" : "OK (" + res.StoreName + ")")
@@ -267,7 +267,7 @@ namespace Kazuko_FnB.Services
             }
             catch (Exception ex)
             {
-                return AppFoodCallResult.Unclear("Lỗi gọi hãng: " + ex.Message);
+                return AppFoodCallResult.Unclear("Lỗi gọi hãng: " + UserError.Text(ex));
             }
         }
 

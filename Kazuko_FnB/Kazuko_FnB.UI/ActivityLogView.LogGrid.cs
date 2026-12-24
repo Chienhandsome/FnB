@@ -157,7 +157,7 @@ namespace Kazuko_FnB.UI
                 _logEmpty.Visible = true;
                 UpdateFooter(0, 0);
                 if (!SuppressWarningPopup)
-                    Msg.Error(this, "Không đọc được lưu vết hoạt động: " + ex.Message);
+                    Msg.Error(this, "Không đọc được lưu vết hoạt động: " + UserError.Text(ex));
             }
         }
 
@@ -188,7 +188,7 @@ namespace Kazuko_FnB.UI
                 _logEmpty.Visible = true;
                 UpdateFooter(0, 0);
                 if (!SuppressWarningPopup)
-                    Msg.Error(this, "Không đọc được lưu vết hoạt động: " + ex.Message);
+                    Msg.Error(this, "Không đọc được lưu vết hoạt động: " + UserError.Text(ex));
             }
         }
 

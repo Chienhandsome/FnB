@@ -74,7 +74,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                res = PayrollDeleteResult.Fail("Không xóa được bảng lương: " + ex.Message);
+                res = PayrollDeleteResult.Fail("Không xóa được bảng lương: " + UserError.Text(ex));
             }
 
             LastDeleteResultForTest = res;
@@ -113,7 +113,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không tải lại được dữ liệu: " + ex.Message);
+                ShowWarning("Không tải lại được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
 
@@ -150,7 +150,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không tải lại được nhân viên: " + ex.Message);
+                ShowWarning("Không tải lại được nhân viên: " + UserError.Text(ex));
                 return false;
             }
 
@@ -187,7 +187,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                res = PayrollSaveResult.Fail("Không cập nhật được bảng lương: " + ex.Message);
+                res = PayrollSaveResult.Fail("Không cập nhật được bảng lương: " + UserError.Text(ex));
             }
 
             FinishSave(res);
@@ -203,7 +203,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                e.Result = PayrollSaveResult.Fail("Không cập nhật được bảng lương: " + ex.Message);
+                e.Result = PayrollSaveResult.Fail("Không cập nhật được bảng lương: " + UserError.Text(ex));
             }
         }
 

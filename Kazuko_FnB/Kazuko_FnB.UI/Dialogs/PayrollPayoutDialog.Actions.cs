@@ -98,7 +98,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 _sheet = null;
                 FillGrid(null);
-                ShowWarning("Không đọc được dữ liệu chi lương: " + ex.Message);
+                ShowWarning("Không đọc được dữ liệu chi lương: " + UserError.Text(ex));
             }
             finally
             {
@@ -281,7 +281,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                res = VoucherDeleteResult.Fail("Không xóa được phiếu chi lương: " + ex.Message);
+                res = VoucherDeleteResult.Fail("Không xóa được phiếu chi lương: " + UserError.Text(ex));
             }
 
             LastDeleteResultForTest = res;

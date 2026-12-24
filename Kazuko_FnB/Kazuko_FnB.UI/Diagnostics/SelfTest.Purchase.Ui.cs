@@ -245,7 +245,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && grid.CurrentRow.Cells["colTongCong"].Value == null;
                     string copyText = DetailGridMenu.BuildSelectionCopyText(grid) ?? "";
                     bool noLeakInCopy = copyText.IndexOf("260000", StringComparison.Ordinal) < 0
-                        && copyText.IndexOf("260.000", StringComparison.Ordinal) < 0;
+                        && copyText.IndexOf("260,000", StringComparison.Ordinal) < 0;
 
                     // Nhấp đôi khi chỉ có quyền Xem -> mở hộp thoại chỉ đọc (ẩn các nút Lưu, khóa mọi ô, ẩn khối tiền).
                     bool roOpened = false, roLocked = false, roNoSave = false, roMoneyHidden = false;

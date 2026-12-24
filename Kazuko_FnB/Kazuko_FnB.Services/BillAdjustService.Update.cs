@@ -301,7 +301,7 @@ namespace Kazuko_FnB.Services
             }
             catch (BillUpdateRollbackException ex)
             {
-                return PaymentExecutionResult.Fail(ex.Message);
+                return PaymentExecutionResult.Fail(UserError.Text(ex));
             }
 
             return outcome ?? PaymentExecutionResult.Fail("Không thể cập nhật hóa đơn.");

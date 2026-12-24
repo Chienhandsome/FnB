@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI
 
         public static string Money(decimal value)
         {
-            return value.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN"));
+            return value.ToString("#,##0.##", AppCulture.Vi);
         }
 
         public static Font Font(float size = 10f, bool bold = false)
@@ -220,7 +220,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                error = "Lỗi: " + ex.Message;
+                error = "Lỗi: " + UserError.Text(ex);
             }
             if (owner == null || owner.IsDisposed)
                 return;

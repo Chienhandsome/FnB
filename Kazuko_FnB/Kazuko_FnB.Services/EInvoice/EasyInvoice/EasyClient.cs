@@ -66,8 +66,8 @@ namespace Kazuko_FnB.Services
             if (o == null)
             {
                 r.TransportError = resp.Error ?? (string.IsNullOrWhiteSpace(resp.Body)
-                    ? "EasyInvoice không trả nội dung (HTTP " + resp.Status + ")."
-                    : "Phản hồi EasyInvoice không đọc được (HTTP " + resp.Status + ").");
+                    ? "EasyInvoice không trả nội dung (mã " + resp.Status + ")."
+                    : "Phản hồi EasyInvoice không đọc được (mã " + resp.Status + ").");
                 return r;
             }
             int st;

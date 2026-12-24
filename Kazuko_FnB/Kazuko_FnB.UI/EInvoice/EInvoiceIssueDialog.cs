@@ -87,7 +87,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không mở được dữ liệu hóa đơn điện tử: " + ex.Message);
+                Msg.Error(owner, "Không mở được dữ liệu hóa đơn điện tử: " + UserError.Text(ex));
                 return false;
             }
             if (prep.Error != null)
@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không mở được dữ liệu hóa đơn điện tử: " + ex.Message);
+                Msg.Error(owner, "Không mở được dữ liệu hóa đơn điện tử: " + UserError.Text(ex));
                 return false;
             }
             if (prep.Error != null)

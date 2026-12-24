@@ -267,7 +267,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         string enUsOrderCell = ug.Rows.Count >= 2 ? Convert.ToString(ug.Rows[1].Cells["colOrderNumber"].FormattedValue) : "";
                         string enUsDateCell = ug.Rows.Count >= 2 ? Convert.ToString(ug.Rows[1].Cells["colBillDate"].FormattedValue) : "";
                         Thread.CurrentThread.CurrentCulture = savedCulture;
-                        bool cultureOk = enUsMissingSummary == "1.500" && enUsOrderCell == "1502" && enUsDateCell == "15/07/2005";
+                        bool cultureOk = enUsMissingSummary == "1,500" && enUsOrderCell == "1502" && enUsDateCell == "15/07/2005";
 
                         // Kiểm chỉ đọc: không có nút Lưu/Thêm/Sửa/Xóa; số dòng TDONHANG & TLUUVET không đổi.
                         var allBtns = new List<Control>();

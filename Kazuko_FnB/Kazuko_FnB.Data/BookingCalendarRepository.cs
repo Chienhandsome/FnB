@@ -204,7 +204,7 @@ namespace Kazuko_FnB.Data
             }
             catch (DataAccessException ex)
             {
-                return BookingCalendarMoveResult.Fail("Không thể cập nhật phiếu đặt phòng: " + ex.Message);
+                return BookingCalendarMoveResult.Fail("Không thể cập nhật phiếu đặt phòng: " + UserError.Text(ex));
             }
             return result ?? BookingCalendarMoveResult.Fail("Không thể cập nhật phiếu đặt phòng.");
         }

@@ -26,9 +26,9 @@ namespace Kazuko_FnB.Services
             else if (r.Body == null)
                 e = r.HttpKind == EInvoiceCallKind.Success
                     ? EInvoiceCallResult.Unclear(r.TransportError)
-                    : EInvoiceCallResult.Fail(r.TransportError ?? "MobiFone trả lỗi HTTP " + r.HttpStatus + ".");
+                    : EInvoiceCallResult.Fail(r.TransportError ?? "MobiFone báo lỗi, mã " + r.HttpStatus + ".");
             else if (r.HttpKind == EInvoiceCallKind.Failed)
-                e = EInvoiceCallResult.Fail("MobiFone trả lỗi HTTP " + r.HttpStatus + ".");
+                e = EInvoiceCallResult.Fail("MobiFone báo lỗi, mã " + r.HttpStatus + ".");
             else
                 return null;
             e.HttpStatus = r.HttpStatus;

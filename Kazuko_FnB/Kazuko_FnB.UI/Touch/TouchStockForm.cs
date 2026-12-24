@@ -159,7 +159,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không nạp được danh sách kho, nhóm hàng: " + ex.Message);
+                Msg.Error(this, "Không nạp được danh sách kho, nhóm hàng: " + UserError.Text(ex));
             }
             RenderWarehouses();
             RenderGroups();
@@ -200,7 +200,7 @@ namespace Kazuko_FnB.UI.Touch
             catch (Exception ex)
             {
                 _items = new List<InventoryItemRow>();
-                Msg.Error(this, "Không nạp được tồn kho: " + ex.Message);
+                Msg.Error(this, "Không nạp được tồn kho: " + UserError.Text(ex));
             }
             RenderItems(true);
         }
@@ -245,7 +245,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không nạp được chi tiết tồn kho: " + ex.Message);
+                Msg.Error(this, "Không nạp được chi tiết tồn kho: " + UserError.Text(ex));
             }
         }
 

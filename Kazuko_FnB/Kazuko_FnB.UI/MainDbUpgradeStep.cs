@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI
             {
                 if (beforePrompt != null)
                     beforePrompt();
-                Msg.Warning(null, "Không kiểm tra được cấu trúc CSDL: " + ex.Message);
+                Msg.Warning(null, "Không kiểm tra được cấu trúc CSDL: " + UserError.Text(ex));
                 return;
             }
             if (!needs)

@@ -104,7 +104,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                return new RemoteInvoicePrintResult { Ok = false, ErrorMessage = "Không thể in hóa đơn: " + ex.Message };
+                return new RemoteInvoicePrintResult { Ok = false, ErrorMessage = "Không thể in hóa đơn: " + UserError.Text(ex) };
             }
         }
     }

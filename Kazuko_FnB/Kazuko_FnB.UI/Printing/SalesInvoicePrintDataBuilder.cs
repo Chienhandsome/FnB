@@ -113,6 +113,7 @@ namespace Kazuko_FnB.UI.Printing
             var job = new PrintJobData
             {
                 DataSet = ds,
+                BrandFooter = AppBrand.InvoiceFooter,
                 DefaultFileName = safeSuffix.Length > 0 ? filePrefix + safeSuffix : (opt.IsTempPrint ? "Phieu-tam-tinh" : "Hoa-don"),
                 PreviewTitle = opt.IsTempPrint ? ServicePrintConstants.InvoiceTitleTemp : PrintConstants.DefaultPreviewTitle
             };

@@ -65,7 +65,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // Bấm 100.000 (thay giá trị mặc định) -> bấm 50.000 (cộng dồn thành 150.000) -> trả lại 30.000
                     dlg.DenomButtonForTest(100000m).PerformClick();
                     dlg.DenomButtonForTest(50000m).PerformClick();
-                    bool accOk = dlg.CashTenderedForTest == 150000m && dlg.ChangeLabelForTest.Text == "30.000";
+                    bool accOk = dlg.CashTenderedForTest == 150000m && dlg.ChangeLabelForTest.Text == "30,000";
 
                     // Xóa lùi 150.000 -> 15.000, bấm 0 -> 150.000
                     dlg.BackspaceButtonForTest.PerformClick();

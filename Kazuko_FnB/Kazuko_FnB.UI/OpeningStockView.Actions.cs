@@ -66,7 +66,7 @@ namespace Kazuko_FnB.UI
                 _visibleItems = new List<OpeningStockItemRow>();
                 _grid.Rows.Clear();
                 _empty.Visible = true;
-                _empty.Text = "Không đọc được danh sách kho: " + ex.Message;
+                _empty.Text = "Không đọc được danh sách kho: " + UserError.Text(ex);
                 ResetSummaryDisplay("0 mặt hàng");
                 _isDirty = false;
                 return;
@@ -179,7 +179,7 @@ namespace Kazuko_FnB.UI
                 _allItems = new List<OpeningStockItemRow>();
                 _visibleItems = new List<OpeningStockItemRow>();
                 _grid.Rows.Clear();
-                _empty.Text = "Không đọc được tồn kho ban đầu: " + ex.Message;
+                _empty.Text = "Không đọc được tồn kho ban đầu: " + UserError.Text(ex);
                 _empty.Visible = true;
                 ResetSummaryDisplay("0 mặt hàng");
                 _isDirty = false;
@@ -273,7 +273,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                res = OpeningStockSaveResult.Fail("Không lưu được tồn kho ban đầu: " + ex.Message);
+                res = OpeningStockSaveResult.Fail("Không lưu được tồn kho ban đầu: " + UserError.Text(ex));
             }
 
             LastSaveResultForTest = res;

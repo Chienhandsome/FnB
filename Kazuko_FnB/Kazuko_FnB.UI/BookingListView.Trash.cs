@@ -64,7 +64,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastFolderWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastFolderWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressFolderPopup)
                     Msg.Error(this, LastFolderWarningForTest);
                 return;
@@ -103,7 +103,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastFolderWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastFolderWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressFolderPopup)
                     Msg.Error(this, LastFolderWarningForTest);
                 return;

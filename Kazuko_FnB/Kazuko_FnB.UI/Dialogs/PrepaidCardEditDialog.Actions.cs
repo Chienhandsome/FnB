@@ -276,7 +276,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try { res = _service.Save(_row); }
             catch (DataAccessException ex)
             {
-                ShowValidationError("Không ghi được dữ liệu: " + ex.Message);
+                ShowValidationError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
 
@@ -406,7 +406,7 @@ namespace Kazuko_FnB.UI.Dialogs
             try { res = _voucherService.Delete(item.Id, _row.Id); }
             catch (DataAccessException ex)
             {
-                ShowValidationError("Không xóa được phiếu: " + ex.Message);
+                ShowValidationError("Không xóa được phiếu: " + UserError.Text(ex));
                 return;
             }
 

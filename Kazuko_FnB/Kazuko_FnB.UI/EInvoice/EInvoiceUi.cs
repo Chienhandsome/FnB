@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI
 
         public static string Money(decimal value)
         {
-            return value.ToString("#,##0", CultureInfo.GetCultureInfo("vi-VN"));
+            return value.ToString("#,##0", AppCulture.Vi);
         }
 
         public static string StoreName(UserSession session, string storeId)
@@ -61,11 +61,11 @@ namespace Kazuko_FnB.UI
             }
             catch (EInvoiceException ex)
             {
-                error = ex.Message;
+                error = UserError.Text(ex);
             }
             catch (Exception ex)
             {
-                error = "Lỗi: " + ex.Message;
+                error = "Lỗi: " + UserError.Text(ex);
             }
             if (owner.IsDisposed)
                 return;
@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI
                 }
                 catch (Exception ex)
                 {
-                    Msg.Error(owner, "Không lưu/mở được file PDF: " + ex.Message);
+                    Msg.Error(owner, "Không lưu/mở được file PDF: " + UserError.Text(ex));
                 }
             }
         }

@@ -169,11 +169,11 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (IOException ex)
             {
-                Msg.Warning(this, "Không lưu được thiết lập lưới: " + ex.Message);
+                Msg.Warning(this, "Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             catch (UnauthorizedAccessException ex)
             {
-                Msg.Warning(this, "Không lưu được thiết lập lưới: " + ex.Message);
+                Msg.Warning(this, "Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             _config = updated;
             ApplyGridConfig();

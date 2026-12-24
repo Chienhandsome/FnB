@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Touch
         private void SetAmount(decimal value)
         {
             _amount = Math.Min(9999999999m, value);
-            _amountBox.Text = _amount.ToString("#,##0.##", new System.Globalization.CultureInfo("vi-VN"));
+            _amountBox.Text = _amount.ToString("#,##0.##", AppCulture.Vi);
         }
 
         private void PickBank()

@@ -19,7 +19,7 @@ namespace Kazuko_FnB.Services
             else if (r.Status == null)
                 e = r.HttpKind == EInvoiceCallKind.Success && r.TransportError != null && r.TransportError.IndexOf("PartnerToken", StringComparison.Ordinal) < 0
                     ? EInvoiceCallResult.Unclear(r.TransportError)
-                    : EInvoiceCallResult.Fail(r.TransportError ?? "Bkav trả lỗi HTTP " + r.HttpStatus + ".");
+                    : EInvoiceCallResult.Fail(r.TransportError ?? "Bkav báo lỗi, mã " + r.HttpStatus + ".");
             else if (r.Status != 0)
                 e = EInvoiceCallResult.Fail("Bkav: " + (string.IsNullOrWhiteSpace(r.ObjectText) ? "lỗi " + r.Status : r.ObjectText.Trim()));
             else

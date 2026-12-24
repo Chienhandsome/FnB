@@ -131,7 +131,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 _folders = new List<TemplateFolderRow>();
                 _list.Items.Clear();
-                _list.Items.Add("(Không đọc được danh sách mẫu: " + ex.Message + ")");
+                _list.Items.Add("(Không đọc được danh sách mẫu: " + UserError.Text(ex) + ")");
                 return;
             }
             foreach (TemplateFolderRow f in _folders)

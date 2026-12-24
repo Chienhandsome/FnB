@@ -1,10 +1,11 @@
 using System;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
     /// <summary>
     /// Lỗi truy cập dữ liệu do lớp Data ném ra. Bọc FbException để UI/Services không phải bắt kiểu Firebird.
-    /// Message giữ nguyên message gốc của Firebird; lỗi gốc nằm ở InnerException.
+    /// Message là câu cho người dùng (UserError); lỗi gốc nằm ở InnerException.
     /// </summary>
     public class DataAccessException : Exception
     {
@@ -15,7 +16,7 @@ namespace Kazuko_FnB.Data
 
         public static DataAccessException From(Exception ex)
         {
-            return new DataAccessException(ex.Message, ex);
+            return new DataAccessException(UserError.Text(ex), ex);
         }
     }
 }

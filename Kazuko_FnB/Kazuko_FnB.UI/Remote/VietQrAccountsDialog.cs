@@ -184,7 +184,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không đọc được danh sách tài khoản ngân hàng: " + ex.Message);
+                Msg.Error(this, "Không đọc được danh sách tài khoản ngân hàng: " + UserError.Text(ex));
                 return;
             }
 
@@ -257,7 +257,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không tạo được mã VietQR thử: " + ex.Message);
+                Msg.Error(this, "Không tạo được mã VietQR thử: " + UserError.Text(ex));
             }
         }
 
@@ -312,7 +312,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không lưu được file cấu hình VietQR: " + ex.Message);
+                Msg.Error(this, "Không lưu được file cấu hình VietQR: " + UserError.Text(ex));
             }
         }
 

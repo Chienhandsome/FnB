@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI
                 _periods = new List<PayrollPeriodRow>();
                 _periodGrid.Rows.Clear();
                 _activePeriodId = "";
-                ShowWarning("Không đọc được danh sách bảng lương: " + ex.Message);
+                ShowWarning("Không đọc được danh sách bảng lương: " + UserError.Text(ex));
             }
             finally
             {
@@ -208,7 +208,7 @@ namespace Kazuko_FnB.UI
             {
                 _currentSheet = null;
                 FillGridFromSheet();
-                ShowWarning("Không đọc được bảng lương: " + ex.Message);
+                ShowWarning("Không đọc được bảng lương: " + UserError.Text(ex));
             }
             finally
             {

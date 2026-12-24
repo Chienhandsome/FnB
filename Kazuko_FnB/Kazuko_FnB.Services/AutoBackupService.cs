@@ -147,7 +147,7 @@ namespace Kazuko_FnB.Services
                 && IsDigit(fileName[12]) && IsDigit(fileName[13]);
         }
 
-        /// <summary>Xác định thư mục sao lưu (thêm dấu <c>\</c> cuối nếu thiếu; rỗng thì <c>&lt;gốc&gt;\Data\Backup\</c>; gốc mặc định là <see cref="AppPaths.DefaultRoot"/> = %ProgramData%\KAZUKO FnB).</summary>
+        /// <summary>Xác định thư mục sao lưu (thêm dấu <c>\</c> cuối nếu thiếu; rỗng thì <c>&lt;gốc&gt;\Data\Backup\</c>; gốc mặc định là <see cref="AppPaths.DefaultRoot"/> = %ProgramData%\Kivaro FnB).</summary>
         public static string ResolveBackupDirectory(
             string customDirectory,
             string appBaseDirectory,

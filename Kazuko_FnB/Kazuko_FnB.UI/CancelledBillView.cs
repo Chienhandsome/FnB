@@ -21,7 +21,7 @@ namespace Kazuko_FnB.UI
     {
         public const string MenuId = CancelledBillConstants.MenuId;
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly CancelledBillRepository _repository;
 
@@ -169,20 +169,20 @@ namespace Kazuko_FnB.UI
             AddMasterTextColumn(s, "colThuNgan", "Thu ngân hủy", 125, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Thu ngân 01");
             AddMasterTextColumn(s, "colGioHuy", "Giờ hủy", 78, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "HH:mm", CultureInfo.InvariantCulture, "23:59");
             AddMasterTextColumn(s, "colNgayHuy", "Ngày hủy", 98, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "dd/MM/yyyy", CultureInfo.InvariantCulture, "25/11/2026");
-            AddMasterTextColumn(s, "colDoiTra", "Đổi trả", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddMasterTextColumn(s, "colDoiTra", "Đổi trả", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
             AddMasterCheckColumn(s, "colDaThanhToan", "Đã thanh toán", 112);
             AddMasterTextColumn(s, "colGioThanhToan", "Giờ thanh toán", 122, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "dd/MM HH:mm", CultureInfo.InvariantCulture, "25/11 23:59");
-            AddMasterTextColumn(s, "colTraLai", "Trả lại", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddMasterTextColumn(s, "colTienHang", "Tiền hàng", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
+            AddMasterTextColumn(s, "colTraLai", "Trả lại", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddMasterTextColumn(s, "colTienHang", "Tiền hàng", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
             AddMasterTextColumn(s, "colTiLeThue", "Tỉ lệ thuế", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "100");
-            AddMasterTextColumn(s, "colTienThue", "Tiền thuế", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddMasterTextColumn(s, "colTiLeGiamGia", "Tỉ lệ giảm giá (%)", 138, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "100,5");
-            AddMasterTextColumn(s, "colTienGiamGia", "Tiền giảm giá", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddMasterTextColumn(s, "colPhiVanChuyen", "Phí vận chuyển", 120, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddMasterTextColumn(s, "colTienThue", "Tiền thuế", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddMasterTextColumn(s, "colTiLeGiamGia", "Tỉ lệ giảm giá (%)", 138, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "100.5");
+            AddMasterTextColumn(s, "colTienGiamGia", "Tiền giảm giá", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddMasterTextColumn(s, "colPhiVanChuyen", "Phí vận chuyển", 120, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
             AddMasterTextColumn(s, "colThanhToanBoi", "Thanh toán bởi", 125, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Thu ngân 01");
             AddMasterTextColumn(s, "colLyDoHuy", "Lý do hủy", 165, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Khách đổi ý không dùng");
-            AddMasterTextColumn(s, "colTienGio", "Tiền giờ", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddMasterTextColumn(s, "colPhiDichVu", "Phí dịch vụ", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddMasterTextColumn(s, "colTienGio", "Tiền giờ", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddMasterTextColumn(s, "colPhiDichVu", "Phí dịch vụ", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
 
             _masterGrid.SelectionChanged += delegate
             {
@@ -213,9 +213,9 @@ namespace Kazuko_FnB.UI
             AddDetailColumn(s, "colDetailMaHang", "Mã hàng", 112, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, false, "MH0001");
             AddDetailColumn(s, "colDetailTenHang", "Tên hàng", 220, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, true, "Cà phê sữa đá");
             AddDetailColumn(s, "colDetailDvt", "ĐVT", 82, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, false, "Ly");
-            AddDetailColumn(s, "colDetailSoLuong", "Số lượng", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", false, "100,5");
-            AddDetailColumn(s, "colDetailDonGia", "Đơn giá", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", false, "1.000.000");
-            AddDetailColumn(s, "colDetailThanhTien", "Thành tiền", 122, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", false, "10.000.000");
+            AddDetailColumn(s, "colDetailSoLuong", "Số lượng", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", false, "100.5");
+            AddDetailColumn(s, "colDetailDonGia", "Đơn giá", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", false, "1,000,000");
+            AddDetailColumn(s, "colDetailThanhTien", "Thành tiền", 122, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", false, "10,000,000");
 
             _detailEmpty.Font = _bodyFont;
             _detailEmpty.Height = (int)(32 * s);
@@ -486,7 +486,7 @@ namespace Kazuko_FnB.UI
                 _detailEmpty.Text = "Không đọc được danh sách hóa đơn hủy";
                 _detailEmpty.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được danh sách hóa đơn hủy: " + ex.Message);
+                    Msg.Error(this, "Không đọc được danh sách hóa đơn hủy: " + UserError.Text(ex));
             }
             finally
             {
@@ -527,7 +527,7 @@ namespace Kazuko_FnB.UI
                 _detailEmpty.Text = "Không đọc được chi tiết hóa đơn hủy";
                 _detailEmpty.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được chi tiết hóa đơn hủy: " + ex.Message);
+                    Msg.Error(this, "Không đọc được chi tiết hóa đơn hủy: " + UserError.Text(ex));
             }
         }
 

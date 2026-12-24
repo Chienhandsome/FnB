@@ -73,7 +73,7 @@ namespace Kazuko_FnB.UI
             AppSession.Current = session;
             _model = MainMenuBuilder.Build(session);
 
-            Text = "KAZUKO FNB - " + session.DisplayName +
+            Text = AppBrand.Name + " - " + session.DisplayName +
                    (session.CurrentStore != null ? " - " + session.CurrentStore.Name : "");
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
             DoubleBuffered = true;
             // Font, icon và đăng ký ThemeChanged do BaseForm lo.
 
-            _bar.Text = "PHẦN MỀM QUẢN LÝ KAZUKO FNB  v" + Application.ProductVersion;
+            _bar.Text = "PHẦN MỀM QUẢN LÝ " + AppBrand.Name + "  v" + Application.ProductVersion;
             _bar.ShowUser = true;
             _bar.ShowMaximize = true;
             _bar.EnableDrag = true;

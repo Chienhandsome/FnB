@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được dữ liệu danh mục: " + ex.Message);
+                ShowWarning("Không đọc được dữ liệu danh mục: " + UserError.Text(ex));
                 _snapshot = new ProductQuickAddLookupSnapshot();
             }
             PopulateCommonLookups();
@@ -66,7 +66,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowWarning("Không xuất được file mẫu: " + ex.Message);
+                ShowWarning("Không xuất được file mẫu: " + UserError.Text(ex));
                 return false;
             }
         }
@@ -94,7 +94,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowWarning("Không đọc được tệp Excel: " + ex.Message);
+                ShowWarning("Không đọc được tệp Excel: " + UserError.Text(ex));
                 return false;
             }
 
@@ -388,7 +388,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được dữ liệu kiểm tra: " + ex.Message);
+                ShowWarning("Không đọc được dữ liệu kiểm tra: " + UserError.Text(ex));
                 return;
             }
 
@@ -423,12 +423,12 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không lưu được dữ liệu: " + ex.Message);
+                ShowWarning("Không lưu được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             catch (Exception ex)
             {
-                ShowWarning("Không lưu được dữ liệu: " + ex.Message);
+                ShowWarning("Không lưu được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 

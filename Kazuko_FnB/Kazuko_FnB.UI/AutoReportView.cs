@@ -121,7 +121,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastErrorMessage = "Không đọc được cấu hình báo cáo: " + ex.Message;
+                _lastErrorMessage = "Không đọc được cấu hình báo cáo: " + UserError.Text(ex);
                 _context = new AutoReportContext { ServerDate = DateTime.Today };
             }
         }
@@ -281,7 +281,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastErrorMessage = "Không khởi tạo được bộ lọc báo cáo: " + ex.Message;
+                _lastErrorMessage = "Không khởi tạo được bộ lọc báo cáo: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastErrorMessage);
                 return;
@@ -347,7 +347,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastErrorMessage = "Không tải được dữ liệu báo cáo: " + ex.Message;
+                _lastErrorMessage = "Không tải được dữ liệu báo cáo: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastErrorMessage);
             }

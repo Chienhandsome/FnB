@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không nạp lại được dữ liệu của tab: " + ex.Message);
+                Msg.Error(this, "Không nạp lại được dữ liệu của tab: " + UserError.Text(ex));
             }
             finally
             {

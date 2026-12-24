@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 conns = new List<EInvoiceConnection>();
-                _testResult.Text = "Không mở được dữ liệu hóa đơn điện tử: " + ex.Message;
+                _testResult.Text = "Không mở được dữ liệu hóa đơn điện tử: " + UserError.Text(ex);
                 _testOk = false;
             }
             var items = new List<EInvoiceStoreItem> { Make("", "Tất cả (dùng chung)", conns) };

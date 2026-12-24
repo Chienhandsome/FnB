@@ -72,6 +72,9 @@
     <Compile Include="ItemSalesModels.cs" />
     <Compile Include="MenuModels.cs" />
     <Compile Include="PhieuThuModels.cs" />
+    <Compile Include="AppBrand.cs" />
+    <Compile Include="AppCulture.cs" />
+    <Compile Include="UserError.cs" />
     <Compile Include="PrintModels.cs" />
     <Compile Include="VoucherStockPrintModels.cs" />
     <Compile Include="ListPrintModels.cs" />

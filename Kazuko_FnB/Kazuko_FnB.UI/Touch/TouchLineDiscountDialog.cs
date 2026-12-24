@@ -204,7 +204,7 @@ namespace Kazuko_FnB.UI.Touch
             _btnAmt.IsSelected = !editRate;
             _btnAmt.FillColor = !editRate ? TouchPalette.ActiveInputBack : TouchPalette.InputSurface;
             decimal current = editRate ? _discountRate : _discountAmount;
-            _rawInput = current == 0m ? "0" : NumberInput.FormatForDisplay(current, 2, false).Replace(',', '.');
+            _rawInput = current == 0m ? "0" : NumberInput.FormatForDisplay(current, 2, false);
             _replaceOnNext = true;
             _lblError.Text = "";
             _btnRate.Invalidate();
@@ -282,7 +282,7 @@ namespace Kazuko_FnB.UI.Touch
                 {
                     _lblError.Text = "Tiền giảm không vượt quá đơn giá.";
                     parsed = _unitPrice;
-                    _rawInput = NumberInput.FormatForDisplay(_unitPrice, 2, false).Replace(',', '.');
+                    _rawInput = NumberInput.FormatForDisplay(_unitPrice, 2, false);
                 }
                 _discountAmount = Math.Max(0m, Math.Min(_unitPrice, parsed));
                 _discountRate = ServiceOrderItemRules.CalcLineDiscountRate(_unitPrice, _discountAmount);

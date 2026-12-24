@@ -147,19 +147,19 @@ namespace Kazuko_FnB.UI.Diagnostics
         private static void NumberGridRuleTests(string cultureTag)
         {
             // N1/N4 thuần + Clone() giữ MaxDecimalPlaces.
-            bool exceedOk = NumberInput.WouldExceedGridDecimalPlaces("2,12", 4, 0, '8', 2)
-                && !NumberInput.WouldExceedGridDecimalPlaces("2,1", 3, 0, '2', 2)
-                && !NumberInput.WouldExceedGridDecimalPlaces("2,12", 1, 0, '5', 2)
-                && !NumberInput.WouldExceedGridDecimalPlaces("2,12", 2, 2, '8', 2)
+            bool exceedOk = NumberInput.WouldExceedGridDecimalPlaces("2.12", 4, 0, '8', 2)
+                && !NumberInput.WouldExceedGridDecimalPlaces("2.1", 3, 0, '2', 2)
+                && !NumberInput.WouldExceedGridDecimalPlaces("2.12", 1, 0, '5', 2)
+                && !NumberInput.WouldExceedGridDecimalPlaces("2.12", 2, 2, '8', 2)
                 && !NumberInput.WouldExceedGridDecimalPlaces("1,50,", 5, 0, '0', 2)
-                && NumberInput.WouldExceedGridDecimalPlaces("0,1234", 6, 0, '5', 4)
-                && !NumberInput.WouldExceedGridDecimalPlaces("0,12", 4, 0, '5', 4);
+                && NumberInput.WouldExceedGridDecimalPlaces("0.1234", 6, 0, '5', 4)
+                && !NumberInput.WouldExceedGridDecimalPlaces("0.12", 4, 0, '5', 4);
 
-            bool normOk = NumberInput.NormalizeGridEditText("2.128", 2) == "2,12"
-                && NumberInput.NormalizeGridEditText("2,128", 2) == "2,12"
-                && NumberInput.NormalizeGridEditText("1,2345", 2) == "1,23"
-                && NumberInput.NormalizeGridEditText("0.12345", 4) == "0,1234"
-                && NumberInput.NormalizeGridEditText("0.125", 4) == "0,125"
+            bool normOk = NumberInput.NormalizeGridEditText("2.128", 2) == "2.12"
+                && NumberInput.NormalizeGridEditText("2,128", 2) == "2.12"
+                && NumberInput.NormalizeGridEditText("1,2345", 2) == "1.23"
+                && NumberInput.NormalizeGridEditText("0.12345", 4) == "0.1234"
+                && NumberInput.NormalizeGridEditText("0.125", 4) == "0.125"
                 && NumberInput.NormalizeGridEditText("1.500.000", 2) == "1,500,000"
                 && NumberInput.NormalizeGridEditText("1,500.5", 2) == "1,500,5"
                 && NumberInput.NormalizeGridEditText("2.128abc", 2) == "2,128abc";

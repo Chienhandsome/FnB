@@ -64,7 +64,7 @@ namespace Kazuko_FnB.Services
             }
             catch (DataAccessException ex)
             {
-                return Fail(LoginResultCode.DatabaseError, "Không mở được dữ liệu: " + ex.Message);
+                return Fail(LoginResultCode.DatabaseError, "Không mở được dữ liệu: " + UserError.Text(ex));
             }
         }
 

@@ -213,7 +213,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không thêm được ghi chú: " + ex.Message);
+                ShowError("Không thêm được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không đổi tên được ghi chú: " + ex.Message);
+                ShowError("Không đổi tên được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -269,7 +269,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không xóa được ghi chú: " + ex.Message);
+                ShowError("Không xóa được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -302,7 +302,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không xóa được ghi chú: " + ex.Message);
+                ShowError("Không xóa được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -384,7 +384,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không nạp lại được danh mục ghi chú: " + ex.Message);
+                ShowError("Không nạp lại được danh mục ghi chú: " + UserError.Text(ex));
             }
         }
 

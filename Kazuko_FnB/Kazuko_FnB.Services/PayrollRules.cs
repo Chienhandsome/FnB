@@ -96,7 +96,7 @@ namespace Kazuko_FnB.Services
             return rounded.ToString("#,##0", NumberInput.ViFormat);
         }
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         public static string FormatShiftCount(decimal shifts)
         {

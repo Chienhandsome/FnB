@@ -116,7 +116,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 if (!SuppressPopup)
-                    Msg.Warning(this, "Không xóa được dữ liệu: " + ex.Message);
+                    Msg.Warning(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)

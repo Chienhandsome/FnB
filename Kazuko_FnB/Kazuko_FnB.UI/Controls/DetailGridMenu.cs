@@ -153,7 +153,7 @@ namespace Kazuko_FnB.UI.Controls
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không đọc được thông tin bản ghi: " + ex.Message);
+                Msg.Error(owner, "Không đọc được thông tin bản ghi: " + UserError.Text(ex));
                 return;
             }
             if (info == null)

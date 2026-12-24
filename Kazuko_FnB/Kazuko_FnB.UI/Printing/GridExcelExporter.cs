@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 using Aspose.Cells;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Printing
 {
@@ -262,7 +263,7 @@ namespace Kazuko_FnB.UI.Printing
 
         private static string FormatError(string operation, Exception ex)
         {
-            string reason = ex == null ? "Lỗi không xác định." : (ex.Message ?? ex.GetType().Name);
+            string reason = ex == null ? "Lỗi không xác định." : (UserError.Text(ex) ?? ex.GetType().Name);
             reason = reason.Replace("\r", " ").Replace("\n", " ").Trim();
             if (reason.Length == 0)
                 reason = ex == null ? "Lỗi không xác định." : ex.GetType().Name;

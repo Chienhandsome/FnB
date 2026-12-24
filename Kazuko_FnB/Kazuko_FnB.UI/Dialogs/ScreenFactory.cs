@@ -470,13 +470,13 @@ namespace Kazuko_FnB.UI.Dialogs
             if (IsNewIncomeVoucher(node, session))
             {
                 try { using (var dlg = new PhieuThuDialog(session, VoucherKind.Income)) dlg.ShowDialog(owner); }
-                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu thu: " + ex.Message); }
+                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu thu: " + UserError.Text(ex)); }
                 return true;
             }
             if (IsNewExpenseVoucher(node, session))
             {
                 try { using (var dlg = new PhieuThuDialog(session, VoucherKind.Expense)) dlg.ShowDialog(owner); }
-                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu chi: " + ex.Message); }
+                catch (Exception ex) { Msg.Error(owner, "Không mở được phiếu chi: " + UserError.Text(ex)); }
                 return true;
             }
             if (IsCostRecalcMenu(node)) { using (var dlg = new CostRecalcDialog(session)) ShowModalDialog(owner, dlg); return true; }

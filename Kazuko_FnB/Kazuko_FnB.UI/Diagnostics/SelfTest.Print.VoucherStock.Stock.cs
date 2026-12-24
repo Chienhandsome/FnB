@@ -451,7 +451,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             bool coordClean = coordPrinted && rec.PrintCount == 1
                 && PageTextsContain(rec.LastPageTexts, "Sữa đặc 2 ĐVT")
                 && !PageTextsContain(rec.LastPageTexts, "398")
-                && !PageTextsContain(rec.LastPageTexts, "120.000")
+                && !PageTextsContain(rec.LastPageTexts, "120,000")
                 && !PageTextsContain(rec.LastPageTexts, "đồng chẵn");
 
             Check("In phiếu (Q2 quyền Xem giá nhập): không đưa giá vào DataSet/Parameters (DBNull/null), dựng được mọi mẫu kho với giá và tiền bằng chữ trống",

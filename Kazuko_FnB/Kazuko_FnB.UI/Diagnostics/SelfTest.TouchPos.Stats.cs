@@ -157,7 +157,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             string fN0 = TouchStatsCalculator.FormatMoney(123456m, false);
             string fN2 = TouchStatsCalculator.FormatMoney(123456.5m, true);
-            bool fmtOk = fN0 == "123.456" && fN2 == "123.456,50";
+            bool fmtOk = fN0 == "123,456" && fN2 == "123,456.50";
 
             Check("POS Cảm ứng Mốc 2 Thống kê: hàm thuần tính đủ 9 ô tổng (TỔNG không cộng voucher/thẻ TT/tích lũy/nợ) và định dạng n0/n2",
                 calcOk && fmtOk,

@@ -8,6 +8,7 @@ using Kazuko_FnB.Services.Tv;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Tv
 {
@@ -266,7 +267,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không mở được trình duyệt: " + ex.Message);
+                Msg.Error(this, "Không mở được trình duyệt: " + UserError.Text(ex));
             }
         }
 

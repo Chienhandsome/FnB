@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI
         private void BuildRewardPenaltyColumns()
         {
             float s = DeviceDpi / 96f;
-            var vi = new CultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
             _grid.DataSource = null;
             _grid.Columns.Clear();
             _grid.RowHeadersVisible = true;
@@ -401,7 +401,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowRpWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowRpWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 

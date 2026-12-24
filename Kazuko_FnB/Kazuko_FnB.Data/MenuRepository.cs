@@ -186,7 +186,7 @@ namespace Kazuko_FnB.Data
             string s = (name ?? "").Replace("&", "").Trim();
             if (s.Length < 2)
                 return s;
-            CultureInfo vi = new CultureInfo("vi-VN");
+            CultureInfo vi = AppCulture.Vi;
             if (s == s.ToUpper(vi))
                 s = char.ToUpper(s[0], vi) + s.Substring(1).ToLower(vi);
             return s;

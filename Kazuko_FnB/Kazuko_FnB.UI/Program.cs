@@ -54,6 +54,7 @@ namespace Kazuko_FnB
                 return UI.Diagnostics.SelfTest.Run(args[1], args[2]);
 #endif
 
+            AppCulture.ApplyToProcess();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             LicenseUi.Configure();

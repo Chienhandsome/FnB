@@ -255,7 +255,7 @@ namespace Kazuko_FnB.UI
             AddGridColumn("colAddress", "Địa chỉ", 220, "123 Nguyễn Văn Cừ, Q.5, TP.HCM", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
             AddGridColumn("colPhone", "Điện thoại", 118, "0901234567", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
 
-            DataGridViewTextBoxColumn debtCol = AddGridColumn("colOpeningDebt", "Nợ đầu kỳ", 150, "999.999.999", typeof(decimal), "#,##0", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
+            DataGridViewTextBoxColumn debtCol = AddGridColumn("colOpeningDebt", "Nợ đầu kỳ", 150, "999,999,999", typeof(decimal), "#,##0", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
             NumericEditGridCell.ConfigureColumn(debtCol, 0);
 
             _empty.Font = _bodyFont;
@@ -292,7 +292,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _grid.Columns.Add(col);
             return col;

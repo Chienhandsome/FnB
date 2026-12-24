@@ -183,7 +183,7 @@ namespace Kazuko_FnB.UI.Printing
             catch (Exception ex)
             {
                 if (firstKdsError == null)
-                    firstKdsError = "Không gửi được lên màn hình bếp: " + ex.Message;
+                    firstKdsError = "Không gửi được lên màn hình bếp: " + UserError.Text(ex);
                 return false;
             }
         }

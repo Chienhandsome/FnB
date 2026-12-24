@@ -127,7 +127,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (DataAccessException ex)
                 {
-                    Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                    Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 }
                 Reload();
             }
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             Reload();
@@ -179,7 +179,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được: " + ex.Message);
+                Msg.Error(this, "Không xóa được: " + UserError.Text(ex));
                 return;
             }
             Reload();

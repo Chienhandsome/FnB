@@ -184,7 +184,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowWarning("Không đọc được tệp Excel: " + ex.Message);
+                ShowWarning("Không đọc được tệp Excel: " + UserError.Text(ex));
                 return;
             }
 

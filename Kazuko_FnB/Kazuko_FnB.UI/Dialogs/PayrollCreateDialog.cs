@@ -252,7 +252,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowError("Không lưu được bảng lương: " + ex.Message);
+                ShowError("Không lưu được bảng lương: " + UserError.Text(ex));
                 return false;
             }
 

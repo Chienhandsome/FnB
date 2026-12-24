@@ -168,7 +168,7 @@ namespace Kazuko_FnB.Services
             return null;
         }
 
-        /// <summary>Định dạng tiền độc lập culture hệ điều hành (ngăn nghìn '.', thập phân ',').</summary>
+        /// <summary>Định dạng tiền độc lập culture hệ điều hành (ngăn nghìn ',', thập phân '.').</summary>
         public static string FormatMoney(decimal value)
         {
             return NumberInput.FormatForDisplay(value, 2, true);

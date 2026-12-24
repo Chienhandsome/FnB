@@ -235,11 +235,11 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (IOException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             catch (UnauthorizedAccessException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             _resultGrid.ApplyGridConfig(updated);
         }
@@ -255,7 +255,7 @@ namespace Kazuko_FnB.UI.Touch
         private TouchGridTile BuildSampleTile()
         {
             string sampleName = "Trà đào cam sả";
-            string samplePrice = _canViewPrice ? "35.000" : "";
+            string samplePrice = _canViewPrice ? "35,000" : "";
             if (_filtered.Count > 0)
             {
                 ServiceMenuItem it = _filtered[0];

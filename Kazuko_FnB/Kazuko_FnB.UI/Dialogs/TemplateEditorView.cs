@@ -143,7 +143,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Mẫu không hợp lệ, chưa cập nhật: " + ex.Message);
+                Msg.Error(this, "Mẫu không hợp lệ, chưa cập nhật: " + UserError.Text(ex));
                 return false;
             }
             byte[] body = new UTF8Encoding(false).GetBytes(xml.Length > 0 && xml[0] == '﻿' ? xml.Substring(1) : xml);
@@ -168,7 +168,7 @@ namespace Kazuko_FnB.UI.Dialogs
             string path = TemplateDatabasePathOverrideForTest ?? new DatabaseService().TemplatePath;
             byte[] original;
             try { original = TemplateEditRepository.LoadOriginal(path, _templateId); }
-            catch (Exception ex) { Msg.Error(this, "Không đọc được bản gốc: " + ex.Message); return false; }
+            catch (Exception ex) { Msg.Error(this, "Không đọc được bản gốc: " + UserError.Text(ex)); return false; }
             if (original == null)
             {
                 Msg.Warning(this, "Không có bản gốc để khôi phục.");
@@ -187,7 +187,7 @@ namespace Kazuko_FnB.UI.Dialogs
             catch (Exception ex)
             {
                 rep.Dispose();
-                Msg.Error(this, "Bản gốc không nạp được: " + ex.Message);
+                Msg.Error(this, "Bản gốc không nạp được: " + UserError.Text(ex));
                 return false;
             }
             rep.FileName = _templateName + ".frx";
@@ -203,7 +203,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Warning(this, "Chưa xem trước được mẫu này (cần dữ liệu thử): " + ex.Message);
+                Msg.Warning(this, "Chưa xem trước được mẫu này (cần dữ liệu thử): " + UserError.Text(ex));
             }
         }
 

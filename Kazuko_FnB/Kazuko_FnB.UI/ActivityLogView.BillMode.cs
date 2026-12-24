@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
                 _logEmpty.Visible = true;
                 UpdateFooter(0, 0);
                 if (!SuppressWarningPopup)
-                    Msg.Error(this, "Không đọc được danh sách hóa đơn: " + ex.Message);
+                    Msg.Error(this, "Không đọc được danh sách hóa đơn: " + UserError.Text(ex));
             }
             finally
             {

@@ -66,7 +66,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    NotifyError(output, owner, recordMessage, "Không đọc được danh sách mẫu in mã vạch: " + ex.Message);
+                    NotifyError(output, owner, recordMessage, "Không đọc được danh sách mẫu in mã vạch: " + UserError.Text(ex));
                     return false;
                 }
 
@@ -122,7 +122,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    NotifyError(output, owner, recordMessage, "Không đọc được dữ liệu mặt hàng để in mã vạch: " + ex.Message);
+                    NotifyError(output, owner, recordMessage, "Không đọc được dữ liệu mặt hàng để in mã vạch: " + UserError.Text(ex));
                     return false;
                 }
 

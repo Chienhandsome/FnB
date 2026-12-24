@@ -242,7 +242,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowWarning(MaterialRegenConstants.ErrorPrefix + ": " + SingleSentence(ex.Message));
+                ShowWarning(MaterialRegenConstants.ErrorPrefix + ": " + SingleSentence(UserError.Text(ex)));
                 return false;
             }
 
@@ -307,7 +307,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    res = MaterialRegenResult.Fail(MaterialRegenConstants.ErrorPrefix + ": " + SingleSentence(ex.Message));
+                    res = MaterialRegenResult.Fail(MaterialRegenConstants.ErrorPrefix + ": " + SingleSentence(UserError.Text(ex)));
                 }
                 PostToUi(delegate { HandleCompleted(res); });
             });

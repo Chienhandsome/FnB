@@ -312,7 +312,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không nạp được ghi chú: " + ex.Message);
+                Msg.Error(this, "Không nạp được ghi chú: " + UserError.Text(ex));
                 _currentNote = null;
                 _totalCount = 0;
                 _currentIndex = -1;
@@ -375,7 +375,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không lưu được ghi chú: " + ex.Message);
+                Msg.Error(this, "Không lưu được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -448,7 +448,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không xóa được ghi chú: " + ex.Message);
+                Msg.Error(this, "Không xóa được ghi chú: " + UserError.Text(ex));
             }
             UpdateNavigationUi();
             SyncToolbarStates();

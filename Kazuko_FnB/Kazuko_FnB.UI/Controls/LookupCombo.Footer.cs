@@ -362,7 +362,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 ClosePopup(false);
-                Msg.Error(FindForm(), "Không tải được danh sách: " + ex.Message);
+                Msg.Error(FindForm(), "Không tải được danh sách: " + UserError.Text(ex));
                 return null;
             }
         }

@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowError("Không ghi được dữ liệu: " + ex.Message);
+                ShowError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
 
@@ -285,7 +285,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowError("Không ghi được dữ liệu: " + ex.Message);
+                ShowError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
             if (savedId == null)

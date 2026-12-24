@@ -107,11 +107,11 @@ namespace Kazuko_FnB.Services.CustomerDisplay
 
         public static byte[] BuildTwoLineTestBytes()
         {
-            return BuildTwoLineBytes("KAZUKO", FormatAmount(123456m));
+            return BuildTwoLineBytes("KIVARO", FormatAmount(123456m));
         }
 
         /// <summary>
-        /// Chuỗi 8 ký tự cho cây 1 dòng: tổng tiền dấu chấm ngăn nghìn, căn phải đủ 8 ký tự;
+        /// Chuỗi 8 ký tự cho cây 1 dòng: tổng tiền dấu phẩy ngăn nghìn, căn phải đủ 8 ký tự;
         /// quá 8 ký tự thì lấy 8 ký tự đầu (giữ nguyên hành vi app gốc — nghiep-vu §6).
         /// </summary>
         public static string FormatOneLineText(decimal totalAmount)

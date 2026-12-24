@@ -44,8 +44,6 @@ namespace Kazuko_FnB.UI.Controls
         public Color AccentColor { get; set; }
 
         /// <summary>Hai đầu dải màu riêng của thẻ (gradient tiêu đề, badge, viền).</summary>
-        public Color GradientFrom { get; set; }
-        public Color GradientTo { get; set; }
 
         /// <summary>Hệ số nén chiều cao hàng (1 = đầy đủ) để vừa màn hình, không cần cuộn dọc.</summary>
         public float Density { get; set; }
@@ -83,8 +81,6 @@ namespace Kazuko_FnB.UI.Controls
             RowHoverColor = Color.LightGray;
             TextColor = Color.Black;
             AccentColor = Color.OrangeRed;
-            GradientFrom = Color.OrangeRed;
-            GradientTo = Color.DeepPink;
             BadgeBackColor = Color.Firebrick;
             BadgeForeColor = Color.White;
             Density = 1f;
@@ -251,7 +247,7 @@ namespace Kazuko_FnB.UI.Controls
             }
             else
             {
-                using (var cb = new LinearGradientBrush(circle, GradientFrom, GradientTo, LinearGradientMode.ForwardDiagonal))
+                using (var cb = new SolidBrush(AccentColor))
                     g.FillEllipse(cb, circle);
                 TextRenderer.DrawText(g, Glyph ?? "", _iconFont, circle, Color.White,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);

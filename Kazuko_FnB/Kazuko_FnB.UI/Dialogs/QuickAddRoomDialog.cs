@@ -430,7 +430,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)

@@ -391,7 +391,7 @@ namespace Kazuko_FnB.Services
             }
             catch (Exception ex)
             {
-                return EInvoiceCallResult.Unclear("Lỗi khi gọi nhà cung cấp: " + ex.Message);
+                return EInvoiceCallResult.Unclear("Lỗi khi gọi nhà cung cấp: " + UserError.Text(ex));
             }
         }
 

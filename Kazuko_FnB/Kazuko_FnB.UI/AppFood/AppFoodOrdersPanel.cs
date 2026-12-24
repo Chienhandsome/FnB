@@ -214,7 +214,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 _rows = new List<AppFoodOrder>();
-                _note.Text = "Không tải được danh sách đơn: " + ex.Message;
+                _note.Text = "Không tải được danh sách đơn: " + UserError.Text(ex);
                 _note.Visible = true;
             }
             RenderSyncChips();

@@ -254,7 +254,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     try
                     {
                         numpadUiOk = numDlg.Text == expectedPriceTitle
-                            && numDlg.DisplayTextForTest == "35.000"
+                            && numDlg.DisplayTextForTest == "35,000"
                             && string.IsNullOrEmpty(FindClippedControls(numDlg));
                     }
                     finally { numDlg.Close(); }

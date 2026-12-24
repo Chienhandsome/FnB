@@ -223,7 +223,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không mở được danh mục: " + ex.Message);
+                Msg.Error(owner, "Không mở được danh mục: " + UserError.Text(ex));
             }
         }
 

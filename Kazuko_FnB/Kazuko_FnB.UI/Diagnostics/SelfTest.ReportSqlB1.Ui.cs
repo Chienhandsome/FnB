@@ -372,8 +372,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             for (int i = 0; i < pageTexts.Count; i++)
             {
                 string val = pageTexts[i].Value ?? "";
-                if (val.IndexOf("6.000.000", StringComparison.Ordinal) >= 0
-                    || val.IndexOf("6,000,000", StringComparison.Ordinal) >= 0
+                if (val.IndexOf("6,000,000", StringComparison.Ordinal) >= 0
+                    || val.IndexOf("6.000,000", StringComparison.Ordinal) >= 0
                     || val.IndexOf("6000000", StringComparison.Ordinal) >= 0)
                     return SanitizeDetailToken(val);
             }

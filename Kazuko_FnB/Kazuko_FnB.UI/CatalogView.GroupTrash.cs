@@ -105,7 +105,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowGroupTrashError("Không xóa được dữ liệu: " + ex.Message);
+                ShowGroupTrashError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (error != null)
@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowGroupTrashError("Không xóa được dữ liệu: " + ex.Message);
+                ShowGroupTrashError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (error != null)

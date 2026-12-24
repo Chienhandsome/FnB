@@ -88,7 +88,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                     bool headerAndRoOk = rp.CustomerLabelForTest.Text == "KHÁCH HÀNG: " + fx.CustPts50Name
                         && rp.AvailPointsLabelForTest.Text == "50"
-                        && rp.AvailMoneyLabelForTest.Text == "50.000"
+                        && rp.AvailMoneyLabelForTest.Text == "50,000"
                         && string.IsNullOrEmpty(FindClippedControls(rp));
 
                     // Nhập qua bàn phím số cảm ứng: tối đa 2 số lẻ điểm ("12,345" -> chỉ nhận "12,34")
@@ -99,7 +99,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     rp.KeyForTest("4").PerformClick();
                     rp.KeyForTest("5").PerformClick();
                     Application.DoEvents();
-                    bool max2DecOk = rp.UsePointsBoxForTest.Text == "12,34"
+                    bool max2DecOk = rp.UsePointsBoxForTest.Text == "12.34"
                         && rp.UsedPoints == 12.34m && rp.UsedMoney == 12340m;
 
                     rp.UseMoneyBoxForTest.Text = "15000";
@@ -132,7 +132,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     applyUseAllOnPaymentOk = ctx50.InitialCustomerState != null
                         && ctx50.InitialCustomerState.AvailablePoints == 50m
                         && dlg50.PointsMoneyForTest == 20000m
-                        && dlg50.PointsFieldForTest.Text == "20.000"
+                        && dlg50.PointsFieldForTest.Text == "20,000"
                         && dlg50.CashTenderedForTest == 0m
                         && dlg50.CashFieldForTest.Text == "0"
                         && dlg50.ChangeLabelForTest.Text == "0";

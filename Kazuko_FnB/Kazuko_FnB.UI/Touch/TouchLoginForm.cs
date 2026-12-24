@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             _settings = settings ?? new AppSettings();
 
-            Text = "KAZUKO F&B - Đăng nhập cảm ứng";
+            Text = AppBrand.Name + " - Đăng nhập cảm ứng";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;
@@ -338,6 +338,24 @@ namespace Kazuko_FnB.UI.Touch
                 DialogResult = DialogResult.Cancel;
                 Close();
             }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Image logo = BrandLogo.White;
+            float s = DeviceDpi / 96f;
+            int left = Math.Max(14, (int)(20 * s)) * 2;
+            int room = _lblBanner.Left - left * 2;
+            if (logo == null || room < 200 * s || _keyboardVisible)
+                return;
+            int w = Math.Min(room, (int)(460 * s));
+            int h = (int)(w * logo.Height / (float)logo.Width);
+            int y = (ClientSize.Height - h) / 2 - (int)(30 * s);
+            e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            e.Graphics.DrawImage(logo, new Rectangle(left, y, w, h));
+            TextRenderer.DrawText(e.Graphics, AppBrand.Slogan, _checkFont, new Rectangle(left, y + h + (int)(10 * s), room, (int)(36 * s)),
+                TouchPalette.TextLight, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
         protected override void OnLayout(LayoutEventArgs levent)

@@ -128,7 +128,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 _allRows = new List<VoucherRow>();
-                error = "Không đọc được dữ liệu: " + ex.Message;
+                error = "Không đọc được dữ liệu: " + UserError.Text(ex);
             }
             _filter.Invalidate();
             ShowRows();

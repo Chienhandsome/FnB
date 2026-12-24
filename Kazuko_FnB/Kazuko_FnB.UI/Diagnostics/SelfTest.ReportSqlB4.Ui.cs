@@ -301,7 +301,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool sellColsVisible = grid.Columns.Contains("GIABAN") && grid.Columns["GIABAN"].Visible
                         && grid.Columns.Contains("GIATRIBAN") && grid.Columns["GIATRIBAN"].Visible;
 
-                    bool copyOk = VerifyGridCopyContainsNoSecrets(grid, "15000", "15.000", "210000", "210.000");
+                    bool copyOk = VerifyGridCopyContainsNoSecrets(grid, "15000", "15,000", "210000", "210,000");
 
                     var fakeExport = new FakeB1GridExportOutput { TargetPath = xlsPath };
                     view.GridExportOutputForTest = fakeExport;
@@ -395,7 +395,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && !grid.Columns.Contains("GIATRITON");
 
                     bool copyOk = VerifyGridCopyContainsNoSecrets(grid,
-                        "12000", "12.000", "120000", "120.000", "48000", "48.000", "72000", "72.000");
+                        "12000", "12,000", "120000", "120,000", "48000", "48,000", "72000", "72,000");
 
                     var fakeExport = new FakeB1GridExportOutput { TargetPath = xlsPath };
                     view.GridExportOutputForTest = fakeExport;

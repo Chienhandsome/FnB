@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Data
     {
         public const string BaseFolderName = "Mẫu cơ bản";
         private const int ActiveStatus = 30;
-        private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
+        private static readonly CultureInfo Vi = AppCulture.Vi;
 
         private readonly string _databasePath;
 

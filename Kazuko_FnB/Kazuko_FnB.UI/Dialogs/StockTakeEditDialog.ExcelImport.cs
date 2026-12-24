@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được danh sách đơn vị tính: " + ex.Message);
+                ShowWarning("Không đọc được danh sách đơn vị tính: " + UserError.Text(ex));
                 return;
             }
 

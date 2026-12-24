@@ -197,7 +197,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    ShowError("Không xuất được file mẫu: " + ex.Message);
+                    ShowError("Không xuất được file mẫu: " + UserError.Text(ex));
                 }
             }
         }
@@ -237,7 +237,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không đọc được file Excel: " + ex.Message);
+                ShowError("Không đọc được file Excel: " + UserError.Text(ex));
                 return false;
             }
         }
@@ -297,7 +297,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                ShowError("Không kiểm tra được dữ liệu định lượng: " + ex.Message);
+                ShowError("Không kiểm tra được dữ liệu định lượng: " + UserError.Text(ex));
                 return;
             }
             LastParseResultForTest = parsed;

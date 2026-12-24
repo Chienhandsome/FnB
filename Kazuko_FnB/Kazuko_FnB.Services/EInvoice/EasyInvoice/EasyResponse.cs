@@ -26,7 +26,7 @@ namespace Kazuko_FnB.Services
             else if (r.Status == null)
                 e = r.HttpKind == EInvoiceCallKind.Success
                     ? EInvoiceCallResult.Unclear(r.TransportError)
-                    : EInvoiceCallResult.Fail(r.TransportError ?? "EasyInvoice trả lỗi HTTP " + r.HttpStatus + ".");
+                    : EInvoiceCallResult.Fail(r.TransportError ?? "EasyInvoice báo lỗi, mã " + r.HttpStatus + ".");
             else if (r.Status == 2)
                 return null;
             else if (r.Status == 5)

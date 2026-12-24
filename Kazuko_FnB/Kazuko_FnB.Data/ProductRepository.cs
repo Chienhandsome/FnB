@@ -103,7 +103,7 @@ namespace Kazuko_FnB.Data
                             HasRecipe = DbHelper.Int(r["CODINHLUONG"]) != 0
                         }));
                 var vi = new System.Globalization.CompareInfo[1];
-                vi[0] = new System.Globalization.CultureInfo("vi-VN").CompareInfo;
+                vi[0] = AppCulture.Vi.CompareInfo;
                 pairs.Sort(delegate (KeyValuePair<string, ProductTypeInfo> a, KeyValuePair<string, ProductTypeInfo> b)
                 {
                     return ProductTypeRepository.CompareTypeOrder(a.Value.Id, a.Key, a.Value.Name, b.Value.Id, b.Key, b.Value.Name, vi[0]);

@@ -391,7 +391,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowValidationError("Không ghi được dữ liệu: " + ex.Message);
+                ShowValidationError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
 

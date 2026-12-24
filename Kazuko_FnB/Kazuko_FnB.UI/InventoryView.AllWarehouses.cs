@@ -101,13 +101,13 @@ namespace Kazuko_FnB.UI
             whCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             AddGridColumn(
                 _detailGrid, "colDetailStock", "Tồn kho", 110,
-                "-99.999,5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+                "-99,999.5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(
                 _detailGrid, "colDetailTwoUnit", "Tồn 2 ĐVT", 160,
                 "99 thùng 23 chai", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(
                 _detailGrid, DetailCostValueColumnName, "Giá trị vốn", 140,
-                "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+                "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
 
             _detailEmpty = new Label
             {

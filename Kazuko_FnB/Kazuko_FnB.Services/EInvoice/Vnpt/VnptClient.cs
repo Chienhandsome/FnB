@@ -147,7 +147,7 @@ namespace Kazuko_FnB.Services
             var r = new VnptReply { HttpKind = resp.Kind, HttpStatus = resp.Status, Bytes = resp.Bytes };
             if (string.IsNullOrWhiteSpace(resp.Body))
             {
-                r.TransportError = resp.Error ?? (resp.Status > 0 ? "VNPT trả HTTP " + resp.Status + " không có nội dung." : "Không có phản hồi.");
+                r.TransportError = resp.Error ?? (resp.Status > 0 ? "VNPT trả mã " + resp.Status + " không có nội dung." : "Không có phản hồi.");
                 return r;
             }
             try
@@ -158,11 +158,11 @@ namespace Kazuko_FnB.Services
                 r.Message = (string)o["message"];
                 r.Data = o["data"];
                 if (r.ErrCode == null)
-                    r.TransportError = "Phản hồi VNPT thiếu err_code (HTTP " + resp.Status + ").";
+                    r.TransportError = "Phản hồi VNPT thiếu nội dung (mã " + resp.Status + ").";
             }
             catch (JsonException)
             {
-                r.TransportError = "Phản hồi VNPT không đọc được (HTTP " + resp.Status + ").";
+                r.TransportError = "Phản hồi VNPT không đọc được (mã " + resp.Status + ").";
             }
             return r;
         }

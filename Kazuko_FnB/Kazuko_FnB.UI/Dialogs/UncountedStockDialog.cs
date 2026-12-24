@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AddColumn("colCode", "Mã", 110, "MH00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, false, s);
             AddColumn("colName", "Tên", 240, "Nguyên liệu trà sữa mẫu", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
             AddColumn("colUnit", "ĐVT", 90, "Thùng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, false, s);
-            AddColumn("colSystemQty", "Tồn hệ thống", 126, "999.999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, false, s);
+            AddColumn("colSystemQty", "Tồn hệ thống", 126, "999,999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, false, s);
 
             _empty.Font = new Font(ThemeManager.BodyFontName, ThemeManager.BodyFontSize);
             _grid.Controls.Add(_empty);
@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _grid.Columns.Add(col);
         }

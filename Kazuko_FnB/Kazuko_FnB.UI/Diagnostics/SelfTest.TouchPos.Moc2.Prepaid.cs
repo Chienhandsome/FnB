@@ -182,7 +182,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool after60k = dlg.PrepaidAmountForTest == 60000m && dlg.CashTenderedForTest == 70000m;
                     dlg.CashFieldForTest.PerformClick();
                     dlg.DenomButtonForTest(100000m).PerformClick();
-                    editAndRecalcOk = after60k && dlg.CashTenderedForTest == 100000m && dlg.ChangeLabelForTest.Text == "30.000";
+                    editAndRecalcOk = after60k && dlg.CashTenderedForTest == 100000m && dlg.ChangeLabelForTest.Text == "30,000";
 
                     dlg.CloseNoPrintButtonForTest.PerformClick();
                     Application.DoEvents();

@@ -83,7 +83,7 @@ namespace Kazuko_FnB.Services
             // Đăng nhập chưa gửi hóa đơn nào: mọi lỗi ở bước này là lỗi chắc chắn.
             string why = r.Error != null ? AuthFailText + " (" + r.Error + ")."
                 : r.Body != null ? AuthFailText + "."
-                : "Không đăng nhập được MobiFone: " + (r.TransportError ?? "HTTP " + r.HttpStatus + ".");
+                : "Không đăng nhập được MobiFone: " + (r.TransportError ?? "mã lỗi " + r.HttpStatus + ".");
             return new EInvoiceCallResult { Kind = EInvoiceCallKind.Failed, HttpStatus = r.HttpStatus, Message = why };
         }
 
@@ -134,8 +134,8 @@ namespace Kazuko_FnB.Services
             if (r.Body == null)
             {
                 r.TransportError = resp.Error ?? (string.IsNullOrWhiteSpace(resp.Body)
-                    ? "MobiFone không trả nội dung (HTTP " + resp.Status + ")."
-                    : "Phản hồi MobiFone không đọc được (HTTP " + resp.Status + ").");
+                    ? "MobiFone không trả nội dung (mã " + resp.Status + ")."
+                    : "Phản hồi MobiFone không đọc được (mã " + resp.Status + ").");
                 return r;
             }
             r.Error = EInvoiceJson.Str(r.Body, "error", " error ");

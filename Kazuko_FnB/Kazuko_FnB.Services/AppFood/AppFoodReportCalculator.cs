@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class AppFoodReportCalculator
     {
-        private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo Vi = AppCulture.Vi;
 
         public static bool IsCancelledStatus(AppFoodStatus status)
         {

@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static partial class AutoReportGroupingEngine
     {
-        private static readonly CultureInfo ViCulture = new CultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private sealed class GroupBucket
         {

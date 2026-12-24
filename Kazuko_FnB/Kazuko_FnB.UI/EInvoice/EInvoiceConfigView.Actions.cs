@@ -182,7 +182,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                err = "Không lưu được: " + ex.Message;
+                err = "Không lưu được: " + UserError.Text(ex);
             }
             if (err != null)
             {

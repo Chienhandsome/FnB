@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
@@ -38,7 +39,7 @@ namespace Kazuko_FnB.Services
             }
             catch (Exception ex) when (ex is UriFormatException || ex is NotSupportedException || ex is ArgumentException)
             {
-                return new EInvoiceHttpResponse { Kind = EInvoiceCallKind.Failed, Error = "Địa chỉ API không hợp lệ." };
+                return new EInvoiceHttpResponse { Kind = EInvoiceCallKind.Failed, Error = "Địa chỉ kết nối không hợp lệ." };
             }
             req.Method = method;
             req.Timeout = TimeoutMs;
@@ -87,7 +88,7 @@ namespace Kazuko_FnB.Services
             }
             catch (IOException ex)
             {
-                return new EInvoiceHttpResponse { Kind = EInvoiceCallKind.Unknown, Error = "Đứt kết nối: " + ex.Message };
+                return new EInvoiceHttpResponse { Kind = EInvoiceCallKind.Unknown, Error = "Đứt kết nối: " + UserError.Text(ex) };
             }
         }
 

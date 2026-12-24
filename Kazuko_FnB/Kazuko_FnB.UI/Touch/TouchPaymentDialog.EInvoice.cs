@@ -143,7 +143,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                Warn(EInvoicePaymentCoordinator.FormatEnqueueFailureWarning(ex.Message));
+                Warn(EInvoicePaymentCoordinator.FormatEnqueueFailureWarning(UserError.Text(ex)));
             }
         }
     }

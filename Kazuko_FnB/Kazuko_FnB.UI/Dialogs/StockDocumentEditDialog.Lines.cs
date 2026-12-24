@@ -101,9 +101,9 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_productGrid, "p_code", "Mã hàng", 80, "MH0001", true, false, s);
             AddTextColumn(_productGrid, "p_name", "Tên hàng", 150, "Bột trà sữa", true, true, s);
             AddTextColumn(_productGrid, "p_unit", "ĐVT", 64, "Lon", true, false, s);
-            AddMoneyColumn(_productGrid, "p_price", "Đơn giá", 92, "999.999.999", "N0", s);
+            AddMoneyColumn(_productGrid, "p_price", "Đơn giá", 92, "999,999,999", "N0", s);
             AddTextColumn(_productGrid, "p_bigunit", "ĐVT chẵn", 78, "Thùng", true, false, s);
-            AddMoneyColumn(_productGrid, "p_quydoi", "Quy đổi", 74, "999,99", "#,##0.##", s);
+            AddMoneyColumn(_productGrid, "p_quydoi", "Quy đổi", 74, "999.99", "#,##0.##", s);
             _productGrid.SelectionChanged += delegate { UpdateAddUnitOptions(); };
             _productGrid.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
             {
@@ -137,10 +137,10 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_detailGrid, "d_code", "Mã", 76, "MH0001", true, false, s);
             AddTextColumn(_detailGrid, "d_name", "Tên", 150, "Nguyên liệu mẫu", true, true, s);
             AddTextColumn(_detailGrid, "d_unit", "ĐVT", 82, "Thùng", false, false, s);
-            AddMoneyColumn(_detailGrid, "d_qty", "Số lượng", 82, "999,99", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_price", "Đơn giá", 96, "999.999.999", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_disc", "% giảm", 76, "100,00", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 108, "999.999.999", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_qty", "Số lượng", 82, "999.99", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_price", "Đơn giá", 96, "999,999,999", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_disc", "% giảm", 76, "100.00", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 108, "999,999,999", "#,##0.##", s);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_qty"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_price"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_disc"] as DataGridViewTextBoxColumn, 2);
@@ -170,7 +170,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void RebuildProductGrid()
         {
             string f = (_txtSearch.Text ?? "").Trim();
-            CompareInfo vi = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+            CompareInfo vi = AppCulture.Vi.CompareInfo;
             int priceMode = _service.PriceMode;
             _productGrid.Rows.Clear();
             foreach (StockProductItem item in _products)

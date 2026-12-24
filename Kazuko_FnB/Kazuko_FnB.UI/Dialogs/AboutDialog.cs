@@ -13,11 +13,11 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed class AboutDialog : ThemedDialog
     {
         private const int ContentWidth = 480;
-        private const int ContentHeight = 266;
+        private const int ContentHeight = 346;
         private const string NotRegistered = "Chưa đăng ký";
 
         public AboutDialog(UserSession session)
-            : base("PHẦN MỀM QUẢN LÝ NHÀ HÀNG", ProductInfo.Name, ContentWidth, ContentHeight + 120)
+            : base("PHẦN MỀM QUẢN LÝ NHÀ HÀNG", AppBrand.Name, ContentWidth, ContentHeight + 120)
         {
             Text = "Thông tin phần mềm";
             FitBody(ContentWidth, ContentHeight);
@@ -36,6 +36,17 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             Body.Controls.Clear();
             int top = 10;
+            if (BrandLogo.Full != null)
+            {
+                float s = Dpi;
+                Body.Controls.Add(new PictureBox
+                {
+                    Image = BrandLogo.Full,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Bounds = new Rectangle((int)(16 * s), (int)(8 * s), (int)(218 * s), (int)(68 * s))
+                });
+                top += 78;
+            }
             foreach (string[] row in InfoRows())
             {
                 if (row[0] != null)

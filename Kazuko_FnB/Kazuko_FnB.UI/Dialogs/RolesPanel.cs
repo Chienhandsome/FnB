@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI.Dialogs
             string prevFunc = _funcTree.SelectedNode == null ? null : _funcTree.SelectedNode.Text;
             _funcTree.Nodes.Clear();
             TreeNode root = _funcTree.Nodes.Add("Tất cả");
-            var cmp = StringComparer.Create(new CultureInfo("vi-VN"), true);
+            var cmp = StringComparer.Create(AppCulture.Vi, true);
             foreach (string g in _funcs.Select(f => f.F.GroupName).Distinct().OrderBy(x => x, cmp))
                 root.Nodes.Add(g).Tag = g;
             root.Expand();
@@ -320,7 +320,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được phân quyền: " + ex.Message);
+                Msg.Error(this, "Không ghi được phân quyền: " + UserError.Text(ex));
                 SetGroup(_group);
                 return;
             }
@@ -411,7 +411,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được phân quyền: " + ex.Message);
+                Msg.Error(this, "Không ghi được phân quyền: " + UserError.Text(ex));
                 SetGroup(_group);
                 return;
             }

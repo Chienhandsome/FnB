@@ -735,7 +735,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = new CultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _grid.Columns.Add(col);
         }
@@ -793,7 +793,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 _allRows = new List<BookingListRow>();
-                error = "Không đọc được dữ liệu: " + ex.Message;
+                error = "Không đọc được dữ liệu: " + UserError.Text(ex);
             }
             _filter.Invalidate();
             ShowRows();
@@ -896,7 +896,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)

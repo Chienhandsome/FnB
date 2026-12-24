@@ -365,7 +365,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowRnWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowRnWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 

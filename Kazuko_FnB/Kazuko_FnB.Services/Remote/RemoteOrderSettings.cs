@@ -13,7 +13,9 @@ namespace Kazuko_FnB.Services.Remote
     /// </summary>
     public sealed class RemoteOrderSettings
     {
-        public const int DefaultPort = 8686;
+        /// <summary>Dải cổng của Kivaro FnB (KV §1): cổng đầu là mặc định, bận thì thử tiếp trong dải.</summary>
+        public const int DefaultPort = 8240;
+        public const int LastDefaultPort = 8260;
         public const int AccessKeyLength = 16;
 
         // 32 ký tự không gây nhầm lẫn (không có 0/O/1/l/I); lũy thừa của 2 nên chọn ngẫu nhiên đều không lệch modulo.
@@ -117,6 +119,23 @@ namespace Kazuko_FnB.Services.Remote
         public static int NormalizePort(int port)
         {
             return port >= 1 && port <= 65535 ? port : DefaultPort;
+        }
+
+        public static bool IsDefaultRange(int port)
+        {
+            return port >= DefaultPort && port <= LastDefaultPort;
+        }
+
+        /// <summary>Các cổng thử lần lượt: cổng đã lưu, rồi phần còn lại của dải. Cổng người dùng tự đặt ngoài dải thì chỉ dùng cổng đó.</summary>
+        public static IEnumerable<int> CandidatePorts(int port)
+        {
+            yield return port;
+            if (!IsDefaultRange(port))
+                yield break;
+            for (int p = port + 1; p <= LastDefaultPort; p++)
+                yield return p;
+            for (int p = DefaultPort; p < port; p++)
+                yield return p;
         }
 
         public static string GenerateAccessKey()

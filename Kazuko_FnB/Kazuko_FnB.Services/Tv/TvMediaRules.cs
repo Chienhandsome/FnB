@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Tv
 {
@@ -280,7 +281,7 @@ namespace Kazuko_FnB.Services.Tv
         {
             if (bytes < 0)
                 bytes = 0;
-            CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+            CultureInfo vi = AppCulture.Vi;
             if (bytes >= BytesPerGb)
                 return ((double)bytes / BytesPerGb).ToString("0.##", vi) + " GB";
             if (bytes >= BytesPerMb)

@@ -27,7 +27,7 @@ namespace Kazuko_FnB.UI
             {
                 _allGroups = new List<LoyaltyGroupNode>();
                 _empty.Visible = true;
-                _empty.Text = "Không đọc được danh mục nhóm khách hàng: " + ex.Message;
+                _empty.Text = "Không đọc được danh mục nhóm khách hàng: " + UserError.Text(ex);
             }
             finally
             {
@@ -65,7 +65,7 @@ namespace Kazuko_FnB.UI
                 _visibleCustomers = new List<LoyaltyCustomerRow>();
                 _grid.Rows.Clear();
                 ClearDetails();
-                _empty.Text = "Không đọc được danh sách khách hàng thân thiết: " + ex.Message;
+                _empty.Text = "Không đọc được danh sách khách hàng thân thiết: " + UserError.Text(ex);
                 _empty.Visible = true;
                 _summary.Text = "0 khách hàng";
                 return;
@@ -421,7 +421,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được phiếu tặng/giảm điểm: " + ex.Message);
+                ShowWarning("Không xóa được phiếu tặng/giảm điểm: " + UserError.Text(ex));
                 return;
             }
 

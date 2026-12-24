@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -64,7 +64,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -91,7 +91,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không khôi phục được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không khôi phục được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)

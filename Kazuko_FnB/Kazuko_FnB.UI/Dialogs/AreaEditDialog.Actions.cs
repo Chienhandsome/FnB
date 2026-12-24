@@ -77,7 +77,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
             if (!result.Ok)
@@ -189,7 +189,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (error != null)

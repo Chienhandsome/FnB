@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Reflection;
 using System.Text;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Remote
 {
@@ -63,7 +64,7 @@ namespace Kazuko_FnB.Services.Remote
             string html = LoadAsset("kds.html");
             if (html == null)
                 return "";
-            string safeStore = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(storeName) ? "KAZUKO F&B" : storeName.Trim());
+            string safeStore = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(storeName) ? AppBrand.Name : storeName.Trim());
             return html.Replace("{{STORE_NAME}}", safeStore);
         }
 

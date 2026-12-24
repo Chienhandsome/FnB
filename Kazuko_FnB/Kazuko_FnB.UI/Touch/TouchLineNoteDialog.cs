@@ -290,11 +290,11 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (IOException ex)
             {
-                ShowWarning("Không lưu được thiết lập lưới: " + ex.Message);
+                ShowWarning("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             catch (UnauthorizedAccessException ex)
             {
-                ShowWarning("Không lưu được thiết lập lưới: " + ex.Message);
+                ShowWarning("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             _noteGrid.ApplyGridConfig(updated);
         }

@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal sealed partial class ReportSqlView
     {
-        private static readonly CultureInfo ViCulture = new CultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private void ConfigureGrid()
         {
@@ -249,7 +249,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastDataErrorMessage = "Không thể in báo cáo: " + ex.Message;
+                _lastDataErrorMessage = "Không thể in báo cáo: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
                 return false;

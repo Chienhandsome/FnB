@@ -8,7 +8,7 @@ namespace Kazuko_FnB.Services
     /// <summary>Phần phân tích trường lookup, số và boolean của <see cref="ProductQuickAddService"/>.</summary>
     public static partial class ProductQuickAddService
     {
-        private static readonly CultureInfo ViCulture = new CultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private static void ResolveGroup(
             QuoteExcelCell[] rawRow,

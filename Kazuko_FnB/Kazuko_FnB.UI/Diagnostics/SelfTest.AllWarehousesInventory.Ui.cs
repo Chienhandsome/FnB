@@ -175,7 +175,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // Kiểm tra định dạng số không phụ thuộc culture máy (ép en-US tạm thời vẫn hiện vi-VN "120.000").
                     Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
                     string formattedCostK1 = dK1 == null ? "" : Convert.ToString(dK1.Cells["colDetailCostValue"].FormattedValue);
-                    bool cultureIndependentOk = formattedCostK1 == "120.000";
+                    bool cultureIndependentOk = formattedCostK1 == "120,000";
                     Thread.CurrentThread.CurrentCulture = savedCulture;
 
                     bool detailAllOk = selX && detailGrid.Rows.Count == 3
@@ -335,7 +335,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string detailCopy = DetailGridMenu.BuildSelectionCopyText(detailGrid) ?? "";
                     bool detailNoLeak = detailCopy.IndexOf("120000", StringComparison.Ordinal) < 0
                         && detailCopy.IndexOf("60000", StringComparison.Ordinal) < 0
-                        && detailCopy.IndexOf("120.000", StringComparison.Ordinal) < 0;
+                        && detailCopy.IndexOf("120,000", StringComparison.Ordinal) < 0;
 
                     // Kiểm tra menu ngữ cảnh "Cột hiển thị" của bảng chi tiết không cho bật lại cột Giá trị vốn.
                     bool foundColumnsMenu = false;

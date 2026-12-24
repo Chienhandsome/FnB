@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo hoạt động ngày: " + ex.Message;
+                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo hoạt động ngày: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                _lastDataErrorMessage = "Không làm mới được danh mục bộ lọc: " + ex.Message;
+                _lastDataErrorMessage = "Không làm mới được danh mục bộ lọc: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
@@ -298,7 +298,7 @@ namespace Kazuko_FnB.UI
                     {
                         _loadedData = new DailyActivityReportData();
                         _loadedSummary = new DailyActivitySummaryResult();
-                        _lastDataErrorMessage = "Không đọc được dữ liệu hoạt động ngày: " + ex.Message;
+                        _lastDataErrorMessage = "Không đọc được dữ liệu hoạt động ngày: " + UserError.Text(ex);
                         if (!SuppressErrorPopup)
                             Msg.Error(this, _lastDataErrorMessage);
                         return null;

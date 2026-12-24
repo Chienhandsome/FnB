@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             int x0 = Math.Max(4, (int)Math.Ceiling(6 * s));
             int x1 = Math.Max(x0, bmp.Width - x0);
             int y0 = Math.Max(4, (int)Math.Ceiling(6 * s));
-            int y1 = Math.Max(y0, bmp.Height - (int)Math.Ceiling((TouchPalette.ButtonDepthPx + TouchPalette.ButtonShadowPx + 5) * s));
+            int y1 = Math.Max(y0, bmp.Height - (int)Math.Ceiling(5 * s));
 
             int iconMinX = bmp.Width, iconMaxX = -1, iconMinY = bmp.Height, iconMaxY = -1;
             int textMinX = bmp.Width, textMaxX = -1;
@@ -186,7 +186,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             int actualIconW = iconMaxX - iconMinX + 1;
             int actualIconH = iconMaxY - iconMinY + 1;
-            float faceH = btn.Height - (TouchPalette.ButtonDepthPx + TouchPalette.ButtonShadowPx) * s - 1f;
+            float faceH = btn.Height - 1f;
             int expectedIconH = (int)Math.Round(faceH * 0.45f);
             if (Math.Abs(actualIconH - expectedIconH) > 4 || Math.Abs(actualIconW - expectedIconH) > 4)
                 errors.Add("iconSize=" + actualIconW + "x" + actualIconH + "!=exp~" + expectedIconH);
@@ -410,9 +410,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             int padY = Math.Max(1, (int)(2 * s));
             float sidePad = Math.Max(0.5f, 0.75f * s);
             int faceW = (int)Math.Round(Math.Max(2f, btn.Width - sidePad * 2f));
-            float fullLip = TouchPalette.ButtonDepthPx * s;
-            float fullShadow = TouchPalette.ButtonShadowPx * s;
-            int faceH = (int)Math.Round(Math.Max(2f, btn.Height - fullLip - fullShadow - 1f));
+            int faceH = (int)Math.Round(Math.Max(2f, btn.Height - 1f));
             int innerW = Math.Max(4, faceW - padX * 2);
             int innerH = Math.Max(4, faceH - padY * 2);
 

@@ -30,7 +30,7 @@ namespace Kazuko_FnB.UI
     {
         public const string MenuId = ActivityConstants.MenuId;
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly UserSession _session;
         private readonly ActivityLogger _logger;
@@ -307,7 +307,7 @@ namespace Kazuko_FnB.UI
                 }
                 catch (Exception ex) when (ex is DataAccessException || ex is UnauthorizedAccessException || ex is InvalidOperationException)
                 {
-                    Msg.Error(this, "Không xóa được lưu vết: " + ex.Message);
+                    Msg.Error(this, "Không xóa được lưu vết: " + UserError.Text(ex));
                 }
             }
         }

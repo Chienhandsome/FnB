@@ -49,7 +49,7 @@ namespace Kazuko_FnB.Data
                     }
                     catch (Exception ex)
                     {
-                        sb.AppendLine(t + ": LOI " + ex.Message);
+                        sb.AppendLine(t + ": LOI " + UserError.Text(ex));
                     }
                 }
             }

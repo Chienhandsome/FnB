@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI.Printing
             catch (DataAccessException ex)
             {
                 string label = kind == VoucherKind.Expense ? "phiếu chi" : "phiếu thu";
-                string msg = "Không đọc được dữ liệu " + label + " để in: " + ex.Message;
+                string msg = "Không đọc được dữ liệu " + label + " để in: " + UserError.Text(ex);
                 if (recordMessage != null)
                     recordMessage(msg);
                 output.ShowError(owner, msg);
@@ -167,7 +167,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (DataAccessException ex)
             {
-                string msg = "Không đọc được dữ liệu phiếu kho để in: " + ex.Message;
+                string msg = "Không đọc được dữ liệu phiếu kho để in: " + UserError.Text(ex);
                 if (recordMessage != null)
                     recordMessage(msg);
                 output.ShowError(owner, msg);

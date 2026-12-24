@@ -225,6 +225,9 @@ namespace Kazuko_FnB.Domain
         /// </summary>
         public bool DeduplicateVndWordsSuffix { get; set; }
 
+        /// <summary>Dòng chân thương hiệu in dưới phần tổng kết (chỉ hóa đơn bán hàng đặt).</summary>
+        public string BrandFooter { get; set; }
+
         /// <summary>
         /// Khi true, xóa biểu thức giá/tiền/tiền bằng chữ trên mẫu trong bộ nhớ (Q2 in-phieu khi thiếu quyền Xem giá nhập)
         /// để FastReport không đổi null/DBNull thành 0 hay "Không đồng chẵn".

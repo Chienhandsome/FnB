@@ -206,7 +206,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressPopup)
                     Msg.Error(this, LastWarningForTest);
                 return;
@@ -245,7 +245,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressPopup)
                     Msg.Error(this, LastWarningForTest);
                 return;
@@ -328,7 +328,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 e.CancelEdit = true;
                 return;
             }
@@ -413,7 +413,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressPopup)
                     Msg.Error(this, LastWarningForTest);
                 return;
@@ -454,7 +454,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastWarningForTest = "Không xóa được dữ liệu: " + ex.Message;
+                LastWarningForTest = "Không xóa được dữ liệu: " + UserError.Text(ex);
                 if (!SuppressPopup)
                     Msg.Error(this, LastWarningForTest);
                 return;

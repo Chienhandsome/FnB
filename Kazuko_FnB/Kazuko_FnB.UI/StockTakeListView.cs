@@ -257,9 +257,9 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_detailGrid, "d_code", "Mã hàng", 90, "MH0001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_detailGrid, "d_name", "Mặt hàng", 210, "Nguyên liệu trà sữa", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_detailGrid, "d_unit", "ĐVT", 76, "Chai", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_detailGrid, "d_sys", "Tồn hệ thống", 112, "999.999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_detailGrid, "d_actual", "SL thực tế", 104, "999.999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_detailGrid, "d_diff", "Chênh lệch", 104, "+999.999,99", typeof(decimal), "+#,##0.##;-#,##0.##;0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_sys", "Tồn hệ thống", 112, "999,999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_actual", "SL thực tế", 104, "999,999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_diff", "Chênh lệch", 104, "+999,999.99", typeof(decimal), "+#,##0.##;-#,##0.##;0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn dNote = AddGridColumn(_detailGrid, "d_note", "Ghi chú", 160, "Ghi chú dòng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             dNote.MinimumWidth = dNote.Width;
             dNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -309,7 +309,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             g.Columns.Add(col);
             return col;

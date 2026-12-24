@@ -287,8 +287,8 @@ namespace Kazuko_FnB.Domain
         public static string FormatMoneyInvariantVi(decimal value)
         {
             var nfi = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
-            nfi.NumberDecimalSeparator = ",";
-            nfi.NumberGroupSeparator = ".";
+            nfi.NumberDecimalSeparator = ".";
+            nfi.NumberGroupSeparator = ",";
             nfi.NumberGroupSizes = new[] { 3 };
             nfi.NegativeSign = "-";
             decimal rounded = Math.Round(value, 2, MidpointRounding.AwayFromZero);

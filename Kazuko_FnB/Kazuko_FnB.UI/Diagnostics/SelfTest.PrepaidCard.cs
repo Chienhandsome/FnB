@@ -48,8 +48,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             string warnNormal = PrepaidCardRules.BuildLockedOrExpiredWarning(new PrepaidCardRow { ExpiryDate = today.AddDays(5) }, today);
             string overMaxErr = PrepaidCardRules.ValidateVoucher(
                 new VoucherRow { PrepaidCardId = "C1", Name = "PT01", StoreId = "S1", Amount = 1000000000m });
-            bool fmtOk = PrepaidCardRules.FormatMoney(1200000m) == "1.200.000"
-                && PrepaidCardRules.FormatMoney(1234.5m) == "1.234,5";
+            bool fmtOk = PrepaidCardRules.FormatMoney(1200000m) == "1,200,000"
+                && PrepaidCardRules.FormatMoney(1234.5m) == "1,234.5";
 
             Check("Thẻ trả trước §5 #1/#7 (luật thuần, Chiến chốt 28/11 không chặn số dư): mã bắt buộc/trùng/256, thông báo xóa 3 loại, cảnh báo khóa/hết hạn, hạn mức 9 chữ số, định dạng tiền độc lập culture",
                 validOk && emptyBlocked && dupBlocked && code256Blocked && note256Blocked && clip255Ok

@@ -55,7 +55,7 @@ namespace Kazuko_FnB.Services
 
         public virtual string Guide
         {
-            get { return "Chưa hỗ trợ chế độ Tự động — chờ tài liệu API của hãng."; }
+            get { return "Chưa hỗ trợ chế độ Tự động — chờ hãng cung cấp tài liệu."; }
         }
 
         public virtual IList<AppFoodProviderField> Fields

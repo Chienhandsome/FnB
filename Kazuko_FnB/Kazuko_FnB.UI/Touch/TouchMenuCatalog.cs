@@ -133,7 +133,7 @@ namespace Kazuko_FnB.UI.Touch
 
         public static string BuildHeaderTitle(UserSession session)
         {
-            string appTitle = "PHẦN MỀM QUẢN LÝ KAZUKO F&B  v" + Application.ProductVersion;
+            string appTitle = "PHẦN MỀM QUẢN LÝ " + AppBrand.Name + "  v" + Application.ProductVersion;
             string shopName = (SystemConfig.CompanyName ?? "").Trim();
             if (shopName.Length == 0 && session != null && session.CurrentStore != null)
                 shopName = (session.CurrentStore.Name ?? "").Trim();

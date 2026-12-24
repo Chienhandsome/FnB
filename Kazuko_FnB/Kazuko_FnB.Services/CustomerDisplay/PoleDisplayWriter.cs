@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO.Ports;
 using System.Threading;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.CustomerDisplay
 {
@@ -117,7 +118,7 @@ namespace Kazuko_FnB.Services.CustomerDisplay
             }
             catch (Exception ex)
             {
-                errorMessage = "Không ghi được ra cổng " + cleanPort + " (" + baud + " bps): " + ex.Message;
+                errorMessage = "Không ghi được ra cổng " + cleanPort + " (" + baud + " bps): " + UserError.Text(ex);
                 return false;
             }
         }

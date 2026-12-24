@@ -113,13 +113,13 @@ namespace Kazuko_FnB.UI.Printing
                 catch (DataAccessException ex)
                 {
                     job.Dispose();
-                    ReportError(hostControl, "Không đọc được mẫu báo cáo '" + reportDisplayName + "': " + ex.Message, suppressErrorPopup);
+                    ReportError(hostControl, "Không đọc được mẫu báo cáo '" + reportDisplayName + "': " + UserError.Text(ex), suppressErrorPopup);
                     return false;
                 }
                 catch (Exception ex)
                 {
                     job.Dispose();
-                    ReportError(hostControl, "Không đọc được mẫu báo cáo '" + reportDisplayName + "': " + ex.Message, suppressErrorPopup);
+                    ReportError(hostControl, "Không đọc được mẫu báo cáo '" + reportDisplayName + "': " + UserError.Text(ex), suppressErrorPopup);
                     return false;
                 }
 

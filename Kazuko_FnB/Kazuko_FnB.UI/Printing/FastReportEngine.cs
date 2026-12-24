@@ -97,6 +97,7 @@ namespace Kazuko_FnB.UI.Printing
                 LoadTemplateIntoReport(report, template);
                 MonthlySalesTemplateFix.ApplyIfTarget(report, template);
                 DocumentPrintTemplateFix.ApplyIfNeeded(report, job);
+                InvoiceBrandFooter.Apply(report, job);
 
                 if (!TryApplyColumnVisibility(report, template, job, templateName, out errorMessage))
                 {
@@ -155,7 +156,7 @@ namespace Kazuko_FnB.UI.Printing
                 ResolveReferencedAssemblies(report);
                 ReportLogo.Apply(report); // logo công ty vào ô ptLogo như engine gốc (spec logo-bao-cao)
 
-                bool prepared = ReportNumberCulture.Run(() => report.Prepare()); // số in "125.000" dù Windows để en-US
+                bool prepared = ReportNumberCulture.Run(() => report.Prepare()); // số in "125,000" dù Windows để vùng nào
                 if (!prepared || report.PreparedPages == null || report.PreparedPages.Count == 0)
                 {
                     report.Dispose();
@@ -402,7 +403,7 @@ namespace Kazuko_FnB.UI.Printing
             if (ex is XmlException)
                 return "Mẫu in '" + name + "' có nội dung XML không hợp lệ: " + reason;
             if (ex != null && ex.GetType().Name.IndexOf("Compiler", StringComparison.OrdinalIgnoreCase) >= 0)
-                return "Mẫu in '" + name + "' bị lỗi biên dịch script: " + reason;
+                return "Mẫu in '" + name + "' bị lỗi trong phần công thức: " + reason;
             return "Không thể " + operation + " với mẫu in '" + name + "': " + reason;
         }
 
@@ -410,8 +411,7 @@ namespace Kazuko_FnB.UI.Printing
         {
             if (ex == null)
                 return "lỗi không xác định.";
-            Exception root = ex.InnerException ?? ex;
-            string msg = (root.Message ?? ex.Message ?? ex.GetType().Name)
+            string msg = UserError.Text(ex)
                 .Replace("\r", " ")
                 .Replace("\n", " ")
                 .Trim();
@@ -419,7 +419,7 @@ namespace Kazuko_FnB.UI.Printing
                 msg = msg.Replace("  ", " ");
             if (msg.Length > 180)
                 msg = msg.Substring(0, 177) + "...";
-            return msg.Length == 0 ? root.GetType().Name : msg;
+            return msg;
         }
     }
 }

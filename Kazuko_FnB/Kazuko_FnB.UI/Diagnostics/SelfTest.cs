@@ -2514,14 +2514,14 @@ namespace Kazuko_FnB.UI.Diagnostics
         private static void ThemeTests()
         {
             var all = new List<Theme.ThemeTokens>(Theme.BuiltInThemes.All());
-            Check("Có đúng 5 bảng màu (thêm Tím 14/12)", all.Count == 5, "n=" + all.Count);
+            Check("Có đúng 6 bảng màu (thêm Tím 14/12, Kivaro 24/12)", all.Count == 6, "n=" + all.Count);
 
             var names = new HashSet<string>();
             bool unique = true;
             foreach (Theme.ThemeTokens t in all)
                 unique &= names.Add(t.Name);
             Check("Tên các bảng màu không trùng nhau", unique);
-            Check("Bảng màu mặc định là Cam Nắng", Theme.BuiltInThemes.Default.Name == "Cam Nắng");
+            Check("Bảng màu mặc định là Kivaro", Theme.BuiltInThemes.Default.Name == "Kivaro");
             Check("Tên bảng màu cũ (Nền tối) rơi về mặc định", ReferenceEquals(Theme.BuiltInThemes.Find("Nền tối"), Theme.BuiltInThemes.Default));
             Check("Tên rỗng rơi về mặc định", ReferenceEquals(Theme.BuiltInThemes.Find(null), Theme.BuiltInThemes.Default));
 
@@ -4374,7 +4374,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             && noCostCopyHidden.IndexOf("50000", StringComparison.Ordinal) < 0
                             && noCostCopyHidden.IndexOf("30000", StringComparison.Ordinal) < 0
                             && noCostCopyHidden.IndexOf("37.5", StringComparison.Ordinal) < 0
-                            && noCostCopyHidden.IndexOf("37,5", StringComparison.Ordinal) < 0;
+                            && noCostCopyHidden.IndexOf("37.5", StringComparison.Ordinal) < 0;
 
                         // Bật 5 cột bị cấm lên bằng code: giá trị 5 ô vẫn rỗng (null / "") và sao chép vẫn không lộ số bị cấm.
                         string[] protectedCols = { "colThanhTien", "colGiaVon", "colThanhTienNhap", "colLai", "colTiLeLai" };

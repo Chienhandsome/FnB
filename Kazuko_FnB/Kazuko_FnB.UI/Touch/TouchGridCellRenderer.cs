@@ -303,12 +303,12 @@ namespace Kazuko_FnB.UI.Touch
         internal static TouchGridTile CreateOrderLinePreviewSampleTile()
         {
             var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            values[TouchGridDefaults.FieldDonGia] = "35.000";
+            values[TouchGridDefaults.FieldDonGia] = "35,000";
             values[TouchGridDefaults.FieldSoLuong] = "2";
             values[TouchGridDefaults.FieldTenHang] = "Trà đào cam sả";
             values[TouchGridDefaults.FieldGhiChu] = "Ít đá";
             values[TouchGridDefaults.FieldTiLeGiamGia] = "-10%";
-            values[TouchGridDefaults.FieldThanhTien] = "63.000";
+            values[TouchGridDefaults.FieldThanhTien] = "63,000";
             return new TouchGridTile
             {
                 IsLineRow = true,

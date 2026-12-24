@@ -234,7 +234,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không tải được trạm chế biến: " + ex.Message);
+                Msg.Error(owner, "Không tải được trạm chế biến: " + UserError.Text(ex));
                 return;
             }
             if (station == null)

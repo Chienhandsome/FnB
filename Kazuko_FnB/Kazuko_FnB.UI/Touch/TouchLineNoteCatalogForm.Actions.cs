@@ -51,7 +51,7 @@ namespace Kazuko_FnB.UI.Touch
                 }
                 catch (Exception ex)
                 {
-                    ShowWarning("Không nạp được danh mục ghi chú: " + ex.Message);
+                    ShowWarning("Không nạp được danh mục ghi chú: " + UserError.Text(ex));
                 }
             }
             RebuildVisibleRows();
@@ -237,7 +237,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                ShowWarning("Không thêm được ghi chú: " + ex.Message);
+                ShowWarning("Không thêm được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -267,7 +267,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                ShowWarning("Không đổi tên được ghi chú: " + ex.Message);
+                ShowWarning("Không đổi tên được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -294,7 +294,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                ShowWarning("Không xóa được ghi chú: " + ex.Message);
+                ShowWarning("Không xóa được ghi chú: " + UserError.Text(ex));
             }
         }
 

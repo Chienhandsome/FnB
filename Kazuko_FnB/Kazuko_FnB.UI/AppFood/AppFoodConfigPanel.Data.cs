@@ -366,7 +366,7 @@ namespace Kazuko_FnB.UI
             IAppFoodProvider provider = AppFoodProviderRegistry.Get(_current.Platform);
             string reason = null;
             if (!provider.Supported)
-                reason = "Chưa hỗ trợ — chờ tài liệu API của hãng.";
+                reason = "Chưa hỗ trợ — chờ hãng cung cấp tài liệu.";
             else if (!_enabled.Checked)
                 reason = "Phải bật nền tảng trước khi chọn chế độ Tự động.";
             else if (_testOk != true)

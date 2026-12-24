@@ -59,7 +59,7 @@
     if (v === null || v === undefined) return '—';
     var n = Number(v);
     if (isNaN(n)) return '—';
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
   function formatMinutes(m) {

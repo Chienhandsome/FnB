@@ -227,7 +227,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    ReportError(owner, output, recordMessage, "Không đọc được danh sách mẫu in hóa đơn: " + ex.Message);
+                    ReportError(owner, output, recordMessage, "Không đọc được danh sách mẫu in hóa đơn: " + UserError.Text(ex));
                     return false;
                 }
 
@@ -313,7 +313,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    ReportError(owner, output, recordMessage, "Không đọc được cấu hình hiển thị cột của mẫu in: " + ex.Message);
+                    ReportError(owner, output, recordMessage, "Không đọc được cấu hình hiển thị cột của mẫu in: " + UserError.Text(ex));
                     return false;
                 }
 
@@ -363,7 +363,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                ReportError(owner, output, recordMessage, "Không thể in hóa đơn: " + ex.Message);
+                ReportError(owner, output, recordMessage, "Không thể in hóa đơn: " + UserError.Text(ex));
                 return false;
             }
             finally

@@ -113,7 +113,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool bmpNormOk = GridSlotHasColorOnBitmap(form.ListGridForTest, b2, customGreen, 14);
                     statsUpdateOk = noTapOnGear && form.ListGridForTest.Columns == 3 && form.ListGridForTest.Rows == 4
                         && cSel == TouchPalette.StatsBillSelectedBack && cNorm == customGreen
-                        && bmpSelOk && bmpNormOk && form.DetailTotalLabelForTest.Text == "63.000";
+                        && bmpSelOk && bmpNormOk && form.DetailTotalLabelForTest.Text == "63,000";
 
                     // Đổi tab qua lại: Thu chi & Mặt hàng luôn 1x8, ẩn bánh răng, không bị dính 3x4 hay GridConfig; về Hóa đơn khôi phục 3x4
                     form.CashFlowTabButtonForTest.PerformClick();

@@ -8,11 +8,11 @@ namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
     /// Ô nhập số dùng chung cho mọi cột số sửa được trên DataGridView (docs/specs/nhap-so/, N1–N4, N6):
-    /// - Hiển thị kiểu vi-VN (ngăn nghìn '.', thập phân ',') độc lập CultureInfo của Windows, tối đa MaxDecimalPlaces.
+    /// - Hiển thị khuôn Kivaro (ngăn nghìn ',', thập phân '.') độc lập CultureInfo của Windows, tối đa MaxDecimalPlaces.
     /// - Khi vào chế độ sửa: hiện số không có dấu ngăn nghìn, đủ phần lẻ (NumberInput.FormatForEdit).
-    /// - Khi gõ phím: đổi '.' thành ','; không chặn dấu thứ hai (1.500.000 giữ đủ hai dấu để rời ô báo không đọc được);
+    /// - Khi gõ phím: đổi ',' thành '.'; không chặn dấu thứ hai (1.500.000 giữ đủ hai dấu để rời ô báo không đọc được);
     ///   chặn chữ số lẻ vượt MaxDecimalPlaces khi chuỗi chỉ có đúng một dấu.
-    /// - Khi dán hoặc gõ dấu vào giữa số làm phần lẻ vượt mức: đổi '.' thành ',' và cắt phần lẻ thừa (không làm tròn).
+    /// - Khi dán hoặc gõ dấu vào giữa số làm phần lẻ vượt mức: đổi ',' thành '.' và cắt phần lẻ thừa (không làm tròn).
     /// - Gỡ handler khi rời ô (DetachEditingControl) để dùng lại DataGridViewTextBoxEditingControl an toàn cho cột chữ.
     /// </summary>
     public sealed class NumericEditGridCell : DataGridViewTextBoxCell
@@ -105,13 +105,13 @@ namespace Kazuko_FnB.UI.Dialogs
             if (char.IsControl(c) || (Control.ModifierKeys & (Keys.Control | Keys.Alt)) != 0)
                 return;
 
-            if (c == '.')
+            if (c == ',')
             {
-                c = ',';
-                e.KeyChar = ',';
+                c = '.';
+                e.KeyChar = '.';
             }
 
-            if (c == ',' || c == '-')
+            if (c == '.' || c == '-')
                 return;
 
             if (c >= '0' && c <= '9')

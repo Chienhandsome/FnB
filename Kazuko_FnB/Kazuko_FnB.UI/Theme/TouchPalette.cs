@@ -213,27 +213,15 @@ namespace Kazuko_FnB.Theme
         public static readonly Color BorderColor = Color.FromArgb(220, 228, 236);
         public static readonly Color ButtonLightBorder = Color.FromArgb(228, 234, 240);
 
-        // Thông số và màu khối/bóng 3D dùng chung cho POS cảm ứng (phương án A)
+        // Bo góc và viền nút phẳng dùng chung cho POS cảm ứng
         public const int ButtonCornerRadius = 10;
-        public const float ButtonDepthPx = 5f;
-        public const float ButtonShadowPx = 3f;
-        public const float ButtonPressShiftPx = 4f;
         public const float ButtonBorderWidthPx = 2f;
         public const float SelectedBorderWidthPx = 3f;
-        public const float DisabledMaxDepthPx = 2f;
         public const float LowButtonHeightThresholdPx = 34f;
 
         public const int TileCornerRadius = 8;
-        public const float TileDepthPx = 4f;
-        public const float TileShadowPx = 2f;
-        public const float TilePressShiftPx = 3f;
         public const float TileBorderWidthPx = 2f;
 
-        public static readonly Color ShadowColorOuter = Color.FromArgb(24, 0, 0, 0);
-        public static readonly Color ShadowColorInner = Color.FromArgb(50, 0, 0, 0);
-        public static readonly Color ShadowColorPressed = Color.FromArgb(32, 0, 0, 0);
-        public static readonly Color SoftBoxShadowOuter = Color.FromArgb(18, 0, 0, 0);
-        public static readonly Color SoftBoxShadowInner = Color.FromArgb(40, 0, 0, 0);
         public static readonly Color BillFrameBorderColor = Color.FromArgb(172, 190, 208);
 
         // Chữ
@@ -322,16 +310,6 @@ namespace Kazuko_FnB.Theme
                 return BlendColor(fill, Color.Black, 0.16f);
             float amount = lum < 0.20 ? 0.36f : 0.28f;
             return BlendColor(fill, Color.White, amount);
-        }
-
-        /// <summary>Cạnh dưới đậm tạo khối 3D: màu tối hơn suy ra trực tiếp từ màu nền của chính nút.</summary>
-        public static Color ButtonBottomEdgeShade(Color fill)
-        {
-            double lum = RelativeLuminance(fill);
-            if (lum > 0.82)
-                return BlendColor(fill, Color.Black, 0.26f);
-            float amount = lum < 0.22 ? 0.50f : 0.38f;
-            return BlendColor(fill, Color.Black, amount);
         }
 
         /// <summary>Viền 1px mảnh cho ô tổng tiền / thẻ phẳng, suy ra từ màu nền ô.</summary>

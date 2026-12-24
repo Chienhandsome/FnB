@@ -55,6 +55,7 @@ namespace Kazuko_FnB.Services.Remote
         private string _accessKey = "";
         private int _port = RemoteOrderSettings.DefaultPort;
         private string _lastError = "";
+        private bool _portBusy;
 
         public event EventHandler DevicesChanged;
         public event EventHandler StateChanged;
@@ -82,6 +83,12 @@ namespace Kazuko_FnB.Services.Remote
         public string LastError
         {
             get { return _lastError; }
+        }
+
+        /// <summary>Lần Start gần nhất hỏng vì cổng đang bị phần mềm khác giữ.</summary>
+        public bool PortBusy
+        {
+            get { return _portBusy; }
         }
 
         public bool Start(
@@ -122,6 +129,7 @@ namespace Kazuko_FnB.Services.Remote
         {
             errorMessage = "";
             isAccessDenied = false;
+            _portBusy = false;
 
             if (string.IsNullOrWhiteSpace(databasePath))
             {
@@ -157,11 +165,12 @@ namespace Kazuko_FnB.Services.Remote
                     }
                     else if (ex.ErrorCode == 183 || ex.ErrorCode == 32)
                     {
-                        errorMessage = "Cổng " + normalizedPort + " đang được ứng dụng khác sử dụng. Hãy chọn cổng khác.";
+                        _portBusy = true;
+                        errorMessage = "Cổng " + normalizedPort + " đang được phần mềm khác sử dụng. Hãy chọn cổng khác.";
                     }
                     else
                     {
-                        errorMessage = "Không khởi động được server (mã " + ex.ErrorCode + "): " + ex.Message;
+                        errorMessage = "Máy quầy chưa nhận được kết nối từ điện thoại: " + UserError.Text(ex);
                     }
                     _lastError = errorMessage;
                     _running = false;
@@ -171,7 +180,7 @@ namespace Kazuko_FnB.Services.Remote
                 catch (Exception ex)
                 {
                     try { listener.Close(); } catch { }
-                    errorMessage = "Không khởi động được server: " + ex.Message;
+                    errorMessage = "Máy quầy chưa nhận được kết nối từ điện thoại: " + UserError.Text(ex);
                     _lastError = errorMessage;
                     _running = false;
                     RaiseEvent(StateChanged);

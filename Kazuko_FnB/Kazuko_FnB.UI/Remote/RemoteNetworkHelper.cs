@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Kazuko_FnB.Services.Remote;
 using Newtonsoft.Json.Linq;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -187,15 +188,19 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        private static readonly string DefaultRangeText = RemoteOrderSettings.DefaultPort + "-" + RemoteOrderSettings.LastDefaultPort;
+
         /// <summary>Tên luật tường lửa của cổng (dùng chung cho cài đặt và tự kiểm).</summary>
         public static string FirewallRuleName(int port)
         {
-            return "Kazuko FnB Order tu xa " + RemoteOrderSettings.NormalizePort(port);
+            int p = RemoteOrderSettings.NormalizePort(port);
+            return AppBrand.Name + " Order " + (RemoteOrderSettings.IsDefaultRange(p) ? DefaultRangeText : p.ToString());
         }
 
         /// <summary>
         /// Cài mạng cho cổng qua MỘT lần UAC (tu-xa-may-khac §2, Chiến chốt 14/12): chạy file .cmd quyền quản trị gồm
-        /// (1) đăng ký lại URL ACL bằng SDDL Everyone (không phụ thuộc ngôn ngữ Windows);
+        /// (1) đăng ký lại URL ACL bằng SDDL Everyone (không phụ thuộc ngôn ngữ Windows); cổng trong dải mặc định thì
+        /// cài cả dải, để lần sau cổng bận tự nhảy sang cổng khác mà không hỏi quyền lại;
         /// (2) xóa luật tường lửa cũ cùng tên rồi thêm luật mở cổng cho MỌI profile (kể cả Public) với remoteip=localsubnet (chỉ máy cùng LAN).
         /// Mã trả của từng bước ghi ra file kết quả; bước nào hỏng thì báo đúng bước đó. Từ chối UAC thì báo, không văng lỗi.
         /// </summary>
@@ -203,19 +208,27 @@ namespace Kazuko_FnB.UI
         {
             int p = RemoteOrderSettings.NormalizePort(port);
             string ruleName = FirewallRuleName(p);
-            string urlPrefix = "http://+:" + p + "/";
+            bool range = RemoteOrderSettings.IsDefaultRange(p);
+            string ports = range ? DefaultRangeText : p.ToString();
             string stamp = Guid.NewGuid().ToString("N");
-            string script = Path.Combine(Path.GetTempPath(), "kazuko-net-" + stamp + ".cmd");
-            string resultFile = Path.Combine(Path.GetTempPath(), "kazuko-net-" + stamp + ".txt");
+            string script = Path.Combine(Path.GetTempPath(), "kivaro-net-" + stamp + ".cmd");
+            string resultFile = Path.Combine(Path.GetTempPath(), "kivaro-net-" + stamp + ".txt");
             var sb = new StringBuilder();
             sb.AppendLine("@echo off");
-            sb.AppendLine("netsh http delete urlacl url=" + urlPrefix + " >nul 2>&1");
-            sb.AppendLine("netsh http add urlacl url=" + urlPrefix + " sddl=D:(A;;GX;;;WD) >nul 2>&1");
-            sb.AppendLine(">\"" + resultFile + "\" echo urlacl=%errorlevel%");
+            sb.AppendLine("set ACL=0");
+            sb.AppendLine(range
+                ? "for /L %%p in (" + RemoteOrderSettings.DefaultPort + ",1," + RemoteOrderSettings.LastDefaultPort + ") do call :acl %%p"
+                : "call :acl " + p);
+            sb.AppendLine(">\"" + resultFile + "\" echo urlacl=%ACL%");
             sb.AppendLine("netsh advfirewall firewall delete rule name=\"" + ruleName + "\" >nul 2>&1");
-            sb.AppendLine("netsh advfirewall firewall add rule name=\"" + ruleName + "\" dir=in action=allow protocol=TCP localport=" + p +
+            sb.AppendLine("netsh advfirewall firewall add rule name=\"" + ruleName + "\" dir=in action=allow protocol=TCP localport=" + ports +
                           " profile=any remoteip=localsubnet >nul 2>&1");
             sb.AppendLine(">>\"" + resultFile + "\" echo firewall=%errorlevel%");
+            sb.AppendLine("exit /b 0");
+            sb.AppendLine(":acl");
+            sb.AppendLine("netsh http delete urlacl url=http://+:%1/ >nul 2>&1");
+            sb.AppendLine("netsh http add urlacl url=http://+:%1/ sddl=D:(A;;GX;;;WD) >nul 2>&1 || set ACL=1");
+            sb.AppendLine("exit /b 0");
             try
             {
                 File.WriteAllText(script, sb.ToString(), Encoding.ASCII);
@@ -226,7 +239,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                return new NetworkSetupResult { Ok = false, Message = "Lỗi cài đặt mạng: " + ex.Message };
+                return new NetworkSetupResult { Ok = false, Message = "Lỗi cài đặt mạng: " + UserError.Text(ex) };
             }
             finally
             {
@@ -238,7 +251,7 @@ namespace Kazuko_FnB.UI
         private static NetworkSetupResult ReadSetupResult(string resultFile, int port)
         {
             if (!File.Exists(resultFile))
-                return new NetworkSetupResult { Ok = false, Message = "Không đọc được kết quả cài đặt mạng (lệnh quản trị không chạy hết). Bấm \"Cài đặt mạng\" để thử lại với quyền quản trị." };
+                return new NetworkSetupResult { Ok = false, Message = "Không đọc được kết quả cài đặt mạng (chưa chạy hết các bước). Bấm \"Cài đặt mạng\" để thử lại với quyền quản trị." };
             int urlacl = -1, firewall = -1;
             foreach (string line in File.ReadAllLines(resultFile))
             {
@@ -251,9 +264,9 @@ namespace Kazuko_FnB.UI
             }
             var errors = new List<string>();
             if (urlacl != 0)
-                errors.Add("Bước 1 (đăng ký địa chỉ nghe HTTP) lỗi, mã " + urlacl + ".");
+                errors.Add("Bước 1 (cho phép nhận kết nối) chưa xong, mã " + urlacl + ".");
             if (firewall != 0)
-                errors.Add("Bước 2 (mở cổng " + port + " trên tường lửa Windows) lỗi, mã " + firewall + ".");
+                errors.Add("Bước 2 (mở cổng " + port + " trên tường lửa Windows) chưa xong, mã " + firewall + ".");
             if (errors.Count > 0)
             {
                 return new NetworkSetupResult
@@ -266,7 +279,7 @@ namespace Kazuko_FnB.UI
             return new NetworkSetupResult
             {
                 Ok = true,
-                Message = "Đã cài đặt mạng cho cổng " + port + ": đăng ký địa chỉ nghe HTTP và mở tường lửa cho mọi loại mạng (chỉ máy cùng mạng LAN)."
+                Message = "Đã cài đặt mạng cho cổng " + port + ": điện thoại cùng mạng Wi-Fi của quán vào được máy quầy."
             };
         }
 
@@ -312,14 +325,14 @@ namespace Kazuko_FnB.UI
                     {
                         Ok = false,
                         CancelledByUser = true,
-                        Message = "Bạn đã từ chối cấp quyền quản trị (UAC). Chưa hoàn tất cài đặt mạng."
+                        Message = "Bạn đã từ chối cấp quyền quản trị. Chưa hoàn tất cài đặt mạng."
                     };
                 }
-                return new NetworkSetupResult { Ok = false, Message = "Lỗi chạy netsh (" + stepLabel + "): " + ex.Message };
+                return new NetworkSetupResult { Ok = false, Message = "Chưa " + stepLabel + " được: " + UserError.Text(ex) };
             }
             catch (Exception ex)
             {
-                return new NetworkSetupResult { Ok = false, Message = "Lỗi chạy netsh (" + stepLabel + "): " + ex.Message };
+                return new NetworkSetupResult { Ok = false, Message = "Chưa " + stepLabel + " được: " + UserError.Text(ex) };
             }
         }
 
@@ -379,7 +392,7 @@ namespace Kazuko_FnB.UI
                 {
                     Ok = false,
                     Url = url,
-                    Message = "Không kết nối được tới " + url + " (" + ex.Message + ").\r\n" +
+                    Message = "Không kết nối được tới " + url + " (" + UserError.Text(ex) + ").\r\n" +
                               "Gợi ý: đảm bảo đã bật \"Cho phép order từ xa\", bấm \"Cài đặt mạng\", " +
                               "chọn đúng IP máy quầy và kiểm tra tường lửa / chuyển cổng router."
                 };

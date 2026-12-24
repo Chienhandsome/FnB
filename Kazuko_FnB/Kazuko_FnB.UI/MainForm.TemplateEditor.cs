@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -24,7 +25,7 @@ namespace Kazuko_FnB.UI
                 }
                 catch (Exception ex)
                 {
-                    Msg.Error(this, "Không mở được trình thiết kế mẫu: " + ex.Message);
+                    Msg.Error(this, "Không mở được trình thiết kế mẫu: " + UserError.Text(ex));
                     return;
                 }
                 view.Dock = DockStyle.Fill;

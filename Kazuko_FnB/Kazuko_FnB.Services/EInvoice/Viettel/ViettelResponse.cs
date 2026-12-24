@@ -23,7 +23,7 @@ namespace Kazuko_FnB.Services
             else if (r.Root == null)
                 e = r.HttpKind == EInvoiceCallKind.Success
                     ? EInvoiceCallResult.Unclear(r.TransportError)
-                    : EInvoiceCallResult.Fail(r.TransportError ?? "Viettel trả lỗi HTTP " + r.HttpStatus + ".");
+                    : EInvoiceCallResult.Fail(r.TransportError ?? "Viettel báo lỗi, mã " + r.HttpStatus + ".");
             else
                 return null;
             e.HttpStatus = r.HttpStatus;

@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Services.CustomerDisplay;
 using Kazuko_FnB.Services.Remote;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.CustomerDisplay
 {
@@ -61,7 +62,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                     _lnkNetSetup.Enabled = _canManage;
                     if (t.IsFaulted)
                     {
-                        string msg = t.Exception != null ? t.Exception.GetBaseException().Message : "";
+                        string msg = t.Exception != null ? UserError.Text(t.Exception) : "";
                         Msg.Error(this, "Lỗi cài đặt mạng: " + msg);
                         return;
                     }
@@ -109,7 +110,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không đổi được khóa màn hình phụ: " + ex.Message);
+                Msg.Error(this, "Không đổi được khóa màn hình phụ: " + UserError.Text(ex));
             }
         }
 
@@ -151,7 +152,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không mở được trình duyệt: " + ex.Message);
+                Msg.Error(this, "Không mở được trình duyệt: " + UserError.Text(ex));
             }
         }
 

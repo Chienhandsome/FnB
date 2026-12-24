@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowCustomerError("Không xóa được dữ liệu: " + ex.Message);
+                ShowCustomerError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -65,7 +65,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowCustomerError("Không xóa được dữ liệu: " + ex.Message);
+                ShowCustomerError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -93,7 +93,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowCustomerError("Không khôi phục được dữ liệu: " + ex.Message);
+                ShowCustomerError("Không khôi phục được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)

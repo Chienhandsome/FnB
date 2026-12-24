@@ -143,7 +143,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     // Ô tổng cộng chỉ đọc hiện kiểu vi-VN ("27.000") kể cả trên en-US; Tiền hàng hiện "30.000".
-                    bool displayViOk = dlg.TongCongBoxForTest.Text == "27.000" && dlg.TienHangBoxForTest.Text == "30.000";
+                    bool displayViOk = dlg.TongCongBoxForTest.Text == "27,000" && dlg.TienHangBoxForTest.Text == "30,000";
 
                     // A4: vào rồi ra ô tiền giảm giá không sửa -> không dirty và không đổi cờ giảm theo tiền.
                     bool startClean = !dlg.DirtyForTest && !dlg.DiscountByMoneyForTest;
@@ -151,15 +151,15 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string editDiscountText = dlg.TienGiamGiaBoxForTest.Text;
                     FocusControlReal(dlg, dlg.TileGiamGiaBoxForTest);
                     FocusControlReal(dlg, dlg.QtyBoxForTest);
-                    bool leaveCleanOk = startClean && editDiscountText == "3.000"
+                    bool leaveCleanOk = startClean && editDiscountText == "3,000"
                         && !dlg.DirtyForTest && !dlg.DiscountByMoneyForTest
-                        && dlg.TienGiamGiaBoxForTest.Value == 3000m && dlg.TienGiamGiaBoxForTest.Text == "3.000";
+                        && dlg.TienGiamGiaBoxForTest.Value == 3000m && dlg.TienGiamGiaBoxForTest.Text == "3,000";
 
                     // A5: ô tiền giảm giá (trước đây DecimalPlaces = 0) gõ 15,5 -> Value 15.5m và hiện "15,5".
                     TypeCharsIntoNumberBox(dlg, dlg.TienGiamGiaBoxForTest, "15,5", true);
                     FocusControlReal(dlg, dlg.QtyBoxForTest);
                     bool moneyFracOk = dlg.TienGiamGiaBoxForTest.Value == 15.5m
-                        && dlg.TienGiamGiaBoxForTest.Text == "15,5" && dlg.DiscountByMoneyForTest;
+                        && dlg.TienGiamGiaBoxForTest.Text == "15.5" && dlg.DiscountByMoneyForTest;
 
                     // A9: gõ 2.5 vào ô Số lượng rồi PerformClick nút Thêm NGAY khi chưa rời ô -> dùng đúng 2,5 (2 + 2,5 = 4,5).
                     var qtyBox = dlg.QtyBoxForTest as NumberBox;
@@ -202,7 +202,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.SaveButtonForTest.PerformClick();
                     Application.DoEvents();
                     ProductRow back = new ProductRepository(db).LoadProduct(prodId);
-                    bool savedOk = typing == "15,5" && sellBox.Value == 15.5m && sellBox.Text == "15,5"
+                    bool savedOk = typing == "15.5" && sellBox.Value == 15.5m && sellBox.Text == "15.5"
                         && back != null && back.SellPrice == 15.5m;
                     Check("Nhập số P1 [ProductEditDialog " + cultureTag + " A2/A5]: giá bán gõ 15.5 -> hiện '15,5' & lưu DB đúng 15,5",
                         savedOk,
@@ -287,11 +287,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     {
                         TypeCharsIntoNumberBox(dlg, numThu, "15.5", true);
                         FocusControlReal(dlg, other);
-                        fracOk = numThu.DecimalPlaces == 2 && numThu.Value == 15.5m && numThu.Text == "15,5";
+                        fracOk = numThu.DecimalPlaces == 2 && numThu.Value == 15.5m && numThu.Text == "15.5";
 
                         TypeCharsIntoNumberBox(dlg, numThu, "15000", true);
                         FocusControlReal(dlg, other);
-                        intDispOk = numThu.Value == 15000m && numThu.Text == "15.000";
+                        intDispOk = numThu.Value == 15000m && numThu.Text == "15,000";
                     }
                     Check("Nhập số P1 [PhieuThuDialog/DynamicForm " + cultureTag + " A5]: numTHU cho 2 số lẻ (15.5->15,5; 15000->'15.000')",
                         found && fracOk && intDispOk,

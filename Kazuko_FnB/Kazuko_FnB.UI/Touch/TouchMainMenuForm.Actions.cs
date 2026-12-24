@@ -200,7 +200,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                ShowError("Không mở được chức năng \"" + (node.Title ?? "") + "\": " + ex.Message);
+                ShowError("Không mở được chức năng \"" + (node.Title ?? "") + "\": " + UserError.Text(ex));
             }
         }
 

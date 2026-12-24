@@ -28,7 +28,7 @@ namespace Kazuko_FnB.UI
             {
                 _allGroups = new List<DebtGroupNode>();
                 _empty.Visible = true;
-                _empty.Text = "Không đọc được danh mục nhóm: " + ex.Message;
+                _empty.Text = "Không đọc được danh mục nhóm: " + UserError.Text(ex);
             }
             finally
             {
@@ -64,7 +64,7 @@ namespace Kazuko_FnB.UI
                 _visiblePartners = new List<DebtPartnerRow>();
                 _grid.Rows.Clear();
                 ClearDetails();
-                _empty.Text = "Không đọc được dữ liệu công nợ: " + ex.Message;
+                _empty.Text = "Không đọc được dữ liệu công nợ: " + UserError.Text(ex);
                 _empty.Visible = true;
                 _summary.Text = IsCustomer ? "0 khách hàng" : "0 nhà cung cấp";
                 return;

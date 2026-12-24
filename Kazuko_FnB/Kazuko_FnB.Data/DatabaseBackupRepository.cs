@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using FirebirdSql.Data.FirebirdClient;
 using FirebirdSql.Data.Services;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
@@ -139,7 +140,7 @@ namespace Kazuko_FnB.Data
             }
 
             string msg = lastError != null && !string.IsNullOrWhiteSpace(lastError.Message)
-                ? "Không thể thay thế tệp đích (tệp có thể đang được sử dụng): " + lastError.Message
+                ? "Không thể thay thế tệp đích (tệp có thể đang được sử dụng): " + UserError.Text(lastError)
                 : "Không thể thay thế tệp đích (tệp có thể đang được sử dụng).";
             throw new DataAccessException(msg, lastError);
         }

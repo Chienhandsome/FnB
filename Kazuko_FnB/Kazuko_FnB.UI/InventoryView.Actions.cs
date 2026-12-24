@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI
                 _allowedWarehouses = new List<WarehouseRow>();
                 _allGroups = new List<ProductGroupRow>();
                 _empty.Visible = true;
-                _empty.Text = "Không đọc được danh mục lọc: " + ex.Message;
+                _empty.Text = "Không đọc được danh mục lọc: " + UserError.Text(ex);
             }
             finally
             {
@@ -94,8 +94,8 @@ namespace Kazuko_FnB.UI
                 _stockByWarehouse = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.Ordinal);
                 _grid.Rows.Clear();
                 if (_allWarehousesMode)
-                    ClearWarehouseDetail("Không đọc được dữ liệu tồn kho: " + ex.Message);
-                _empty.Text = "Không đọc được dữ liệu tồn kho: " + ex.Message;
+                    ClearWarehouseDetail("Không đọc được dữ liệu tồn kho: " + UserError.Text(ex));
+                _empty.Text = "Không đọc được dữ liệu tồn kho: " + UserError.Text(ex);
                 _empty.Visible = true;
                 _summary.Text = "0 mặt hàng";
                 return;

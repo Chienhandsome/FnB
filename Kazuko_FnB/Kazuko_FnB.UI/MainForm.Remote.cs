@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -13,7 +14,7 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal sealed partial class MainForm
     {
-        private const string TrayTooltipText = "KAZUKO F&B — đang nhận order từ xa";
+        private const string TrayTooltipText = AppBrand.Name + " — đang nhận order từ xa";
 
         private bool _remoteServerStarted;
         private NotifyIcon _trayIcon;

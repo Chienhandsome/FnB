@@ -1,149 +1,83 @@
 using System;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
-using Kazuko_FnB.Domain;
-using Kazuko_FnB.Infrastructure;
-using Kazuko_FnB.Services;
-using Kazuko_FnB.Data;
 
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Logo ứng dụng (Assets\logo.png, nền trong suốt). Mark = chữ K không kèm dòng chữ bên dưới (đủ rõ khi nhỏ);
-    /// MarkWhite = cùng hình nhưng tô trắng để đặt lên nền cam của thanh tiêu đề.
+    /// Bộ logo Kivaro cạnh exe (Assets, lấy từ kivarosoft.tech). Thiếu tệp hoặc tệp hỏng thì trả null, nơi vẽ tự bỏ qua.
     /// </summary>
     public static class BrandLogo
     {
-        // Vùng chữ K trong logo.png (đo từ ảnh gốc 894x1041; dòng chữ "KAZUKO VIỆT NAM" nằm bên dưới).
-        private static readonly Rectangle MarkBounds = new Rectangle(68, 42, 769, 779);
+        private static readonly Lazy<Image> FullImage = new Lazy<Image>(() => Load("logo.png"));
+        private static readonly Lazy<Image> WhiteImage = new Lazy<Image>(() => Load("banner.png"));
+        private static readonly Lazy<Image> BadgeImage = new Lazy<Image>(LoadBadge);
+        private static readonly Lazy<Icon> WindowIcon = new Lazy<Icon>(LoadIcon);
 
-        private static Image _full, _mark, _markWhite;
-        private static Icon _appIcon;
-        private static bool _loaded;
+        /// <summary>Chữ Kivaro màu, dùng trên nền sáng.</summary>
+        public static Image Full { get { return FullImage.Value; } }
 
-        /// <summary>Logo đầy đủ (chữ K + dòng chữ), null nếu thiếu file.</summary>
-        public static Image Full
+        /// <summary>Chữ Kivaro trắng (banner.png), dùng trên nền màu.</summary>
+        public static Image White { get { return WhiteImage.Value; } }
+
+        /// <summary>Biểu tượng vuông "Ki", dùng ở thanh tiêu đề.</summary>
+        public static Image Badge { get { return BadgeImage.Value; } }
+
+        /// <summary>Icon cửa sổ / thanh tác vụ (Assets\app.ico).</summary>
+        public static Icon AppIcon { get { return WindowIcon.Value; } }
+
+        private static string PathOf(string file)
         {
-            get { Ensure(); return _full; }
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", file);
         }
 
-        private static Image _banner;
-        private static bool _bannerLoaded;
-
-        /// <summary>Banner màn Truy cập nhanh (Assets\banner.png, tỉ lệ rất dài); null nếu thiếu file.</summary>
-        public static Image Banner
+        private static Image Load(string file)
         {
-            get
-            {
-                if (!_bannerLoaded)
-                {
-                    _bannerLoaded = true;
-                    try
-                    {
-                        string p = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "banner.png");
-                        if (File.Exists(p))
-                        {
-                            using (var ms = new MemoryStream(File.ReadAllBytes(p)))
-                            using (Image tmp = Image.FromStream(ms))
-                                _banner = new Bitmap(tmp);
-                        }
-                    }
-                    catch (ArgumentException)
-                    {
-                    }
-                    catch (IOException)
-                    {
-                    }
-                }
-                return _banner;
-            }
-        }
-
-        /// <summary>Chữ K màu cam.</summary>
-        public static Image Mark
-        {
-            get { Ensure(); return _mark; }
-        }
-
-        /// <summary>Chữ K tô trắng (cho nền cam).</summary>
-        public static Image MarkWhite
-        {
-            get { Ensure(); return _markWhite; }
-        }
-
-        /// <summary>Icon cửa sổ / thanh tác vụ, lấy từ Assets\app.ico; null nếu thiếu.</summary>
-        public static Icon AppIcon
-        {
-            get
-            {
-                if (_appIcon == null)
-                {
-                    try
-                    {
-                        string p = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "app.ico");
-                        if (File.Exists(p))
-                            _appIcon = new Icon(p);
-                    }
-                    catch (ArgumentException)
-                    {
-                    }
-                    catch (IOException)
-                    {
-                    }
-                }
-                return _appIcon;
-            }
-        }
-
-        private static void Ensure()
-        {
-            if (_loaded)
-                return;
-            _loaded = true;
             try
             {
-                string p = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logo.png");
+                string p = PathOf(file);
                 if (!File.Exists(p))
-                    return;
+                    return null;
+                // Chép ra Bitmap riêng để không khóa tệp.
                 using (var ms = new MemoryStream(File.ReadAllBytes(p)))
                 using (Image tmp = Image.FromStream(ms))
-                {
-                    _full = new Bitmap(tmp);
-                    var r = Rectangle.Intersect(MarkBounds, new Rectangle(0, 0, tmp.Width, tmp.Height));
-                    var mark = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppArgb);
-                    using (Graphics g = Graphics.FromImage(mark))
-                        g.DrawImage(tmp, new Rectangle(0, 0, r.Width, r.Height), r, GraphicsUnit.Pixel);
-                    _mark = mark;
-                    _markWhite = Tint(mark, Color.White);
-                }
+                    return new Bitmap(tmp);
             }
             catch (ArgumentException)
             {
+                return null;
             }
             catch (IOException)
             {
+                return null;
             }
         }
 
-        private static Image Tint(Image src, Color color)
+        /// <summary>Lấy cỡ 128 px trong app.ico làm biểu tượng ở thanh tiêu đề.</summary>
+        private static Image LoadBadge()
         {
-            var dst = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
-            var m = new ColorMatrix(new[]
+            Icon icon = AppIcon;
+            if (icon == null)
+                return null;
+            using (var big = new Icon(icon, 128, 128))
+                return big.ToBitmap();
+        }
+
+        private static Icon LoadIcon()
+        {
+            try
             {
-                new float[] { 0, 0, 0, 0, 0 },
-                new float[] { 0, 0, 0, 0, 0 },
-                new float[] { 0, 0, 0, 0, 0 },
-                new float[] { 0, 0, 0, 1, 0 },
-                new[] { color.R / 255f, color.G / 255f, color.B / 255f, 0, 1 }
-            });
-            using (var ia = new ImageAttributes())
-            using (Graphics g = Graphics.FromImage(dst))
-            {
-                ia.SetColorMatrix(m);
-                g.DrawImage(src, new Rectangle(0, 0, src.Width, src.Height), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, ia);
+                string p = PathOf("app.ico");
+                return File.Exists(p) ? new Icon(p) : null;
             }
-            return dst;
+            catch (ArgumentException)
+            {
+                return null;
+            }
+            catch (IOException)
+            {
+                return null;
+            }
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 _filterSetup = null;
-                Msg.Warning(this, "Không đọc được cấu hình bộ lọc: " + ex.Message);
+                Msg.Warning(this, "Không đọc được cấu hình bộ lọc: " + UserError.Text(ex));
                 return;
             }
 
@@ -82,7 +82,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không lưu được cấu hình bộ lọc: " + ex.Message);
+                Msg.Error(this, "Không lưu được cấu hình bộ lọc: " + UserError.Text(ex));
             }
         }
 
@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Warning(this, "Không đọc được dữ liệu để lọc: " + ex.Message);
+                Msg.Warning(this, "Không đọc được dữ liệu để lọc: " + UserError.Text(ex));
                 return;
             }
 

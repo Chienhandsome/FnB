@@ -62,7 +62,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    ReportError(owner, output, recordMessage, "Không đọc được danh sách mẫu báo cáo kết ca: " + ex.Message);
+                    ReportError(owner, output, recordMessage, "Không đọc được danh sách mẫu báo cáo kết ca: " + UserError.Text(ex));
                     return false;
                 }
 
@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    ReportError(owner, output, recordMessage, "Không đọc được cấu hình hiển thị cột của mẫu in: " + ex.Message);
+                    ReportError(owner, output, recordMessage, "Không đọc được cấu hình hiển thị cột của mẫu in: " + UserError.Text(ex));
                     return false;
                 }
 
@@ -153,7 +153,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                ReportError(owner, output, recordMessage, "Không thể in báo cáo kết ca: " + ex.Message);
+                ReportError(owner, output, recordMessage, "Không thể in báo cáo kết ca: " + UserError.Text(ex));
                 return false;
             }
             finally

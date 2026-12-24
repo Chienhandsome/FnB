@@ -80,7 +80,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && tcDlg.ChangeLabelForTest.Text == "0" && dtChangeNoCash == 0m;
                     tcDlg.CashFieldForTest.PerformClick();
                     tcDlg.DenomButtonForTest(50000m).PerformClick();
-                    overDueChangeOk = noCashChg && tcDlg.ChangeLabelForTest.Text == "50.000" && dtChangeWithCash == 50000m;
+                    overDueChangeOk = noCashChg && tcDlg.ChangeLabelForTest.Text == "50,000" && dtChangeWithCash == 50000m;
 
                     tcDlg.CloseNoPrintButtonForTest.PerformClick();
                     Application.DoEvents();

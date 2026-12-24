@@ -234,9 +234,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
             DataGridViewRow sum0 = dlg.FindSummaryRowForTest();
             bool sum0Ok = sum0 != null
-                && Convert.ToString(sum0.Cells["colNetSalary"].Value) == "2.000.000"
+                && Convert.ToString(sum0.Cells["colNetSalary"].Value) == "2,000,000"
                 && Convert.ToString(sum0.Cells["colPaidAmount"].Value) == "0"
-                && Convert.ToString(sum0.Cells["colRemaining"].Value) == "2.000.000";
+                && Convert.ToString(sum0.Cells["colRemaining"].Value) == "2,000,000";
 
             // 2. Chọn A (Thực nhận 1.000.000, chưa chi): nút Xem/Sửa & Xóa đang tắt; bấm nút Tạo phiếu chi lương thật.
             dlg.SelectEmployeeByIdForTest(empAId);
@@ -298,7 +298,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             dlg.CreateButtonForTest.PerformClick();
             DataGridViewRow rowAAfter = dlg.FindRowForEmployeeForTest(empAId);
             bool afterAOk = rowAAfter != null
-                && Convert.ToString(rowAAfter.Cells["colPaidAmount"].Value) == "1.000.000"
+                && Convert.ToString(rowAAfter.Cells["colPaidAmount"].Value) == "1,000,000"
                 && Convert.ToString(rowAAfter.Cells["colRemaining"].Value) == "0"
                 && dlg.ViewEditButtonForTest.Enabled && dlg.DeleteButtonForTest.Enabled
                 && ReadStoreCashBalance(db, storeId) - cash0 == -1000000m;
@@ -360,8 +360,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             // Kiểm màu cảnh báo thật trên lưới cho dòng B (Đã chi 1.300.000 > Thực nhận 1.000.000) + đổi theme sống.
             DataGridViewRow rowBOver = dlg.FindRowForEmployeeForTest(empBId);
             bool overColorT0Ok = rowBOver != null
-                && Convert.ToString(rowBOver.Cells["colPaidAmount"].Value) == "1.300.000"
-                && Convert.ToString(rowBOver.Cells["colRemaining"].Value) == "-300.000"
+                && Convert.ToString(rowBOver.Cells["colPaidAmount"].Value) == "1,300,000"
+                && Convert.ToString(rowBOver.Cells["colRemaining"].Value) == "-300,000"
                 && Convert.ToString(rowBOver.Cells["colVouchers"].Value).IndexOf(", ", StringComparison.Ordinal) > 0
                 && rowBOver.Cells["colEmployee"].Style.BackColor == PayrollPayoutDialog.OverpaidRowBackColor(t0)
                 && rowBOver.Cells["colPaidAmount"].Style.ForeColor == PayrollPayoutDialog.OverpaidForeColor(t0)
@@ -421,11 +421,11 @@ namespace Kazuko_FnB.UI.Diagnostics
             DataGridViewRow rowBFinal = dlg.FindRowForEmployeeForTest(empBId);
             DataGridViewRow sumFinal = dlg.FindSummaryRowForTest();
             bool editAndDelUiOk = rowBFinal != null && sumFinal != null
-                && Convert.ToString(rowBFinal.Cells["colPaidAmount"].Value) == "500.000"
-                && Convert.ToString(rowBFinal.Cells["colRemaining"].Value) == "500.000"
+                && Convert.ToString(rowBFinal.Cells["colPaidAmount"].Value) == "500,000"
+                && Convert.ToString(rowBFinal.Cells["colRemaining"].Value) == "500,000"
                 && rowBFinal.Cells["colEmployee"].Style.BackColor == t1.Surface
-                && Convert.ToString(sumFinal.Cells["colPaidAmount"].Value) == "1.500.000"
-                && Convert.ToString(sumFinal.Cells["colRemaining"].Value) == "500.000"
+                && Convert.ToString(sumFinal.Cells["colPaidAmount"].Value) == "1,500,000"
+                && Convert.ToString(sumFinal.Cells["colRemaining"].Value) == "500,000"
                 && ReadStoreCashBalance(db, storeId) - cash0 == -1500000m
                 && ReadStoreBankNet(db, storeId, bankId) == bank0;
 

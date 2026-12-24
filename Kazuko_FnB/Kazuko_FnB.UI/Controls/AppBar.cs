@@ -271,10 +271,10 @@ namespace Kazuko_FnB.UI.Controls
             // Tên ứng dụng bên trái, nhường chỗ cho vùng bên phải.
             int right = _showUser && !_chipRect.IsEmpty ? _chipRect.Left : _minRect.Left;
             int left = (int)(16 * s);
-            Image logo = Kazuko_FnB.UI.BrandLogo.MarkWhite;
+            Image logo = Kazuko_FnB.UI.BrandLogo.Badge;
             if (logo != null)
             {
-                // Logo K trắng bên trái tên ứng dụng.
+                // Biểu tượng bên trái tên ứng dụng.
                 int lh = (int)(28 * s);
                 int lw = (int)(lh * logo.Width / (float)logo.Height);
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;

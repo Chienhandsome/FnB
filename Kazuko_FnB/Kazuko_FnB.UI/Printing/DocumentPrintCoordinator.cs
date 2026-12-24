@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (DataAccessException ex)
             {
-                string msg = "Không đọc được dữ liệu phiếu đặt hàng để in: " + ex.Message;
+                string msg = "Không đọc được dữ liệu phiếu đặt hàng để in: " + UserError.Text(ex);
                 if (recordMessage != null)
                     recordMessage(msg);
                 output.ShowError(owner, msg);
@@ -119,7 +119,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (DataAccessException ex)
             {
-                string msg = "Không đọc được dữ liệu báo giá để in: " + ex.Message;
+                string msg = "Không đọc được dữ liệu báo giá để in: " + UserError.Text(ex);
                 if (recordMessage != null)
                     recordMessage(msg);
                 output.ShowError(owner, msg);

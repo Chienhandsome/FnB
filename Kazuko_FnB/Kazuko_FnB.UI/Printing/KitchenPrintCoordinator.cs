@@ -189,7 +189,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                string msg = "Không thể in chế biến: " + ex.Message;
+                string msg = "Không thể in chế biến: " + UserError.Text(ex);
                 _lastErrors.Add(msg);
                 if (recordMessage != null)
                     recordMessage(msg);
@@ -298,7 +298,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                message = "Không thể in chế biến: " + ex.Message;
+                message = "Không thể in chế biến: " + UserError.Text(ex);
                 return false;
             }
         }
@@ -395,7 +395,7 @@ namespace Kazuko_FnB.UI.Printing
             }
             catch (Exception ex)
             {
-                errorMessage = "Không in thử được: " + ex.Message;
+                errorMessage = "Không in thử được: " + UserError.Text(ex);
                 return false;
             }
         }

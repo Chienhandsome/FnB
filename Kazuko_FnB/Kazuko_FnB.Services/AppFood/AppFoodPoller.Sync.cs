@@ -63,7 +63,7 @@ namespace Kazuko_FnB.Services
             }
             catch (Exception ex)
             {
-                HandlePollFailure(repo, c, sched, AppFoodCallKind.Unknown, "Lỗi luồng hỏi đơn: " + ex.Message, 0, now, evt);
+                HandlePollFailure(repo, c, sched, AppFoodCallKind.Unknown, "Lỗi luồng hỏi đơn: " + UserError.Text(ex), 0, now, evt);
                 return activeOrders;
             }
         }
@@ -149,7 +149,7 @@ namespace Kazuko_FnB.Services
                     Trace.TraceWarning("AppFood upsert order " + raw.PlatformOrderId + " failed: " + ex.Message);
                     try
                     {
-                        repo.AddLog(c.Platform, raw.PlatformOrderId, "", "Lỗi lưu đơn", ex.Message, "Hãng");
+                        repo.AddLog(c.Platform, raw.PlatformOrderId, "", "Lỗi lưu đơn", UserError.Text(ex), "Hãng");
                     }
                     catch
                     {

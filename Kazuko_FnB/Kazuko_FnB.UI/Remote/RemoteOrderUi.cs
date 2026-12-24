@@ -149,11 +149,11 @@ namespace Kazuko_FnB.UI
                 "1. Đặt IP cố định cho máy quầy (DHCP reservation trên router hoặc IP tĩnh trong Windows)\r\n" +
                 "   — Nếu IP máy quầy bị đổi, mã QR đã in dán ở quầy sẽ không vào được.\r\n" +
                 "2. Chuyển cấu hình mạng Windows của máy quầy sang chế độ Private (Mạng riêng tư).\r\n" +
-                "   Luật tường lửa chỉ mở cổng cho mạng Private / Domain, không mở cho mạng Public.\r\n" +
-                "3. Bấm nút \"Cài đặt mạng\" (cần quyền quản trị UAC) để Windows đăng ký cổng " + port + " và mở tường lửa.\r\n" +
+                "   Mạng để ở chế độ Public vẫn dùng được sau khi bấm \"Cài đặt mạng\".\r\n" +
+                "3. Bấm nút \"Cài đặt mạng\" (cần quyền quản trị) để mở cổng " + port + " cho điện thoại.\r\n" +
                 "   Nếu sau này đổi sang cổng khác, bấm \"Cài đặt mạng\" lại một lần.\r\n" +
                 "4. Bật công tắc \"Cho phép order từ xa\".\r\n" +
-                "5. Bấm \"Kiểm tra\" để xác nhận server phản hồi trên IP đang hiển thị trong QR.\r\n" +
+                "5. Bấm \"Kiểm tra\" để xác nhận máy quầy trả lời trên IP đang hiển thị trong QR.\r\n" +
                 "6. Dùng một điện thoại đang vào Wi-Fi nội bộ của quán quét mã QR thử đăng nhập.\r\n" +
                 "   Lưu ý: tắt chế độ tự ngủ (Sleep) trên máy quầy để điện thoại không bị mất kết nối.\r\n" +
                 "\r\n" +

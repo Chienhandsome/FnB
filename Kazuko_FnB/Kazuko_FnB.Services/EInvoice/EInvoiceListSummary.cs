@@ -25,7 +25,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class EInvoiceListSummaryCalculator
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         public static EInvoiceListSummary Calculate(IEnumerable<EInvoiceListRow> rows)
         {

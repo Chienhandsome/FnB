@@ -396,7 +396,7 @@ namespace Kazuko_FnB.UI
             AddGridColumn("colObject", "Đối tượng", 160, "Nguyễn Văn Mẫu", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn("colAddress", "Địa chỉ", 150, "123 Nguyễn Văn Cừ", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn("colReason", reasonHeader, 150, "Thu tiền bán hàng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn("colAmount", amountHeader, 120, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn("colAmount", amountHeader, 120, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn("colMethod", "Hình thức", 110, "Chuyển khoản", typeof(string), null, DataGridViewContentAlignment.MiddleCenter);
             AddGridColumn("colBank", "Tài khoản ngân hàng", 160, "Vietcombank 001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn("colStore", "Cửa hàng", 140, "Cửa hàng chính", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
@@ -442,7 +442,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _grid.Columns.Add(col);
             return col;

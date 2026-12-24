@@ -68,7 +68,7 @@ namespace Kazuko_FnB.UI.Touch
             _session = session;
             _service = new TableService(session);
 
-            Text = "KAZUKO F&B - Sơ đồ bàn cảm ứng";
+            Text = AppBrand.Name + " - Sơ đồ bàn cảm ứng";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;

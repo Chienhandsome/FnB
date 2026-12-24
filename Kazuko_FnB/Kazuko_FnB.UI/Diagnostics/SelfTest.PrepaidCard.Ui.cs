@@ -289,16 +289,16 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.WithdrawButtonForTest.PerformClick();
                     dlg.UpdateTransactionButtons();
 
-                    bool summaryAfterTx = dlg.TotalLoadedBoxForTest.Text == "350.000"
+                    bool summaryAfterTx = dlg.TotalLoadedBoxForTest.Text == "350,000"
                         && dlg.TotalUsedBoxForTest.Text == "0"
-                        && dlg.RemainingBoxForTest.Text == "350.000"
+                        && dlg.RemainingBoxForTest.Text == "350,000"
                         && dlg.VoucherGridForTest.Rows.Count == 2;
 
                     // Xóa phiếu chi trả ngay trên tab Lịch sử nạp tiền -> số dư quay lại 500.000.
                     bool selWd = dlg.SelectVoucherByIdForTest(wdId);
                     dlg.ConfirmDeleteVoucherOverrideForTest = msg => true;
                     dlg.DeleteVoucherButtonForTest.PerformClick();
-                    bool afterDelWd = selWd && dlg.RemainingBoxForTest.Text == "500.000" && dlg.VoucherGridForTest.Rows.Count == 1;
+                    bool afterDelWd = selWd && dlg.RemainingBoxForTest.Text == "500,000" && dlg.VoucherGridForTest.Rows.Count == 1;
 
                     Check("Thẻ trả trước §5 #3/#5/#6 & §6 (hộp thẻ 1366×768 @150% DPI không cuộn dọc, 2 tab, 3 ô tổng 1 hàng, Nạp/Chi/Xóa qua PhieuThuDialog thật): đạt",
                         labelsOk && noScroll && fits150 && oneRowSummary && twoTabs
@@ -341,9 +341,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ShowDialogOffscreen(dlgHist);
                 try
                 {
-                    bool histOk = dlgHist.TotalLoadedBoxForTest.Text == "1.000.000"
-                        && dlgHist.TotalUsedBoxForTest.Text == "300.000"
-                        && dlgHist.RemainingBoxForTest.Text == "700.000"
+                    bool histOk = dlgHist.TotalLoadedBoxForTest.Text == "1,000,000"
+                        && dlgHist.TotalUsedBoxForTest.Text == "300,000"
+                        && dlgHist.RemainingBoxForTest.Text == "700,000"
                         && dlgHist.VoucherGridForTest.Rows.Count == 1
                         && dlgHist.UsageGridForTest.Rows.Count == 1;
                     Check("Thẻ trả trước §5 #4/#8 (hộp thẻ tab Lịch sử nạp tiền & Lịch sử sử dụng): nạp 1.000.000, dùng 300.000, còn lại 700.000",

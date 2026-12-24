@@ -32,7 +32,6 @@ namespace Kazuko_FnB.UI.Controls
         public Color ValueColor { get; set; }
         public Color UnitColor { get; set; }
         public Color AccentFrom { get; set; }
-        public Color AccentTo { get; set; }
 
         /// <summary>Giá trị hiển thị; để trống/null thì hiện "—". Chữ dài hơn ô thì co cỡ chữ cho vừa, không cắt số.</summary>
         public string Value
@@ -60,7 +59,6 @@ namespace Kazuko_FnB.UI.Controls
             ValueColor = Color.OrangeRed;
             UnitColor = Color.Black;
             AccentFrom = Color.Orange;
-            AccentTo = Color.OrangeRed;
         }
 
         protected override void OnMouseEnter(EventArgs e)

@@ -130,7 +130,7 @@ namespace Kazuko_FnB.Services
             }
             catch (EInvoiceException ex)
             {
-                if (string.Equals(ex.Message, EInvoiceService.BusyMessage, StringComparison.Ordinal))
+                if (string.Equals(UserError.Text(ex), EInvoiceService.BusyMessage, StringComparison.Ordinal))
                 {
                     EInvoiceRecord existingHolding = EInvoiceService.FindHoldingRecord(_databasePath, item.BillId);
                     item.State = EInvoiceAutoState.Done;
@@ -145,14 +145,14 @@ namespace Kazuko_FnB.Services
                     item.State = EInvoiceAutoState.NeedsManual;
                     item.Attempts++;
                     item.NextRetryAt = null;
-                    item.Reason = ex.Message;
+                    item.Reason = UserError.Text(ex);
                     item.ModifiedAt = now;
                     autoRepo.Update(item);
                     alerts.Add(new EInvoiceAutoNeedsManualAlert
                     {
                         BillId = item.BillId,
                         BillNumber = bill.BillNumber,
-                        Reason = ex.Message
+                        Reason = UserError.Text(ex)
                     });
                 }
             }
@@ -212,7 +212,7 @@ namespace Kazuko_FnB.Services
             DateTime now,
             List<EInvoiceAutoNeedsManualAlert> alerts)
         {
-            string msg = "Lỗi tự động xuất HĐĐT: " + ex.Message;
+            string msg = "Lỗi tự động xuất HĐĐT: " + UserError.Text(ex);
             try
             {
                 EInvoiceAutoOutcome outcome = EInvoiceAutoRules.ScheduleRetry(item.Attempts + 1, now, msg, false);

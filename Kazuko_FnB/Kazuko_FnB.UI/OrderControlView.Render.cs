@@ -26,7 +26,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastErrorMessageForTest = "Không lấy được ngày máy chủ: " + ex.Message;
+                LastErrorMessageForTest = "Không lấy được ngày máy chủ: " + UserError.Text(ex);
                 _fromDate.Value = DateTime.Today;
                 _toDate.Value = DateTime.Today;
                 if (!SuppressPopup)
@@ -78,7 +78,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                LastErrorMessageForTest = "Không đọc được dữ liệu kiểm soát order: " + ex.Message;
+                LastErrorMessageForTest = "Không đọc được dữ liệu kiểm soát order: " + UserError.Text(ex);
                 RenderResult(new OrderControlAnalysisResult());
                 if (!SuppressPopup)
                     Msg.Error(this, LastErrorMessageForTest);

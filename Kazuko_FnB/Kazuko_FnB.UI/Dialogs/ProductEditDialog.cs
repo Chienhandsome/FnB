@@ -618,7 +618,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (both)
             {
                 _lblQuyDoiDetail.Text = string.Format("(1 {0} = {1} {2})", bigName,
-                    _quyDoi.Value.ToString("#,##0.##", new CultureInfo("vi-VN")), unitName);
+                    _quyDoi.Value.ToString("#,##0.##", AppCulture.Vi), unitName);
             }
             // Nhãn "(/1 {ĐVT chẵn nếu có, không thì ĐVT lẻ})".
             _lblBuyUnit.Text = string.Format("(/1 {0})", bigName.Length > 0 ? bigName : unitName);
@@ -667,7 +667,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void BuildRecipeColumns()
         {
             float s = Dpi;
-            var vi = new CultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
             _recipeGrid.Columns.Clear();
             var colMat = new DataGridViewComboBoxColumn
             {
@@ -979,7 +979,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             decimal totalBuy, totalCost;
             ProductRules.Totals(lines, out totalBuy, out totalCost);
-            var vi = new CultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
             // M3 (§4): thiếu quyền "Xem giá nhập" thì không hiện tổng tiền nhập/vốn.
             _recipeTotals.Visible = _canViewPrice;
             _recipeTotals.Text = string.Format("TỔNG:  Thành tiền nhập = {0}   ·   Thành tiền vốn = {1}",
@@ -1230,7 +1230,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
             if (!result.Ok)
@@ -1321,7 +1321,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)
@@ -1446,7 +1446,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    Msg.Error(this, "Không đọc được ảnh: " + ex.Message);
+                    Msg.Error(this, "Không đọc được ảnh: " + UserError.Text(ex));
                 }
             }
         }
@@ -1473,7 +1473,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không dán được ảnh: " + ex.Message);
+                Msg.Error(this, "Không dán được ảnh: " + UserError.Text(ex));
             }
         }
 

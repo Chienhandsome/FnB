@@ -233,7 +233,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 res2.Ok && res2.ExcessDeposit == 150000m
                 && res2.AlreadyRefundedDeposit == 100000m
                 && !string.IsNullOrEmpty(res2.RefundDepositWarning)
-                && res2.RefundDepositWarning.Contains("100.000"),
+                && res2.RefundDepositWarning.Contains("100,000"),
                 "ok=" + res2.Ok + ", excess=" + res2.ExcessDeposit + ", prev=" + res2.AlreadyRefundedDeposit + ", err=" + (res2.ErrorMessage ?? ""));
 
             // 2. §6.3 Bill thanh toán chung (NHOMGUID != '') bị chặn sửa/trả đồ/cập nhật/hủy ở tầng Service.

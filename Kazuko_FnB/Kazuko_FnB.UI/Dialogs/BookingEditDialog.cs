@@ -545,7 +545,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không đọc được danh sách khách hàng: " + ex.Message);
+                Msg.Error(this, "Không đọc được danh sách khách hàng: " + UserError.Text(ex));
             }
             try
             {
@@ -573,7 +573,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không đọc được danh sách mặt hàng/bàn: " + ex.Message);
+                Msg.Error(this, "Không đọc được danh sách mặt hàng/bàn: " + UserError.Text(ex));
             }
             RebuildProductGrid();
         }
@@ -610,7 +610,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không đọc được phiếu đặt: " + ex.Message);
+                Msg.Error(this, "Không đọc được phiếu đặt: " + UserError.Text(ex));
             }
             if (row == null)
             {
@@ -731,7 +731,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 if (_deposit != null)
                 {
                     _lblReceiptNo.Text = "Số phiếu thu: " + _deposit.Number;
-                    _lblDepositAmount.Text = "Số tiền đặt: " + _deposit.Amount.ToString("N0", new CultureInfo("vi-VN"));
+                    _lblDepositAmount.Text = "Số tiền đặt: " + _deposit.Amount.ToString("N0", AppCulture.Vi);
                     _lblReceiptNo.Visible = true;
                     _lblDepositAmount.Visible = true;
                 }
@@ -753,7 +753,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void RebuildProductGrid()
         {
             string f = (_txtSearch.Text ?? "").Trim();
-            var vi = new CultureInfo("vi-VN").CompareInfo;
+            var vi = AppCulture.Vi.CompareInfo;
             _productGrid.Rows.Clear();
             foreach (BookingSaleItem item in _saleItems)
             {
@@ -1080,7 +1080,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowError("Không ghi được dữ liệu: " + ex.Message);
+                ShowError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
             if (!result.Ok)
@@ -1150,7 +1150,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không xóa được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)

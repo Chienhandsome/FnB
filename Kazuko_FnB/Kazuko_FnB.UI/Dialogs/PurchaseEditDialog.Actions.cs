@@ -50,7 +50,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được danh sách mặt hàng: " + ex.Message);
+                ShowWarning("Không đọc được danh sách mặt hàng: " + UserError.Text(ex));
             }
             RebuildProductGrid();
         }
@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được phiếu nhập kho: " + ex.Message);
+                ShowWarning("Không đọc được phiếu nhập kho: " + UserError.Text(ex));
             }
             if (loaded == null)
             {
@@ -313,7 +313,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không ghi được dữ liệu: " + ex.Message);
+                ShowWarning("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
 
@@ -389,7 +389,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)

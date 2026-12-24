@@ -301,13 +301,13 @@ namespace Kazuko_FnB.UI
             nameCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             AddGridColumn("colUnit", "ĐVT", 76, "Thùng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
 
-            DataGridViewTextBoxColumn qtyCol = AddGridColumn("colQty", "Tồn đầu", 104, "99.999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
+            DataGridViewTextBoxColumn qtyCol = AddGridColumn("colQty", "Tồn đầu", 104, "99,999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
             NumericEditGridCell.ConfigureColumn(qtyCol, 2);
 
-            DataGridViewTextBoxColumn costCol = AddGridColumn("colCost", "Giá vốn", 122, "999.999.999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
+            DataGridViewTextBoxColumn costCol = AddGridColumn("colCost", "Giá vốn", 122, "999,999,999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight, _readOnly, s);
             NumericEditGridCell.ConfigureColumn(costCol, 2);
 
-            DataGridViewTextBoxColumn amtCol = AddGridColumn("colAmount", "Thành tiền", 132, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
+            DataGridViewTextBoxColumn amtCol = AddGridColumn("colAmount", "Thành tiền", 132, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
             amtCol.DefaultCellStyle.FormatProvider = NumberInput.ViFormat;
 
             _empty.Font = _bodyFont;
@@ -344,7 +344,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _grid.Columns.Add(col);
             return col;

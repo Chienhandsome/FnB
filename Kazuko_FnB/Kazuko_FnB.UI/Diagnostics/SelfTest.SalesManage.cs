@@ -158,8 +158,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && !OrderModePolicy.MatchesBillFilter(item, "không khớp");
             string warn64 = SalesManageConstants.AlreadyRefundedDepositWarning(100000m, 150000m);
             Check("QLBH §1/§6.4 Bộ lọc chuỗi tìm số phiếu/bàn/khách/ghi chú và định dạng cảnh báo đã chi đặt trước",
-                filterOk && warn64.Contains("đã chi trước đó") && warn64.Contains("100.000") && warn64.Contains("150.000"),
-                "filter=" + filterOk + ", warnOk=" + warn64.Contains("100.000"));
+                filterOk && warn64.Contains("đã chi trước đó") && warn64.Contains("100,000") && warn64.Contains("150,000"),
+                "filter=" + filterOk + ", warnOk=" + warn64.Contains("100,000"));
         }
     }
 }

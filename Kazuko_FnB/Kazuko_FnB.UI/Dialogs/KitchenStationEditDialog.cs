@@ -263,7 +263,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không lưu được trạm chế biến: " + ex.Message);
+                Msg.Error(this, "Không lưu được trạm chế biến: " + UserError.Text(ex));
                 return;
             }
 

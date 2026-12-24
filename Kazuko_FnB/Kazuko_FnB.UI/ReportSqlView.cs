@@ -120,7 +120,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastDataErrorMessage = "Không đọc được cấu hình tham số báo cáo: " + ex.Message;
+                _lastDataErrorMessage = "Không đọc được cấu hình tham số báo cáo: " + UserError.Text(ex);
                 _metadata = new SqlReportMetadata
                 {
                     ReportId = _reportId,
@@ -326,7 +326,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo: " + ex.Message;
+                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
                 return;
@@ -363,7 +363,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastDataErrorMessage = "Không làm mới được danh mục bộ lọc: " + ex.Message;
+                _lastDataErrorMessage = "Không làm mới được danh mục bộ lọc: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
@@ -475,7 +475,7 @@ namespace Kazuko_FnB.UI
                     }
                     catch (Exception ex)
                     {
-                        _lastDataErrorMessage = "Không đọc được dữ liệu báo cáo: " + ex.Message;
+                        _lastDataErrorMessage = "Không đọc được dữ liệu báo cáo: " + UserError.Text(ex);
                         if (!SuppressErrorPopup)
                             Msg.Error(this, _lastDataErrorMessage);
                         return null;

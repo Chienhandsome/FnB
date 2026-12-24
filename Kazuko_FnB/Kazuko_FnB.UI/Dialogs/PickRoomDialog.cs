@@ -30,7 +30,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public List<string> SelectedRoomNames { get; private set; }
 
         public PickRoomDialog(UserSession session, List<string> selectedIds)
-            : base("CHỌN " + BookingRules.RoomLabel.ToUpper(new CultureInfo("vi-VN")),
+            : base("CHỌN " + BookingRules.RoomLabel.ToUpper(AppCulture.Vi),
                 "Tick một hay nhiều bàn — nhiều bàn là đặt theo đoàn.", 620, 460)
         {
             _repo = new BookingRepository(session.DatabasePath);
@@ -89,7 +89,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không đọc được danh sách bàn: " + ex.Message);
+                Msg.Error(this, "Không đọc được danh sách bàn: " + UserError.Text(ex));
                 _rooms = new List<BookingRoomItem>();
             }
             RebuildRows();
@@ -98,7 +98,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void RebuildRows()
         {
             string f = (_filter.Text ?? "").Trim();
-            var vi = new CultureInfo("vi-VN").CompareInfo;
+            var vi = AppCulture.Vi.CompareInfo;
             _grid.Rows.Clear();
             foreach (BookingRoomItem room in _rooms)
             {

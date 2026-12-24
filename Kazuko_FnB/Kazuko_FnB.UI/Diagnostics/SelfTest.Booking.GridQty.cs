@@ -84,7 +84,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             string ePriceFrac = NumberInput.FormatForEdit(15000.5m);
             string ePriceFracDb = NumberInput.FormatForEdit(15000.50m);
             Check("Đặt hàng đợt 2 [thuần NumberInput.FormatForEdit]: 1500->1500, 2,5->2,5, 15000,5->15000,5 (không dấu ngăn nghìn, giữ đủ phần lẻ)",
-                e1500 == "1500" && e1500Db == "1500" && e25 == "2,5" && ePriceFrac == "15000,5" && ePriceFracDb == "15000,5",
+                e1500 == "1500" && e1500Db == "1500" && e25 == "2.5" && ePriceFrac == "15000.5" && ePriceFracDb == "15000.5",
                 "1500=" + e1500 + ", 2,5=" + e25 + ", 15000,5=" + ePriceFrac);
 
             // 4. EvaluateEditedQuantity: chặn 0, âm, chữ, trống, null, DBNull, 2 dấu; không đổi (kể cả 0) không báo; dương nhận đúng.
@@ -246,7 +246,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             bool priceIntEditOk = rowQty2 >= 0 && EditDetailCellReal(grid, rowQty2, "d_price", null, out priceIntEditText)
                                 && priceIntEditText == "15000" && !dlg.DirtyForTest;
                             bool priceFracEditOk = rowQty0 >= 0 && EditDetailCellReal(grid, rowQty0, "d_price", null, out priceFracEditText)
-                                && priceFracEditText == "15000,5"
+                                && priceFracEditText == "15000.5"
                                 && Convert.ToDecimal(grid.Rows[rowQty0].Cells["d_price"].Value) == 15000.5m
                                 && !dlg.DirtyForTest && dlg.LastWarningForTest == null;
 
@@ -259,7 +259,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             string qty1600EditText = null, qty25EditText = null;
                             bool q1600Ok = rowQty2 >= 0 && EditDetailCellReal(grid, rowQty2, "d_qty", "1600", out initText)
                                 && Convert.ToDecimal(grid.Rows[rowQty2].Cells["d_qty"].Value) == 1600m
-                                && Convert.ToString(grid.Rows[rowQty2].Cells["d_qty"].FormattedValue) == "1.600"
+                                && Convert.ToString(grid.Rows[rowQty2].Cells["d_qty"].FormattedValue) == "1,600"
                                 && Convert.ToDecimal(grid.Rows[rowQty2].Cells["d_amount"].Value) == 24000000m
                                 && dlg.TongCongBoxForTest.Value == 24000000m
                                 && dlg.LastWarningForTest == null && dlg.DirtyForTest && dlg.SaveButtonForTest.Enabled;
@@ -272,7 +272,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                                 && dlg.TongCongBoxForTest.Value == 37500m
                                 && dlg.LastWarningForTest == null;
                             bool dotReEditOk = rowQty2 >= 0 && EditDetailCellReal(grid, rowQty2, "d_qty", null, out qty25EditText)
-                                && qty25EditText == "2,5";
+                                && qty25EditText == "2.5";
 
                             bool commaOk = rowQty2 >= 0 && EditDetailCellReal(grid, rowQty2, "d_qty", "1.600", out initText)
                                 && Convert.ToDecimal(grid.Rows[rowQty2].Cells["d_qty"].Value) == 1.6m

@@ -327,7 +327,7 @@ namespace Kazuko_FnB.Services
             }
             catch (PaymentRollbackException ex)
             {
-                return PaymentExecutionResult.Fail(ex.Message);
+                return PaymentExecutionResult.Fail(UserError.Text(ex));
             }
 
             if (outcome != null && outcome.Ok)

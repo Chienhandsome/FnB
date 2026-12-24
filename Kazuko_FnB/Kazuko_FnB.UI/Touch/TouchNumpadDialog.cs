@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Touch
 
             _rawText = req.InitialValue == 0m
                 ? "0"
-                : NumberInput.FormatForDisplay(req.InitialValue, _decimalPlaces, false).Replace(',', '.');
+                : NumberInput.FormatForDisplay(req.InitialValue, _decimalPlaces, false);
             _replaceOnNextInput = true;
             Value = req.InitialValue;
             _txtNote.Text = req.InitialNote ?? "";

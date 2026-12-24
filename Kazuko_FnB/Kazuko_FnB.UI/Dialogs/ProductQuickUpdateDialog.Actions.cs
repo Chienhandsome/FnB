@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    ShowError("Không đọc được file Excel: " + ex.Message);
+                    ShowError("Không đọc được file Excel: " + UserError.Text(ex));
                     return;
                 }
                 if (sheet.Headers.Count == 0)
@@ -285,8 +285,8 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                SaveResult = ProductQuickUpdateSaveResult.Fail(ex.Message);
-                ShowError("Không cập nhật được mặt hàng: " + ex.Message);
+                SaveResult = ProductQuickUpdateSaveResult.Fail(UserError.Text(ex));
+                ShowError("Không cập nhật được mặt hàng: " + UserError.Text(ex));
             }
         }
 

@@ -231,7 +231,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string numClip = FindClippedControls(numpad);
 
                     Check("POS Cảm ứng §7 G5 Bàn phím số nhập 0-9, 000, xóa lùi đúng và không cắt chữ",
-                        after000 == "15.000" && afterBs == "1.500" && string.IsNullOrEmpty(numClip),
+                        after000 == "15,000" && afterBs == "1,500" && string.IsNullOrEmpty(numClip),
                         "after000=" + after000 + ", afterBs=" + afterBs + ", clip=" + OneLine(numClip));
                 }
                 finally { numpad.Close(); }

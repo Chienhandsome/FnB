@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using FirebirdSql.Data.FirebirdClient;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Data
 {
@@ -69,7 +70,7 @@ namespace Kazuko_FnB.Data
             }
             catch (Exception ex)
             {
-                result.ErrorMessage = "Không đọc được cấu trúc CSDL: " + ex.Message;
+                result.ErrorMessage = "Không đọc được cấu trúc CSDL: " + UserError.Text(ex);
                 return result;
             }
 
@@ -94,7 +95,7 @@ namespace Kazuko_FnB.Data
                 catch (Exception ex)
                 {
                     result.ErrorMessage = "Không nâng cấp được CSDL (thêm cột " + c.Table + "." + c.Column
-                        + "). Các ô Mã số thuế/CCCD sẽ ẩn. Chi tiết: " + ex.Message;
+                        + "). Các ô Mã số thuế/CCCD sẽ ẩn. Chi tiết: " + UserError.Text(ex);
                     break;
                 }
             }

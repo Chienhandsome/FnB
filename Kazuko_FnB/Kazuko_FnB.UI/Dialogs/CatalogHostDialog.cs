@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -18,7 +19,7 @@ namespace Kazuko_FnB.UI.Dialogs
     {
         private const int MinWidth96 = 900;
         private const int MinHeight96 = 560;
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly CatalogView _view;
         private readonly Control _contentView;
@@ -119,7 +120,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không mở được danh mục: " + ex.Message);
+                Msg.Error(owner, "Không mở được danh mục: " + UserError.Text(ex));
                 return;
             }
             if (string.IsNullOrEmpty(stableId))
@@ -152,7 +153,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không mở được danh mục: " + ex.Message);
+                Msg.Error(owner, "Không mở được danh mục: " + UserError.Text(ex));
                 return;
             }
             if (view == null)

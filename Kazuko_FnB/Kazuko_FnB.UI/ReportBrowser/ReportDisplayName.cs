@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -11,7 +12,7 @@ namespace Kazuko_FnB.UI
     {
         private const string GroupPrefix = "Báo cáo ";
         private static readonly string[] Acronyms = { "NVKD", "VAT" };
-        private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo Vietnamese = AppCulture.Vi;
 
         public static string Report(string name)
         {

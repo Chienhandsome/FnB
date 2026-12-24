@@ -74,7 +74,7 @@ namespace Kazuko_FnB.Services
             var r = new BkavReply { HttpKind = resp.Kind, HttpStatus = resp.Status };
             if (string.IsNullOrWhiteSpace(resp.Body))
             {
-                r.TransportError = resp.Error ?? "Bkav không trả nội dung (HTTP " + resp.Status + ").";
+                r.TransportError = resp.Error ?? "Bkav không trả nội dung (mã " + resp.Status + ").";
                 return r;
             }
             string result;
@@ -93,7 +93,7 @@ namespace Kazuko_FnB.Services
             }
             catch (XmlException)
             {
-                r.TransportError = "Phản hồi Bkav không đọc được (HTTP " + resp.Status + ").";
+                r.TransportError = "Phản hồi Bkav không đọc được (mã " + resp.Status + ").";
                 return r;
             }
             string json = (result ?? "").TrimStart().StartsWith("{", StringComparison.Ordinal) || key == null

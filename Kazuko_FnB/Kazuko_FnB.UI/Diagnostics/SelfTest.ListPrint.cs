@@ -230,7 +230,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && col1Values[0].IndexOf("Cà phê", StringComparison.Ordinal) >= 0
                         && col1Values[1].IndexOf("Bánh flan", StringComparison.Ordinal) >= 0
                         && col1Values[2].IndexOf("Trà đào", StringComparison.Ordinal) >= 0;
-                    bool formatOk = sellValues.Count == 3 && sellValues[0] == "25.000" && sellValues[1] == "15.000" && sellValues[2] == "1.250,5";
+                    bool formatOk = sellValues.Count == 3 && sellValues[0] == "25,000" && sellValues[1] == "15,000" && sellValues[2] == "1,250.5";
                     bool widthMatch = cap.LastTitleBandWidth > 100f && Math.Abs(cap.LastHeaderWidthSum - cap.LastTitleBandWidth) <= 1.0f;
 
                     bool ok = cap.PreviewCount == 1 && rowCountOk && orderOk && formatOk && sellRight && widthMatch;
@@ -290,7 +290,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
 
                         bool noBuyInPrint = !PageTextsContain(cap.LastTexts, "Giá nhập")
-                            && !PageTextsContain(cap.LastTexts, "777.777")
+                            && !PageTextsContain(cap.LastTexts, "777,777")
                             && !PageTextsContain(cap.LastTexts, "777777");
                         bool hasProduct = PageTextsContain(cap.LastTexts, "IDS Trà đào");
                         Check("InDS-4 (§4.3 #4): người không có quyền Xem giá nhập không thấy cột Giá nhập ở hộp lẫn bản in",

@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class RevenueSummaryCalculator
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         public static RevenueSummary Calculate(IEnumerable<RevenueBillRow> bills, RevenueCashFlowTotals cashFlow)
         {

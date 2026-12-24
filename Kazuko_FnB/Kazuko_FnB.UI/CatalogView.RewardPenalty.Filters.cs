@@ -208,7 +208,7 @@ namespace Kazuko_FnB.UI
             }
             _rpTotalBonus = totalBonus;
             _rpTotalPenalty = totalPenalty;
-            CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+            CultureInfo vi = AppCulture.Vi;
             _lblRpTotalCaption.Text = "Tổng cộng (" + count + " phiếu):";
             _lblRpTotalValues.Text = "Tổng thưởng: " + totalBonus.ToString("#,##0.##", vi)
                 + "   |   Tổng phạt: " + totalPenalty.ToString("#,##0.##", vi);

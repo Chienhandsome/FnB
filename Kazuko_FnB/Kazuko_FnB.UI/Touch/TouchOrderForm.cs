@@ -130,7 +130,7 @@ namespace Kazuko_FnB.UI.Touch
             _table = table;
             _bill = bill;
 
-            Text = "KAZUKO F&B - Gọi món cảm ứng";
+            Text = AppBrand.Name + " - Gọi món cảm ứng";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;
@@ -294,7 +294,6 @@ namespace Kazuko_FnB.UI.Touch
                 _billHeader,
                 _lineGrid,
                 _totalsPanel,
-                _groupCol,
                 _lblTienHangVal, _lblGiamGiaPct, _lblGiamGiaVal, _lblExtraVal, _lblTongCongVal);
         }
 

@@ -170,7 +170,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    res = CostRecalcResult.Fail("Không tính lại được giá vốn: " + SingleSentence(ex.Message));
+                    res = CostRecalcResult.Fail("Không tính lại được giá vốn: " + SingleSentence(UserError.Text(ex)));
                 }
                 PostToUi(delegate { HandleCompleted(res); });
             });

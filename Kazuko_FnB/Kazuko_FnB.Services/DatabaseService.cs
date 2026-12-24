@@ -34,7 +34,7 @@ namespace Kazuko_FnB.Services
             }
             catch (DataAccessException ex)
             {
-                return "Không mở được dữ liệu: " + ex.Message;
+                return "Không mở được dữ liệu: " + UserError.Text(ex);
             }
         }
 
@@ -62,11 +62,11 @@ namespace Kazuko_FnB.Services
             }
             catch (IOException ex)
             {
-                return "Không tạo được dữ liệu: " + ex.Message;
+                return "Không tạo được dữ liệu: " + UserError.Text(ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                return "Không có quyền ghi vào thư mục này: " + ex.Message;
+                return "Không có quyền ghi vào thư mục này: " + UserError.Text(ex);
             }
         }
     }

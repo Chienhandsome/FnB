@@ -466,7 +466,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _error = "Không đọc được dữ liệu: " + ex.Message;
+                _error = "Không đọc được dữ liệu: " + UserError.Text(ex);
                 _total = 0;
                 _grid.DataSource = null;
                 _grid.Columns.Clear();
@@ -482,7 +482,7 @@ namespace Kazuko_FnB.UI
         private void BuildColumns()
         {
             float s = DeviceDpi / 96f;
-            var vi = new CultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
             _grid.DataSource = null;
             _grid.Columns.Clear();
             for (int i = 0; i < _def.Columns.Count; i++)
@@ -634,7 +634,7 @@ namespace Kazuko_FnB.UI
 
         private sealed class NodeComparer : IComparer<CatalogNode>
         {
-            private static readonly CompareInfo Vi = new CultureInfo("vi-VN").CompareInfo;
+            private static readonly CompareInfo Vi = AppCulture.Vi.CompareInfo;
 
             public int Compare(CatalogNode a, CatalogNode b)
             {
@@ -1110,7 +1110,7 @@ namespace Kazuko_FnB.UI
             {
                 gc.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 gc.DefaultCellStyle.Format = format;
-                gc.DefaultCellStyle.FormatProvider = new CultureInfo("vi-VN");
+                gc.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             else if (type == typeof(bool))
             {
@@ -1524,7 +1524,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không lưu được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không lưu được dữ liệu: " + UserError.Text(ex));
                 e.CancelEdit = true;
                 return;
             }
@@ -1971,7 +1971,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 e.CancelEdit = true;
                 return;
             }

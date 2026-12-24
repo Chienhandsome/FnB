@@ -170,7 +170,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     {
                         refundDlgOk = rDlg.AmountBoxForTest.Value == 150000m
                             && rDlg.RefundWarningVisibleForTest
-                            && rDlg.RefundWarningTextForTest.Contains("100.000");
+                            && rDlg.RefundWarningTextForTest.Contains("100,000");
                     }
                     finally { if (!rDlg.IsDisposed) rDlg.Close(); }
                 }

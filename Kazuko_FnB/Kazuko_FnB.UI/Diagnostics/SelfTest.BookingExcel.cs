@@ -377,7 +377,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string fmtTotalN0 = dlg.TongCongBoxForTest.Value.ToString("N0", NumberInput.ViFormat);
 
                     bool ok = warn == null && cols != null && cols[0] == 0 && g.Rows.Count == 3 && dlg.LinesForTest.Count == 3
-                        && dlg.LinesForTest[0].Amount == expected0 && expected0 == 1798.2m && fmt0 == "1.798"
+                        && dlg.LinesForTest[0].Amount == expected0 && expected0 == 1798.2m && fmt0 == "1,798"
                         && dlg.LinesForTest[1].Amount == expected1 && expected1 == 999m && fmt1 == "999"
                         && dlg.LinesForTest[2].Price == 0m && dlg.LinesForTest[2].Amount == expected2 && fmt2 == "0"
                         && string.IsNullOrEmpty(dlg.LinesForTest[0].Note)
@@ -385,7 +385,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && string.IsNullOrEmpty(dlg.LinesForTest[2].Note)
                         && dlg.TienHangBoxForTest.Value == expectedTotals.TienHang
                         && dlg.TongCongBoxForTest.Value == expectedTotals.TongCong
-                        && dlg.TongCongBoxForTest.Value == 2797.2m && fmtTotalN0 == "2.797";
+                        && dlg.TongCongBoxForTest.Value == 2797.2m && fmtTotalN0 == "2,797";
 
                     Check("Nhập Excel đặt hàng (§2.3 tiêu chí 2): ví dụ §2.1 ra đúng 1.798, 999, 0 (đơn giá trống=0, ghi chú trống) và tổng 2.797 theo BookingRules",
                         ok, SingleLineDetail("fmt=" + fmt0 + "/" + fmt1 + "/" + fmt2 + ", tc=" + dlg.TongCongBoxForTest.Value + ", n0=" + fmtTotalN0));

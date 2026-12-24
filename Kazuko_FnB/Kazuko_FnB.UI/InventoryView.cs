@@ -301,13 +301,13 @@ namespace Kazuko_FnB.UI
             nameCol.MinimumWidth = nameCol.Width;
             nameCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             AddGridColumn(_grid, "colUnit", "ĐVT", 74, "Thùng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colStock", "Tồn kho", 96, "-99.999,5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colStock", "Tồn kho", 96, "-99,999.5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_grid, "colTwoUnit", "Tồn 2 ĐVT", 148, "99 thùng 23 chai", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colMinStock", "Tồn tối thiểu", 118, "9.999,5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colBuyPrice", "Giá nhập", 110, "99.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colCostPrice", "Giá vốn", 110, "99.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colCostValue", "Giá trị vốn", 126, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colSellValue", "Giá trị bán", 126, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colMinStock", "Tồn tối thiểu", 118, "9,999.5", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colBuyPrice", "Giá nhập", 110, "99,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colCostPrice", "Giá vốn", 110, "99,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colCostValue", "Giá trị vốn", 126, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colSellValue", "Giá trị bán", 126, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
 
             _empty.Font = _bodyFont;
             _grid.Controls.Add(_empty);
@@ -361,7 +361,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             g.Columns.Add(col);
             return col;

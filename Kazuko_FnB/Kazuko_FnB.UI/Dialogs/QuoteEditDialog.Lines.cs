@@ -93,9 +93,9 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_productGrid, "p_code", "Mã hàng", 80, "MH0001", true, false, s);
             AddTextColumn(_productGrid, "p_name", "Tên hàng", 160, "Bia lon Sài Gòn", true, true, s);
             AddTextColumn(_productGrid, "p_unit", "ĐVT", 62, "Thùng", true, false, s);
-            AddMoneyColumn(_productGrid, "p_price", "Giá bán", 86, "999.999.999", "N0", s);
+            AddMoneyColumn(_productGrid, "p_price", "Giá bán", 86, "999,999,999", "N0", s);
             AddTextColumn(_productGrid, "p_bigunit", "ĐVT chẵn", 74, "Thùng", true, false, s);
-            AddMoneyColumn(_productGrid, "p_bigprice", "Giá bán chẵn", 98, "999.999.999", "N0", s);
+            AddMoneyColumn(_productGrid, "p_bigprice", "Giá bán chẵn", 98, "999,999,999", "N0", s);
             AddTextColumn(_productGrid, "p_warranty", "Bảo hành", 76, "12 tháng", true, false, s);
             _productGrid.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
             {
@@ -130,13 +130,13 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_detailGrid, "d_code", "Mã hàng", 80, "MH0001", true, false, s);
             AddTextColumn(_detailGrid, "d_name", "Mặt hàng", 160, "Bia lon Sài Gòn", true, true, s);
             AddTextColumn(_detailGrid, "d_unit", "ĐVT", 64, "Thùng", true, false, s);
-            AddMoneyColumn(_detailGrid, "d_qty", "Số lượng", 80, "999,99", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_price", "Đơn giá", 92, "999.999.999", "#,##0.##", s);
-            AddMoneyColumn(_detailGrid, "d_disc", "% giảm", 74, "100,00", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_qty", "Số lượng", 80, "999.99", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_price", "Đơn giá", 92, "999,999,999", "#,##0.##", s);
+            AddMoneyColumn(_detailGrid, "d_disc", "% giảm", 74, "100.00", "#,##0.##", s);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_qty"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_price"] as DataGridViewTextBoxColumn, 2);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_disc"] as DataGridViewTextBoxColumn, 2);
-            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 104, "999.999.999", "N0", s);
+            AddMoneyColumn(_detailGrid, "d_amount", "Thành tiền", 104, "999,999,999", "N0", s);
             _detailGrid.Columns["d_amount"].ReadOnly = true;
             AddTextColumn(_detailGrid, "d_note", "Ghi chú", 120, "Ghi chú dòng", false, false, s);
             _detailGrid.CellParsing += DetailCellParsing;
@@ -169,7 +169,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được danh sách khách hàng: " + ex.Message);
+                ShowWarning("Không đọc được danh sách khách hàng: " + UserError.Text(ex));
                 customers = new List<LookupItem> { new LookupItem { Id = "", Name = "" } };
             }
             _customer.SetItems(customers);
@@ -181,7 +181,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được danh sách mặt hàng: " + ex.Message);
+                ShowWarning("Không đọc được danh sách mặt hàng: " + UserError.Text(ex));
             }
             RebuildProductGrid();
         }
@@ -216,7 +216,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được phiếu báo giá: " + ex.Message);
+                ShowWarning("Không đọc được phiếu báo giá: " + UserError.Text(ex));
             }
             if (row == null)
             {
@@ -278,7 +278,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void RebuildProductGrid()
         {
             string f = (_txtSearch.Text ?? "").Trim();
-            CompareInfo vi = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+            CompareInfo vi = AppCulture.Vi.CompareInfo;
             _productGrid.Rows.Clear();
             foreach (QuoteSaleItem item in _saleItems)
             {

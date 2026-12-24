@@ -41,15 +41,15 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     titleAndSumsN0Ok = form.TitleLabelForTest.Text == "THỐNG KÊ - TÀI KHOẢN: TK_U1"
-                        && form.TienMatLabelForTest.Text == "180.000"
-                        && form.ChuyenKhoanLabelForTest.Text == "70.000"
-                        && form.TruTichLuyLabelForTest.Text == "5.000"
-                        && form.VoucherLabelForTest.Text == "20.000"
-                        && form.ThuChiLabelForTest.Text == "35.000"
-                        && form.AtmLabelForTest.Text == "30.000"
-                        && form.TheTraTruocLabelForTest.Text == "10.000"
-                        && form.CongNoLabelForTest.Text == "15.000"
-                        && form.TongLabelForTest.Text == "315.000"
+                        && form.TienMatLabelForTest.Text == "180,000"
+                        && form.ChuyenKhoanLabelForTest.Text == "70,000"
+                        && form.TruTichLuyLabelForTest.Text == "5,000"
+                        && form.VoucherLabelForTest.Text == "20,000"
+                        && form.ThuChiLabelForTest.Text == "35,000"
+                        && form.AtmLabelForTest.Text == "30,000"
+                        && form.TheTraTruocLabelForTest.Text == "10,000"
+                        && form.CongNoLabelForTest.Text == "15,000"
+                        && form.TongLabelForTest.Text == "315,000"
                         && form.ListGridForTest.Columns == 2 && form.ListGridForTest.Rows == 8
                         && !form.ReprintButtonForTest.Enabled;
 
@@ -68,7 +68,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && form.DetailNoLabelForTest.Text.IndexOf("TK-HD01-" + fx.Tag, StringComparison.Ordinal) >= 0
                         && form.DetailGuestsLabelForTest.Text.IndexOf("3", StringComparison.Ordinal) >= 0
                         && form.DetailTableLabelForTest.Text.IndexOf("TK-B1-" + fx.Tag, StringComparison.Ordinal) >= 0
-                        && form.DetailTotalLabelForTest.Text == "230.000"
+                        && form.DetailTotalLabelForTest.Text == "230,000"
                         && firstLine != null && !string.IsNullOrEmpty(firstLine.RightTopText);
 
                     // Bấm IN LẠI (có quyền) -> qua đúng đường ServiceInvoicePrintCoordinator (mock recorder, không in thật)
@@ -119,9 +119,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                     changeDateResetsReprintOk = form.SelectedDateForTest == fx.Day2
                         && !form.ReprintButtonForTest.Enabled
                         && form.SelectedBillForTest == null
-                        && form.TienMatLabelForTest.Text == "70.000"
-                        && form.ThuChiLabelForTest.Text == "40.000"
-                        && form.TongLabelForTest.Text == "110.000"
+                        && form.TienMatLabelForTest.Text == "70,000"
+                        && form.ThuChiLabelForTest.Text == "40,000"
+                        && form.TongLabelForTest.Text == "110,000"
                         && form.ListGridForTest.ItemCount == 1;
 
                     clipInfo = FindClippedControls(form);
@@ -147,8 +147,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ShowFormOffscreen(usdForm, new Size(1366, 768));
                 try
                 {
-                    usdFormatOk = usdForm.TienMatLabelForTest.Text == "180.000,00"
-                        && usdForm.TongLabelForTest.Text == "315.000,00";
+                    usdFormatOk = usdForm.TienMatLabelForTest.Text == "180,000.00"
+                        && usdForm.TongLabelForTest.Text == "315,000.00";
                 }
                 finally { usdForm.Close(); }
             }
@@ -201,7 +201,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     hidePriceOk = l0 != null
                         && string.IsNullOrEmpty(l0.RightTopText)
                         && string.IsNullOrEmpty(l0.RightBottomText)
-                        && (l0.Subtitle ?? "").IndexOf("50.000", StringComparison.Ordinal) < 0;
+                        && (l0.Subtitle ?? "").IndexOf("50,000", StringComparison.Ordinal) < 0;
                 }
                 finally { npForm.Close(); }
             }

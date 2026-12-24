@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -181,7 +182,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không lưu được máy in cho khu vực \"" + (_areas[rowIndex].Name ?? "") + "\": " + ex.Message);
+                Msg.Error(this, "Không lưu được máy in cho khu vực \"" + (_areas[rowIndex].Name ?? "") + "\": " + UserError.Text(ex));
             }
         }
 

@@ -12,7 +12,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class DailyActivitySummary
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         /// <summary>Nhãn 8 dòng khối tổng hợp theo đúng thứ tự in của spec §2.7.</summary>
         public static readonly string[] OverallCaptions =

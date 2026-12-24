@@ -102,7 +102,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(this, "Không tải được thùng rác: " + ex.Message);
+                Msg.Error(this, "Không tải được thùng rác: " + UserError.Text(ex));
             }
             UpdateButtons();
         }
@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                LastErrorForTest = failPrefix + ex.Message;
+                LastErrorForTest = failPrefix + UserError.Text(ex);
                 if (!SuppressConfirmForTest)
                     Msg.Error(this, LastErrorForTest);
                 return;

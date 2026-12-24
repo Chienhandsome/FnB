@@ -287,12 +287,12 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_grid, "colCustomer", "Tên khách", 170, "Công ty TNHH mẫu", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colAddress", "Địa chỉ", 180, "123 Nguyễn Thị Minh", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colPhone", "Điện thoại", 115, "0909 123 456", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colGoods", "Tiền hàng", 115, "-999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colDiscount", "Tiền giảm giá", 125, "-999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colTotal", "Tổng cộng", 120, "-999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colGoods", "Tiền hàng", 115, "-999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colDiscount", "Tiền giảm giá", 125, "-999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colTotal", "Tổng cộng", 120, "-999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_grid, "colEmail", "Email", 160, "ketoan@domain.vn", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colTax", "Thuế", 105, "-999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colShipping", "Phí vận chuyển", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colTax", "Thuế", 105, "-999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colShipping", "Phí vận chuyển", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn noteCol = AddGridColumn(_grid, "colNote", "Ghi chú", 180, "Ghi chú báo giá", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             noteCol.MinimumWidth = noteCol.Width;
             noteCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -317,10 +317,10 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_detailGrid, "d_code", "Mã hàng", 90, "MH0001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_detailGrid, "d_name", "Mặt hàng", 220, "Mặt hàng mẫu dài", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_detailGrid, "d_unit", "ĐVT", 70, "Thùng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_detailGrid, "d_qty", "Số lượng", 90, "999,99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_detailGrid, "d_price", "Đơn giá", 110, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_detailGrid, "d_disc", "Giảm giá %", 95, "100,00", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_detailGrid, "d_amount", "Thành tiền", 120, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_qty", "Số lượng", 90, "999.99", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_price", "Đơn giá", 110, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_disc", "Giảm giá %", 95, "100.00", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_detailGrid, "d_amount", "Thành tiền", 120, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn dNote = AddGridColumn(_detailGrid, "d_note", "Ghi chú", 160, "Ghi chú chi tiết", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             dNote.MinimumWidth = dNote.Width;
             dNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -366,7 +366,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             g.Columns.Add(col);
             return col;

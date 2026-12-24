@@ -119,7 +119,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không tải được ánh xạ: " + ex.Message);
+                Msg.Error(FindForm(), "Không tải được ánh xạ: " + UserError.Text(ex));
             }
             _grid.Rows.Clear();
             foreach (AppFoodMapping m in _rows)

@@ -55,20 +55,6 @@ namespace Kazuko_FnB.UI
                 (int)(a.B + (b.B - a.B) * t));
         }
 
-        /// <summary>
-        /// Cặp màu gradient suy ra từ màu chủ đạo của theme: đầu sáng hơn và lệch sang tông ấm,
-        /// cuối đậm hơn và lệch sang tông lạnh (với cam: vàng cam → đỏ cam). Không còn cố định màu cam.
-        /// </summary>
-        public static Color GradFrom(Theme.ThemeTokens t)
-        {
-            return ShiftHsl(t.Primary, 14f, 0.10f);
-        }
-
-        public static Color GradTo(Theme.ThemeTokens t)
-        {
-            return ShiftHsl(t.Primary, -10f, -0.05f);
-        }
-
         /// <summary>Dịch màu trong không gian HSL: đổi sắc độ (độ) và độ sáng (0..1), giữ độ bão hòa.</summary>
         public static Color ShiftHsl(Color c, float hueDegrees, float lightnessDelta)
         {

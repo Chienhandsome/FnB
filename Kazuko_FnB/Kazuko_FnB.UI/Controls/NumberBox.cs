@@ -9,7 +9,7 @@ namespace Kazuko_FnB.UI.Controls
     /// <summary>
     /// Ô nhập số dùng chung thay NumericUpDown trực tiếp (docs/specs/nhap-so/, N1-N6):
     /// - Không phụ thuộc CultureInfo.CurrentCulture của Windows.
-    /// - Không đang sửa: hiển thị kiểu vi-VN (ngăn nghìn '.', thập phân ','), chỉ hiện chữ số lẻ đang có, tối đa DecimalPlaces.
+    /// - Không đang sửa: hiển thị khuôn Kivaro (ngăn nghìn ',', thập phân '.'), chỉ hiện chữ số lẻ đang có, tối đa DecimalPlaces.
     /// - Đang sửa (có focus, không chỉ đọc), fb1412-sua-nho S5: phần nguyên tách nghìn ngay lúc gõ ('1.234.567'),
     ///   '.' chỉ là dấu ngăn nghìn, ',' là thập phân; phím '.' thành ',' ở ô có số lẻ, bỏ qua '.'/',' ở ô số nguyên;
     ///   chuỗi dán/gán đổi '.' thành ',' như cũ; con trỏ giữ theo số chữ số bên trái; Backspace/Delete qua '.' xóa chữ số cạnh.
@@ -94,7 +94,7 @@ namespace Kazuko_FnB.UI.Controls
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         /// <summary>
-        /// Lề chữ trong ô (4px ở 96 DPI mỗi bên). Bỏ spinner làm số căn phải chạm sát viền ("125.000" dính mép ô);
+        /// Lề chữ trong ô (4px ở 96 DPI mỗi bên). Bỏ spinner làm số căn phải chạm sát viền ("125,000" dính mép ô);
         /// lề đặt bằng EM_SETMARGINS nên không đổi kích thước ô hay bố cục.
         /// </summary>
         private void SetInnerMargins(TextBox edit)
@@ -223,9 +223,9 @@ namespace Kazuko_FnB.UI.Controls
                 return;
             if (c == ',' || c == '.')
             {
-                // Chiến chốt 14/12: phẩy là thập phân; ô số nguyên bỏ qua phím chấm/phẩy.
+                // Phím chấm hay phẩy đều là dấu thập phân; ô số nguyên bỏ qua (Chiến chốt 14/12).
                 if (DecimalPlaces > 0)
-                    e.KeyChar = ',';
+                    e.KeyChar = '.';
                 else
                     e.Handled = true;
                 return;
@@ -242,7 +242,7 @@ namespace Kazuko_FnB.UI.Controls
             base.OnTextBoxKeyDown(source, e);
         }
 
-        /// <summary>Đang sửa và có tách nghìn: mọi '.' trong ô là dấu ngăn nghìn.</summary>
+        /// <summary>Đang sửa và có tách nghìn: mọi ',' trong ô là dấu ngăn nghìn.</summary>
         private bool GroupingWhileEditing
         {
             get { return _isEditing && !ReadOnly && ThousandsSeparator; }
@@ -261,27 +261,27 @@ namespace Kazuko_FnB.UI.Controls
                 return;
             int pos = edit.SelectionStart;
             string t = edit.Text;
-            if (backspace && pos > 0 && t[pos - 1] == '.')
+            if (backspace && pos > 0 && t[pos - 1] == ',')
                 edit.SelectionStart = pos - 1;
-            else if (!backspace && pos < t.Length && t[pos] == '.')
+            else if (!backspace && pos < t.Length && t[pos] == ',')
                 edit.SelectionStart = pos + 1;
         }
 
-        /// <summary>Sau khi người dùng đổi chữ: đổi '.' vừa chèn thành ',', nhóm lại phần nguyên, giữ con trỏ theo số ký tự.</summary>
+        /// <summary>Sau khi người dùng đổi chữ: đổi ',' vừa chèn thành '.', nhóm lại phần nguyên, giữ con trỏ theo số ký tự.</summary>
         private void RegroupAfterUserChange(TextBox edit)
         {
             string now = edit.Text;
             int caret = edit.SelectionStart;
-            string converted = NumberBoxGrouping.ConvertInsertedDots(_lastText, now);
+            string converted = NumberBoxGrouping.ConvertInsertedCommas(_lastText, now);
             string grouped = NumberBoxGrouping.Group(converted);
             if (string.Equals(grouped, now, StringComparison.Ordinal))
                 return;
-            int keep = NumberBoxGrouping.CountNonDots(converted, Math.Min(caret, converted.Length));
+            int keep = NumberBoxGrouping.CountNonCommas(converted, Math.Min(caret, converted.Length));
             _internalTextChange = true;
             try
             {
                 edit.Text = grouped;
-                edit.SelectionStart = NumberBoxGrouping.PositionAfterNonDots(grouped, keep);
+                edit.SelectionStart = NumberBoxGrouping.PositionAfterNonCommas(grouped, keep);
                 edit.SelectionLength = 0;
             }
             finally
@@ -313,7 +313,7 @@ namespace Kazuko_FnB.UI.Controls
             else if (edit != null)
             {
                 string raw = edit.Text;
-                if (!string.IsNullOrEmpty(raw) && raw.IndexOf('.') >= 0)
+                if (!string.IsNullOrEmpty(raw) && raw.IndexOf(',') >= 0)
                 {
                     int selStart = edit.SelectionStart;
                     int selLen = edit.SelectionLength;
@@ -391,9 +391,9 @@ namespace Kazuko_FnB.UI.Controls
                     return;
                 }
 
-                // Ô tách nghìn: mọi '.' còn trong ô là dấu ngăn nghìn (dấu chấm gõ/dán đã đổi thành ',').
+                // Ô tách nghìn: mọi ',' còn trong ô là dấu ngăn nghìn (dấu phẩy gõ/dán đã đổi thành '.').
                 if (ThousandsSeparator && raw != null)
-                    raw = raw.Replace(".", "");
+                    raw = raw.Replace(",", "");
                 decimal parsed;
                 bool integerOnly = DecimalPlaces == 0;
                 if (NumberInput.TryParseForBox(raw, DecimalPlaces, integerOnly, out parsed))

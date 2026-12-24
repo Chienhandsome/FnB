@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không tải được danh mục: " + ex.Message, true);
+                ShowWarning("Không tải được danh mục: " + UserError.Text(ex), true);
             }
             UpdateButtons();
         }
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không ghi được dữ liệu: " + ex.Message, true);
+                ShowWarning("Không ghi được dữ liệu: " + UserError.Text(ex), true);
                 Reload(SelectedId);
             }
         }
@@ -199,7 +199,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message, true);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex), true);
                 return;
             }
             if (!string.IsNullOrEmpty(error))
@@ -255,7 +255,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                return "Không khôi phục được dữ liệu: " + ex.Message;
+                return "Không khôi phục được dữ liệu: " + UserError.Text(ex);
             }
         }
 
@@ -270,7 +270,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                error = "Không xóa được dữ liệu: " + ex.Message;
+                error = "Không xóa được dữ liệu: " + UserError.Text(ex);
             }
             if (!string.IsNullOrEmpty(error))
             {

@@ -142,7 +142,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private sealed class GroupComparer : IComparer<ProductGroupRow>
         {
-            private static readonly CompareInfo Vi = new CultureInfo("vi-VN").CompareInfo;
+            private static readonly CompareInfo Vi = AppCulture.Vi.CompareInfo;
 
             public int Compare(ProductGroupRow a, ProductGroupRow b)
             {

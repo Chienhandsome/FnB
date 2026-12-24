@@ -156,7 +156,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo kết quả kinh doanh: " + ex.Message;
+                _lastDataErrorMessage = "Không khởi tạo được bộ lọc báo cáo kết quả kinh doanh: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
@@ -183,7 +183,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                _lastDataErrorMessage = "Không làm mới được danh mục cửa hàng: " + ex.Message;
+                _lastDataErrorMessage = "Không làm mới được danh mục cửa hàng: " + UserError.Text(ex);
                 if (!SuppressErrorPopup)
                     Msg.Error(this, _lastDataErrorMessage);
             }
@@ -297,7 +297,7 @@ namespace Kazuko_FnB.UI
                         _rows = new List<BusinessResultRow>();
                         _loadedCurrentPeriod = new BusinessResultPeriodRange { FromDate = from, ToDate = to };
                         _loadedPreviousPeriod = prevPeriod;
-                        _lastDataErrorMessage = "Không đọc được dữ liệu kết quả kinh doanh: " + ex.Message;
+                        _lastDataErrorMessage = "Không đọc được dữ liệu kết quả kinh doanh: " + UserError.Text(ex);
                         if (!SuppressErrorPopup)
                             Msg.Error(this, _lastDataErrorMessage);
                         return null;

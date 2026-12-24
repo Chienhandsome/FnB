@@ -18,7 +18,7 @@ namespace Kazuko_FnB.UI.Controls
     internal sealed partial class FilterTree : Panel
     {
         private const int MinimumVisibleNodes = 5;
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
         private static readonly ConditionalWeakTable<TreeView, TreeV8State> V8Trees =
             new ConditionalWeakTable<TreeView, TreeV8State>();
 

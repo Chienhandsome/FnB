@@ -16,10 +16,9 @@ namespace Kazuko_FnB.UI
     {
         private readonly List<QuickAccessCard> _cards = new List<QuickAccessCard>();
         private readonly QuickAccessStatsLoader _statsLoader;
-        private readonly Image _banner = BrandLogo.Banner;
-        private Bitmap _bannerCache;
+        private const float BannerRatio = 14f;
+        private readonly Font _bannerFont = AppFonts.Bold(15f);
         private Rectangle _bannerBase;      // vị trí banner (chưa cộng độ lệch cuộn)
-        private Color _bannerBorderColor = Color.Empty;
         private int _lastContentHeight = -1;
 
         public event EventHandler<MenuNode> ItemClicked;
@@ -132,7 +131,7 @@ namespace Kazuko_FnB.UI
             }
         }
 
-        private static readonly System.Globalization.CultureInfo ViCulture = new System.Globalization.CultureInfo("vi-VN");
+        private static readonly System.Globalization.CultureInfo ViCulture = AppCulture.Vi;
 
         private float S
         {
@@ -169,7 +168,6 @@ namespace Kazuko_FnB.UI
             Color rowBorder = Draw.Mix(Draw.Mix(white, t.Neutral, 0.22f), t.Border, 0.18f);
             Color tileBorder = Draw.Mix(Draw.Mix(white, t.Neutral, 0.20f), t.Border, 0.35f);
 
-            _bannerBorderColor = cardBorder;
             BackColor = page;
             _notice.BackColor = Draw.Mix(white, t.Warning, 0.22f);
             _notice.ForeColor = t.Text;
@@ -186,8 +184,6 @@ namespace Kazuko_FnB.UI
                 c.RowHoverColor = Draw.Mix(white, t.Primary, 0.10f);
                 c.TextColor = t.Text;
                 c.AccentColor = t.Primary;
-                c.GradientFrom = Draw.GradFrom(t);
-                c.GradientTo = Draw.GradTo(t);
                 c.BadgeBackColor = t.Danger;
                 c.BadgeForeColor = t.OnPrimary;
                 c.Invalidate();
@@ -207,7 +203,6 @@ namespace Kazuko_FnB.UI
                 st.ValueColor = isAlert ? t.Danger : t.Primary;
                 st.UnitColor = isAlert ? Draw.Mix(t.Text, t.Danger, 0.35f) : t.Text;
                 st.AccentFrom = isAlert ? t.Danger : t.Primary;
-                st.AccentTo = Draw.GradTo(t);
                 st.Invalidate();
             }
             Invalidate();
@@ -216,44 +211,31 @@ namespace Kazuko_FnB.UI
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            if (_banner == null || _bannerBase.Width <= 0 || _bannerBase.Height <= 0)
+            if (_bannerBase.Width <= 0 || _bannerBase.Height <= 0)
                 return;
             float s = S;
             Graphics g = e.Graphics;
+            ThemeTokens t = ThemeManager.Current;
             var r = new Rectangle(_bannerBase.X + AutoScrollPosition.X, _bannerBase.Y + AutoScrollPosition.Y,
                 _bannerBase.Width, _bannerBase.Height);
 
-            // Banner rất dài: cắt kiểu "cover", giữ phần bên trái (logo và chữ), cắt bớt phần nền vàng bên phải.
-            if (_bannerCache == null || _bannerCache.Size != r.Size)
-            {
-                if (_bannerCache != null)
-                    _bannerCache.Dispose();
-                _bannerCache = new Bitmap(r.Width, r.Height);
-                using (Graphics cg = Graphics.FromImage(_bannerCache))
-                {
-                    cg.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                    cg.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-                    float target = r.Width / (float)r.Height;
-                    float srcRatio = _banner.Width / (float)_banner.Height;
-                    RectangleF src = target < srcRatio
-                        ? new RectangleF(0, 0, _banner.Height * target, _banner.Height)
-                        : new RectangleF(0, (_banner.Height - _banner.Width / target) / 2f, _banner.Width, _banner.Width / target);
-                    cg.DrawImage(_banner, new Rectangle(0, 0, r.Width, r.Height), src.X, src.Y, src.Width, src.Height, GraphicsUnit.Pixel);
-                }
-            }
-
+            // Màu trơn, logo trắng bên trái, khẩu hiệu bên phải logo.
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var rf = new RectangleF(r.X + 0.6f * s, r.Y + 0.6f * s, r.Width - 1.2f * s, r.Height - 1.2f * s);
-            using (var path = Draw.Rounded(rf, 10f * s))
+            using (var path = Draw.Rounded(new RectangleF(r.X, r.Y, r.Width - 1f, r.Height - 1f), 10f * s))
+            using (var back = new SolidBrush(t.Primary))
+                g.FillPath(back, path);
+            int x = r.X + (int)(20 * s);
+            Image logo = BrandLogo.White;
+            if (logo != null)
             {
-                var oldClip = g.Clip;
-                g.SetClip(path, System.Drawing.Drawing2D.CombineMode.Intersect);
-                g.DrawImageUnscaled(_bannerCache, r.Location);
-                g.Clip = oldClip;
-                Color borderCol = _bannerBorderColor.IsEmpty ? Draw.StrongBorder(ThemeManager.Current) : _bannerBorderColor;
-                using (var pen = new Pen(borderCol, 1.1f * s))
-                    g.DrawPath(pen, path);
+                int h = (int)(r.Height * 0.66f);
+                int w = (int)(h * logo.Width / (float)logo.Height);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.DrawImage(logo, new Rectangle(x, r.Y + (r.Height - h) / 2, w, h));
+                x += w + (int)(24 * s);
             }
+            TextRenderer.DrawText(g, AppBrand.Slogan, _bannerFont, new Rectangle(x, r.Y, Math.Max(0, r.Right - x - (int)(16 * s)), r.Height),
+                t.OnPrimary, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
         protected override void OnLayout(LayoutEventArgs levent)
@@ -288,9 +270,8 @@ namespace Kazuko_FnB.UI
             }
 
             // Banner (thay cho tiêu đề): cao tối đa ~92px, co lại khi thiếu chỗ.
-            float ratio = _banner == null ? 0f : _banner.Width / (float)_banner.Height;
-            int bannerMax = _banner == null ? 0 : Math.Min((int)(avail / ratio), (int)(92 * s));
-            int bannerMin = _banner == null ? 0 : (int)(52 * s);
+            int bannerMax = Math.Min((int)(avail / BannerRatio), (int)(92 * s));
+            int bannerMin = (int)(52 * s);
             int bannerH = bannerMax;
 
             // Không cuộn dọc: nén theo từng bậc cho tới khi vừa khung nhìn:
@@ -399,8 +380,7 @@ namespace Kazuko_FnB.UI
         {
             if (disposing)
             {
-                if (_bannerCache != null)
-                    _bannerCache.Dispose();
+                _bannerFont.Dispose();
                 _statsLoader.Dispose();
             }
             base.Dispose(disposing);

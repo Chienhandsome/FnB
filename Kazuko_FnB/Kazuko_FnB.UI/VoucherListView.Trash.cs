@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 
@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 
@@ -135,7 +135,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không khôi phục được dữ liệu: " + ex.Message);
+                ShowWarning("Không khôi phục được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 

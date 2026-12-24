@@ -275,7 +275,7 @@ namespace Kazuko_FnB.UI
                 _grid.Rows.Clear();
                 _tree.Nodes.Clear();
                 SetCards(null);
-                ShowNote("Không đọc được dữ liệu quỹ: " + ex.Message);
+                ShowNote("Không đọc được dữ liệu quỹ: " + UserError.Text(ex));
                 return;
             }
             FillStores();
@@ -423,7 +423,7 @@ namespace Kazuko_FnB.UI
 
         private static string Money(decimal value)
         {
-            return value.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN"));
+            return value.ToString("#,##0.##", AppCulture.Vi);
         }
 
         private void SetCards(FundLedger ledger)

@@ -76,9 +76,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && s.TaxAmount == 11703.7037m
                 && s.Total == 158000m;
             bool fmtOk = EInvoiceListSummaryCalculator.FormatCount(s.IssuedBillCount) == "2"
-                && EInvoiceListSummaryCalculator.FormatMoney(s.Subtotal) == "146.296,2963"
-                && EInvoiceListSummaryCalculator.FormatMoney(s.Total) == "158.000"
-                && EInvoiceListSummaryCalculator.FormatMoney(s.TaxAmount) == "11.703,7037";
+                && EInvoiceListSummaryCalculator.FormatMoney(s.Subtotal) == "146,296.2963"
+                && EInvoiceListSummaryCalculator.FormatMoney(s.Total) == "158,000"
+                && EInvoiceListSummaryCalculator.FormatMoney(s.TaxAmount) == "11,703.7037";
 
             Check("hddt-kzpos-c AC6 (tính tổng thuần): cộng đúng 2 dòng Thành công số lẻ từ Record, bỏ qua Replaced/Lỗi/Chưa xuất",
                 exactOk && fmtOk,
@@ -174,9 +174,9 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     bool allTotalsOk = view.GridForTest.Rows.Count == 5
                         && view.IssuedCountValueLabelForTest.Text == "2"
-                        && view.SubtotalValueLabelForTest.Text == "146.296,2963"
-                        && view.TotalValueLabelForTest.Text == "158.000"
-                        && view.TaxValueLabelForTest.Text == "11.703,7037";
+                        && view.SubtotalValueLabelForTest.Text == "146,296.2963"
+                        && view.TotalValueLabelForTest.Text == "158,000"
+                        && view.TaxValueLabelForTest.Text == "11,703.7037";
 
                     Check("hddt-kzpos-c AC6 (nhãn thật trên EInvoiceListView): đủ 4 ô tổng và khớp tổng dòng Thành công, không cộng Replaced/Lỗi/Chưa xuất",
                         captionsOk && allTotalsOk,
@@ -200,18 +200,18 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool succeededOk = selSucceeded
                         && view.GridForTest.Rows.Count == 2
                         && view.IssuedCountValueLabelForTest.Text == "2"
-                        && view.SubtotalValueLabelForTest.Text == "146.296,2963"
-                        && view.TotalValueLabelForTest.Text == "158.000"
-                        && view.TaxValueLabelForTest.Text == "11.703,7037";
+                        && view.SubtotalValueLabelForTest.Text == "146,296.2963"
+                        && view.TotalValueLabelForTest.Text == "158,000"
+                        && view.TaxValueLabelForTest.Text == "11,703.7037";
 
                     // Gõ ô tìm "Alpha" trên InputBox thật -> còn 1 dòng 9100001, 4 ô tổng đổi theo.
                     view.SearchBoxForTest.Text = "Alpha";
                     Application.DoEvents();
                     bool searchOk = view.GridForTest.Rows.Count == 1
                         && view.IssuedCountValueLabelForTest.Text == "1"
-                        && view.SubtotalValueLabelForTest.Text == "46.296,2963"
-                        && view.TotalValueLabelForTest.Text == "50.000"
-                        && view.TaxValueLabelForTest.Text == "3.703,7037";
+                        && view.SubtotalValueLabelForTest.Text == "46,296.2963"
+                        && view.TotalValueLabelForTest.Text == "50,000"
+                        && view.TaxValueLabelForTest.Text == "3,703.7037";
 
                     // Xóa ô tìm, về trạng thái Tất cả, lọc Cửa hàng B -> còn 1 dòng 9100002, 4 ô tổng đổi theo.
                     view.SearchBoxForTest.Text = "";
@@ -221,9 +221,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool storeOk = selStoreB
                         && view.GridForTest.Rows.Count == 1
                         && view.IssuedCountValueLabelForTest.Text == "1"
-                        && view.SubtotalValueLabelForTest.Text == "100.000"
-                        && view.TotalValueLabelForTest.Text == "108.000"
-                        && view.TaxValueLabelForTest.Text == "8.000";
+                        && view.SubtotalValueLabelForTest.Text == "100,000"
+                        && view.TotalValueLabelForTest.Text == "108,000"
+                        && view.TaxValueLabelForTest.Text == "8,000";
 
                     Check("hddt-kzpos-c AC6 (đổi bộ lọc thật): đổi Trạng thái, ô Tìm và Cửa hàng cập nhật 4 nhãn tổng đúng ngay",
                         replacedZeroOk && succeededOk && searchOk && storeOk,

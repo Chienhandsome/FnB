@@ -80,7 +80,7 @@ namespace Kazuko_FnB.UI
             }
             catch (EInvoiceException ex)
             {
-                Msg.Warning(FindForm(), ex.Message);
+                Msg.Warning(FindForm(), UserError.Text(ex));
             }
             Reload();
         }
@@ -115,12 +115,12 @@ namespace Kazuko_FnB.UI
             }
             catch (EInvoiceException ex)
             {
-                Msg.Warning(FindForm(), ex.Message);
+                Msg.Warning(FindForm(), UserError.Text(ex));
                 return;
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không đưa được bill vào hàng đợi tự động: " + ex.Message);
+                Msg.Error(FindForm(), "Không đưa được bill vào hàng đợi tự động: " + UserError.Text(ex));
                 return;
             }
             Reload();
@@ -182,7 +182,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không đọc được nhật ký: " + ex.Message);
+                Msg.Error(FindForm(), "Không đọc được nhật ký: " + UserError.Text(ex));
             }
         }
 

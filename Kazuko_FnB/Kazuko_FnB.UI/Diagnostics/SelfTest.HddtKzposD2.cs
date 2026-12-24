@@ -140,25 +140,25 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Application.DoEvents();
 
                     bool tilesAllOk = report.TotalOrdersValueLabelForTest.Text == "5"
-                        && report.TotalCollectedValueLabelForTest.Text == "350.000"
-                        && report.TotalItemsValueLabelForTest.Text == "12,5"
+                        && report.TotalCollectedValueLabelForTest.Text == "350,000"
+                        && report.TotalItemsValueLabelForTest.Text == "12.5"
                         && report.CancelledValueLabelForTest.Text == "2 đơn / 3,5 món";
 
                     bool gridAllOk = report.GridForTest.Rows.Count == 2
                         && Convert.ToString(report.GridForTest.Rows[0].Cells[0].Value) == "GrabFood"
                         && Convert.ToInt32(report.GridForTest.Rows[0].Cells[1].Value) == 3
                         && Convert.ToInt32(report.GridForTest.Rows[0].Cells[2].Value) == 1
-                        && Convert.ToString(report.GridForTest.Rows[0].Cells[3].Value) == "6,5"
-                        && Convert.ToString(report.GridForTest.Rows[0].Cells[4].Value) == "1,5"
-                        && Convert.ToString(report.GridForTest.Rows[0].Cells[5].Value) == "200.000"
-                        && Convert.ToString(report.GridForTest.Rows[0].Cells[6].Value) == "33,33%"
+                        && Convert.ToString(report.GridForTest.Rows[0].Cells[3].Value) == "6.5"
+                        && Convert.ToString(report.GridForTest.Rows[0].Cells[4].Value) == "1.5"
+                        && Convert.ToString(report.GridForTest.Rows[0].Cells[5].Value) == "200,000"
+                        && Convert.ToString(report.GridForTest.Rows[0].Cells[6].Value) == "33.33%"
                         && report.GridForTest.Rows[0].Cells[6].Style.ForeColor == ThemeManager.Current.Danger
                         && Convert.ToString(report.GridForTest.Rows[1].Cells[0].Value) == "ShopeeFood"
                         && Convert.ToInt32(report.GridForTest.Rows[1].Cells[1].Value) == 2
                         && Convert.ToInt32(report.GridForTest.Rows[1].Cells[2].Value) == 1
                         && Convert.ToString(report.GridForTest.Rows[1].Cells[3].Value) == "6"
                         && Convert.ToString(report.GridForTest.Rows[1].Cells[4].Value) == "2"
-                        && Convert.ToString(report.GridForTest.Rows[1].Cells[5].Value) == "150.000"
+                        && Convert.ToString(report.GridForTest.Rows[1].Cells[5].Value) == "150,000"
                         && Convert.ToString(report.GridForTest.Rows[1].Cells[6].Value) == "50%";
 
                     Check("hddt-kzpos-d AC9 (tab Báo cáo 4 ô & bảng nền tảng): khớp dữ liệu mẫu 2 nền tảng, cột Tổng món/Món hủy định dạng FormatQty, không đọc TDONHANG",
@@ -172,7 +172,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     HddtKzposDSelectStoreRecord(report.StoreComboForTest, storeB);
                     Application.DoEvents();
                     bool storeBOk = report.TotalOrdersValueLabelForTest.Text == "2"
-                        && report.TotalCollectedValueLabelForTest.Text == "150.000"
+                        && report.TotalCollectedValueLabelForTest.Text == "150,000"
                         && report.TotalItemsValueLabelForTest.Text == "6"
                         && report.CancelledValueLabelForTest.Text == "1 đơn / 2 món"
                         && report.GridForTest.Rows.Count == 1;

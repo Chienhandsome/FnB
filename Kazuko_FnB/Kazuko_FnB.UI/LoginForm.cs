@@ -13,7 +13,7 @@ using Kazuko_FnB.Data;
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Màn đăng nhập toàn màn hình: appbar tự vẽ, ảnh nền (tạm: gradient theo theme),
+    /// Màn đăng nhập toàn màn hình: appbar tự vẽ, ảnh nền (chưa có ảnh thì màu trơn kèm logo),
     /// khung bên phải gồm 2 tab Đăng nhập / Cơ sở dữ liệu (chế độ máy này).
     /// </summary>
     internal sealed class LoginForm : BaseForm
@@ -80,7 +80,7 @@ namespace Kazuko_FnB.UI
         {
             _settings = settings;
 
-            Text = "KAZUKO FNB - Đăng nhập";
+            Text = AppBrand.Name + " - Đăng nhập";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;
@@ -152,7 +152,7 @@ namespace Kazuko_FnB.UI
 
         private void BuildControls()
         {
-            _bar.Text = "KAZUKO FNB";
+            _bar.Text = AppBrand.Name;
             _title.Text = LoginTitle;
             _title.Font = AppFonts.Body(20f);
             _title.AutoSize = false;
@@ -160,7 +160,7 @@ namespace Kazuko_FnB.UI
             _tabs.Items = new[] { "Đăng nhập", "Cơ sở dữ liệu" };
             _tabs.SelectedIndexChanged += delegate { OnTabChanged(); };
 
-            _version.Text = "KAZUKO FNB v" + Application.ProductVersion;
+            _version.Text = AppBrand.Name + " v" + Application.ProductVersion;
             _version.Font = AppFonts.Body(8.5f);
             _version.TextAlign = ContentAlignment.MiddleRight;
 
@@ -245,7 +245,7 @@ namespace Kazuko_FnB.UI
             _lblHost.Visible = _host.Visible = _lblPort.Visible = _port.Visible = false;
             _pageDb.Visible = false;
 
-            _marquee.Text = "Chào mừng đến với KAZUKO FNB  –  Giải pháp quản lý FnB: bán hàng, kho, công nợ, nhân sự  –  " +
+            _marquee.Text = "Chào mừng đến với " + AppBrand.Name + "  –  Giải pháp quản lý FnB: bán hàng, kho, công nợ, nhân sự  –  " +
                             "Mỗi đơn hàng đúng giờ, mỗi khách hàng hài lòng!";
             Controls.AddRange(new Control[] { _bar, _title, _tabs, _pageLogin, _pageDb, _version, _marquee });
 
@@ -272,7 +272,7 @@ namespace Kazuko_FnB.UI
         private void LoadBackground()
         {
             string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
-            foreach (string name in new[] { "login-bg.jpg", "login-bg.png" })
+            foreach (string name in new[] { "login-bg.jpg" })
             {
                 string path = Path.Combine(dir, name);
                 if (!File.Exists(path))
@@ -287,7 +287,7 @@ namespace Kazuko_FnB.UI
                 }
                 catch (ArgumentException)
                 {
-                    // Ảnh hỏng: dùng nền gradient.
+                    // Ảnh hỏng: dùng nền màu trơn.
                 }
                 catch (IOException)
                 {
@@ -421,8 +421,7 @@ namespace Kazuko_FnB.UI
             _bar.BarTextColor = t.OnPrimary;
             _bar.Invalidate();
 
-            _marquee.FromColor = Draw.GradFrom(t);
-            _marquee.ToColor = Draw.GradTo(t);
+            _marquee.FillColor = t.Primary;
             _marquee.TextColor = Color.White;
             _marquee.Invalidate();
 
@@ -508,26 +507,9 @@ namespace Kazuko_FnB.UI
             }
             else
             {
-                Color c1 = Draw.Lighten(t.Primary, 0.55f);
-                Color c2 = t.Primary;
-                using (var lg = new LinearGradientBrush(area, c1, c2, 35f))
-                    g.FillRectangle(lg, area);
-                using (var bubble = new SolidBrush(Color.FromArgb(28, 255, 255, 255)))
-                {
-                    g.FillEllipse(bubble, -area.Width * 0.12f, area.Height * 0.45f, area.Width * 0.5f, area.Width * 0.5f);
-                    g.FillEllipse(bubble, area.Width * 0.25f, -area.Height * 0.3f, area.Width * 0.35f, area.Width * 0.35f);
-                }
-                // Tạm thời: tên sản phẩm bên trái, sẽ thay bằng ảnh nền.
-                using (var big = AppFonts.Bold(44f))
-                using (var sub = AppFonts.Body(16f))
-                {
-                    var r = new Rectangle((int)(area.Width * 0.08), 0, Math.Max(10, _card.Left - (int)(area.Width * 0.12)), area.Height);
-                    Color fg = Color.White;
-                    TextRenderer.DrawText(g, "KAZUKO FNB", big, new Rectangle(r.X, area.Height / 2 - (int)(70 * s), r.Width, (int)(80 * s)), fg,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-                    TextRenderer.DrawText(g, "Phần mềm quản lý FnB", sub, new Rectangle(r.X, area.Height / 2 + (int)(10 * s), r.Width, (int)(40 * s)),
-                        Color.FromArgb(220, fg), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-                }
+                using (var back = new SolidBrush(t.Primary))
+                    g.FillRectangle(back, area);
+                PaintBrand(g, area, s);
             }
 
             if (_card.Width <= 0)
@@ -548,6 +530,26 @@ namespace Kazuko_FnB.UI
                 using (var pen = new Pen(StrongBorder(t), 2f * s))
                     g.DrawPath(pen, p);
             }
+        }
+
+        /// <summary>Logo trắng và khẩu hiệu ở nửa trái, dùng khi chưa có ảnh nền.</summary>
+        private void PaintBrand(Graphics g, Rectangle area, float s)
+        {
+            var r = new Rectangle((int)(area.Width * 0.08), 0, Math.Max(10, _card.Left - (int)(area.Width * 0.12)), area.Height);
+            int middle = area.Top + area.Height / 2;
+            Image logo = BrandLogo.White;
+            if (logo != null)
+            {
+                int w = Math.Min(r.Width, (int)(520 * s));
+                int h = (int)(w * logo.Height / (float)logo.Width);
+                InterpolationMode old = g.InterpolationMode;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(logo, new Rectangle(r.X, middle - h, w, h));
+                g.InterpolationMode = old;
+            }
+            using (Font f = AppFonts.Bold(18f))
+                TextRenderer.DrawText(g, AppBrand.Slogan, f, new Rectangle(r.X + (int)(8 * s), middle + (int)(14 * s), r.Width, (int)(44 * s)),
+                    ThemeManager.Current.OnPrimary, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
         /// <summary>

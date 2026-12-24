@@ -20,8 +20,7 @@ namespace Kazuko_FnB.UI.Controls
         private float _offset;
         private int _textWidth;
 
-        public Color FromColor { get; set; }
-        public Color ToColor { get; set; }
+        public Color FillColor { get; set; }
         public Color TextColor { get; set; }
 
         /// <summary>Tốc độ, px (ở 96 DPI) mỗi giây.</summary>
@@ -32,8 +31,7 @@ namespace Kazuko_FnB.UI.Controls
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             _font = AppFonts.Bold(11f);
-            FromColor = Color.OrangeRed;
-            ToColor = Color.DarkOrange;
+            FillColor = Color.Gray;
             TextColor = Color.White;
             Speed = 50;
             _timer.Interval = 16;
@@ -72,7 +70,7 @@ namespace Kazuko_FnB.UI.Controls
             float s = DeviceDpi / 96f;
             if (Width <= 0 || Height <= 0)
                 return;
-            using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, Height + 1), FromColor, ToColor, LinearGradientMode.Horizontal))
+            using (var b = new SolidBrush(FillColor))
                 g.FillRectangle(b, 0, 0, Width, Height);
             using (var pen = new Pen(Color.FromArgb(90, 255, 255, 255), 1f))
                 g.DrawLine(pen, 0, 0, Width, 0);

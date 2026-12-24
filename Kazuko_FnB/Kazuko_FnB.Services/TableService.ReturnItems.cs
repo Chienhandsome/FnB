@@ -217,7 +217,7 @@ namespace Kazuko_FnB.Services
             }
             catch (ReturnItemsRollbackException ex)
             {
-                return ServiceOpResult.Fail(ex.Message);
+                return ServiceOpResult.Fail(UserError.Text(ex));
             }
 
             return outcome ?? ServiceOpResult.Fail("Không thể thực hiện kiểm đồ / trả đồ.");

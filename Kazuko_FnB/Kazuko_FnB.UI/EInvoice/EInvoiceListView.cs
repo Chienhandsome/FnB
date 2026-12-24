@@ -309,7 +309,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 _rows = new List<EInvoiceListRow>();
-                _note.Text = "Không tải được danh sách hóa đơn điện tử: " + ex.Message;
+                _note.Text = "Không tải được danh sách hóa đơn điện tử: " + UserError.Text(ex);
                 _note.Visible = true;
             }
             ShowRows();

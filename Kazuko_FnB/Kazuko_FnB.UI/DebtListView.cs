@@ -292,7 +292,7 @@ namespace Kazuko_FnB.UI
             nameCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             AddGridColumn(_grid, "colAddress", "Địa chỉ", 170, "123 Nguyễn Văn Cừ, Hà Nội", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colPhone", "Điện thoại", 120, "0988 123 456", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colDebt", "Còn nợ", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colDebt", "Còn nợ", 135, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
 
             _empty.Font = _bodyFont;
             _grid.Controls.Add(_empty);
@@ -306,9 +306,9 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_billGrid, "b_num", "Số phiếu", 125, "HD26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_billGrid, "b_date", "Ngày", 104, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter);
             AddGridColumn(_billGrid, "b_type", "Loại", 115, "Hóa đơn bán", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_billGrid, "b_total", "Tổng cộng", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_billGrid, "b_paid", "Đã thanh toán", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_billGrid, "b_rem", "Còn nợ", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_total", "Tổng cộng", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_paid", "Đã thanh toán", 135, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_rem", "Còn nợ", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn billNote = AddGridColumn(_billGrid, "b_desc", "Diễn giải", 180, "Ghi chú hóa đơn", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             billNote.MinimumWidth = (int)(100 * s);
             billNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -319,8 +319,8 @@ namespace Kazuko_FnB.UI
             ConfigureReadOnlyGrid(_voucherGrid, s, false);
             AddGridColumn(_voucherGrid, "v_num", "Số phiếu", 125, "PT26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_voucherGrid, "v_date", "Ngày", 104, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter);
-            AddGridColumn(_voucherGrid, "v_thu", "Thu", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_voucherGrid, "v_chi", "Chi", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_voucherGrid, "v_thu", "Thu", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_voucherGrid, "v_chi", "Chi", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn vDesc = AddGridColumn(_voucherGrid, "v_desc", "Diễn giải", 220, "Thu công nợ khách hàng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             vDesc.MinimumWidth = (int)(120 * s);
             vDesc.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -376,7 +376,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             g.Columns.Add(col);
             return col;

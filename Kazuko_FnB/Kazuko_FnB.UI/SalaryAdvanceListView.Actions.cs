@@ -194,7 +194,7 @@ namespace Kazuko_FnB.UI
             {
                 _rows = new List<VoucherRow>();
                 _empty.Visible = true;
-                _empty.Text = "Không đọc được dữ liệu: " + ex.Message;
+                _empty.Text = "Không đọc được dữ liệu: " + UserError.Text(ex);
             }
 
             FillGrid();
@@ -348,7 +348,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
 

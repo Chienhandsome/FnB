@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
     {
         public const string MenuId = ItemSalesConstants.MenuId;
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private static readonly HashSet<string> CostProtectedColumns = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -244,16 +244,16 @@ namespace Kazuko_FnB.UI
             // Đúng 11 cột theo thứ tự spec §1 và §2.0:
             // Mặt hàng, Số lượng, ĐVT, Đơn giá, Tiền giảm, Thành tiền bán, Giá vốn, Giảm giá %, Thành tiền nhập, Lãi, Tỉ lệ lãi.
             AddColumn(s, "colTenHang", "Mặt hàng", 200, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, "Trà sữa trân châu đường đen");
-            AddColumn(s, "colSoLuong", "Số lượng", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", "1.000,5");
+            AddColumn(s, "colSoLuong", "Số lượng", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", "1,000.5");
             AddColumn(s, "colDvt", "ĐVT", 74, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, "Ly");
-            AddColumn(s, "colDonGia", "Đơn giá", 100, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1.000.000");
-            AddColumn(s, "colTienGiam", "Tiền giảm", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1.000.000");
-            AddColumn(s, "colThanhTien", "Thành tiền bán", 122, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10.000.000");
-            AddColumn(s, "colGiaVon", "Giá vốn", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1.000.000");
-            AddColumn(s, "colTiLeGiamGia", "Giảm giá %", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100,5");
-            AddColumn(s, "colThanhTienNhap", "Thành tiền nhập", 128, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10.000.000");
-            AddColumn(s, "colLai", "Lãi", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10.000.000");
-            AddColumn(s, "colTiLeLai", "Tỉ lệ lãi", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100,55");
+            AddColumn(s, "colDonGia", "Đơn giá", 100, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1,000,000");
+            AddColumn(s, "colTienGiam", "Tiền giảm", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1,000,000");
+            AddColumn(s, "colThanhTien", "Thành tiền bán", 122, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10,000,000");
+            AddColumn(s, "colGiaVon", "Giá vốn", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1,000,000");
+            AddColumn(s, "colTiLeGiamGia", "Giảm giá %", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100.5");
+            AddColumn(s, "colThanhTienNhap", "Thành tiền nhập", 128, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10,000,000");
+            AddColumn(s, "colLai", "Lãi", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10,000,000");
+            AddColumn(s, "colTiLeLai", "Tỉ lệ lãi", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100.55");
 
             _grid.CellDoubleClick += Grid_CellDoubleClick;
 
@@ -435,7 +435,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không khởi tạo được dữ liệu thống kê mặt hàng bán: " + ex.Message);
+                    Msg.Error(this, "Không khởi tạo được dữ liệu thống kê mặt hàng bán: " + UserError.Text(ex));
             }
             finally
             {
@@ -457,7 +457,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không làm mới được danh mục lọc: " + ex.Message);
+                    Msg.Error(this, "Không làm mới được danh mục lọc: " + UserError.Text(ex));
             }
             finally
             {
@@ -627,7 +627,7 @@ namespace Kazuko_FnB.UI
                 _grid.Rows.Clear();
                 _emptyLabel.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được dữ liệu thống kê mặt hàng bán: " + ex.Message);
+                    Msg.Error(this, "Không đọc được dữ liệu thống kê mặt hàng bán: " + UserError.Text(ex));
             }
         }
 

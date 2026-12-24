@@ -103,7 +103,7 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_productGrid, "p_name", "Tên hàng", 150, "Bột trà sữa", true, true, s);
             AddTextColumn(_productGrid, "p_unit", "ĐVT", 64, "Lon", true, false, s);
             AddTextColumn(_productGrid, "p_bigunit", "ĐVT chẵn", 78, "Thùng", true, false, s);
-            AddNumberColumn(_productGrid, "p_quydoi", "Quy đổi", 74, "999,99", "#,##0.##", true, s);
+            AddNumberColumn(_productGrid, "p_quydoi", "Quy đổi", 74, "999.99", "#,##0.##", true, s);
             _productGrid.SelectionChanged += delegate { UpdateAddUnitOptions(); };
             _productGrid.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
             {
@@ -140,9 +140,9 @@ namespace Kazuko_FnB.UI.Dialogs
             AddTextColumn(_detailGrid, "d_code", "Mã", 76, "MH0001", true, false, s);
             AddTextColumn(_detailGrid, "d_name", "Tên", 150, "Nguyên liệu mẫu", true, true, s);
             AddTextColumn(_detailGrid, "d_unit", "ĐVT", 82, "Thùng", false, false, s);
-            AddNumberColumn(_detailGrid, "d_sys", "Tồn hệ thống", 112, "999.999,99", "#,##0.##", true, s);
-            AddNumberColumn(_detailGrid, "d_actual", "Số lượng thực tế", 122, "999.999,99", "#,##0.##", false, s);
-            AddNumberColumn(_detailGrid, "d_diff", "Chênh lệch", 104, "+999.999,99", "+#,##0.##;-#,##0.##;0", true, s);
+            AddNumberColumn(_detailGrid, "d_sys", "Tồn hệ thống", 112, "999,999.99", "#,##0.##", true, s);
+            AddNumberColumn(_detailGrid, "d_actual", "Số lượng thực tế", 122, "999,999.99", "#,##0.##", false, s);
+            AddNumberColumn(_detailGrid, "d_diff", "Chênh lệch", 104, "+999,999.99", "+#,##0.##;-#,##0.##;0", true, s);
             NumericEditGridCell.ConfigureColumn(_detailGrid.Columns["d_actual"] as DataGridViewTextBoxColumn, 2);
             AddTextColumn(_detailGrid, "d_note", "Ghi chú", 120, "Ghi chú dòng", false, false, s);
 
@@ -169,7 +169,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private void RebuildProductGrid()
         {
             string f = (_txtSearch.Text ?? "").Trim();
-            CompareInfo vi = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+            CompareInfo vi = AppCulture.Vi.CompareInfo;
             _productGrid.Rows.Clear();
             foreach (StockTakeProductItem item in _products)
             {
@@ -320,7 +320,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không đọc được tồn hệ thống: " + ex.Message);
+                ShowWarning("Không đọc được tồn hệ thống: " + UserError.Text(ex));
                 return;
             }
 

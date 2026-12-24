@@ -24,7 +24,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowPromotionError("Không xóa được dữ liệu: " + ex.Message);
+                ShowPromotionError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowPromotionError("Không xóa được dữ liệu: " + ex.Message);
+                ShowPromotionError("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)
@@ -85,7 +85,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowPromotionError("Không khôi phục được dữ liệu: " + ex.Message);
+                ShowPromotionError("Không khôi phục được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!res.Ok)

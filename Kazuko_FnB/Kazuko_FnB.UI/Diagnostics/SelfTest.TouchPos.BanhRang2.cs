@@ -258,7 +258,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && openDlg.BillGridForTest.GridConfig == null
                         && openDlg.BillGridForTest.ShowSettingsButton
                         && !openDlg.BillGridForTest.GearRectForTest.IsEmpty
-                        && idx >= 0 && tile != null && tile.RightTopText == "70.000"
+                        && idx >= 0 && tile != null && tile.RightTopText == "70,000"
                         && openDlg.BillGridForTest.GetRenderedBackColorForTest(idx) == TouchPalette.OpenBillTileBack;
                 }
                 finally { openDlg.Close(); }
@@ -283,7 +283,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && statsForm.ListGridForTest.GridConfig == null
                         && statsForm.ListGridForTest.ShowSettingsButton
                         && !statsForm.ListGridForTest.GearRectForTest.IsEmpty
-                        && bTile != null && bTile.RightTopText == "63.000"
+                        && bTile != null && bTile.RightTopText == "63,000"
                         && statsForm.ListGridForTest.GetRenderedBackColorForTest(bIdx) == TouchPalette.StatsBillSelectedBack;
 
                     // Dòng hóa đơn mặc định giữ số lượng ở cột trái (LeftColText) và màu dòng khuyến mại
@@ -292,7 +292,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && statsForm.DetailLineGridForTest.GridConfig == null
                         && statsForm.DetailLineGridForTest.ShowSettingsButton
                         && !statsForm.DetailLineGridForTest.GearRectForTest.IsEmpty
-                        && l0 != null && l0.LeftColText == "2" && l0.RightTopText == "63.000" && l0.RightBottomText == "-10%"
+                        && l0 != null && l0.LeftColText == "2" && l0.RightTopText == "63,000" && l0.RightBottomText == "-10%"
                         && l1 != null && l1.ForeColor == TouchPalette.PromoFore && l1.HasStatusForeColor;
 
                     // Tab Thu chi & Mặt hàng: ẩn nút bánh răng

@@ -65,7 +65,7 @@ namespace Kazuko_FnB.UI
             }
             if (sb.Length == 0)
                 sb.Append("Chưa có nhật ký.");
-            using (var dlg = new EInvoiceTextDialog("Nhật ký HĐĐT — bill " + billNumber, "Mỗi lần gọi nhà cung cấp một dòng (không ghi mật khẩu, token).", sb.ToString(), true, 760, 460))
+            using (var dlg = new EInvoiceTextDialog("Nhật ký HĐĐT — bill " + billNumber, "Mỗi lần gọi nhà cung cấp một dòng (không ghi mật khẩu).", sb.ToString(), true, 760, 460))
                 dlg.ShowDialog(owner);
         }
 

@@ -8,12 +8,41 @@ using Kazuko_FnB.Data;
 namespace Kazuko_FnB.Theme
 {
     /// <summary>
-    /// 5 bảng màu dựng sẵn (thêm Tím 14/12), đều nền sáng (không có nền tối). Tên, nhãn, mô tả đặt theo F&amp;B.
+    /// 6 bảng màu dựng sẵn (thêm Tím 14/12, Kivaro 24/12), đều nền sáng (không có nền tối). Tên, nhãn, mô tả đặt theo F&amp;B.
     /// Mọi cặp chữ/nền chính đạt tương phản tối thiểu AA (kiểm trong SelfTest bằng ContrastChecker).
     /// Chỉnh màu thì chạy lại selftest để kiểm tương phản.
     /// </summary>
     public static class BuiltInThemes
     {
+        /// <summary>Màu thương hiệu #85CED1; nền có chữ trắng dùng #2E9EA4 (KV §9).</summary>
+        public static readonly ThemeTokens Kivaro = new ThemeTokens
+        {
+            Name = "Kivaro",
+            Tag = "MẶC ĐỊNH",
+            Audience = "Mọi quán",
+            Description = "Xanh ngọc của Kivaro trên nền trắng xanh nhạt. Sáng, dịu mắt.",
+            Background = Color.FromArgb(244, 251, 251),
+            Surface = Color.FromArgb(252, 254, 254),
+            Text = Color.FromArgb(20, 46, 52),
+            TextMuted = Color.FromArgb(82, 104, 110),
+            Primary = Color.FromArgb(46, 158, 164),
+            OnPrimary = Color.White,
+            Accent = Color.FromArgb(133, 206, 209),
+            Border = Color.FromArgb(178, 221, 223),
+            Danger = Color.FromArgb(176, 32, 22),
+            Warning = Color.FromArgb(178, 92, 0),
+            Success = Color.FromArgb(22, 116, 44),
+            Info = Color.FromArgb(16, 95, 190),
+            RoleAdd = Color.FromArgb(22, 116, 44),
+            RoleEdit = Color.FromArgb(16, 95, 190),
+            RoleExcel = Color.FromArgb(21, 94, 62),
+            RolePrint = Color.FromArgb(112, 58, 170),
+            Neutral = Color.FromArgb(96, 108, 122),
+            RequiredFill = Color.FromArgb(255, 248, 214),
+            GridInputFill = Color.FromArgb(222, 243, 244),
+            GridEditingFill = Color.White
+        };
+
         public static readonly ThemeTokens Orange = new ThemeTokens
         {
             Name = "Cam Nắng",
@@ -154,14 +183,15 @@ namespace Kazuko_FnB.Theme
             GridEditingFill = Color.White
         };
 
-        /// <summary>Bảng màu mặc định (Cam Nắng).</summary>
+        /// <summary>Bảng màu mặc định (Kivaro).</summary>
         public static ThemeTokens Default
         {
-            get { return Orange; }
+            get { return Kivaro; }
         }
 
         public static IEnumerable<ThemeTokens> All()
         {
+            yield return Kivaro;
             yield return Orange;
             yield return Coffee;
             yield return Matcha;

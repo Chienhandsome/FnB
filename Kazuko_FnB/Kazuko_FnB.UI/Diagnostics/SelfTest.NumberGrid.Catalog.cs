@@ -127,7 +127,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.SaveButtonForTest.PerformClick();
                     Application.DoEvents();
                     List<RecipeLine> dbDot = prodRepo.LoadRecipeLines(productId);
-                    bool dotSaveOk = typing0125 == "0,125" && cell0125 == 0.125m && fmt0125 == "0,125"
+                    bool dotSaveOk = typing0125 == "0.125" && cell0125 == 0.125m && fmt0125 == "0.125"
                         && amtBuy0125 == 12500m
                         && dbDot.Count == 1 && dbDot[0].Quantity == 0.125m;
 
@@ -200,11 +200,11 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     Check("Nhập số P2 [ProductEditDialog định lượng " + cultureTag + " A2b/A3/A6/A7/A9/A10]: 0.125 & 0,125 lưu DB, 0.12345->0,1234, 1.500.000 giữ cũ, 1600->1.600, A9 Lưu/Thêm, 0 DataError",
                         dotSaveOk && commaSaveOk
-                        && typed4 == "0,1234" && val4 == 0.1234m && fmt4 == "0,1234"
-                        && pasted4 == "0,5678" && valPasted4 == 0.5678m
+                        && typed4 == "0.1234" && val4 == 0.1234m && fmt4 == "0.1234"
+                        && pasted4 == "0.5678" && valPasted4 == 0.5678m
                         && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 0.5678m
                         && pastedTwoDot == "1,500,000" && afterPastedBad == 0.5678m
-                        && fmt1600 == "1.600" && reEdit1600 == "1600" && val1600 == 1600m
+                        && fmt1600 == "1,600" && reEdit1600 == "1600" && val1600 == 1600m
                         && saveImmediateOk && addLineImmediateOk
                         && dlg.RecipeDataErrorCountForTest == 0,
                         "dot=" + dotSaveOk + ", comma=" + commaSaveOk + ", t4=" + typed4 + "/" + val4 + "/" + fmt4
@@ -243,7 +243,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.SaveButtonForTest.PerformClick();
                     Application.DoEvents();
                     List<AreaDefaultItem> dbComma = areaRepo.LoadDefaultItems(areaId);
-                    bool commaSaveOk = typingComma == "2,5" && valComma == 2.5m && fmtComma == "2,5"
+                    bool commaSaveOk = typingComma == "2.5" && valComma == 2.5m && fmtComma == "2.5"
                         && dbComma.Count == 1 && dbComma[0].Quantity == 2.5m;
 
                     // Đổi sang 1 rồi gõ 2.5 -> hiện "2,5" và lưu DB đúng 2.5m.
@@ -260,7 +260,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     dlg.SaveButtonForTest.PerformClick();
                     Application.DoEvents();
                     List<AreaDefaultItem> dbDot = areaRepo.LoadDefaultItems(areaId);
-                    bool dotSaveOk = typingDot == "2,5" && dbDot.Count == 1 && dbDot[0].Quantity == 2.5m;
+                    bool dotSaveOk = typingDot == "2.5" && dbDot.Count == 1 && dbDot[0].Quantity == 2.5m;
 
                     // A10 (N4 - 2 chữ số lẻ): gõ phím 2.128 còn 2,12; dán 3.456 còn 3,45.
                     ed = BeginGridEditReal(g, 0, "colQty");
@@ -314,11 +314,11 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     Check("Nhập số P2 [AreaEditDialog món mặc định " + cultureTag + " A2b/A3/A6/A8/A9/A10]: 2,5 & 2.5 lưu DB, 2.128->2,12, 1.500.000 giữ cũ, 1600->1.600, A9 Lưu/Thêm, 0 DataError",
                         commaSaveOk && dotSaveOk
-                        && typed2128 == "2,12" && val212 == 2.12m
-                        && pasted3456 == "3,45" && val345 == 3.45m
+                        && typed2128 == "2.12" && val212 == 2.12m
+                        && pasted3456 == "3.45" && val345 == 3.45m
                         && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m
                         && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m
-                        && fmt1600 == "1.600" && reEdit1600 == "1600"
+                        && fmt1600 == "1,600" && reEdit1600 == "1600"
                         && saveImmediateOk && addLineImmediateOk
                         && dlg.DefaultsDataErrorCountForTest == 0,
                         "c=" + commaSaveOk + ", d=" + dotSaveOk + ", t2128=" + typed2128 + "/" + val212

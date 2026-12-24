@@ -179,7 +179,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không ghi được dữ liệu: " + ex.Message);
+                ShowWarning("Không ghi được dữ liệu: " + UserError.Text(ex));
                 return false;
             }
             if (!result.Ok)
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)

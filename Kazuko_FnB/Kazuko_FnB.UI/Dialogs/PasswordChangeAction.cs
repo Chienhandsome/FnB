@@ -46,7 +46,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                Msg.Error(owner, "Không ghi được dữ liệu: " + ex.Message);
+                Msg.Error(owner, "Không ghi được dữ liệu: " + UserError.Text(ex));
                 return PasswordChangeResult.Stay;
             }
 

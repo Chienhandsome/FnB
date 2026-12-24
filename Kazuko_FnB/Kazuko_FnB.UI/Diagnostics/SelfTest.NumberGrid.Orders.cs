@@ -154,8 +154,8 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                         bool expectWarn = col == "d_qty";
                         bool warnOk = expectWarn ? warnAfterBad == BookingText.EnterQuantity : warnAfterBad == null;
-                        bool oneOk = typed2128 == "2,12" && valTyped == 2.12m
-                            && pasted3456 == "3,45" && valPasted == 3.45m
+                        bool oneOk = typed2128 == "2.12" && valTyped == 2.12m
+                            && pasted3456 == "3.45" && valPasted == 3.45m
                             && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m && warnOk
                             && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m;
                         if (!oneOk)
@@ -202,7 +202,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool addImmediateOk = Convert.ToDecimal(g.Rows[0].Cells["d_qty"].Value) == 6.25m;
 
                     Check("Nhập số P2 [BookingEditDialog lưới " + cultureTag + " A2b/A3/A6/A9/A10]: 3 cột chặn 2.128->2,12, 1.500.000 giữ cũ, giữa số 1,23, giá 15.000,5, A9 Lưu/Thêm, 0 DataError",
-                        colsOk && midText == "1,23" && midVal == 1.23m && priceFmt == "15.000,5" && priceReEdit == "15000,5"
+                        colsOk && midText == "1.23" && midVal == 1.23m && priceFmt == "15,000.5" && priceReEdit == "15000.5"
                         && saveImmediateOk && addImmediateOk && dlg.DetailDataErrorCountForTest == 0,
                         colDiag + "mid=" + midText + "/" + midVal + ", pf=" + priceFmt + "/" + priceReEdit
                         + ", save=" + saveImmediateOk + ", add=" + addImmediateOk + ", de=" + dlg.DetailDataErrorCountForTest
@@ -278,8 +278,8 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                         bool expectWarn = col == "d_qty";
                         bool warnOk = expectWarn ? warnBad == QuoteText.EnterQuantity : warnBad == null;
-                        bool oneOk = typed2128 == "2,12" && valTyped == 2.12m
-                            && pasted3456 == "3,45" && valPasted == 3.45m
+                        bool oneOk = typed2128 == "2.12" && valTyped == 2.12m
+                            && pasted3456 == "3.45" && valPasted == 3.45m
                             && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m && warnOk
                             && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m;
                         if (!oneOk)
@@ -325,7 +325,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && Convert.ToString(g.Rows[0].Cells["d_note"].Value) == "1.2345";
 
                     Check("Nhập số P2 [QuoteEditDialog lưới " + cultureTag + " A2b/A3/A4/A6/A9/A10]: A4 không đổi, 3 cột N4/1.500.000, d_note 'a.b 1.2345' & dirty, A9 Lưu DB, 0 DataError",
-                        a4NoChangeOk && colsOk && noteTextOk && pFmt == "15.000,5" && saveImmediateOk && noteDirtyOk
+                        a4NoChangeOk && colsOk && noteTextOk && pFmt == "15,000.5" && saveImmediateOk && noteDirtyOk
                         && dlg.DetailDataErrorCountForTest == 0,
                         "a4=" + a4NoChangeOk + ", " + colDiag + "note=" + noteTyping + "/" + noteSaved
                         + ", pf=" + pFmt + ", save=" + saveImmediateOk

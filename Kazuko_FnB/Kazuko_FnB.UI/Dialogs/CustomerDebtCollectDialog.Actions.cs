@@ -298,7 +298,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (DataAccessException ex)
             {
-                ShowError("Không ghi được phiếu thu công nợ: " + ex.Message);
+                ShowError("Không ghi được phiếu thu công nợ: " + UserError.Text(ex));
                 return;
             }
 

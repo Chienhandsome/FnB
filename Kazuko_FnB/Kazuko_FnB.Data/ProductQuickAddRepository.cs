@@ -232,7 +232,7 @@ namespace Kazuko_FnB.Data
             {
                 ResetItemIds(items);
                 result.Ok = false;
-                result.ErrorMessage = ex.Message;
+                result.ErrorMessage = UserError.Text(ex);
                 return result;
             }
             catch

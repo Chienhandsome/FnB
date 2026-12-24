@@ -258,7 +258,7 @@ namespace Kazuko_FnB.UI.Controls
             };
             PaneGrid.Configure(grid);
             float s = grid.DeviceDpi / 96f;
-            var vi = new CultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
             if (def.Columns != null)
             {
                 foreach (DetailColumn c in def.Columns)

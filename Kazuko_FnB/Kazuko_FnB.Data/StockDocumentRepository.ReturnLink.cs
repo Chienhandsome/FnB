@@ -31,7 +31,7 @@ namespace Kazuko_FnB.Data
                     "WHERE DNHACUNGCAPID = @S AND COALESCE(LOAI, 0) = 1 AND COALESCE(STATUS, 0) = 30 " +
                     "ORDER BY NGAY DESC, TIMECREATED DESC, NAME DESC",
                     "@S", supplierId);
-                CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+                CultureInfo vi = AppCulture.Vi;
                 foreach (DataRow r in dt.Rows)
                 {
                     object ngay = r["NGAY"];

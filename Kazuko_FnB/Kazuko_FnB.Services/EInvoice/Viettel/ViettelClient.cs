@@ -94,7 +94,7 @@ namespace Kazuko_FnB.Services
             // Đăng nhập chưa gửi hóa đơn nào: mọi lỗi ở bước này là lỗi chắc chắn.
             string why = resp.Status == 401 || resp.Status == 403 || resp.Status == 400 || o != null
                 ? AuthFailText
-                : "Không đăng nhập được Viettel: " + (resp.Error ?? "HTTP " + resp.Status + ".");
+                : "Không đăng nhập được Viettel: " + (resp.Error ?? "mã lỗi " + resp.Status + ".");
             return new EInvoiceCallResult { Kind = EInvoiceCallKind.Failed, HttpStatus = resp.Status, Message = why };
         }
 
@@ -142,8 +142,8 @@ namespace Kazuko_FnB.Services
             if (o == null)
             {
                 r.TransportError = resp.Error ?? (string.IsNullOrWhiteSpace(resp.Body)
-                    ? "Viettel không trả nội dung (HTTP " + resp.Status + ")."
-                    : "Phản hồi Viettel không đọc được (HTTP " + resp.Status + ").");
+                    ? "Viettel không trả nội dung (mã " + resp.Status + ")."
+                    : "Phản hồi Viettel không đọc được (mã " + resp.Status + ").");
                 return r;
             }
             r.Root = o;

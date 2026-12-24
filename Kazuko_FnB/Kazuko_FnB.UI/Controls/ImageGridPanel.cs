@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -95,7 +96,7 @@ namespace Kazuko_FnB.UI.Controls
         private void Filter()
         {
             string key = _search.Text.Trim();
-            CompareInfo compare = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+            CompareInfo compare = AppCulture.Vi.CompareInfo;
             _shown.Clear();
             for (int i = 1; i < _all.Count; i++)
                 if (key.Length == 0

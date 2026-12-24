@@ -276,7 +276,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không ghi được cấu hình TV quảng cáo: " + ex.Message);
+                Msg.Error(FindForm(), "Không ghi được cấu hình TV quảng cáo: " + UserError.Text(ex));
                 return false;
             }
         }

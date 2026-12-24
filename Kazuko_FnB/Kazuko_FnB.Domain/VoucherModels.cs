@@ -99,7 +99,7 @@ namespace Kazuko_FnB.Domain
 
         public static string FormatMoneyVi(decimal value)
         {
-            CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+            CultureInfo vi = AppCulture.Vi;
             return value == Math.Truncate(value)
                 ? value.ToString("#,##0", vi)
                 : value.ToString("#,##0.##", vi);

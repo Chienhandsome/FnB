@@ -58,7 +58,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(owner, "Không thể in mã QR: " + ex.Message);
+                Msg.Error(owner, "Không thể in mã QR: " + UserError.Text(ex));
             }
         }
 
@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI
         {
             if (session != null && session.CurrentStore != null && !string.IsNullOrWhiteSpace(session.CurrentStore.Name))
                 return session.CurrentStore.Name.Trim();
-            return "KAZUKO F&B";
+            return AppBrand.Name;
         }
 
         private static PrintDocument CreateDocument(string storeName, string qrUrl, RemoteQrPaperKind paper)

@@ -242,12 +242,12 @@ namespace Kazuko_FnB.UI.Dialogs
             AddGridCol("d_num", "Số phiếu", 110, "PN26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
             AddGridCol("d_date", "Ngày", 96, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter, true, s);
             AddGridCol("d_wh", "Kho", 90, "Kho chính", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
-            AddGridCol("d_total", "Tổng cộng", 110, "999.999.999", typeof(decimal), "N0", R, true, s);
-            AddGridCol("d_paid", "Trả lúc nhập", 110, "999.999.999", typeof(decimal), "N0", R, true, s);
-            AddGridCol("d_ret", "Đã trả hàng", 105, "999.999.999", typeof(decimal), "N0", R, true, s);
-            AddGridCol("d_alloc", "Đã trả sau", 105, "999.999.999", typeof(decimal), "N0", R, true, s);
-            AddGridCol("d_rem", "Còn nợ", 110, "999.999.999", typeof(decimal), "N0", R, true, s);
-            DataGridViewTextBoxColumn payCol = AddGridCol("d_pay", "Lần này", 120, "999.999.999", typeof(decimal), "#,##0", R, false, s);
+            AddGridCol("d_total", "Tổng cộng", 110, "999,999,999", typeof(decimal), "N0", R, true, s);
+            AddGridCol("d_paid", "Trả lúc nhập", 110, "999,999,999", typeof(decimal), "N0", R, true, s);
+            AddGridCol("d_ret", "Đã trả hàng", 105, "999,999,999", typeof(decimal), "N0", R, true, s);
+            AddGridCol("d_alloc", "Đã trả sau", 105, "999,999,999", typeof(decimal), "N0", R, true, s);
+            AddGridCol("d_rem", "Còn nợ", 110, "999,999,999", typeof(decimal), "N0", R, true, s);
+            DataGridViewTextBoxColumn payCol = AddGridCol("d_pay", "Lần này", 120, "999,999,999", typeof(decimal), "#,##0", R, false, s);
             NumericEditGridCell.ConfigureColumn(payCol, 0);
             payCol.MinimumWidth = payCol.Width;
             payCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -318,7 +318,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _docGrid.Columns.Add(col);
             return col;

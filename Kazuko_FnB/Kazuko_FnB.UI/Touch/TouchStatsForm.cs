@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Touch
             _tableService = new TableService(session);
             _canViewPrice = _statsService.CanViewPrice();
 
-            Text = "KAZUKO F&B - Thống kê cảm ứng";
+            Text = AppBrand.Name + " - Thống kê cảm ứng";
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.Manual;

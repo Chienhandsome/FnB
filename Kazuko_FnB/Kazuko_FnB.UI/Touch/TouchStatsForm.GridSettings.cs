@@ -108,11 +108,11 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (IOException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             catch (UnauthorizedAccessException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
         }
 

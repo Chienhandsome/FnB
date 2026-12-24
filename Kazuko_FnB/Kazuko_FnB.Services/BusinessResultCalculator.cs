@@ -13,7 +13,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class BusinessResultCalculator
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         /// <summary>
         /// Tính khoảng ngày "Tháng trước" theo quy tắc C2:

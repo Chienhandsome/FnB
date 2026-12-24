@@ -109,7 +109,7 @@ namespace Kazuko_FnB.UI
                 }
                 catch (DataAccessException ex)
                 {
-                    ShowWarning("Không tải được dữ liệu: " + ex.Message, true);
+                    ShowWarning("Không tải được dữ liệu: " + UserError.Text(ex), true);
                     return;
                 }
                 if (row == null)

@@ -66,7 +66,7 @@ namespace Kazuko_FnB.Domain
     /// <summary>Luật lọc trong bộ nhớ cho ô Lọc lưới chi tiết (spec §2.3, Q2/Q13).</summary>
     public static class CancelledBillFilter
     {
-        private static readonly CompareInfo ViCompare = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+        private static readonly CompareInfo ViCompare = AppCulture.Vi.CompareInfo;
 
         /// <summary>
         /// Khớp chứa chuỗi trên TENHANG hoặc MAHANG, không phân biệt hoa thường (kể cả chữ Việt).

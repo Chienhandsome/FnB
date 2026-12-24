@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -233,7 +234,7 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không tải được báo cáo: " + ex.Message);
+                Msg.Error(this, "Không tải được báo cáo: " + UserError.Text(ex));
             }
             finally
             {

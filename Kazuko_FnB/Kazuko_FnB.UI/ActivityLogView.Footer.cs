@@ -11,7 +11,7 @@ namespace Kazuko_FnB.UI
     internal sealed partial class ActivityLogView
     {
         private const string TruncatedMessage =
-            "Đang hiện 5.000 dòng mới nhất. Thu hẹp khoảng ngày hoặc lọc thêm để xem đủ.";
+            "Đang hiện 5,000 dòng mới nhất. Thu hẹp khoảng ngày hoặc lọc thêm để xem đủ.";
 
         private void BuildFooter(float s)
         {

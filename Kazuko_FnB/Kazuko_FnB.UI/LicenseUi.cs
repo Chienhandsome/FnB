@@ -11,7 +11,7 @@ namespace Kazuko_FnB.UI
     internal static class LicenseUi
     {
         private const string ProductCode = "KIVARO-FNB";
-        public const string ProductDisplayName = "Kivaro FnB";
+        public const string ProductDisplayName = AppBrand.Name;
 
         private static readonly object StateLock = new object();
         private static KivaroKey _key;

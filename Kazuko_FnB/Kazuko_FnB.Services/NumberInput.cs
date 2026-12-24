@@ -16,7 +16,7 @@ namespace Kazuko_FnB.Services
         private const string EditFormat = "0.############################";
         private static readonly NumberFormatInfo ViNumberFormat = CreateViNumberFormat();
 
-        /// <summary>Định dạng số kiểu vi-VN (ngăn nghìn '.', thập phân ',') độc lập CultureInfo của Windows.</summary>
+        /// <summary>Định dạng số khuôn Kivaro (ngăn nghìn ',', thập phân '.') độc lập CultureInfo của Windows.</summary>
         public static NumberFormatInfo ViFormat
         {
             get { return ViNumberFormat; }
@@ -25,8 +25,8 @@ namespace Kazuko_FnB.Services
         private static NumberFormatInfo CreateViNumberFormat()
         {
             var nfi = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
-            nfi.NumberDecimalSeparator = ",";
-            nfi.NumberGroupSeparator = ".";
+            nfi.NumberDecimalSeparator = ".";
+            nfi.NumberGroupSeparator = ",";
             nfi.NumberGroupSizes = new[] { 3 };
             nfi.NegativeSign = "-";
             return NumberFormatInfo.ReadOnly(nfi);
@@ -111,7 +111,7 @@ namespace Kazuko_FnB.Services
 
         /// <summary>
         /// Đổi số sang chữ khi vào chế độ sửa cho ô nhập số ngoài lưới: không dấu ngăn nghìn,
-        /// thập phân ',', chỉ hiện chữ số lẻ đang có, tối đa <paramref name="maxDecimalPlaces"/> chữ số lẻ.
+        /// thập phân '.', chỉ hiện chữ số lẻ đang có, tối đa <paramref name="maxDecimalPlaces"/> chữ số lẻ.
         /// </summary>
         public static string FormatForEdit(decimal value, int maxDecimalPlaces)
         {
@@ -119,8 +119,8 @@ namespace Kazuko_FnB.Services
         }
 
         /// <summary>
-        /// Định dạng hiển thị kiểu vi-VN (ngăn nghìn '.', thập phân ',') độc lập CultureInfo.CurrentCulture:
-        /// chỉ hiện số chữ số lẻ đang có (15.000 không phải 15.000,00; 2,5 không phải 2,50), tối đa <paramref name="maxDecimalPlaces"/>.
+        /// Định dạng hiển thị khuôn Kivaro (ngăn nghìn ',', thập phân '.') độc lập CultureInfo.CurrentCulture:
+        /// chỉ hiện số chữ số lẻ đang có (15,000 không phải 15,000.00; 2.5 không phải 2.50), tối đa <paramref name="maxDecimalPlaces"/>.
         /// </summary>
         public static string FormatForDisplay(decimal value, int maxDecimalPlaces, bool thousandsSeparator)
         {
@@ -159,12 +159,12 @@ namespace Kazuko_FnB.Services
             return true;
         }
 
-        /// <summary>Đổi mọi dấu '.' sang ',' khi người dùng gõ hoặc dán vào ô đang sửa (không nuốt dấu phẩy thứ hai).</summary>
+        /// <summary>Đổi mọi dấu ',' sang '.' khi người dùng gõ hoặc dán vào ô đang sửa (không nuốt dấu thứ hai).</summary>
         public static string NormalizeEditInput(string text)
         {
-            if (string.IsNullOrEmpty(text) || text.IndexOf('.') < 0)
+            if (string.IsNullOrEmpty(text) || text.IndexOf(',') < 0)
                 return text;
-            return text.Replace('.', ',');
+            return text.Replace(',', '.');
         }
 
         /// <summary>
@@ -185,21 +185,21 @@ namespace Kazuko_FnB.Services
             int start = selectionStart < 0 ? 0 : (selectionStart > s.Length ? s.Length : selectionStart);
             int len = selectionLength < 0 ? 0 : (start + selectionLength > s.Length ? s.Length - start : selectionLength);
             string next = NormalizeEditInput(s.Substring(0, start) + digit + s.Substring(start + len));
-            int commaIdx;
-            if (CountCommas(next, out commaIdx) != 1)
+            int pointIdx;
+            if (CountPoints(next, out pointIdx) != 1)
                 return false;
             decimal ignored;
             if (!TryParse(next, out ignored))
                 return false;
             int end = TrimEndIndex(next);
-            int fracDigits = end - (commaIdx + 1);
+            int fracDigits = end - (pointIdx + 1);
             int dp = maxDecimalPlaces < 0 ? 0 : maxDecimalPlaces;
             return fracDigits > dp;
         }
 
         /// <summary>
         /// Chuẩn hóa chuỗi đang sửa trên ô lưới (N1/N4):
-        /// - Đổi mọi '.' sang ','.
+        /// - Đổi mọi ',' sang '.'.
         /// - Chỉ cắt (không làm tròn) phần chữ số lẻ vượt <paramref name="maxDecimalPlaces"/> khi chuỗi có ĐÚNG MỘT dấu
         ///   và là chuỗi số hợp lệ theo N1.
         /// - Chuỗi có từ hai dấu trở lên (vd. "1.500.000") hoặc chứa chữ cái giữ nguyên đủ dấu để rời ô báo không đọc được.
@@ -209,29 +209,29 @@ namespace Kazuko_FnB.Services
             string normalized = NormalizeEditInput(text);
             if (string.IsNullOrEmpty(normalized))
                 return normalized;
-            int commaIdx;
-            if (CountCommas(normalized, out commaIdx) != 1)
+            int pointIdx;
+            if (CountPoints(normalized, out pointIdx) != 1)
                 return normalized;
             decimal ignored;
             if (!TryParse(normalized, out ignored))
                 return normalized;
             int end = TrimEndIndex(normalized);
-            int fracDigits = end - (commaIdx + 1);
+            int fracDigits = end - (pointIdx + 1);
             int dp = maxDecimalPlaces < 0 ? 0 : maxDecimalPlaces;
             if (fracDigits <= dp)
                 return normalized;
             if (dp == 0)
-                return normalized.Substring(0, commaIdx) + normalized.Substring(end);
-            return normalized.Substring(0, commaIdx + 1 + dp) + normalized.Substring(end);
+                return normalized.Substring(0, pointIdx) + normalized.Substring(end);
+            return normalized.Substring(0, pointIdx + 1 + dp) + normalized.Substring(end);
         }
 
-        private static int CountCommas(string s, out int firstIndex)
+        private static int CountPoints(string s, out int firstIndex)
         {
             int count = 0;
             firstIndex = -1;
             for (int i = 0; i < s.Length; i++)
             {
-                if (s[i] == ',')
+                if (s[i] == '.')
                 {
                     if (count == 0)
                         firstIndex = i;

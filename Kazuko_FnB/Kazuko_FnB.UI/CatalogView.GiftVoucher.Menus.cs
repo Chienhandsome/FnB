@@ -182,7 +182,7 @@ namespace Kazuko_FnB.UI
             }
             _voucherTotalValue = total;
             _lblVoucherTotalCaption.Text = "Tổng cộng (" + count + " voucher):";
-            _lblVoucherTotalValue.Text = "Tổng giá trị: " + total.ToString("#,##0.##", new CultureInfo("vi-VN"));
+            _lblVoucherTotalValue.Text = "Tổng giá trị: " + total.ToString("#,##0.##", AppCulture.Vi);
             LayoutVoucherTotalBar();
         }
 

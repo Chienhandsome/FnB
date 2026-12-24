@@ -75,7 +75,7 @@ namespace Kazuko_FnB.UI
             {
                 _setup = null;
                 _panel.CanConfigure = false;
-                Msg.Warning(_owner, "Không đọc được cấu hình bộ lọc: " + ex.Message);
+                Msg.Warning(_owner, "Không đọc được cấu hình bộ lọc: " + UserError.Text(ex));
                 return;
             }
             _data = null;
@@ -106,7 +106,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Warning(_owner, "Không đọc được dữ liệu để lọc: " + ex.Message);
+                Msg.Warning(_owner, "Không đọc được dữ liệu để lọc: " + UserError.Text(ex));
                 return rows;
             }
             return rows.Where(r => CatalogFilterService.Matches(_data, id(r), criteria)).ToList();
@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(_owner, "Không lưu được cấu hình bộ lọc: " + ex.Message);
+                Msg.Error(_owner, "Không lưu được cấu hình bộ lọc: " + UserError.Text(ex));
                 return;
             }
             Load();

@@ -250,7 +250,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // Kiểm thực nhận âm tô màu t0.Danger ở dòng đầu nhân viên và dòng ca sau để trống cột tiền.
                     DataGridViewRow rowASecond = ReferenceEquals(rowAToi, rowAFirst) ? rowASang : rowAToi;
                     bool negRedOk = rowNegFirst != null
-                        && Convert.ToString(rowNegFirst.Cells["colNetSalary"].Value) == "-500.000"
+                        && Convert.ToString(rowNegFirst.Cells["colNetSalary"].Value) == "-500,000"
                         && rowNegFirst.Cells["colNetSalary"].Style.ForeColor == t0.Danger
                         && rowASecond != null && rowASecond.Cells["colTotalSalary"].Value == null;
 
@@ -278,8 +278,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         && rowAToi.Cells["colDay_1"].Style.BackColor == PayrollView.AttendanceBackColor(t0, AttendanceStatus.Present, false);
 
                     bool inMemoryCalcOk = rowAFirst != null
-                        && Convert.ToString(rowAFirst.Cells["colTotalSalary"].Value) == "350.000"
-                        && Convert.ToString(rowAFirst.Cells["colNetSalary"].Value) == "350.000"
+                        && Convert.ToString(rowAFirst.Cells["colTotalSalary"].Value) == "350,000"
+                        && Convert.ToString(rowAFirst.Cells["colNetSalary"].Value) == "350,000"
                         && BookingCount(db, "SELECT COUNT(*) FROM TBANGLUONGTONGHOP WHERE TBANGLUONGID = @I AND DNHANVIENID = @E", "@I", periodId, "@E", empAId) == dbSumBefore
                         && BookingCount(db, "SELECT COUNT(*) FROM TBANGLUONGCHITIET WHERE TBANGLUONGID = @I AND DNHANVIENID = @E", "@I", periodId, "@E", empAId) == dbDetBefore;
 
@@ -292,7 +292,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     string statsText = view.EmployeeStatsLabelForTest.Text ?? "";
                     string expectedStats = PayrollRules.FormatEmployeeStats("An UI TL " + tag, 3.5m, 3);
                     bool empStatsOk = string.Equals(statsText, expectedStats, StringComparison.Ordinal)
-                        && statsText.IndexOf("Số ca: 3,5", StringComparison.Ordinal) >= 0
+                        && statsText.IndexOf("Số ca: 3.5", StringComparison.Ordinal) >= 0
                         && statsText.IndexOf("Số ngày: 3", StringComparison.Ordinal) >= 0;
 
                     // Đổi bảng màu trực tiếp (live theme) -> kiểm màu thật trên ô lưới và chữ âm cập nhật sang t1.
@@ -322,7 +322,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
                         clearAndReapplyOk = clearedToEmpty
                             && rowASang.Cells["colDay_4"].Style.BackColor == PayrollView.AttendanceBackColor(t1, AttendanceStatus.Present, false)
-                            && Convert.ToString(rowAFirst.Cells["colTotalSalary"].Value) == "450.000";
+                            && Convert.ToString(rowAFirst.Cells["colTotalSalary"].Value) == "450,000";
                     }
 
                     // Cảnh báo khi đóng còn thay đổi chưa lưu.
@@ -346,8 +346,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     DataGridViewRow rowAFirstAfterReload = view.FindFirstRowForEmployeeForTest(empAId);
                     DataGridViewRow rowASangAfterReload = view.FindRowForEmployeeShiftForTest(empAId, shiftSangId);
                     bool reloadUiOk = reloadAsked && rowAFirstAfterReload != null && rowASangAfterReload != null
-                        && Convert.ToString(rowAFirstAfterReload.Cells["colBaseSalary"].Value) == "200.000"
-                        && Convert.ToString(rowAFirstAfterReload.Cells["colTotalSalary"].Value) == "900.000"
+                        && Convert.ToString(rowAFirstAfterReload.Cells["colBaseSalary"].Value) == "200,000"
+                        && Convert.ToString(rowAFirstAfterReload.Cells["colTotalSalary"].Value) == "900,000"
                         && Convert.ToString(rowASangAfterReload.Cells["colDay_1"].Value) == "✓";
 
                     Check("Tính lương P3a §6 #6/#8 & §7 (UI chế độ Tính lương): 31 cột ngày, cố định NV/Ca, màu ô & đổi theme thật, tính bộ nhớ trước khi lưu, chữ đỏ thực nhận âm, cảnh báo đóng, Lưu, Tải lại, không nút Chi lương, không cuộn dọc thanh nút",

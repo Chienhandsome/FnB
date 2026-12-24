@@ -6,9 +6,8 @@ namespace Kazuko_FnB.Infrastructure
     /// </summary>
     public static class ProductInfo
     {
-        public const string Name = "KAZUKO F&B";
-        public const string ReleaseDate = "03/12/2026";
-        public const string Copyright = "(C) KAZUKO-2026";
+        public const string ReleaseDate = "24/12/2026";
+        public const string Copyright = "(C) KIVARO-2026";
 
         // Chưa có thông tin liên hệ chính thức; Chiến cung cấp thì điền vào đây.
         public static readonly string CompanyName = "";

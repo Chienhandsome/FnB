@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class ItemSalesDetailDialog : ThemedDialog, IScreenPreview
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly ItemSalesRepository _repository;
         private readonly string _databasePath;
@@ -187,21 +187,21 @@ namespace Kazuko_FnB.UI.Dialogs
             AddBillCol(s, "colMaKhach", "Mã khách", 96, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "KH00001");
             AddBillCol(s, "colDiaChi", "Địa chỉ", 150, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "123 Lê Lợi");
             AddBillCol(s, "colDienThoai", "Điện thoại", 108, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "0901234567");
-            AddBillCol(s, "colTongCong", "Tổng cộng", 106, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
-            AddBillCol(s, "colPhiVanChuyen", "Phí vận chuyển", 118, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddBillCol(s, "colGiamGia", "Giảm giá", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddBillCol(s, "colTiLeGiamGia", "% giảm giá", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "100,5");
-            AddBillCol(s, "colThue", "Thuế", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddBillCol(s, "colTiLeThue", "% thuế", 82, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "10,5");
-            AddBillCol(s, "colTienHang", "Tiền hàng", 106, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
+            AddBillCol(s, "colTongCong", "Tổng cộng", 106, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
+            AddBillCol(s, "colPhiVanChuyen", "Phí vận chuyển", 118, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddBillCol(s, "colGiamGia", "Giảm giá", 98, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddBillCol(s, "colTiLeGiamGia", "% giảm giá", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "100.5");
+            AddBillCol(s, "colThue", "Thuế", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddBillCol(s, "colTiLeThue", "% thuế", 82, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "10.5");
+            AddBillCol(s, "colTienHang", "Tiền hàng", 106, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
             AddBillCol(s, "colDienGiai", "Diễn giải", 140, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Diễn giải hóa đơn");
             AddBillCol(s, "colGioThanhToan", "Giờ thanh toán", 136, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture, "25/11/2026 23:59");
-            AddBillCol(s, "colKhachDua", "Khách đưa", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
-            AddBillCol(s, "colTraLai", "Trả lại", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddBillCol(s, "colKhachDua", "Khách đưa", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
+            AddBillCol(s, "colTraLai", "Trả lại", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
             AddBillCol(s, "colThanhToanBoi", "Thanh toán bởi", 126, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Thu ngân 01");
             AddBillCol(s, "colSoPhieuDatHang", "Số phiếu đặt hàng", 136, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "DH261125-001");
             AddBillCol(s, "colGiaoHang", "Giao hàng", 112, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Giao tận nơi");
-            AddBillCol(s, "colDoiTra", "Đổi trả", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddBillCol(s, "colDoiTra", "Đổi trả", 92, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
 
             _billsGrid.SelectionChanged += delegate
             {
@@ -236,10 +236,10 @@ namespace Kazuko_FnB.UI.Dialogs
             AddLineCol(s, "colLineBaoHanh", "Bảo hành", 92, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, "12 tháng");
             AddLineCol(s, "colLineMaSanCo", "Mã sẵn có", 98, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, "89300001");
             AddLineCol(s, "colLineBaoHanhDong", "Bảo hành (dòng)", 122, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, "6 tháng");
-            AddLineCol(s, "colLineCk", "CK%", 74, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100,5");
-            AddLineCol(s, "colLineThanhTien", "Thành tiền", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10.000.000");
-            AddLineCol(s, "colLineDonGia", "Đơn giá", 102, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1.000.000");
-            AddLineCol(s, "colLineSoLuong", "S.lượng", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", "1.000,5");
+            AddLineCol(s, "colLineCk", "CK%", 74, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", "100.5");
+            AddLineCol(s, "colLineThanhTien", "Thành tiền", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "10,000,000");
+            AddLineCol(s, "colLineDonGia", "Đơn giá", 102, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", "1,000,000");
+            AddLineCol(s, "colLineSoLuong", "S.lượng", 88, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", "1,000.5");
 
             _linesGrid.CellFormatting += LinesGrid_CellFormatting;
 
@@ -466,7 +466,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _billsEmpty.Visible = true;
                 _linesEmpty.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được chi tiết hóa đơn: " + ex.Message);
+                    Msg.Error(this, "Không đọc được chi tiết hóa đơn: " + UserError.Text(ex));
             }
             finally
             {
@@ -524,7 +524,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linesGrid.Rows.Clear();
                 _linesEmpty.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được dòng chi tiết hóa đơn: " + ex.Message);
+                    Msg.Error(this, "Không đọc được dòng chi tiết hóa đơn: " + UserError.Text(ex));
             }
         }
 

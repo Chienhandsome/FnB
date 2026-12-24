@@ -92,7 +92,7 @@ namespace Kazuko_FnB.UI
                 _allItems = new List<OpeningDebtPartnerRow>();
                 _visibleItems = new List<OpeningDebtPartnerRow>();
                 _grid.Rows.Clear();
-                _empty.Text = "Không đọc được công nợ ban đầu: " + ex.Message;
+                _empty.Text = "Không đọc được công nợ ban đầu: " + UserError.Text(ex);
                 _empty.Visible = true;
                 _summary.Text = _kind == DebtPartyKind.Customer ? "0 khách hàng" : "0 nhà cung cấp";
                 _isDirty = false;
@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                res = OpeningDebtSaveResult.Fail("Không lưu được công nợ ban đầu: " + ex.Message);
+                res = OpeningDebtSaveResult.Fail("Không lưu được công nợ ban đầu: " + UserError.Text(ex));
             }
 
             LastSaveResultForTest = res;

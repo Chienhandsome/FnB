@@ -141,7 +141,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     svc, noCostSession, pnItemId, fx.Day10, fx.Day10, pnXls,
                     new[] { "SLNHAPCHUAQUYDOI", "SLNHAP" }, 10m,
                     new[] { "DONGIA", "THANHTIEN" },
-                    new[] { "45000", "45.000", "230000", "230.000" },
+                    new[] { "45000", "45,000", "230000", "230,000" },
                     out pnDetail);
 
                 // 2) Xuất bán hàng (2e7fc029): không có quyền -> THANHTIEN/GIAVON = 0 và ẩn; cột số lượng=9 vẫn hiện!
@@ -150,7 +150,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     svc, noCostSession, xbDayId, fx.Day10, fx.Day10, xbXls,
                     new[] { "SLXUATCHUAQUYDOI", "SLXUAT" }, 9m,
                     new[] { "THANHTIEN", "GIAVON" },
-                    new[] { "75000", "75.000", "103000", "103.000", "28000", "28.000" },
+                    new[] { "75000", "75,000", "103000", "103,000", "28000", "28,000" },
                     out xbDetail);
 
                 // 3) Xuất khác (d578658d) & Chuyển kho (658e1891) & Danh sách nhập (6f05434d): không có quyền -> tiền về 0 & ẩn khỏi VisibleColumns.

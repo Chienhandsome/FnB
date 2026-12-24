@@ -429,7 +429,7 @@ namespace Kazuko_FnB.UI
                 if (item != null && item.Quantity > 0) sum += item.Quantity;
             }
             _totalQuantity = sum > int.MaxValue ? int.MaxValue : (int)sum;
-            _lblTotalValue.Text = _totalQuantity.ToString("#,##0", CultureInfo.GetCultureInfo("vi-VN"));
+            _lblTotalValue.Text = _totalQuantity.ToString("#,##0", AppCulture.Vi);
         }
 
         private void OnThemeChanged(object sender, EventArgs e)

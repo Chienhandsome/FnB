@@ -317,10 +317,10 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_grid, "colAddress", "Địa chỉ", 110, "123 Nguyễn", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colPhone", "Điện thoại", 115, "0988 123 456", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_grid, "colEmail", "Email", 100, "khach@mail", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
-            AddGridColumn(_grid, "colInitialPoints", "Điểm tích lũy ban đầu", 145, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colRevenue", "Doanh số", 130, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_grid, "colBillCount", "Số hóa đơn", 105, "99.999", typeof(int), "N0", DataGridViewContentAlignment.MiddleRight);
-            DataGridViewColumn pointsCol = AddGridColumn(_grid, "colPoints", "Điểm tích lũy", 125, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colInitialPoints", "Điểm tích lũy ban đầu", 145, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colRevenue", "Doanh số", 130, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_grid, "colBillCount", "Số hóa đơn", 105, "99,999", typeof(int), "N0", DataGridViewContentAlignment.MiddleRight);
+            DataGridViewColumn pointsCol = AddGridColumn(_grid, "colPoints", "Điểm tích lũy", 125, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn noteCol = AddGridColumn(_grid, "colNote", "Ghi chú", 140, "Ghi chú khách hàng", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             noteCol.MinimumWidth = noteCol.Width;
             // Hiện cột Điểm tích lũy ngay sau Nhóm khách để màn hẹp (1366) vẫn thấy (Chiến chốt 12/12); chỉ đổi thứ tự hiển thị,
@@ -339,11 +339,11 @@ namespace Kazuko_FnB.UI
             _btnExportBills.Click += delegate { ExportBillsToExcel(); };
 
             ConfigureReadOnlyGrid(_billGrid, s, false);
-            AddGridColumn(_billGrid, "b_points", "Điểm", 100, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_points", "Điểm", 100, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             AddGridColumn(_billGrid, "b_num", "Số phiếu", 140, "HD26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_billGrid, "b_date", "Ngày", 110, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter);
-            AddGridColumn(_billGrid, "b_total", "Tổng cộng", 140, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_billGrid, "b_used", "Điểm sử dụng", 130, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_total", "Tổng cộng", 140, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_billGrid, "b_used", "Điểm sử dụng", 130, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             // Cột Số phiếu giãn theo bề ngang: trước đây 5 cột cố định để trống một dải bên phải. Thứ tự cột giữ như gốc (spec §Tab Hóa đơn).
             _billGrid.Columns["b_num"].MinimumWidth = _billGrid.Columns["b_num"].Width;
             _billGrid.Columns["b_num"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -362,8 +362,8 @@ namespace Kazuko_FnB.UI
             ConfigureReadOnlyGrid(_voucherGrid, s, false);
             AddGridColumn(_voucherGrid, "v_num", "Số phiếu", 130, "TD26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             AddGridColumn(_voucherGrid, "v_date", "Ngày", 110, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter);
-            AddGridColumn(_voucherGrid, "v_gift", "Điểm tặng", 115, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
-            AddGridColumn(_voucherGrid, "v_reduce", "Điểm giảm", 115, "999.999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_voucherGrid, "v_gift", "Điểm tặng", 115, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
+            AddGridColumn(_voucherGrid, "v_reduce", "Điểm giảm", 115, "999,999", typeof(decimal), "#,##0.##", DataGridViewContentAlignment.MiddleRight);
             DataGridViewColumn reasonCol = AddGridColumn(_voucherGrid, "v_reason", "Lý do", 200, "Tặng điểm sinh nhật", typeof(string), null, DataGridViewContentAlignment.MiddleLeft);
             reasonCol.MinimumWidth = reasonCol.Width;
             reasonCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -443,7 +443,7 @@ namespace Kazuko_FnB.UI
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             g.Columns.Add(col);
             return col;

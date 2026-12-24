@@ -299,9 +299,9 @@ namespace Kazuko_FnB.UI.Dialogs
 
             AddGridCol("b_num", "Số phiếu", 130, "HD26/00001", typeof(string), null, DataGridViewContentAlignment.MiddleLeft, true, s);
             AddGridCol("b_date", "Ngày", 104, "00/00/0000", typeof(DateTime), "dd/MM/yyyy", DataGridViewContentAlignment.MiddleCenter, true, s);
-            AddGridCol("b_total", "Tổng cộng", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
-            AddGridCol("b_rem", "Còn nợ", 135, "999.999.999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
-            DataGridViewTextBoxColumn payCol = AddGridCol("b_pay", "Lần này", 145, "999.999.999", typeof(decimal), "#,##0", DataGridViewContentAlignment.MiddleRight, false, s);
+            AddGridCol("b_total", "Tổng cộng", 135, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
+            AddGridCol("b_rem", "Còn nợ", 135, "999,999,999", typeof(decimal), "N0", DataGridViewContentAlignment.MiddleRight, true, s);
+            DataGridViewTextBoxColumn payCol = AddGridCol("b_pay", "Lần này", 145, "999,999,999", typeof(decimal), "#,##0", DataGridViewContentAlignment.MiddleRight, false, s);
             NumericEditGridCell.ConfigureColumn(payCol, 0);
             payCol.MinimumWidth = payCol.Width;
             payCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -393,7 +393,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
-                col.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
+                col.DefaultCellStyle.FormatProvider = AppCulture.Vi;
             }
             _billGrid.Columns.Add(col);
             return col;

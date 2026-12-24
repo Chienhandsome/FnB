@@ -115,7 +115,7 @@ namespace Kazuko_FnB.Services
                 return new DataWipePreviewResult
                 {
                     Ok = false,
-                    ErrorMessage = "Không đếm được dữ liệu cần xóa: " + ex.Message
+                    ErrorMessage = "Không đếm được dữ liệu cần xóa: " + UserError.Text(ex)
                 };
             }
         }
@@ -280,7 +280,7 @@ namespace Kazuko_FnB.Services
             }
             catch (DataAccessException ex)
             {
-                return "Không kiểm tra được tài khoản đăng nhập: " + ex.Message;
+                return "Không kiểm tra được tài khoản đăng nhập: " + UserError.Text(ex);
             }
 
             if (userRecord == null || !userRecord.IsAdmin)

@@ -10,8 +10,8 @@ using Kazuko_FnB.Data;
 namespace Kazuko_FnB.UI.Controls
 {
     /// <summary>
-    /// Nút bo góc tự vẽ kiểu 3D (spec style-chung S1): dải màu dọc sáng trên tối dưới, vệt sáng mép trên,
-    /// bóng mờ mép dưới, viền đậm hơn nền; nhấn hoặc <see cref="Selected"/> thì lún (đảo dải màu, chữ dịch xuống 1px).
+    /// Nút bo góc phẳng, một màu (theo-kivaro/giao-dien.md §6): rê chuột thì sáng hơn, nhấn hoặc
+    /// <see cref="Selected"/> thì đậm hơn và chữ dịch xuống 1px.
     /// Kế thừa Button để giữ bàn phím (Enter/Space, AcceptButton).
     /// </summary>
     internal class FlatButton : Button
@@ -138,39 +138,14 @@ namespace Kazuko_FnB.UI.Controls
             Color fill = EffectiveFill();
             float s = DeviceDpi / 96f;
             float inset = 1.2f * s;
-            float shadow = sunken || !Enabled ? 0f : Math.Max(1f, 1.5f * s);
-            var body = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f - shadow);
-
-            // Bóng mờ dưới nút (nút nổi); nút lún thì không có bóng.
-            if (shadow > 0f)
-            {
-                var shadowRect = new RectangleF(body.X, body.Y + shadow, body.Width, body.Height);
-                using (GraphicsPath sp = Draw.Rounded(shadowRect, Radius))
-                using (var sb = new SolidBrush(Draw.Mix(SurfaceColor, Draw.Darken(FillColor, 0.45f), 0.45f)))
-                    g.FillPath(sb, sp);
-            }
+            var body = new RectangleF(inset, inset, Width - inset * 2 - 0.5f, Height - inset * 2 - 0.5f);
 
             using (GraphicsPath path = Draw.Rounded(body, Radius))
             {
-                Color top = sunken ? Draw.Darken(fill, 0.10f) : Draw.Lighten(fill, 0.22f);
-                Color bottom = sunken ? Draw.Lighten(fill, 0.06f) : Draw.Darken(fill, 0.12f);
-                var gradRect = new RectangleF(body.X, body.Y - 1f, body.Width, body.Height + 2f);
-                using (var brush = new LinearGradientBrush(gradRect, top, bottom, LinearGradientMode.Vertical))
+                using (var brush = new SolidBrush(fill))
                     g.FillPath(brush, path);
 
-                // Vệt sáng mảnh mép trên (nút nổi).
-                if (!sunken && Enabled)
-                {
-                    float hi = Math.Max(1f, s);
-                    using (var pen = new Pen(Color.FromArgb(110, Color.White), hi))
-                    {
-                        float y = body.Y + hi + 0.5f;
-                        float r = Math.Min(Radius, body.Height / 2f);
-                        g.DrawLine(pen, body.X + r, y, body.Right - r, y);
-                    }
-                }
-
-                Color border = BorderColor.IsEmpty ? Draw.Darken(fill, 0.30f) : BorderColor;
+                Color border = BorderColor.IsEmpty ? Draw.Darken(fill, 0.12f) : BorderColor;
                 using (var pen = new Pen(border, BorderWidth * s))
                     g.DrawPath(pen, path);
             }
@@ -193,7 +168,7 @@ namespace Kazuko_FnB.UI.Controls
             if (Focused && ShowFocusCues)
             {
                 using (var pen = new Pen(Draw.Mix(TextColor, fill, 0.35f), 1f) { DashStyle = DashStyle.Dot })
-                using (GraphicsPath inner = Draw.Rounded(new RectangleF(3.5f, 3.5f, Width - 8f, Height - 8f - shadow), Math.Max(0, Radius - 3)))
+                using (GraphicsPath inner = Draw.Rounded(new RectangleF(3.5f, 3.5f, Width - 8f, Height - 8f), Math.Max(0, Radius - 3)))
                     g.DrawPath(pen, inner);
             }
         }

@@ -201,7 +201,7 @@ namespace Kazuko_FnB.UI
             }
             catch (FbException ex)
             {
-                Msg.Error(this, "Không thể tải dữ liệu đặt phòng: " + ex.Message);
+                Msg.Error(this, "Không thể tải dữ liệu đặt phòng: " + UserError.Text(ex));
             }
         }
 

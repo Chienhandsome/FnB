@@ -5,6 +5,7 @@ using System.Net;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Services.CustomerDisplay;
 using Kazuko_FnB.Services.Tv;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Remote
 {
@@ -129,7 +130,7 @@ namespace Kazuko_FnB.Services.Remote
             catch
             {
             }
-            return !string.IsNullOrWhiteSpace(_storeName) ? _storeName.Trim() : "KAZUKO F&B";
+            return !string.IsNullOrWhiteSpace(_storeName) ? _storeName.Trim() : AppBrand.Name;
         }
 
         private void ResolveLogoMeta(out bool hasLogo, out long logoVersion)
@@ -229,7 +230,7 @@ namespace Kazuko_FnB.Services.Remote
         private static string FormatLockoutMessage(int remainingSeconds)
         {
             int sec = Math.Max(1, remainingSeconds);
-            return "Bạn đã nhập sai mã ghép/token TV quá nhiều lần. Vui lòng thử lại sau " + sec + " giây.";
+            return "Bạn đã nhập sai mã ghép TV quá nhiều lần. Vui lòng thử lại sau " + sec + " giây.";
         }
     }
 }

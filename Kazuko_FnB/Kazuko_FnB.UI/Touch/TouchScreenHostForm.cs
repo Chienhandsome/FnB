@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -31,7 +32,7 @@ namespace Kazuko_FnB.UI.Touch
                 throw new ArgumentNullException("view");
             _hostedView = view;
 
-            string displayTitle = string.IsNullOrWhiteSpace(title) ? "KAZUKO F&B" : title.Trim();
+            string displayTitle = string.IsNullOrWhiteSpace(title) ? AppBrand.Name : title.Trim();
             Text = displayTitle;
             FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;

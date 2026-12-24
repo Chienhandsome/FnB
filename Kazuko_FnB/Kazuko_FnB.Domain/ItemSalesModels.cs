@@ -171,7 +171,7 @@ namespace Kazuko_FnB.Domain
     /// <summary>Luật lọc phía lưới (cây nhóm khớp chính xác + ô Lọc chứa chuỗi trên TENHANG, không phân biệt hoa thường chữ Việt).</summary>
     public static class ItemSalesFilter
     {
-        private static readonly CompareInfo ViCompare = CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
+        private static readonly CompareInfo ViCompare = AppCulture.Vi.CompareInfo;
 
         public static bool Matches(ItemSalesRow row, string selectedGroupId, string nameQuery)
         {

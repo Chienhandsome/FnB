@@ -117,7 +117,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                ShowParameterMessage("Không nạp được tham số báo cáo: " + ex.Message);
+                ShowParameterMessage("Không nạp được tham số báo cáo: " + UserError.Text(ex));
                 _btnShow.Enabled = false;
                 return;
             }

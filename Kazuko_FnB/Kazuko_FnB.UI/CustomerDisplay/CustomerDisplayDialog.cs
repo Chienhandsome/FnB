@@ -238,7 +238,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không ghi được cấu hình màn hình phụ: " + ex.Message);
+                Msg.Error(this, "Không ghi được cấu hình màn hình phụ: " + UserError.Text(ex));
             }
         }
 
@@ -264,7 +264,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không mở thử được cửa sổ màn hình phụ: " + ex.Message);
+                Msg.Error(this, "Không mở thử được cửa sổ màn hình phụ: " + UserError.Text(ex));
             }
         }
 
@@ -304,7 +304,7 @@ namespace Kazuko_FnB.UI.CustomerDisplay
                     _btnTestPole.Enabled = true;
                     if (ok)
                     {
-                        string sample = oneLine ? "123.456" : "KAZUKO / 123.456";
+                        string sample = oneLine ? "123,456" : "KIVARO / 123,456";
                         Msg.Info(this, "Đã gửi thử \"" + sample + "\" ra cổng " + port + ".");
                     }
                     else

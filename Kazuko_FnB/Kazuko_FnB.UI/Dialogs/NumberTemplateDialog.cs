@@ -221,15 +221,15 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (InvalidOperationException ex)
             {
-                LastErrorForTest = ex.Message;
+                LastErrorForTest = UserError.Text(ex);
                 if (!SuppressPopup)
-                    Msg.Warning(this, ex.Message);
+                    Msg.Warning(this, UserError.Text(ex));
             }
             catch (DataAccessException ex)
             {
-                LastErrorForTest = ex.Message;
+                LastErrorForTest = UserError.Text(ex);
                 if (!SuppressPopup)
-                    Msg.Error(this, "Không ghi được dữ liệu: " + ex.Message);
+                    Msg.Error(this, "Không ghi được dữ liệu: " + UserError.Text(ex));
             }
         }
 

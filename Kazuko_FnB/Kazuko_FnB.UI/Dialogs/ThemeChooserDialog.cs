@@ -141,12 +141,12 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (IOException ex)
             {
-                Msg.Error(this, "Không lưu được bảng màu: " + ex.Message);
+                Msg.Error(this, "Không lưu được bảng màu: " + UserError.Text(ex));
                 return;
             }
             catch (UnauthorizedAccessException ex)
             {
-                Msg.Error(this, "Không lưu được bảng màu: " + ex.Message);
+                Msg.Error(this, "Không lưu được bảng màu: " + UserError.Text(ex));
                 return;
             }
             _saved = _selected;

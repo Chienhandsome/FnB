@@ -14,7 +14,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class OrderControlAnalyzer
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         /// <summary>Kiểm tra khoảng ngày lọc: Từ ngày không được sau Đến ngày.</summary>
         public static string ValidateDateRange(DateTime fromDate, DateTime toDate)

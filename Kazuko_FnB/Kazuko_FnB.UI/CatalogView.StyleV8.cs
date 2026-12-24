@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI
 {
@@ -169,7 +170,7 @@ namespace Kazuko_FnB.UI
             rightTitle = ShortCatalogTitle(_title);
             leftTitle = string.IsNullOrEmpty(rightTitle)
                 ? "Nhóm"
-                : "Nhóm " + rightTitle.ToLower(CultureInfo.GetCultureInfo("vi-VN"));
+                : "Nhóm " + rightTitle.ToLower(AppCulture.Vi);
         }
 
         private static string ShortCatalogTitle(string raw)
@@ -180,7 +181,7 @@ namespace Kazuko_FnB.UI
             {
                 string rest = s.Substring(prefix.Length).Trim();
                 if (rest.Length > 0)
-                    return char.ToUpper(rest[0], CultureInfo.GetCultureInfo("vi-VN")) + rest.Substring(1);
+                    return char.ToUpper(rest[0], AppCulture.Vi) + rest.Substring(1);
             }
             return s.Length > 0 ? s : "Danh sách";
         }

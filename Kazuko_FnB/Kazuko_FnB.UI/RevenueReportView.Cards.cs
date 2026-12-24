@@ -74,8 +74,8 @@ namespace Kazuko_FnB.UI
             int rowH = (int)(22 * s);
             int totalRevRowH = (int)(24 * s);
             int totalRowH = (int)(30 * s);
-            int moneyW = Math.Max((int)(120 * s), MeasureLabelWidth("-999.999.999", _totalRevenueFont, s));
-            int totalMoneyW = Math.Max((int)(150 * s), MeasureLabelWidth("-999.999.999", _netReceiptValueFont, s));
+            int moneyW = Math.Max((int)(120 * s), MeasureLabelWidth("-999,999,999", _totalRevenueFont, s));
+            int totalMoneyW = Math.Max((int)(150 * s), MeasureLabelWidth("-999,999,999", _netReceiptValueFont, s));
 
             _bottomLayout.Margin = Padding.Empty;
             _bottomLayout.Padding = Padding.Empty;

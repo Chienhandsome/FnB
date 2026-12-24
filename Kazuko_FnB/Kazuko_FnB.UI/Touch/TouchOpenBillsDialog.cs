@@ -214,11 +214,11 @@ namespace Kazuko_FnB.UI.Touch
             }
             catch (IOException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             catch (UnauthorizedAccessException ex)
             {
-                Warn("Không lưu được thiết lập lưới: " + ex.Message);
+                Warn("Không lưu được thiết lập lưới: " + UserError.Text(ex));
             }
             _billGrid.ApplyGridConfig(updated);
         }
@@ -234,7 +234,7 @@ namespace Kazuko_FnB.UI.Touch
         private TouchGridTile BuildSampleTile()
         {
             string sampleName = "Bàn 01";
-            string sampleAmount = _canViewPrice ? "150.000" : "";
+            string sampleAmount = _canViewPrice ? "150,000" : "";
             if (_openTables.Count > 0)
             {
                 ServiceTableInfo tb = _openTables[0];

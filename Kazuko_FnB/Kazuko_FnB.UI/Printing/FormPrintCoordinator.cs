@@ -187,7 +187,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    string msg = "Không đọc được danh sách mẫu in: " + ex.Message;
+                    string msg = "Không đọc được danh sách mẫu in: " + UserError.Text(ex);
                     if (recordMessage != null)
                         recordMessage(msg);
                     output.ShowError(owner, msg);
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    string msg = "Không đọc được cấu hình hiển thị cột của mẫu in: " + ex.Message;
+                    string msg = "Không đọc được cấu hình hiển thị cột của mẫu in: " + UserError.Text(ex);
                     if (recordMessage != null)
                         recordMessage(msg);
                     output.ShowError(owner, msg);

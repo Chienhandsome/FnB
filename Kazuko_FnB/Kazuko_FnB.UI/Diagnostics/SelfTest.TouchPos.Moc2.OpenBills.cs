@@ -54,8 +54,8 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     adminListsAllOk = dlg.BillGridForTest.Columns == 2
                         && idxA1 >= 0 && idxA2 >= 0 && idxCancel >= 0 && idxPaid >= 0
-                        && tA1 != null && tA1.RightTopText == "100.000"
-                        && tA2 != null && tA2.RightTopText == "60.000";
+                        && tA1 != null && tA1.RightTopText == "100,000"
+                        && tA2 != null && tA2.RightTopText == "60,000";
 
                     // Hủy hóa đơn bCancel sau khi hộp Đang mở đã nạp danh sách -> chạm ô phải báo đúng "HÓA ĐƠN NÀY ĐÃ BỊ HỦY"
                     TableTransferResult cr = svc.CancelBill(new CancelBillRequest
@@ -104,7 +104,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     int a1 = staffDlg.FindBillIndexByTableIdForTest(fx.TableOpenA1Id);
                     int a2 = staffDlg.FindBillIndexByTableIdForTest(fx.TableOpenA2Id);
                     TouchGridTile tA1 = staffDlg.BillGridForTest.GetItemAt(a1);
-                    areaPermFilterOk = a1 >= 0 && a2 < 0 && tA1 != null && tA1.RightTopText == "100.000";
+                    areaPermFilterOk = a1 >= 0 && a2 < 0 && tA1 != null && tA1.RightTopText == "100,000";
                 }
                 finally { staffDlg.Close(); }
             }

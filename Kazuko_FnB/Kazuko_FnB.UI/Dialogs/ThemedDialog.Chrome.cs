@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -22,7 +23,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14,
                           HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         protected override CreateParams CreateParams
         {
@@ -334,8 +335,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 int w = Math.Max(1, Width);
                 int h = Math.Max(1, Height);
 
-                Color top = Draw.Lighten(t.Primary, 0.15f);
-                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, w, h), top, t.Primary, LinearGradientMode.Vertical))
+                using (var brush = new SolidBrush(t.Primary))
                     g.FillRectangle(brush, 0, 0, w, h);
 
                 bool showClose = IsCloseVisible();

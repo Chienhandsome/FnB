@@ -124,7 +124,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowSupplierError("Không ghi được dữ liệu: " + ex.Message);
+                ShowSupplierError("Không ghi được dữ liệu: " + UserError.Text(ex));
                 e.CancelEdit = true;
                 return;
             }

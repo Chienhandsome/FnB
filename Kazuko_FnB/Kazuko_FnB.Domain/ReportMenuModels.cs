@@ -36,7 +36,7 @@ namespace Kazuko_FnB.Domain
         };
 
         private static readonly StringComparer ViIgnoreCase =
-            StringComparer.Create(new CultureInfo("vi-VN"), true);
+            StringComparer.Create(AppCulture.Vi, true);
 
         public static int RootGroupRank(string groupName)
         {

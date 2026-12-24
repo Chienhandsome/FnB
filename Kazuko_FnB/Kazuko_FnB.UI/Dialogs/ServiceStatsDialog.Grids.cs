@@ -162,7 +162,7 @@ namespace Kazuko_FnB.UI.Dialogs
             catch (DataAccessException ex)
             {
                 if (!SuppressPopup)
-                    Msg.Error(this, "Không đọc được dữ liệu thống kê: " + ex.Message);
+                    Msg.Error(this, "Không đọc được dữ liệu thống kê: " + UserError.Text(ex));
                 return;
             }
             _data = data;

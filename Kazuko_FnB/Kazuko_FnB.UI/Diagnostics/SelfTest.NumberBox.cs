@@ -85,17 +85,17 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && !NumberInput.TryParse("", out vBad)
                 && !NumberInput.TryParse("   ", out vBad);
 
-            bool fmtOk = NumberInput.FormatForDisplay(15000m, 2, true) == "15.000"
-                && NumberInput.FormatForDisplay(15000.00m, 2, true) == "15.000"
+            bool fmtOk = NumberInput.FormatForDisplay(15000m, 2, true) == "15,000"
+                && NumberInput.FormatForDisplay(15000.00m, 2, true) == "15,000"
                 && NumberInput.FormatForDisplay(15000m, 2, false) == "15000"
-                && NumberInput.FormatForDisplay(2.50m, 2, true) == "2,5"
-                && NumberInput.FormatForDisplay(15.5m, 2, true) == "15,5"
-                && NumberInput.FormatForDisplay(33.333333m, 2, true) == "33,33"
+                && NumberInput.FormatForDisplay(2.50m, 2, true) == "2.5"
+                && NumberInput.FormatForDisplay(15.5m, 2, true) == "15.5"
+                && NumberInput.FormatForDisplay(33.333333m, 2, true) == "33.33"
                 && NumberInput.FormatForDisplay(-0.001m, 2, true) == "0"
-                && NumberInput.FormatForDisplay(-15000.5m, 2, true) == "-15.000,5"
+                && NumberInput.FormatForDisplay(-15000.5m, 2, true) == "-15,000.5"
                 && NumberInput.FormatForEdit(1600m, 2) == "1600"
-                && NumberInput.FormatForEdit(2.50m, 2) == "2,5"
-                && NumberInput.NormalizeEditInput("2.5") == "2,5"
+                && NumberInput.FormatForEdit(2.50m, 2) == "2.5"
+                && NumberInput.NormalizeEditInput("2.5") == "2.5"
                 && NumberInput.NormalizeEditInput("1.500.000") == "1,500,000";
 
             decimal r1128, r1125, rNegMid, rIntOk, rIntBad;
@@ -180,12 +180,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                     TypeCharsIntoNumberBox(form, decBox, "2.5", true);
                     string typingDot = decBox.Text;
                     FocusControlReal(form, other);
-                    bool dotOk = typingDot == "2,5" && decBox.Value == 2.5m && decBox.Text == "2,5";
+                    bool dotOk = typingDot == "2.5" && decBox.Value == 2.5m && decBox.Text == "2.5";
 
                     TypeCharsIntoNumberBox(form, decBox, "2,5", true);
                     string typingComma = decBox.Text;
                     FocusControlReal(form, other);
-                    bool commaOk = typingComma == "2,5" && decBox.Value == 2.5m && decBox.Text == "2,5";
+                    bool commaOk = typingComma == "2.5" && decBox.Value == 2.5m && decBox.Text == "2.5";
 
                     Check("Nhập số P1 [A2/A2b " + cultureTag + "]: WM_CHAR 2.5 hiện ngay '2,5' lúc gõ & ra 2,5; 2,5 ra 2,5",
                         dotOk && commaOk,
@@ -194,7 +194,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // A2 + A3: 1600 -> rời ô hiện "1.600", vào lại vẫn "1.600" (S5 fb1412: tách nghìn cả lúc sửa); ô tắt ThousandsSeparator hiện "1600"; ô ReadOnly hiện "150.000".
                     TypeCharsIntoNumberBox(form, decBox, "1600", true);
                     FocusControlReal(form, other);
-                    bool disp1600Ok = decBox.Value == 1600m && decBox.Text == "1.600";
+                    bool disp1600Ok = decBox.Value == 1600m && decBox.Text == "1,600";
                     FocusControlReal(form, decBox);
                     string reEdit1600 = decBox.Text;
                     FocusControlReal(form, other);
@@ -202,10 +202,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                     TypeCharsIntoNumberBox(form, noSepBox, "1600", true);
                     FocusControlReal(form, other);
                     bool noSepOk = noSepBox.Value == 1600m && noSepBox.Text == "1600";
-                    bool roOk = roBox.Text == "150.000";
+                    bool roOk = roBox.Text == "150,000";
 
                     Check("Nhập số P1 [A2/A3 " + cultureTag + "]: 1600 hiện '1.600' khi rời và cả khi vào lại (S5); tắt ngăn nghìn & chỉ đọc đúng",
-                        disp1600Ok && reEdit1600 == "1.600" && noSepOk && roOk,
+                        disp1600Ok && reEdit1600 == "1,600" && noSepOk && roOk,
                         "disp=" + decBox.Text + ", reEdit=" + reEdit1600 + ", noSep=" + noSepBox.Text + ", ro=" + roBox.Text);
 
                     // A1/A2b/A6: 15.000 -> 15; gõ 1.500.000 không nuốt dấu phẩy thứ hai và rời ô giữ 15; dán 2.5 -> '2,5'; dán 1.500.000 / 'abc' / '' giữ số cũ.
@@ -221,7 +221,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     AssignEditTextIntoNumberBox(form, decBox, "2.5");
                     string pasteDot = decBox.Text;
                     FocusControlReal(form, other);
-                    bool pasteDotOk = pasteDot == "2,5" && decBox.Value == 2.5m && decBox.Text == "2,5";
+                    bool pasteDotOk = pasteDot == "2.5" && decBox.Value == 2.5m && decBox.Text == "2.5";
 
                     AssignEditTextIntoNumberBox(form, decBox, "1.500.000");
                     string pasteTwoDot = decBox.Text;
@@ -230,11 +230,11 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                     AssignEditTextIntoNumberBox(form, decBox, "abc");
                     FocusControlReal(form, other);
-                    bool alphaKeepOk = decBox.Value == 2.5m && decBox.Text == "2,5";
+                    bool alphaKeepOk = decBox.Value == 2.5m && decBox.Text == "2.5";
 
                     AssignEditTextIntoNumberBox(form, decBox, "");
                     FocusControlReal(form, other);
-                    bool emptyKeepOk = decBox.Value == 2.5m && decBox.Text == "2,5";
+                    bool emptyKeepOk = decBox.Value == 2.5m && decBox.Text == "2.5";
 
                     // Lọc phím chữ cái qua WM_CHAR: gõ 'a' không lọt vào TextBox.
                     TypeCharsIntoNumberBox(form, decBox, "5a", true);
@@ -250,7 +250,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // A10 (N4): 1.128 -> làm tròn AwayFromZero thành 1,13 (Value 1.13m và Text "1,13").
                     TypeCharsIntoNumberBox(form, decBox, "1.128", true);
                     FocusControlReal(form, other);
-                    bool n4Ok = decBox.Value == 1.13m && decBox.Text == "1,13";
+                    bool n4Ok = decBox.Value == 1.13m && decBox.Text == "1.13";
 
                     // A10 (N5) đổi theo S5 fb1412: ô số nguyên bỏ qua phím chấm -> gõ 2.5 thành 25, ValueChanged gọi 1 lần.
                     int intChanges = 0;
@@ -271,7 +271,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     FocusControlReal(form, decBox);
                     FocusControlReal(form, other);
                     decBox.ValueChanged -= countHandler;
-                    bool keepExactOk = dispCodeVal == "33,33" && decBox.Value == 33.333333m && codeValChanges == 0;
+                    bool keepExactOk = dispCodeVal == "33.33" && decBox.Value == 33.333333m && codeValChanges == 0;
 
                     Check("Nhập số P1 [A3/A4 " + cultureTag + "]: gán 33.333333m bằng code, vào ra không sửa giữ nguyên từng chữ số & không gọi ValueChanged",
                         keepExactOk, "disp=" + dispCodeVal + ", val=" + decBox.Value + ", ch=" + codeValChanges);
@@ -294,16 +294,16 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // Min/max kẹp, giá trị 0, số âm ở ô cho âm.
                     TypeCharsIntoNumberBox(form, negBox, "-12.5", true);
                     FocusControlReal(form, other);
-                    bool negOk = negBox.Value == -12.5m && negBox.Text == "-12,5";
+                    bool negOk = negBox.Value == -12.5m && negBox.Text == "-12.5";
                     TypeCharsIntoNumberBox(form, negBox, "0", true);
                     FocusControlReal(form, other);
                     bool zeroOk = negBox.Value == 0m && negBox.Text == "0";
                     TypeCharsIntoNumberBox(form, negBox, "5000", true);
                     FocusControlReal(form, other);
-                    bool maxClampOk = negBox.Value == 1000m && negBox.Text == "1.000";
+                    bool maxClampOk = negBox.Value == 1000m && negBox.Text == "1,000";
                     TypeCharsIntoNumberBox(form, negBox, "-5000", true);
                     FocusControlReal(form, other);
-                    bool minClampOk = negBox.Value == -1000m && negBox.Text == "-1.000";
+                    bool minClampOk = negBox.Value == -1000m && negBox.Text == "-1,000";
 
                     // Gỡ control đang focus + đang gõ dở "9.5" khỏi form rồi Dispose:
                     // Controls.Remove làm control rời focus -> được phép đọc theo N1 ra đúng 9,5 (không bao giờ là 95),
@@ -391,7 +391,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             decimal val = qtyBox.Value;
                             FocusControlReal(dlg, qtyBox);
                             string reEdit = qtyBox.Text;
-                            bookingOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1.600";
+                            bookingOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1,600" && reEdit == "1,600";
                             bookingDetail = afterLeave + "/" + reEdit + "/" + val;
                         }
                     }
@@ -419,7 +419,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         decimal val = qtyBox.Value;
                         FocusControlReal(dlg, qtyBox);
                         string reEdit = qtyBox.Text;
-                        quoteOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1.600" && reEdit == "1.600";
+                        quoteOk = qtyBox.ThousandsSeparator && val == 1600m && afterLeave == "1,600" && reEdit == "1,600";
                         quoteDetail = afterLeave + "/" + reEdit + "/" + val;
                     }
                 }
@@ -449,7 +449,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             FocusControlReal(qdlg, other);
                         string afterLeave = oddBox.Text;
                         qtyDlgOk = other != null && oddBox.ThousandsSeparator && oddBox.Value == 1600m
-                            && beforeShow == "1.600" && whileFocused == "1.600" && afterLeave == "1.600";
+                            && beforeShow == "1,600" && whileFocused == "1,600" && afterLeave == "1,600";
                         qtyDlgDetail = beforeShow + "/" + whileFocused + "/" + afterLeave;
                     }
                 }
@@ -480,7 +480,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     {
                         TypeCharsIntoNumberBox(host, box, "15000", true);
                         FocusControlReal(host, other);
-                        dynOk = box.ThousandsSeparator && box.Value == 15000m && box.Text == "15.000";
+                        dynOk = box.ThousandsSeparator && box.Value == 15000m && box.Text == "15,000";
                         dynDetail = box.ThousandsSeparator + "/" + box.Text + "/" + box.Value;
                     }
                 }

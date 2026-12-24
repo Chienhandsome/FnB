@@ -251,7 +251,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 VoucherSaveResult rOver = svc.Save(pcOver);
                 int countAfterOver = BookingCount(db, "SELECT COUNT(*) FROM TTHUCHI WHERE DCUAHANGID = @S", "@S", storeId);
                 Check("Phiếu thu/chi §4 #3 (T3 chi tiền mặt vượt quỹ): bị chặn, thông báo có số dư hiện có, DB không đổi",
-                    !rOver.Ok && rOver.ErrorMessage != null && rOver.ErrorMessage.IndexOf("100.000", StringComparison.Ordinal) >= 0
+                    !rOver.Ok && rOver.ErrorMessage != null && rOver.ErrorMessage.IndexOf("100,000", StringComparison.Ordinal) >= 0
                     && countBeforeOver == countAfterOver,
                     SingleLine(rOver.ErrorMessage));
 

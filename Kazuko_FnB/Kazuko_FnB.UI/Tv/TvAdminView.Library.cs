@@ -12,6 +12,7 @@ using Kazuko_FnB.Services.Tv;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Tv
 {
@@ -336,7 +337,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Đã chép file nhưng không lưu được vào cấu hình: " + ex.Message);
+                Msg.Error(FindForm(), "Đã chép file nhưng không lưu được vào cấu hình: " + UserError.Text(ex));
             }
 
             RefreshLibraryGrid();
@@ -424,7 +425,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không xóa được file media: " + ex.Message);
+                Msg.Error(FindForm(), "Không xóa được file media: " + UserError.Text(ex));
             }
         }
 
@@ -454,7 +455,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không mở được file: " + ex.Message);
+                Msg.Error(FindForm(), "Không mở được file: " + UserError.Text(ex));
             }
         }
 
@@ -467,7 +468,7 @@ namespace Kazuko_FnB.UI.Tv
             }
             catch (Exception ex)
             {
-                Msg.Error(FindForm(), "Không mở được thư mục tv-media: " + ex.Message);
+                Msg.Error(FindForm(), "Không mở được thư mục tv-media: " + UserError.Text(ex));
             }
         }
     }

@@ -402,7 +402,7 @@ namespace Kazuko_FnB.Services
                 if (!c.Enabled)
                     return "Phải bật nền tảng trước khi chọn chế độ Tự động.";
                 if (provider == null || !provider.Supported)
-                    return "Nền tảng này chưa hỗ trợ chế độ Tự động — chờ tài liệu API của hãng.";
+                    return "Nền tảng này chưa hỗ trợ chế độ Tự động — chờ hãng cung cấp tài liệu.";
                 if (string.IsNullOrWhiteSpace(c.MerchantId))
                     return "Chưa nhập Merchant ID.";
                 if (provider.Fields != null)

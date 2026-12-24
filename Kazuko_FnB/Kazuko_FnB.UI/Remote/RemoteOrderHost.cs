@@ -128,16 +128,7 @@ namespace Kazuko_FnB.UI
                 _server.SetKdsAccessKey(cfg.KdsAccessKey);
                 string err;
                 bool denied;
-                bool ok = _server.Start(
-                    _databasePath,
-                    _storeName,
-                    cfg.Port,
-                    cfg.AccessKey,
-                    ProvideThemeCss,
-                    HandleKitchenPrintOnUi,
-                    HandleInvoicePrintOnUi,
-                    out err,
-                    out denied);
+                bool ok = StartOnFreePort(_databasePath, _storeName, cfg, out err, out denied);
 
                 _lastError = ok ? "" : (err ?? "");
                 _lastErrorAccessDenied = !ok && denied;
@@ -145,9 +136,52 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                _lastError = "Lỗi khởi động server: " + ex.Message;
+                _lastError = "Chưa bật được order từ xa: " + UserError.Text(ex);
                 _lastErrorAccessDenied = false;
                 Raise(StateChanged);
+            }
+        }
+
+        /// <summary>
+        /// Mở cổng đã lưu; cổng bận thì thử tiếp trong dải 8240–8260 (bo-cai.md §2). Đổi sang cổng nào thì lưu lại cổng đó
+        /// để mã QR, KDS, TV và phần cài mạng cùng theo.
+        /// </summary>
+        private bool StartOnFreePort(string dbPath, string storeName, RemoteOrderSettings cfg, out string error, out bool accessDenied)
+        {
+            error = "";
+            accessDenied = false;
+            foreach (int port in RemoteOrderSettings.CandidatePorts(cfg.Port))
+            {
+                bool ok = _server.Start(dbPath, storeName, port, cfg.AccessKey, ProvideThemeCss,
+                    HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out error, out accessDenied);
+                if (!ok && _server.PortBusy)
+                    continue;
+                if (port != cfg.Port)
+                    KeepPort(cfg, port);
+                return ok;
+            }
+            if (RemoteOrderSettings.IsDefaultRange(cfg.Port))
+                error = "Các cổng từ " + RemoteOrderSettings.DefaultPort + " đến " + RemoteOrderSettings.LastDefaultPort +
+                    " đều đang bận. Hãy tắt bớt phần mềm khác hoặc nhập một cổng khác.";
+            return false;
+        }
+
+        private void KeepPort(RemoteOrderSettings cfg, int port)
+        {
+            cfg.Port = port;
+            RemoteOrderSettings saved;
+            lock (_sync)
+            {
+                _settings.Port = port;
+                saved = _settings.Clone();
+            }
+            try
+            {
+                _store.Save(saved);
+            }
+            catch (Exception ex)
+            {
+                UserError.WriteLog(ex);
             }
         }
 
@@ -182,7 +216,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                errorMessage = "Không lưu được file cấu hình remote-order.dat: " + ex.Message;
+                errorMessage = "Không lưu được cấu hình order từ xa: " + UserError.Text(ex);
                 _lastError = errorMessage;
                 Raise(StateChanged);
                 return false;
@@ -199,7 +233,7 @@ namespace Kazuko_FnB.UI
 
             _server.SetKdsAccessKey(cfg.KdsAccessKey);
             SyncCustomerDisplayBeforeStart(dbPath);
-            bool ok = _server.Start(dbPath, storeName, cfg.Port, cfg.AccessKey, ProvideThemeCss, HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out errorMessage, out isAccessDenied);
+            bool ok = StartOnFreePort(dbPath, storeName, cfg, out errorMessage, out isAccessDenied);
             if (!ok)
             {
                 // Giữ cấu hình khác nhưng trả Enabled về false để trạng thái công tắc khớp thực tế.
@@ -282,7 +316,7 @@ namespace Kazuko_FnB.UI
         {
             if (session != null && session.CurrentStore != null && !string.IsNullOrWhiteSpace(session.CurrentStore.Name))
                 return session.CurrentStore.Name.Trim();
-            return "KAZUKO F&B";
+            return AppBrand.Name;
         }
 
         private RemoteKitchenResult HandleKitchenPrintOnUi(
@@ -387,7 +421,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                return new RemoteKitchenResult { Ok = false, Message = "Không thể in chế biến: " + ex.Message };
+                return new RemoteKitchenResult { Ok = false, Message = "Không thể in chế biến: " + UserError.Text(ex) };
             }
         }
 

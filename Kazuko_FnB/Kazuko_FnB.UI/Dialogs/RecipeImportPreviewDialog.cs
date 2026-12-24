@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// </summary>
     internal sealed class RecipeImportPreviewDialog : ThemedDialog
     {
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly UserSession _session;
         private readonly RecipeImportService _service;
@@ -181,8 +181,8 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception ex)
             {
-                SaveResult = RecipeImportSaveResult.Fail(ex.Message);
-                LastMessageForTest = "Không cập nhật được định lượng: " + ex.Message;
+                SaveResult = RecipeImportSaveResult.Fail(UserError.Text(ex));
+                LastMessageForTest = "Không cập nhật được định lượng: " + UserError.Text(ex);
                 if (!SuppressPopup)
                     Msg.Error(this, LastMessageForTest);
             }

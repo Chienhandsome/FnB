@@ -104,7 +104,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 _allRows = new List<QuoteListRow>();
-                error = "Không đọc được dữ liệu: " + ex.Message;
+                error = "Không đọc được dữ liệu: " + UserError.Text(ex);
             }
             _filter.Invalidate();
             ShowRows();
@@ -249,7 +249,7 @@ namespace Kazuko_FnB.UI
             }
             catch (DataAccessException ex)
             {
-                ShowWarning("Không xóa được dữ liệu: " + ex.Message);
+                ShowWarning("Không xóa được dữ liệu: " + UserError.Text(ex));
                 return;
             }
             if (!result.Ok)

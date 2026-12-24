@@ -1253,6 +1253,7 @@
     <Compile Include="Printing\PrintTemplateDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Printing\InvoiceBrandFooter.cs" />
     <Compile Include="Printing\ReportLogo.cs" />
     <Compile Include="Printing\ReportNumberCulture.cs" />
     <Compile Include="Printing\ReportPreviewForm.cs">

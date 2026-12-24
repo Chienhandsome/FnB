@@ -281,7 +281,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 summary = new AppFoodReportSummary();
-                _note.Text = "Không tải được báo cáo AppFood: " + ex.Message;
+                _note.Text = "Không tải được báo cáo AppFood: " + UserError.Text(ex);
                 _note.Visible = true;
             }
 

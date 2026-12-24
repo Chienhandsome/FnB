@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
     {
         public const string MenuId = RevenueReportConstants.MenuId;
 
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = AppCulture.Vi;
 
         private readonly UserSession _session;
         private readonly RevenueReportRepository _repository;
@@ -244,10 +244,10 @@ namespace Kazuko_FnB.UI
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colGioRa", "Giờ ra", 76, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "HH:mm", CultureInfo.InvariantCulture, "23:59");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colGioThanhToan", "Giờ thanh toán", 112, DataGridViewContentAlignment.MiddleCenter, typeof(DateTime), "HH:mm", CultureInfo.InvariantCulture, "23:59");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colKhachHang", "Khách hàng", 136, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Khách hàng lẻ");
-            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTienGiamGia", "Tiền giảm giá", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
-            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTongCong", "Tổng cộng", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
+            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTienGiamGia", "Tiền giảm giá", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
+            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTongCong", "Tổng cộng", 112, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colThanhToanBoi", "Thanh toán bởi", 124, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Thu ngân 01");
-            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTienHang", "Tiền hàng", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
+            AddGridColumn(_billsGrid, _baseBillWidths, s, "colTienHang", "Tiền hàng", 108, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colGhiChu", "Ghi chú", 148, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Ghi chú hóa đơn");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colDiaChi", "Địa chỉ", 156, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "123 Nguyễn Huệ, Q1");
             AddGridColumn(_billsGrid, _baseBillWidths, s, "colMaKhach", "Mã khách", 96, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "KH00001");
@@ -285,10 +285,10 @@ namespace Kazuko_FnB.UI
             // Mặt hàng, ĐVT, S.lượng, Đơn giá, CK%, Thành tiền, Ghi chú.
             AddGridColumn(_detailGrid, _baseDetailWidths, s, "colMatHang", "Mặt hàng", 164, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Trà đào cam sả");
             AddGridColumn(_detailGrid, _baseDetailWidths, s, "colDvt", "ĐVT", 66, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Ly");
-            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colSoLuong", "S.lượng", 78, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", ViCulture, "100,5");
-            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colDonGia", "Đơn giá", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1.000.000");
+            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colSoLuong", "S.lượng", 78, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "#,##0.##", ViCulture, "100.5");
+            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colDonGia", "Đơn giá", 96, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "1,000,000");
             AddGridColumn(_detailGrid, _baseDetailWidths, s, "colCkPct", "CK%", 62, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "0.##", ViCulture, "100");
-            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colThanhTien", "Thành tiền", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10.000.000");
+            AddGridColumn(_detailGrid, _baseDetailWidths, s, "colThanhTien", "Thành tiền", 104, DataGridViewContentAlignment.MiddleRight, typeof(decimal), "n0", ViCulture, "10,000,000");
             AddGridColumn(_detailGrid, _baseDetailWidths, s, "colChiTietGhiChu", "Ghi chú", 136, DataGridViewContentAlignment.MiddleLeft, typeof(string), null, null, "Ít đường ít đá");
 
             _detailEmpty.Font = _bodyFont;
@@ -524,7 +524,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không khởi tạo được dữ liệu thống kê doanh thu: " + ex.Message);
+                    Msg.Error(this, "Không khởi tạo được dữ liệu thống kê doanh thu: " + UserError.Text(ex));
             }
             finally
             {
@@ -545,7 +545,7 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không làm mới được danh mục cửa hàng: " + ex.Message);
+                    Msg.Error(this, "Không làm mới được danh mục cửa hàng: " + UserError.Text(ex));
             }
             finally
             {
@@ -672,7 +672,7 @@ namespace Kazuko_FnB.UI
                 _billsEmpty.Visible = true;
                 UpdateSummaryDisplay();
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được dữ liệu thống kê doanh thu: " + ex.Message);
+                    Msg.Error(this, "Không đọc được dữ liệu thống kê doanh thu: " + UserError.Text(ex));
             }
             finally
             {
@@ -736,7 +736,7 @@ namespace Kazuko_FnB.UI
                 _detailEmpty.Text = "Không đọc được chi tiết hóa đơn";
                 _detailEmpty.Visible = true;
                 if (!SuppressErrorPopup)
-                    Msg.Error(this, "Không đọc được chi tiết hóa đơn: " + ex.Message);
+                    Msg.Error(this, "Không đọc được chi tiết hóa đơn: " + UserError.Text(ex));
             }
         }
 

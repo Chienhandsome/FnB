@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI
                     _lnkNetSetup.Enabled = _canManage;
                     if (t.IsFaulted)
                     {
-                        string msg = t.Exception != null ? t.Exception.GetBaseException().Message : "";
+                        string msg = t.Exception != null ? UserError.Text(t.Exception) : "";
                         Msg.Error(this, "Lỗi cài đặt mạng: " + msg);
                         return;
                     }
@@ -164,7 +164,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không đổi được khóa KDS: " + ex.Message);
+                Msg.Error(this, "Không đổi được khóa KDS: " + UserError.Text(ex));
             }
         }
 
@@ -199,7 +199,7 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                Msg.Error(this, "Không mở được trình duyệt: " + ex.Message);
+                Msg.Error(this, "Không mở được trình duyệt: " + UserError.Text(ex));
             }
         }
 
@@ -248,7 +248,7 @@ namespace Kazuko_FnB.UI
             }
             else if (!string.IsNullOrEmpty(host.LastError))
             {
-                _statusPill.Text = "Lỗi máy chủ LAN: " + host.LastError;
+                _statusPill.Text = "Lỗi: " + host.LastError;
                 statusColor = t.Danger;
             }
             else

@@ -328,9 +328,9 @@ namespace Kazuko_FnB.UI
 
         private static decimal Parse(string text)
         {
-            string t = (text ?? "").Trim().Replace(" ", "").Replace(".", "").Replace(',', '.');
+            // Tiền gõ có dấu phẩy hay dấu chấm ngăn nghìn đều là mười lăm nghìn.
             decimal v;
-            return decimal.TryParse(t, NumberStyles.Number, CultureInfo.InvariantCulture, out v) ? v : 0m;
+            return QuoteExcelImporter.TryParseExcelNumber(QuoteExcelCell.TextCell((text ?? "").Replace(" ", "")), true, out v) ? v : 0m;
         }
 
         protected override void ApplyDialogTheme()

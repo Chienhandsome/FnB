@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Tv
 {
@@ -237,7 +238,7 @@ namespace Kazuko_FnB.Services.Tv
                 }
                 catch (Exception ex)
                 {
-                    copyError = "Không chép được file: " + ex.Message;
+                    copyError = "Không chép được file: " + UserError.Text(ex);
                 }
 
                 if (!copyOk)

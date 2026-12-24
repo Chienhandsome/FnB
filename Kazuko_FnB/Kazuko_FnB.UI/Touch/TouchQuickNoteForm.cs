@@ -106,7 +106,7 @@ namespace Kazuko_FnB.UI.Touch
                 // Không nạp được thì khóa lưu để không ghi đè ghi chú cũ bằng ô trống.
                 _loadFailed = true;
                 _btnSave.Enabled = false;
-                Msg.Error(this, "Không nạp được ghi chú: " + ex.Message);
+                Msg.Error(this, "Không nạp được ghi chú: " + UserError.Text(ex));
             }
         }
 
@@ -150,7 +150,7 @@ namespace Kazuko_FnB.UI.Touch
                 }
                 catch (Exception ex)
                 {
-                    Msg.Error(this, "Không lưu được ghi chú: " + ex.Message);
+                    Msg.Error(this, "Không lưu được ghi chú: " + UserError.Text(ex));
                     return;
                 }
             }

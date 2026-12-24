@@ -29,7 +29,7 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public sealed class DatabaseMaintenanceService
     {
-        /// <summary>Thư mục mở sẵn khi tạo CSDL mới: thư mục data mặc định (%ProgramData%\KAZUKO FnB\Data).</summary>
+        /// <summary>Thư mục mở sẵn khi tạo CSDL mới: thư mục data mặc định (%ProgramData%\Kivaro FnB\Data).</summary>
         public static string NewDatabaseInitialDirectory
         {
             get { return AppPaths.DefaultDataDirectory; }

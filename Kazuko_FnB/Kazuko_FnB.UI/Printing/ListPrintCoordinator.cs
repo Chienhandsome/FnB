@@ -118,7 +118,7 @@ namespace Kazuko_FnB.UI.Printing
                 }
                 catch (DataAccessException ex)
                 {
-                    ReportError(output, owner, "Không đọc được mẫu in '" + (config.TemplateName ?? "") + "': " + ex.Message, recordMessage);
+                    ReportError(output, owner, "Không đọc được mẫu in '" + (config.TemplateName ?? "") + "': " + UserError.Text(ex), recordMessage);
                     return false;
                 }
 
