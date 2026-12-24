@@ -2320,7 +2320,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  <!-- Ảnh nền màn đăng nhập: LoginForm đọc Assets\login-bg.jpg|png cạnh exe. -->
+  <!-- Ảnh nền màn đăng nhập: LoginForm đọc Assets\login-bg.png cạnh exe. -->
   <ItemGroup>
     <None Include="Assets\login-bg.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

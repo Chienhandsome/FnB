@@ -277,7 +277,7 @@ namespace Kazuko_FnB.UI
         private void LoadBackground()
         {
             string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
-            foreach (string name in new[] { "login-bg.jpg" })
+            foreach (string name in new[] { "login-bg.png" })
             {
                 string path = Path.Combine(dir, name);
                 if (!File.Exists(path))
