@@ -187,11 +187,11 @@ namespace Kazuko_FnB.UI.Touch
             else if (!string.IsNullOrWhiteSpace(billName))
                 title = "KIỂM ĐỒ - SỐ " + billName.Trim().ToUpper();
 
-            _header.BackColor = TouchPalette.DarkRedBannerBack;
+            _header.BackColor = TouchPalette.DialogBannerBack;
             _lblTitle.Text = title;
             _lblTitle.Font = _titleFont;
             _lblTitle.ForeColor = TouchPalette.TextLight;
-            _lblTitle.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.BackColor = TouchPalette.DialogBannerBack;
             _lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             _lblTitle.AutoEllipsis = true;
             _header.Controls.Add(_lblTitle);

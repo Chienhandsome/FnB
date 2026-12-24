@@ -1,8 +1,8 @@
 ﻿# Build bộ cài Kivaro FnB: MSBuild Release (x86 qua Prefer32Bit) rồi Inno Setup.
-# Cách dùng: .\installer\Build-Installer.ps1 [-Version 1.0.0] [-SkipBuild]
-# Kết quả: installer\Output\KivaroFnB-Setup-<Version>.exe
+# Cách dùng: .\installer\Build-Installer.ps1 [-SkipBuild]
+# Kết quả: installer\Output\KivaroFnB-Setup-<phiên bản>.exe
+# Số phiên bản lấy từ tệp exe vừa build; muốn đổi thì sửa AppVersion.Number trong Kazuko_FnB.UI\Properties\AssemblyInfo.cs.
 param(
-    [string]$Version = "1.0.0",
     [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
@@ -23,6 +23,8 @@ if (-not $SkipBuild) {
 
 # Đóng gói từ một bản chép: dọn mã app gốc trong TEMPLATE.FDB, không đụng thư mục build.
 $release = Join-Path $root "Kazuko_FnB\Kazuko_FnB.UI\bin\Release"
+$Version = (Get-Item -LiteralPath (Join-Path $release "Kazuko_FnB.exe")).VersionInfo.ProductVersion
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Số phiên bản trong Kazuko_FnB.exe không đúng dạng a.b.c: '$Version'." }
 $stage = Join-Path $PSScriptRoot "Output\stage"
 if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null

@@ -4,7 +4,7 @@
 ; rồi "Tạo dữ liệu mới" chép Data\TEMPLATE.FDB (tài khoản admin, mật khẩu để trống) ra đó.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #error Thieu AppVersion: build bang installer\Build-Installer.ps1
 #endif
 #ifndef SourceDir
   #define SourceDir "..\Kazuko_FnB\Kazuko_FnB.UI\bin\Release"
@@ -15,6 +15,7 @@
 AppId={{E83A74E9-DEBF-410D-82B4-066C77D5E242}
 AppName=Kivaro FnB
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=KIVARO
 DefaultDirName={autopf}\Kivaro FnB
 DefaultGroupName=Kivaro FnB

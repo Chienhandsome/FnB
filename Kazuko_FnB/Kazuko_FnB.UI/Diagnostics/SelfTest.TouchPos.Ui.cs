@@ -77,7 +77,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     Color cTemp = mapForm.TableGridForTest.GetRenderedBackColorForTest(idxTemp);
                     Color cArea1 = mapForm.AreaGridForTest.GetRenderedBackColorForTest(area1Idx);
 
-                    Check("POS Cảm ứng §7 G2 Màu thật ô bàn (đỏ có khách, tím tạm tính, xám trống) và MAUSAC khu vực",
+                    Check("POS Cảm ứng §7 G2 Màu thật ô bàn (màu chính có khách, tím tạm tính, trắng trống) và MAUSAC khu vực",
                         cInUse == TouchPalette.TableOccupiedBack
                         && cTemp == TouchPalette.TableTempPrintedBack
                         && cEmpty == TouchPalette.TableEmptyBack

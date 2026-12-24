@@ -136,7 +136,7 @@ namespace Kazuko_FnB.UI.Touch
             StartPosition = FormStartPosition.Manual;
             DoubleBuffered = true;
             KeyPreview = true;
-            BackColor = TouchPalette.OrderBackground;
+            BackColor = TouchPalette.MapBackground;
 
             _btnFont = TouchPalette.CreateHeadingFont(-1.5f, FontStyle.Bold);
             _headerBoldFont = TouchPalette.CreateHeadingFont(-1.5f, FontStyle.Bold);
@@ -202,7 +202,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void BuildControls()
         {
-            _leftCol.BackColor = TouchPalette.OrderBackground;
+            _leftCol.BackColor = TouchPalette.MapBackground;
             SetupLeftBtn(_btnCancelBill, TouchPalette.OrderCancelBack);
             SetupLeftBtn(_btnCheckItems, TouchPalette.OrderCheckItemsBack);
             SetupLeftBtn(_btnDiscount, TouchPalette.OrderDiscountBack);
@@ -233,8 +233,8 @@ namespace Kazuko_FnB.UI.Touch
                 l.AutoEllipsis = (l == _lblBillNo || l == _lblTable);
                 _billHeader.Controls.Add(l);
             }
-            SetupPillLabel(_lblGuestsVal, TouchPalette.BillPillBlue, _headerBoldFont, ContentAlignment.MiddleRight);
-            SetupPillLabel(_lblCustomerVal, TouchPalette.BillPillBlue, _headerBoldFont, ContentAlignment.MiddleLeft);
+            SetupPillLabel(_lblGuestsVal, TouchPalette.BillPillMain, _headerBoldFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblCustomerVal, TouchPalette.BillPillMain, _headerBoldFont, ContentAlignment.MiddleLeft);
             _billHeader.Controls.Add(_lblGuestsVal);
             _billHeader.Controls.Add(_lblCustomerVal);
 
@@ -252,11 +252,11 @@ namespace Kazuko_FnB.UI.Touch
                 l.TextAlign = ContentAlignment.MiddleLeft;
                 _totalsPanel.Controls.Add(l);
             }
-            SetupPillLabel(_lblTienHangVal, TouchPalette.BillPillGray, _totalValFont, ContentAlignment.MiddleRight);
-            SetupPillLabel(_lblGiamGiaPct, TouchPalette.BillPillBlue, _headerBoldFont, ContentAlignment.MiddleRight);
-            SetupPillLabel(_lblGiamGiaVal, TouchPalette.BillPillBlue, _totalValFont, ContentAlignment.MiddleRight);
-            SetupPillLabel(_lblExtraVal, TouchPalette.BillPillGray, _headerBoldFont, ContentAlignment.MiddleRight);
-            SetupPillLabel(_lblTongCongVal, TouchPalette.BillPillRed, _totalBigFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblTienHangVal, TouchPalette.BillPillPlain, _totalValFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblGiamGiaPct, TouchPalette.BillPillMain, _headerBoldFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblGiamGiaVal, TouchPalette.BillPillMain, _totalValFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblExtraVal, TouchPalette.BillPillPlain, _headerBoldFont, ContentAlignment.MiddleRight);
+            SetupPillLabel(_lblTongCongVal, TouchPalette.BillPillTotal, _totalBigFont, ContentAlignment.MiddleRight);
             _totalsPanel.Controls.AddRange(new Control[]
             {
                 _lblTienHangVal, _lblGiamGiaPct, _lblGiamGiaVal, _lblExtraVal, _lblTongCongVal
@@ -275,16 +275,17 @@ namespace Kazuko_FnB.UI.Touch
             _billCol.Controls.AddRange(new Control[] { _billHeader, _lineGrid, _totalsPanel, _lineActionBar });
             _lineActionBar.BringToFront();
 
-            _groupCol.BackColor = TouchPalette.OrderBackground;
-            _groupGrid.SurfaceBackColor = TouchPalette.OrderBackground;
+            _groupCol.BackColor = TouchPalette.MapBackground;
+            _groupGrid.SurfaceBackColor = TouchPalette.MapBackground;
+            _groupGrid.SelectedBorderColor = TouchPalette.SelectedOnLightBorder;
             _groupGrid.CellGap = 4;
             _groupGrid.EmptyText = "Chưa có nhóm";
             SetupLeftBtn(_btnSearch, TouchPalette.OrderSearchBack);
             _groupCol.Controls.Add(_groupGrid);
             _groupCol.Controls.Add(_btnSearch);
 
-            _itemCol.BackColor = TouchPalette.OrderBackground;
-            _itemGrid.SurfaceBackColor = TouchPalette.OrderBackground;
+            _itemCol.BackColor = TouchPalette.MapBackground;
+            _itemGrid.SurfaceBackColor = TouchPalette.MapBackground;
             _itemGrid.CellGap = 4;
             _itemGrid.EmptyText = "Không có mặt hàng nào.";
             _itemCol.Controls.Add(_itemGrid);

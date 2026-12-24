@@ -136,7 +136,7 @@ namespace Kazuko_FnB.UI.Touch
 
             using (var br = new SolidBrush(fill))
                 g.FillRectangle(br, rect);
-            using (var pen = new Pen(tile.IsSelected ? TouchPalette.WarningButtonBack : TouchPalette.LineSeparator, tile.IsSelected ? 2f * s : 1f))
+            using (var pen = new Pen(tile.IsSelected ? TouchPalette.PrimaryButtonBack : TouchPalette.LineSeparator, tile.IsSelected ? 2f * s : 1f))
                 g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
 
             string[] cells = tile.Cells;
@@ -226,7 +226,7 @@ namespace Kazuko_FnB.UI.Touch
 
             using (var br = new SolidBrush(fill))
                 g.FillRectangle(br, rect);
-            using (var pen = new Pen(tile.IsSelected ? TouchPalette.WarningButtonBack : TouchPalette.LineSeparator, tile.IsSelected ? 2f * s : 1f))
+            using (var pen = new Pen(tile.IsSelected ? TouchPalette.PrimaryButtonBack : TouchPalette.LineSeparator, tile.IsSelected ? 2f * s : 1f))
                 g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
 
             int pad = Math.Max(4, (int)(5 * s));

@@ -90,7 +90,7 @@ namespace Kazuko_FnB.UI.Touch
             };
 
             _btnClear.Font = _btnFont;
-            _btnClear.FillColor = TouchPalette.PayClosePrintBack;
+            _btnClear.FillColor = TouchPalette.NeutralButtonBack;
             _btnClear.ForeColor = TouchPalette.TextLight;
             _btnClear.Visible = _allowClear;
             _btnClear.Click += delegate

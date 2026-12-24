@@ -205,7 +205,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 maxStateOk = dlg.WindowState == FormWindowState.Maximized
                     && dlg.PresetGridForTest.Columns == 4 && dlg.PresetGridForTest.Rows == 5;
                 headerOk = dlg.TitleLabelForTest.Text == "CHỌN GHI CHÚ PHA CHẾ"
-                    && dlg.TitleLabelForTest.BackColor == TouchPalette.DarkRedBannerBack;
+                    && dlg.TitleLabelForTest.BackColor == TouchPalette.DialogBannerBack;
                 ShowFormOffscreen(dlg, new Size(1366, 768));
                 try
                 {

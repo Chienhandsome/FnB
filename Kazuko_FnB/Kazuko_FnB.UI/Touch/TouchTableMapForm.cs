@@ -153,6 +153,7 @@ namespace Kazuko_FnB.UI.Touch
             _lblUser.AutoEllipsis = true;
 
             _areaGrid.SurfaceBackColor = TouchPalette.MapBackground;
+            _areaGrid.SelectedBorderColor = TouchPalette.SelectedOnLightBorder;
             _areaGrid.EmptyText = "Chưa có khu vực";
             _areaGrid.TileTapped += OnAreaTileTapped;
 

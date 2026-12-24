@@ -203,7 +203,7 @@ namespace Kazuko_FnB.UI.Touch
             _bottomBar.BackColor = TouchPalette.PayBackground;
             SetupBottomBtn(_btnAdd, TouchPalette.PayDenomBack);
             SetupBottomBtn(_btnEdit, TouchPalette.PayDenomBack);
-            SetupBottomBtn(_btnClearCustomer, TouchPalette.PayClosePrintBack);
+            SetupBottomBtn(_btnClearCustomer, TouchPalette.NeutralButtonBack);
             SetupBottomBtn(_btnExit, TouchPalette.PayCancelBack);
 
             _btnAdd.Click += delegate { DoAddCustomer(); };

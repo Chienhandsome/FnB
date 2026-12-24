@@ -4,191 +4,212 @@ using Kazuko_FnB.Domain;
 namespace Kazuko_FnB.Theme
 {
     /// <summary>
-    /// Bảng màu và kiểu chữ riêng cho chế độ POS cảm ứng (đối chiếu đúng ảnh app gốc).
+    /// Màu và kiểu chữ cho chế độ POS cảm ứng, theo bảng màu đang chọn (theo-kivaro/giao-dien.md §6).
     /// Mọi màn hình trong Touch/ lấy màu và cỡ chữ từ đây và ThemeManager, không ghi màu cứng trong View.
     /// </summary>
     public static class TouchPalette
     {
-        // Nền các màn hình cảm ứng (đối chiếu ảnh gốc)
-        public static readonly Color LoginBackground = Color.FromArgb(42, 12, 8);        // nâu đỏ rất đậm
-        public static readonly Color LoginBannerBack = Color.FromArgb(196, 12, 12);      // banner đỏ góc trên phải
-        public static readonly Color LoginFooterPillBack = Color.FromArgb(66, 30, 24);   // dải thông tin phiên bản/CSDL
-        public static readonly Color LoginKbButtonBack = Color.FromArgb(118, 36, 30);    // nút bàn phím ảo cạnh ô nhập
-        public static readonly Color LoginPowerBack = Color.FromArgb(72, 22, 18);        // nút tắt nguồn góc dưới phải
-        public static readonly Color LoginSubmitBack = Color.FromArgb(24, 108, 36);      // nút Đăng nhập (xanh lá đậm)
-        public static readonly Color LoginResetBack = Color.FromArgb(106, 34, 118);      // nút Nhập lại (tím)
+        // Mọi màu suy ra từ bảng màu đang chọn (mặc định Kivaro). Nền có chữ trắng dùng Main/Strong/Dark:
+        // màu chính pha dần về màu chữ của bảng màu để chữ nhỏ vẫn đủ tương phản.
+        private static ThemeTokens T { get { return ThemeManager.Current; } }
+        private static Color Deep(float amount) { return BlendColor(T.Primary, T.Text, amount); }
+        private static Color Main { get { return Deep(0.28f); } }
+        private static Color Strong { get { return Deep(0.52f); } }
+        private static Color Dark { get { return Deep(0.82f); } }
+
+        // Nền các màn hình cảm ứng
+        public static Color LoginBackground { get { return Dark; } }
+        public static Color LoginBannerBack { get { return Main; } }
+        public static Color LoginFooterPillBack { get { return Deep(0.68f); } } // dải thông tin phiên bản/CSDL
+        public static Color LoginKbButtonBack { get { return Main; } } // nút bàn phím ảo cạnh ô nhập
+        public static Color LoginPowerBack { get { return T.Neutral; } } // nút tắt nguồn góc dưới phải
+        public static Color LoginSubmitBack { get { return Main; } } // nút Đăng nhập
+        public static Color LoginResetBack { get { return T.Neutral; } } // nút Nhập lại
         public static readonly Color LoginErrorFore = Color.FromArgb(255, 208, 96);      // chữ lỗi dễ đọc trên nền tối
 
-        public static readonly Color MapBackground = Color.FromArgb(56, 122, 174);       // xanh thép như ảnh gốc
-        public static readonly Color OrderBackground = Color.FromArgb(56, 122, 174);     // xanh thép như ảnh gốc
-        public static readonly Color PanelSurface = Color.FromArgb(240, 245, 251);
-        public static readonly Color BillSurface = Color.FromArgb(255, 255, 255);
-        public static readonly Color BillHeaderSurface = Color.FromArgb(255, 255, 255);
-        public static readonly Color BillTotalSurface = Color.FromArgb(255, 255, 255);
-        public static readonly Color BillPillBlue = Color.FromArgb(62, 128, 180);        // ô Số khách, Khách hàng, Giảm giá
-        public static readonly Color BillPillGray = Color.FromArgb(150, 152, 156);       // ô Tiền hàng
-        public static readonly Color BillPillRed = Color.FromArgb(156, 14, 14);          // ô Tổng cộng
-        public static readonly Color DialogBackground = Color.FromArgb(244, 248, 252);
-        public static readonly Color DialogHeaderBackground = Color.FromArgb(56, 122, 174);
+        public static Color MapBackground { get { return T.Background; } }
+        public static Color OrderBackground { get { return Dark; } }
+        public static Color PanelSurface { get { return T.Background; } }
+        public static Color BillSurface { get { return T.Surface; } }
+        public static Color BillHeaderSurface { get { return T.Surface; } }
+        public static Color BillTotalSurface { get { return T.Surface; } }
+        public static Color BillPillMain { get { return Main; } } // ô Số khách, Khách hàng, Giảm giá
+        public static Color BillPillPlain { get { return T.Neutral; } } // ô Tiền hàng
+        public static Color BillPillTotal { get { return T.Text; } } // ô Tổng cộng
+        public static Color DialogBackground { get { return T.Background; } }
+        public static Color DialogHeaderBackground { get { return Main; } }
 
-        // Trạng thái bàn trên sơ đồ G2: đỏ tươi = có khách, tím = đã in tạm tính, xám = trống
-        public static readonly Color TableOccupiedBack = Color.FromArgb(255, 18, 12);
-        public static readonly Color TableTempPrintedBack = Color.FromArgb(132, 42, 168);
-        public static readonly Color TableEmptyBack = Color.FromArgb(148, 152, 156);
-        public static readonly Color TableTileBorder = Color.FromArgb(228, 236, 244);
+        /// <summary>Màu "in tạm tính": tím; bảng màu có màu chính cũng tím thì dùng cam để không lẫn với bàn có khách.</summary>
+        private static Color TempPrint
+        {
+            get
+            {
+                Color a = T.Primary, b = T.RolePrint;
+                int distance = System.Math.Abs(a.R - b.R) + System.Math.Abs(a.G - b.G) + System.Math.Abs(a.B - b.B);
+                return distance < 100 ? T.Warning : b;
+            }
+        }
+
+        // Trạng thái bàn trên sơ đồ G2: màu chính = có khách, tím (hoặc cam) = đã in tạm tính, trắng = trống
+        public static Color TableOccupiedBack { get { return T.Primary; } }
+        public static Color TableTempPrintedBack { get { return TempPrint; } }
+        public static Color TableEmptyBack { get { return T.Surface; } }
+        public static Color TableTileBorder { get { return T.Border; } }
 
         // Màu mặc định khi MAUSAC trên dữ liệu (DKHUVUC, DNHOMMATHANG, DMATHANG) chưa đặt
-        public static readonly Color UserHeaderBack = Color.FromArgb(18, 112, 24);
-        public static readonly Color DefaultAreaBack = Color.FromArgb(216, 102, 28);
+        public static Color UserHeaderBack { get { return Main; } }
+        public static Color DefaultAreaBack { get { return Main; } }
         public static readonly Color SelectedAreaBorder = Color.FromArgb(255, 224, 72);
-        public static readonly Color DefaultGroupBack = Color.FromArgb(18, 96, 108);
-        public static readonly Color DefaultItemBack = Color.FromArgb(30, 88, 106);
-        public static readonly Color TempLockedItemBack = Color.FromArgb(128, 134, 140);
+        /// <summary>Viền ô đang chọn khi lưới nằm trên nền sáng (viền vàng khó thấy trên nền sáng).</summary>
+        public static Color SelectedOnLightBorder { get { return T.Text; } }
+        public static Color DefaultGroupBack { get { return Strong; } }
+        public static Color DefaultItemBack { get { return Strong; } }
+        public static Color TempLockedItemBack { get { return T.Neutral; } }
 
         // Dòng hóa đơn G3: chạm tô vàng và dải 4 nút đè lên đầu hóa đơn
         public static readonly Color SelectedLineBack = Color.FromArgb(255, 234, 120);
-        public static readonly Color AlternateLineBack = Color.FromArgb(246, 249, 252);
-        public static readonly Color LineSeparator = Color.FromArgb(214, 222, 232);
-        public static readonly Color LineActionOverlayBack = Color.FromArgb(32, 82, 126);
+        public static Color AlternateLineBack { get { return T.Background; } }
+        public static Color LineSeparator { get { return T.Border; } }
+        public static Color LineActionOverlayBack { get { return Strong; } }
 
         // Các hộp thoại sửa dòng / ghi chú / giảm giá / chế biến
-        public static readonly Color ActiveInputBack = Color.FromArgb(255, 248, 212);
-        public static readonly Color ReadOnlySurface = Color.FromArgb(232, 238, 246);
-        public static readonly Color NotePresetBack = Color.FromArgb(44, 108, 156);
-        public static readonly Color PriceChoiceBack = Color.FromArgb(36, 102, 148);
-        public static readonly Color StationReadyBack = Color.FromArgb(228, 244, 234);
-        public static readonly Color StationWarnBack = Color.FromArgb(252, 226, 226);
-        public static readonly Color StationWarnFore = Color.FromArgb(176, 20, 20);
+        public static Color ActiveInputBack { get { return T.RequiredFill; } }
+        public static Color ReadOnlySurface { get { return T.GridInputFill; } }
+        public static Color NotePresetBack { get { return Main; } }
+        public static Color PriceChoiceBack { get { return Main; } }
+        public static Color StationReadyBack { get { return BlendColor(T.Surface, T.Success, 0.12f); } }
+        public static Color StationWarnBack { get { return BlendColor(T.Surface, T.Danger, 0.12f); } }
+        public static Color StationWarnFore { get { return T.Danger; } }
 
         // Màu từng nút chức năng đúng theo ảnh gốc
         // G2 Sơ đồ bàn (cột phải 1 cột dọc):
-        public static readonly Color MapOpenBillsBack = Color.FromArgb(164, 162, 12);    // vàng ô liu (Đang mở)
-        public static readonly Color MapStatsBack = Color.FromArgb(16, 26, 106);         // xanh navy (Thống kê)
-        public static readonly Color MapCloseBack = Color.FromArgb(92, 16, 18);          // nâu đỏ (Đóng)
-        public static readonly Color MapLogoutBack = Color.FromArgb(18, 112, 28);        // xanh lá đậm (Đăng xuất)
+        public static Color MapOpenBillsBack { get { return Main; } }
+        public static Color MapStatsBack { get { return Main; } }
+        public static Color MapCloseBack { get { return T.Neutral; } }
+        public static Color MapLogoutBack { get { return T.Neutral; } }
 
         // G3 Gọi món (cột trái + Tìm kiếm):
-        public static readonly Color OrderCancelBack = Color.FromArgb(214, 16, 16);      // đỏ (Hủy hóa đơn)
-        public static readonly Color OrderDiscountBack = Color.FromArgb(98, 18, 18);     // nâu đỏ (Giảm giá)
-        public static readonly Color OrderMoveBack = Color.FromArgb(128, 124, 12);       // vàng ô liu (Chuyển bàn)
-        public static readonly Color OrderMergeBack = Color.FromArgb(20, 122, 116);      // xanh mòng két (Gộp bàn)
-        public static readonly Color OrderKitchenBack = Color.FromArgb(108, 18, 112);    // tím (Chế biến)
-        public static readonly Color OrderPayBack = Color.FromArgb(18, 146, 36);         // xanh lá (Thanh toán)
-        public static readonly Color OrderCloseBack = Color.FromArgb(228, 92, 18);       // cam (Đóng cửa sổ)
-        public static readonly Color OrderSearchBack = Color.FromArgb(20, 122, 116);     // xanh mòng két (Tìm kiếm)
-        public static readonly Color OrderCheckItemsBack = Color.FromArgb(24, 88, 152);  // xanh dương (Kiểm đồ)
+        public static Color OrderCancelBack { get { return T.Danger; } }
+        public static Color OrderDiscountBack { get { return Main; } }
+        public static Color OrderMoveBack { get { return Main; } }
+        public static Color OrderMergeBack { get { return Main; } }
+        public static Color OrderKitchenBack { get { return Main; } }
+        public static Color OrderPayBack { get { return T.Success; } }
+        public static Color OrderCloseBack { get { return T.Neutral; } }
+        public static Color OrderSearchBack { get { return Main; } }
+        public static Color OrderCheckItemsBack { get { return Main; } }
 
         // G9 Chọn bàn (chuyển/gộp — goc-chon-ban.jpg)
-        public static readonly Color PickTableBackground = Color.FromArgb(132, 64, 184); // nền tím
-        public static readonly Color PickRefreshBack = Color.FromArgb(12, 98, 18);       // xanh lá đậm (Làm mới)
-        public static readonly Color PickCancelBack = Color.FromArgb(204, 16, 16);       // đỏ (Hủy bỏ)
+        public static Color PickTableBackground { get { return Strong; } }
+        public static Color PickRefreshBack { get { return Main; } }
+        public static Color PickCancelBack { get { return T.Danger; } }
 
         // G8 Xác nhận thanh toán (goc-thanh-toan.jpg)
-        public static readonly Color PayBackground = Color.FromArgb(14, 56, 74);         // nền xanh đậm ngoài cùng
-        public static readonly Color PayHeaderBack = Color.FromArgb(84, 128, 158);       // dải tiêu đề XÁC NHẬN THANH TOÁN
-        public static readonly Color PayPanelBack = Color.FromArgb(84, 128, 158);        // khung giữa
-        public static readonly Color PayDenomBack = Color.FromArgb(14, 86, 18);          // xanh lá đậm mệnh giá & Đóng bill không in
-        public static readonly Color PayReadOnlyBoxBack = Color.FromArgb(224, 248, 252); // xanh nhạt Nợ cũ / Tiền hóa đơn
-        public static readonly Color PayTotalBoxBack = Color.FromArgb(255, 16, 12);      // đỏ tươi Tổng cộng
-        public static readonly Color PayBackspaceBack = Color.FromArgb(244, 138, 16);    // cam nút xóa lùi
-        public static readonly Color PayPrepaidBoxBack = Color.FromArgb(16, 138, 132);   // xanh ngọc Thẻ trả trước
-        public static readonly Color PayPrepaidCaptionBack = Color.FromArgb(14, 108, 104); // nhãn nút Thẻ trả trước
-        public static readonly Color PayPrepaidClearBack = Color.FromArgb(164, 14, 14);  // nút bỏ thẻ trả trước
-        public static readonly Color PayChangeBoxBack = Color.FromArgb(16, 186, 248);    // xanh sáng Trả lại
-        public static readonly Color PayTempPrintBack = Color.FromArgb(116, 114, 16);    // vàng ô liu In tạm tính
-        public static readonly Color PayClosePrintBack = Color.FromArgb(88, 18, 92);     // tím đậm Đóng bill và in
-        public static readonly Color PayCloseNoPrintBack = Color.FromArgb(14, 86, 18);   // xanh lá đậm Đóng bill không in
-        public static readonly Color PayCancelBack = Color.FromArgb(164, 14, 14);        // đỏ đậm Hủy bỏ
+        public static Color PayBackground { get { return Dark; } }
+        public static Color PayHeaderBack { get { return Main; } } // dải tiêu đề XÁC NHẬN THANH TOÁN
+        public static Color PayPanelBack { get { return Strong; } } // khung giữa
+        public static Color PayDenomBack { get { return Main; } }
+        public static Color PayReadOnlyBoxBack { get { return T.GridInputFill; } }
+        public static Color PayTotalBoxBack { get { return T.Text; } }
+        public static Color PayBackspaceBack { get { return T.Neutral; } }
+        public static Color PayPrepaidBoxBack { get { return Main; } }
+        public static Color PayPrepaidCaptionBack { get { return Strong; } } // nhãn nút Thẻ trả trước
+        public static Color PayPrepaidClearBack { get { return T.Danger; } } // nút bỏ thẻ trả trước
+        public static Color PayChangeBoxBack { get { return BlendColor(T.Surface, T.Primary, 0.35f); } }
+        public static Color PayTempPrintBack { get { return TempPrint; } }
+        public static Color PayClosePrintBack { get { return T.Success; } }
+        public static Color PayCloseNoPrintBack { get { return Main; } }
+        public static Color PayCancelBack { get { return T.Danger; } }
 
         // G10 Đang mở (goc-dang-mo.jpg) và hộp chọn số lượng Chuyển hóa đơn
-        public static readonly Color OpenBillTileBack = Color.FromArgb(24, 88, 84);      // xanh rêu đậm ô hóa đơn đang mở
-        public static readonly Color OpenBillCloseBack = Color.FromArgb(216, 18, 18);    // đỏ tươi nút Đóng
-        public static readonly Color TransferAllBack = Color.FromArgb(14, 92, 18);       // xanh lá đậm nút Tất cả (n)
-        public static readonly Color TransferOtherBack = Color.FromArgb(88, 18, 92);     // tím đậm nút Khác
+        public static Color OpenBillTileBack { get { return Main; } }
+        public static Color OpenBillCloseBack { get { return T.Neutral; } }
+        public static Color TransferAllBack { get { return Main; } }
+        public static Color TransferOtherBack { get { return Strong; } }
 
         // G10 Thống kê cảm ứng (goc-thong-ke.jpg)
-        public static readonly Color StatsBackground = Color.FromArgb(14, 56, 74);       // nền xanh đậm ngoài cùng
-        public static readonly Color StatsHeaderBack = Color.FromArgb(84, 128, 158);     // thanh tiêu đề THỐNG KÊ - TÀI KHOẢN
-        public static readonly Color StatsPillBack = Color.FromArgb(255, 255, 198);      // ô vàng kem ngày & ô tổng
-        public static readonly Color StatsPillFore = Color.FromArgb(156, 20, 20);        // chữ đỏ đậm trong ô tổng
-        public static readonly Color StatsTabActiveBack = Color.FromArgb(26, 132, 232);  // tab đang chọn (xanh dương sáng)
-        public static readonly Color StatsTabInactiveBack = Color.FromArgb(132, 134, 136); // tab không chọn (xám)
-        public static readonly Color StatsListSurface = Color.FromArgb(218, 218, 218);   // nền khung danh sách bên trái
-        public static readonly Color StatsBillTileBack = Color.FromArgb(24, 88, 84);     // ô hóa đơn trong danh sách 2x8
-        public static readonly Color StatsBillSelectedBack = Color.FromArgb(26, 114, 168); // ô hóa đơn đang chọn
-        public static readonly Color StatsTableHeaderBack = Color.FromArgb(44, 96, 128); // thanh tiêu đề cột tab Thu chi / Mặt hàng
-        public static readonly Color StatsPrintReportBack = Color.FromArgb(96, 18, 18);  // nâu đỏ đậm nút In báo cáo kết ca
-        public static readonly Color StatsReprintBack = Color.FromArgb(22, 112, 138);    // xanh ngọc đậm nút In lại khi bật
-        public static readonly Color StatsExitBack = Color.FromArgb(146, 20, 20);        // đỏ đậm nút Thoát
-        public static readonly Color StatsDateTodayBack = Color.FromArgb(24, 122, 52);   // nút Hôm nay trong hộp chọn ngày
-        public static readonly Color StatsDateSelectedBack = Color.FromArgb(26, 132, 232); // ngày đang chọn trong lịch cảm ứng
+        public static Color StatsBackground { get { return Dark; } }
+        public static Color StatsHeaderBack { get { return Main; } } // thanh tiêu đề THỐNG KÊ - TÀI KHOẢN
+        public static Color StatsPillBack { get { return T.GridInputFill; } }
+        public static Color StatsPillFore { get { return Main; } }
+        public static Color StatsTabActiveBack { get { return Main; } } // tab đang chọn
+        public static Color StatsTabInactiveBack { get { return T.Neutral; } } // tab không chọn
+        public static Color StatsListSurface { get { return T.Background; } } // nền khung danh sách bên trái
+        public static Color StatsBillTileBack { get { return Main; } } // ô hóa đơn trong danh sách 2x8
+        public static Color StatsBillSelectedBack { get { return T.Primary; } } // ô hóa đơn đang chọn
+        public static Color StatsTableHeaderBack { get { return Strong; } } // thanh tiêu đề cột tab Thu chi / Mặt hàng
+        public static Color StatsPrintReportBack { get { return Main; } }
+        public static Color StatsReprintBack { get { return Main; } }
+        public static Color StatsExitBack { get { return T.Neutral; } }
+        public static Color StatsDateTodayBack { get { return Strong; } } // nút Hôm nay trong hộp chọn ngày
+        public static Color StatsDateSelectedBack { get { return Main; } } // ngày đang chọn trong lịch cảm ứng
 
         // Menu chính cảm ứng (docs/specs/pos-cam-ung/menu-chinh.md)
-        public static readonly Color MenuBackground = Color.FromArgb(14, 56, 74);        // nền xanh đậm toàn màn hình
-        public static readonly Color MenuHeaderBack = Color.FromArgb(44, 96, 128);       // thanh tiêu đề trên
-        public static readonly Color MenuFooterBack = Color.FromArgb(24, 68, 92);        // thanh trạng thái dưới
-        public static readonly Color MenuFooterDivider = Color.FromArgb(84, 128, 158);   // đường ngăn thanh trạng thái
-        public static readonly Color MenuGroupBack = Color.FromArgb(30, 88, 124);        // nút nhóm cột trái (chưa chọn)
-        public static readonly Color MenuGroupSelectedBack = Color.FromArgb(216, 86, 20); // nút nhóm cột trái đang chọn (cam đậm)
-        public static readonly Color MenuSubPanelBack = Color.FromArgb(24, 72, 98);      // nền cột giữa chứa mục con
-        public static readonly Color MenuSubItemBack = Color.FromArgb(42, 108, 146);     // ô mục con lá
-        public static readonly Color MenuSubFolderBack = Color.FromArgb(28, 96, 106);    // ô thư mục con (Cơ sở dữ liệu..., nhóm báo cáo)
-        public static readonly Color MenuSubBackButtonBack = Color.FromArgb(116, 114, 16); // ô "..." quay lại cấp trên
-        public static readonly Color MenuActionServiceBack = Color.FromArgb(18, 134, 48); // nút Sử dụng dịch vụ
-        public static readonly Color MenuActionInventoryBack = Color.FromArgb(20, 122, 116); // nút Tồn kho
-        public static readonly Color MenuActionNoteBack = Color.FromArgb(164, 162, 12);  // nút Ghi chú
-        public static readonly Color MenuActionLogoutBack = Color.FromArgb(164, 14, 14); // nút Đăng xuất
-        public static readonly Color MenuHostHeaderBack = Color.FromArgb(44, 96, 128);   // thanh tiêu đề cửa sổ bọc màn desktop
-        public static readonly Color MenuHostExitBack = Color.FromArgb(164, 14, 14);     // nút Thoát của cửa sổ bọc màn desktop
+        public static Color MenuBackground { get { return Dark; } }
+        public static Color MenuHeaderBack { get { return Main; } } // thanh tiêu đề trên
+        public static Color MenuFooterBack { get { return Deep(0.68f); } } // thanh trạng thái dưới
+        public static Color MenuFooterDivider { get { return T.Border; } } // đường ngăn thanh trạng thái
+        public static Color MenuGroupBack { get { return Strong; } } // nút nhóm cột trái (chưa chọn)
+        public static Color MenuGroupSelectedBack { get { return T.Primary; } } // nút nhóm cột trái đang chọn
+        public static Color MenuSubPanelBack { get { return Deep(0.68f); } } // nền cột giữa chứa mục con
+        public static Color MenuSubItemBack { get { return Main; } } // ô mục con lá
+        public static Color MenuSubFolderBack { get { return Strong; } } // ô thư mục con (Cơ sở dữ liệu..., nhóm báo cáo)
+        public static Color MenuSubBackButtonBack { get { return T.Neutral; } } // ô "..." quay lại cấp trên
+        public static Color MenuActionServiceBack { get { return T.Success; } } // nút Sử dụng dịch vụ
+        public static Color MenuActionInventoryBack { get { return Main; } } // nút Tồn kho
+        public static Color MenuActionNoteBack { get { return Main; } } // nút Ghi chú
+        public static Color MenuActionLogoutBack { get { return T.Neutral; } } // nút Đăng xuất
+        public static Color MenuHostHeaderBack { get { return Main; } } // thanh tiêu đề cửa sổ bọc màn desktop
+        public static Color MenuHostExitBack { get { return T.Neutral; } } // nút Thoát của cửa sổ bọc màn desktop
 
         // Cảnh báo hóa đơn mở từ ngày cũ (goc-canh-bao-ngay-cu.jpg)
-        public static readonly Color WarningDialogHeaderBack = Color.FromArgb(108, 146, 182);
+        public static Color WarningDialogHeaderBack { get { return Main; } }
         public static readonly Color WarningDialogTitleFore = Color.FromArgb(248, 212, 32);
-        public static readonly Color WarningDialogBodyBack = Color.FromArgb(44, 108, 156);
+        public static Color WarningDialogBodyBack { get { return Strong; } }
 
         // G4 Sửa dòng (goc-sua-dong.jpg), G5 Bàn phím số (goc-ban-phim-so.jpg), G7 Giảm giá nhóm (goc-giam-gia-nhom.jpg)
-        public static readonly Color DarkRedBannerBack = Color.FromArgb(128, 8, 8);      // tiêu đề đỏ đậm
-        public static readonly Color GroupFrameBorder = Color.FromArgb(136, 180, 214);   // viền khung THAY ĐỔI SỐ LƯỢNG
-        public static readonly Color LineEditPlusBack = Color.FromArgb(14, 92, 18);      // xanh lá đậm +1..+4, + Số khác, Đặt SL, Thực hiện
-        public static readonly Color LineEditMinusBack = Color.FromArgb(216, 86, 20);    // cam đỏ -1..-4, -Số khác
-        public static readonly Color LineEditPriceBack = Color.FromArgb(18, 92, 88);     // xanh mòng két đậm Đổi giá
-        public static readonly Color LineEditTransferBack = Color.FromArgb(88, 18, 92);  // tím đậm Chuyển hóa đơn
-        public static readonly Color LineEditNoteBack = Color.FromArgb(146, 148, 14);    // vàng ô liu Sửa ghi chú
-        public static readonly Color LineEditDiscountBack = Color.FromArgb(12, 18, 134); // xanh dương đậm Giảm giá
-        public static readonly Color LineEditCancelBack = Color.FromArgb(216, 16, 16);   // đỏ tươi Hủy bỏ
-        public static readonly Color NumpadHeaderBack = Color.FromArgb(112, 62, 14);     // nâu tiêu đề bàn phím số
-        public static readonly Color NumpadKeyBack = Color.FromArgb(30, 88, 108);        // xanh đen phím số
-        public static readonly Color NumpadBackspaceBack = Color.FromArgb(228, 96, 22);  // cam phím xóa lùi
-        public static readonly Color NumpadOkBack = Color.FromArgb(14, 92, 18);          // xanh lá đậm phím đồng ý
-        public static readonly Color NumpadCancelBack = Color.FromArgb(164, 14, 14);     // đỏ đậm phím Hủy bỏ
+        public static Color DialogBannerBack { get { return Main; } }
+        public static Color GroupFrameBorder { get { return T.Border; } } // viền khung THAY ĐỔI SỐ LƯỢNG
+        public static Color LineEditPlusBack { get { return T.Success; } }
+        public static Color LineEditMinusBack { get { return T.Neutral; } }
+        public static Color LineEditPriceBack { get { return Main; } }
+        public static Color LineEditTransferBack { get { return Main; } }
+        public static Color LineEditNoteBack { get { return Main; } }
+        public static Color LineEditDiscountBack { get { return Main; } }
+        public static Color LineEditCancelBack { get { return T.Danger; } }
+        public static Color NumpadHeaderBack { get { return Main; } }
+        public static Color NumpadKeyBack { get { return Strong; } }
+        public static Color NumpadBackspaceBack { get { return T.Neutral; } }
+        public static Color NumpadOkBack { get { return T.Success; } }
+        public static Color NumpadCancelBack { get { return T.Danger; } }
 
         // Nút chung và bàn phím cảm ứng
-        public static readonly Color PrimaryButtonBack = Color.FromArgb(25, 118, 210);
-        public static readonly Color SuccessButtonBack = Color.FromArgb(24, 134, 48);
-        public static readonly Color DangerButtonBack = Color.FromArgb(196, 32, 32);
-        public static readonly Color WarningButtonBack = Color.FromArgb(212, 122, 18);
-        public static readonly Color NeutralButtonBack = Color.FromArgb(72, 92, 116);
-        public static readonly Color PagerButtonBack = Color.FromArgb(22, 68, 108);
-        public static readonly Color PagerButtonDisabledBack = Color.FromArgb(78, 126, 166);
-        public static readonly Color GearButtonBack = Color.FromArgb(40, 86, 126);
+        public static Color PrimaryButtonBack { get { return Main; } }
+        public static Color SuccessButtonBack { get { return T.Success; } }
+        public static Color DangerButtonBack { get { return T.Danger; } }
+        public static Color WarningButtonBack { get { return T.Neutral; } }
+        public static Color NeutralButtonBack { get { return T.Neutral; } }
+        public static Color PagerButtonBack { get { return Strong; } }
+        public static Color PagerButtonDisabledBack { get { return BlendColor(T.Neutral, T.Surface, 0.35f); } }
+        public static Color GearButtonBack { get { return Strong; } }
 
         // Hộp "Thiết lập cột hiển thị" (banh-rang.md) và hộp chọn 48 màu
-        public static readonly Color ChooserBackground = Color.FromArgb(14, 56, 74);
-        public static readonly Color ChooserHeaderBack = Color.FromArgb(44, 96, 128);
-        public static readonly Color ChooserListSurface = Color.FromArgb(24, 72, 98);
-        public static readonly Color ChooserListHeaderBack = Color.FromArgb(34, 86, 118);
-        public static readonly Color ChooserColTileBack = Color.FromArgb(42, 108, 146);
-        public static readonly Color ChooserColSelectedBack = Color.FromArgb(216, 110, 22);
-        public static readonly Color ChooserFormatPanelBack = Color.FromArgb(20, 68, 92);
-        public static readonly Color ChooserPreviewSurface = Color.FromArgb(56, 122, 174);
-        public static readonly Color ChooserActionBack = Color.FromArgb(30, 96, 138);
-        public static readonly Color ChooserActiveToggleBack = Color.FromArgb(24, 134, 48);
-        public static readonly Color ChooserRemoveBack = Color.FromArgb(182, 86, 20);
-        public static readonly Color ChooserRemoveAllBack = Color.FromArgb(156, 28, 28);
-        public static readonly Color ChooserFormatBtnBack = Color.FromArgb(108, 36, 124);
-        public static readonly Color ChooserUpdateBack = Color.FromArgb(18, 134, 42);
-        public static readonly Color ChooserExitBack = Color.FromArgb(164, 18, 18);
-        public static readonly Color ColorDialogBack = Color.FromArgb(24, 64, 88);
+        public static Color ChooserBackground { get { return Dark; } }
+        public static Color ChooserHeaderBack { get { return Main; } }
+        public static Color ChooserListSurface { get { return Deep(0.68f); } }
+        public static Color ChooserListHeaderBack { get { return Strong; } }
+        public static Color ChooserColTileBack { get { return Main; } }
+        public static Color ChooserColSelectedBack { get { return T.Primary; } }
+        public static Color ChooserFormatPanelBack { get { return Deep(0.68f); } }
+        public static Color ChooserPreviewSurface { get { return Strong; } }
+        public static Color ChooserActionBack { get { return Main; } }
+        public static Color ChooserActiveToggleBack { get { return T.Success; } }
+        public static Color ChooserRemoveBack { get { return T.Neutral; } }
+        public static Color ChooserRemoveAllBack { get { return T.Danger; } }
+        public static Color ChooserFormatBtnBack { get { return Main; } }
+        public static Color ChooserUpdateBack { get { return T.Success; } }
+        public static Color ChooserExitBack { get { return T.Neutral; } }
+        public static Color ColorDialogBack { get { return Dark; } }
 
         // Đúng 48 màu theo thứ tự gốc trong banh-rang.md §2
         public static readonly Color[] GridColorChoices =
@@ -206,12 +227,12 @@ namespace Kazuko_FnB.Theme
             Color.FromArgb(0xFF, 0xC0, 0xFF), Color.FromArgb(0xC0, 0xC0, 0xFF), Color.FromArgb(0xC0, 0xFF, 0xFF), Color.FromArgb(0xC0, 0xFF, 0xC0),
             Color.FromArgb(0xFF, 0xFF, 0xC0), Color.FromArgb(0xFF, 0xE0, 0xC0), Color.FromArgb(0xFF, 0xC0, 0xC0), Color.FromArgb(0xFF, 0xFF, 0xFF)
         };
-        public static readonly Color KeyButtonBack = Color.FromArgb(238, 243, 249);
-        public static readonly Color KeyButtonPressedBack = Color.FromArgb(188, 212, 238);
-        public static readonly Color KeyAccentBack = Color.FromArgb(214, 226, 240);
-        public static readonly Color InputSurface = Color.FromArgb(255, 255, 255);
-        public static readonly Color BorderColor = Color.FromArgb(220, 228, 236);
-        public static readonly Color ButtonLightBorder = Color.FromArgb(228, 234, 240);
+        public static Color KeyButtonBack { get { return T.Background; } }
+        public static Color KeyButtonPressedBack { get { return BlendColor(T.Surface, T.Primary, 0.35f); } }
+        public static Color KeyAccentBack { get { return T.GridInputFill; } }
+        public static Color InputSurface { get { return T.GridEditingFill; } }
+        public static Color BorderColor { get { return T.Border; } }
+        public static Color ButtonLightBorder { get { return T.Border; } }
 
         // Bo góc và viền nút phẳng dùng chung cho POS cảm ứng
         public const int ButtonCornerRadius = 10;
@@ -222,14 +243,14 @@ namespace Kazuko_FnB.Theme
         public const int TileCornerRadius = 8;
         public const float TileBorderWidthPx = 2f;
 
-        public static readonly Color BillFrameBorderColor = Color.FromArgb(172, 190, 208);
+        public static Color BillFrameBorderColor { get { return T.Border; } }
 
         // Chữ
-        public static readonly Color TextDark = Color.FromArgb(22, 32, 46);
-        public static readonly Color TextMuted = Color.FromArgb(88, 102, 120);
-        public static readonly Color TextLight = Color.FromArgb(255, 255, 255);
-        public static readonly Color TotalHighlightFore = Color.FromArgb(186, 22, 22);
-        public static readonly Color PromoFore = Color.FromArgb(24, 122, 52);
+        public static Color TextDark { get { return T.Text; } }
+        public static Color TextMuted { get { return T.TextMuted; } }
+        public static Color TextLight { get { return T.OnPrimary; } }
+        public static Color TotalHighlightFore { get { return T.Danger; } }
+        public static Color PromoFore { get { return T.Success; } }
 
         /// <summary>Màu nền ô bàn theo trạng thái từ TableService (giống quy tắc xác định trạng thái của TableMapView).</summary>
         public static Color ResolveTableBackColor(TableStatus status)

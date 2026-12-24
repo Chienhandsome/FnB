@@ -228,7 +228,7 @@ namespace Kazuko_FnB.UI.Touch
                 _keypadPanel.Controls.Add(btn);
             }
 
-            SetupActionBtn(_btnUseAll, TouchPalette.PayClosePrintBack);
+            SetupActionBtn(_btnUseAll, TouchPalette.PrimaryButtonBack);
             _btnUseAll.Click += delegate { UseAll(); };
 
             SetupActionBtn(_btnAccept, TouchPalette.PayDenomBack);

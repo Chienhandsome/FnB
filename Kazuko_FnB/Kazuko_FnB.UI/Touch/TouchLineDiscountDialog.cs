@@ -193,7 +193,7 @@ namespace Kazuko_FnB.UI.Touch
             btn.FillColor = TouchPalette.InputSurface;
             btn.ForeColor = TouchPalette.TextDark;
             btn.BorderColor = TouchPalette.PrimaryButtonBack;
-            btn.SelectedBorderColor = TouchPalette.WarningButtonBack;
+            btn.SelectedBorderColor = TouchPalette.SelectedOnLightBorder;
         }
 
         private void SelectField(bool editRate)

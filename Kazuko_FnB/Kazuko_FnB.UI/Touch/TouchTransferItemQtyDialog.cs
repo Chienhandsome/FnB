@@ -113,11 +113,11 @@ namespace Kazuko_FnB.UI.Touch
         {
             string qtyText = NumberInput.FormatForDisplay(_currentQty, 2, true);
 
-            _header.BackColor = TouchPalette.DarkRedBannerBack;
+            _header.BackColor = TouchPalette.DialogBannerBack;
             _lblTitle.Text = "CHUYỂN HÓA ĐƠN: " + _itemName.ToUpper();
             _lblTitle.Font = _titleFont;
             _lblTitle.ForeColor = TouchPalette.TextLight;
-            _lblTitle.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.BackColor = TouchPalette.DialogBannerBack;
             _lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             _lblTitle.AutoEllipsis = true;
             _header.Controls.Add(_lblTitle);

@@ -1,6 +1,7 @@
 # POS cảm ứng — giao diện
 
-Màu theo bản gốc, khai báo thành một bảng màu cảm ứng trong `Theme/` (màn hình không ghi màu cứng).
+Màu theo bảng màu đang chọn (mặc định Kivaro, từ 24/12/2026, thay cho màu bản gốc), khai báo ở `Theme/TouchPalette.cs`; màn hình không ghi màu cứng.
+Quy ước: xanh ngọc = thao tác thường, xanh lá = thanh toán/đồng ý, đỏ = hủy/xóa, xám = đóng/thoát, tím = in tạm tính (bảng màu Tím Oải Hương dùng cam để không lẫn với bàn có khách).
 Co giãn theo độ phân giải; không có thanh cuộn kiểu Windows, cuộn bằng thanh to hoặc vuốt.
 
 ## G1. Đăng nhập
@@ -8,7 +9,7 @@ Tài khoản, mật khẩu, nút gọi bàn phím ảo, "Ghi nhớ mật khẩu"
 nút tắt, phiên bản và tên CSDL. Ba kiểu nhập của gốc (mã PIN, mật khẩu, thẻ): mốc 1 chỉ làm mật khẩu.
 
 ## G2. Sơ đồ bàn
-- Nền xanh. Lưới bàn 3 cột, ô lớn: đỏ = có khách, tím = đã in tạm tính, xám = trống.
+- Nền sáng. Lưới bàn 3 cột, ô lớn: xanh ngọc = có khách, tím = đã in tạm tính, trắng = trống.
 - Cột phải: tên người dùng; nút khu vực (màu `DKHUVUC.MAUSAC`); Đang mở, Thống kê, Đóng, Đăng xuất.
 - Tự làm mới 20 giây.
 
@@ -38,11 +39,11 @@ Bốn ô %: Đồ ăn, Đồ uống, Dịch vụ, Đồ khác; Thực hiện, H�
 
 ## G8. Xác nhận thanh toán
 - Trái: mệnh giá 10.000, 20.000, 50.000, 100.000, 200.000, 500.000, 1.000.000.
-- Giữa: Nợ cũ, Tiền hóa đơn, Tổng cộng (đỏ), Khách đưa (có nút xóa lùi), Thẻ ATM/Visa, Thẻ trả trước, Trả lại.
+- Giữa: Nợ cũ, Tiền hóa đơn, Tổng cộng (nền đậm nhất), Khách đưa (có nút xóa lùi), Thẻ ATM/Visa, Thẻ trả trước, Trả lại.
 - Phải: bàn phím số; In tạm tính, Đóng bill và in, Đóng bill không in, Hủy bỏ.
 
 ## G9. Chọn bàn (chuyển/gộp)
-Như G2, nền tím, cột phải: khu vực, Làm mới, Hủy bỏ.
+Như G2, nền xanh ngọc đậm để phân biệt với sơ đồ bàn, cột phải: khu vực, Làm mới, Hủy bỏ.
 
 ## G10. Mốc 2
 Đang mở: tiêu đề "Danh sách các hóa đơn chưa thanh toán", ô 2 cột (bàn, tiền), nút Đóng.
@@ -71,6 +72,6 @@ Hủy hóa đơn, ghi chú, đổi giá, giảm giá dòng, chuyển hóa đơn,
 
 ## Kiểu nút nổi 3D (Chiến duyệt 11/12, phương án A)
 
-Khác bản gốc về kiểu vẽ, giữ nguyên màu từng chức năng và bố cục. Nút, ô món, ô bàn, nút lật trang: viền sáng theo màu
+Khác bản gốc về kiểu vẽ, giữ nguyên bố cục. Nút, ô món, ô bàn, nút lật trang: viền sáng theo màu
 của chính nó, cạnh dưới đậm, bóng mềm, bấm thì lún; ô đang chọn viền vàng dày. Dòng món, dòng bảng giữ phẳng. Khung
 hóa đơn và ô tổng tiền có viền, bóng nhẹ. Vẽ chung ở `Touch/Touch3DSurface.cs`.

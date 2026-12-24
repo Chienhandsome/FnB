@@ -23,4 +23,4 @@ Spec [theo-kivaro](../specs/theo-kivaro/index.md), Chiến duyệt 24/12/2026. C
 
 ## Lưu ý
 - Bản Debug (F5) không khóa. Muốn thử: đặt `KAZUKO_LICENSE_ENFORCE=1` và `KIVARO_KEY_URL`.
-- Phiên bản hiện trong app vẫn 1.0.0.0 (AssemblyInfo), không theo số của bộ cài. Bộ cài chưa có chữ ký số.
+- Số phiên bản chỉ sửa ở `AppVersion.Number` (`Kazuko_FnB.UI/Properties/AssemblyInfo.cs`); bộ cài đọc từ exe. Xem [sua-ban-cai-1-1-1](sua-ban-cai-1-1-1.md). Bộ cài chưa có chữ ký số.

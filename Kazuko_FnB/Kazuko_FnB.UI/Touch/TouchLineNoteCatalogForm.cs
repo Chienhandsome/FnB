@@ -137,7 +137,7 @@ namespace Kazuko_FnB.UI.Touch
 
             _lblTitle.Font = _titleFont;
             _lblTitle.ForeColor = TouchPalette.TextLight;
-            _lblTitle.BackColor = TouchPalette.DarkRedBannerBack;
+            _lblTitle.BackColor = TouchPalette.DialogBannerBack;
             _lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             _lblTitle.AutoEllipsis = true;
             _header.Controls.Add(_lblTitle);
@@ -281,7 +281,7 @@ namespace Kazuko_FnB.UI.Touch
             var rf = new RectangleF(1f, 1f, Math.Max(2f, _header.ClientSize.Width - 2.5f), Math.Max(2f, _header.ClientSize.Height - 2.5f));
             using (GraphicsPath path = Draw.Rounded(rf, 6f * s))
             {
-                using (var br = new SolidBrush(TouchPalette.DarkRedBannerBack))
+                using (var br = new SolidBrush(TouchPalette.DialogBannerBack))
                     g.FillPath(br, path);
                 using (var pen = new Pen(TouchPalette.ButtonLightBorder, 1.2f * s))
                     g.DrawPath(pen, path);
