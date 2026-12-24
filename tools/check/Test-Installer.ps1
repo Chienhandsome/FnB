@@ -2,12 +2,13 @@
 Kiểm quy trình cài/gỡ của bộ cài Inno Setup: chụp trạng thái máy trước, sau cài, sau gỡ; so sánh.
 Dùng: tools\check\Test-Installer.ps1 -Installer <Setup.exe> [-InstallDir <thư mục thử>] [-Watch <thư mục dữ liệu cần theo dõi>]
 Kết quả: ĐẠT khi sau khi gỡ không còn gì khác trạng thái trước (trừ mục khai báo -Allow).
+Chạy khi tài khoản Windows này chưa có CSDL: có CSDL thì trình gỡ hỏi tài khoản quản trị và chờ người bấm.
 Chạy trên máy thật: bộ cài thay đổi registry/tường lửa; dữ liệu thật nên sao lưu trước.
 #>
 param(
     [Parameter(Mandatory)][string]$Installer,
     [string]$InstallDir = 'D:\Working\fnb-agy-work\installer-test',
-    [string[]]$Watch = @("$env:ProgramData\KazukoFnB", "$env:LOCALAPPDATA\KazukoFnB", "$env:APPDATA\KazukoFnB"),
+    [string[]]$Watch = @("$env:ProgramData\Kivaro FnB", "$env:LOCALAPPDATA\Kivaro FnB", "$env:APPDATA\Kivaro FnB"),
     [string[]]$Allow = @(),
     [string]$OutDir = (Join-Path ([IO.Path]::GetTempPath()) 'installer-test')
 )

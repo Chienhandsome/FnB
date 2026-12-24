@@ -1,5 +1,7 @@
 # Bộ cài đặt (Setup.exe)
 
+> Từ 24/12/2026 bộ cài đổi tên thành Kivaro FnB (`installer/KivaroFnB.iss`), xem [theo-kivaro](theo-kivaro.md). Phần dưới là lịch sử.
+
 Ngày 29/11/2026. Base: main 08a22e5. Chưa commit (chờ Chiến bảo).
 
 ## Đã làm

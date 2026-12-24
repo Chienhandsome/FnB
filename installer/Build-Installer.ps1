@@ -1,6 +1,6 @@
-﻿# Build bộ cài KAZUKO F&B: MSBuild Release (x86 qua Prefer32Bit) rồi Inno Setup.
+﻿# Build bộ cài Kivaro FnB: MSBuild Release (x86 qua Prefer32Bit) rồi Inno Setup.
 # Cách dùng: .\installer\Build-Installer.ps1 [-Version 1.0.0] [-SkipBuild]
-# Kết quả: installer\Output\KazukoFnB-Setup-<Version>.exe
+# Kết quả: installer\Output\KivaroFnB-Setup-<Version>.exe
 param(
     [string]$Version = "1.0.0",
     [switch]$SkipBuild
@@ -40,6 +40,6 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Chưa cài Inno Setup 6 (winget install JRSoftware.InnoSetup)." }
 
-& $iscc "/DAppVersion=$Version" "/DSourceDir=$stage" (Join-Path $PSScriptRoot "KazukoFnB.iss")
+& $iscc "/DAppVersion=$Version" "/DSourceDir=$stage" (Join-Path $PSScriptRoot "KivaroFnB.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup thất bại." }
-Get-ChildItem (Join-Path $PSScriptRoot "Output\KazukoFnB-Setup-$Version.exe") | Select-Object FullName, Length
+Get-ChildItem (Join-Path $PSScriptRoot "Output\KivaroFnB-Setup-$Version.exe") | Select-Object FullName, Length

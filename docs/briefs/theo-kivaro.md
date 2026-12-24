@@ -1,29 +1,26 @@
 # Brief: Chuyển sang Kivaro FnB
 
-24/12/2026, base `3cce3bc`. Spec [theo-kivaro](../specs/theo-kivaro/index.md): **Chiến duyệt 24/12**; đợt 1 (`b763fc9`), 2 (`54a2552`), 3 (`5d40d96`) đã lên main; dừng chờ hẹn thử máy chủ thật.
+Spec [theo-kivaro](../specs/theo-kivaro/index.md), Chiến duyệt 24/12/2026. Cả 5 đợt đã lên main: 1 `b763fc9`, 2 `54a2552`, 3 `5d40d96`, 4 `4b8e23e`, 5 `8660fc1`. Đợt 1 agy viết, từ đợt 2 Claude viết. Chưa có khách nào nên bỏ hẳn mã KZ1.
 
-- Chiến chốt: theo Kivaro toàn bộ; chưa có khách nào nên bỏ hẳn mã KZ1.
-- Đã thử `KivaroKey.cs` nguyên bản với số liệu KV §11, không gọi mạng: đúng mã máy, key mẫu hợp lệ 25/12/2026 và khóa 03/02/2027, sửa 1 ký tự và sai phần mềm đều bị từ chối.
-- Logo đã tải từ kivarosoft.tech vào `DONG_BO_KIVARO/logo/`; ảnh mẫu các màn ở `DONG_BO_KIVARO/man-mau/`.
-- Còn: ảnh nền đăng nhập FnB (nếu có), đợt 4 và 5, thử máy chủ thật (dòng 8, 9, 10, 13 của KV §10).
-- Chưa kiểm: máy chủ `admin.kivarosoft.tech` (chưa gọi lần nào).
+## Đã có
+- **Key, dùng thử (1):** `KivaroKey`, mốc 7 ngày lưu 3 nơi (tệp chung, HKCU, CSDL), `LicenseGate`.
+- **Màn (2):** khai báo, chờ kích hoạt, dán key, khóa, nhắc hạn; desktop và cảm ứng. Khóa thì order điện thoại, KDS, TV trả 503.
+- **Dữ liệu (3):** nút Xuất dữ liệu ở màn khóa; điền thông tin cửa hàng vào cấu hình còn trống.
+- **Thương hiệu (4):** tên, logo, bảng màu Kivaro mặc định, nút phẳng; tiền `12,000` (gõ chấm hay phẩy vẫn là dấu thập phân); cổng 8240–8260 tự nhảy; chân hóa đơn "Powered by KIVARO"; câu lỗi bỏ chữ kỹ thuật, chi tiết ở `%LOCALAPPDATA%\Kivaro FnB\Logs`.
+- **Bộ cài (5):** `installer/KivaroFnB.iss`, AppId `{E83A74E9-…}` **không bao giờ đổi**; `SafetyBackup` sao lưu trước khi nâng cấp cột và trước khi gỡ; `SingleInstance` mỗi chế độ mở một lần; app đang chạy thì không cho cài đè hoặc gỡ.
 
-## Đợt 1 (24/12, `b763fc9`, agy viết 1 vòng, Claude kiểm)
+## Đã kiểm
+- Key trên bản Release đã làm rối (AC26): số liệu KV §11 đúng, bỏ qua `KIVARO_KEY_URL`/`KIVARO_KEY_XML`. Máy chủ giả đủ trạng thái (đợt 1, 2). Xuất dữ liệu đối chiếu lệch 0 trên 2 bản chép DB.
+- 10 mẫu hóa đơn dựng bằng dữ liệu thật: chân hóa đơn 1 lần, tiền đúng dạng.
+- Bộ cài 1.1.0: cài/gỡ sạch (`Test-Installer.ps1` ĐẠT); cài đè giữ cấu hình và CSDL; bấm Đóng hoặc sai mật khẩu thì không gỡ (AC25); đúng thì có tệp `.gbk`; mở lần hai đưa cửa sổ lên; sao lưu lỗi thì không nâng cấp cột.
 
-- Có: `KivaroKey` (theo mẫu, đổi sang Newtonsoft, ghi tệp nguyên tử, khóa liên tiến trình), `TrialStore`/`TrialRules` 7 ngày lưu 3 nơi, `LicenseGate` theo bảng trạng thái, thư mục `Kivaro FnB` thay `KAZUKO FnB`/`KazukoFnB`. Bỏ KZ1 và `tools/license`.
-- Đã chạy trên DLL build, PowerShell 32-bit: AC1–4 với số liệu KV §11; máy chủ giả 127.0.0.1 đủ PENDING/ACTIVE/REVOKED/UNKNOWN, trang HTML, JSON lạ, 429, key MANUAL (12/12 đạt); mốc dùng thử và AC19 trên bản chép DB (9/9 đạt).
-- Chưa kiểm: selftest mới `KivaroKeyTests` đã viết nhưng chưa chạy (chờ Chiến đồng ý); chưa bấm tay; HKCU chưa thử ghi thật.
-- Bộ cài vẫn dùng tên và thư mục cũ tới đợt 5: **không phát hành bộ cài trước đó**.
-- Chiến chốt 24/12: từ đợt 2 Claude tự viết code, không giao agy.
+## Chưa kiểm
+- Máy chủ thật (KV §10 dòng 8, 9, 10, 13): cần hẹn. Chưa gọi lần nào.
+- Selftest: đã sửa kỳ vọng theo dạng tiền mới, chưa chạy.
+- Cổng 8240 bận nhảy 8241 khi chạy thật (AC24, cần quyền quản trị); cài chung máy với Kivaro Bán hàng (AC15); mở lần hai khi app đang ở khay.
+- Bấm tay toàn app; màn 150%; khôi phục từ bản đã xuất; dữ liệu rất lớn; KV §9 "chức năng đã tắt ẩn hẳn" chưa soát hết.
 
-## Đợt 2 (24/12, `54a2552`, Claude viết)
-
-- Có: màn khai báo, chờ kích hoạt, dán key, màn khóa, nhắc hạn (desktop và cảm ứng); khóa thì order điện thoại, KDS, TV trả 503. Đang sao lưu, khôi phục, tính lại giá thì chờ xong mới khóa (`IBusyForm`).
-- Đã chạy bằng máy chủ giả: khai báo, chờ, kích hoạt, khóa, mở khóa, chữ đang gõ còn nguyên; đã xem ảnh các màn.
-- Bản Debug (F5) không khóa, không nhắc. Muốn thử: đặt `KAZUKO_LICENSE_ENFORCE=1` và `KIVARO_KEY_URL`.
-
-## Đợt 3 (24/12, `5d40d96`, Claude viết)
-
-- Có: nút Xuất dữ liệu ở màn khóa (bản sao `.gbk` kèm tệp phụ, 9 tệp Excel); điền thông tin cửa hàng vào ô cấu hình còn trống hoặc còn chữ mẫu; mã số thuế ở dòng ẩn, điền sẵn khi tạo cấu hình HĐĐT.
-- Đối chiếu trên 2 bản chép DB: tồn kho, công nợ, hóa đơn (đầu phiếu, chi tiết), thu chi lệch 0. Sai mật khẩu hoặc không phải quản trị thì không xuất; hỏng một tệp thì báo tên tệp.
-- Chưa kiểm: selftest (`KivaroKeyTests`, `RegistrationTests`, `ShopInfoTests`); bấm tay nút Xuất và ô mã số thuế HĐĐT; Chọn dữ liệu rồi mở lại app; nhắc hằng ngày; màn 150%; khôi phục lại từ bản sao đã xuất; dữ liệu rất lớn.
+## Lưu ý
+- Bản Debug (F5) không khóa. Muốn thử: đặt `KAZUKO_LICENSE_ENFORCE=1` và `KIVARO_KEY_URL`.
+- Phiên bản hiện trong app vẫn 1.0.0.0 (AssemblyInfo), không theo số của bộ cài. Bộ cài chưa có chữ ký số.
+- `Assets/login-bg.png` không còn dùng, chỉ còn vì csproj liệt kê.
