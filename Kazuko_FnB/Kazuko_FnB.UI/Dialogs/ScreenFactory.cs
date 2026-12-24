@@ -21,6 +21,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "admin.wipe", session => new DataWipeDialog(session) },
                 { "admin.users", session => new UserManagerDialog(session) },
                 { "admin.themes", session => new ThemeChooserDialog(session) },
+                { ServerModeDialog.MenuId, session => new ServerModeDialog(session) },
                 { "admin.areaprinters", session => new PrinterSetupDialog(session) },
                 // Phiếu thu / Phiếu chi dựng từ layout gốc (docs/specs/phieu-thu-chi.md).
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },

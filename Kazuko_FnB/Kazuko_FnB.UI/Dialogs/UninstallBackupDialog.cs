@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -62,9 +63,19 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             string path = (settings.DatabasePath ?? "").Trim();
             if (path.Length == 0 || !File.Exists(path))
-                return ExitContinue;
+                return RemoveServer();
             using (var dialog = new UninstallBackupDialog(path, settings.UserName))
-                return dialog.ShowDialog() == DialogResult.OK ? ExitContinue : ExitStop;
+                return dialog.ShowDialog() == DialogResult.OK ? RemoveServer() : ExitStop;
+        }
+
+        /// <summary>Máy đang là máy chủ thì gỡ dịch vụ và luật tường lửa trước (hỏi quyền quản trị); chưa gỡ được thì dừng.</summary>
+        private static int RemoveServer()
+        {
+            ServerModeResult result = new ServerModeService().RemoveForUninstall();
+            if (result.Success)
+                return ExitContinue;
+            Msg.Warning(null, "Chưa gỡ phần mềm. " + result.Message);
+            return ExitStop;
         }
 
         private void AddRow(string label, TextBox box, int left, int x, int y, int w, float s)

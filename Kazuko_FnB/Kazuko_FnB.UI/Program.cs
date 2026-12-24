@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI;
 using Kazuko_FnB.Domain;
@@ -35,6 +36,20 @@ namespace Kazuko_FnB
             if (Array.IndexOf(args, EInvoiceProviderRegistry.TestServerFlag) >= 0)
                 EInvoiceProviderRegistry.TestServer = true;
             EInvoiceProviderCommon.AmountWords = No1Lib.Sys.DocSo.ToVndWords;
+
+            int? serverCommand = ServerModeService.RunCommand(args); // tiến trình quyền quản trị: bật, tắt máy chủ
+            if (serverCommand.HasValue)
+                return serverCommand.Value;
+            try
+            {
+                ServerModeStore.Apply();
+            }
+            catch (InvalidDataException ex)
+            {
+                // Mở nhúng trong khi dịch vụ đang giữ dữ liệu là sai: dừng và nói rõ.
+                MessageBox.Show(ex.Message, AppBrand.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return 1;
+            }
 
             if (args.Length >= 2 && args[0] == "--db-smoke")
                 return RunDbSmoke(args);

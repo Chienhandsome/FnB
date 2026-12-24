@@ -132,9 +132,7 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(databasePath))
                 throw new ArgumentException("Thiếu đường dẫn CSDL.", "databasePath");
-            string full = Path.GetFullPath(databasePath.Trim());
-            string dir = Path.GetDirectoryName(full) ?? "";
-            return Path.Combine(dir, Path.GetFileNameWithoutExtension(full) + Suffix + ".FDB");
+            return DataLocation.Parse(databasePath).Companion(Suffix).ToString();
         }
 
         /// <summary>Tên file sao lưu đi kèm: "X.gbk" → "X_APPFOOD.gbk".</summary>
@@ -153,7 +151,7 @@ namespace Kazuko_FnB.Data
             {
                 try
                 {
-                    if (!File.Exists(path))
+                    if (!DataLocation.Exists(path))
                         FbConnection.CreateDatabase(KazukoConnection.BuildConnectionString(path), 8192, true, false);
                     using (FbConnection conn = KazukoConnection.Open(path))
                     {

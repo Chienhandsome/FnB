@@ -187,7 +187,7 @@ namespace Kazuko_FnB.UI
             RunChild(delegate
             {
                 string db = LicenseMonitor.Settings == null ? "" : LicenseMonitor.Settings.DatabasePath;
-                if (!File.Exists(db ?? ""))
+                if (!Data.DataLocation.CanTryOpen(db))
                 {
                     Msg.Warning(this, "Chưa có dữ liệu để xuất. Hãy bấm Chọn dữ liệu trước.");
                     return;

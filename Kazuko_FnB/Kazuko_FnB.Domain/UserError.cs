@@ -53,6 +53,9 @@ namespace Kazuko_FnB.Domain
                 return "Có ô nhập quá dài. Hãy rút ngắn lại.";
             if (Has(detail, "user name and password"))
                 return "Tài khoản kết nối dữ liệu chưa đúng.";
+            if (Has(detail, "network request") || Has(detail, "335544721") || Has(detail, "connection shutdown")
+                || Has(detail, "data from the connection") || Has(detail, "data to the connection"))
+                return "Không kết nối được tới máy chủ dữ liệu. Hãy kiểm tra máy chủ đang bật và mạng, rồi thử lại.";
             return "Không làm việc được với tệp dữ liệu. Hãy kiểm tra tệp còn ở chỗ cũ và không bị phần mềm khác mở, rồi thử lại.";
         }
 

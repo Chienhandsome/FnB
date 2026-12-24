@@ -167,6 +167,8 @@ namespace Kazuko_FnB.Services
         /// <summary>Sao lưu CSDL đang mở ra tệp .gbk (hoặc đường dẫn tệp tạm chính xác khi ensureGbkExtension = false).</summary>
         public DatabaseOperationResult Backup(string sourceDatabasePath, string rawBackupPath, bool ensureGbkExtension = true)
         {
+            if (DataLocation.IsRemotePath(sourceDatabasePath))
+                return DatabaseOperationResult.Fail("Chỉ làm được ở máy chủ.");
             if (string.IsNullOrWhiteSpace(sourceDatabasePath) || !File.Exists(sourceDatabasePath))
                 return DatabaseOperationResult.Fail("Không tìm thấy cơ sở dữ liệu đang sử dụng để sao lưu.");
 

@@ -45,6 +45,7 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Security" />
+    <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
@@ -143,6 +144,11 @@
     <Compile Include="DeveloperGate.cs" />
     <Compile Include="CustomerRules.cs" />
     <Compile Include="DatabaseService.cs" />
+    <Compile Include="ServerMode\ServerInstaller.cs" />
+    <Compile Include="ServerMode\ServerModeService.cs" />
+    <Compile Include="ServerMode\ServerModeStore.cs" />
+    <Compile Include="ServerMode\ServerSetupStep.cs" />
+    <Compile Include="ServerMode\WindowsCommands.cs" />
     <Compile Include="FundRules.cs" />
     <Compile Include="FundLedgerRules.cs" />
     <Compile Include="BookingItemRules.cs" />

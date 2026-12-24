@@ -37,6 +37,43 @@ namespace Kazuko_FnB.Data
             string fullSource = Path.GetFullPath(sourceDatabasePath);
             string fullBackup = Path.GetFullPath(backupFilePath);
 
+            if (KazukoConnection.IsServed(fullSource))
+                BackupThroughService(fullSource, fullBackup);
+            else
+                ExecuteBackup(fullSource, fullBackup);
+        }
+
+        /// <summary>
+        /// Dịch vụ chạy bằng tài khoản Windows ít quyền nên chỉ ghi được trong thư mục dữ liệu: ghi ở đó trước,
+        /// rồi app chép sang nơi người dùng chọn. Chép xong mới đổi tên, để không có bản sao lưu dở mang tên thật.
+        /// </summary>
+        private static void BackupThroughService(string fullSource, string fullBackup)
+        {
+            string staged = StagedPath(fullSource);
+            string partial = fullBackup + ".dang-chep";
+            try
+            {
+                ExecuteBackup(fullSource, staged);
+                File.Copy(staged, partial, true);
+                if (File.Exists(fullBackup))
+                    File.Delete(fullBackup);
+                File.Move(partial, fullBackup);
+            }
+            finally
+            {
+                TryDeleteTempFile(staged);
+                TryDeleteTempFile(partial);
+            }
+        }
+
+        private static string StagedPath(string databasePath)
+        {
+            return Path.Combine(Path.GetDirectoryName(databasePath) ?? "",
+                "~kivaro-" + Guid.NewGuid().ToString("N").Substring(0, 12) + ".gbk");
+        }
+
+        private static void ExecuteBackup(string fullSource, string fullBackup)
+        {
             try
             {
                 var backup = new FbBackup();
@@ -98,6 +135,26 @@ namespace Kazuko_FnB.Data
 
         private static void ExecuteRestoreCreate(string fullBackup, string fullOutput)
         {
+            if (!KazukoConnection.IsServed(fullOutput))
+            {
+                RunRestore(fullBackup, fullOutput);
+                return;
+            }
+            // Dịch vụ không đọc được nơi người dùng để bản sao lưu: chép vào thư mục dữ liệu trước.
+            string staged = StagedPath(fullOutput);
+            try
+            {
+                File.Copy(fullBackup, staged, true);
+                RunRestore(staged, fullOutput);
+            }
+            finally
+            {
+                TryDeleteTempFile(staged);
+            }
+        }
+
+        private static void RunRestore(string fullBackup, string fullOutput)
+        {
             try
             {
                 var restore = new FbRestore();
@@ -116,6 +173,7 @@ namespace Kazuko_FnB.Data
 
         private static void ReplaceTargetFile(string tempPath, string fullTarget)
         {
+            KazukoConnection.ReleaseIdle();
             Exception lastError = null;
             for (int i = 0; i < FileOpRetryAttempts; i++)
             {
@@ -198,7 +256,7 @@ namespace Kazuko_FnB.Data
                 {
                     try
                     {
-                        using (FbConnection conn = KazukoConnection.Open(databasePath))
+                        using (FbConnection conn = KazukoConnection.OpenOnce(databasePath))
                         {
                             return;
                         }

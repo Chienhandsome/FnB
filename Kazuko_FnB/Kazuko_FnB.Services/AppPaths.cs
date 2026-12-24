@@ -33,6 +33,19 @@ namespace Kazuko_FnB.Services
             get { return Path.Combine(DefaultDataDirectory, DefaultDatabaseFileName); }
         }
 
+        /// <summary>
+        /// Thư mục cho các tệp cấu hình riêng của PC này đặt cạnh CSDL (màn hình phụ, TV, VietQR). Dữ liệu ở máy chủ khác
+        /// thì dùng thư mục data mặc định của PC này; không có đường dẫn thì trả null.
+        /// </summary>
+        public static string SideFileDirectory(string databasePath)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath))
+                return null;
+            if (Data.DataLocation.IsRemotePath(databasePath))
+                return DefaultDataDirectory;
+            return Path.GetDirectoryName(databasePath.Trim());
+        }
+
         /// <summary>Đường dẫn có nằm trong thư mục data mặc định (không phân biệt hoa thường).</summary>
         public static bool IsInDefaultDataDirectory(string path)
         {

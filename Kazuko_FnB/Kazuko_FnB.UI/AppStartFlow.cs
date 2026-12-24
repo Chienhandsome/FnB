@@ -23,7 +23,7 @@ namespace Kazuko_FnB.UI
             string autoError = null;
             // Tự động đăng nhập chỉ áp dụng lần mở app đầu tiên, không áp dụng sau khi bấm Đăng xuất.
             if (settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName)
-                && File.Exists(settings.DatabasePath ?? ""))
+                && Data.DataLocation.CanTryOpen(settings.DatabasePath))
             {
                 LoginResult r = new LoginService().Login(settings.DatabasePath, settings.UserName, settings.GetPassword() ?? "");
                 if (r.Success)

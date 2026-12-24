@@ -77,9 +77,7 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(databasePath))
                 throw new ArgumentException("Thiếu đường dẫn CSDL.", "databasePath");
-            string full = Path.GetFullPath(databasePath.Trim());
-            string dir = Path.GetDirectoryName(full) ?? "";
-            return Path.Combine(dir, Path.GetFileNameWithoutExtension(full) + Suffix + ".FDB");
+            return DataLocation.Parse(databasePath).Companion(Suffix).ToString();
         }
 
         /// <summary>Tên file sao lưu đi kèm: "X.gbk" → "X_TRAM.gbk".</summary>
@@ -97,7 +95,7 @@ namespace Kazuko_FnB.Data
         {
             if (string.IsNullOrWhiteSpace(databasePath))
                 return false;
-            return File.Exists(PathFor(databasePath));
+            return DataLocation.Exists(PathFor(databasePath));
         }
 
         /// <summary>Xóa cờ đã nâng cấp theo đường dẫn (dùng sau khi khôi phục bản sao lưu cũ trong cùng phiên).</summary>
@@ -121,7 +119,7 @@ namespace Kazuko_FnB.Data
             if (string.IsNullOrWhiteSpace(databasePath))
                 return false;
             string path = PathFor(databasePath);
-            if (!File.Exists(path))
+            if (!DataLocation.Exists(path))
             {
                 lock (CreateLock)
                     UpgradedPaths.Remove(path);
@@ -129,7 +127,7 @@ namespace Kazuko_FnB.Data
             }
             lock (CreateLock)
             {
-                if (!File.Exists(path))
+                if (!DataLocation.Exists(path))
                 {
                     UpgradedPaths.Remove(path);
                     return false;
@@ -159,7 +157,7 @@ namespace Kazuko_FnB.Data
                 try
                 {
                     bool created = false;
-                    if (!File.Exists(path))
+                    if (!DataLocation.Exists(path))
                     {
                         try
                         {
@@ -170,7 +168,7 @@ namespace Kazuko_FnB.Data
                         catch (FbException)
                         {
                             // Hai máy tạo file cùng lúc: nếu máy kia vừa tạo xong thì tiếp tục mở/nâng cấp.
-                            if (!File.Exists(path))
+                            if (!DataLocation.Exists(path))
                                 throw;
                         }
                     }

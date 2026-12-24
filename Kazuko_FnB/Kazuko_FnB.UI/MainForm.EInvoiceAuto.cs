@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
                 {
                     if (IsDisposed || Disposing || _session == null || string.IsNullOrEmpty(_session.DatabasePath))
                         return;
-                    if (File.Exists(EInvoiceStore.PathFor(_session.DatabasePath)))
+                    if (DataLocation.Exists(EInvoiceStore.PathFor(_session.DatabasePath)))
                         EnsureEInvoiceAutoQueueStarted();
                 });
             }

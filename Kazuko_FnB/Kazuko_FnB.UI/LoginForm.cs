@@ -114,7 +114,7 @@ namespace Kazuko_FnB.UI
 
             if (!string.IsNullOrEmpty(initialError))
                 ShowError(initialError);
-            if (string.IsNullOrWhiteSpace(settings.DatabasePath) || !File.Exists(settings.DatabasePath))
+            if (string.IsNullOrWhiteSpace(settings.DatabasePath) || !Data.DataLocation.CanTryOpen(settings.DatabasePath))
             {
                 SelectTab(1);
                 SetDbStatus("Chưa có tệp dữ liệu. Chọn dữ liệu có sẵn hoặc tạo dữ liệu mới.", StatusKind.Error);
@@ -380,7 +380,7 @@ namespace Kazuko_FnB.UI
             }
             Data.KazukoConnection.Configure(_fbUser.Text, _fbPass.Text);
             string db = _dbPath.Text.Trim();
-            if (db.Length == 0 || !File.Exists(db))
+            if (db.Length == 0 || !Data.DataLocation.CanTryOpen(db))
             {
                 SelectTab(1);
                 SetDbStatus("Chưa có tệp dữ liệu. Chọn hoặc tạo dữ liệu trước khi đăng nhập.", StatusKind.Error);

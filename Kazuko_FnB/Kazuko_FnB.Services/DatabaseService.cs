@@ -20,7 +20,7 @@ namespace Kazuko_FnB.Services
         {
             if (string.IsNullOrWhiteSpace(databasePath))
                 return "Chưa chọn tệp dữ liệu.";
-            if (!File.Exists(databasePath))
+            if (!DataLocation.CanTryOpen(databasePath))
                 return "Không tìm thấy tệp dữ liệu: " + databasePath;
             try
             {

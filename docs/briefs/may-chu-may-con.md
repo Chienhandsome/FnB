@@ -33,3 +33,13 @@ Spec `docs/specs/may-chu-may-con/` (ĐÃ DUYỆT 24/12). Đợt 0: `008f911`, đ
 
 ## Còn
 - Đợt 2 cần Chiến cho phép: tải Firebird 2.5.9 32-bit, tạo dịch vụ thử cổng 3055, mở tường lửa. Đợt 5 cần chốt ai thêm `clients=N` vào key.
+
+## Đợt 2 (base `b5de078`, code xong, đã thử dịch vụ thật)
+- `DataLocation`: đường dẫn trên máy này, hoặc `máy/cổng:TÊN.FDB`. `ServedData`: CSDL trong thư mục đang phục vụ thì mở qua dịch vụ, chỗ khác vẫn mở nhúng. `ConnectionKeeper` giữ sẵn kết nối.
+- `Services/ServerMode/`: bật, tắt máy chủ; phần quyền quản trị là `ServerInstaller`. Hộp `ServerModeDialog` ẩn ở bản Release trừ khi `MayChuMayCon=1`. Tệp Firebird 2.5.9 32-bit ở `Kazuko_FnB.UI/may-chu/` (9,8 MB).
+- Thử thật trên bản chép, máy đang có Firebird 3050: bật 3,2 giây, tắt 0,7 giây; đúng tài khoản dịch vụ, tường lửa chỉ mạng nội bộ, `masterkey` bị từ chối, 3050 vẫn trả lời (B2 đạt). Tắt xong hết dịch vụ, luật tường lửa, tệp, quyền thư mục.
+- C1–C7 qua dịch vụ đạt; C8 đạt 3/4 lượt, lượt còn lại không gặp tình huống cần thử (không sai dữ liệu).
+- Lỗi chỉ lộ khi chạy thật, đã sửa: thư mục khóa riêng làm dịch vụ treo khi máy có Firebird 2.5 khác (phải dùng chung `ProgramData\firebird`); quyền thư mục không theo thứ tự chuẩn (dùng `icacls`); cài hỏng không tự gỡ hết; dịch vụ treo thì không gỡ được.
+- Selftest (bản nhúng): 2526 đạt, 41 lỗi có sẵn, không lỗi mới.
+- **R2 (đợt 4):** đứt mạng thì FirebirdClient treo quá 20 giây; cho kết nối đi qua cầu nối trong app rồi tự cắt thì thoát trong 16 ms.
+- **Chưa kiểm:** cài đè lên 1.1.2 và gỡ app khi đang là máy chủ (A1, nửa sau B5), PC sạch (B1), hộp hỏi quyền thật (máy Chiến tự cấp quyền, chỉ giả lập từ chối), máy con là PC khác.

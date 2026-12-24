@@ -1829,6 +1829,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.cs" />
+    <Compile Include="Dialogs\ServerModeDialog.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
     <Compile Include="AppFood\AppFoodUi.cs" />
@@ -2323,6 +2324,12 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="app.manifest" />
+  </ItemGroup>
+  <!-- Firebird 2.5.9 Server 32-bit (bản chính thức): chỉ dùng khi bật máy chủ (may-chu-may-con/ket-noi.md §2). -->
+  <ItemGroup>
+    <None Include="may-chu\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <!-- Native Firebird 2.5 embedded: chép ra cạnh exe lúc build. -->
   <ItemGroup>
