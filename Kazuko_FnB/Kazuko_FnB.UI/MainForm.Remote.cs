@@ -93,6 +93,12 @@ namespace Kazuko_FnB.UI
             _trayIcon.DoubleClick += delegate { RestoreFromSystemTray(); };
         }
 
+        /// <summary>Mở app lần hai khi khung chính đang thu xuống khay (SingleInstance).</summary>
+        internal void ShowFromOtherLaunch()
+        {
+            RestoreFromSystemTray();
+        }
+
         private void RestoreFromSystemTray()
         {
             if (IsDisposed || Disposing)

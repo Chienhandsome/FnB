@@ -2096,6 +2096,10 @@
     <Compile Include="Theme\KivaroPalette.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="MainDbUpgradeStep.cs" />
+    <Compile Include="SingleInstance.cs" />
+    <Compile Include="Dialogs\UninstallBackupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="AppStartFlow.cs" />
     <Compile Include="WindowCloak.cs" />

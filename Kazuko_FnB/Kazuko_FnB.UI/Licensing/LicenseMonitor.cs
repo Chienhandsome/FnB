@@ -131,6 +131,7 @@ namespace Kazuko_FnB.UI
             var quoted = new string[Math.Max(0, args.Length - 1)];
             for (int i = 1; i < args.Length; i++)
                 quoted[i - 1] = "\"" + args[i] + "\"";
+            SingleInstance.Release(); // không nhả thì bản vừa mở lại tưởng đã có bản đang chạy
             Process.Start(Application.ExecutablePath, string.Join(" ", quoted));
         }
 

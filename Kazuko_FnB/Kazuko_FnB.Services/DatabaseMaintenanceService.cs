@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
@@ -130,30 +131,11 @@ namespace Kazuko_FnB.Services
             return !string.IsNullOrWhiteSpace(preferred) && Directory.Exists(preferred) ? preferred : "";
         }
 
-        /// <summary>Rút gọn lỗi Firebird/IO thành chuỗi ngắn dễ đọc (một dòng).</summary>
+        /// <summary>Câu báo: việc gì hỏng + nói cần làm gì. Chi tiết kỹ thuật vào nhật ký (<see cref="UserError"/>).</summary>
         public static string ShortErrorMessage(string prefix, Exception ex)
         {
-            Exception actual = UnwrapException(ex);
-            string detail = actual != null ? (actual.Message ?? "") : "";
-            string firstLine = "";
-            if (!string.IsNullOrWhiteSpace(detail))
-            {
-                string[] lines = detail.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                for (int i = 0; i < lines.Length; i++)
-                {
-                    string candidate = lines[i].Trim();
-                    if (candidate.Length > 0)
-                    {
-                        firstLine = candidate;
-                        break;
-                    }
-                }
-            }
-            if (firstLine.Length > 180)
-                firstLine = firstLine.Substring(0, 177) + "...";
-            if (string.IsNullOrEmpty(firstLine))
-                return prefix + ".";
-            return prefix + ": " + firstLine;
+            string detail = UserError.Text(ex);
+            return string.IsNullOrEmpty(detail) ? prefix + "." : prefix + ". " + detail;
         }
 
         /// <summary>Tạo mới CSDL từ TEMPLATE.FDB (không ghi đè tệp đã có, không đổi kết nối hiện tại).</summary>
@@ -327,19 +309,6 @@ namespace Kazuko_FnB.Services
         private static string WithNote(string message, string note)
         {
             return string.IsNullOrEmpty(note) ? message : message + Environment.NewLine + note;
-        }
-
-        private static Exception UnwrapException(Exception ex)
-        {
-            Exception cur = ex;
-            var agg = cur as AggregateException;
-            if (agg != null)
-            {
-                AggregateException flat = agg.Flatten();
-                if (flat.InnerExceptions.Count > 0)
-                    cur = flat.InnerExceptions[0];
-            }
-            return cur;
         }
 
         private static void TryDeletePartialFile(string path)

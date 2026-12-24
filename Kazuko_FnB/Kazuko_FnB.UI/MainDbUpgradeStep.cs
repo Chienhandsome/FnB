@@ -1,20 +1,21 @@
 using System;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
-using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
 {
     /// <summary>
-    /// Bước nâng cấp CSDL sau khi đăng nhập, trước khi mở MainForm (nang-cap-csdl-va-du-lieu-pos-tap.md §1 mục 2, §2):
-    /// CSDL còn thiếu cột mới thì hỏi sao lưu trước; Có → mở hộp Sao lưu sẵn có; rồi thêm cột (Có hay Không đều nâng cấp).
+    /// Bước nâng cấp CSDL sau khi đăng nhập, trước khi mở MainForm (nang-cap-csdl-va-du-lieu-pos-tap.md §2):
+    /// CSDL còn thiếu cột mới thì tự sao lưu rồi mới thêm cột. Sao lưu lỗi thì không nâng cấp và báo
+    /// (theo-kivaro/bo-cai.md §3); lần đăng nhập sau thử lại.
     /// </summary>
     internal static class MainDbUpgradeStep
     {
-        internal const string AskBackupMessage = "CSDL này sẽ được nâng cấp để dùng với phần mềm mới. Sao lưu trước?";
+        internal const string BackupFailedMessage =
+            "Chưa nâng cấp dữ liệu vì không sao lưu được. Phần mềm vẫn dùng được, một số ô mới tạm ẩn.";
 
-        /// <param name="beforePrompt">Gọi trước khi hiện hộp hỏi/báo (đóng cửa sổ chờ TopMost của S1 để không che hộp).</param>
-        internal static void Run(UserSession session, Action beforePrompt = null)
+        internal static void Run(UserSession session)
         {
             if (session == null || string.IsNullOrWhiteSpace(session.DatabasePath))
                 return;
@@ -26,20 +27,17 @@ namespace Kazuko_FnB.UI
             }
             catch (Exception ex)
             {
-                if (beforePrompt != null)
-                    beforePrompt();
                 Msg.Warning(null, "Không kiểm tra được cấu trúc CSDL: " + UserError.Text(ex));
                 return;
             }
             if (!needs)
                 return;
-            if (beforePrompt != null)
-                beforePrompt();
 
-            if (Msg.Confirm(null, AskBackupMessage))
+            DatabaseOperationResult backup = SafetyBackup.Run(session.DatabasePath, SafetyBackup.BeforeUpgrade);
+            if (!backup.Success)
             {
-                using (var dlg = new BackupDatabaseDialog(session))
-                    dlg.ShowDialog();
+                Msg.Warning(null, BackupFailedMessage + Environment.NewLine + backup.Message);
+                return;
             }
 
             MainDbUpgradeResult r = MainDbUpgrade.EnsureColumns(session.DatabasePath);

@@ -57,6 +57,8 @@ namespace Kazuko_FnB
             AppCulture.ApplyToProcess();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if (args.Length >= 1 && args[0] == UI.Dialogs.UninstallBackupDialog.CommandFlag)
+                return RunBeforeUninstall();
             LicenseUi.Configure();
 
             AppSettings settings = AppSettings.Load();
@@ -70,7 +72,10 @@ namespace Kazuko_FnB
             if (args.Length >= 3 && args[0] == "--render-screen")
                 return RenderScreen(args);
 
-            if (UI.Touch.TouchModeRunner.IsTouchArgs(args))
+            bool touch = UI.Touch.TouchModeRunner.IsTouchArgs(args);
+            if (!SingleInstance.Acquire(touch))
+                return 0;
+            if (touch)
             {
                 int exitCode = UI.Touch.TouchModeRunner.Run(settings);
                 LicenseMonitor.FinishExit();
@@ -87,6 +92,15 @@ namespace Kazuko_FnB
             }
             LicenseMonitor.FinishExit();
             return 0;
+        }
+
+        /// <summary>Trình gỡ gọi (bo-cai.md §4). Không nạp bản quyền: máy đang khóa vẫn sao lưu và gỡ được.</summary>
+        private static int RunBeforeUninstall()
+        {
+            AppSettings settings = AppSettings.Load();
+            Data.KazukoConnection.Configure(settings.FbUser, settings.GetFbPassword());
+            ThemeManager.Apply(BuiltInThemes.Find(settings.ThemeName));
+            return UI.Dialogs.UninstallBackupDialog.RunBeforeUninstall(settings);
         }
 
         private static int RunDbSmoke(string[] args)
