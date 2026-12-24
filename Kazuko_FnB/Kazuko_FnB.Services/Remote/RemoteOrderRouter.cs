@@ -69,6 +69,12 @@ namespace Kazuko_FnB.Services.Remote
                 string path = (req.Url != null ? req.Url.AbsolutePath : "/") ?? "/";
                 string method = (req.HttpMethod ?? "GET").ToUpperInvariant();
 
+                // Đang khóa: điện thoại, KDS, TV, màn hình phụ đều dừng; phiên giữ nguyên để mở khóa là dùng lại.
+                if (LicenseGate.IsBlocked)
+                {
+                    HandleLicenseBlocked(path, res);
+                    return;
+                }
                 if (_kdsRouter != null && KdsRouter.IsKdsPath(path))
                 {
                     _kdsRouter.Handle(method, path, req, res);

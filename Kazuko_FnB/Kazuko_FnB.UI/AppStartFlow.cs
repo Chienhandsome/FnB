@@ -80,6 +80,11 @@ namespace Kazuko_FnB.UI
                 // nang-cap-csdl-va-du-lieu-pos-tap §2: hộp hỏi (nếu có) hiện trên màn đăng nhập.
                 MainDbUpgradeStep.Run(session);
                 LicenseUi.OnLoggedIn(session);
+                if (!LicenseMonitor.EnsureUnlocked())
+                {
+                    ExitThread(); // chọn Thoát hoặc Chọn dữ liệu ở màn khóa
+                    return;
+                }
                 main = new MainForm(session);
             }
             catch

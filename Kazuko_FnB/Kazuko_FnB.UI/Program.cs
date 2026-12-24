@@ -70,10 +70,21 @@ namespace Kazuko_FnB
                 return RenderScreen(args);
 
             if (UI.Touch.TouchModeRunner.IsTouchArgs(args))
-                return UI.Touch.TouchModeRunner.Run(settings);
+            {
+                int exitCode = UI.Touch.TouchModeRunner.Run(settings);
+                LicenseMonitor.FinishExit();
+                return exitCode;
+            }
 
             // Đăng nhập → khung chính → (Đăng xuất) quay lại đăng nhập: một vòng thông điệp (AppStartFlow).
-            Application.Run(new AppStartFlow(settings));
+            LicenseMonitor.Start(settings);
+            if (LicenseMonitor.EnsureUnlocked())
+            {
+                var flow = new AppStartFlow(settings);
+                if (!LicenseMonitor.ExitRequested)
+                    Application.Run(flow);
+            }
+            LicenseMonitor.FinishExit();
             return 0;
         }
 

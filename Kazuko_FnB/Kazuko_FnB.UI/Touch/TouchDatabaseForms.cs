@@ -10,13 +10,14 @@ using Kazuko_FnB.UI.Dialogs;
 namespace Kazuko_FnB.UI.Touch
 {
     /// <summary>Phần chung của sao lưu và phục hồi: chạy nền, khóa nút, không cho đóng khi đang chạy.</summary>
-    internal abstract class TouchDatabaseForm : TouchFormShell
+    internal abstract class TouchDatabaseForm : TouchFormShell, IBusyForm
     {
         protected readonly DatabaseMaintenanceService Service = new DatabaseMaintenanceService();
         private readonly ProgressBar _progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Visible = false, Dock = DockStyle.Bottom };
         private TouchButton _btnClose;
         private TouchButton _btnExecute;
         private bool _busy;
+        public bool IsBusy { get { return _busy; } }
 
         protected TouchDatabaseForm(string title, bool withKeyboard = false) : base(title, withKeyboard)
         {

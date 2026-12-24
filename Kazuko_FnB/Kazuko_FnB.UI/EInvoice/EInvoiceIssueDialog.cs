@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI
     /// Hộp "Xuất hóa đơn điện tử" (giao-dien.md §4): người mua (hai cột), bảng tiền chỉ đọc, nút Xuất/Đóng.
     /// Đang gửi thì khóa nút và không cho đóng; xong thì thay bảng tiền bằng kết quả và hiện Tải PDF.
     /// </summary>
-    internal sealed class EInvoiceIssueDialog : ThemedDialog
+    internal sealed class EInvoiceIssueDialog : ThemedDialog, IBusyForm
     {
         private readonly UserSession _session;
         private readonly EInvoiceService _service;
@@ -41,6 +41,7 @@ namespace Kazuko_FnB.UI
         private readonly InputBox _reason = new InputBox();
         private readonly Label _replaceInfo = new Label { AutoSize = false, UseMnemonic = false, Tag = "muted" };
         private bool _busy;
+        public bool IsBusy { get { return _busy; } }
         private EInvoiceRecord _record;
 
         /// <summary>Có thay đổi dữ liệu HĐĐT (để màn gọi tải lại).</summary>

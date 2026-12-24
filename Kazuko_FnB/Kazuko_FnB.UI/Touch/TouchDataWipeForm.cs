@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Touch
     /// Xóa dữ liệu bản cảm ứng (docs/specs/pos-cam-ung/man-dot-4.md §4). Dùng chung <see cref="DataWipeService"/> và
     /// <see cref="DataWipeAction"/> với hộp desktop. Bàn phím ảo chỉ hiện khi chạm ô mật khẩu.
     /// </summary>
-    internal sealed class TouchDataWipeForm : BaseForm
+    internal sealed class TouchDataWipeForm : BaseForm, IBusyForm
     {
         private readonly DataWipeService _service;
         private readonly Label _lblTitle = new Label { Text = "XÓA DỮ LIỆU", TextAlign = ContentAlignment.MiddleCenter };
@@ -35,6 +35,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _textFont;
         private readonly Font _btnFont;
         private bool _busy;
+        public bool IsBusy { get { return _busy; } }
         private readonly bool _built;
 
         public TouchDataWipeForm(UserSession session)

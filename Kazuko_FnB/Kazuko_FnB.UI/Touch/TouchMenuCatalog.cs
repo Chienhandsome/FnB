@@ -144,7 +144,7 @@ namespace Kazuko_FnB.UI.Touch
 
         public static string BuildLicenseStatusText()
         {
-            return LicenseGate.StatusText();
+            return LicenseExpiry.Notice(LicenseGate.Current, DateTime.Today) ?? LicenseGate.StatusText();
         }
 
         public static string BuildUserStatusText(UserSession session)

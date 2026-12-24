@@ -88,6 +88,18 @@ namespace Kazuko_FnB.Services.Remote
             }
         }
 
+        internal const string LicenseBlockedText = "Phần mềm ở quầy đang tạm khóa. Vui lòng báo quản lý.";
+
+        private static void HandleLicenseBlocked(string path, HttpListenerResponse res)
+        {
+            if (path.IndexOf("/api/", StringComparison.Ordinal) >= 0)
+                WriteJson(res, 503, false, null, LicenseBlockedText);
+            else
+                WriteText(res, 503, "text/html; charset=utf-8",
+                    "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
+                    "<meta http-equiv=\"refresh\" content=\"15\"><title>Kivaro FnB</title><p>" + LicenseBlockedText + "</p>");
+        }
+
         private static string SerializeApi(bool ok, object data, string message)
         {
             return JsonConvert.SerializeObject(new { ok = ok, data = data, message = message ?? "" });

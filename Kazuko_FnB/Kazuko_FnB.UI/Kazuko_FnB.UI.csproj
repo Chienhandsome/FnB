@@ -1090,6 +1090,7 @@
     <Compile Include="Diagnostics\SelfTest.DefaultStation.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.DefaultStation.NoPrint.cs" />
     <Compile Include="Diagnostics\SelfTest.KivaroKey.cs" />
+    <Compile Include="Diagnostics\SelfTest.Registration.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.cs" />
     <Compile Include="Diagnostics\SelfTest.Warehouse.Ui.cs" />
     <Compile Include="Diagnostics\SelfTest.Store.cs" />
@@ -1812,9 +1813,6 @@
     <Compile Include="Dialogs\AboutDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dialogs\LicenseDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Dialogs\ScreenFactory.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
@@ -2069,6 +2067,28 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LicenseUi.cs" />
+    <Compile Include="Licensing\IBusyForm.cs" />
+    <Compile Include="Licensing\LicenseMonitor.cs" />
+    <Compile Include="Licensing\LicenseReminders.cs" />
+    <Compile Include="Licensing\LockForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Licensing\RegisterForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Licensing\RegisterForm.Declare.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Licensing\RegisterForm.Layout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.License.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\KivaroButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Theme\KivaroPalette.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="MainDbUpgradeStep.cs" />
     <Compile Include="Program.cs" />
@@ -2191,7 +2211,6 @@
     <Compile Include="Dialogs\PasswordChangeAction.cs" />
     <Compile Include="Touch\TouchFormShell.cs" />
     <Compile Include="Touch\TouchChangePasswordForm.cs" />
-    <Compile Include="Touch\TouchLicenseForm.cs" />
     <Compile Include="Touch\TouchAboutForm.cs" />
     <Compile Include="Touch\TouchSystemScreens.cs" />
     <Compile Include="Touch\TouchDatabaseForms.cs" />

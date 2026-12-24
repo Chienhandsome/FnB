@@ -30,6 +30,7 @@ namespace Kazuko_FnB.UI
             DoubleBuffered = true;
 
 
+            Controls.Add(_notice);
             foreach (QuickGroup g in groups)
             {
                 var card = new QuickAccessCard { Title = g.Title, Glyph = g.Glyph, Columns = g.Columns };
@@ -97,6 +98,17 @@ namespace Kazuko_FnB.UI
         }
 
         private readonly List<StatTile> _tiles = new List<StatTile>();
+        private readonly Label _notice = new Label { Visible = false, UseMnemonic = false, TextAlign = ContentAlignment.MiddleCenter };
+
+        /// <summary>Dải nhắc hạn key trên cùng Trang chủ (theo-kivaro/giao-dien.md §5); null thì ẩn.</summary>
+        internal void SetNotice(string text)
+        {
+            if (string.Equals(_notice.Text, text ?? "", StringComparison.Ordinal))
+                return;
+            _notice.Text = text ?? "";
+            _notice.Visible = _notice.Text.Length > 0;
+            PerformLayout();
+        }
 
         /// <summary>Gán số liệu vào 5 ô (giao-dien.md); giá trị null hiện "—".</summary>
         internal void ShowStats(HomeStats stats)
@@ -159,6 +171,8 @@ namespace Kazuko_FnB.UI
 
             _bannerBorderColor = cardBorder;
             BackColor = page;
+            _notice.BackColor = Draw.Mix(white, t.Warning, 0.22f);
+            _notice.ForeColor = t.Text;
             foreach (QuickAccessCard c in _cards)
             {
                 c.PageColor = page;
@@ -266,6 +280,12 @@ namespace Kazuko_FnB.UI
 
             int fitH = Math.Max(0, ClientSize.Height);
             int top0 = (int)(2 * s);
+            if (_notice.Text.Length > 0)
+            {
+                int noticeH = (int)(30 * s);
+                _notice.SetBounds(pad + ox, top0 + oy, avail, noticeH);
+                top0 += noticeH + gap;
+            }
 
             // Banner (thay cho tiêu đề): cao tối đa ~92px, co lại khi thiếu chỗ.
             float ratio = _banner == null ? 0f : _banner.Width / (float)_banner.Height;

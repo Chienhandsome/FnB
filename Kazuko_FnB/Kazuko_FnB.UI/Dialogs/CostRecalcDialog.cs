@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// và đồng hồ "Thời gian: N phút M giây" ẩn tới khi bấm Thực hiện. Chạy nền BackgroundWorker; thành công báo
     /// "Chương trình đã thực hiện tính toán xong" rồi đóng hộp; lỗi chỉ cảnh báo một câu, không báo xong, giữ hộp mở.
     /// </summary>
-    internal sealed class CostRecalcDialog : ThemedDialog
+    internal sealed class CostRecalcDialog : ThemedDialog, IBusyForm
     {
         internal const string DialogTitle = "TÍNH LẠI GIÁ VỐN";
         internal const string DialogDescription =
@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI.Dialogs
         // Hook kiểm thử UI (selftest).
         internal bool SuppressPopup { get; set; }
         internal Action TestHookAfterWriteForTest { get; set; }
-        internal bool IsBusy { get { return _busy; } }
+        public bool IsBusy { get { return _busy; } }
         internal Label DescriptionLabelForTest { get { return _lblDesc; } }
         internal Label MethodLabelForTest { get { return _lblMethod; } }
         internal Label ViewOnlyLabelForTest { get { return _lblViewOnly; } }

@@ -358,7 +358,7 @@ namespace Kazuko_FnB.UI
         private static MenuNode BuildHelpMenu()
         {
             var m = new MenuNode { Id = "help", Title = "Trợ giúp", RawName = "TRỢ GIÚP" };
-            m.Children.Add(Item("help.license", "Đăng ký bản quyền...", null, MenuAction.OpenTab));
+            m.Children.Add(Item("help.license", "Đăng ký", null, MenuAction.OpenTab));
             m.Children.Add(Item("help.about", "Thông tin phần mềm", null, MenuAction.OpenTab));
             return m;
         }

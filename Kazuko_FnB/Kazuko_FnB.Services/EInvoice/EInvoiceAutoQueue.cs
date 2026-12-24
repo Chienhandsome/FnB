@@ -185,6 +185,9 @@ namespace Kazuko_FnB.Services
 
         private void RunOnceCore(DateTime now, bool respectRunning)
         {
+            // Đang khóa thì bỏ lượt, mở khóa là chạy tiếp (theo-kivaro/nghiep-vu.md §3).
+            if (LicenseGate.IsBlocked)
+                return;
             string dbPath = _databasePath;
             if (string.IsNullOrEmpty(dbPath))
                 return;

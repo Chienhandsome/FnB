@@ -225,6 +225,9 @@ namespace Kazuko_FnB.Services
         /// <summary>Chạy một nhịp kiểm tra mọi nền tảng Bật + Tự động (cũng gọi được trực tiếp để kiểm tra).</summary>
         public void RunTick(DateTime now, bool pollNow)
         {
+            // Đang khóa thì không nhận đơn, mở khóa là chạy tiếp (theo-kivaro/nghiep-vu.md §3).
+            if (LicenseGate.IsBlocked)
+                return;
             string dbPath = _databasePath;
             UserSession session = _session;
             if (string.IsNullOrEmpty(dbPath) || session == null)

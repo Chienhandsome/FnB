@@ -403,7 +403,7 @@ namespace Kazuko_FnB.UI
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            UpdateMaximizedBounds();
+            UpdateMaximizedBounds(); WireLicenseIfEligible();
             StartAutoBackupIfEligible(); StartRemoteServerIfEligible(); StartEInvoiceAutoIfEligible(); StartAppFoodPollerIfEligible();
         }
 
@@ -455,7 +455,7 @@ namespace Kazuko_FnB.UI
             if (disposing)
             {
                 _clock.Stop();
-                _clock.Dispose(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
+                _clock.Dispose(); UnwireLicense(); StopRemoteServerOnClosing(); StopEInvoiceAutoOnClosing(); StopAppFoodPollerOnClosing();
             }
             base.Dispose(disposing);
         }

@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// thanh tiến độ theo hóa đơn và đồng hồ "Thời gian: N phút M giây" khi chạy.
     /// Thứ tự khi bấm Thực hiện: quyền Sửa → ngày → mật khẩu → hộp Có/Không (mặc định Không) → chạy nền.
     /// </summary>
-    internal sealed class MaterialRegenDialog : ThemedDialog
+    internal sealed class MaterialRegenDialog : ThemedDialog, IBusyForm
     {
         internal sealed class ConfirmPromptSpec
         {
@@ -52,7 +52,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal Func<ConfirmPromptSpec, bool> ConfirmPromptForTest { get; set; }
         internal Action<string> TestHookAfterBillForTest { get; set; }
         internal Func<UserSession, string> CostRecalcRunnerForTest { get; set; }
-        internal bool IsBusy { get { return _busy; } }
+        public bool IsBusy { get { return _busy; } }
         internal Label DescriptionLabelForTest { get { return _lblDesc; } }
         internal DateBox FromDateBoxForTest { get { return _dtFrom; } }
         internal DateBox ToDateBoxForTest { get { return _dtTo; } }

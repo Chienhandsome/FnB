@@ -16,7 +16,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// ô "Sao lưu trước khi xóa" luôn tích và khóa, ô mật khẩu người đang đăng nhập, nút Thực hiện (danger) và Hủy bỏ.
     /// Không chứa SQL; kiểm quyền, mật khẩu, đếm bản ghi, sao lưu và xóa đều đi qua DataWipeService.
     /// </summary>
-    internal sealed class DataWipeDialog : ThemedDialog, IScreenPreview
+    internal sealed class DataWipeDialog : ThemedDialog, IScreenPreview, IBusyForm
     {
         private readonly UserSession _session;
         private readonly DataWipeService _service;
@@ -41,6 +41,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private readonly FlatButton _btnExecute;
 
         private volatile bool _busy;
+        public bool IsBusy { get { return _busy; } }
 
         public DataWipeDialog(UserSession session)
             : this(session, null)

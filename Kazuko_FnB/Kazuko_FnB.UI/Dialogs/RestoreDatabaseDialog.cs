@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Hộp thoại Hệ thống ▸ Cơ sở dữ liệu... ▸ Phục hồi cơ sở dữ liệu ("sys.db.restore").
     /// Chặn khôi phục đè CSDL đang mở; hỏi xác nhận (mặc định Không) nếu tệp đích đã tồn tại.
     /// </summary>
-    internal sealed class RestoreDatabaseDialog : ThemedDialog, IScreenPreview
+    internal sealed class RestoreDatabaseDialog : ThemedDialog, IScreenPreview, IBusyForm
     {
         private readonly UserSession _session;
         private readonly DatabaseMaintenanceService _service;
@@ -39,7 +39,7 @@ namespace Kazuko_FnB.UI.Dialogs
         internal Func<string> PickSourceBackupForTest { get; set; }
         internal Func<string> PickTargetDatabaseForTest { get; set; }
         internal Func<string, bool> ConfirmOverwriteForTest { get; set; }
-        internal bool IsBusy { get { return _busy; } }
+        public bool IsBusy { get { return _busy; } }
         internal TextBox SourceBoxForTest { get { return _txtSource; } }
         internal TextBox TargetBoxForTest { get { return _txtTarget; } }
         internal FlatButton PickSourceButtonForTest { get { return _btnPickSource; } }

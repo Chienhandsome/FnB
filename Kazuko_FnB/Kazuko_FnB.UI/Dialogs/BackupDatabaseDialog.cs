@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Hộp thoại Hệ thống ▸ Cơ sở dữ liệu... ▸ Sao lưu cơ sở dữ liệu ("sys.db.backup").
     /// Giữ dòng chữ đỏ theo app gốc nhưng vẫn cho phép sao lưu trên máy quầy (Firebird embedded).
     /// </summary>
-    internal sealed class BackupDatabaseDialog : ThemedDialog, IScreenPreview
+    internal sealed class BackupDatabaseDialog : ThemedDialog, IScreenPreview, IBusyForm
     {
         private readonly UserSession _session;
         private readonly DatabaseMaintenanceService _service;
@@ -34,7 +34,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         internal bool SuppressPopup { get; set; }
         internal Func<string> PickBackupFileForTest { get; set; }
-        internal bool IsBusy { get { return _busy; } }
+        public bool IsBusy { get { return _busy; } }
         internal TextBox TargetBoxForTest { get { return _txtTarget; } }
         internal FlatButton BrowseButtonForTest { get { return _btnBrowse; } }
         internal FlatButton ExecuteButtonForTest { get { return _btnExecute; } }

@@ -72,6 +72,12 @@ namespace Kazuko_FnB.Services
             return Task.Run(() => Lookup(key), cancel);
         }
 
+        /// <summary>Tra đúng mã đã nhận (10, 12 hoặc 13 số), không cắt: dùng cho màn khai báo Kivaro (theo-kivaro §6).</summary>
+        public static Task<TaxCodeLookupResult> LookupExactAsync(string digits, CancellationToken cancel)
+        {
+            return Task.Run(() => Lookup(digits ?? ""), cancel);
+        }
+
         private static TaxCodeLookupResult Lookup(string key)
         {
             try

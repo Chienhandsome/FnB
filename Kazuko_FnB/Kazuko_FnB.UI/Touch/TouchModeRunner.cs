@@ -75,7 +75,8 @@ namespace Kazuko_FnB.UI.Touch
             Msg.CustomOpenHandler = TouchMessageBox.ShowBox;
             try
             {
-                return RunSessions(settings);
+                LicenseMonitor.Start(settings);
+                return LicenseMonitor.EnsureUnlocked() ? RunSessions(settings) : 0;
             }
             finally
             {
@@ -123,10 +124,17 @@ namespace Kazuko_FnB.UI.Touch
                 AppSession.Current = session;
                 SystemConfig.Reload(session.DatabasePath);
                 LicenseUi.OnLoggedIn(session);
+                if (!LicenseMonitor.EnsureUnlocked())
+                    return 0;
 
                 using (Control displayHost = CreateCustomerDisplayUiHost())
                 {
                     StartCustomerDisplaySafe(session, displayHost);
+                    EventHandler onLocked = delegate { StopCustomerDisplaySafe(); };
+                    EventHandler onUnlocked = delegate { StartCustomerDisplaySafe(session, displayHost); };
+                    LicenseMonitor.LockShown += onLocked;
+                    LicenseMonitor.LockHidden += onUnlocked;
+                    LicenseMonitor.EnablePrompts(true);
                     try
                     {
                         bool logout = false;
@@ -135,7 +143,10 @@ namespace Kazuko_FnB.UI.Touch
                         {
                             using (var mapForm = new TouchTableMapForm(session))
                             {
+                                LicenseMonitor.EnsureTimer();
                                 Application.Run(mapForm);
+                                if (LicenseMonitor.ExitRequested)
+                                    return 0;
                                 if (mapForm.LogoutRequested)
                                 {
                                     logout = true;
@@ -146,7 +157,10 @@ namespace Kazuko_FnB.UI.Touch
                             SystemConfig.Reload(session.DatabasePath);
                             using (var menuForm = new TouchMainMenuForm(session))
                             {
+                                LicenseMonitor.EnsureTimer();
                                 Application.Run(menuForm);
+                                if (LicenseMonitor.ExitRequested)
+                                    return 0;
                                 switch (menuForm.ExitResult)
                                 {
                                     case TouchMainMenuResult.OpenTableMap:
@@ -167,6 +181,9 @@ namespace Kazuko_FnB.UI.Touch
                     }
                     finally
                     {
+                        LicenseMonitor.EnablePrompts(false);
+                        LicenseMonitor.LockShown -= onLocked;
+                        LicenseMonitor.LockHidden -= onUnlocked;
                         StopCustomerDisplaySafe();
                     }
                 }

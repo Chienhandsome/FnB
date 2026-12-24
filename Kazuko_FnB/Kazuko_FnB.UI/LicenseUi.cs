@@ -1,17 +1,16 @@
 using System;
-using System.IO;
-using System.Text;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
 {
-    /// <summary>Phần giao diện chung của bản quyền: nối KivaroKey &amp; mốc dùng thử cho LicenseGate, kích hoạt, đọc file key.</summary>
+    /// <summary>Phần giao diện chung của bản quyền: nối KivaroKey &amp; mốc dùng thử cho LicenseGate, câu báo dùng chung.</summary>
     internal static class LicenseUi
     {
         private const string ProductCode = "KIVARO-FNB";
-        private const string ProductDisplayName = "Kivaro FnB";
+        public const string ProductDisplayName = "Kivaro FnB";
 
         private static readonly object StateLock = new object();
         private static KivaroKey _key;
@@ -96,51 +95,18 @@ namespace Kazuko_FnB.UI
             return true;
         }
 
-        /// <summary>Cài key bằng KivaroKey.Install rồi LicenseGate.Refresh. Trả true khi thành công.</summary>
-        public static bool Activate(IWin32Window owner, string code)
+        /// <summary>" (Điện thoại …, Zalo …, Email …)" theo số Kivaro đặt trên trang quản lý; chưa có thì rỗng.</summary>
+        public static string ContactText()
         {
-            if (string.IsNullOrWhiteSpace(code))
-            {
-                Msg.Warning(owner, "Mời bạn nhập mã đăng ký.");
-                return false;
-            }
-            KeyInfo info = Key.Install(code);
-            if (!info.Valid)
-            {
-                Msg.Warning(owner, string.IsNullOrWhiteSpace(info.Reason) ? "Key không đúng." : info.Reason);
-                return false;
-            }
-            LicenseGate.Refresh();
-            Msg.Info(owner, "Đăng ký bản quyền thành công.");
-            return true;
-        }
-
-        /// <summary>Chọn file .lic/.key/.txt (giữ xuống dòng); null = bỏ qua hoặc không đọc được.</summary>
-        public static string PickCodeFile(IWin32Window owner)
-        {
-            using (var open = new OpenFileDialog { Filter = "Tệp key (*.lic;*.key;*.txt)|*.lic;*.key;*.txt" })
-            {
-                if (open.ShowDialog(owner) != DialogResult.OK)
-                    return null;
-                try
-                {
-                    if (new FileInfo(open.FileName).Length <= 8192)
-                    {
-                        string text = File.ReadAllText(open.FileName, Encoding.UTF8);
-                        return text.Replace("\r\n", "\n").Replace("\n", Environment.NewLine).Trim();
-                    }
-                    Msg.Warning(owner, "Key không đúng. Kiểm tra lại đã chép đủ chưa.");
-                }
-                catch (IOException ex)
-                {
-                    Msg.Error(owner, "Không đọc được file: " + ex.Message);
-                }
-                catch (UnauthorizedAccessException ex)
-                {
-                    Msg.Error(owner, "Không đọc được file: " + ex.Message);
-                }
-                return null;
-            }
+            KivaroKey key = Key;
+            var parts = new List<string>();
+            if (key.ContactPhone.Length > 0)
+                parts.Add("Điện thoại " + key.ContactPhone);
+            if (key.ContactZalo.Length > 0)
+                parts.Add("Zalo " + key.ContactZalo);
+            if (key.ContactEmail.Length > 0)
+                parts.Add("Email " + key.ContactEmail);
+            return parts.Count == 0 ? "" : " (" + string.Join(", ", parts) + ")";
         }
     }
 }

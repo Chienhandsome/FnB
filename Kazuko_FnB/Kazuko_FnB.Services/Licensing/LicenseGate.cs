@@ -19,7 +19,7 @@ namespace Kazuko_FnB.Services
     public static class LicenseGate
     {
         public const string BlockedMessage =
-            "Phần mềm đã hết hạn dùng thử. Vui lòng đăng ký bản quyền để tạo mới.";
+            "Phần mềm đang khóa. Vui lòng đăng ký để dùng tiếp.";
         public const string TrialExpiredReason = "Đã hết 7 ngày dùng thử.";
         private const string ExpiredKeyReason = "Key đã hết hạn.";
 

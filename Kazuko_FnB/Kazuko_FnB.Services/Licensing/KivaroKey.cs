@@ -186,6 +186,8 @@ namespace Kazuko_FnB.Services
 
         // ---------- hỏi máy chủ (chạy ở luồng nền, không chặn màn bán hàng) ----------
         public bool Registered { get { return Get("registered") == "1"; } }
+        /// <summary>Có gì để hỏi máy chủ: đã khai báo, đang có key, hoặc key vừa bị khóa (chờ mở lại).</summary>
+        public bool CanCheck { get { return Registered || File.Exists(KeyFile) || Get("revoked") == "1"; } }
         public string Status { get { return Get("status"); } }
         /// <summary>Điều khách đã khai lần trước, để điền sẵn và đổ vào cấu hình cửa hàng.</summary>
         public string Sent(string field) { return Get("sent_" + field); }

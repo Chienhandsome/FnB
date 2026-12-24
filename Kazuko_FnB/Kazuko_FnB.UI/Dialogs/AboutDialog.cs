@@ -25,8 +25,7 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = AddButton("Đóng", null, delegate { Close(); });
             AcceptButton = AddButton("Đăng ký", "primary", delegate
             {
-                using (var dlg = new LicenseDialog(session))
-                    dlg.ShowDialog(this);
+                LicenseMonitor.ShowRegister(this);
                 Fill();
                 ApplyDialogTheme();
             });
@@ -86,7 +85,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             return new List<string[]>
             {
-                new[] { "Phiên bản", LicenseDialog.AppVersion },
+                new[] { "Phiên bản", Application.ProductVersion },
                 new[] { "Ngày phát hành", ProductInfo.ReleaseDate },
                 new[] { null, RegistrationCaption },
                 new[] { "Cửa hàng", shop },
