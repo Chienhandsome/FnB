@@ -1903,6 +1903,8 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ImageUtil.cs" />
+    <Compile Include="Controls\FrostedCard.cs" />
+    <Compile Include="LoginForm.Layout.cs" />
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
