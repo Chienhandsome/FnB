@@ -992,6 +992,18 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Diagnostics\SelfTest.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestOptions.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestReport.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestSeeder.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestWorker.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestCoordinator.cs" />
+    <Compile Include="Diagnostics\MultiClient\MultiTestPhaseRunner.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC1InvoiceNumber.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC2OpenTable.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC3PaymentDuplicate.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC4NegativeStock.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC5CardVoucherPoints.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC6Documents.cs" />
     <Compile Include="Diagnostics\SelfTest.DetailTabs.cs" />
     <Compile Include="Diagnostics\SelfTest.Display0312.cs" />
     <Compile Include="Diagnostics\SelfTest.StockRounding.cs" />

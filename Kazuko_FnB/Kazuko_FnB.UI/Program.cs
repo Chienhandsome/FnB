@@ -52,6 +52,10 @@ namespace Kazuko_FnB
             // Selftest chỉ có ở bản Debug: mã của nó mô tả quy tắc nghiệp vụ, không đưa vào bản phát hành.
             if (args.Length >= 3 && args[0] == "--selftest")
                 return UI.Diagnostics.SelfTest.Run(args[1], args[2]);
+            if (args.Length >= 1 && args[0] == "--multi-test")
+                return UI.Diagnostics.MultiClient.MultiTestCoordinator.RunCommand(args);
+            if (args.Length >= 1 && args[0] == "--multi-test-worker")
+                return UI.Diagnostics.MultiClient.MultiTestWorker.RunCommand(args);
 #endif
 
             AppCulture.ApplyToProcess();
