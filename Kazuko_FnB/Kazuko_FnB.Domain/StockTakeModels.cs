@@ -149,7 +149,7 @@ namespace Kazuko_FnB.Domain
             return new StockTakeRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 Loai = StockTakeConstants.OrderType,
                 Status = StockTakeConstants.ActiveStatus,
                 PaidFlag = StockTakeConstants.PaidFlag,

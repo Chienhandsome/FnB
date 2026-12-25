@@ -174,7 +174,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Tự sinh số phiếu sửa chữa: SC + yy + / + 5 chữ số tăng dần (giống RewardPenalty TP).</summary>
         public string GenerateNumber(DateTime? forDate = null)
         {
-            DateTime d = forDate.HasValue ? forDate.Value.Date : DateTime.Today;
+            DateTime d = forDate.HasValue ? forDate.Value.Date : ServerClock.Today;
             return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, d));
         }
 
@@ -262,7 +262,7 @@ namespace Kazuko_FnB.Data
             {
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
-                Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                 RoomId = DbHelper.Str(r["DBANID"]),
                 RoomTypeId = DbHelper.Str(r["DLOAIPHONGID"]),
                 EmployeeId = DbHelper.Str(r["DNHANVIENID"]),

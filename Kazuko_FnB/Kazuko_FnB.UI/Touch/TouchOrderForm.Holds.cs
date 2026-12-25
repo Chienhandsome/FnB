@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI.Touch
@@ -9,6 +10,14 @@ namespace Kazuko_FnB.UI.Touch
     internal sealed partial class TouchOrderForm
     {
         private bool _renewingHold;
+        private bool _reloadAfterLost;
+
+        /// <summary>Vừa có mạng lại: bill có thể đã đổi ở máy khác. Đang mở hộp thì chờ đóng hộp rồi mới nạp lại.</summary>
+        private void OnReconnected()
+        {
+            _reloadAfterLost = true;
+            OnRenewHoldTick(this, EventArgs.Empty);
+        }
 
         private void OnRenewHoldTick(object sender, EventArgs e)
         {
@@ -17,7 +26,11 @@ namespace Kazuko_FnB.UI.Touch
             _renewingHold = true;
             try
             {
-                _service.RenewLock(_table.Id);
+                if (_service.RenewLock(_table.Id) && _reloadAfterLost && HoldLostGuard.IsFrontmost(this))
+                {
+                    _reloadAfterLost = false;
+                    ReloadAfterLost();
+                }
             }
             catch (DataAccessException)
             {
@@ -27,6 +40,18 @@ namespace Kazuko_FnB.UI.Touch
             {
                 _renewingHold = false;
             }
+        }
+
+        private void ReloadAfterLost()
+        {
+            ServiceOrderHeader bill = _service.LoadBill(_bill.Id);
+            if (bill == null || bill.PaidFlag != 0)
+            {
+                LeaveLostTable(_table.Id, null);
+                return;
+            }
+            _bill = bill;
+            RenderBill();
         }
 
         private void OnTableHoldLost(object sender, TableHoldLostEventArgs e)

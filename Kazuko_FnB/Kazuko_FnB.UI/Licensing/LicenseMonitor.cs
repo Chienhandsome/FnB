@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 using Timer = System.Windows.Forms.Timer;
 
 namespace Kazuko_FnB.UI
@@ -59,7 +60,10 @@ namespace Kazuko_FnB.UI
         public static void Start(AppSettings settings)
         {
             _settings = settings;
+            LicenseGate.Refresh(); // giờ mới biết máy này dùng key của mình hay của máy chủ
             EnsureTimer();
+            if (LicenseGate.State == AppLicenseState.Blocked)
+                Task.Run((Action)TellClientsBlocked);
         }
 
         /// <summary>Bật lại nhịp trước mỗi vòng thông điệp (bản cảm ứng chạy nhiều vòng nối nhau).</summary>
@@ -117,6 +121,11 @@ namespace Kazuko_FnB.UI
         /// <summary>Mở màn Đăng ký, dùng chung cho menu, hộp Thông tin, nhắc khai báo và màn khóa.</summary>
         public static void ShowRegister(IWin32Window owner, bool fromLock = false)
         {
+            if (LicenseUi.IsClient)
+            {
+                Msg.Info(owner, SharedLicence.RegisterAtServer);
+                return;
+            }
             using (var form = new RegisterForm(IsTouch, fromLock))
                 form.ShowDialog(owner);
         }
@@ -183,7 +192,7 @@ namespace Kazuko_FnB.UI
 
         private static void StartPollIfDue()
         {
-            if (_polling || !NetworkAllowed)
+            if (_polling || !NetworkAllowed || LicenseUi.IsClient)
                 return;
             if (!_pollNow && SincePoll.IsRunning && SincePoll.Elapsed.TotalSeconds < PollSeconds())
                 return;
@@ -201,6 +210,7 @@ namespace Kazuko_FnB.UI
                     ServerReply reply = key.Check();
                     _becameUnknown = registered && reply.Ok && reply.Status == "UNKNOWN";
                     LicenseGate.Refresh();
+                    TellClientsBlocked();
                 }
                 catch (Exception ex)
                 {
@@ -212,6 +222,19 @@ namespace Kazuko_FnB.UI
                     _pollDone = true;
                 }
             });
+        }
+
+        private static void TellClientsBlocked()
+        {
+            try
+            {
+                if (!LicenseUi.IsClient)
+                    SharedLicence.PublishIfBlocked();
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("LicenseMonitor: " + ex.Message); // lượt hỏi sau chép lại
+            }
         }
 
         private static bool TakePollResult()
@@ -264,6 +287,20 @@ namespace Kazuko_FnB.UI
             return false;
         }
 
+        public static void ExitApp()
+        {
+            ExitRequested = true;
+            ExitRunningApp();
+        }
+
+        /// <summary>Đóng mọi màn rồi mở lại app (đổi dữ liệu, máy con phải rời máy chủ).</summary>
+        public static void RestartApp()
+        {
+            ExitRequested = true;
+            _restart = true;
+            ExitRunningApp();
+        }
+
         private static void ExitRunningApp()
         {
             var e = new CancelEventArgs();
@@ -297,7 +334,7 @@ namespace Kazuko_FnB.UI
             try
             {
                 KeyInfo key = LicenseGate.Current;
-                if (key == null)
+                if (key == null || LicenseUi.IsClient)
                     return;
                 if (!key.Valid && !LicenseUi.Key.Registered)
                 {

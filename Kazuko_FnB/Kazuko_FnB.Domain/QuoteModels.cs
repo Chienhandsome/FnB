@@ -106,7 +106,7 @@ namespace Kazuko_FnB.Domain
         {
             return new QuoteRow
             {
-                Ngay = DateTime.Today,
+                Ngay = ServerClock.Today,
                 Loai = 0,
                 Status = QuoteConstants.ActiveStatus,
                 Lines = new List<QuoteLine>()

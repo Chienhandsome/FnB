@@ -155,7 +155,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = true;
             try
             {
-                DateTime today = DateTime.Today;
+                DateTime today = ServerClock.Today;
                 _numMonth.Value = today.Month;
                 _numYear.Value = Math.Min(PayrollText.MaxYear, Math.Max(PayrollText.MinYear, today.Year));
                 _nameEditedByUser = false;

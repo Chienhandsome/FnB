@@ -87,10 +87,10 @@ namespace Kazuko_FnB.Services
                 return RewardPenaltySaveResult.Fail(RewardPenaltyText.NoPermission);
 
             row.Name = (row.Name ?? "").Trim();
-            row.Date = row.Date == DateTime.MinValue ? DateTime.Today : row.Date.Date;
+            row.Date = row.Date == DateTime.MinValue ? ServerClock.Today : row.Date.Date;
 
             if (isNew && !CanChangeDate && monthLimit == null)
-                row.Date = DateTime.Today;
+                row.Date = ServerClock.Today;
 
             RewardPenaltySaveResult pre = RewardPenaltyRules.Validate(row, monthLimit);
             if (!pre.Ok)

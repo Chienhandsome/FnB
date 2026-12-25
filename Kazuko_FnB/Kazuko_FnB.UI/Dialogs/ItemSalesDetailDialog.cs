@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _databasePath = databasePath;
             _repository = new ItemSalesRepository(databasePath);
-            _scope = scope ?? new BillReportScope { FromDate = DateTime.Today, ToDate = DateTime.Today, IsAdmin = true };
+            _scope = scope ?? new BillReportScope { FromDate = ServerClock.Today, ToDate = ServerClock.Today, IsAdmin = true };
             _detailKey = detailKey;
             _previewSession = previewSession;
 

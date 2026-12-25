@@ -248,7 +248,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = true;
             try
             {
-                _dtNgay.Value = _row.Ngay == DateTime.MinValue ? DateTime.Today : _row.Ngay;
+                _dtNgay.Value = _row.Ngay == DateTime.MinValue ? ServerClock.Today : _row.Ngay;
                 _txtNumber.Text = _row.Name ?? "";
                 if (string.IsNullOrEmpty(_row.CustomerId))
                     _customer.SelectedIndex = _customer.Items.Count > 0 ? 0 : -1;

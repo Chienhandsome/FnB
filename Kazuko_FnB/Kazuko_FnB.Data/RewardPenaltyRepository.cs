@@ -141,7 +141,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Tự sinh số phiếu thưởng phạt: TP + yy + / + 5 chữ số tăng dần (spec §2, T1).</summary>
         public string GenerateNumber(DateTime? forDate = null)
         {
-            DateTime d = forDate.HasValue ? forDate.Value.Date : DateTime.Today;
+            DateTime d = forDate.HasValue ? forDate.Value.Date : ServerClock.Today;
             return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, d));
         }
 
@@ -225,7 +225,7 @@ namespace Kazuko_FnB.Data
             {
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
-                Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                 EmployeeId = DbHelper.Str(r["DNHANVIENID"]),
                 Bonus = DbHelper.Dec(r["THUONG"]),
                 Penalty = DbHelper.Dec(r["PHAT"]),

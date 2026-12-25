@@ -108,8 +108,8 @@ namespace Kazuko_FnB.UI
         private void BuildFilters(float s, Font font)
         {
             _filters.Padding = new Padding((int)(8 * s), (int)(6 * s), (int)(8 * s), (int)(4 * s));
-            _from.Value = DateTime.Today;
-            _to.Value = DateTime.Today;
+            _from.Value = ServerClock.Today;
+            _to.Value = ServerClock.Today;
             _from.Inner.Font = font;
             _to.Inner.Font = font;
             _store.Font = font;

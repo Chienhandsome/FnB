@@ -114,7 +114,13 @@ namespace Kazuko_FnB.UI
 
             if (!string.IsNullOrEmpty(initialError))
                 ShowError(initialError);
-            if (string.IsNullOrWhiteSpace(settings.DatabasePath) || !Data.DataLocation.CanTryOpen(settings.DatabasePath))
+            _rbServer.Visible = settings.UseServer || Data.KazukoConnection.Link != null || Dialogs.ServerModeDialog.IsAvailable;
+            if (settings.UseServer)
+            {
+                if (Data.KazukoConnection.Link == null)
+                    SelectTab(1);
+            }
+            else if (string.IsNullOrWhiteSpace(settings.DatabasePath) || !Data.DataLocation.CanTryOpen(settings.DatabasePath))
             {
                 SelectTab(1);
                 SetDbStatus("Chưa có tệp dữ liệu. Chọn dữ liệu có sẵn hoặc tạo dữ liệu mới.", StatusKind.Error);
@@ -134,7 +140,7 @@ namespace Kazuko_FnB.UI
             DoConnect();
         }
 
-        /// <summary>Dùng cho lệnh --render-login: chọn chế độ "Máy chủ Firebird".</summary>
+        /// <summary>Dùng cho lệnh --render-login: chọn "Nối tới máy chủ".</summary>
         internal void PreviewServerMode()
         {
             SelectTab(1);
@@ -201,7 +207,7 @@ namespace Kazuko_FnB.UI
             SetupLabel(_lblConn, "Kết nối:");
             _lblConn.TextAlign = ContentAlignment.MiddleLeft;
             _rbLocal.Text = "Máy này (localhost)";
-            _rbServer.Text = "Máy chủ Firebird";
+            _rbServer.Text = "Nối tới máy chủ";
             _rbLocal.AutoSize = _rbServer.AutoSize = true;
             _rbLocal.Checked = true;
             _rbLocal.CheckedChanged += delegate { OnConnectionModeChanged(); };
@@ -312,23 +318,6 @@ namespace Kazuko_FnB.UI
             ApplyFormTheme();
         }
 
-        /// <summary>Đổi giữa "Máy này" và "Máy chủ Firebird". Chế độ máy chủ chưa được hỗ trợ.</summary>
-        private void OnConnectionModeChanged()
-        {
-            bool server = _rbServer.Checked;
-            _lblHost.Visible = _host.Visible = _lblPort.Visible = _port.Visible = server;
-            _btnCreate.Enabled = _btnPick.Enabled = !server;
-            // Firebird embedded bỏ qua tài khoản/mật khẩu nên khóa chỉ đọc; chỉ sửa được ở chế độ máy chủ.
-            _fbUser.ReadOnly = _fbPass.ReadOnly = !server;
-            if (server)
-                SetDbStatus(ServerNotSupported, StatusKind.Error);
-            else
-                SetDbStatus("", StatusKind.Info);
-            LayoutAll();
-        }
-
-        private const string ServerNotSupported = "Chế độ máy chủ Firebird chưa được hỗ trợ trong phiên bản này.";
-
         /// <summary>Esc đóng màn đăng nhập (thoát app, như nút đóng của appbar trước đây).</summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
@@ -372,20 +361,10 @@ namespace Kazuko_FnB.UI
         private void DoLogin()
         {
             ShowError("");
-            if (_rbServer.Checked)
-            {
-                SelectTab(1);
-                SetDbStatus(ServerNotSupported, StatusKind.Error);
-                return;
-            }
             Data.KazukoConnection.Configure(_fbUser.Text, _fbPass.Text);
-            string db = _dbPath.Text.Trim();
-            if (db.Length == 0 || !Data.DataLocation.CanTryOpen(db))
-            {
-                SelectTab(1);
-                SetDbStatus("Chưa có tệp dữ liệu. Chọn hoặc tạo dữ liệu trước khi đăng nhập.", StatusKind.Error);
+            string db = FindLoginDatabase();
+            if (db == null)
                 return;
-            }
             string user = _user.Text.Trim();
             if (user.Length == 0)
             {
@@ -415,7 +394,8 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            _settings.DatabasePath = db;
+            if (!ServerChosen)
+                _settings.DatabasePath = db;
             SaveFirebirdSettings();
             _settings.UserName = user;
             _settings.RememberLogin = _remember.Checked;
@@ -500,7 +480,7 @@ namespace Kazuko_FnB.UI
         {
             if (_rbServer.Checked)
             {
-                SetDbStatus(ServerNotSupported, StatusKind.Error);
+                JoinServer();
                 return;
             }
             Data.KazukoConnection.Configure(_fbUser.Text, _fbPass.Text);

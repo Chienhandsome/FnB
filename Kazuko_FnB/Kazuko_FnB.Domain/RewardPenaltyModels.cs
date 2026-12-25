@@ -33,7 +33,7 @@ namespace Kazuko_FnB.Domain
             return new RewardPenaltyRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 EmployeeId = null,
                 Bonus = 0m,
                 Penalty = 0m,

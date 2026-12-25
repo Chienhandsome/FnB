@@ -1005,6 +1005,7 @@
     <Compile Include="Diagnostics\MultiClient\CaseC5CardVoucherPoints.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC6Documents.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC7HoldTable.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC9MixedSales.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC8KitchenSend.cs" />
     <Compile Include="Diagnostics\SelfTest.DetailTabs.cs" />
     <Compile Include="Diagnostics\SelfTest.Display0312.cs" />
@@ -1829,6 +1830,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.cs" />
+    <Compile Include="Dialogs\AddClientDialog.cs" />
+    <Compile Include="Dialogs\JoinServerDialog.cs" />
+    <Compile Include="Dialogs\ServerModeDialog.Clients.cs" />
     <Compile Include="Dialogs\ServerModeDialog.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
@@ -1919,6 +1923,9 @@
     </Compile>
     <Compile Include="ImageUtil.cs" />
     <Compile Include="Controls\FrostedCard.cs" />
+    <Compile Include="LoginForm.Server.cs" />
+    <Compile Include="ServerLostNotice.cs" />
+    <Compile Include="SharedShopUi.cs" />
     <Compile Include="LoginForm.Layout.cs" />
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
@@ -1941,6 +1948,7 @@
     <Compile Include="Dialogs\ConfigDialog.CustomerDisplay.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ScreenFactory.Server.cs" />
     <Compile Include="Dialogs\ScreenFactory.Remote.cs" />
     <Compile Include="Remote\QrBitmapRenderer.cs" />
     <Compile Include="Remote\RemoteQrPrinter.cs" />

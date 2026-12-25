@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI
 
         private void BuildFilterPanel(float s)
         {
-            var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1); // mặc định "Tháng này"
+            var monthStart = new DateTime(ServerClock.Today.Year, ServerClock.Today.Month, 1); // mặc định "Tháng này"
             _dtFrom.Value = monthStart;
             _dtTo.Value = monthStart.AddMonths(1).AddDays(-1);
             _txtSearch.Placeholder = "Số phiếu, kho, NCC, ghi chú...";

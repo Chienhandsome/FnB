@@ -220,7 +220,7 @@ namespace Kazuko_FnB.Domain
             return new StockDocumentRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 Loai = StockDocumentConstants.OrderTypeOf(kind),
                 Status = StockDocumentConstants.ActiveStatus,
                 PaidFlag = StockDocumentConstants.PaidFlag,

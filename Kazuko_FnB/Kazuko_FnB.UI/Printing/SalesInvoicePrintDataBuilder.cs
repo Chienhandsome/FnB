@@ -90,9 +90,9 @@ namespace Kazuko_FnB.UI.Printing
                 comboChild.Columns["COMBOPARENTID"],
                 false));
 
-            DateTime ngay = doc.Ngay == DateTime.MinValue ? DateTime.Today : doc.Ngay;
-            DateTime batDau = doc.BatDau == DateTime.MinValue ? DateTime.Now : doc.BatDau;
-            DateTime ketThuc = doc.KetThuc ?? doc.GioThanhToan ?? DateTime.Now;
+            DateTime ngay = doc.Ngay == DateTime.MinValue ? ServerClock.Today : doc.Ngay;
+            DateTime batDau = doc.BatDau == DateTime.MinValue ? ServerClock.Now : doc.BatDau;
+            DateTime ketThuc = doc.KetThuc ?? doc.GioThanhToan ?? ServerClock.Now;
             if (ketThuc < batDau)
                 ketThuc = batDau;
             TimeSpan duration = ketThuc - batDau;

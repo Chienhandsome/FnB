@@ -15,7 +15,7 @@ namespace Kazuko_FnB.Services
         /// <summary>Ngày mặc định = 31/12 của năm trước.</summary>
         public static DateTime DefaultOpeningDate(DateTime? referenceDate = null)
         {
-            DateTime d = (referenceDate ?? DateTime.Today).Date;
+            DateTime d = (referenceDate ?? ServerClock.Today).Date;
             int prevYear = d.Year > 1 ? d.Year - 1 : 1;
             return new DateTime(prevYear, 12, 31);
         }

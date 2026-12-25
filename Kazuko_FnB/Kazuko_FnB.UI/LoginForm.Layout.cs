@@ -21,8 +21,6 @@ namespace Kazuko_FnB.UI
         private const int CardPad = 24;
         private const int HeaderHeight = 158;     // logo + khẩu hiệu + gạch + hai nút chọn trang
         private const int LoginPageHeight = 330;
-        private const int DbPageHeight = 304;
-        private const int ServerRowHeight = 70;   // hàng IP / Cổng khi chọn máy chủ
         private const int FooterHeight = 20;
 
         /// <summary>Nền và khung đã vẽ sẵn: các nhãn nền trong chép lại từ đây nên không phải làm mờ mỗi lần vẽ.</summary>
@@ -48,8 +46,6 @@ namespace Kazuko_FnB.UI
 
             // Hai trang cao bằng nhau ở chế độ máy này để khung không nhảy khi đổi trang.
             int page = LoginPageHeight;
-            if (_tab != 0 && _rbServer.Checked)
-                page = Math.Max(page, DbPageHeight + ServerRowHeight);
             int cardW = (int)(CardWidth * s);
             int cardH = (int)((CardPad + HeaderHeight + page + CardPad / 2) * s);
             int x = Math.Max((int)(16 * s), W - cardW - Math.Max((int)(32 * s), (int)(W * 0.045)));
@@ -93,7 +89,7 @@ namespace Kazuko_FnB.UI
             _error.SetBounds(0, py, cw, (int)((LoginPageHeight - FooterHeight) * s) - py);
         }
 
-        /// <summary>Kết nối → [IP/Cổng] → đường dẫn → tài khoản/mật khẩu Firebird → dòng trạng thái → hàng nút.</summary>
+        /// <summary>Kết nối → đường dẫn → tài khoản/mật khẩu Firebird → dòng trạng thái → hàng nút.</summary>
         private void LayoutDbPage(int cw, float s)
         {
             int label = (int)(20 * s), box = (int)(42 * s), gap = (int)(10 * s), py = 0;
@@ -101,14 +97,10 @@ namespace Kazuko_FnB.UI
             _rbLocal.Location = new Point(0, py);
             _rbServer.Location = new Point(cw - _rbServer.PreferredSize.Width, py);
             py += (int)(34 * s);
-            if (_rbServer.Checked)
+            if (ServerChosen)
             {
-                int hostW = (int)(cw * 0.62);
-                _lblHost.SetBounds(0, py, hostW, label);
-                _lblPort.SetBounds(hostW + gap, py, cw - hostW - gap, label);
-                _host.SetBounds(0, py + (int)(22 * s), hostW, box);
-                _port.SetBounds(hostW + gap, py + (int)(22 * s), cw - hostW - gap, box);
-                py += (int)(ServerRowHeight * s);
+                LayoutServerPage(py, cw, s);
+                return;
             }
             _dbPath.SetBounds(0, py, cw, box); py += (int)(48 * s);
 

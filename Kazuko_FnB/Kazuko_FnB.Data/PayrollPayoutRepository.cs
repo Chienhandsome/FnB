@@ -106,7 +106,7 @@ namespace Kazuko_FnB.Data
                     {
                         Id = DbHelper.Str(r["ID"]) ?? "",
                         Number = DbHelper.Str(r["NAME"]) ?? "",
-                        Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                        Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                         Amount = DbHelper.Dec(r["CHI"]),
                         Transfer = DbHelper.Int(r["CHUYENKHOAN"]) != 0,
                         BankAccountId = DbHelper.Str(r["DTAIKHOANNGANHANGID"]),

@@ -29,6 +29,8 @@ namespace Kazuko_FnB.UI.Touch
 
         public static bool TryShow(IWin32Window owner, MenuNode node, UserSession session)
         {
+            if (ScreenFactory.StopServerOnly(owner, node, session))
+                return true;
             using (Form form = Create(node.Id, session))
             {
                 if (form == null)

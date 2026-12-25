@@ -298,7 +298,7 @@ namespace Kazuko_FnB.Data
             DbHelper.Exec(conn, tx,
                 "INSERT INTO AF_NHATKY (ID, THOIGIAN, NENTANG, MADONHANG, AF_DONHANGID, THAOTAC, KETQUA, NGUOITHUCHIEN) " +
                 "VALUES (@I, @G, @P, @M, @O, @A, @R, @U)",
-                "@I", DbHelper.NewId(), "@G", DateTime.Now, "@P", (int)platform, "@M", Cut(platformOrderId, 100), "@O", orderId,
+                "@I", DbHelper.NewId(), "@G", ServerClock.Now, "@P", (int)platform, "@M", Cut(platformOrderId, 100), "@O", orderId,
                 "@A", Cut(action, 100), "@R", Cut(result, 500), "@U", Cut(user, 100));
         }
     }

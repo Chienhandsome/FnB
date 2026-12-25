@@ -12,10 +12,10 @@ using Kazuko_FnB.UI.Controls;
 namespace Kazuko_FnB.UI.Dialogs
 {
     /// <summary>
-    /// Quản trị ▸ Máy chủ và máy con ("admin.server", may-chu-may-con/ket-noi.md §2). Hiện có phần bật và tắt máy chủ;
-    /// danh sách máy con thuộc đợt 3.
+    /// Quản trị ▸ Máy chủ và máy con ("admin.server", may-chu-may-con/ket-noi.md §2). Phần này bật và tắt máy
+    /// chủ; danh sách máy con ở ServerModeDialog.Clients.cs.
     /// </summary>
-    internal sealed class ServerModeDialog : ThemedDialog, IBusyForm
+    internal sealed partial class ServerModeDialog : ThemedDialog, IBusyForm
     {
         public const string MenuId = "admin.server";
 
@@ -48,21 +48,23 @@ namespace Kazuko_FnB.UI.Dialogs
         }
 
         public ServerModeDialog(UserSession session)
-            : base("Máy chủ và máy con", "Nhiều máy trong quán dùng chung một dữ liệu", 600, 330)
+            : base("Máy chủ và máy con", "Nhiều máy trong quán dùng chung một dữ liệu", 790, 470)
         {
             _session = session;
             _stateFont = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 1f, FontStyle.Bold);
             _btnClose = AddButton("Đóng", null, delegate { Close(); });
             _btnSwitch = AddButton("Dùng máy này làm máy chủ", "primary", delegate { Switch(); });
             CancelButton = _btnClose;
+            BuildClients(Dpi);
 
             float s = Dpi;
             int left = (int)(16 * s), width = ClientSize.Width - left * 2;
             _state.Font = _stateFont;
             _state.SetBounds(left, (int)(10 * s), width, (int)(30 * s));
-            _detail.SetBounds(left, (int)(44 * s), width, (int)(96 * s));
-            _progress.SetBounds(left, (int)(146 * s), width, (int)(44 * s));
-            Body.Controls.AddRange(new Control[] { _state, _detail, _progress });
+            _detail.SetBounds(left, (int)(44 * s), width, (int)(64 * s));
+            _progress.SetBounds(left, (int)(110 * s), width, (int)(24 * s));
+            _grid.SetBounds(left, (int)(138 * s), width, (int)(190 * s));
+            Body.Controls.AddRange(new Control[] { _state, _detail, _progress, _grid });
             ShowState();
             ApplyDialogTheme();
         }
@@ -77,6 +79,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 : "Bật máy chủ để các máy khác trong mạng nội bộ dùng chung dữ liệu này. Phần mềm sẽ sao lưu trước, rồi Windows"
                     + " hỏi quyền quản trị một lần." + Environment.NewLine + "Quán chỉ có một máy thì không cần bật.";
             _btnSwitch.Text = on ? "Thôi làm máy chủ" : "Dùng máy này làm máy chủ";
+            UpdateClientButtons();
+            LoadClients(true);
         }
 
         private void Switch()
@@ -90,7 +94,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
             if (!Msg.Confirm(this, on
-                ? "Thôi làm máy chủ? Các máy khác đang dùng dữ liệu của máy này sẽ mất kết nối. Dữ liệu vẫn còn nguyên."
+                ? "Thôi làm máy chủ? " + (_grid.Rows.Count == 0 ? "" : _grid.Rows.Count + " máy con sẽ mất kết nối. ") + "Dữ liệu vẫn còn nguyên."
                 : "Dùng máy này làm máy chủ? Trong lúc cài, tạm thời chưa bán hàng được."))
                 return;
 
@@ -125,6 +129,13 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnClose.Enabled = !busy;
             _btnSwitch.Enabled = !busy;
             _progress.Text = text;
+            UpdateClientButtons();
+        }
+
+        protected override void ApplyDialogTheme()
+        {
+            base.ApplyDialogTheme();
+            ThemeApplier.ApplyGrid(_grid, ThemeManager.Current);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -140,7 +151,10 @@ namespace Kazuko_FnB.UI.Dialogs
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 _stateFont.Dispose();
+                _refresh.Dispose();
+            }
             base.Dispose(disposing);
         }
     }

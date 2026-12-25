@@ -104,6 +104,12 @@
     <Compile Include="DocumentPrintRepository.VoucherStock.cs" />
     <Compile Include="KazukoConnection.cs" />
     <Compile Include="ConnectionKeeper.cs" />
+    <Compile Include="AttachmentRepository.cs" />
+    <Compile Include="ClientRepository.cs" />
+    <Compile Include="ClientStore.cs" />
+    <Compile Include="ServerTunnel.cs" />
+    <Compile Include="UnknownSaves.cs" />
+    <Compile Include="ServerLink.cs" />
     <Compile Include="DataLocation.cs" />
     <Compile Include="ServedData.cs" />
     <Compile Include="MenuRepository.cs" />

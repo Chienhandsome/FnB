@@ -30,7 +30,7 @@ namespace Kazuko_FnB.UI
         private PromotionService _promotionService;
         private List<PromotionRow> _promotionRows = new List<PromotionRow>();
         private List<PromotionTypeItem> _promotionTypes = new List<PromotionTypeItem>();
-        private DateTime _promotionServerDate = DateTime.Today;
+        private DateTime _promotionServerDate = ServerClock.Today;
         private bool _updatingPromoFilters;
 
         private readonly Panel _promoFilterBar = new Panel { Dock = DockStyle.Top, Visible = false };

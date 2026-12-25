@@ -21,7 +21,6 @@ namespace Kazuko_FnB.UI.Dialogs
                 { "admin.wipe", session => new DataWipeDialog(session) },
                 { "admin.users", session => new UserManagerDialog(session) },
                 { "admin.themes", session => new ThemeChooserDialog(session) },
-                { ServerModeDialog.MenuId, session => new ServerModeDialog(session) },
                 { "admin.areaprinters", session => new PrinterSetupDialog(session) },
                 // Phiếu thu / Phiếu chi dựng từ layout gốc (docs/specs/phieu-thu-chi.md).
                 { "preview.phieuthu", session => new PhieuThuDialog(session) },
@@ -80,7 +79,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static bool Has(string id)
         {
-            return id != null && Map.ContainsKey(id);
+            return id != null && (Map.ContainsKey(id) || id == ServerModeDialog.MenuId);
         }
 
         /// <summary>
@@ -218,7 +217,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (id != null && id.StartsWith("catalog:", StringComparison.Ordinal))
                 return new CatalogPreviewForm(session, id.Substring(8));
             Func<UserSession, Form> f;
-            return id != null && Map.TryGetValue(id, out f) ? f(session) : (TryCreateHrPreview(id, session) ?? TryCreateSmallAdminPreview(id, session) ?? TryCreateEInvoicePreview(id, session) ?? TryCreateAppFoodPreview(id, session) ?? TryCreateRemotePreview(id, session) ?? TryCreateTvPreview(id, session) ?? TryCreateTouchPreview(id, session));
+            return id != null && Map.TryGetValue(id, out f) ? f(session) : (TryCreateHrPreview(id, session) ?? TryCreateSmallAdminPreview(id, session) ?? TryCreateEInvoicePreview(id, session) ?? TryCreateAppFoodPreview(id, session) ?? TryCreateServerScreen(id, session) ?? TryCreateRemotePreview(id, session) ?? TryCreateTvPreview(id, session) ?? TryCreateTouchPreview(id, session));
         }
 
         /// <summary>Mục "KHO HÀNG > Nhập hàng vào kho": mở lưới Quản lý nhập kho (TDONHANG LOAI = 1).</summary>
@@ -467,6 +466,7 @@ namespace Kazuko_FnB.UI.Dialogs
         public static bool TryOpen(IWin32Window owner, MenuNode node, UserSession session)
         {
             if (node == null) return false;
+            if (StopServerOnly(owner, node, session)) return true;
             if (string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
             if (IsNewIncomeVoucher(node, session))
             {

@@ -227,6 +227,7 @@ namespace Kazuko_FnB.Services
                         row.CreatedAt = serverNow;
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, null);
                         PurchaseRepository.InsertHeaderIn(conn, tx, row);
                         PurchaseRepository.InsertLinesIn(conn, tx, row.Id, row.Lines, _session.UserId ?? "", serverNow);
                     }
@@ -234,6 +235,7 @@ namespace Kazuko_FnB.Services
                     {
                         row.ModifiedById = _session.UserId ?? "";
                         row.ModifiedAt = serverNow;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, serverNow);
                         if (PurchaseRepository.UpdateHeaderIn(conn, tx, row) == 0)
                         {
                             outcome = PurchaseSaveResult.Fail(PurchaseConstants.NotFound);

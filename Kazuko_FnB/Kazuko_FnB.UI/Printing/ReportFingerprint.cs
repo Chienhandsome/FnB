@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI.Printing
             {
                 using (var w = new BinaryWriter(new BufferedStream(crypto, 16384)))
                 {
-                    w.Write(DateTime.Today.Ticks);
+                    w.Write(ServerClock.Today.Ticks);
                     if (!WriteValue(w, template.Id) || !WriteValue(w, template.Name)
                         || !WriteValue(w, template.TemplateXml) || !WriteValue(w, template.TemplateBytes)
                         || !WriteValue(w, logo))

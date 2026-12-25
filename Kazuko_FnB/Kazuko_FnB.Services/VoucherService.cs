@@ -157,12 +157,14 @@ namespace Kazuko_FnB.Services
                         row.CreatedAt = serverNow;
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
+                        UnknownSaves.WatchDocument(tx, "TTHUCHI", row.Id, row.Name, null);
                         VoucherRepository.InsertIn(conn, tx, row);
                     }
                     else
                     {
                         row.ModifiedById = _session.UserId ?? "";
                         row.ModifiedAt = serverNow;
+                        UnknownSaves.WatchDocument(tx, "TTHUCHI", row.Id, row.Name, serverNow);
                         if (VoucherRepository.UpdateIn(conn, tx, row) == 0)
                         {
                             outcome = VoucherSaveResult.Fail(VoucherConstants.VoucherNotFound);

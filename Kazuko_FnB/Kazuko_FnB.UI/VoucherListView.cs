@@ -177,8 +177,8 @@ namespace Kazuko_FnB.UI
                 Font = headingFont
             };
 
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
-            _dtTo.Value = DateTime.Today;
+            _dtFrom.Value = ServerClock.Today.AddDays(-30);
+            _dtTo.Value = ServerClock.Today;
             _txtSearch.Placeholder = "Số phiếu, đối tượng, lý do...";
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;

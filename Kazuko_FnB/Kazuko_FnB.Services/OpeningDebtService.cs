@@ -66,7 +66,7 @@ namespace Kazuko_FnB.Services
         /// <summary>Nạp danh sách đối tác và công nợ ban đầu hiện có theo chế độ (kiểm quyền Xem).</summary>
         public OpeningDebtDocument LoadDocument(DebtPartyKind kind)
         {
-            DateTime defaultDate = OpeningDebtRules.DefaultOpeningDate(DateTime.Today);
+            DateTime defaultDate = OpeningDebtRules.DefaultOpeningDate(ServerClock.Today);
             if (!CanView(kind))
                 return new OpeningDebtDocument { PartyKind = kind, Date = defaultDate };
             return _repo.LoadDocument(kind, defaultDate);

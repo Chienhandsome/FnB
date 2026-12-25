@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI
             panel.LabelRatio = 0.4f; // nhãn ngắn, chừa chỗ cho ô tìm kiếm và ô kho
             panel.ReservedSiblingHeight = (int)(212 * s); // tiêu đề trên, dòng ngày chốt, tiêu đề cây và phần cây tối thiểu
             panel.BindControl(FilterWarehouse, _warehouse, ResetWarehouse);
-            panel.BindControl(FilterAsOf, _dtAsOf, delegate { _dtAsOf.Value = DateTime.Today; });
+            panel.BindControl(FilterAsOf, _dtAsOf, delegate { _dtAsOf.Value = ServerClock.Today; });
             panel.BindControl(FilterType, _productType, delegate
             {
                 if (_productType.Items.Count > 0)

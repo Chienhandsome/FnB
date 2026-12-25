@@ -151,6 +151,7 @@ namespace Kazuko_FnB.UI.Touch
             _lockRenewTimer.Interval = ServiceOrderConstants.TableLockRenewSeconds * 1000;
             _lockRenewTimer.Tick += OnRenewHoldTick;
             _service.TableHoldLost += OnTableHoldLost;
+            SharedShopUi.Reconnected += OnReconnected;
 
             LoadCatalog();
             RenderBill();
@@ -470,6 +471,7 @@ namespace Kazuko_FnB.UI.Touch
             {
                 StopAndUnlock();
                 _service.TableHoldLost -= OnTableHoldLost;
+                SharedShopUi.Reconnected -= OnReconnected;
                 _lockRenewTimer.Dispose();
                 _btnFont.Dispose();
                 _headerBoldFont.Dispose();

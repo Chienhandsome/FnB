@@ -20,7 +20,7 @@ namespace Kazuko_FnB.UI.Printing
                 throw new ArgumentNullException("doc");
 
             BookingRow h = doc.Header;
-            DateTime ngay = h.Ngay == DateTime.MinValue ? DateTime.Today : h.Ngay;
+            DateTime ngay = h.Ngay == DateTime.MinValue ? ServerClock.Today : h.Ngay;
             DateTime tuNgay = h.TuNgay == DateTime.MinValue ? ngay.Date : h.TuNgay;
             DateTime denNgay = h.DenNgay == DateTime.MinValue ? ngay.Date : h.DenNgay;
             string roomId = doc.RoomId ?? "";

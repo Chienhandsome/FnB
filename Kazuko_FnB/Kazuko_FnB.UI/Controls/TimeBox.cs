@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -21,7 +22,7 @@ namespace Kazuko_FnB.UI.Controls
         private ThemedCheckBox _check;
         private bool _showCheck;
         private ToolStripDropDown _drop;
-        private DateTime _value = DateTime.Now;
+        private DateTime _value = ServerClock.Now;
         private string _format = "HH:mm";
         private bool _settingCheck;
 

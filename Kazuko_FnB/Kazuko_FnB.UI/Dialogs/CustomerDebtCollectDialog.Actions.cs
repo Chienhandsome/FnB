@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _syncing = true;
             try
             {
-                DateTime defaultDate = DateTime.Today;
+                DateTime defaultDate = ServerClock.Today;
                 _dtDate.Value = defaultDate;
                 try { _txtNumber.Text = _service.GenerateDebtReceiptNumber(defaultDate); }
                 catch (DataAccessException) { _txtNumber.Text = ""; }

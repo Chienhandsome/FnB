@@ -183,7 +183,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             DateTime serverDate;
             try { serverDate = _service.GetServerDate(); }
-            catch (Exception) { serverDate = DateTime.Today; }
+            catch (Exception) { serverDate = ServerClock.Today; }
 
             DateTime from, to;
             MaterialRegenRules.DefaultDateRange(serverDate, out from, out to);

@@ -304,7 +304,7 @@ namespace Kazuko_FnB.UI
             // Trái: màn đang xem + giờ; giữa: bản quyền (mới có hiển thị hạn dùng thử, chưa chặn); phải: CSDL.
             DocTab t = _tabs.SelectedTab;
             _status.LeftText = (t == null ? "" : "Đang xem: " + t.Title + "    ") +
-                               DateTime.Now.ToString("HH:mm:ss - dd/MM/yyyy", CultureInfo.InvariantCulture);
+                               ServerClock.Now.ToString("HH:mm:ss - dd/MM/yyyy", CultureInfo.InvariantCulture);
             _status.MiddleText = BuildMiddleStatusText();
             string dbFile = System.IO.Path.GetFileName((_session.DatabasePath ?? "").Trim());
             _status.RightText = "CSDL: " + (string.IsNullOrEmpty(dbFile) ? (_session.DatabasePath ?? "") : dbFile);

@@ -7,6 +7,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI
 {
@@ -76,8 +77,8 @@ namespace Kazuko_FnB.UI
 
             BuildContextMenus();
 
-            _refreshTimer.Interval = ServiceOrderConstants.TableMapRefreshIntervalMs;
-            _refreshTimer.Tick += delegate { RefreshTablesQuietly(); };
+            _refreshTimer.Interval = SharedShop.TableRefreshMs;
+            _refreshTimer.Tick += delegate { _refreshTimer.Interval = SharedShop.TableRefreshMs; RefreshTablesQuietly(); };
 
             ThemeManager.ThemeChanged += OnThemeChanged;
             ApplyTheme(ThemeManager.Current);
@@ -91,7 +92,7 @@ namespace Kazuko_FnB.UI
 
         public void StartAutoRefresh()
         {
-            _refreshTimer.Interval = ServiceOrderConstants.TableMapRefreshIntervalMs;
+            _refreshTimer.Interval = SharedShop.TableRefreshMs;
             if (!_refreshTimer.Enabled)
                 _refreshTimer.Start();
         }

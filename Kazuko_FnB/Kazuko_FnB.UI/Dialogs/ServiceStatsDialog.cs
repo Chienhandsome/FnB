@@ -139,7 +139,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private DateTime SafeServerDate()
         {
             try { return _service.GetServerDate().Date; }
-            catch (DataAccessException) { return DateTime.Today; }
+            catch (DataAccessException) { return ServerClock.Today; }
         }
 
         private void FillUsers()

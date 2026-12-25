@@ -265,12 +265,14 @@ namespace Kazuko_FnB.Services
                         row.CreatedAt = serverNow;
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, null);
                         StockTakeRepository.InsertHeaderIn(conn, tx, row);
                     }
                     else
                     {
                         row.ModifiedById = _session.UserId ?? "";
                         row.ModifiedAt = serverNow;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, serverNow);
                         if (StockTakeRepository.UpdateHeaderIn(conn, tx, row) == 0)
                         {
                             outcome = StockTakeSaveResult.Fail(StockTakeConstants.NotFound);

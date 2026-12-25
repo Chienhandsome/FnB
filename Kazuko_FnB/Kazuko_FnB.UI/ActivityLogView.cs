@@ -227,7 +227,7 @@ namespace Kazuko_FnB.UI
             _loading = true;
             try
             {
-                DateTime dbToday = DateTime.Today;
+                DateTime dbToday = ServerClock.Today;
                 try
                 {
                     dbToday = _logger.GetServerDate();

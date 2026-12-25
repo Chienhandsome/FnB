@@ -138,7 +138,7 @@ namespace Kazuko_FnB.UI.Printing
                 string printedBy = DocumentPrintCoordinator.ResolvePrintedBy(session);
                 string device = ResolveKdsDevice(service);
                 int printSeq = service.GetNextKitchenPrintSeq(plan.BillId);
-                DateTime now = DateTime.Now;
+                DateTime now = ServerClock.Now;
                 string counterPrinter = anyUsesPaper ? ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter() : "";
 
                 bool allOk = true;
@@ -263,7 +263,7 @@ namespace Kazuko_FnB.UI.Printing
                 var plan = new KitchenPrintPlan { BillName = title, TableName = caption, AreaName = "" };
                 IWin32Window owner = host == null ? null : host.FindForm();
                 IPrintOutputHandler output = new WinFormsPrintOutputHandler();
-                DateTime now = DateTime.Now;
+                DateTime now = ServerClock.Now;
                 string counterPrinter = anyUsesPaper ? ServiceInvoicePrintCoordinator.GetDefaultWindowsPrinter() : "";
 
                 var errors = new List<string>();
@@ -379,7 +379,7 @@ namespace Kazuko_FnB.UI.Printing
                 PrintTemplateRecord template = KitchenTicketPrintDataBuilder.CreateBuiltInTemplate(false);
                 IWin32Window owner = host == null ? null : host.FindForm();
                 IPrintOutputHandler output = outputOverride ?? new WinFormsPrintOutputHandler();
-                using (PrintJobData job = KitchenTicketPrintDataBuilder.BuildTestTicket(station.Name, company, printedBy, DateTime.Now))
+                using (PrintJobData job = KitchenTicketPrintDataBuilder.BuildTestTicket(station.Name, company, printedBy, ServerClock.Now))
                 {
                     var sel = new PrintSelectionResult
                     {

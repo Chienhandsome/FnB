@@ -43,7 +43,7 @@ namespace Kazuko_FnB.Services.Remote
             }
             catch
             {
-                return DateTime.Today;
+                return ServerClock.Today;
             }
         }
 

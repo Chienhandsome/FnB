@@ -306,7 +306,7 @@ namespace Kazuko_FnB.UI.Touch
                 return;
 
             string earlyBlock = TableTransferRules.CheckEarlyCancelBillBlock(
-                _bill, DateTime.Now, SystemConfig.ThoiGianChoPhepHuyBill);
+                _bill, ServerClock.Now, SystemConfig.ThoiGianChoPhepHuyBill);
             if (earlyBlock != null)
             {
                 ShowWarning(earlyBlock);

@@ -71,8 +71,8 @@ namespace Kazuko_FnB.Services
         /// <summary>BeforeSave #3/#4: TUNGAY/DENNGAY = ngày của TUGIO/DENGIO lúc 00:00.</summary>
         public static void DeriveDates(DateTime? tuGio, DateTime? denGio, out DateTime tuNgay, out DateTime denNgay)
         {
-            tuNgay = tuGio == null ? DateTime.Today : tuGio.Value.Date;
-            denNgay = denGio == null ? DateTime.Today : denGio.Value.Date;
+            tuNgay = tuGio == null ? ServerClock.Today : tuGio.Value.Date;
+            denNgay = denGio == null ? ServerClock.Today : denGio.Value.Date;
         }
 
         // ------------------------------------------------------------------ Tính tiền §3.3

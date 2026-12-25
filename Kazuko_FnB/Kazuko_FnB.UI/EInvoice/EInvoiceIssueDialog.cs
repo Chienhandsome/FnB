@@ -136,7 +136,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Chỉ cho --render-screen: bill mẫu, không gọi CSDL.</summary>
         internal static EInvoiceIssueDialog CreateForPreview(UserSession session, bool replace = false)
         {
-            var bill = new EInvoiceBillInfo { Id = "demo", BillNumber = "000123", Ngay = DateTime.Today, TongCong = 150000m, TienMat = 150000m };
+            var bill = new EInvoiceBillInfo { Id = "demo", BillNumber = "000123", Ngay = ServerClock.Today, TongCong = 150000m, TienMat = 150000m };
             bill.Lines.Add(new EInvoiceBillLine { Code = "TS01", Name = "Trà sữa trân châu", Unit = "Ly", Quantity = 2, UnitPrice = 50000m, Amount = 100000m });
             bill.Lines.Add(new EInvoiceBillLine { Code = "BM02", Name = "Bánh mì bơ tỏi", Unit = "Cái", Quantity = 2, UnitPrice = 25000m, Amount = 50000m });
             var conn = new EInvoiceConnection { ProviderCode = SimulatedEInvoiceProvider.ProviderCode, Symbol = SimulatedEInvoiceProvider.SimSymbol };
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI
             {
                 prep.Original = new EInvoiceRecord
                 {
-                    Symbol = SimulatedEInvoiceProvider.SimSymbol, InvoiceNumber = "15", CreatedAt = DateTime.Today,
+                    Symbol = SimulatedEInvoiceProvider.SimSymbol, InvoiceNumber = "15", CreatedAt = ServerClock.Today,
                     Total = 180000m, Status = EInvoiceStatus.Succeeded
                 };
             }

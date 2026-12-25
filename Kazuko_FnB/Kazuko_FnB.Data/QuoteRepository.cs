@@ -25,7 +25,7 @@ namespace Kazuko_FnB.Data
         public List<QuoteListRow> LoadQuotes(QuoteFilter filter)
         {
             if (filter == null)
-                filter = new QuoteFilter { FromDate = DateTime.Today.AddDays(-30), ToDate = DateTime.Today };
+                filter = new QuoteFilter { FromDate = ServerClock.Today.AddDays(-30), ToDate = ServerClock.Today };
             return DbHelper.Read(_databasePath, conn =>
             {
                 string sql =
@@ -77,7 +77,7 @@ namespace Kazuko_FnB.Data
                     list.Add(new QuoteListRow
                     {
                         Id = DbHelper.Str(r["ID"]),
-                        Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                        Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                         Name = DbHelper.Str(r["NAME"]) ?? "",
                         CustomerId = DbHelper.Str(r["DKHACHHANGID"]),
                         CustomerName = DbHelper.Str(r["CUSTOMERNAME"]) ?? "",
@@ -122,7 +122,7 @@ namespace Kazuko_FnB.Data
                 {
                     Id = DbHelper.Str(r["ID"]),
                     Name = DbHelper.Str(r["NAME"]) ?? "",
-                    Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                    Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                     CustomerId = DbHelper.Str(r["DKHACHHANGID"]),
                     TenKhach = DbHelper.Str(r["TENKHACH"]) ?? "",
                     DiaChi = DbHelper.Str(r["DIACHI"]) ?? "",
@@ -241,7 +241,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Sinh số phiếu báo giá theo mẫu STABLEDESC.NOTEMPLATE ("BG(yy)/(*****)"), quay vòng theo năm.</summary>
         public string GenerateNumber(DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateNumberCore(conn, null, date));
         }
 

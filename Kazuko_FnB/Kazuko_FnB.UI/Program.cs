@@ -42,7 +42,9 @@ namespace Kazuko_FnB
                 return serverCommand.Value;
             try
             {
+                SharedShop.AppVersion = AppVersion.Number;
                 ServerModeStore.Apply();
+                ClientModeStore.Apply();
             }
             catch (InvalidDataException ex)
             {
@@ -76,6 +78,7 @@ namespace Kazuko_FnB
             AppCulture.ApplyToProcess();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.ThreadException += OnThreadException;
             if (args.Length >= 1 && args[0] == UI.Dialogs.UninstallBackupDialog.CommandFlag)
                 return RunBeforeUninstall();
             LicenseUi.Configure();
@@ -111,6 +114,20 @@ namespace Kazuko_FnB
             }
             LicenseMonitor.FinishExit();
             return 0;
+        }
+
+        /// <summary>Lỗi lọt khỏi màn hình: đứt mạng thì chỉ báo rồi cho làm tiếp, lỗi khác giữ hộp lỗi sẵn có của Windows.</summary>
+        private static void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
+        {
+            if (Data.DbHelper.IsConnectionLost(e.Exception))
+            {
+                UI.Msg.Warning(Form.ActiveForm, UserError.Text(e.Exception));
+                return;
+            }
+            UserError.WriteLog(e.Exception);
+            using (var dialog = new ThreadExceptionDialog(e.Exception))
+                if (dialog.ShowDialog() == DialogResult.Abort)
+                    Environment.Exit(1);
         }
 
         /// <summary>Trình gỡ gọi (bo-cai.md §4). Không nạp bản quyền: máy đang khóa vẫn sao lưu và gỡ được.</summary>

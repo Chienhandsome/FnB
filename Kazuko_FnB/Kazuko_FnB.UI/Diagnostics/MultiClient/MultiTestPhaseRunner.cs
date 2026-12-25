@@ -39,6 +39,12 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
 
     internal static class MultiTestPhaseRunner
     {
+        /// <summary>Tệp CSDL thử truyền cho tiến trình con; tiến trình con tự nối như máy con nếu được đặt.</summary>
+        private static string LocalPath
+        {
+            get { return Path.GetFullPath(Environment.GetCommandLineArgs()[2]); }
+        }
+
         private sealed class WorkerSlot : IDisposable
         {
             public int WorkerIndex;
@@ -215,7 +221,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             File.WriteAllText(jobFile, JsonConvert.SerializeObject(job), new UTF8Encoding(false));
 
             string arguments = "--multi-test-worker "
-                + MultiTestSafety.QuoteArg(req.DatabasePath) + " "
+                + MultiTestSafety.QuoteArg(LocalPath) + " "
                 + MultiTestSafety.QuoteArg(jobFile) + " "
                 + MultiTestSafety.QuoteArg(resultFile);
 

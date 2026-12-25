@@ -129,7 +129,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildPrepaidCardTitle(_kind, true, _readOnly));
 
-                DateTime defaultDate = DateTime.Today;
+                DateTime defaultDate = ServerClock.Today;
                 _date.Value = defaultDate;
                 ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;

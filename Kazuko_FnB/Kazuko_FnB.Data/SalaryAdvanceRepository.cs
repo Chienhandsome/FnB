@@ -181,7 +181,7 @@ namespace Kazuko_FnB.Data
             {
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
-                Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                 Kind = VoucherKind.Expense,
                 RawLoai = DbHelper.Int(r["LOAI"]),
                 ObjectType = DbHelper.Int(r["LOAIDOITUONG"]),

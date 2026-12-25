@@ -70,7 +70,7 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = _btnClose;
             AcceptButton = _btnSave;
 
-            DateTime refundDate = payment.PaymentDate == DateTime.MinValue ? DateTime.Today : payment.PaymentDate.Date;
+            DateTime refundDate = payment.PaymentDate == DateTime.MinValue ? ServerClock.Today : payment.PaymentDate.Date;
             _loading = true;
             try
             {

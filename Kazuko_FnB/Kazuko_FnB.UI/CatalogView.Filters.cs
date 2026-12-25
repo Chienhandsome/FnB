@@ -58,7 +58,7 @@ namespace Kazuko_FnB.UI
                 _treeHeader.Controls.Add(gear);
             }
             _filterPanel.CanConfigure = _canEdit && FilterFunctionName() != null;
-            _filterPanel.SetFields(_filterSetup, DateTime.Today);
+            _filterPanel.SetFields(_filterSetup, ServerClock.Today);
             _filterPanel.ApplyTheme(_theme, _page);
         }
 

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
 using Newtonsoft.Json;
 
 namespace Kazuko_FnB.Services.Remote
@@ -69,9 +71,11 @@ namespace Kazuko_FnB.Services.Remote
 
         private static readonly object FileLock = new object();
         private readonly string _filePath;
+        private readonly string _databasePath;
 
         public VietQrAccountStore(string databasePath)
         {
+            _databasePath = databasePath;
             _filePath = ResolveFilePath(databasePath);
         }
 
@@ -103,9 +107,7 @@ namespace Kazuko_FnB.Services.Remote
             {
                 try
                 {
-                    if (!File.Exists(_filePath))
-                        return new List<VietQrAccountConfig>();
-                    string raw = File.ReadAllText(_filePath, Encoding.UTF8);
+                    string raw = ReadShared() ?? ReadFile();
                     if (string.IsNullOrWhiteSpace(raw))
                         return new List<VietQrAccountConfig>();
                     List<VietQrAccountConfig> parsed = JsonConvert.DeserializeObject<List<VietQrAccountConfig>>(raw);
@@ -131,6 +133,46 @@ namespace Kazuko_FnB.Services.Remote
                 {
                     return new List<VietQrAccountConfig>();
                 }
+            }
+        }
+
+        /// <summary>Quán nhiều máy: danh sách chung nằm trong _MAYCON.FDB. null = quán một máy, hoặc chưa chép lên.</summary>
+        private string ReadShared()
+        {
+            return IsShared ? new ClientRepository(_databasePath).GetSetting(SharedSettingNames.VietQr) : null;
+        }
+
+        private bool IsShared
+        {
+            get
+            {
+                return DataLocation.IsRemotePath(_databasePath)
+                    || (KazukoConnection.IsServed(_databasePath) && ClientStore.Exists(_databasePath));
+            }
+        }
+
+        /// <summary>Tệp trên máy con là của lần dùng riêng trước đây, không phải của quán.</summary>
+        private string ReadFile()
+        {
+            return DataLocation.IsRemotePath(_databasePath) || !File.Exists(_filePath) ? "" : File.ReadAllText(_filePath, Encoding.UTF8);
+        }
+
+        /// <summary>
+        /// Máy chủ gọi lúc đăng nhập và lúc ghép máy: chép tệp lên chỗ dùng chung lần đầu; các lần sau chép ngược về tệp, để
+        /// thôi làm máy chủ vẫn còn phần máy con đã sửa.
+        /// </summary>
+        public void Share()
+        {
+            if (!IsShared || DataLocation.IsRemotePath(_databasePath))
+                return;
+            lock (FileLock)
+            {
+                string shared = ReadShared();
+                string file = ReadFile();
+                if (shared == null)
+                    new ClientRepository(_databasePath).SetSetting(SharedSettingNames.VietQr, file);
+                else if (shared != file)
+                    File.WriteAllText(_filePath, shared, new UTF8Encoding(false));
             }
         }
 
@@ -180,12 +222,16 @@ namespace Kazuko_FnB.Services.Remote
                 }
             }
 
+            string json = JsonConvert.SerializeObject(normalized, Formatting.Indented);
+            if (IsShared)
+                new ClientRepository(_databasePath).SetSetting(SharedSettingNames.VietQr, json);
+            if (DataLocation.IsRemotePath(_databasePath))
+                return;
             lock (FileLock)
             {
                 string dir = Path.GetDirectoryName(_filePath);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                     Directory.CreateDirectory(dir);
-                string json = JsonConvert.SerializeObject(normalized, Formatting.Indented);
                 File.WriteAllText(_filePath, json, new UTF8Encoding(false));
             }
         }

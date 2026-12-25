@@ -91,7 +91,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 DateTime defaultDate = PayrollPayoutRules.DefaultPayoutDate(
                     _salaryPayoutPreset.Year,
                     _salaryPayoutPreset.Month,
-                    DateTime.Today);
+                    ServerClock.Today);
                 _date.Value = defaultDate;
                 ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;

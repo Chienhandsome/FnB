@@ -64,7 +64,7 @@ namespace Kazuko_FnB.Services
                 BillId = bill.Id,
                 BillNumber = bill.BillNumber,
                 DedupKey = dedupKey,
-                IssueDate = DateTime.Today,
+                IssueDate = ServerClock.Today,
                 StoreName = storeName,
                 Buyer = buyer ?? new EInvoiceBuyer { IsWalkIn = true },
                 PaymentMethod = PaymentOf(bill),

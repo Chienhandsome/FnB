@@ -99,7 +99,7 @@ namespace Kazuko_FnB.Services
             string key = billId + "-" + attempt;
             GroupTaxRateResolver.PopulateEInvoiceLineTaxRates(_databasePath, prep.Bill);
             EInvoiceDocument doc = EInvoiceCalculator.Build(prep.Bill, prep.Connection.DefaultTaxCode, buyer, storeName, key);
-            doc.IssueDate = DateTime.Today;
+            doc.IssueDate = ServerClock.Today;
 
             string user = actor == null ? null : actor.UserName;
             var rec = new EInvoiceRecord

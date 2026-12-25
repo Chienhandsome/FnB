@@ -34,7 +34,7 @@ namespace Kazuko_FnB.Domain
             return new RepairNoticeRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 RoomId = null,
                 RoomTypeId = null,
                 EmployeeId = null,

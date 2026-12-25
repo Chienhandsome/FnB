@@ -33,8 +33,8 @@ namespace Kazuko_FnB.UI
         private readonly CheckBox _chkTo = new ThemedCheckBox { AutoSize = false, CheckAlign = ContentAlignment.MiddleLeft, Checked = false };
         private readonly DateBox _dtFrom = new DateBox(true);
         private readonly DateBox _dtTo = new DateBox(true);
-        private DateTime _lastFromDate = DateTime.Today;
-        private DateTime _lastToDate = DateTime.Today;
+        private DateTime _lastFromDate = ServerClock.Today;
+        private DateTime _lastToDate = ServerClock.Today;
         private readonly LookupCombo _employee = new LookupCombo { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
         private readonly InputBox _txtSearch = new InputBox();
 

@@ -38,6 +38,47 @@ namespace Kazuko_FnB.Data
             ReleaseIdle();
         }
 
+        private static volatile ServerLink _link;
+        private static volatile ServerTunnel _tunnel;
+
+        /// <summary>Máy chủ mà máy này đã ghép; null khi chưa ghép.</summary>
+        public static ServerLink Link
+        {
+            get { return _link; }
+        }
+
+        public static void Join(ServerLink link)
+        {
+            ServerTunnel old = _tunnel;
+            ServerLink before = _link;
+            _link = link;
+            bool sameServer = old != null && link != null && before != null && before.Address == link.Address && before.Port == link.Port;
+            if (sameServer)
+                old.Follow(link);
+            else
+            {
+                _tunnel = link == null ? null : new ServerTunnel(link);
+                if (old != null)
+                    old.Dispose();
+            }
+            ReleaseIdle();
+        }
+
+        /// <summary>Mất máy chủ: cắt mọi kết nối đang mở; <paramref name="blockNew"/> thì lần mở mới hỏng ngay.</summary>
+        public static void CutLink(bool blockNew)
+        {
+            ServerTunnel tunnel = _tunnel;
+            if (tunnel != null)
+                tunnel.Cut(blockNew);
+        }
+
+        public static void AllowLink()
+        {
+            ServerTunnel tunnel = _tunnel;
+            if (tunnel != null)
+                tunnel.Allow();
+        }
+
         /// <summary>CSDL trên máy này có đang mở qua dịch vụ không.</summary>
         public static bool IsServed(string databasePath)
         {
@@ -62,19 +103,22 @@ namespace Kazuko_FnB.Data
             DataLocation place = DataLocation.Parse(databasePath);
             ServedData served = _served;
             bool local = !place.IsRemote && served != null && served.Covers(place.Name);
+            ServerLink link = _link;
+            bool joined = link != null && link.Covers(place);
             var csb = new FbConnectionStringBuilder
             {
                 ServerType = place.IsRemote || local ? FbServerType.Default : FbServerType.Embedded,
-                UserID = local ? ServedData.ServiceUser : _userId,
-                Password = local ? served.Password : _password,
+                UserID = local || joined ? ServedData.ServiceUser : _userId,
+                Password = local ? served.Password : joined ? link.Password : _password,
                 Database = place.IsRemote || local ? place.Name : databasePath,
                 Charset = "UTF8",
                 Pooling = false
             };
             if (place.IsRemote || local)
             {
-                csb.DataSource = local ? ServedData.LocalAddress : place.Host;
-                csb.Port = local ? served.Port : place.Port;
+                ServerTunnel tunnel = joined ? _tunnel : null;
+                csb.DataSource = local || tunnel != null ? ServedData.LocalAddress : place.Host;
+                csb.Port = local ? served.Port : tunnel != null ? tunnel.LocalPort : place.Port;
             }
             return csb;
         }
@@ -123,7 +167,7 @@ namespace Kazuko_FnB.Data
             {
                 conn.Open();
             }
-            catch (FbException ex)
+            catch (Exception ex) when (DbHelper.IsDataError(ex))
             {
                 conn.Dispose();
                 throw DataAccessException.From(ex);

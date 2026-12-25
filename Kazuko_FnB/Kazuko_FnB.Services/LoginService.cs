@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -20,6 +21,9 @@ namespace Kazuko_FnB.Services
         {
             try
             {
+                string blocked = ClientGate.Check(databasePath);
+                if (blocked != null)
+                    return Fail(LoginResultCode.DatabaseError, blocked);
                 var repo = new UserRepository(databasePath);
                 string typedUser = (userName ?? "").Trim();
                 List<UserRecord> users = repo.FindByUserName(userName ?? "");

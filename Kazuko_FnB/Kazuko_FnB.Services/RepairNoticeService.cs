@@ -81,10 +81,10 @@ namespace Kazuko_FnB.Services
                 return RepairNoticeSaveResult.Fail(RepairNoticeText.NoPermission);
 
             row.Name = (row.Name ?? "").Trim();
-            row.Date = row.Date == DateTime.MinValue ? DateTime.Today : row.Date.Date;
+            row.Date = row.Date == DateTime.MinValue ? ServerClock.Today : row.Date.Date;
 
             if (isNew && !CanChangeDate)
-                row.Date = DateTime.Today;
+                row.Date = ServerClock.Today;
 
             RepairNoticeSaveResult pre = RepairNoticeRules.Validate(row);
             if (!pre.Ok)

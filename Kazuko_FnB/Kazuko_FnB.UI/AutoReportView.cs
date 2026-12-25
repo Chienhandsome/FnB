@@ -122,7 +122,7 @@ namespace Kazuko_FnB.UI
             catch (Exception ex)
             {
                 _lastErrorMessage = "Không đọc được cấu hình báo cáo: " + UserError.Text(ex);
-                _context = new AutoReportContext { ServerDate = DateTime.Today };
+                _context = new AutoReportContext { ServerDate = ServerClock.Today };
             }
         }
 

@@ -85,7 +85,7 @@ namespace Kazuko_FnB.Services
         public EInvoiceCallResult SendPending(EInvoiceConnection cfg, EInvoiceRecord rec)
         {
             var c = new ViettelClient(cfg);
-            System.DateTime day = rec.CreatedAt == default(System.DateTime) ? System.DateTime.Today : rec.CreatedAt.Date;
+            System.DateTime day = rec.CreatedAt == default(System.DateTime) ? ServerClock.Today : rec.CreatedAt.Date;
             var form = new Dictionary<string, string>
             {
                 ["supplierTaxCode"] = c.TaxCode,

@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI
         /// <summary>Biểu tượng khu vực (do <see cref="TableIconCache"/> giữ, ô không hủy); null = không vẽ.</summary>
         public Image Icon { get; set; }
         internal Color BorderColorForTest { get { return _borderColor; } }
-        internal string BadgeTextForTest { get { return BadgeText(DateTime.Now); } }
+        internal string BadgeTextForTest { get { return BadgeText(ServerClock.Now); } }
         internal string BillTotalTextForTest { get { return BillTotalText(); } }
         internal string SubTextForTest { get { return SubText(); } }
         internal void PerformClick() { OnClick(EventArgs.Empty); }
@@ -151,7 +151,7 @@ namespace Kazuko_FnB.UI
                     return "";
                 string text = "vào " + _table.BillStartTime.Value.ToString("HH:mm");
                 if (_table.Status == TableStatus.TempPrinted)
-                    text += " · " + FormatElapsed(_table.BillStartTime.Value, DateTime.Now);
+                    text += " · " + FormatElapsed(_table.BillStartTime.Value, ServerClock.Now);
                 return text;
             }
             if (_table.Status == TableStatus.Reserved)
@@ -204,7 +204,7 @@ namespace Kazuko_FnB.UI
                 | TextFormatFlags.PreserveGraphicsClipping;
             int pad = (int)(5 * s);
             int textW = Math.Max(0, Width - pad * 2);
-            string badge = BadgeText(DateTime.Now);
+            string badge = BadgeText(ServerClock.Now);
             string total = BillTotalText();
 
             var lines = new List<string>();

@@ -227,6 +227,8 @@ namespace Kazuko_FnB.UI.Touch
                 _txtPass.Text = _settings.GetPassword() ?? "";
 
             string dbPath = (_settings.DatabasePath ?? "").Trim();
+            if (_settings.UseServer && KazukoConnection.Link != null)
+                dbPath = KazukoConnection.Link.Database;
             string dbDisplay = dbPath.Length > 0
                 ? Path.GetFileNameWithoutExtension(dbPath).ToUpperInvariant()
                 : "CHƯA CẤU HÌNH";
@@ -295,7 +297,11 @@ namespace Kazuko_FnB.UI.Touch
             _btnLogin.Enabled = false;
             try
             {
-                result = _login.Login(_settings.DatabasePath.Trim(), user, _txtPass.Text);
+                string dbPath;
+                dbErr = SharedShopUi.FindDatabase(_settings, out dbPath);
+                result = dbErr == null
+                    ? _login.Login(dbPath, user, _txtPass.Text)
+                    : new LoginResult { Code = LoginResultCode.DatabaseError, Message = dbErr };
             }
             finally
             {

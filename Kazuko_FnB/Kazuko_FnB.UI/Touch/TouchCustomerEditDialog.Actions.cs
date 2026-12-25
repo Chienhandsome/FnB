@@ -258,8 +258,8 @@ namespace Kazuko_FnB.UI.Touch
         {
             if (_readOnly)
                 return;
-            DateTime initDate = _birthday.HasValue ? _birthday.Value.Date : DateTime.Today;
-            DateTime? picked = TouchDatePickerDialog.Ask(this, initDate, DateTime.Today, SuppressPopup);
+            DateTime initDate = _birthday.HasValue ? _birthday.Value.Date : ServerClock.Today;
+            DateTime? picked = TouchDatePickerDialog.Ask(this, initDate, ServerClock.Today, SuppressPopup);
             if (!picked.HasValue)
                 return;
             _birthday = picked.Value.Date;

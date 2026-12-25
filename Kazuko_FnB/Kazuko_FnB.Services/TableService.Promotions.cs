@@ -108,7 +108,7 @@ namespace Kazuko_FnB.Services
             if (!needLookup)
                 return;
 
-            DateTime saleDate = header.Ngay == DateTime.MinValue ? DateTime.Today : header.Ngay.Date;
+            DateTime saleDate = header.Ngay == DateTime.MinValue ? ServerClock.Today : header.Ngay.Date;
             List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
             if (activePromos.Count == 0)
                 return;

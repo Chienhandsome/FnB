@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -121,7 +121,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             else
             {
-                picker.Value = DateTime.Today;
+                picker.Value = ServerClock.Today;
                 picker.Checked = false;
             }
         }

@@ -70,7 +70,7 @@ namespace Kazuko_FnB.Data
                 {
                     Id = DbHelper.Str(r["ID"]),
                     Number = DbHelper.Str(r["NAME"]),
-                    Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                    Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                     BookingId = DbHelper.Str(r["TDATHANGID"]),
                     CustomerId = DbHelper.Str(r["DKHACHHANGID"]),
                     EmployeeId = DbHelper.Str(r["DNHANVIENID"]),
@@ -90,7 +90,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Số phiếu thu tiếp theo theo mẫu của SFORM "Phiếu thu".</summary>
         public string GenerateNumber(DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateNumberInTx(conn, null, date));
         }
 
@@ -125,6 +125,7 @@ namespace Kazuko_FnB.Data
                         deposit.Number = GenerateNumberInTx(conn, tx, deposit.Date);
                     }
                     deposit.Id = DbHelper.NewId();
+                    UnknownSaves.WatchDocument(tx, "TTHUCHI", deposit.Id, deposit.Number, null);
                     // LOAIDOITUONG: 0 Khác, 1 Nhân viên, 2 Khách hàng, 3 Nhà cung cấp (theo PhieuThuRules).
                     DbHelper.Exec(conn, tx,
                         "INSERT INTO \"TTHUCHI\" (\"ID\", \"NAME\", \"NGAY\", \"LOAI\", \"LOAIDOITUONG\", " +
@@ -186,7 +187,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Số phiếu chi tiếp theo theo mẫu của SFORM "Phiếu chi" (mặc định "PC(yy)/(*****)").</summary>
         public string GenerateExpenseNumber(DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateExpenseNumberInTx(conn, null, date));
         }
 
@@ -215,6 +216,7 @@ namespace Kazuko_FnB.Data
                 }
 
                 string id = DbHelper.NewId();
+                UnknownSaves.WatchDocument(tx, "TTHUCHI", id, number, null);
                 int objType = string.IsNullOrEmpty(input.CustomerId) ? 0 : 2;
                 string storeId = ServiceOrderRepository.ResolveDefaultStoreIdIn(conn, tx, input.StoreId);
 

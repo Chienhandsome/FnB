@@ -19,7 +19,7 @@ namespace Kazuko_FnB.UI.Printing
                 throw new ArgumentNullException("doc");
 
             QuoteRow h = doc.Header;
-            DateTime ngay = h.Ngay == DateTime.MinValue ? DateTime.Today : h.Ngay;
+            DateTime ngay = h.Ngay == DateTime.MinValue ? ServerClock.Today : h.Ngay;
 
             var ds = new DataSet("Data");
             DataTable table = CreateTable0Schema();

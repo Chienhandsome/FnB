@@ -75,6 +75,7 @@ namespace Kazuko_FnB.Services
                         return;
                     }
 
+                    UnknownSaves.WatchPayment(tx, bills[0].Id, string.Join(", ", bills.ConvertAll(b => b.Name).ToArray()));
                     DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                     DateTime serverDate = serverNow.Date;
 

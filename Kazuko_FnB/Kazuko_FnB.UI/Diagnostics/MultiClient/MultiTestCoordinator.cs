@@ -54,8 +54,10 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 ".mt_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(workDir);
 
+            string localPath = options.DatabasePath;
             try
             {
+                options.DatabasePath = MultiTestSafety.JoinIfAsked(localPath);
                 switch (options.TestCase)
                 {
                     case MultiTestCase.C1:
@@ -82,6 +84,9 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                     case MultiTestCase.C8:
                         CaseC8KitchenSend.Run(options, workDir, overallTimer, report);
                         break;
+                    case MultiTestCase.C9:
+                        CaseC9MixedSales.Run(options, workDir, overallTimer, report);
+                        break;
                 }
             }
             catch (Exception ex)
@@ -95,7 +100,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 report.TotalSeconds = overallTimer.Elapsed.TotalSeconds;
                 try
                 {
-                    report.DatabaseSizeBytes = new FileInfo(options.DatabasePath).Length;
+                    report.DatabaseSizeBytes = new FileInfo(localPath).Length;
                 }
                 catch
                 {

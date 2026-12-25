@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI.Diagnostics.MultiClient
 {
@@ -16,7 +18,8 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         C5,
         C6,
         C7,
-        C8
+        C8,
+        C9
     }
 
     internal sealed class MultiTestOptions
@@ -33,7 +36,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             error = null;
             if (args == null || args.Length < 4)
             {
-                error = "Cú pháp: --multi-test <db> <C1|C2|C3|C4|C5|C6|C7|C8> <file kết quả> [workers] [rounds]";
+                error = "Cú pháp: --multi-test <db> <C1|C2|C3|C4|C5|C6|C7|C8|C9> <file kết quả> [workers] [rounds]";
                 return false;
             }
 
@@ -44,7 +47,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             MultiTestCase parsedCase;
             if (!Enum.TryParse(rawCase, true, out parsedCase) || !Enum.IsDefined(typeof(MultiTestCase), parsedCase))
             {
-                error = "Ca không hợp lệ: '" + rawCase + "'. Chỉ chấp nhận C1 đến C8.";
+                error = "Ca không hợp lệ: '" + rawCase + "'. Chỉ chấp nhận C1 đến C9.";
                 return false;
             }
 
@@ -102,6 +105,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                 case MultiTestCase.C6: return 20;
                 case MultiTestCase.C7: return 100;
                 case MultiTestCase.C8: return 30;
+                case MultiTestCase.C9: return 60; // giây
                 default: return 10;
             }
         }
@@ -109,6 +113,23 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
 
     internal static class MultiTestSafety
     {
+        /// <summary>Đặt địa chỉ máy chủ vào biến này thì tiến trình thử nối như máy con. Dịch vụ phải đang chạy ở chính máy này.</summary>
+        private const string ServerAddressVariable = "KAZUKO_MT_SERVER";
+
+        /// <summary>Nối CSDL thử như máy con; trả đường dẫn để dùng thay đường dẫn tệp.</summary>
+        public static string JoinIfAsked(string localPath)
+        {
+            string address = Environment.GetEnvironmentVariable(ServerAddressVariable);
+            if (string.IsNullOrEmpty(address))
+                return localPath;
+            ServedData served = ServerModeStore.Load();
+            if (served == null)
+                throw new InvalidOperationException("Máy này chưa bật máy chủ dữ liệu.");
+            var link = new ServerLink(Environment.MachineName, address, served.Port, Path.GetFileName(localPath), served.Password, "multitest");
+            KazukoConnection.Join(link);
+            return link.DatabasePath;
+        }
+
         public static bool ValidateDatabasePath(string rawDbPath, out string fullDbPath, out string error)
         {
             fullDbPath = null;
@@ -274,6 +295,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
         public const string StockExportDoc = "StockExportDoc";
         public const string SelectTable = "SelectTable";
         public const string KitchenSend = "KitchenSend";
+        public const string MixedLoop = "MixedLoop";
     }
 
     internal sealed class WorkerJobSpec

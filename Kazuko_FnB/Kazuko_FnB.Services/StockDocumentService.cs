@@ -258,12 +258,14 @@ namespace Kazuko_FnB.Services
                         row.CreatedAt = serverNow;
                         row.ModifiedById = null;
                         row.ModifiedAt = null;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, null);
                         StockDocumentRepository.InsertHeaderIn(conn, tx, row);
                     }
                     else
                     {
                         row.ModifiedById = _session.UserId ?? "";
                         row.ModifiedAt = serverNow;
+                        UnknownSaves.WatchDocument(tx, "TDONHANG", row.Id, row.Name, serverNow);
                         if (StockDocumentRepository.UpdateHeaderIn(conn, tx, row) == 0)
                         {
                             outcome = StockDocumentSaveResult.Fail(StockDocumentConstants.NotFoundOf(_kind));

@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using Kazuko_FnB.Theme;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Controls
 {
@@ -18,7 +19,7 @@ namespace Kazuko_FnB.UI.Controls
 
         private readonly PlaceholderTextBox _tb;
         private bool _allowEmpty;
-        private DateTime? _value = DateTime.Today;
+        private DateTime? _value = ServerClock.Today;
         private ToolStripDropDown _drop;
 
         public event EventHandler ValueChanged;
@@ -45,7 +46,7 @@ namespace Kazuko_FnB.UI.Controls
             }
             else
             {
-                _value = DateTime.Today;
+                _value = ServerClock.Today;
                 _tb.Text = _value.Value.ToString(Format, CultureInfo.InvariantCulture);
             }
             _tb.Leave += delegate { Commit(); };
@@ -77,7 +78,7 @@ namespace Kazuko_FnB.UI.Controls
                 _allowEmpty = value;
                 if (!_allowEmpty && !_value.HasValue)
                 {
-                    _value = DateTime.Today;
+                    _value = ServerClock.Today;
                     _tb.Text = _value.Value.ToString(Format, CultureInfo.InvariantCulture);
                 }
             }
@@ -102,7 +103,7 @@ namespace Kazuko_FnB.UI.Controls
             get
             {
                 Commit();
-                return _value ?? DateTime.Today;
+                return _value ?? ServerClock.Today;
             }
             set
             {
@@ -122,7 +123,7 @@ namespace Kazuko_FnB.UI.Controls
             {
                 DateTime? next = value.HasValue
                     ? (DateTime?)value.Value.Date
-                    : (_allowEmpty ? (DateTime?)null : (_value ?? DateTime.Today));
+                    : (_allowEmpty ? (DateTime?)null : (_value ?? ServerClock.Today));
                 bool changed = next != _value;
                 _value = next;
                 _tb.Text = _value.HasValue ? _value.Value.ToString(Format, CultureInfo.InvariantCulture) : "";
@@ -221,7 +222,7 @@ namespace Kazuko_FnB.UI.Controls
                 _drop.Items.Add(new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty });
             }
             var host = (ToolStripControlHost)_drop.Items[0];
-            ((MonthCalendar)host.Control).SetDate(_value ?? DateTime.Today);
+            ((MonthCalendar)host.Control).SetDate(_value ?? ServerClock.Today);
             _drop.Show(this, new Point(0, Height));
         }
 

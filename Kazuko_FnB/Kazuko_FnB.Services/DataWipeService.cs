@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -66,7 +67,11 @@ namespace Kazuko_FnB.Services
         public DataWipePreviewResult Preview(DataWipeRequest request)
         {
             bool unauthorized;
-            string err = DataWipeRules.ValidateRequest(_session, request, out unauthorized);
+            string err = SharedShop.ServerOnly(_session);
+            if (err != null)
+                unauthorized = false;
+            else
+                err = DataWipeRules.ValidateRequest(_session, request, out unauthorized);
             if (err != null)
             {
                 return new DataWipePreviewResult
@@ -127,7 +132,11 @@ namespace Kazuko_FnB.Services
         public DataWipeResult Execute(DataWipeRequest request, Action<string> onProgress = null)
         {
             bool unauthorized;
-            string err = DataWipeRules.ValidateRequest(_session, request, out unauthorized);
+            string err = SharedShop.ServerOnly(_session);
+            if (err != null)
+                unauthorized = false;
+            else
+                err = DataWipeRules.ValidateRequest(_session, request, out unauthorized);
             if (err != null)
             {
                 return new DataWipeResult
@@ -212,8 +221,10 @@ namespace Kazuko_FnB.Services
                 onProgress("Đang xóa dữ liệu đã chọn...");
 
             List<DataWipeTarget> targets = DataWipeRules.NormalizeTargets(request.Targets);
+            ClientPause pause = null;
             try
             {
+                pause = ClientPause.Begin(_session.DatabasePath, onProgress);
                 List<DataWipeItemCount> deleted = _repo.ExecuteWipe(
                     targets,
                     request.CutoffDate,
@@ -255,6 +266,11 @@ namespace Kazuko_FnB.Services
                     BackupFilePath = finalBackupPath,
                     Message = DatabaseMaintenanceService.ShortErrorMessage("Xóa dữ liệu không thành công (đã hoàn tác toàn bộ)", ex)
                 };
+            }
+            finally
+            {
+                if (pause != null)
+                    pause.Dispose();
             }
         }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services.Remote
 {
@@ -134,6 +135,14 @@ namespace Kazuko_FnB.Services.Remote
             if (string.IsNullOrWhiteSpace(databasePath))
             {
                 errorMessage = "Chưa có đường dẫn cơ sở dữ liệu.";
+                _lastError = errorMessage;
+                RaiseEvent(StateChanged);
+                return false;
+            }
+
+            if (SharedShop.ServerOnly(databasePath) != null)
+            {
+                errorMessage = SharedShop.ServerOnlyMessage;
                 _lastError = errorMessage;
                 RaiseEvent(StateChanged);
                 return false;

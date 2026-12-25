@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -65,6 +66,9 @@ namespace Kazuko_FnB.Services
         /// <summary>Xem trước số hóa đơn đủ điều kiện, số dòng xuất vật tư sẽ xóa và sẽ sinh lại; KHÔNG ghi gì.</summary>
         public MaterialRegenPreview Preview(MaterialRegenRequest request)
         {
+            string serverOnly = SharedShop.ServerOnly(_session);
+            if (serverOnly != null)
+                return MaterialRegenPreview.Fail(serverOnly);
             if (!CanView)
                 return MaterialRegenPreview.Fail(MaterialRegenConstants.NoViewPermission);
             if (request == null)
@@ -120,6 +124,9 @@ namespace Kazuko_FnB.Services
             Action<string> testHookAfterBill = null,
             Func<UserSession, string> costRecalcRunner = null)
         {
+            string serverOnly = SharedShop.ServerOnly(_session);
+            if (serverOnly != null)
+                return MaterialRegenResult.Fail(serverOnly);
             if (!CanRun)
                 return MaterialRegenResult.Fail(MaterialRegenConstants.NoPermission);
             if (request == null)

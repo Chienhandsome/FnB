@@ -1,6 +1,8 @@
 # Nghiệm thu, kế hoạch, câu hỏi
 
 ## 1. Tiêu chí
+Đánh dấu 25/12 là đạt khi **giả lập nhiều máy trên một PC** (E4 bằng key giả). D1, D2, D4 cũng đạt khi giả lập nhưng để trống tới khi thử rút dây, tắt máy thật.
+
 Quán 1 máy
 - [ ] A1. Cài mới và cài đè 1.1.2: không có dịch vụ mới, không hỏi quyền quản trị, bán hàng như cũ.
 - [ ] A2. Mở tab, gọi món, thanh toán chậm hơn bản 1.1.2 không quá 10% (đo cùng máy, cùng dữ liệu).
@@ -8,20 +10,20 @@ Quán 1 máy
 Cài và ghép
 - [ ] B1. Bật máy chủ trên PC sạch: một lần hỏi quyền, dưới 2 phút. Từ chối quyền thì app về nguyên trạng.
 - [ ] B2. Máy đã có Firebird ở cổng 3050: vẫn bật được, Firebird kia không bị ảnh hưởng.
-- [ ] B3. Ghép máy con dưới 2 phút. Sai mã, mã hết hạn, sai địa chỉ, tường lửa chặn: mỗi lỗi một câu riêng.
-- [ ] B4. Mật khẩu Firebird không có trong tệp cấu hình, nhật ký, màn hình; bắt gói tin lúc ghép không thấy chữ thường.
+- [x] B3. Ghép máy con dưới 2 phút. Sai mã, mã hết hạn, sai địa chỉ, tường lửa chặn: mỗi lỗi một câu riêng.
+- [x] B4. Mật khẩu Firebird không có trong tệp cấu hình, nhật ký, màn hình; bắt gói tin lúc ghép không thấy chữ thường.
 - [ ] B5. Thôi làm máy chủ và gỡ app: hết dịch vụ, hết luật tường lửa, dữ liệu còn nguyên.
 
 Nhiều máy cùng ghi (công cụ thử chạy 10 tiến trình cùng lúc, trên bản chép dữ liệu)
-- [ ] C1. 10 máy mở 500 bill, trong đó có ngày mới và tháng mới: 500 số khác nhau.
-- [ ] C2. 10 máy cùng mở **một** bàn trống, lặp 100 lần: mỗi lần đúng 1 bill.
-- [ ] C3. 10 máy cùng thanh toán **một** bill, lặp 100 lần: đúng 1 lần thành công, trừ kho 1 lần, tiền ghi 1 lần.
-- [ ] C4. Kho chặn âm còn 50, 10 máy bán 100 lon, mỗi bill 1 lon: đúng 50 bill xong, 50 bị chặn, tồn 0.
-- [ ] C5. Thẻ trả trước còn 100.000, 10 bill mỗi bill trừ 30.000: đúng 3 bill xong, còn 10.000. Voucher dùng một lần: đúng 1 bill. Điểm: không âm.
-- [ ] C6. 10 máy lập 200 phiếu thu, chi, nhập, xuất: không trùng số trong từng loại.
-- [ ] C7. Hai máy cùng tài khoản chọn một bàn: máy sau bị chặn và thấy tên máy trước.
-- [ ] C8. Hai máy bấm gửi bếp cùng bàn: mỗi món in đúng số lượng một lần.
-- [ ] C9. Bán hỗn hợp 10 máy trong 30 phút: không máy nào đứng quá 10 giây, 95% thao tác dưới 1 giây. Cuối buổi tổng tiền, tồn, công nợ trên báo cáo khớp số công cụ tự cộng.
+- [x] C1. 10 máy mở 500 bill, trong đó có ngày mới và tháng mới: 500 số khác nhau.
+- [x] C2. 10 máy cùng mở **một** bàn trống, lặp 100 lần: mỗi lần đúng 1 bill.
+- [x] C3. 10 máy cùng thanh toán **một** bill, lặp 100 lần: đúng 1 lần thành công, trừ kho 1 lần, tiền ghi 1 lần.
+- [x] C4. Kho chặn âm còn 50, 10 máy bán 100 lon, mỗi bill 1 lon: đúng 50 bill xong, 50 bị chặn, tồn 0.
+- [x] C5. Thẻ trả trước còn 100.000, 10 bill mỗi bill trừ 30.000: đúng 3 bill xong, còn 10.000. Voucher dùng một lần: đúng 1 bill. Điểm: không âm.
+- [x] C6. 10 máy lập 200 phiếu thu, chi, nhập, xuất: không trùng số trong từng loại.
+- [x] C7. Hai máy cùng tài khoản chọn một bàn: máy sau bị chặn và thấy tên máy trước.
+- [x] C8. Hai máy bấm gửi bếp cùng bàn: mỗi món in đúng số lượng một lần.
+- [x] C9. Bán hỗn hợp 10 máy trong 30 phút: không máy nào đứng quá 10 giây, 95% thao tác dưới 1 giây. Cuối buổi tổng tiền, tồn, công nợ trên báo cáo khớp số công cụ tự cộng.
 
 Đứt mạng
 - [ ] D1. Rút dây máy con lúc đang xem: báo trong 15 giây; cắm lại thì dùng tiếp trong 15 giây, không phải đăng nhập lại.
@@ -30,11 +32,11 @@ Nhiều máy cùng ghi (công cụ thử chạy 10 tiến trình cùng lúc, tr�
 - [ ] D4. Tắt nguồn rồi bật lại máy chủ: dịch vụ tự chạy, máy con tự nối lại, dữ liệu mở được.
 
 Quyền, phiên bản, key
-- [ ] E1. Mọi việc ở `nghiep-vu.md` §7 bị chặn trên máy con, kể cả gọi thẳng lớp Services.
-- [ ] E2. Phục hồi khi 2 máy con đang mở: hai máy bị ngắt, xong thì vào lại được, thấy dữ liệu đã phục hồi.
-- [ ] E3. Lệch phiên bản: máy con bị chặn, câu báo có hai số phiên bản.
-- [ ] E4. Key N = 2: ghép máy thứ 3 bị chặn; gỡ 1 máy thì ghép được. Key không có `clients`: không ghép được máy nào, máy chủ vẫn bán.
-- [ ] E5. Đổi thuế suất ở máy chủ: máy con áp dụng trong 1 phút.
+- [x] E1. Mọi việc ở `nghiep-vu.md` §7 bị chặn trên máy con, kể cả gọi thẳng lớp Services.
+- [x] E2. Phục hồi khi 2 máy con đang mở: hai máy bị ngắt, xong thì vào lại được, thấy dữ liệu đã phục hồi.
+- [x] E3. Lệch phiên bản: máy con bị chặn, câu báo có hai số phiên bản.
+- [x] E4. Key N = 2: ghép máy thứ 3 bị chặn; gỡ 1 máy thì ghép được. Key không có `clients`: không ghép được máy nào, máy chủ vẫn bán.
+- [x] E5. Đổi thuế suất ở máy chủ: máy con áp dụng trong 1 phút.
 
 Máy thật
 - [ ] F1. Hai PC thật trở lên, nối dây và Wi-Fi, bán đồng thời 1 giờ, in bếp và in hóa đơn thật.

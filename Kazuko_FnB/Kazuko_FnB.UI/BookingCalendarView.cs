@@ -63,7 +63,7 @@ namespace Kazuko_FnB.UI
         private readonly ThemedContextMenu _dayMenu;
         private readonly ToolStripMenuItem _daySubMenu;
 
-        private DateTime _from = DateTime.Today;
+        private DateTime _from = ServerClock.Today;
         private int _days = 7;
         private string _typeId = "";
         private CalendarData _data = new CalendarData();
@@ -158,7 +158,7 @@ namespace Kazuko_FnB.UI
             {
                 DateTime from;
                 int days;
-                BookingCalendarRules.MonthViewRange(DateTime.Today, offsetMonths, out from, out days);
+                BookingCalendarRules.MonthViewRange(ServerClock.Today, offsetMonths, out from, out days);
                 _from = from;
                 _days = days;
                 _dtNgay.Value = _from;

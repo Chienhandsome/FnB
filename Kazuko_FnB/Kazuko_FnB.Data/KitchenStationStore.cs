@@ -269,7 +269,7 @@ namespace Kazuko_FnB.Data
                 using (FbTransaction tx = DbHelper.BeginWrite(conn))
                 {
                     DbHelper.Exec(conn, tx, sql);
-                    tx.Commit();
+                    DbHelper.Commit(conn, tx);
                 }
             }
         }

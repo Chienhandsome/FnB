@@ -63,8 +63,8 @@ namespace Kazuko_FnB.UI
             float s = DeviceDpi / 96f;
             Font font = AppFoodUi.Font();
 
-            _from.Value = DateTime.Today;
-            _to.Value = DateTime.Today;
+            _from.Value = ServerClock.Today;
+            _to.Value = ServerClock.Today;
             _from.Inner.Font = font;
             _to.Inner.Font = font;
             _platform.Font = font;

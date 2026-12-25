@@ -121,6 +121,10 @@ namespace Kazuko_FnB.Services.ServerMode
                 WindowsCommands.Require("netsh.exe", "advfirewall firewall add rule name=\"" + FirewallRuleName
                     + "\" dir=in action=allow protocol=TCP localport=" + port + " profile=any remoteip=localsubnet program=\""
                     + Path.Combine(InstallDirectory, @"bin\fbserver.exe") + "\"");
+                // Cổng ghép máy: chỉ app này, và app chỉ nghe trong lúc hộp Thêm máy con đang mở.
+                WindowsCommands.Require("netsh.exe", "advfirewall firewall add rule name=\"" + FirewallRuleName
+                    + "\" dir=in action=allow protocol=TCP localport=" + PairingWire.Port + " profile=any remoteip=localsubnet program=\""
+                    + Process.GetCurrentProcess().MainModule.FileName + "\"");
 
                 step = ServerSetupStep.SaveSettings;
                 ServerModeStore.Save(served);

@@ -6,6 +6,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -81,8 +82,8 @@ namespace Kazuko_FnB.UI.Touch
             BuildControls();
             InitGridSettings();
 
-            _refreshTimer.Interval = ServiceOrderConstants.TableMapRefreshIntervalMs;
-            _refreshTimer.Tick += delegate { RefreshQuietly(); };
+            _refreshTimer.Interval = SharedShop.TableRefreshMs;
+            _refreshTimer.Tick += delegate { _refreshTimer.Interval = SharedShop.TableRefreshMs; RefreshQuietly(); };
 
             ReloadData();
         }
@@ -113,7 +114,7 @@ namespace Kazuko_FnB.UI.Touch
         {
             if (_previewMode || IsDisposed)
                 return;
-            _refreshTimer.Interval = ServiceOrderConstants.TableMapRefreshIntervalMs;
+            _refreshTimer.Interval = SharedShop.TableRefreshMs;
             if (!_refreshTimer.Enabled)
                 _refreshTimer.Start();
         }

@@ -25,3 +25,6 @@
 - **`using` và namespace:** control chung ở `Kazuko_FnB.UI.Controls` (`FlatButton`...): nhắc agy khi giao phiếu mới.
 - **Selftest có việc `await`:** không có `Application.Run` nên `Application.DoEvents` gỡ ngữ cảnh đồng bộ WinForms, phần sau `await` chạy trên luồng khác và đua với ca test; đặt `WindowsFormsSynchronizationContext.AutoInstall = false` và tự gán context, xong trả lại.
 - **Đừng viết ca test giả định CSDL mẫu trống:** `POS TAP/Database/DATA.fdb` có thể đã thêm dữ liệu; tính kỳ vọng từ SQL đếm riêng của test.
+- **FirebirdClient 2.5.2 qua mạng (25/12/2026):** đứt mạng đúng lúc `Commit()` thì thư viện **không báo lỗi**, tưởng đã lưu. Luôn dùng `DbHelper.Commit`, không gọi thẳng `tx.Commit()`. Đứt lúc khác thì hay ném `NullReferenceException` từ `FirebirdSql.Data.Client.Managed`: nhận bằng `DbHelper.IsConnectionLost`.
+- **Script thử nhiều bước:** đặt `set -e`; bước sửa hoặc build hỏng mà vẫn chạy tiếp thì đang thử bản cũ.
+- **Thêm màn vào `ScreenFactory` ngoài bảng `Map`:** `Has(id)` chỉ nhìn `Map`, phải sửa cả hàm đó, nếu không mục menu bị coi là chưa có màn.

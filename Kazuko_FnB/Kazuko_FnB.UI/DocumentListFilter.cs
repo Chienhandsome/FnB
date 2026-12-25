@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -80,7 +80,7 @@ namespace Kazuko_FnB.UI
             }
             _data = null;
             _panel.CanConfigure = _canEdit;
-            _panel.SetFields(_setup, DateTime.Today);
+            _panel.SetFields(_setup, ServerClock.Today);
             if (FieldsChanged != null)
                 FieldsChanged(this, EventArgs.Empty);
         }

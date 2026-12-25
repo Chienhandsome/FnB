@@ -151,9 +151,9 @@ namespace Kazuko_FnB.UI
         private void BuildFilterPanel(float s)
         {
             _txtNumber.Inner.KeyDown += OnKeyDown;
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
+            _dtFrom.Value = ServerClock.Today.AddDays(-30);
             _dtFrom.Inner.KeyDown += OnKeyDown;
-            _dtTo.Value = DateTime.Today;
+            _dtTo.Value = ServerClock.Today;
             _dtTo.Inner.KeyDown += OnKeyDown;
             _customer.KeyDown += OnKeyDown;
             _customer.CatalogLink = CatalogLinks.ForFilter(CatalogLinks.Customers(AppSession.Current, LoadCustomerFilterItems));

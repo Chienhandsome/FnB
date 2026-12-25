@@ -190,6 +190,7 @@ namespace Kazuko_FnB.Services
                 }
 
                 string voucherId = DbHelper.NewId();
+                UnknownSaves.WatchDocument(tx, "TTHUCHI", voucherId, request.VoucherNumber, null);
                 DebtRepository.InsertDebtReceiptIn(conn, tx, voucherId, request, verifiedTotal, _session.UserId, serverNow);
                 DebtRepository.InsertAllocationLinesIn(conn, tx, voucherId, request.VoucherNumber, positiveLines, _session.UserId, serverNow);
 

@@ -172,7 +172,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void OnInsertTimeClick(object sender, EventArgs e)
         {
-            DateTime now = NowProviderForTest != null ? NowProviderForTest() : DateTime.Now;
+            DateTime now = NowProviderForTest != null ? NowProviderForTest() : ServerClock.Now;
             string stamp = QuickNoteRules.FormatTimestampInsert(_userName, now);
             _editor.Focus();
             _editor.SelectedText = stamp;

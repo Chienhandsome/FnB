@@ -27,8 +27,8 @@ namespace Kazuko_FnB.UI
             catch (DataAccessException ex)
             {
                 LastErrorMessageForTest = "Không lấy được ngày máy chủ: " + UserError.Text(ex);
-                _fromDate.Value = DateTime.Today;
-                _toDate.Value = DateTime.Today;
+                _fromDate.Value = ServerClock.Today;
+                _toDate.Value = ServerClock.Today;
                 if (!SuppressPopup)
                     Msg.Error(this, LastErrorMessageForTest);
             }

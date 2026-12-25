@@ -176,7 +176,7 @@ namespace Kazuko_FnB.Services
         {
             if (!string.IsNullOrEmpty(rec.ProviderInvoiceId))
                 return ById(c, rec.ProviderInvoiceId);
-            DateTime day = rec.CreatedAt == default(DateTime) ? DateTime.Today : rec.CreatedAt.Date;
+            DateTime day = rec.CreatedAt == default(DateTime) ? ServerClock.Today : rec.CreatedAt.Date;
             var body = new JObject
             {
                 ["hdon_id"] = "",

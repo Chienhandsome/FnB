@@ -180,7 +180,7 @@ namespace Kazuko_FnB.UI
             // App gốc (CoTheHuyHoaDon): kiểm đã thanh toán / bill nhóm / quá hạn TRƯỚC khi hỏi lý do.
             // Service vẫn kiểm lại trong transaction (đây chỉ là chặn sớm ở giao diện).
             string earlyBlock = TableTransferRules.CheckEarlyCancelBillBlock(
-                _currentBill, DateTime.Now, SystemConfig.ThoiGianChoPhepHuyBill);
+                _currentBill, ServerClock.Now, SystemConfig.ThoiGianChoPhepHuyBill);
             if (earlyBlock != null)
             {
                 ShowWarning(earlyBlock);
