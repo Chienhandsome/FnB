@@ -24,5 +24,5 @@ Spec `docs/specs/may-chu-may-con/` (duyệt 24/12). Đã lên main: đợt 0 `00
 - Cài đè 1.1.2 (A1), PC sạch (B1), gỡ app khi đang là máy chủ (nửa sau B5).
 
 ## Còn, cần Chiến
-- Ai thêm ô "Số máy con" (`clients=N`) ở máy chủ cấp key và trang quản trị: chưa có thì chưa bán theo số máy được.
+- Ô "Số máy con" (`clients=N`) ở trang cấp key: mã nguồn do Khôi giữ, không có ở máy Chiến. Đã soạn [`docs/yeu-cau-trang-cap-key.md`](../yeu-cau-trang-cap-key.md), gộp mã `TICHDIEM`, `APPFOOD`; **chưa gửi**. Chưa có thì chưa bán theo số máy được.
 - Dữ liệu 175 MB, 10 máy cùng thanh toán: 95% là 2,7 giây (đo ở đợt 1). Muốn nhanh hơn phải thêm chỉ mục, tức đổi cấu trúc CSDL.
