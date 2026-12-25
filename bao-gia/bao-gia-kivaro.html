@@ -260,7 +260,7 @@ const PHAN_MEM = [
   { ten:"FnB", danhCho:"Nhà hàng, quán ăn, cafe, trà sữa", tieuDe:"phần mềm nhà hàng, cafe",
     /* Máy con dùng chung dữ liệu với máy chủ. Mỗi dòng: [từ máy thứ mấy, giá mỗi máy]. Máy nào tính theo bậc của máy đó. */
     mayCon:[[1,500000],[3,400000],[6,300000]],
-    banMayCon:false,  /* false: ghi "Sắp có", không cộng vào tổng tiền. App chạy được máy con rồi thì đổi thành true. */
+    banMayCon:true,  /* true: cộng máy con vào tổng tiền. false: ghi "Sắp có", không cộng. */
     giamTu2Nam:10,   /* phần trăm giảm khi mua từ 2 năm, 0 là không giảm */
     kemTheo:"1 máy chủ, không giới hạn điện thoại",
     goi:[

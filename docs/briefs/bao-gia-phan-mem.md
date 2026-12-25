@@ -11,7 +11,7 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 - Hai bản in, mỗi bản một trang A4 (Chiến chốt tách 24/12), dựng ở hàm `a4()`:
   - **Bảng giá chung:** đủ 3 gói, bảng so sánh, giá mua lẻ, giá 2 năm.
   - **Báo giá riêng:** chỉ gói đã chọn, tên quán, chức năng được dùng, chi tiết giá, chỗ ký. Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
-- Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Đang để `banMayCon:false`: ghi "Sắp có", không cộng vào tổng. App chạy được máy con thì đổi thành `true`.
+- Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Từ 25/12 để `banMayCon:true` (Chiến bảo cập nhật): cộng vào tổng. Muốn quay lại "Sắp có" thì đổi thành `false`.
 - Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 chừa dòng kẻ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
 
 ## Chưa chốt
@@ -20,7 +20,7 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 
 ## Lưu ý khi bán
 - App chưa khóa được theo gói hay module: key hợp lệ là mở hết. Cần làm trước khi bán theo gói.
-- Hai PC chưa dùng chung dữ liệu, chưa bán máy con. Phiên riêng "Kivaro FnB: chạy máy chủ + máy con" làm từ 24/12 (`docs/specs/may-chu-may-con/`).
+- Máy con: code đã lên `main` (`570eec9`) nhưng mới thử trên một PC. Chưa giao cho khách được tới khi thử trên PC thứ hai và trang cấp key có ô "Số máy con" (`docs/yeu-cau-trang-cap-key.md`, chưa gửi Khôi). Xem `docs/briefs/may-chu-may-con.md`.
 - Hóa đơn điện tử chưa thử với máy chủ thật; màn hình bếp, màn hình phụ, TV còn phải thử trên thiết bị thật.
 
 ## Đã kiểm
