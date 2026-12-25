@@ -26,4 +26,4 @@ Spec [ban-theo-goi](../specs/ban-theo-goi/index.md), **Chiến duyệt 24/12/202
 ## Đợt 3 (25/12/2026): xong ở nhánh `claude/beautiful-joliot-3601bb`, CHƯA lên main
 - Kế hoạch và chỗ làm khác: [dot-3](../specs/ban-theo-goi/dot-3.md). Lõi: `FeatureRules.cs`, `FeatureSet.cs`, `TableService.Features.cs`.
 - Thử trên bản chép `TEMPLATE.FDB`: 77 ý luật (G4, G7–G12, G14, G18–G22), G13 tới bước ghi đã in, lưu Mặt hàng/Khách hàng khi ẩn ô, tạm tính Cơ bản không in nợ cũ: đạt. G23, G24: key đủ, dữ liệu ghi ra giống hệt bản `ac4ee8a` ở cả FnB và Trà Sữa.
-- Chưa kiểm: người bấm tay, in giấy thật, điện thoại thật, máy con, dữ liệu quán thật, selftest, nhắc kiểm kê khi nâng gói.
+- Chưa kiểm: người bấm tay, in giấy thật, điện thoại thật, máy con, dữ liệu quán thật, nhắc kiểm kê khi nâng gói. Selftest (Chiến cho chạy 25/12, bản FnB): 2594 đạt, 41 lỗi; 41 ca đó trùng cả tên lẫn chi tiết với mốc 24/12, không lỗi mới. Bản Trà Sữa chưa chạy selftest.
