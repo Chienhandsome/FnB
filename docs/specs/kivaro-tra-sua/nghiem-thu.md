@@ -66,7 +66,7 @@ Tệp chính đụng tới: `AppBrand` và nhóm ở [tach-vo.md](tach-vo.md) §
 ## 4. Đã chốt (Chiến duyệt theo đề xuất, 25/12)
 - **Q1. Điện thoại order:** làm hộp chọn ly ở đợt 5. Từ đợt 2 tới lúc đó, điện thoại chặn món có size và báo "Món này gọi tại quầy".
 - **Q2. Menu:** ẩn Đặt bàn, Báo giá, Khách đặt hàng trong dữ liệu mẫu. Giữ Sơ đồ bàn.
-- **Q3. Ảnh nền:** dùng ảnh hiện có cho demo; cần bản không có dấu chìm trước khi phát hành.
+- **Q3. Ảnh nền (Chiến chốt 25/12):** giữ ảnh hiện tại, kể cả khi phát hành; không cần thay bản khác.
 
 Còn chờ, không chặn code:
 - **Q4.** Người thêm mã `KIVARO-TRASUA` trên máy chủ key và ghi dải cổng 8330–8350 vào tài liệu Kivaro chung. Phải xong trước khi phát hành.
