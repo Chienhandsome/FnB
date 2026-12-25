@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -335,6 +336,55 @@ namespace Kazuko_FnB.Services.Remote
             if (data[0] == 0x00 && data[1] == 0x00 && data[2] == 0x01 && data[3] == 0x00)
                 return "image/x-icon";
             return "image/png";
+        }
+
+        private string SendKitchenCancelsBeforeRemotePay(
+            TableService svc,
+            RemoteSession session,
+            PaymentDialogContext ctx,
+            string clientIp)
+        {
+            if (svc == null || session == null || ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
+                return "";
+
+            var warnings = new List<string>();
+            string device = FormatRemoteDevice(clientIp);
+            for (int i = 0; i < ctx.Bills.Count; i++)
+            {
+                PaymentBillSlice slice = ctx.Bills[i];
+                if (slice == null || string.IsNullOrEmpty(slice.BillId))
+                    continue;
+
+                try
+                {
+                    if (!svc.HasKitchenCancelPending(slice.BillId))
+                        continue;
+
+                    if (_kitchenCancelHandler == null)
+                    {
+                        AddUniqueWarning(warnings, "Máy quầy chưa sẵn sàng báo hủy cho bếp.");
+                        continue;
+                    }
+
+                    RemoteKitchenResult kRes = _kitchenCancelHandler(session.User, slice.BillId, slice.TableId ?? "", device);
+                    if (kRes == null)
+                        AddUniqueWarning(warnings, "Máy quầy chưa sẵn sàng báo hủy cho bếp.");
+                    else if (!kRes.Ok)
+                        AddUniqueWarning(warnings, !string.IsNullOrWhiteSpace(kRes.Message) ? kRes.Message.Trim() : "Chưa báo hủy được cho bếp.");
+                }
+                catch (Exception ex)
+                {
+                    AddUniqueWarning(warnings, "Chưa báo hủy được cho bếp: " + UserError.Text(ex));
+                }
+            }
+
+            return warnings.Count == 0 ? "" : string.Join("; ", warnings.ToArray());
+        }
+
+        private static void AddUniqueWarning(List<string> list, string msg)
+        {
+            if (!string.IsNullOrWhiteSpace(msg) && !list.Contains(msg))
+                list.Add(msg);
         }
     }
 }

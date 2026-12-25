@@ -26,6 +26,7 @@ namespace Kazuko_FnB.Services.Remote
         private readonly RemoteSessionStore _sessions;
         private readonly RemoteIpLockout _lockout;
         private readonly RemoteKitchenPrintHandler _kitchenPrintHandler;
+        private readonly RemoteKitchenPrintHandler _kitchenCancelHandler;
         private readonly Action<string> _onTableChanged;
         private readonly RemoteInvoicePrintHandler _invoicePrintHandler;
         private readonly KdsRouter _kdsRouter;
@@ -44,7 +45,8 @@ namespace Kazuko_FnB.Services.Remote
             RemoteInvoicePrintHandler invoicePrintHandler = null,
             KdsRouter kdsRouter = null,
             CustomerDisplayRouter cdRouter = null,
-            TvRouter tvRouter = null)
+            TvRouter tvRouter = null,
+            RemoteKitchenPrintHandler kitchenCancelHandler = null)
         {
             _databasePath = databasePath;
             _storeName = storeName ?? "";
@@ -53,6 +55,7 @@ namespace Kazuko_FnB.Services.Remote
             _sessions = sessions;
             _lockout = lockout;
             _kitchenPrintHandler = kitchenPrintHandler;
+            _kitchenCancelHandler = kitchenCancelHandler;
             _onTableChanged = onTableChanged;
             _invoicePrintHandler = invoicePrintHandler;
             _kdsRouter = kdsRouter;

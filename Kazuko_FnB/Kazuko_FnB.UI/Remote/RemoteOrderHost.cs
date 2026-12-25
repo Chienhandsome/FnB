@@ -153,7 +153,7 @@ namespace Kazuko_FnB.UI
             foreach (int port in RemoteOrderSettings.CandidatePorts(cfg.Port))
             {
                 bool ok = _server.Start(dbPath, storeName, port, cfg.AccessKey, ProvideThemeCss,
-                    HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, out error, out accessDenied);
+                    HandleKitchenPrintOnUi, HandleInvoicePrintOnUi, HandleKitchenCancelOnUi, out error, out accessDenied);
                 if (!ok && _server.PortBusy)
                     continue;
                 if (port != cfg.Port)
@@ -317,113 +317,6 @@ namespace Kazuko_FnB.UI
             if (session != null && session.CurrentStore != null && !string.IsNullOrWhiteSpace(session.CurrentStore.Name))
                 return session.CurrentStore.Name.Trim();
             return AppBrand.Name;
-        }
-
-        private RemoteKitchenResult HandleKitchenPrintOnUi(
-            UserSession phoneUser,
-            string billId,
-            string tableId,
-            string activityDevice)
-        {
-            Control host;
-            string dbPath;
-            lock (_sync)
-            {
-                host = _uiHost;
-                dbPath = _databasePath;
-            }
-
-            if (host == null || host.IsDisposed || host.Disposing || !host.IsHandleCreated
-                || phoneUser == null || string.IsNullOrEmpty(dbPath))
-            {
-                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
-            }
-
-            Func<RemoteKitchenResult> work = delegate
-            {
-                if (host.IsDisposed || host.Disposing)
-                    return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
-
-                var svc = new TableService(phoneUser);
-                svc.ActivityDevice = activityDevice;
-                svc.HolderMachine = TableHolder.PhoneMachine(activityDevice);
-
-                KitchenPrintPlan plan = svc.BuildKitchenPrintPlan(
-                    billId,
-                    KitchenPrintCoordinator.LoadInstalledPrinters(),
-                    KitchenPrintCoordinator.GetDefaultWindowsPrinter());
-                if (!plan.Ok)
-                {
-                    string errMsg = !string.IsNullOrEmpty(plan.ErrorMessage)
-                        ? plan.ErrorMessage
-                        : ServicePrintConstants.KitchenNoItemToPrint;
-                    return new RemoteKitchenResult { Ok = false, Message = errMsg };
-                }
-
-                var messages = new List<string>();
-                Action<string> capture = delegate (string msg)
-                {
-                    if (!string.IsNullOrWhiteSpace(msg) && !messages.Contains(msg))
-                        messages.Add(msg);
-                };
-
-                var output = new SilentRemotePrintOutputHandler(capture);
-                var coordinator = new KitchenPrintCoordinator();
-                bool ok = coordinator.ExecuteBatches(
-                    host,
-                    null,
-                    svc,
-                    dbPath,
-                    phoneUser,
-                    plan,
-                    true,
-                    output,
-                    null,
-                    capture);
-
-                string finalMsg;
-                if (messages.Count > 0)
-                {
-                    finalMsg = string.Join("\n", messages.ToArray());
-                }
-                else if (ok)
-                {
-                    finalMsg = plan.SkippedItemCount > 0
-                        ? ("Đã gửi bếp (" + plan.SkippedItemCount + " món không thuộc trạm chế biến nên không in).")
-                        : "Đã gửi bếp.";
-                }
-                else
-                {
-                    finalMsg = "Không thể in chế biến.";
-                }
-
-                return new RemoteKitchenResult
-                {
-                    Ok = ok,
-                    Message = finalMsg,
-                    PrintedBatchCount = coordinator.LastPrintedBatchCount,
-                    SkippedItemCount = plan.SkippedItemCount
-                };
-            };
-
-            try
-            {
-                if (host.InvokeRequired)
-                    return (RemoteKitchenResult)host.Invoke(work);
-                return work();
-            }
-            catch (ObjectDisposedException)
-            {
-                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
-            }
-            catch (InvalidOperationException)
-            {
-                return new RemoteKitchenResult { Ok = false, Message = "Máy quầy chưa sẵn sàng in." };
-            }
-            catch (Exception ex)
-            {
-                return new RemoteKitchenResult { Ok = false, Message = "Không thể in chế biến: " + UserError.Text(ex) };
-            }
         }
 
         private static void OnServerTableChanged(string tableId)

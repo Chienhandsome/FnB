@@ -8,6 +8,7 @@ namespace Kazuko_FnB.Domain
     {
         public const string MissingCounterArea = "Chưa có khu vực Tại quầy trong dữ liệu.";
         public const string KitchenErrorBeforePayPrompt = "Chưa in được cho bếp. Vẫn thanh toán?";
+        public const string KitchenCancelErrorBeforePayPrompt = "Chưa báo hủy được cho bếp. Vẫn thanh toán?";
         public const string CounterMenuId = "milk-tea.counter";
         public const string CounterMenuTitle = "Bán tại quầy";
 

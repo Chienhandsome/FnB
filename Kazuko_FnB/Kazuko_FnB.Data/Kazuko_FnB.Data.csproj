@@ -159,6 +159,7 @@
     <Compile Include="ServicePaymentRepository.Features.cs" />
     <Compile Include="ServiceOrderRepository.Holds.cs" />
     <Compile Include="ServicePrintRepository.cs" />
+    <Compile Include="ServicePrintRepository.Kitchen.cs" />
     <Compile Include="KitchenStationStore.cs" />
     <Compile Include="MainDbUpgrade.cs" />
     <Compile Include="KitchenStationRepository.cs" />

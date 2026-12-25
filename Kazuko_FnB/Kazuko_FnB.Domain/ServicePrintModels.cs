@@ -224,6 +224,8 @@ namespace Kazuko_FnB.Domain
         public string GroupId { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Quantity { get; set; }
+        public DateTime? TimeCreated { get; set; }
+        public int? PrintSeq { get; set; }
     }
 
     /// <summary>Một dòng đã cộng dồn chênh lệch cần in xuống bếp (dương = gọi thêm, âm = hủy/giảm).</summary>
@@ -240,6 +242,8 @@ namespace Kazuko_FnB.Domain
         /// <summary>Đơn giá thực trên hóa đơn (dùng cho tem ly kể cả khi tắt InDonGiaTrenMauInBep; không dùng để nhóm hay ghi TINCHEBIEN).</summary>
         public decimal BillUnitPrice { get; set; }
         public decimal Quantity { get; set; }
+        /// <summary>Các dòng thô ghi vào TINCHEBIEN khi gửi dòng này (null = ghi chính nó; tổng Quantity luôn bằng Quantity).</summary>
+        public List<KitchenPendingItem> RecordRows { get; set; }
     }
 
     /// <summary>Một phiếu bếp nhóm theo trạm chế biến (mỗi trạm đang dùng có món thành một batch).</summary>

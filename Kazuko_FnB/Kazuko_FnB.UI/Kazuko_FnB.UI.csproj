@@ -247,6 +247,11 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Diagnostics\SelfTest.MilkTea.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.Rules.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.Cases.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.Pay.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.Special.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Repo.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Orders.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Dialogs.cs" />
@@ -1364,6 +1369,7 @@
     <Compile Include="Printing\ShiftClosingPrintCoordinator.cs" />
     <Compile Include="Printing\KitchenTicketPrintDataBuilder.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.cs" />
+    <Compile Include="Printing\KitchenPrintCoordinator.Cancel.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Kds.cs" />
     <Compile Include="Printing\KitchenPrintCoordinator.Flow.cs" />
     <Compile Include="Printing\KitchenNoStationAlert.cs" />

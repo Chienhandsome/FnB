@@ -292,7 +292,7 @@ namespace Kazuko_FnB.Services
             string defaultWindowsPrinter = null)
         {
             IList<string> installed = printerStore != null ? printerStore.GetInstalledPrinters() : null;
-            return BuildKitchenPrintPlan(billId, installed, defaultWindowsPrinter);
+            return BuildKitchenPrintPlan(billId, installed, defaultWindowsPrinter, false);
         }
 
         public KitchenPrintPlan BuildKitchenPrintPlan(
@@ -300,100 +300,12 @@ namespace Kazuko_FnB.Services
             IList<string> installedPrinters,
             string defaultWindowsPrinter = null)
         {
-            var plan = new KitchenPrintPlan { BillId = billId };
-            if (string.IsNullOrEmpty(billId))
-            {
-                plan.ErrorMessage = ServiceOrderConstants.SelectTableFirst;
-                return plan;
-            }
-
-            KitchenPrintSettings settings = ReadKitchenSettings();
-            if (!settings.Enabled)
-            {
-                plan.ErrorMessage = ServicePrintConstants.KitchenFeatureDisabled;
-                return plan;
-            }
-
-            KitchenStationSnapshot stationSnap = KitchenStationCache.GetSnapshot(_databasePath);
-            if (stationSnap.HasError)
-            {
-                plan.ErrorMessage = stationSnap.LoadError;
-                return plan;
-            }
-
-            string held = HoldForKitchen(billId);
-            if (held != null)
-            {
-                plan.ErrorMessage = held;
-                return plan;
-            }
-
-            return PrintRepo().Read(conn =>
-            {
-                plan.NextPrintSeq = ServicePrintRepository.GetNextKitchenPrintSeqIn(conn, null, billId);
-                ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, null, billId);
-                if (bill == null)
-                {
-                    plan.ErrorMessage = ServicePrintConstants.BillNotFoundForPrint;
-                    return plan;
-                }
-                if (bill.PaidFlag != 0)
-                {
-                    plan.ErrorMessage = ServicePrintConstants.KitchenBillAlreadyPaid;
-                    return plan;
-                }
-
-                plan.BillName = bill.Name ?? "";
-                plan.TableName = bill.TableName ?? "";
-                plan.AreaId = bill.AreaId ?? "";
-                plan.AreaName = bill.AreaName ?? "";
-
-                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId, IsMilkTeaPrint);
-                List<KitchenRawLine> printedLines = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, null, billId);
-                List<KitchenPendingItem> pending = KitchenPrintRules.ComputePendingItems(
-                    billLines, printedLines, settings.IncludeUnitPrice);
-
-                if (pending.Count == 0)
-                {
-                    plan.NoItemsToPrint = true;
-                    plan.ErrorMessage = ServicePrintConstants.KitchenNoItemToPrint;
-                    return plan;
-                }
-
-                int skipped;
-                List<KitchenPrintBatch> batches = KitchenPrintRules.BuildBatches(
-                    settings,
-                    pending,
-                    stationSnap.Stations,
-                    stationSnap.ResolveStationId,
-                    installedPrinters,
-                    out skipped,
-                    defaultWindowsPrinter);
-
-                plan.SkippedItemCount = skipped;
-                if (batches.Count == 0)
-                {
-                    if (skipped == 0)
-                    {
-                        plan.NoItemsToPrint = true;
-                        plan.ErrorMessage = ServicePrintConstants.KitchenNoItemToPrint;
-                        return plan;
-                    }
-                    plan.NoStationItems = true;
-                    plan.NoItemsToPrint = true;
-                    plan.ErrorMessage = ServicePrintConstants.KitchenNoStationItems;
-                    return plan;
-                }
-
-                plan.Batches = batches;
-                plan.Ok = true;
-                return plan;
-            });
+            return BuildKitchenPrintPlan(billId, installedPrinters, defaultWindowsPrinter, false);
         }
 
         /// <summary>
-        /// Đọc danh sách các món chưa gửi bếp của bill (so sánh TDONHANGCHITIET với TINCHEBIEN) mà không cần kiểm máy in.
-        /// Trả rỗng nếu chức năng in xuống bếp đang tắt. Không đổi luật ComputePendingItems.
+        /// Đọc danh sách các món chưa gửi bếp của bill (so sánh TDONHANGCHITIET với TINCHEBIEN, đã bù trừ trả đồ)
+        /// mà không cần kiểm máy in. Trả rỗng nếu chức năng in xuống bếp đang tắt.
         /// </summary>
         public List<KitchenPendingItem> LoadKitchenPendingItems(string billId)
         {
@@ -404,9 +316,8 @@ namespace Kazuko_FnB.Services
                 return new List<KitchenPendingItem>();
             return PrintRepo().Read(conn =>
             {
-                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId, IsMilkTeaPrint);
-                List<KitchenRawLine> printedLines = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, null, billId);
-                return KitchenPrintRules.ComputePendingItems(billLines, printedLines, settings.IncludeUnitPrice);
+                ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, null, billId);
+                return ComputeReconciledKitchenPendingIn(conn, billId, bill, settings.IncludeUnitPrice);
             });
         }
 

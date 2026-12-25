@@ -66,6 +66,8 @@ namespace Kazuko_FnB.UI.Touch
 
             ServiceOpResult res = _service.ReturnItems(_bill.Id, _table.Id, confirmed, authSession);
             ApplyMutationResult(res, null);
+            if (res != null && res.Ok && _bill != null && !string.IsNullOrEmpty(_bill.Id))
+                SendKitchenCancelAfterReturn(_bill.Id);
         }
 
         private void DoMoveTable()
@@ -312,6 +314,8 @@ namespace Kazuko_FnB.UI.Touch
             else
             {
                 TryAutoKitchenPrint();
+                if (!EnsureTableKitchenCancelSentBeforePay(ctx))
+                    return;
             }
 
             PaymentExecutionResult payRes = null;
@@ -409,6 +413,65 @@ namespace Kazuko_FnB.UI.Touch
             StopAndUnlock();
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        private void SendKitchenCancelAfterReturn(string billId)
+        {
+            _kitchenPrintCoordinator.MilkTeaLabelsEnabledOverrideForTest = IsMilkTeaEnabled;
+            _kitchenPrintCoordinator.LabelPrinterOverrideForTest = CupLabelPrinterOverrideForTest;
+            string err;
+            bool ok = _kitchenPrintCoordinator.SendCancelOnly(
+                this,
+                _btnCheckItems,
+                _service,
+                _session,
+                billId,
+                KitchenPrinterStoreForTest,
+                DefaultWindowsPrinterForTest,
+                PrintOutputHandlerForTest,
+                KitchenTemplateOverrideForTest,
+                delegate (string msg) { LastPrintMessageForTest = msg; },
+                out err);
+            if (!ok)
+                ShowWarning("Đã trả món nhưng chưa báo hủy được cho bếp: " + (err ?? ""));
+        }
+
+        private bool EnsureTableKitchenCancelSentBeforePay(PaymentDialogContext ctx)
+        {
+            if (ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
+                return true;
+
+            _kitchenPrintCoordinator.MilkTeaLabelsEnabledOverrideForTest = IsMilkTeaEnabled;
+            _kitchenPrintCoordinator.LabelPrinterOverrideForTest = CupLabelPrinterOverrideForTest;
+
+            bool anyFailed = false;
+            for (int i = 0; i < ctx.Bills.Count; i++)
+            {
+                PaymentBillSlice slice = ctx.Bills[i];
+                if (slice == null || string.IsNullOrEmpty(slice.BillId))
+                    continue;
+
+                string err;
+                bool ok = _kitchenPrintCoordinator.SendCancelOnly(
+                    this,
+                    _btnPay,
+                    _service,
+                    _session,
+                    slice.BillId,
+                    KitchenPrinterStoreForTest,
+                    DefaultWindowsPrinterForTest,
+                    PrintOutputHandlerForTest,
+                    KitchenTemplateOverrideForTest,
+                    delegate (string msg) { LastPrintMessageForTest = msg; },
+                    out err);
+                if (!ok)
+                    anyFailed = true;
+            }
+
+            if (!anyFailed)
+                return true;
+
+            return ConfirmProceedPaymentAfterKitchenError(CounterOrderConstants.KitchenCancelErrorBeforePayPrompt);
         }
     }
 }

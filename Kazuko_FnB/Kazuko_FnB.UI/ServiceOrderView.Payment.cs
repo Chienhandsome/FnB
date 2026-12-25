@@ -41,6 +41,8 @@ namespace Kazuko_FnB.UI
                 return;
             }
             LastPreparedPaymentForTest = ctx;
+            if (!IsCurrentOrderCounter() && !EnsureTableKitchenCancelSentBeforePay(ctx))
+                return;
             if (PaymentDialogOverrideForTest != null)
             {
                 PaymentExecutionResult overrideRes = PaymentDialogOverrideForTest(ctx);
@@ -119,6 +121,13 @@ namespace Kazuko_FnB.UI
             {
                 _service.RestorePaymentGroup(assign.PreviousGroupGuids);
                 ShowWarning(ctx.ErrorMessage);
+                return;
+            }
+
+            if (!EnsureTableKitchenCancelSentBeforePay(ctx))
+            {
+                _service.RestorePaymentGroup(assign.PreviousGroupGuids);
+                RestoreCurrentOrderAfterGroupPayCancel();
                 return;
             }
 
@@ -230,6 +239,44 @@ namespace Kazuko_FnB.UI
                     _tableMap.SelectTableVisual(_currentTable.Id);
             }
             RenderCurrentBill();
+        }
+
+        private bool EnsureTableKitchenCancelSentBeforePay(PaymentDialogContext ctx)
+        {
+            if (ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
+                return true;
+
+            _kitchenPrintCoordinator.MilkTeaLabelsEnabledOverrideForTest = IsMilkTeaEnabled;
+            _kitchenPrintCoordinator.LabelPrinterOverrideForTest = CupLabelPrinterOverrideForTest;
+
+            bool anyFailed = false;
+            for (int i = 0; i < ctx.Bills.Count; i++)
+            {
+                PaymentBillSlice slice = ctx.Bills[i];
+                if (slice == null || string.IsNullOrEmpty(slice.BillId))
+                    continue;
+
+                string err;
+                bool ok = _kitchenPrintCoordinator.SendCancelOnly(
+                    this,
+                    _btnPay,
+                    _service,
+                    _session,
+                    slice.BillId,
+                    KitchenPrinterStoreForTest,
+                    DefaultWindowsPrinterForTest,
+                    PrintOutputHandlerForTest,
+                    KitchenTemplateOverrideForTest,
+                    delegate (string msg) { LastPrintMessageForTest = msg; },
+                    out err);
+                if (!ok)
+                    anyFailed = true;
+            }
+
+            if (!anyFailed)
+                return true;
+
+            return ConfirmProceedPaymentAfterKitchenError(CounterOrderConstants.KitchenCancelErrorBeforePayPrompt);
         }
     }
 }

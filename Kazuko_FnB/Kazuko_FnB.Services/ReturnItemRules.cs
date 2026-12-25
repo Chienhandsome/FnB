@@ -16,6 +16,8 @@ namespace Kazuko_FnB.Services
     /// </summary>
     public static class ReturnItemRules
     {
+        public const string ReturnNote = "Trả đồ";
+
         public static List<ReturnableItemRow> BuildReturnableGroups(IEnumerable<ServiceOrderLine> lines)
         {
             var result = new List<ReturnableItemRow>();
@@ -183,7 +185,7 @@ namespace Kazuko_FnB.Services
                 DiscountRate = group.DiscountRate,
                 DiscountAmount = 0m,
                 DiscountByMoney = false,
-                Note = "Trả đồ",
+                Note = ReturnNote,
                 ComboId = newComboId ?? "",
                 ComboParentId = "",
                 ComboQty = 0m

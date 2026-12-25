@@ -352,6 +352,9 @@
       if (d.upgradedGroupName) {
         lines.push('Khách hàng \'' + (d.customerName || '') + '\' đã được tự động nâng hạng lên nhóm \'' + d.upgradedGroupName + '\'.');
       }
+      if (d.kitchenWarning) {
+        lines.push('Chưa báo hủy được cho bếp: ' + d.kitchenWarning);
+      }
       if (d.printError) {
         lines.push('Đã thanh toán nhưng in hóa đơn lỗi: ' + d.printError);
       }

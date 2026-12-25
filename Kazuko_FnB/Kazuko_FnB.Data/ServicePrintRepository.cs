@@ -10,7 +10,7 @@ namespace Kazuko_FnB.Data
     /// Truy vấn đọc/ghi phục vụ In hóa đơn thanh toán, In tạm tính, In lại bill và In bếp/chế biến (patch sddv-d).
     /// Mọi câu SQL đều tham số hóa; chỉ đọc số tiền đã lưu từ TDONHANG/TDONHANGCHITIET (không tính lại).
     /// </summary>
-    public sealed class ServicePrintRepository
+    public sealed partial class ServicePrintRepository
     {
         private const int ActiveStatus = 30;
         private const int DeletedStatus = -30;
@@ -411,7 +411,8 @@ namespace Kazuko_FnB.Data
                 "COALESCE(NULLIF(T.DLOAIDOID, ''), '1') AS DLOAIDOID, " +
                 "COALESCE((SELECT FIRST 1 M.DNHOMMATHANGID FROM DMATHANG M WHERE M.NAME = T.TENHANG), '') AS GROUPID, " +
                 "COALESCE(T.DONGIA, 0) AS DONGIA, " +
-                "COALESCE(T.SOLUONG, 0) AS QTY " +
+                "COALESCE(T.SOLUONG, 0) AS QTY, " +
+                "T.TIMECREATED, T.LANSO " +
                 "FROM TINCHEBIEN T " +
                 "LEFT JOIN DDONVITINH U ON U.ID = T.DDONVITINHID " +
                 "WHERE T.TDONHANGID = @B " +
@@ -446,28 +447,22 @@ namespace Kazuko_FnB.Data
                 KitchenPendingItem item = items[i];
                 if (item == null || item.Quantity == 0m)
                     continue;
-                DbHelper.Exec(conn, tx,
-                    "INSERT INTO TINCHEBIEN (" +
-                    "ID, TDONHANGID, TENHANG, SOLUONG, NOTE, DDONVITINHID, DLOAIDOID, LANSO, DONGIA, " +
-                    "STATUS, USERCREATEDID, TIMECREATED) " +
-                    "VALUES (@ID, @B, @TEN, @SL, @NOTE, @UID, @DL, @LANSO, @DG, @ST, @U, @T)",
-                    "@ID", DbHelper.NewId(),
-                    "@B", billId,
-                    "@TEN", item.ItemName ?? "",
-                    "@SL", item.Quantity,
-                    "@NOTE", string.IsNullOrEmpty(item.Note) ? null : item.Note,
-                    "@UID", string.IsNullOrEmpty(item.UnitId) ? null : item.UnitId,
-                    "@DL", string.IsNullOrEmpty(item.DrinkTypeId) ? ServicePrintConstants.DrinkTypeDrink : item.DrinkTypeId,
-                    "@LANSO", printSeq,
-                    "@DG", item.UnitPrice,
-                    "@ST", ActiveStatus,
-                    "@U", actorId ?? "",
-                    "@T", serverNow);
+                if (item.RecordRows != null && item.RecordRows.Count > 0)
+                {
+                    for (int r = 0; r < item.RecordRows.Count; r++)
+                        InsertKitchenPrintedRowIn(conn, tx, billId, item.RecordRows[r], printSeq, actorId, serverNow);
+                }
+                else
+                {
+                    InsertKitchenPrintedRowIn(conn, tx, billId, item, printSeq, actorId, serverNow);
+                }
             }
         }
 
         private static List<KitchenRawLine> ReadKitchenRawLines(DataTable dt)
         {
+            bool hasTime = dt.Columns.Contains("TIMECREATED");
+            bool hasSeq = dt.Columns.Contains("LANSO");
             var list = new List<KitchenRawLine>(dt.Rows.Count);
             foreach (DataRow r in dt.Rows)
             {
@@ -481,7 +476,9 @@ namespace Kazuko_FnB.Data
                     DrinkTypeId = DbHelper.Str(r["DLOAIDOID"]) ?? ServicePrintConstants.DrinkTypeDrink,
                     GroupId = DbHelper.Str(r["GROUPID"]) ?? "",
                     UnitPrice = DbHelper.Dec(r["DONGIA"]),
-                    Quantity = DbHelper.Dec(r["QTY"])
+                    Quantity = DbHelper.Dec(r["QTY"]),
+                    TimeCreated = hasTime ? ReadDateTime(r["TIMECREATED"]) : null,
+                    PrintSeq = hasSeq ? ReadNullableInt(r["LANSO"]) : null
                 });
             }
             return list;

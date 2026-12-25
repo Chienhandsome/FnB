@@ -402,6 +402,8 @@ namespace Kazuko_FnB.Services.Remote
                     ConfirmDebt = false
                 };
 
+                string kitchenWarning = SendKitchenCancelsBeforeRemotePay(svc, session, ctx, clientIp);
+
                 // Tuyệt đối không gửi lại với ConfirmDateTransfer = true hoặc ConfirmDebt = true.
                 PaymentExecutionResult result = svc.ExecutePayment(payReq, null);
                 if (result == null)
@@ -463,6 +465,8 @@ namespace Kazuko_FnB.Services.Remote
                 string message = printError.Length > 0
                     ? ("Đã thanh toán nhưng in hóa đơn lỗi: " + printError)
                     : ("Đã thanh toán bàn " + paidTableName);
+                if (kitchenWarning.Length > 0)
+                    message += " — chưa báo hủy được cho bếp: " + kitchenWarning;
 
                 return ApiResponse.Success(new
                 {
@@ -470,6 +474,7 @@ namespace Kazuko_FnB.Services.Remote
                     tableName = paidTableName,
                     change = change,
                     printError = printError,
+                    kitchenWarning = kitchenWarning,
                     upgradedGroupName = result.UpgradedGroupName ?? "",
                     customerName = result.CustomerName ?? ""
                 }, message);

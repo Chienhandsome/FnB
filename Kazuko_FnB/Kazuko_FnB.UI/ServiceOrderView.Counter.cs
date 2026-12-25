@@ -377,13 +377,14 @@ namespace Kazuko_FnB.UI
             return ConfirmProceedPaymentAfterKitchenError();
         }
 
-        private bool ConfirmProceedPaymentAfterKitchenError()
+        private bool ConfirmProceedPaymentAfterKitchenError(string prompt = null)
         {
+            string text = string.IsNullOrEmpty(prompt) ? CounterOrderConstants.KitchenErrorBeforePayPrompt : prompt;
             if (ConfirmPayAfterKitchenErrorOverrideForTest != null)
-                return ConfirmPayAfterKitchenErrorOverrideForTest(CounterOrderConstants.KitchenErrorBeforePayPrompt);
+                return ConfirmPayAfterKitchenErrorOverrideForTest(text);
             if (SuppressPopup)
                 return false; // mặc định Không
-            return Msg.Confirm(this, CounterOrderConstants.KitchenErrorBeforePayPrompt);
+            return Msg.Confirm(this, text);
         }
 
         private bool TryResetToNewCounterOrderAfterPayment()

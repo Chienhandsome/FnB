@@ -128,6 +128,58 @@ namespace Kazuko_FnB.Services.Remote
             out string errorMessage,
             out bool isAccessDenied)
         {
+            return Start(databasePath, storeName, port, accessKey, themeCssProvider, kitchenPrintHandler, invoicePrintHandler, null, out errorMessage, out isAccessDenied);
+        }
+
+        public bool Start(
+            string databasePath,
+            string storeName,
+            int port,
+            string accessKey,
+            Func<string> themeCssProvider,
+            RemoteKitchenPrintHandler kitchenPrintHandler,
+            RemoteInvoicePrintHandler invoicePrintHandler,
+            RemoteKitchenPrintHandler kitchenCancelHandler,
+            out string errorMessage,
+            out bool isAccessDenied)
+        {
+            return StartCore(
+                databasePath, storeName, port, accessKey, themeCssProvider,
+                kitchenPrintHandler, invoicePrintHandler, kitchenCancelHandler,
+                "+", out errorMessage, out isAccessDenied);
+        }
+
+        /// <summary>Chạy máy chủ chỉ trên 127.0.0.1 phục vụ selftest (không cần URLACL quản trị).</summary>
+        public bool StartLoopbackForTest(
+            string databasePath,
+            string storeName,
+            int port,
+            string accessKey,
+            RemoteKitchenPrintHandler kitchenPrintHandler,
+            RemoteInvoicePrintHandler invoicePrintHandler,
+            RemoteKitchenPrintHandler kitchenCancelHandler,
+            out string errorMessage)
+        {
+            bool denied;
+            return StartCore(
+                databasePath, storeName, port, accessKey, null,
+                kitchenPrintHandler, invoicePrintHandler, kitchenCancelHandler,
+                "127.0.0.1", out errorMessage, out denied);
+        }
+
+        private bool StartCore(
+            string databasePath,
+            string storeName,
+            int port,
+            string accessKey,
+            Func<string> themeCssProvider,
+            RemoteKitchenPrintHandler kitchenPrintHandler,
+            RemoteInvoicePrintHandler invoicePrintHandler,
+            RemoteKitchenPrintHandler kitchenCancelHandler,
+            string prefixHost,
+            out string errorMessage,
+            out bool isAccessDenied)
+        {
             errorMessage = "";
             isAccessDenied = false;
             _portBusy = false;
@@ -158,7 +210,7 @@ namespace Kazuko_FnB.Services.Remote
                 _stopping = false;
 
                 var listener = new HttpListener();
-                listener.Prefixes.Add("http://+:" + normalizedPort + "/");
+                listener.Prefixes.Add("http://" + prefixHost + ":" + normalizedPort + "/");
 
                 try
                 {
@@ -211,7 +263,8 @@ namespace Kazuko_FnB.Services.Remote
                     invoicePrintHandler,
                     _kdsRouter,
                     _cdRouter,
-                    _tvRouter);
+                    _tvRouter,
+                    kitchenCancelHandler);
                 _listener = listener;
                 _lastError = "";
                 _running = true;
