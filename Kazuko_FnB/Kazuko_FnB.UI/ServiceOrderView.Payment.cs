@@ -10,6 +10,9 @@ namespace Kazuko_FnB.UI
     internal sealed partial class ServiceOrderView
     {
         internal PaymentDialogContext LastPreparedPaymentForTest { get; private set; }
+        internal Func<PaymentDialogContext, PaymentExecutionResult> PaymentDialogOverrideForTest { get; set; }
+        internal Func<List<BusyTableForGroupItem>, List<string>> GroupPayPickerOverrideForTest { get; set; }
+        internal Func<PaymentDialogContext, PaymentExecutionResult> GroupPayDialogOverrideForTest { get; set; }
 
         private void DoPay()
         {
@@ -21,7 +24,15 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            FlushAutoKitchenPrintIfPending();
+            if (IsCurrentOrderCounter())
+            {
+                if (!EnsureCounterKitchenSentBeforePay())
+                    return;
+            }
+            else
+            {
+                FlushAutoKitchenPrintIfPending();
+            }
 
             PaymentDialogContext ctx = _service.PreparePayment(_currentBill.Id, _currentTable.Id);
             if (!ctx.Ok)
@@ -30,6 +41,13 @@ namespace Kazuko_FnB.UI
                 return;
             }
             LastPreparedPaymentForTest = ctx;
+            if (PaymentDialogOverrideForTest != null)
+            {
+                PaymentExecutionResult overrideRes = PaymentDialogOverrideForTest(ctx);
+                if (overrideRes != null && overrideRes.Ok)
+                    HandlePaymentCompleted(overrideRes, ctx.BankAccounts);
+                return;
+            }
             if (SuppressPopup)
                 return;
 
@@ -63,15 +81,24 @@ namespace Kazuko_FnB.UI
                 return;
             }
             FlushAutoKitchenPrintIfPending();
-            if (SuppressPopup)
+            if (SuppressPopup && GroupPayPickerOverrideForTest == null)
                 return;
 
             List<string> selectedBillIds;
-            using (var picker = new GroupPaymentTablePickerDialog(busyTables, _currentTable != null ? _currentTable.Id : null))
+            if (GroupPayPickerOverrideForTest != null)
             {
-                if (picker.ShowDialog(this) != DialogResult.OK)
+                selectedBillIds = GroupPayPickerOverrideForTest(busyTables);
+                if (selectedBillIds == null || selectedBillIds.Count < 2)
                     return;
-                selectedBillIds = picker.SelectedBillIds;
+            }
+            else
+            {
+                using (var picker = new GroupPaymentTablePickerDialog(busyTables, _currentTable != null ? _currentTable.Id : null))
+                {
+                    if (picker.ShowDialog(this) != DialogResult.OK)
+                        return;
+                    selectedBillIds = picker.SelectedBillIds;
+                }
             }
 
             GroupAssignResult assign = _service.AssignPaymentGroup(selectedBillIds);
@@ -95,6 +122,21 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
+            if (GroupPayDialogOverrideForTest != null)
+            {
+                PaymentExecutionResult overrideRes = GroupPayDialogOverrideForTest(ctx);
+                if (overrideRes != null && overrideRes.Ok)
+                {
+                    HandlePaymentCompleted(overrideRes, ctx.BankAccounts);
+                }
+                else
+                {
+                    _service.RestorePaymentGroup(assign.PreviousGroupGuids);
+                    RestoreCurrentOrderAfterGroupPayCancel();
+                }
+                return;
+            }
+
             using (var dlg = new PaymentDialog(_service, _session, ctx))
             using (CustomerDisplay.CustomerDisplayPaymentBinder cd = BindPaymentCustomerDisplay(dlg, ctx, _currentBill))
             {
@@ -110,11 +152,48 @@ namespace Kazuko_FnB.UI
                 {
                     // §3.7.3: đóng hộp thanh toán không trả -> gỡ NHOMGUID vừa gán, các bàn trở lại như trước.
                     _service.RestorePaymentGroup(assign.PreviousGroupGuids);
-                    ReloadAll();
-                    if (_currentTable != null)
-                        OnTableSelected(_tableMap.FindTable(_currentTable.Id));
+                    RestoreCurrentOrderAfterGroupPayCancel();
                 }
             }
+        }
+
+        private void RestoreCurrentOrderAfterGroupPayCancel()
+        {
+            if (IsMilkTeaEnabled && IsCurrentOrderCounter())
+            {
+                string tableId = _currentTable != null ? _currentTable.Id : (_currentBill != null ? _currentBill.TableId : null);
+                string billId = _currentBill != null ? _currentBill.Id : null;
+                ReloadAll();
+                if (!string.IsNullOrEmpty(tableId))
+                {
+                    ServiceOpResult sel = _service.SelectTable(tableId, null);
+                    _currentTable = _service.LoadCounterTable(tableId);
+                    if (sel != null && sel.Ok && sel.Bill != null)
+                        _currentBill = sel.Bill;
+                    else if (!string.IsNullOrEmpty(billId))
+                        _currentBill = _service.LoadBill(billId);
+                    else
+                        _currentBill = null;
+                }
+                else if (!string.IsNullOrEmpty(billId))
+                {
+                    _currentBill = _service.LoadBill(billId);
+                }
+                _counterMode = _currentBill == null || (_currentBill.PaidFlag == 0 && TableService.IsCounterArea(_currentBill.AreaId));
+                _tableMap.SelectTableVisual(null);
+                _menuPicker.SetPriceLevel(ResolveActivePriceLevelId());
+                if (_currentBill != null && _currentBill.PaidFlag == 0 && SystemConfig.HeThongChayNhieuMayTram)
+                    _lockRenewTimer.Start();
+                else
+                    _lockRenewTimer.Stop();
+                RefreshCounterWaitingCount();
+                RenderCurrentBill();
+                return;
+            }
+
+            ReloadAll();
+            if (_currentTable != null)
+                OnTableSelected(_tableMap.FindTable(_currentTable.Id));
         }
 
         private void HandlePaymentCompleted(PaymentExecutionResult result, List<LookupItem> bankAccounts)
@@ -138,6 +217,9 @@ namespace Kazuko_FnB.UI
                     "Khách hàng '{0}' đã được tự động nâng hạng lên nhóm '{1}'.",
                     result.CustomerName ?? "", result.UpgradedGroupName));
             }
+
+            if (TryResetToNewCounterOrderAfterPayment())
+                return;
 
             _currentBill = null;
             _tableMap.ReloadAll();

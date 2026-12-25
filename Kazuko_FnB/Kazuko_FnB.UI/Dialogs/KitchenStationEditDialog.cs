@@ -14,8 +14,9 @@ namespace Kazuko_FnB.UI.Dialogs
     /// Hộp thoại Thêm / Sửa một Trạm chế biến (docs/specs/tram-che-bien/giao-dien.md §1).
     /// Lưu ghi ngay vào file phụ &lt;CSDL&gt;_TRAM.FDB qua <see cref="KitchenStationService"/>.
     /// </summary>
-    internal sealed class KitchenStationEditDialog : ThemedDialog
+    internal sealed partial class KitchenStationEditDialog : ThemedDialog
     {
+        private readonly UserSession _session;
         private readonly KitchenStationService _service;
         private readonly KitchenStation _station;
         private readonly List<FieldFrame> _frames = new List<FieldFrame>();
@@ -63,6 +64,7 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (session == null)
                 throw new ArgumentNullException("session");
+            _session = session;
             _service = new KitchenStationService(session.DatabasePath);
             _station = existing != null
                 ? new KitchenStation
@@ -82,7 +84,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     DisplayMode = KitchenDisplayMode.Paper
                 };
 
-            FitBody(440, 224);
+            FitBody(IsMilkTeaLabelsUiEnabled ? 480 : 440, IsMilkTeaLabelsUiEnabled ? 364 : 224);
             Body.AutoScroll = false;
 
             _btnClose = AddButton("Đóng", null, delegate { DialogResult = DialogResult.Cancel; Close(); });
@@ -90,8 +92,13 @@ namespace Kazuko_FnB.UI.Dialogs
             CancelButton = _btnClose;
             AcceptButton = _btnSave;
 
-            BuildFields(installedPrinters ?? KitchenPrintCoordinator.LoadInstalledPrinters());
+            IList<string> printers = installedPrinters ?? KitchenPrintCoordinator.LoadInstalledPrinters();
+            BuildFields(printers);
+            if (IsMilkTeaLabelsUiEnabled)
+                BuildLabelFields(printers);
             BindValues();
+            if (IsMilkTeaLabelsUiEnabled)
+                BindLabelValues();
             ApplyDialogTheme();
 
             Shown += delegate
@@ -255,6 +262,9 @@ namespace Kazuko_FnB.UI.Dialogs
             _station.Copies = mode == KitchenDisplayMode.Screen && (copies < 1 || copies > 5) ? 1 : copies;
             _station.Active = isDefault ? true : _chkActive.Checked;
 
+            if (IsMilkTeaLabelsUiEnabled && !ValidateLabelSettingsBeforeSave())
+                return;
+
             string error;
             string savedId;
             try
@@ -275,8 +285,15 @@ namespace Kazuko_FnB.UI.Dialogs
                 return;
             }
 
+            // Lưu trạm xong thì gán lại Id và báo màn cha làm mới ngay, để nếu lưu cấu hình tem lỗi thì lần Lưu sau là cập nhật.
+            _station.Id = savedId;
             SavedId = savedId;
+            SetTitle("TRẠM CHẾ BIẾN - SỬA");
             RaiseSaved();
+
+            if (IsMilkTeaLabelsUiEnabled && !SaveLabelSettings(savedId))
+                return;
+
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -297,6 +314,7 @@ namespace Kazuko_FnB.UI.Dialogs
             ThemeTokens t = ThemeManager.Current;
             for (int i = 0; i < _frames.Count; i++)
                 _frames[i].ApplyTheme(t, Body.BackColor);
+            ApplyLabelTheme(t);
         }
     }
 }

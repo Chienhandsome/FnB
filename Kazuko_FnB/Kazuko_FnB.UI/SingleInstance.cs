@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI
     internal static class SingleInstance
     {
         /// <summary>Có khi app đang chạy ở bất kỳ chế độ nào; bộ cài đọc tên này (AppMutex trong KivaroFnB.iss).</summary>
-        private const string RunningName = "KivaroFnB-dang-chay";
+        private const string RunningName = AppBrand.ObjectPrefix + "-dang-chay";
         private const int AnswerTimeoutMs = 5000;
         private const int SwRestore = 9;
         private const int AnyProcess = -1;
@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
 
         private static string ModeName(bool touch)
         {
-            return @"Global\KivaroFnB-" + (touch ? "cam-ung" : "desktop") + "-" + UserSid();
+            return @"Global\" + AppBrand.ObjectPrefix + "-" + (touch ? "cam-ung" : "desktop") + "-" + UserSid();
         }
 
         /// <summary>Nhả khóa: gọi trước khi app tự mở lại chính nó.</summary>

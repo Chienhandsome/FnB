@@ -4,6 +4,7 @@ using System.Text;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -80,6 +81,7 @@ namespace Kazuko_FnB.Services
             bool inFood = SystemConfig.InDoAn, inDrink = SystemConfig.InDoUong, inService = SystemConfig.InDichVu, inOther = SystemConfig.InDoKhac;
             InvoiceCycleMode cycleMode = InvoiceNumberFormat.NormalizeMode(SystemConfig.SoHoaDonQuayVongTheo);
             int shiftMinutes = SystemConfig.TuDongDoiGioVaoVeTruoc;
+            HashSet<string> milkTeaSizeIds = LoadDeclaredMilkTeaSizeIds();
 
             TableTransferResult outcome = null;
             ServiceTableInfo kdsDstTable = null;
@@ -190,9 +192,11 @@ namespace Kazuko_FnB.Services
                     List<ServiceOrderLine> children = string.IsNullOrEmpty(line.ComboId)
                         ? new List<ServiceOrderLine>()
                         : srcBill.Lines.FindAll(l => string.Equals(l.ComboParentId, line.ComboId, StringComparison.Ordinal));
+                    bool isCupWithToppings = MilkTeaLineRules.IsCupWithToppings(line, srcBill.Lines);
 
                     AdjustKitchenTransferForLineIn(conn, tx, srcBill.Id, dstBill.Id, line, children,
-                        remainingQty, moveQty, kitchenEnabled, inFood, inDrink, inService, inOther, actor.UserId, now);
+                        remainingQty, moveQty, kitchenEnabled, inFood, inDrink, inService, inOther, actor.UserId, now,
+                        isCupWithToppings, milkTeaSizeIds);
                     if (moveAll)
                         ServiceTransferRepository.MoveSingleLineAndComboChildrenIn(conn, tx, srcBill.Id, dstBill.Id, line.Id, line.ComboId, actor.UserId, now);
                     else
@@ -201,7 +205,7 @@ namespace Kazuko_FnB.Services
                     if (summary.Length > 0)
                         summary.Append(", ");
                     summary.Append(line.ItemName).Append(" x").Append(moveQty.ToString("0.###"));
-                    AddKdsItems(kdsMovedItems, line, children, moveQty);
+                    AddKdsItems(kdsMovedItems, line, children, moveQty, isCupWithToppings);
                 }
 
                 ServiceOrderHeader freshSrc = ServiceOrderRepository.LoadBillIn(conn, tx, srcBill.Id);
@@ -276,9 +280,9 @@ namespace Kazuko_FnB.Services
             return ServiceOrderRepository.LoadBillIn(conn, tx, header.Id);
         }
 
-        private static void AddKdsItems(List<KdsItemTransferRequest> items, ServiceOrderLine line, List<ServiceOrderLine> children, decimal moveQty)
+        private static void AddKdsItems(List<KdsItemTransferRequest> items, ServiceOrderLine line, List<ServiceOrderLine> children, decimal moveQty, bool isCupWithToppings)
         {
-            if (children.Count == 0)
+            if (isCupWithToppings || children.Count == 0)
             {
                 items.Add(new KdsItemTransferRequest { ProductId = line.ProductId, ItemName = line.ItemName, UnitName = line.UnitName, Note = line.Note, Quantity = moveQty });
                 return;

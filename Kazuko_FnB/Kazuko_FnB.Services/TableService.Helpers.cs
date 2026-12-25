@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -37,7 +38,8 @@ namespace Kazuko_FnB.Services
                     && string.Equals(l.ProductId, product.Id, StringComparison.Ordinal)
                     && (l.IsPromoDiscounted || (l.DiscountRate == 0m && !l.DiscountByMoney))
                     && string.Equals(l.Note ?? "", cleanNote, StringComparison.Ordinal)
-                    && (product.PriceByTime || l.UnitPrice == unitPrice));
+                    && (product.PriceByTime || l.UnitPrice == unitPrice)
+                    && (isCombo || !MilkTeaLineRules.IsCupWithToppings(l, header.Lines)));
                 if (match != null)
                 {
                     match.Quantity += quantity;
@@ -243,14 +245,21 @@ namespace Kazuko_FnB.Services
             ServiceOrderLine line,
             decimal targetQty,
             UserSession actor,
-            bool isDelete)
+            bool isDelete,
+            HashSet<string> milkTeaSizeIds = null)
         {
             bool restrict = SystemConfig.KhongDuocGiamDoSauKhiInPhaChe
                 || !HasFunction(actor, ServiceOrderConstants.FuncXoaGiamMonSauInBep);
             if (!restrict)
                 return null;
 
-            decimal printed = ServiceOrderRepository.GetPrintedKitchenQtyIn(conn, tx, header.Id, line.ItemName);
+            bool isCupWithToppings = MilkTeaLineRules.IsCupWithToppings(line, header.Lines);
+            bool matchByNote = isCupWithToppings
+                || (milkTeaSizeIds != null && !string.IsNullOrEmpty(line.ProductId) && milkTeaSizeIds.Contains(line.ProductId));
+
+            decimal printed = matchByNote
+                ? ServiceOrderRepository.GetPrintedKitchenQtyByNoteIn(conn, tx, header.Id, line.ItemName, line.Note)
+                : ServiceOrderRepository.GetPrintedKitchenQtyIn(conn, tx, header.Id, line.ItemName);
             if (printed > 0m)
             {
                 if (isDelete)
@@ -259,7 +268,7 @@ namespace Kazuko_FnB.Services
                     return ServiceOrderConstants.CannotReduceBelowKitchenPrint(printed);
             }
 
-            if (!string.IsNullOrEmpty(line.ComboId))
+            if (!isCupWithToppings && !string.IsNullOrEmpty(line.ComboId))
             {
                 foreach (ServiceOrderLine child in header.Lines)
                 {

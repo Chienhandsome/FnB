@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
@@ -182,8 +183,8 @@ namespace Kazuko_FnB.Services
                 return null;
             string end = today.Date.AddDays(days.Value).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             return days.Value == 0
-                ? "Hôm nay (" + end + ") là ngày cuối dùng Kivaro FnB."
-                : "Kivaro FnB còn " + days.Value + " ngày sử dụng, tới " + end + ".";
+                ? "Hôm nay (" + end + ") là ngày cuối dùng " + AppBrand.Name + "."
+                : AppBrand.Name + " còn " + days.Value + " ngày sử dụng, tới " + end + ".";
         }
     }
 }

@@ -111,6 +111,28 @@ namespace Kazuko_FnB.Data
             return DbHelper.Dec(v);
         }
 
+        /// <summary>Đọc số lượng đã in xuống bếp khớp theo cả TENHANG và NOTE (NULL coi như rỗng; dùng cho size trà sữa / ly có topping).</summary>
+        public static decimal GetPrintedKitchenQtyByNoteIn(FbConnection conn, FbTransaction tx, string billId, string itemName, string note)
+        {
+            if (string.IsNullOrEmpty(billId) || string.IsNullOrEmpty(itemName))
+                return 0m;
+            string cleanNote = (note ?? "").Trim();
+            object v = DbHelper.Scalar(conn, tx,
+                "SELECT COALESCE(SUM(COALESCE(SOLUONG, 0)), 0) FROM TINCHEBIEN " +
+                "WHERE TDONHANGID = @B AND TENHANG = @N AND TRIM(COALESCE(NOTE, '')) = @NOTE",
+                "@B", billId, "@N", itemName, "@NOTE", cleanNote);
+            return DbHelper.Dec(v);
+        }
+
+        /// <summary>Kiểm tra DMATHANG.TAMKHOA khác 0 (app ghi 30, dữ liệu cũ có thể ghi 1).</summary>
+        public static bool IsProductTempLockedIn(FbConnection conn, FbTransaction tx, string productId)
+        {
+            if (string.IsNullOrEmpty(productId))
+                return false;
+            return DbHelper.Int(DbHelper.Scalar(conn, tx,
+                "SELECT COALESCE(TAMKHOA, 0) FROM DMATHANG WHERE ID = @I", "@I", productId)) != 0;
+        }
+
         /// <summary>
         /// Kiểm tra bill còn mở trên bàn hay đã thanh toán (IsDaThanhToan §3.4):
         /// bill mất, bàn không còn trỏ vào bill, hoặc DATHANHTOAN = 30 -> false.
@@ -351,6 +373,45 @@ namespace Kazuko_FnB.Data
                 "USERMODIFIEDID = @U, TIMEMODIFIED = @T " +
                 "WHERE TDONHANGID = @B AND COMBOPARENTID = @C",
                 "@Q", parentQty, "@U", actorId ?? "", "@T", now, "@B", billId, "@C", comboId);
+        }
+
+        /// <summary>Cập nhật đầy đủ dòng ly trà sữa khi sửa ly (giữ nguyên ID, COMBOID, giảm giá; cập nhật size, ĐVT, giá, giá vốn, ghi chú, SL).</summary>
+        public static void UpdateCupLineIn(FbConnection conn, FbTransaction tx, ServiceOrderLine l, string actorId, DateTime now)
+        {
+            DbHelper.Exec(conn, tx,
+                "UPDATE TDONHANGCHITIET SET " +
+                "DMATHANGID = @PID, TENHANG = @NAME, DDONVITINHID = @UID, " +
+                "SLXUAT = @QTY, SLXUATCHUAQUYDOI = @QTY, DONGIA = @PRICE, GIAVON = @COST, " +
+                "TILEGIAMGIA = @DRATE, TIENGIAMGIA = @DAMT, GIAMTHEOTIEN = @DMONEY, " +
+                "THANHTIEN = @AMT, NOTE = @NOTE, COMBOID = @CID, KHUYENMAI = @KM, " +
+                "USERMODIFIEDID = @U, TIMEMODIFIED = @T " +
+                "WHERE ID = @ID AND TDONHANGID = @OID",
+                "@PID", string.IsNullOrEmpty(l.ProductId) ? null : l.ProductId,
+                "@NAME", l.ItemName ?? "",
+                "@UID", string.IsNullOrEmpty(l.UnitId) ? null : l.UnitId,
+                "@QTY", l.Quantity,
+                "@PRICE", l.UnitPrice,
+                "@COST", l.CostPrice,
+                "@DRATE", l.DiscountRate,
+                "@DAMT", l.DiscountAmount,
+                "@DMONEY", l.DiscountByMoney ? ActiveStatus : 0,
+                "@AMT", l.Amount,
+                "@NOTE", NullIfEmptyClipped(l.Note, 255),
+                "@CID", string.IsNullOrEmpty(l.ComboId) ? null : l.ComboId,
+                "@KM", l.KhuyenMai,
+                "@U", actorId ?? "",
+                "@T", now,
+                "@ID", l.Id,
+                "@OID", l.OrderId);
+        }
+
+        public static void DeleteComboChildrenOnlyIn(FbConnection conn, FbTransaction tx, string billId, string comboId)
+        {
+            if (string.IsNullOrEmpty(billId) || string.IsNullOrEmpty(comboId))
+                return;
+            DbHelper.Exec(conn, tx,
+                "DELETE FROM TDONHANGCHITIET WHERE TDONHANGID = @B AND COMBOPARENTID = @C",
+                "@B", billId, "@C", comboId);
         }
 
         public static void DeleteLineAndComboChildrenIn(FbConnection conn, FbTransaction tx, string billId, string lineId, string comboId)

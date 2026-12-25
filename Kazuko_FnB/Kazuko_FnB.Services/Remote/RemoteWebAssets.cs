@@ -72,7 +72,9 @@ namespace Kazuko_FnB.Services.Remote
             string html = LoadAsset("invalid.html");
             if (html == null)
                 return "";
-            return html.Replace("{{INVALID_MSG}}", WebUtility.HtmlEncode(InvalidKeyMessage));
+            return html
+                .Replace("{{BRAND_NAME}}", WebUtility.HtmlEncode(AppBrand.Name))
+                .Replace("{{INVALID_MSG}}", WebUtility.HtmlEncode(InvalidKeyMessage));
         }
 
         public static string BuildAppHtml(string storeName)

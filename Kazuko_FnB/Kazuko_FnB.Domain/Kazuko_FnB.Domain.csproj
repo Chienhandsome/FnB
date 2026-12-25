@@ -144,6 +144,10 @@
     <Compile Include="QuickNoteModels.cs" />
     <Compile Include="DataWipeModels.cs" />
     <Compile Include="TouchStatsModels.cs" />
+    <Compile Include="MilkTeaModels.cs" />
+    <Compile Include="MilkTeaLabelModels.cs" />
+    <Compile Include="CounterOrderModels.cs" />
+    <Compile Include="ToppingSalesModels.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

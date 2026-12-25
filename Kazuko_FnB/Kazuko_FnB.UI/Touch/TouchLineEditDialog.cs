@@ -18,7 +18,8 @@ namespace Kazuko_FnB.UI.Touch
         ChangePrice = 4,
         ChangeNote = 5,
         ChangeDiscount = 6,
-        TransferItem = 7
+        TransferItem = 7,
+        ReprintCupLabel = 8
     }
 
     internal sealed class TouchLineEditChoice
@@ -36,10 +37,12 @@ namespace Kazuko_FnB.UI.Touch
     internal sealed class TouchLineEditDialog : BaseForm, IScreenPreview
     {
         internal static Func<ServiceOrderLine, TouchLineEditChoice> PromptOverrideForTest { get; set; }
+        internal static bool? LastCanReprintLabelForTest { get; private set; }
 
         private readonly string _itemName;
         private readonly decimal _currentQty;
         private readonly bool _canViewPrice;
+        private readonly bool _canReprintLabel;
 
         private readonly Panel _header = new Panel();
         private readonly Label _lblTitle = new Label();
@@ -58,6 +61,7 @@ namespace Kazuko_FnB.UI.Touch
         private readonly TouchButton _btnSetQty = new TouchButton { Text = "ĐẶT SỐ LƯỢNG" };
         private readonly TouchButton _btnNote = new TouchButton { Text = "SỬA GHI CHÚ" };
         private readonly TouchButton _btnDiscount = new TouchButton { Text = "GIẢM GIÁ" };
+        private readonly TouchButton _btnReprintLabel = new TouchButton { Text = "IN LẠI TEM" };
         private readonly TouchButton _btnCancel = new TouchButton { Text = "HỦY BỎ" };
 
         private readonly Font _titleFont;
@@ -78,15 +82,17 @@ namespace Kazuko_FnB.UI.Touch
         internal TouchButton SetQtyButtonForTest { get { return _btnSetQty; } }
         internal TouchButton NoteButtonForTest { get { return _btnNote; } }
         internal TouchButton DiscountButtonForTest { get { return _btnDiscount; } }
+        internal TouchButton ReprintLabelButtonForTest { get { return _btnReprintLabel; } }
         internal TouchButton CancelButtonForTest { get { return _btnCancel; } }
         internal Label TitleLabelForTest { get { return _lblTitle; } }
         internal Label QtyLabelForTest { get { return _lblQtyVal; } }
 
-        public TouchLineEditDialog(string itemName, decimal currentQty, bool canViewPrice)
+        public TouchLineEditDialog(string itemName, decimal currentQty, bool canViewPrice, bool canReprintLabel = false)
         {
             _itemName = itemName ?? "";
             _currentQty = currentQty;
             _canViewPrice = canViewPrice;
+            _canReprintLabel = canReprintLabel;
 
             Text = "ĐIỀU CHỈNH MẶT HÀNG";
             FormBorderStyle = FormBorderStyle.None;
@@ -111,13 +117,14 @@ namespace Kazuko_FnB.UI.Touch
         // Đặt Size trong constructor gọi OnLayout khi nút chưa được tạo; chỉ xếp bố cục sau khi dựng xong.
         private readonly bool _built;
 
-        public static TouchLineEditChoice Ask(IWin32Window owner, ServiceOrderLine line, bool canViewPrice, bool suppressPopup = false)
+        public static TouchLineEditChoice Ask(IWin32Window owner, ServiceOrderLine line, bool canViewPrice, bool suppressPopup = false, bool canReprintLabel = false)
         {
+            LastCanReprintLabelForTest = canReprintLabel;
             if (PromptOverrideForTest != null)
                 return PromptOverrideForTest(line);
             if (suppressPopup || line == null)
                 return null;
-            using (var dlg = new TouchLineEditDialog(line.ItemName, line.Quantity, canViewPrice))
+            using (var dlg = new TouchLineEditDialog(line.ItemName, line.Quantity, canViewPrice, canReprintLabel))
             {
                 dlg.WindowState = FormWindowState.Maximized;
                 return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.Choice : null;
@@ -217,12 +224,16 @@ namespace Kazuko_FnB.UI.Touch
             _btnDiscount.Enabled = _canViewPrice;
             _btnDiscount.Click += delegate { Pick(TouchLineEditAction.ChangeDiscount, 0m); };
 
+            StyleButton(_btnReprintLabel, TouchPalette.OrderKitchenBack);
+            _btnReprintLabel.Visible = _canReprintLabel;
+            _btnReprintLabel.Click += delegate { Pick(TouchLineEditAction.ReprintCupLabel, 0m); };
+
             StyleButton(_btnCancel, TouchPalette.LineEditCancelBack);
             _btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[]
             {
-                _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnCancel
+                _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnReprintLabel, _btnCancel
             });
         }
 
@@ -325,8 +336,10 @@ namespace Kazuko_FnB.UI.Touch
                 rightBtn.SetBounds(minusX, y1, colW, bh);
             }
 
-            // Bên phải: 6 nút xếp dọc đúng màu goc-sua-dong.jpg
-            TouchButton[] rightBtns = { _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnCancel };
+            // Bên phải: 6 nút xếp dọc đúng màu goc-sua-dong.jpg; bản trà sữa trên dòng ly thêm nút "IN LẠI TEM".
+            TouchButton[] rightBtns = _canReprintLabel
+                ? new[] { _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnReprintLabel, _btnCancel }
+                : new[] { _btnPrice, _btnTransfer, _btnSetQty, _btnNote, _btnDiscount, _btnCancel };
             float rBtnH = (contentH - gap * (rightBtns.Length - 1)) / (float)rightBtns.Length;
             for (int i = 0; i < rightBtns.Length; i++)
             {

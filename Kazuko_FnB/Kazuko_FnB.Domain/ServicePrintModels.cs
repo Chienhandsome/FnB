@@ -158,10 +158,11 @@ namespace Kazuko_FnB.Domain
         public DateTime? DenGio { get; set; }
     }
 
-    /// <summary>Một dòng gộp theo (TENHANG, DDONVITINHID, DONGIA) cho bảng Data.InCongGop.</summary>
+    /// <summary>Một dòng gộp theo (TENHANG, DDONVITINHID, DONGIA[, NOTE]) cho bảng Data.InCongGop.</summary>
     public sealed class ServiceInvoiceConsolidatedLine
     {
         public string ItemName { get; set; }
+        public string Note { get; set; }
         public string UnitName { get; set; }
         public decimal Quantity { get; set; }
         public decimal UnitPrice { get; set; }
@@ -176,6 +177,8 @@ namespace Kazuko_FnB.Domain
         public bool ShowCustomerPoints { get; set; }
         public string LoiCamOn { get; set; }
         public string PrintedBy { get; set; }
+        /// <summary>Null dùng <see cref="AppBrand.IsMilkTea"/>; selftest có thể truyền true/false.</summary>
+        public bool? IsMilkTea { get; set; }
     }
 
     /// <summary>Kết quả chuẩn bị/ghi nhận in tạm tính ở tầng Service.</summary>
@@ -234,6 +237,8 @@ namespace Kazuko_FnB.Domain
         public string DrinkTypeId { get; set; }
         public string GroupId { get; set; }
         public decimal UnitPrice { get; set; }
+        /// <summary>Đơn giá thực trên hóa đơn (dùng cho tem ly kể cả khi tắt InDonGiaTrenMauInBep; không dùng để nhóm hay ghi TINCHEBIEN).</summary>
+        public decimal BillUnitPrice { get; set; }
         public decimal Quantity { get; set; }
     }
 

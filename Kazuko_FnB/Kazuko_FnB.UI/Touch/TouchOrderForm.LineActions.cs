@@ -164,6 +164,8 @@ namespace Kazuko_FnB.UI.Touch
             ServiceOrderLine line = SelectedParentLine();
             if (_bill == null || _table == null || line == null)
                 return;
+            if (TryEditSelectedMilkTeaCup())
+                return;
             string text = TouchLineNoteDialog.Ask(this, _session.DatabasePath, line.ItemName, line.Note ?? "", SuppressPopup);
             if (text == null)
                 return;
@@ -238,7 +240,7 @@ namespace Kazuko_FnB.UI.Touch
                 ShowWarning(ServiceOrderConstants.NegativeReturnLineEditBlocked);
                 return;
             }
-            TouchLineEditChoice choice = TouchLineEditDialog.Ask(this, line, _canViewPrice, SuppressPopup);
+            TouchLineEditChoice choice = TouchLineEditDialog.Ask(this, line, _canViewPrice, SuppressPopup, IsMilkTeaCupLine(line));
             if (choice == null || choice.Action == TouchLineEditAction.None)
                 return;
             switch (choice.Action)
@@ -263,6 +265,9 @@ namespace Kazuko_FnB.UI.Touch
                     break;
                 case TouchLineEditAction.TransferItem:
                     DoTransferSelectedItem();
+                    break;
+                case TouchLineEditAction.ReprintCupLabel:
+                    ReprintSelectedCupLabel();
                     break;
             }
         }
@@ -360,6 +365,9 @@ namespace Kazuko_FnB.UI.Touch
                 ShowWarning(res.ErrorMessage);
                 return;
             }
+
+            if (TryReturnToCounterAfterCancel())
+                return;
 
             BillCancelled = true;
             _bill = null;

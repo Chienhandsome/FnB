@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 using Newtonsoft.Json.Linq;
 
 namespace Kazuko_FnB.Services.Remote
@@ -42,6 +43,11 @@ namespace Kazuko_FnB.Services.Remote
 
                 if (product != null && product.ProductTypeId == ProductRules.TypeComboOpen)
                     return ApiResponse.Fail(OpenComboCounterOnlyMessage);
+
+                string milkTeaErr = MilkTeaMenuBuilder.CheckRemoteOrderProductBlocked(
+                    _databasePath, productId, MilkTeaService.IsMilkTeaEdition);
+                if (milkTeaErr != null)
+                    return ApiResponse.Fail(milkTeaErr);
 
                 if (product != null && product.ProductTypeId == ProductRules.TypeOpen)
                 {

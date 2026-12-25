@@ -53,6 +53,7 @@ namespace Kazuko_FnB.UI
             _billHost.Controls.Add(_autoPrintBar);
 
             _mainSplit.Panel1.Controls.Add(_tableMap);
+            InitCounterBar(s);
             _mainSplit.Panel2.Controls.Add(_billHost);
             _mainSplit.Panel2.Controls.Add(_actionCol);
             _mainSplit.Panel2.Controls.Add(_menuPicker);
@@ -222,6 +223,7 @@ namespace Kazuko_FnB.UI
         {
             _bottomTabs.ApplyTheme(t);
             _billHost.BackColor = t.Background;
+            ApplyCounterTheme(t);
         }
     }
 }

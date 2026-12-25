@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
 
@@ -21,6 +22,20 @@ namespace Kazuko_FnB.UI.Touch
     internal sealed class TouchSearchItemDialog : BaseForm, IScreenPreview
     {
         internal static Func<IList<ServiceMenuItem>, ServiceMenuItem> PromptOverrideForTest { get; set; }
+        private static string _lastSearchQuery;
+
+        /// <summary>Đọc và xóa chuỗi tìm kiếm vừa dùng để chọn món (nhận diện quét đúng mã size trà sữa).</summary>
+        internal static string TakeLastSearchQuery()
+        {
+            string q = _lastSearchQuery;
+            _lastSearchQuery = null;
+            return q;
+        }
+
+        internal static void SetLastSearchQueryForTest(string query)
+        {
+            _lastSearchQuery = query;
+        }
 
         public const int ResultColumns = 4;
         public const int ResultRows = 5;
@@ -84,13 +99,17 @@ namespace Kazuko_FnB.UI.Touch
             bool canViewPrice,
             bool suppressPopup = false)
         {
+            _lastSearchQuery = null;
             if (PromptOverrideForTest != null)
                 return PromptOverrideForTest(items);
             if (suppressPopup)
                 return null;
             using (var dlg = new TouchSearchItemDialog(items, priceLevelId, canViewPrice))
             {
-                return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.SelectedItem : null;
+                if (dlg.ShowDialog(owner) != DialogResult.OK)
+                    return null;
+                _lastSearchQuery = dlg._txtQuery.Text;
+                return dlg.SelectedItem;
             }
         }
 
@@ -186,7 +205,11 @@ namespace Kazuko_FnB.UI.Touch
                 decimal price = OrderCalculator.ResolveAreaPrice(item, _priceLevelId);
                 string priceText = item.TempLocked
                     ? "Tạm khóa"
-                    : (_canViewPrice ? NumberInput.FormatForDisplay(price, 0, true) : "");
+                    : (_canViewPrice
+                        ? (item.IsMilkTeaProduct
+                            ? MilkTeaMenuBuilder.FormatPriceText(item, _priceLevelId, 0)
+                            : NumberInput.FormatForDisplay(price, 0, true))
+                        : "");
 
                 tiles.Add(new TouchGridTile
                 {
@@ -264,7 +287,9 @@ namespace Kazuko_FnB.UI.Touch
                 if (it.TempLocked)
                     samplePrice = "Tạm khóa";
                 else if (_canViewPrice)
-                    samplePrice = NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(it, _priceLevelId), 0, true);
+                    samplePrice = it.IsMilkTeaProduct
+                        ? MilkTeaMenuBuilder.FormatPriceText(it, _priceLevelId, 0)
+                        : NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(it, _priceLevelId), 0, true);
             }
             var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             values[TouchGridDefaults.FieldName] = sampleName;

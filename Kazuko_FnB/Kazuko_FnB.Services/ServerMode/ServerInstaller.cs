@@ -24,8 +24,13 @@ namespace Kazuko_FnB.Services.ServerMode
     /// </summary>
     public static class ServerInstaller
     {
-        public const string ServiceName = "KivaroFnBServer";
-        public const string FirewallRuleName = "Kivaro FnB - May chu du lieu";
+        public const string ServiceName = AppBrand.ObjectPrefix + "Server";
+        public const string FirewallRuleName = AppBrand.FolderName + " - May chu du lieu";
+        public const string ServiceInstanceName = AppBrand.ObjectPrefix;
+        public const string ServiceDisplayName = AppBrand.FolderName + " - Du lieu";
+        public const string ServiceDescription = "Phuc vu du lieu " + AppBrand.FolderName + " cho cac may trong quan.";
+        public static string IpcName { get { return AppBrand.ObjectPrefix.ToUpperInvariant(); } }
+        public static string RemotePipeName { get { return AppBrand.ObjectPrefix.ToLowerInvariant(); } }
         public const int FirstPort = 3055;
         public const int LastPort = 3064;
         private const string ServiceAccount = @"NT SERVICE\" + ServiceName;
@@ -48,7 +53,7 @@ namespace Kazuko_FnB.Services.ServerMode
                 string root = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
                 if (string.IsNullOrEmpty(root))
                     root = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-                return Path.Combine(root, "Kivaro FnB Server");
+                return Path.Combine(root, AppBrand.FolderName + " Server");
             }
         }
 
@@ -209,8 +214,8 @@ namespace Kazuko_FnB.Services.ServerMode
             sb.AppendLine("RemoteServicePort = " + port);
             if (thisPcOnly)
                 sb.AppendLine("RemoteBindAddress = " + ServedData.LocalAddress);
-            sb.AppendLine("IpcName = KIVAROFNB");
-            sb.AppendLine("RemotePipeName = kivarofnb");
+            sb.AppendLine("IpcName = " + IpcName);
+            sb.AppendLine("RemotePipeName = " + RemotePipeName);
             sb.AppendLine(RestrictSetting + dataFolder);
             sb.AppendLine("ExternalFileAccess = None");
             sb.AppendLine("DefaultDbCachePages = 8192");
@@ -221,9 +226,9 @@ namespace Kazuko_FnB.Services.ServerMode
         private static void CreateService()
         {
             string exe = Path.Combine(InstallDirectory, @"bin\fbserver.exe");
-            WindowsCommands.Require("sc.exe", "create " + ServiceName + " binPath= \"\\\"" + exe + "\\\" -s KivaroFnB\" start= auto obj= \""
-                + ServiceAccount + "\" DisplayName= \"Kivaro FnB - Du lieu\"");
-            WindowsCommands.Run("sc.exe", "description " + ServiceName + " \"Phuc vu du lieu Kivaro FnB cho cac may trong quan.\"");
+            WindowsCommands.Require("sc.exe", "create " + ServiceName + " binPath= \"\\\"" + exe + "\\\" -s " + ServiceInstanceName + "\" start= auto obj= \""
+                + ServiceAccount + "\" DisplayName= \"" + ServiceDisplayName + "\"");
+            WindowsCommands.Run("sc.exe", "description " + ServiceName + " \"" + ServiceDescription + "\"");
             WindowsCommands.Run("sc.exe", "failure " + ServiceName + " reset= 86400 actions= restart/5000/restart/5000/restart/30000");
             // Thư mục gốc riêng: không có thì Firebird tìm trong registry và lấy nhầm cấu hình của bản Firebird khác trên máy.
             using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + ServiceName, true))

@@ -178,15 +178,38 @@ namespace Kazuko_FnB.Domain
         }
     }
 
+    /// <summary>Một dòng topping con đi kèm nhóm ly trà sữa trong hộp Trả đồ.</summary>
+    public sealed class ReturnableToppingSpec
+    {
+        public string ProductId { get; set; }
+        public string ProductTypeId { get; set; }
+        public string DrinkTypeId { get; set; }
+        public string ItemName { get; set; }
+        public string UnitId { get; set; }
+        public string UnitName { get; set; }
+        public string WarehouseId { get; set; }
+        public decimal ComboQty { get; set; }
+    }
+
     /// <summary>Một nhóm mặt hàng có thể trả đồ trong hộp Trả đồ (§2.3: SLTRALAI + SLSUDUNG = SLORDER).</summary>
     public sealed class ReturnableItemRow
     {
+        private string _displayName;
+
         public string GroupKey { get; set; }
         public string ProductId { get; set; }
         public string ProductGroupId { get; set; }
         public string ProductTypeId { get; set; }
         public string DrinkTypeId { get; set; }
         public string ItemName { get; set; }
+        /// <summary>Tên hiển thị trên hộp Trả đồ (với ly có topping nối thêm " + Trân châu x2", món thường bằng ItemName).</summary>
+        public string DisplayName
+        {
+            get { return !string.IsNullOrEmpty(_displayName) ? _displayName : (ItemName ?? ""); }
+            set { _displayName = value; }
+        }
+        public string ToppingSignature { get; set; }
+        public List<ReturnableToppingSpec> Toppings { get; set; }
         public string UnitId { get; set; }
         public string UnitName { get; set; }
         public string WarehouseId { get; set; }
@@ -199,6 +222,11 @@ namespace Kazuko_FnB.Domain
         public decimal UsedQty { get; set; }
         /// <summary>Số lượng trả lại (SLTRALAI).</summary>
         public decimal ReturnQty { get; set; }
+
+        public ReturnableItemRow()
+        {
+            Toppings = new List<ReturnableToppingSpec>();
+        }
     }
 
     /// <summary>Tóm tắt phiếu thu/chi liên quan đến một bill (dùng để cảnh báo khi hủy bill đã thanh toán, §6.3).</summary>

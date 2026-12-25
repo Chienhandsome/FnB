@@ -93,12 +93,29 @@ namespace Kazuko_FnB.Services
 
         public List<ServiceAreaInfo> LoadAreas()
         {
-            return _repo.LoadAreas(_session.UserId, _session.IsAdmin, SystemConfig.PhanQuyenTruyCapTheoKhuVuc);
+            return LoadAreas(false);
+        }
+
+        public List<ServiceAreaInfo> LoadAreas(bool includeCounterArea)
+        {
+            List<ServiceAreaInfo> list = _repo.LoadAreas(_session.UserId, _session.IsAdmin, SystemConfig.PhanQuyenTruyCapTheoKhuVuc);
+            if (!includeCounterArea && list != null)
+                list.RemoveAll(a => a != null && IsCounterArea(a.Id));
+            return list;
         }
 
         public List<ServiceTableInfo> LoadTables(string areaId = null)
         {
+            return LoadTables(areaId, false);
+        }
+
+        public List<ServiceTableInfo> LoadTables(string areaId, bool includeCounterArea)
+        {
+            if (!includeCounterArea && IsCounterArea(areaId))
+                return new List<ServiceTableInfo>();
             List<ServiceTableInfo> list = _repo.LoadTables(areaId, HolderId);
+            if (!includeCounterArea && list != null)
+                list.RemoveAll(t => t != null && IsCounterArea(t.AreaId));
             foreach (ServiceTableInfo t in list)
             {
                 t.Status = OrderCalculator.ResolveTableStatus(
@@ -236,6 +253,23 @@ namespace Kazuko_FnB.Services
                 return ServiceOpResult.Confirm(ServiceOrderConstants.UnderRepairWarning(table.Name));
 
             ServiceOpResult outcome = null;
+            _repo.RunInTransaction((conn, tx) =>
+            {
+                outcome = OpenTableIn(conn, tx, table, bookingId, false);
+            });
+
+            if (outcome != null && outcome.Ok)
+                _currentHeldTableId = tableId;
+            return outcome ?? ServiceOpResult.Fail("Không thể mở bàn.");
+        }
+
+        private ServiceOpResult OpenTableIn(
+            FbConnection conn,
+            FbTransaction tx,
+            ServiceTableInfo table,
+            string bookingId,
+            bool skipPreLock)
+        {
             decimal roundStep = SystemConfig.LamTronTien;
             InvoiceCycleMode cycleMode = InvoiceNumberFormat.NormalizeMode(SystemConfig.SoHoaDonQuayVongTheo);
             int shiftMinutes = SystemConfig.TuDongDoiGioVaoVeTruoc;
@@ -245,102 +279,90 @@ namespace Kazuko_FnB.Services
             bool addDefaults = SystemConfig.SuDungMatHangMacDinh;
             bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
 
-            _repo.RunInTransaction((conn, tx) =>
+            // Khóa bàn rồi mới kiểm lại: hai máy cùng mở một bàn trống thì máy sau thấy bill của máy trước.
+            if (!skipPreLock)
+                WriteLocks.TakeTablesIn(conn, tx, new[] { table.Id });
+            if (ServiceOrderRepository.HasActiveBillOnTableIn(conn, tx, table.Id))
+                return ServiceOpResult.Fail(ServiceOrderConstants.TableOccupied);
+            string held = LockTablesIn(conn, tx, true, table.Id);
+            if (held != null)
+                return ServiceOpResult.Fail(held);
+            if (UsesHolds)
+                ServiceOrderRepository.HoldTableIn(conn, tx, table.Id, HolderId);
+
+            DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
+            DateTime billDate = serverNow.Date;
+            DateTime startTime = OrderCalculator.ComputeStartTime(serverNow, shiftMinutes);
+
+            int soHd;
+            string billName;
+            InvoiceNumberRepository.AllocateNextInTransaction(conn, tx, cycleMode, billDate, _session.UserId, out soHd, out billName);
+
+            string storeId = ServiceOrderRepository.ResolveDefaultStoreIdIn(conn, tx,
+                _session.CurrentStore != null ? _session.CurrentStore.Id : null);
+            string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, table.AreaWarehouseId);
+
+            var header = new ServiceOrderHeader
             {
-                // Khóa bàn rồi mới kiểm lại: hai máy cùng mở một bàn trống thì máy sau thấy bill của máy trước.
-                WriteLocks.TakeTablesIn(conn, tx, new[] { tableId });
-                if (ServiceOrderRepository.HasActiveBillOnTableIn(conn, tx, tableId))
+                Id = DbHelper.NewId(),
+                Name = billName,
+                SoHd = soHd,
+                Ngay = billDate,
+                BatDau = startTime,
+                TableId = table.Id,
+                TableName = table.Name,
+                AreaId = table.AreaId,
+                AreaName = table.AreaName,
+                WarehouseId = warehouseId,
+                PriceLevelId = table.AreaPriceLevelId,
+                StoreId = storeId,
+                GuestCount = 1,
+                BookingId = bookingId,
+                TileGiamGia = defaultDiscountRate,
+                TilePhiDichVu = defaultFeeRate,
+                TileThue = defaultTaxRate
+            };
+
+            ServiceOrderRepository.InsertBillHeaderIn(conn, tx, header, _session.UserId, serverNow);
+
+            string promoWarning = null;
+            // Thêm mặt hàng mặc định theo khu vực nếu bật cấu hình (§3.3).
+            if (addDefaults && !string.IsNullOrEmpty(table.AreaId))
+            {
+                List<AreaDefaultItem> defaults = ServiceOrderRepository.LoadAreaDefaultItemsIn(conn, tx, table.AreaId);
+                foreach (AreaDefaultItem def in defaults)
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.TableOccupied);
-                    return;
-                }
-                string held = LockTablesIn(conn, tx, true, tableId);
-                if (held != null)
-                {
-                    outcome = ServiceOpResult.Fail(held);
-                    return;
-                }
-                if (UsesHolds)
-                    ServiceOrderRepository.HoldTableIn(conn, tx, tableId, HolderId);
-
-                DateTime serverNow = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
-                DateTime billDate = serverNow.Date;
-                DateTime startTime = OrderCalculator.ComputeStartTime(serverNow, shiftMinutes);
-
-                int soHd;
-                string billName;
-                InvoiceNumberRepository.AllocateNextInTransaction(conn, tx, cycleMode, billDate, _session.UserId, out soHd, out billName);
-
-                string storeId = ServiceOrderRepository.ResolveDefaultStoreIdIn(conn, tx,
-                    _session.CurrentStore != null ? _session.CurrentStore.Id : null);
-                string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, table.AreaWarehouseId);
-
-                var header = new ServiceOrderHeader
-                {
-                    Id = DbHelper.NewId(),
-                    Name = billName,
-                    SoHd = soHd,
-                    Ngay = billDate,
-                    BatDau = startTime,
-                    TableId = table.Id,
-                    TableName = table.Name,
-                    AreaId = table.AreaId,
-                    AreaName = table.AreaName,
-                    WarehouseId = warehouseId,
-                    PriceLevelId = table.AreaPriceLevelId,
-                    StoreId = storeId,
-                    GuestCount = 1,
-                    BookingId = bookingId,
-                    TileGiamGia = defaultDiscountRate,
-                    TilePhiDichVu = defaultFeeRate,
-                    TileThue = defaultTaxRate
-                };
-
-                ServiceOrderRepository.InsertBillHeaderIn(conn, tx, header, _session.UserId, serverNow);
-
-                string promoWarning = null;
-                // Thêm mặt hàng mặc định theo khu vực nếu bật cấu hình (§3.3).
-                if (addDefaults && !string.IsNullOrEmpty(table.AreaId))
-                {
-                    List<AreaDefaultItem> defaults = ServiceOrderRepository.LoadAreaDefaultItemsIn(conn, tx, table.AreaId);
-                    foreach (AreaDefaultItem def in defaults)
+                    ServiceMenuItem prod = ServiceOrderRepository.LoadProductIn(conn, tx, def.ProductId);
+                    if (prod == null || prod.Status != 30 || prod.TempLocked || prod.ProductTypeId == ProductRules.TypeHourlyService)
+                        continue;
+                    if (!allowNegativeStock)
                     {
-                        ServiceMenuItem prod = ServiceOrderRepository.LoadProductIn(conn, tx, def.ProductId);
-                        if (prod == null || prod.Status != 30 || prod.TempLocked || prod.ProductTypeId == ProductRules.TypeHourlyService)
+                        string stockErr = CheckStockForAdditionIn(conn, tx, header, prod, def.Quantity, warehouseId, null);
+                        if (stockErr != null)
                             continue;
-                        if (!allowNegativeStock)
-                        {
-                            string stockErr = CheckStockForAdditionIn(conn, tx, header, prod, def.Quantity, warehouseId, null);
-                            if (stockErr != null)
-                                continue;
-                        }
-                        decimal price = OrderCalculator.ResolveAreaPrice(prod, table.AreaPriceLevelId);
-                        AddLineCoreIn(conn, tx, header, prod, def.Quantity, price, prod.Name, prod.UnitId, "", null, serverNow);
                     }
-                    promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, serverNow, allowNegativeStock);
+                    decimal price = OrderCalculator.ResolveAreaPrice(prod, table.AreaPriceLevelId);
+                    AddLineCoreIn(conn, tx, header, prod, def.Quantity, price, prod.Name, prod.UnitId, "", null, serverNow);
                 }
+                promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, serverNow, allowNegativeStock);
+            }
 
-                _activityLogger.WriteBatch(conn, tx, new[]
+            _activityLogger.WriteBatch(conn, tx, new[]
+            {
+                new ActivityLogRequest
                 {
-                    new ActivityLogRequest
-                    {
-                        FunctionName = ActivityConstants.FuncSuDungDichVu,
-                        Kind = ActivityKind.MoBan,
-                        BillId = header.Id,
-                        TableName = table.Name,
-                        Note = "Mở hóa đơn trên bàn " + table.Name,
-                        Time = serverNow
-                    }
-                });
-
-                ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, header.Id);
-                PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
-                outcome = ServiceOpResult.Success(loaded, promoWarning);
+                    FunctionName = ActivityConstants.FuncSuDungDichVu,
+                    Kind = ActivityKind.MoBan,
+                    BillId = header.Id,
+                    TableName = table.Name,
+                    Note = "Mở hóa đơn trên bàn " + table.Name,
+                    Time = serverNow
+                }
             });
 
-            if (outcome != null && outcome.Ok)
-                _currentHeldTableId = tableId;
-            return outcome ?? ServiceOpResult.Fail("Không thể mở bàn.");
+            ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, header.Id);
+            PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
+            return ServiceOpResult.Success(loaded, promoWarning);
         }
     }
 }

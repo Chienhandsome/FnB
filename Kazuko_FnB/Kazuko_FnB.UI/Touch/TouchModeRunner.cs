@@ -145,16 +145,26 @@ namespace Kazuko_FnB.UI.Touch
                         bool exitApp = false;
                         while (!logout && !exitApp)
                         {
-                            using (var mapForm = new TouchTableMapForm(session))
+                            if (TouchCounterRunner.RunCounterFirstStep(session, out logout))
                             {
-                                LicenseMonitor.EnsureTimer();
-                                Application.Run(mapForm);
                                 if (LicenseMonitor.ExitRequested)
                                     return 0;
-                                if (mapForm.LogoutRequested)
-                                {
-                                    logout = true;
+                                if (logout)
                                     break;
+                            }
+                            else
+                            {
+                                using (var mapForm = new TouchTableMapForm(session))
+                                {
+                                    LicenseMonitor.EnsureTimer();
+                                    Application.Run(mapForm);
+                                    if (LicenseMonitor.ExitRequested)
+                                        return 0;
+                                    if (mapForm.LogoutRequested)
+                                    {
+                                        logout = true;
+                                        break;
+                                    }
                                 }
                             }
 

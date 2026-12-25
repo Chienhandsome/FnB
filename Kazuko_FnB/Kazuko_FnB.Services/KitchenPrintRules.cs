@@ -38,7 +38,7 @@ namespace Kazuko_FnB.Services
             {
                 string dir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Kivaro FnB");
+                    AppBrand.FolderName);
                 _filePath = Path.Combine(dir, "kitchen-printers.dat");
             }
         }
@@ -206,6 +206,7 @@ namespace Kazuko_FnB.Services
                         DrinkTypeId = drinkType,
                         GroupId = groupId,
                         UnitPrice = price,
+                        BillUnitPrice = isBillLine ? r.UnitPrice : 0m,
                         Quantity = 0m
                     };
                     map[key] = acc;
@@ -219,6 +220,8 @@ namespace Kazuko_FnB.Services
                         acc.GroupId = groupId;
                     if (productId.Length > 0 && (isBillLine || string.IsNullOrEmpty(acc.ProductId)))
                         acc.ProductId = productId;
+                    if (isBillLine && r.UnitPrice > 0m && acc.BillUnitPrice == 0m)
+                        acc.BillUnitPrice = r.UnitPrice;
                 }
                 acc.Quantity += sign * r.Quantity;
             }

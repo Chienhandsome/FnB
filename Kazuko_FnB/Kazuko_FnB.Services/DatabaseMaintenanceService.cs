@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
@@ -161,10 +162,10 @@ namespace Kazuko_FnB.Services
             string err = _databaseService.CreateFromTemplate(fullTarget);
             if (err != null)
                 return DatabaseOperationResult.Fail(err);
-            string warning = _databaseService.LastWarning;
-            return DatabaseOperationResult.Ok(
-                string.IsNullOrEmpty(warning) ? CreateSuccessMessage : CreateSuccessMessage + Environment.NewLine + warning,
-                fullTarget);
+            string warning = AppFoodBackupCompanion.Join(
+                _databaseService.LastWarning,
+                MilkTeaSampleCatalog.TrySeedForNewDatabase(fullTarget));
+            return DatabaseOperationResult.Ok(WithNote(CreateSuccessMessage, warning), fullTarget);
         }
 
         /// <summary>Sao lưu CSDL đang mở ra tệp .gbk (hoặc đường dẫn tệp tạm chính xác khi ensureGbkExtension = false).</summary>
@@ -298,11 +299,13 @@ namespace Kazuko_FnB.Services
                 _backupRepo.Restore(fullBackup, fullTarget, targetExistedBefore);
                 string note = AppFoodBackupCompanion.Join(
                     AppFoodBackupCompanion.Join(
-                        EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
-                        AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)),
-                    AppFoodBackupCompanion.Join(
-                        KitchenStationBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
-                        ClientBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)));
+                        AppFoodBackupCompanion.Join(
+                            EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                            AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)),
+                        AppFoodBackupCompanion.Join(
+                            KitchenStationBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                            ClientBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget))),
+                    MilkTeaBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
                 if (moveClients)
                     ClientRegistry.MoveTo(fullTarget);
                 return DatabaseOperationResult.Ok(WithNote(RestoreSuccessMessage, note), fullTarget);
@@ -321,16 +324,18 @@ namespace Kazuko_FnB.Services
             }
         }
 
-        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood, Trạm chế biến, danh sách máy con) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
+        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood, Trạm chế biến, danh sách máy con, Trà sữa) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
         public string BackupEInvoiceCompanion(string sourceDatabasePath, string mainBackupPath)
         {
             return AppFoodBackupCompanion.Join(
                 AppFoodBackupCompanion.Join(
-                    EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
-                    AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)),
-                AppFoodBackupCompanion.Join(
-                    KitchenStationBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
-                    ClientBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)));
+                    AppFoodBackupCompanion.Join(
+                        EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                        AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)),
+                    AppFoodBackupCompanion.Join(
+                        KitchenStationBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                        ClientBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath))),
+                MilkTeaBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
         }
 
         private static string WithNote(string message, string note)

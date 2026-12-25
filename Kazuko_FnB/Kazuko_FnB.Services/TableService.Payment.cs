@@ -162,6 +162,7 @@ namespace Kazuko_FnB.Services
                         BillName = b.Name,
                         TableId = b.TableId,
                         TableName = b.TableName,
+                        AreaId = b.AreaId,
                         BatDau = b.BatDau,
                         OpenDate = b.Ngay,
                         OriginalCustomerId = b.CustomerId,

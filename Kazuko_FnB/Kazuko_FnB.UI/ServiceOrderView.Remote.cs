@@ -1,5 +1,6 @@
 using System;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
 {
@@ -48,6 +49,8 @@ namespace Kazuko_FnB.UI
                 return;
 
             ServiceTableInfo freshTable = _tableMap.FindTable(tableId);
+            if (freshTable == null && IsMilkTeaEnabled && TableService.IsCounterArea(_currentTable.AreaId))
+                freshTable = _service.LoadCounterTable(tableId);
             if (freshTable != null)
                 _currentTable = freshTable;
 

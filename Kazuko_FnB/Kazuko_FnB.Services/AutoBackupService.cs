@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
@@ -405,6 +406,7 @@ namespace Kazuko_FnB.Services
                         AppFoodBackupCompanion.DeleteFor(obsolete[i]);
                         KitchenStationBackupCompanion.DeleteFor(obsolete[i]);
                         ClientBackupCompanion.DeleteFor(obsolete[i]);
+                        MilkTeaBackupCompanion.DeleteFor(obsolete[i]);
                     }
                 }
             }

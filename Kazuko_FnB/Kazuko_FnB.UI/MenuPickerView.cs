@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 
@@ -46,6 +47,9 @@ namespace Kazuko_FnB.UI
 
         /// <summary>Id nhóm đang chọn trên cây; rỗng = "Tất cả".</summary>
         public string SelectedGroupId { get { return _selectedGroupId ?? ""; } }
+
+        /// <summary>Chữ đang gõ trong ô tìm kiếm món (dùng để nhận diện quét đúng mã size trà sữa).</summary>
+        public string SearchText { get { return _txtSearch.Text ?? ""; } }
 
         /// <summary>Chọn lại nhóm theo id (sau khi tải lại dữ liệu); không thấy thì giữ "Tất cả".</summary>
         public void SelectGroup(string groupId)
@@ -415,7 +419,9 @@ namespace Kazuko_FnB.UI
             {
                 // Không đổ dữ liệu giá vào ô khi thiếu quyền XemDonGiaTrongHoaDonBanHang (kinh-nghiem.md).
                 object priceCell = _canViewPrice
-                    ? (object)NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(item, _priceLevelId), 2, true)
+                    ? (object)(item.IsMilkTeaProduct
+                        ? MilkTeaMenuBuilder.FormatPriceText(item, _priceLevelId, 2)
+                        : NumberInput.FormatForDisplay(OrderCalculator.ResolveAreaPrice(item, _priceLevelId), 2, true))
                     : "";
                 int idx = _productGrid.Rows.Add(item.Name, item.UnitName ?? "", priceCell);
                 _productGrid.Rows[idx].Tag = item;

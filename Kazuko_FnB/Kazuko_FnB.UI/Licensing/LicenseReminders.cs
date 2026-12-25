@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Security;
+using Kazuko_FnB.Domain;
 using Microsoft.Win32;
 
 namespace Kazuko_FnB.UI
@@ -11,7 +12,7 @@ namespace Kazuko_FnB.UI
     {
         public const string Register = "NhacKhaiBao";
         public const string Expiry = "NhacHetHan";
-        private const string KeyPath = @"Software\Kivaro FnB";
+        private const string KeyPath = "Software\\" + AppBrand.FolderName;
 
         /// <summary>true nếu hôm nay chưa nhắc; đồng thời ghi là đã nhắc.</summary>
         public static bool TakeToday(string name)

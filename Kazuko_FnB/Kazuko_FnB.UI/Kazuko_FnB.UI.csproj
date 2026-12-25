@@ -206,6 +206,64 @@
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.MilkTea.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Sizes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Preview.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaPreviewSample.cs" />
+    <Compile Include="MilkTea\MilkTeaCupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaCupDialog.Toppings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaOptionsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaToppingsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaItemPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaCopyConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\CounterWaitingOrdersDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\ToppingSalesReportView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Diagnostics\SelfTest.MilkTea.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Repo.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Orders.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Dialogs.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.DialogFixes.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Labels.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Labels.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Counter.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.CounterUi.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.CounterPay.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Merge.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Merge2.cs" />
+    <Compile Include="Printing\CupLabelRenderer.cs" />
+    <Compile Include="Printing\CupLabelPrinter.cs" />
+    <Compile Include="Printing\KitchenPrintCoordinator.Labels.cs" />
+    <Compile Include="Dialogs\KitchenStationEditDialog.Labels.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="CatalogView.TreeImages.cs" />
     <Compile Include="CatalogView.StyleV8.cs">
       <SubType>Component</SubType>
@@ -579,6 +637,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.Reports.cs" />
+    <Compile Include="Dialogs\ScreenFactory.MilkTea.cs" />
     <Compile Include="ReportBrowser\ReportParameterSnapshot.cs" />
     <Compile Include="ReportBrowser\ReportBrowserIndex.cs" />
     <Compile Include="ReportBrowser\ReportDisplayName.cs" />
@@ -666,6 +725,12 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ServiceOrderView.CustomerDisplay.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ServiceOrderView.MilkTea.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ServiceOrderView.Counter.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.cs">
@@ -2118,6 +2183,7 @@
     <Compile Include="Controls\KivaroButton.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Theme\PrintPalette.cs" />
     <Compile Include="Theme\KivaroPalette.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="HoldLostGuard.cs" />
@@ -2307,6 +2373,13 @@
     <Compile Include="Touch\TouchOrderForm.Holds.cs" />
     <Compile Include="Touch\TouchOrderForm.Customer.cs" />
     <Compile Include="Touch\TouchOrderForm.CustomerDisplay.cs" />
+    <Compile Include="Touch\TouchOrderForm.MilkTea.cs" />
+    <Compile Include="Touch\TouchOrderForm.Counter.cs" />
+    <Compile Include="Touch\TouchOrderForm.CounterLayout.cs" />
+    <Compile Include="Touch\TouchCounterWaitingOrdersDialog.cs" />
+    <Compile Include="Touch\TouchCounterRunner.cs" />
+    <Compile Include="Touch\TouchMilkTeaCupDialog.cs" />
+    <Compile Include="Touch\TouchMilkTeaCupDialog.Layout.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -89,7 +89,7 @@ namespace Kazuko_FnB.Services
 
         private static string NewFolder(string parent, DateTime now)
         {
-            string name = Path.Combine(parent, "Kivaro FnB - Du lieu " + now.ToString("yyyy-MM-dd HHmm"));
+            string name = Path.Combine(parent, AppBrand.FolderName + " - Du lieu " + now.ToString("yyyy-MM-dd HHmm"));
             string folder = name;
             for (int i = 2; Directory.Exists(folder); i++)
                 folder = name + " (" + i + ")";

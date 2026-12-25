@@ -120,10 +120,12 @@ namespace Kazuko_FnB.UI
 
             menu.Opening += delegate
             {
-                bool hasItem = _menuPicker.SelectedItem != null;
-                bool canRemove = CanCatalog(RoleModes.Remove) && hasItem;
+                ServiceMenuItem selected = _menuPicker.SelectedItem;
+                bool hasItem = selected != null;
+                bool isMilkTea = hasItem && selected.IsMilkTeaProduct;
+                bool canRemove = CanCatalog(RoleModes.Remove) && hasItem && !isMilkTea;
                 add.Enabled = CanCatalog(RoleModes.Add);
-                edit.Enabled = CanCatalog(RoleModes.Edit) && hasItem;
+                edit.Enabled = CanCatalog(RoleModes.Edit) && hasItem && !isMilkTea;
                 recycle.Enabled = canRemove;
                 permanentDelete.Enabled = canRemove && CanDeletePickerProductPermanently();
                 copyCell.Enabled = DetailGridMenu.BuildCellCopyText(grid) != null;
@@ -157,7 +159,7 @@ namespace Kazuko_FnB.UI
         {
             string groupId = _menuPicker.SelectedGroupId;
             List<ProductGroupRow> menuGroups = _service.LoadMenuGroups();
-            _menuPicker.SetData(menuGroups, _service.LoadMenuItems(), _service.LoadMenuImages(menuGroups));
+            _menuPicker.SetData(menuGroups, LoadMenuItemsWithMilkTea(), _service.LoadMenuImages(menuGroups));
             _menuPicker.SelectGroup(groupId);
             if (!string.IsNullOrEmpty(selectProductId))
                 _menuPicker.SelectProductById(selectProductId);
@@ -364,7 +366,7 @@ namespace Kazuko_FnB.UI
         private void EditPickerProduct()
         {
             ServiceMenuItem item = _menuPicker.SelectedItem;
-            if (item != null && CanCatalog(RoleModes.Edit))
+            if (item != null && !item.IsMilkTeaProduct && CanCatalog(RoleModes.Edit))
                 ShowPickerProductDialog(item.Id, null);
         }
 
@@ -397,7 +399,7 @@ namespace Kazuko_FnB.UI
         private void MovePickerProductToRecycle()
         {
             ServiceMenuItem item = _menuPicker.SelectedItem;
-            if (item == null || !CanCatalog(RoleModes.Remove))
+            if (item == null || item.IsMilkTeaProduct || !CanCatalog(RoleModes.Remove))
                 return;
             if (!SuppressPopup && !Msg.Confirm(this, RecycleText.MoveConfirm(1)))
                 return;
@@ -432,7 +434,7 @@ namespace Kazuko_FnB.UI
         private void DeletePickerProductPermanently()
         {
             ServiceMenuItem item = _menuPicker.SelectedItem;
-            if (item == null || !CanCatalog(RoleModes.Remove))
+            if (item == null || item.IsMilkTeaProduct || !CanCatalog(RoleModes.Remove))
                 return;
             if (!CanDeletePickerProductPermanently())
             {

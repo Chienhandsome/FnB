@@ -57,6 +57,31 @@ namespace Kazuko_FnB.UI.Printing
             ref bool allOk,
             ref string firstKdsError)
         {
+            if (TryExecuteBatchWithCupLabels(
+                owner,
+                service,
+                databasePath,
+                plan,
+                batch,
+                ref printSeq,
+                template,
+                configFlags,
+                company,
+                printedBy,
+                device,
+                now,
+                settings,
+                counterPrinter,
+                autoPrint,
+                output,
+                recordMessage,
+                failedMessages,
+                ref allOk,
+                ref firstKdsError))
+            {
+                return;
+            }
+
             bool usesPaper = KdsRules.UsesPaper(batch.DisplayMode);
             bool usesScreen = KdsRules.UsesScreen(batch.DisplayMode);
 

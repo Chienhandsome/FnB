@@ -366,6 +366,22 @@
     <Compile Include="Tv\TvService.cs" />
     <Compile Include="TouchStatsService.cs" />
     <Compile Include="CustomerService.cs" />
+    <Compile Include="MilkTea\AuditText.MilkTea.cs" />
+    <Compile Include="MilkTea\MilkTeaBackupCompanion.cs" />
+    <Compile Include="MilkTea\MilkTeaCupCalculator.cs" />
+    <Compile Include="MilkTea\MilkTeaCupEditor.cs" />
+    <Compile Include="MilkTea\MilkTeaCupEditor.Helpers.cs" />
+    <Compile Include="MilkTea\MilkTeaLineRules.cs" />
+    <Compile Include="MilkTea\MilkTeaMenuBuilder.cs" />
+    <Compile Include="MilkTea\MilkTeaService.cs" />
+    <Compile Include="MilkTea\MilkTeaSampleCatalog.cs" />
+    <Compile Include="MilkTea\MilkTeaLabelSettingService.cs" />
+    <Compile Include="MilkTea\CupLabelBuilder.cs" />
+    <Compile Include="TableService.MilkTea.cs" />
+    <Compile Include="TableService.MilkTea.Resolve.cs" />
+    <Compile Include="TableService.MilkTea.Stock.cs" />
+    <Compile Include="TableService.Counter.cs" />
+    <Compile Include="MilkTea\ToppingSalesService.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">

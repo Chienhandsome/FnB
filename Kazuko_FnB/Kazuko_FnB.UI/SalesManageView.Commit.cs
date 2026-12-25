@@ -103,6 +103,33 @@ namespace Kazuko_FnB.UI
                         });
                     }
                 }
+                else if (r.Toppings != null && r.Toppings.Count > 0)
+                {
+                    foreach (ReturnableToppingSpec top in r.Toppings)
+                    {
+                        if (top == null || string.IsNullOrEmpty(top.ProductId) || top.ComboQty <= 0m)
+                            continue;
+                        _workingBill.Lines.Add(new ServiceOrderLine
+                        {
+                            Id = DbHelper.NewId(),
+                            OrderId = _workingBill.Id,
+                            ProductId = top.ProductId,
+                            ProductTypeId = top.ProductTypeId ?? "0",
+                            DrinkTypeId = top.DrinkTypeId ?? "1",
+                            ItemName = top.ItemName ?? "",
+                            UnitId = top.UnitId,
+                            UnitName = top.UnitName ?? "",
+                            WarehouseId = !string.IsNullOrEmpty(top.WarehouseId) ? top.WarehouseId : (r.WarehouseId ?? _workingBill.WarehouseId),
+                            Quantity = -r.ReturnQty * top.ComboQty,
+                            UnitPrice = 0m,
+                            CostPrice = 0m,
+                            Note = "",
+                            ComboId = DbHelper.NewId(),
+                            ComboParentId = comboId,
+                            ComboQty = top.ComboQty
+                        });
+                    }
+                }
 
                 QueuePendingLog(
                     ActivityKind.TraDo,

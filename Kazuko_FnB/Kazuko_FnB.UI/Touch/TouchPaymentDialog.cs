@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
 using Kazuko_FnB.UI.Printing;
@@ -36,6 +37,7 @@ namespace Kazuko_FnB.UI.Touch
         };
 
         internal static Func<PaymentDialogContext, PaymentExecutionResult> PromptOverrideForTest { get; set; }
+        internal static bool? MilkTeaEnabledOverrideForTest { get; set; }
 
         private readonly TableService _service;
         private readonly UserSession _session;
@@ -135,6 +137,7 @@ namespace Kazuko_FnB.UI.Touch
         internal Label TotalLabelForTest { get { return _lblTotalVal; } }
         internal Label ChangeLabelForTest { get { return _lblChangeVal; } }
         internal Label StatusLabelForTest { get { return _lblStatus; } }
+        internal Label TitleLabelForTest { get { return _lblTitle; } }
         internal decimal CashTenderedForTest { get { return _cashTendered; } }
         internal decimal CardAmountForTest { get { return _cardAmount; } }
 
@@ -177,10 +180,26 @@ namespace Kazuko_FnB.UI.Touch
             _actionFont = TouchPalette.CreateHeadingFont(1.5f, FontStyle.Bold);
             _statusFont = TouchPalette.CreateBodyFont(-0.5f, FontStyle.Bold);
 
+            _lblTitle.Text = BuildHeaderTitle(context);
             BuildControls();
             InitAmounts();
             _built = true;
             PerformLayout();
+        }
+
+        private static bool IsMilkTeaEnabled()
+        {
+            return MilkTeaEnabledOverrideForTest ?? MilkTeaService.IsMilkTeaEdition;
+        }
+
+        private static string BuildHeaderTitle(PaymentDialogContext ctx)
+        {
+            const string baseTitle = "XÁC NHẬN THANH TOÁN";
+            if (!IsMilkTeaEnabled() || ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
+                return baseTitle;
+            if (ctx.Bills.Count == 1 && ctx.Bills[0] != null && TableService.IsCounterArea(ctx.Bills[0].AreaId))
+                return baseTitle + "  —  " + TableService.FormatCounterOrderTitle(ctx.Bills[0].BillName);
+            return baseTitle;
         }
 
         private void BuildControls()

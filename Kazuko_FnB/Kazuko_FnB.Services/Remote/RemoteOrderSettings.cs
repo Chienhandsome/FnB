@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services.Remote
 {
@@ -14,8 +15,8 @@ namespace Kazuko_FnB.Services.Remote
     public sealed class RemoteOrderSettings
     {
         /// <summary>Dải cổng của Kivaro FnB (KV §1): cổng đầu là mặc định, bận thì thử tiếp trong dải.</summary>
-        public const int DefaultPort = 8240;
-        public const int LastDefaultPort = 8260;
+        public const int DefaultPort = AppBrand.FirstPort;
+        public const int LastDefaultPort = AppBrand.LastPort;
         public const int AccessKeyLength = 16;
 
         // 32 ký tự không gây nhầm lẫn (không có 0/O/1/l/I); lũy thừa của 2 nên chọn ngẫu nhiên đều không lệch modulo.

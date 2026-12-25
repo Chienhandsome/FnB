@@ -13,7 +13,7 @@ namespace Kazuko_FnB.UI
     /// <summary>Phần giao diện chung của bản quyền: nối KivaroKey &amp; mốc dùng thử cho LicenseGate, câu báo dùng chung.</summary>
     internal static class LicenseUi
     {
-        private const string ProductCode = "KIVARO-FNB";
+        private const string ProductCode = AppBrand.ProductCode;
         public const string ProductDisplayName = AppBrand.Name;
 
         private static readonly object StateLock = new object();

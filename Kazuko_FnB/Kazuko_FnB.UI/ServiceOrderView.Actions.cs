@@ -128,8 +128,9 @@ namespace Kazuko_FnB.UI
         {
             FlushAutoKitchenPrintIfPending();
             _tableMap.ReloadAll();
+            RefreshCounterWaitingCount();
             List<ProductGroupRow> menuGroups = _service.LoadMenuGroups();
-            _menuPicker.SetData(menuGroups, _service.LoadMenuItems(), _service.LoadMenuImages(menuGroups));
+            _menuPicker.SetData(menuGroups, LoadMenuItemsWithMilkTea(), _service.LoadMenuImages(menuGroups));
 
             IList<LookupItem> customers = LoadCustomerLookupItems();
             _updatingUi = true;
@@ -150,6 +151,7 @@ namespace Kazuko_FnB.UI
 
         private void OnTableSelected(ServiceTableInfo table)
         {
+            ExitCounterMode();
             FlushAutoKitchenPrintIfPending();
             string prevId = _currentTable != null ? _currentTable.Id : null;
             ServiceOpResult res = _service.SelectTable(table != null ? table.Id : null, prevId);
@@ -215,11 +217,9 @@ namespace Kazuko_FnB.UI
 
         private void DoAddItem(ServiceMenuItem item)
         {
+            if (TryAddMilkTeaItem(item)) return;
             ServiceAddItemPlan plan = ServiceOrderItemRules.PlanAddItem(
-                _currentBill != null && _currentTable != null,
-                item,
-                _currentTable != null ? _currentTable.AreaPriceLevelId : "1",
-                false);
+                IsReadyToAddItem(), item, ResolveActivePriceLevelId(), false);
             if (!plan.CanProceed)
             {
                 ShowWarning(plan.BlockMessage);
@@ -262,7 +262,7 @@ namespace Kazuko_FnB.UI
                 }
             }
 
-            ServiceOpResult res = _service.AddItem(_currentBill.Id, _currentTable.Id, item.Id, qty, customPrice, customName, customUnitId);
+            ServiceOpResult res = ExecuteAddOrOpenCounterNormalItem(item.Id, qty, customPrice, customName, customUnitId);
             if (!res.Ok)
             {
                 ShowWarning(res.ErrorMessage);
@@ -343,8 +343,7 @@ namespace Kazuko_FnB.UI
         private void DoChangeNoteSelected()
         {
             ServiceOrderLine line = SelectedParentLine();
-            if (_currentBill == null || line == null)
-                return;
+            if (_currentBill == null || line == null || TryEditMilkTeaCup(line)) return;
             string text = LineNoteDialog.Ask(this, _session.DatabasePath, line.ItemName, line.Note ?? "");
             if (text == null)
                 return;

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Services
 {
@@ -19,7 +20,7 @@ namespace Kazuko_FnB.Services
             get
             {
                 return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Kivaro FnB");
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), AppBrand.FolderName);
             }
         }
 

@@ -72,9 +72,12 @@ namespace Kazuko_FnB.Data
         public static List<CostLine> LoadLinesIn(FbConnection conn, FbTransaction tx)
         {
             DataTable dt = DbHelper.Table(conn, tx,
-                "SELECT C.ID, C.DMATHANGID, COALESCE(H.LOAI, 0) AS LOAI, H.NGAY, " +
+                "SELECT C.ID, C.TDONHANGID, C.DMATHANGID, COALESCE(H.LOAI, 0) AS LOAI, H.NGAY, " +
                 "COALESCE(C.SLNHAP, 0) AS SLNHAP, COALESCE(C.SLXUAT, 0) AS SLXUAT, " +
-                "COALESCE(C.THANHTIEN, 0) AS THANHTIEN, COALESCE(C.GIAVON, 0) AS GIAVON " +
+                "COALESCE(C.THANHTIEN, 0) AS THANHTIEN, COALESCE(C.GIAVON, 0) AS GIAVON, " +
+                "COALESCE(C.COMBOID, '') AS COMBOID, COALESCE(C.COMBOPARENTID, '') AS COMBOPARENTID, " +
+                "COALESCE(C.COMBOSL, 0) AS COMBOSL, COALESCE(C.XUATVATTU, 0) AS XUATVATTU, " +
+                "COALESCE(C.KHUYENMAI, 0) AS KHUYENMAI, COALESCE(C.DONGIA, 0) AS DONGIA " +
                 "FROM TDONHANGCHITIET C INNER JOIN TDONHANG H ON H.ID = C.TDONHANGID " +
                 "WHERE C.DMATHANGID IS NOT NULL AND H.NGAY IS NOT NULL AND COALESCE(H.STATUS, 0) = @S " +
                 "AND (COALESCE(H.LOAI, 0) <> 0 OR COALESCE(H.DATHANHTOAN, 0) = @Paid) " +
@@ -85,13 +88,20 @@ namespace Kazuko_FnB.Data
                 list.Add(new CostLine
                 {
                     Id = DbHelper.Str(r["ID"]) ?? "",
+                    OrderId = DbHelper.Str(r["TDONHANGID"]) ?? "",
                     ProductId = DbHelper.Str(r["DMATHANGID"]) ?? "",
                     OrderType = DbHelper.Int(r["LOAI"]),
                     Date = Convert.ToDateTime(r["NGAY"]),
                     QtyIn = DbHelper.Dec(r["SLNHAP"]),
                     QtyOut = DbHelper.Dec(r["SLXUAT"]),
                     Amount = DbHelper.Dec(r["THANHTIEN"]),
-                    CurrentCost = DbHelper.Dec(r["GIAVON"])
+                    CurrentCost = DbHelper.Dec(r["GIAVON"]),
+                    ComboId = DbHelper.Str(r["COMBOID"]) ?? "",
+                    ComboParentId = DbHelper.Str(r["COMBOPARENTID"]) ?? "",
+                    ComboQty = DbHelper.Dec(r["COMBOSL"]),
+                    XuatVatTu = DbHelper.Int(r["XUATVATTU"]),
+                    KhuyenMai = DbHelper.Int(r["KHUYENMAI"]),
+                    UnitPrice = DbHelper.Dec(r["DONGIA"])
                 });
             return list;
         }

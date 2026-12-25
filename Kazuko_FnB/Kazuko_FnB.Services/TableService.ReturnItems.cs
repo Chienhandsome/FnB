@@ -54,7 +54,8 @@ namespace Kazuko_FnB.Services
                             item.ItemName,
                             item.UnitPrice,
                             item.DiscountRate,
-                            item.UnitId);
+                            item.UnitId,
+                            item.ToppingSignature);
 
                     decimal existing;
                     if (requestedByKey.TryGetValue(key, out existing))
@@ -177,6 +178,40 @@ namespace Kazuko_FnB.Services
                                     ComboId = DbHelper.NewId(),
                                     ComboParentId = comboId,
                                     ComboQty = c.Quantity
+                                };
+                                ServiceOrderRepository.InsertLineIn(conn, tx, child, actor.UserId, now);
+                                header.Lines.Add(child);
+                            }
+                        }
+                        else if (fresh.Toppings != null && fresh.Toppings.Count > 0)
+                        {
+                            for (int ti = 0; ti < fresh.Toppings.Count; ti++)
+                            {
+                                ReturnableToppingSpec top = fresh.Toppings[ti];
+                                if (top == null || string.IsNullOrEmpty(top.ProductId) || top.ComboQty <= 0m)
+                                    continue;
+                                var child = new ServiceOrderLine
+                                {
+                                    Id = DbHelper.NewId(),
+                                    OrderId = header.Id,
+                                    ProductId = top.ProductId,
+                                    ProductTypeId = top.ProductTypeId ?? "0",
+                                    DrinkTypeId = top.DrinkTypeId ?? "1",
+                                    ItemName = top.ItemName ?? "",
+                                    UnitId = top.UnitId,
+                                    UnitName = top.UnitName ?? "",
+                                    WarehouseId = !string.IsNullOrEmpty(top.WarehouseId) ? top.WarehouseId : retLine.WarehouseId,
+                                    Quantity = -reqQty * top.ComboQty,
+                                    UnitPrice = 0m,
+                                    CostPrice = 0m,
+                                    DiscountRate = 0m,
+                                    DiscountAmount = 0m,
+                                    DiscountByMoney = false,
+                                    Amount = 0m,
+                                    Note = "",
+                                    ComboId = DbHelper.NewId(),
+                                    ComboParentId = comboId,
+                                    ComboQty = top.ComboQty
                                 };
                                 ServiceOrderRepository.InsertLineIn(conn, tx, child, actor.UserId, now);
                                 header.Lines.Add(child);

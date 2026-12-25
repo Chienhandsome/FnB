@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using Kazuko_FnB.Domain;
 using Newtonsoft.Json;
 
 namespace Kazuko_FnB.Services.ServerMode
@@ -14,7 +15,7 @@ namespace Kazuko_FnB.Services.ServerMode
     /// </summary>
     internal sealed class PairingWire : IDisposable
     {
-        public const int Port = 3065;
+        public const int Port = AppBrand.PairingPort;
         private const int MaxFrame = 8192;
         private const int TimeoutMs = 15000;
         private const int CodeRounds = 60000;

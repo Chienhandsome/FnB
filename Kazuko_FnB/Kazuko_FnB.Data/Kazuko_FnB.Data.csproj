@@ -249,6 +249,14 @@
     <Compile Include="QuickNoteRepository.cs" />
     <Compile Include="DataWipeRepository.cs" />
     <Compile Include="TouchStatsRepository.cs" />
+    <Compile Include="MilkTeaStore.cs" />
+    <Compile Include="MilkTeaRepository.cs" />
+    <Compile Include="MilkTeaRepository.Helpers.cs" />
+    <Compile Include="MilkTeaRepository.Write.cs" />
+    <Compile Include="MilkTeaRepository.Options.cs" />
+    <Compile Include="MilkTeaLabelSettingRepository.cs" />
+    <Compile Include="ServiceOrderRepository.Counter.cs" />
+    <Compile Include="ToppingSalesRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Services.Remote;
 
 namespace Kazuko_FnB.Services.CustomerDisplay
@@ -102,7 +103,9 @@ namespace Kazuko_FnB.Services.CustomerDisplay
 
                     if (isGroup)
                     {
-                        string hdrTable = FormatSingleTableLabel(b.TableName, b.AreaName);
+                        string hdrTable = TableService.IsCounterArea(b.AreaId)
+                            ? TableService.FormatCounterOrderTitle(b.Name)
+                            : FormatSingleTableLabel(b.TableName, b.AreaName);
                         if (hdrTable.Length == 0)
                             hdrTable = "Hóa đơn " + (b.Name ?? "");
                         snap.Lines.Add(new CustomerDisplayLineItem
@@ -253,6 +256,8 @@ namespace Kazuko_FnB.Services.CustomerDisplay
                 ServiceOrderLine l = lines[i];
                 if (l == null || l.IsMaterialExport)
                     continue;
+                if (MilkTeaMenuBuilder.IsHiddenToppingChild(l, lines))
+                    continue;
                 target.Add(new CustomerDisplayLineItem
                 {
                     IsSectionHeader = false,
@@ -276,6 +281,8 @@ namespace Kazuko_FnB.Services.CustomerDisplay
             {
                 if (bills != null && bills.Count > 0 && bills[0] != null)
                 {
+                    if (TableService.IsCounterArea(bills[0].AreaId))
+                        return TableService.FormatCounterOrderTitle(bills[0].Name);
                     string lbl = FormatSingleTableLabel(bills[0].TableName, bills[0].AreaName);
                     if (lbl.Length > 0)
                         return lbl;
