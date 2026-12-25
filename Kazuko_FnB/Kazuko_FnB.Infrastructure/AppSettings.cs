@@ -4,6 +4,7 @@ using System.Configuration;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.Infrastructure
 {
@@ -38,7 +39,7 @@ namespace Kazuko_FnB.Infrastructure
             get
             {
                 return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Kivaro FnB");
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppBrand.FolderName);
             }
         }
 

@@ -1,4 +1,4 @@
-﻿; Bộ cài Kivaro FnB (Inno Setup 6). Build: installer\Build-Installer.ps1
+﻿; Bộ cài Kivaro FnB và Kivaro Trà Sữa (Inno Setup 6). Build: installer\Build-Installer.ps1 [-Edition TraSua]
 ; Nguồn: Kazuko_FnB.UI\bin\Release (đã build x86). Firebird chạy dạng nhúng (fbembed.dll) nên máy người dùng không cần cài Firebird.
 ; Dữ liệu KHÔNG nằm trong thư mục cài: lần chạy đầu app mở tab "Cơ sở dữ liệu" để người dùng chọn nơi lưu,
 ; rồi "Tạo dữ liệu mới" chép Data\TEMPLATE.FDB (tài khoản admin, mật khẩu để trống) ra đó.
@@ -10,18 +10,33 @@
   #define SourceDir "..\Kazuko_FnB\Kazuko_FnB.UI\bin\Release"
 #endif
 
+; Tên phải khớp AppBrand (Kazuko_FnB.Domain). DirName không dấu vì đường dẫn đi qua Firebird.
+#ifdef TraSua
+  #define AppTitle "Kivaro Trà Sữa"
+  #define DirName "Kivaro Tra Sua"
+  #define ObjectPrefix "KivaroTraSua"
+#else
+  #define AppTitle "Kivaro FnB"
+  #define DirName "Kivaro FnB"
+  #define ObjectPrefix "KivaroFnB"
+#endif
+
 [Setup]
 ; Không bao giờ đổi AppId: đổi là khách cài đè sẽ thành hai bản.
+#ifdef TraSua
+AppId={{42347E49-CDF8-4534-8952-F5CE66927B06}
+#else
 AppId={{E83A74E9-DEBF-410D-82B4-066C77D5E242}
-AppName=Kivaro FnB
+#endif
+AppName={#AppTitle}
 AppVersion={#AppVersion}
 VersionInfoVersion={#AppVersion}
 AppPublisher=KIVARO
-DefaultDirName={autopf}\Kivaro FnB
-DefaultGroupName=Kivaro FnB
+DefaultDirName={autopf}\{#DirName}
+DefaultGroupName={#AppTitle}
 DisableProgramGroupPage=yes
 OutputDir=Output
-OutputBaseFilename=KivaroFnB-Setup-{#AppVersion}
+OutputBaseFilename={#ObjectPrefix}-Setup-{#AppVersion}
 SetupIconFile=..\Kazuko_FnB\Kazuko_FnB.UI\Assets\app.ico
 UninstallDisplayIcon={app}\Kazuko_FnB.exe
 Compression=lzma2
@@ -34,7 +49,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x86compatible
 MinVersion=6.1sp1
 ; App đang chạy (đang bán hàng) thì yêu cầu tự đóng, không tắt ngang. Tên phải khớp SingleInstance.RunningName.
-AppMutex=KivaroFnB-dang-chay
+AppMutex={#ObjectPrefix}-dang-chay
 CloseApplications=no
 
 [Languages]
@@ -42,8 +57,8 @@ CloseApplications=no
 Name: "vietnamese"; MessagesFile: "Vietnamese.isl"
 
 [CustomMessages]
-vietnamese.DesktopIcon=Tạo thư mục Kivaro FnB ngoài màn hình (Desktop)
-vietnamese.LaunchApp=Mở Kivaro FnB ngay
+vietnamese.DesktopIcon=Tạo thư mục {#AppTitle} ngoài màn hình (Desktop)
+vietnamese.LaunchApp=Mở {#AppTitle} ngay
 vietnamese.DirNotWritable=Không ghi được vào thư mục:%n%1%n%nThư mục này cần quyền quản trị (ví dụ C:\Program Files). Chương trình cần ghi tệp cấu hình cạnh tệp chạy, nên hãy chọn thư mục khác, ví dụ:%n%2
 vietnamese.NeedNet48=Chương trình cần .NET Framework 4.8. Máy này chưa có.%n%nWindows 10 (bản 1903 trở lên) và Windows 11 đã có sẵn. Với Windows cũ hơn, hãy cài .NET Framework 4.8 từ trang Microsoft rồi chạy lại bộ cài.
 
@@ -58,18 +73,18 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:Add
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,firebird.log,*.vshost.*"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{group}\Kivaro FnB"; Filename: "{app}\Kazuko_FnB.exe"
-Name: "{group}\Kivaro FnB Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"
-Name: "{group}\Gỡ cài đặt Kivaro FnB"; Filename: "{uninstallexe}"
-; Thư mục "Kivaro FnB" ngoài Desktop: bản desktop, bản cảm ứng (cùng exe, tham số --cam-ung), gỡ cài đặt.
-Name: "{autodesktop}\Kivaro FnB\Kivaro FnB"; Filename: "{app}\Kazuko_FnB.exe"; Tasks: desktopicon
-Name: "{autodesktop}\Kivaro FnB\Kivaro FnB Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"; Tasks: desktopicon
-Name: "{autodesktop}\Kivaro FnB\Gỡ cài đặt Kivaro FnB"; Filename: "{uninstallexe}"; Tasks: desktopicon
+Name: "{group}\{#AppTitle}"; Filename: "{app}\Kazuko_FnB.exe"
+Name: "{group}\{#AppTitle} Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"
+Name: "{group}\Gỡ cài đặt {#AppTitle}"; Filename: "{uninstallexe}"
+; Thư mục riêng ngoài Desktop: bản desktop, bản cảm ứng (cùng exe, tham số --cam-ung), gỡ cài đặt.
+Name: "{autodesktop}\{#AppTitle}\{#AppTitle}"; Filename: "{app}\Kazuko_FnB.exe"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppTitle}\{#AppTitle} Cảm ứng"; Filename: "{app}\Kazuko_FnB.exe"; Parameters: "--cam-ung"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppTitle}\Gỡ cài đặt {#AppTitle}"; Filename: "{uninstallexe}"; Tasks: desktopicon
 
 [UninstallDelete]
 ; Nhật ký Firebird nhúng ghi cạnh exe lúc chạy.
 Type: files; Name: "{app}\firebird.log"
-Type: dirifempty; Name: "{autodesktop}\Kivaro FnB"
+Type: dirifempty; Name: "{autodesktop}\{#AppTitle}"
 
 [Run]
 Filename: "{app}\Kazuko_FnB.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
@@ -108,7 +123,7 @@ end;
 
 function DirNotWritableMessage(const Dir: String): String;
 begin
-  Result := FmtMessage(CustomMessage('DirNotWritable'), [Dir, ExpandConstant('{localappdata}\Programs\Kivaro FnB')]);
+  Result := FmtMessage(CustomMessage('DirNotWritable'), [Dir, ExpandConstant('{localappdata}\Programs\{#DirName}')]);
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;

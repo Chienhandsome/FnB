@@ -8,7 +8,7 @@ Chạy trên máy thật: bộ cài thay đổi registry/tường lửa; dữ li
 param(
     [Parameter(Mandatory)][string]$Installer,
     [string]$InstallDir = 'D:\Working\fnb-agy-work\installer-test',
-    [string[]]$Watch = @("$env:ProgramData\Kivaro FnB", "$env:LOCALAPPDATA\Kivaro FnB", "$env:APPDATA\Kivaro FnB"),
+    [string[]]$Watch = @(("Kivaro FnB", "Kivaro Tra Sua" | ForEach-Object { "$env:ProgramData\$_"; "$env:LOCALAPPDATA\$_"; "$env:APPDATA\$_" })),
     [string[]]$Allow = @(),
     [string]$OutDir = (Join-Path ([IO.Path]::GetTempPath()) 'installer-test')
 )
