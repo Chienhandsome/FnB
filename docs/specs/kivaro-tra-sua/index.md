@@ -37,3 +37,4 @@ KHÔNG làm:
 - [nghiep-vu.md](nghiep-vu.md): size, topping, giá, kho, giá vốn, in bếp, tem, đơn tại quầy.
 - [giao-dien.md](giao-dien.md): hộp chọn ly, màn bán, tem, màn khai báo.
 - [nghiem-thu.md](nghiem-thu.md): tiêu chí, các đợt, rủi ro, câu hỏi mở.
+- [tam-chot.md](tam-chot.md): các quyết định **TẠM** Claude tự chốt đêm 25/12, chờ Chiến xem lại.

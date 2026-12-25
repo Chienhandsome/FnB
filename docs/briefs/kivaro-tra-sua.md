@@ -1,20 +1,22 @@
 # Brief: Kivaro Trà Sữa
 
-Spec [kivaro-tra-sua](../specs/kivaro-tra-sua/index.md), **ĐÃ DUYỆT 25/12**. Base `5026aa2`, 25/12/2026. Chưa code.
+Spec [kivaro-tra-sua](../specs/kivaro-tra-sua/index.md), ĐÃ DUYỆT 25/12. **Cả 4 đợt đã lên `main` 25/12:** `545d3fb` (code, agy 8 vòng), `de5b4f8` (bộ cài, dữ liệu mẫu, thư mục cấu hình; Claude viết, Chiến cho phép đẩy).
 
 ## Đã làm
-- Đọc mã bán hàng, combo, kho, giá vốn, in bếp, bộ cài; viết spec 5 tệp.
-- Chiến chốt: bộ cài riêng chung mã nguồn, topping gộp giá ly, mỗi size một mặt hàng, key `KIVARO-TRASUA`, desktop và cảm ứng cùng lúc.
-- Chép ảnh nền đăng nhập Chiến gửi vào `docs/specs/kivaro-tra-sua/img/`.
+- Đợt 1: tên, mã key, thư mục, cổng, dịch vụ máy chủ, bộ cài, dữ liệu mẫu riêng theo `AppBrand`. Cổng ghép máy con 3066 (FnB 3065).
+- Đợt 2: khai báo món, size, topping; hộp chọn ly desktop và cảm ứng; tiền, kho, giá vốn.
+- Đợt 3: tem ly 50×30 và 40×30, máy in tem theo trạm, in lại tem. Phiếu bếp và màn hình bếp không ra dòng topping lẻ.
+- Đợt 4: bán tại quầy hai màn, đơn đang chờ, báo cáo "Topping đã bán". Hóa đơn in lựa chọn dưới tên ly và "Đơn #027".
+- Sao lưu, phục hồi kèm tệp `_TRASUA`. Tạo dữ liệu mới thì khai sẵn 3 món, 6 size, 4 topping.
+- Bộ cài: `installer/Output/KivaroTraSua-Setup-1.1.2.exe`, `KivaroFnB-Setup-1.1.2.exe`. Đóng lại: `installer/Build-Installer.ps1 -Edition TraSua`.
+- Quyết định tự chốt: [tam-chot.md](../specs/kivaro-tra-sua/tam-chot.md).
+
+## Đã kiểm
+- Build cả hai bản 0 lỗi, `Test-Rules` ĐẠT, Claude đọc hết diff. Khai dữ liệu mẫu chạy thật trên bản chép `TEMPLATE.FDB`, hai lần không trùng.
+
+- Selftest 25/12 (chỉ sửa mã kiểm thử, không sửa mã bán hàng): ca trà sữa 72/72 đạt ở bản Trà Sữa. Ca cũ bản FnB trùng mốc (2526 đạt, 41 lỗi có sẵn). Bản Trà Sữa có thêm 3 ca đỏ do ca cũ viết riêng cho FnB: tên thư mục "Kivaro FnB" và menu Báo cáo không có "Topping đã bán".
 
 ## Còn
-- Q4: ai thêm mã key trên máy chủ. Ảnh nền bản sạch trước khi phát hành.
-- Đợt 1: kế hoạch ở [`plans/kivaro-tra-sua-dot-1.md`](../plans/kivaro-tra-sua-dot-1.md). Chờ đợt 3 của máy chủ, máy con lên `main` vì trùng tệp.
-
-## Lệnh làm qua đêm (Chiến, 25/12, trước khi đi ngủ)
-- "làm cho xong 4 đợt cho đến sáng rồi test, selftest sau"; vướng thì xem bên khác làm sao rồi tự quyết định.
-- Bắt đầu khi phiên máy chủ, máy con xong hết việc. Không chạy selftest (`-SkipSelfTest`), mọi quyết định tự chốt ghi vào spec kèm chữ `TẠM`.
-- Không đổi: không sửa `POS TAP/`, không đổi cấu trúc `DATA.FDB`, không force-push.
-
-## Chưa kiểm
-- Spec dựa trên đọc mã, chưa chạy app. Khuyến mại với ly có topping chưa đọc hết mã. Cách chọn bản lúc build đã thử trên bản chép tạm (đạt), chưa thử F5.
+- Lỗi có sẵn ở cả hai bản: món con của combo có lúc hiện trên dòng combo (`ServiceOrderRepository.cs`, xếp theo TIMECREATED rồi ID ngẫu nhiên; thử 8 lần bị 4). Đã sửa 25/12 (`5a73bca`), có trong bộ cài 1.1.2 đóng lại sau commit này. Script 60 hóa đơn thử: bản cũ sai 60, bản mới sai 0 ở cả hai bản. Chưa chạy lại selftest.
+- Chưa mở app, chưa chụp màn, chưa cài/gỡ thật, chưa in tem ra máy thật: [kivaro-tra-sua-can-test.md](kivaro-tra-sua-can-test.md).
+- Trước phát hành: Q4 (thêm mã `KIVARO-TRASUA` trên máy chủ key) và ảnh nền không dấu chìm.

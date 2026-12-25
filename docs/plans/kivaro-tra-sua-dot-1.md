@@ -6,7 +6,7 @@ Spec: [`specs/kivaro-tra-sua/tach-vo.md`](../specs/kivaro-tra-sua/tach-vo.md). T
 Phiên máy chủ, máy con đang làm đợt 3 (25/12), đã sửa `ServerInstaller.cs`. Chờ đợt 3 lên `main` rồi lấy base mới, dò lại bảng ở `tach-vo.md` §3 vì đợt 3 có thể thêm chỗ ghi cứng.
 
 ## Cách chọn bản (đã thử)
-- `Kazuko_FnB/Directory.Build.targets`: có `KivaroEdition=TraSua` thì thêm hằng `TRASUA`.
+- Không dùng `Directory.Build.targets`: `installer/Build-Installer.ps1 -Edition TraSua` truyền `DefineConstants=TRACE;TRASUA` và thư mục đầu ra `bin\ReleaseTraSua\` (TẠM 1).
 - Lệnh build truyền thêm `OutputPath=bin\ReleaseTraSua\` và `IntermediateOutputPath=obj\ReleaseTraSua\` để hai bản không lẫn tệp.
 - Chỉ `AppBrand` và `AssemblyInfo` được dùng `#if TRASUA`.
 - `Test-AgyScope.ps1` chặn `agy` thêm tệp cấu hình MSBuild, nên tệp `.targets` do Claude thêm.
