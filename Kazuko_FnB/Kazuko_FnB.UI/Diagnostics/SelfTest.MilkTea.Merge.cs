@@ -191,7 +191,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         "SELECT COUNT(*) FROM TR_KDS_MON WHERE TDONHANGID = @B AND DMATHANGID = @M",
                         "@B", regBillId, "@M", idTopPearl)));
                 int kdsTotalRows = CountKdsRows(db, regBillId);
-                int tinRowsAfterSend = CountTableRows(db, "TINCHEBIEN", "TDONHANGID", regBillId);
+                int tinRowsAfterSend = CountRowsByColumn(db, "TINCHEBIEN", "TDONHANGID", regBillId);
                 List<KitchenPendingItem> pendingAfterSend = ts.LoadKitchenPendingItems(regBillId);
 
                 // Gọi thêm 1 ly giống hệt sau khi đã gửi bếp: chỉ ra đúng 1 ly mới, không ra topping hay combo cũ.

@@ -354,14 +354,14 @@ namespace Kazuko_FnB.UI.Diagnostics
                 };
                 KitchenPrintPlan plan1 = ts.BuildKitchenPrintPlan(billId, new[] { "OTHER-PRN" }, "");
                 bool d3FailRes = coord.ExecuteBatches(null, null, ts, db, admin, plan1, false, fakePaper, null, null);
-                int tinAfterFail = CountTableRows(db, "TINCHEBIEN", "TDONHANGID", billId);
+                int tinAfterFail = CountRowsByColumn(db, "TINCHEBIEN", "TDONHANGID", billId);
                 int kdsAfterFail = CountKdsRows(db, billId);
                 bool d3HasErr = !d3FailRes && coord.LastErrors.Count > 0 && coord.LastErrors[0].Contains("XP-LABEL")
                     && fakePaper.PrintCount == 0 && tinAfterFail == 0 && kdsAfterFail == 0;
 
                 fakeLbl.FailNext = false;
                 bool d3RetryRes = coord.ExecuteBatches(null, null, ts, db, admin, plan1, false, fakePaper, null, null);
-                int tinAfterRetry = CountTableRows(db, "TINCHEBIEN", "TDONHANGID", billId);
+                int tinAfterRetry = CountRowsByColumn(db, "TINCHEBIEN", "TDONHANGID", billId);
                 bool d1First3Ok = d3RetryRes && fakeLbl.PrintedLabels.Count == 3
                     && fakeLbl.PrintedLabels[0].CounterText == "1/3"
                     && fakeLbl.PrintedLabels[1].CounterText == "2/3"
@@ -404,12 +404,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                 // 4. In lại tem: ra đủ 4 tem 1/4..4/4 của dòng, KHÔNG ghi thêm TINCHEBIEN, KHÔNG gửi thêm KDS, CÓ lưu vết "In lại tem".
                 ServiceOrderHeader curBill = ts.LoadBill(billId);
                 ServiceOrderLine cupLine = curBill.Lines.Find(l => !l.IsComboChild && l.ProductId == idSzL);
-                int tinBeforeReprint = CountTableRows(db, "TINCHEBIEN", "TDONHANGID", billId);
+                int tinBeforeReprint = CountRowsByColumn(db, "TINCHEBIEN", "TDONHANGID", billId);
                 int kdsBeforeReprint = CountKdsRows(db, billId);
                 fakeLbl.PrintedLabels.Clear();
                 string repErr;
                 bool repOk = KitchenPrintCoordinator.ReprintCupLine(db, admin, curBill, cupLine, out repErr, fakeLbl, new DateTime(2026, 12, 25, 15, 0, 0), true);
-                int tinAfterReprint = CountTableRows(db, "TINCHEBIEN", "TDONHANGID", billId);
+                int tinAfterReprint = CountRowsByColumn(db, "TINCHEBIEN", "TDONHANGID", billId);
                 int kdsAfterReprint = CountKdsRows(db, billId);
                 List<ActivityLogEntry> logs = new ActivityLogger(db).LoadLogs(billId, "");
                 bool hasReprintAudit = logs.Exists(l => (l.Note ?? "").Contains("In lại tem"));
@@ -421,7 +421,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             });
         }
 
-        private static int CountTableRows(string db, string table, string col, string val)
+        private static int CountRowsByColumn(string db, string table, string col, string val)
         {
             return DbHelper.Read(db, conn =>
                 DbHelper.Int(DbHelper.Scalar(conn, null, "SELECT COUNT(*) FROM " + table + " WHERE " + col + " = @V", "@V", val)));

@@ -225,7 +225,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
                 int auditCount = DbHelper.Read(db, conn =>
                     DbHelper.Int(DbHelper.Scalar(conn, null,
-                        "SELECT COUNT(*) FROM TLUUVET WHERE FUNCTIONNAME = @F AND BAN = @B",
+                        "SELECT COUNT(*) FROM TLUUVET WHERE CHUCNANG = @F AND BAN = @B",
                         "@F", AuditText.FuncMilkTea, "@B", prod1Name)));
 
                 string delErr = svc.DeleteProduct(save2.SavedId, adminSession);

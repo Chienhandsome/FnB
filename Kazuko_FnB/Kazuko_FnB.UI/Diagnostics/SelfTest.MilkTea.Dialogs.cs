@@ -462,7 +462,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         menuHasParent && editDisabled && recycleDisabled && permDelDisabled
                         && gridRows == 3 && cupName.Contains("Trà sữa L") && cupNote.Contains("Trân châu") && hasComboChildRow,
                         SingleLine("parent=" + menuHasParent + ", dis=" + editDisabled + "/" + recycleDisabled + "/" + permDelDisabled
-                            + ", rows=" + gridRows + ", cup=" + cupName + ", comboChild=" + hasComboChildRow));
+                            + ", rows=" + gridRows + ", cup=" + cupName + ", note=" + cupNote + ", comboChild=" + hasComboChildRow
+                            + ", r1=" + (gridRows > 1 ? Convert.ToString(dg.Rows[1].Cells["colItemName"].Value) : "") + ", r2=" + (gridRows > 2 ? Convert.ToString(dg.Rows[2].Cells["colItemName"].Value) : "")));
                     host.Close();
                 }
             });

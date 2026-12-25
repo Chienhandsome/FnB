@@ -212,7 +212,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ConfigureOrderTestConfig(db);
                 new ConfigRepository(db).Save(new[]
                 {
-                    new ConfigChange { Name = "ThoiGianChoPhepHuyBill", DataType = 3, IntValue = 0 }
+                    new ConfigChange { Name = "ThoiGianChoPhepHuyBill", DataType = 3, IntValue = 120 }
                 }, "selftest");
                 SystemConfig.Reload(db);
                 string tag = "M8UI-" + Guid.NewGuid().ToString("N").Substring(0, 5);

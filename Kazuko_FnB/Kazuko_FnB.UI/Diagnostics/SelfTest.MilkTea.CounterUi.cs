@@ -36,7 +36,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     new ConfigChange { Name = "InThem1LienTaiQuay", DataType = 3, IntValue = 0 },
                     new ConfigChange { Name = "SuDungChucNangInXuongBep", DataType = 3, IntValue = 30 },
                     new ConfigChange { Name = "HeThongChayNhieuMayTram", DataType = 3, IntValue = 30 },
-                    new ConfigChange { Name = "ThoiGianChoPhepHuyBill", DataType = 3, IntValue = 0 }
+                    new ConfigChange { Name = "ThoiGianChoPhepHuyBill", DataType = 3, IntValue = 120 }
                 }, "selftest");
                 SystemConfig.Reload(db);
 
@@ -236,7 +236,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                         Application.DoEvents();
                     }
                     catch { case1bAddNoEx = false; }
-                    bool case1bBlocked = view.LastWarningForTest == ServiceOrderConstants.SelectTableFirst;
+                    // Nút Thêm đã khóa nên không có câu cảnh báo: kiểm hóa đơn đã trả trong CSDL không đổi.
+                    ServiceOrderHeader bill1bAfter = tsA.LoadBill(paidCounterBillId);
+                    bool case1bBlocked = bill1bAfter.Lines.Count == bill1aAfterPay.Lines.Count
+                        && bill1bAfter.TongCong == bill1aAfterPay.TongCong && bill1bAfter.PaidFlag == 30;
 
                     Check("Trà sữa [Đợt 4 - 1b & 1g Desktop Mở HĐ đã trả từ Thống kê & Chiều cao banner]: tắt chế độ quầy, trả chiều cao headerPanel, không cho thêm món và không NRE",
                         case1gBannerOk && case1bStateOk && case1bAddNoEx && case1bBlocked,
