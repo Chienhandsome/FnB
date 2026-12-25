@@ -28,6 +28,7 @@ namespace Kazuko_FnB.Domain
         /// <summary>Số đơn gọi khách dạng "#027", dùng chung cách định dạng với tem ly.</summary>
         public string OrderNo { get; set; }
         public DateTime OpenedAt { get; set; }
+        /// <summary>Số ly trà sữa trong đơn, không tính bánh và món thường.</summary>
         public decimal CupCount { get; set; }
         public decimal TotalAmount { get; set; }
     }

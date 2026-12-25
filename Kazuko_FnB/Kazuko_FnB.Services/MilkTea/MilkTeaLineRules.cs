@@ -84,6 +84,26 @@ namespace Kazuko_FnB.Services.MilkTea
             return false;
         }
 
+        /// <summary>
+        /// Số ly của một đơn: mặt hàng khai báo làm size (cả ly nằm trong combo, giống cách ra tem),
+        /// hoặc dòng có topping mà size nay không còn khai báo. Bánh, món thường, dòng topping không tính.
+        /// </summary>
+        public static decimal CountCups(IList<ServiceOrderLine> lines, ICollection<string> declaredSizeIds)
+        {
+            decimal total = 0m;
+            if (lines == null)
+                return total;
+            foreach (ServiceOrderLine l in lines)
+            {
+                if (l == null || l.IsMaterialExport || MilkTeaMenuBuilder.IsHiddenToppingChild(l, lines))
+                    continue;
+                bool declared = declaredSizeIds != null && declaredSizeIds.Contains((l.ProductId ?? "").Trim());
+                if (declared || IsCupWithToppings(l, lines))
+                    total += l.Quantity;
+            }
+            return total;
+        }
+
         /// <summary>Chữ ký bộ topping của một dòng ly: các cặp ProductId và ComboQty đã sắp xếp; rỗng khi không có topping.</summary>
         public static string ToppingSignature(ServiceOrderLine line, IEnumerable<ServiceOrderLine> allLines)
         {

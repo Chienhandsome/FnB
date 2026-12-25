@@ -65,8 +65,18 @@ namespace Kazuko_FnB.Services
         public List<CounterOpenOrder> LoadCounterOpenOrders()
         {
             List<CounterOpenOrder> list = _repo.LoadCounterOpenOrders();
+            if (list.Count == 0)
+                return list;
+
+            HashSet<string> sizeIds = LoadDeclaredMilkTeaSizeIds();
+            Dictionary<string, List<ServiceOrderLine>> linesByBill = _repo.LoadCounterOpenOrderLines();
             for (int i = 0; i < list.Count; i++)
+            {
                 list[i].OrderNo = FormatCounterOrderNo(list[i].BillName);
+                List<ServiceOrderLine> lines;
+                if (linesByBill.TryGetValue(list[i].BillId, out lines))
+                    list[i].CupCount = MilkTeaLineRules.CountCups(lines, sizeIds);
+            }
             return list;
         }
 

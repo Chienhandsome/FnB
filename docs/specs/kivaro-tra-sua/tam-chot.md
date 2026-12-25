@@ -22,7 +22,7 @@ Chiến giao "chỗ nào vướng thì tự quyết định". Mỗi dòng dướ
 ## Bán tại quầy
 - **TẠM 12.** In bếp hoặc in tem lỗi trước khi thanh toán: hỏi "Chưa in được cho bếp. Vẫn thanh toán?", mặc định Không.
 - **TẠM 13.** Đơn quầy chuyển sang bàn thường thì thành đơn bàn thường. Trên màn cảm ứng mở từ quầy, thanh toán xong vẫn về "Đơn mới".
-- **TẠM 14.** Số ly ở "Đơn đang chờ" đếm mọi món trong đơn, gồm cả bánh và món không phải ly.
+- **14 (Chiến chốt 25/12).** Số ly ở "Đơn đang chờ" chỉ đếm ly: món khai báo làm size (kể cả ly nằm trong combo) và món có kèm topping. Bánh, món thường, topping không tính.
 - **TẠM 15.** Báo cáo "Topping đã bán" dùng quyền xem của báo cáo mặt hàng bán, không có cột tiền.
 
 ## Gộp với phần máy chủ, máy con

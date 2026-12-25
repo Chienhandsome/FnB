@@ -258,6 +258,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                     all20Ok && seatIds.Count == 20 && billNames.Count == 20 && formatMatchOk,
                     SingleLine("ok=" + all20Ok + ", seats=" + seatIds.Count + ", bills=" + billNames.Count + ", waiting=" + waiting20.Count));
 
+                Check("Trà sữa [Đơn đang chờ]: số ly chỉ đếm ly, 10 đơn một ly và 10 đơn chỉ có món thường ra tổng 10",
+                    waiting20.FindAll(o => o.CupCount == 1m).Count == 10 && waiting20.FindAll(o => o.CupCount == 0m).Count == 10,
+                    SingleLine("cups=" + string.Join(",", waiting20.ConvertAll(o => o.CupCount.ToString()).ToArray())));
+
                 // ---------------- 5. Đầy 30 chỗ báo đúng câu; thiếu khu vực Tại quầy báo đúng câu.
                 bool fillTo30Ok = true;
                 for (int i = 0; i < 10; i++)
