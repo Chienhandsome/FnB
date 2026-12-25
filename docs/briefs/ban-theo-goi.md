@@ -17,7 +17,7 @@ Spec [ban-theo-goi](../specs/ban-theo-goi/index.md), **Chiến duyệt 24/12/202
 - Cột giá vốn, nợ, điểm trong từng mẫu báo cáo và mẫu in.
 - Trả món đã gửi bếp rồi thanh toán ngay: đọc mã thấy bếp có thể không được báo, chưa dựng lại.
 
-## Đợt 1 (24–25/12/2026): xong phần giao diện, chưa push
+## Đợt 1 (24–25/12/2026): xong phần giao diện, lên main 25/12 (`aec8c2e`)
 - Nhánh `claude/beautiful-joliot-3601bb`, đã gộp main `2ea48a6`. Claude tự viết. Lõi: `FeatureGate.cs`, `FeatureMap.cs`, `MainForm.Features.cs`.
 - Thử bằng chương trình nạp key tự ký, trên bản chép `TEMPLATE.FDB`: Cơ bản, Cơ bản + kho, Chuyên nghiệp, Cao cấp; đổi gói khi app đang mở, khi có hộp thoại, 6 lần liên tục; key bị khóa; web bếp, màn phụ, TV. Đạt hết. Bản Release không nhận khóa thử.
 - Sửa khi thử: máy con không nhận gói mới nếu key chỉ đổi dòng `features` (`SharedLicence.SameAs`); nút "Xuất HĐĐT" ở Quản lý bán hàng còn hiện.
