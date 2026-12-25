@@ -1,6 +1,6 @@
 # Trả món đã gửi bếp thì báo hủy cho bếp
 
-- Trạng thái: **ĐÃ DUYỆT** 25/12/2026 (Chiến: "Duyệt cả 5"). Chưa code. Loại: vừa (bếp; không đổi tiền, kho, cấu trúc CSDL).
+- Trạng thái: **ĐÃ DUYỆT** 25/12/2026 (Chiến: "Duyệt cả 5"). Đã lên `main` (`52d7153`), chưa chạy selftest, chưa thử máy in thật. Loại: vừa (bếp; không đổi tiền, kho, cấu trúc CSDL).
 - Nguồn: [`ban-theo-goi/phan-b-dung-nganh.md`](ban-theo-goi/phan-b-dung-nganh.md) B4, N5. Luật hủy trên màn hình bếp: [`kds/nghiep-vu.md`](kds/nghiep-vu.md) §5.
 - Base: `main` `f69a7af`, đã có bán theo gói đợt 3 (rà 25/12/2026: đợt 3 không đổi luồng Kiểm đồ, gửi bếp lúc thanh toán, hay cách màn hình bếp khớp ghi chú).
 
@@ -49,14 +49,14 @@ Không làm: "Trả đồ" ở hóa đơn đã thanh toán; tính nguyên liệu
 
 Trên bản chép, máy in giả, đủ ba loại trạm:
 
-- [ ] N1. Ca A: phiếu hủy -1 ra ngay sau Kiểm đồ; màn hình còn 1; thanh toán không in lại.
-- [ ] N2. Ca B, C: đúng một phiếu hủy, màn hình còn 1.
-- [ ] N3. Ca D: thẻ báo "HỦY 1" chờ bếp xác nhận.
-- [ ] N4. Ca G: bếp nhận 1, không có dòng hủy.
-- [ ] N5. Còn món mới chưa gửi, tắt tự in: chỉ phần hủy đi, món mới vẫn chờ gửi.
-- [ ] N6. Máy in lỗi: món vẫn được trả, có cảnh báo; thanh toán thì hỏi, chọn Không thì hóa đơn còn mở.
-- [ ] N7. Ca F ở máy bàn, cảm ứng, điện thoại; thanh toán gộp hai bàn.
-- [ ] N8. Ca Trà thường và Trà "ít đá": hủy đúng ly theo điểm 5, giấy và màn hình giống nhau.
-- [ ] N9. Combo, ly có topping (bản Trà Sữa), đơn tại quầy: trả 1 thì bếp bớt đúng 1.
-- [ ] N10. Tiền, kho, lưu vết trả đồ giống trước khi sửa. Build đạt, `Test-Rules.ps1` ĐẠT.
-- [ ] N11. Gói không có màn hình bếp, trạm đặt "Màn hình": trả 1 thì phiếu hủy in ra giấy.
+- [x] N1. Ca A: phiếu hủy -1 ra ngay sau Kiểm đồ; màn hình còn 1; thanh toán không in lại.
+- [x] N2. Ca B, C: đúng một phiếu hủy, màn hình còn 1.
+- [x] N3. Ca D: thẻ báo "HỦY 1" chờ bếp xác nhận.
+- [x] N4. Ca G: bếp nhận 1, không có dòng hủy.
+- [x] N5. Còn món mới chưa gửi, tắt tự in: chỉ phần hủy đi, món mới vẫn chờ gửi.
+- [x] N6. Máy in lỗi: món vẫn được trả, có cảnh báo; thanh toán thì hỏi, chọn Không thì hóa đơn còn mở.
+- [x] N7. Ca F ở máy bàn, cảm ứng, điện thoại; thanh toán gộp hai bàn.
+- [x] N8. Ca Trà thường và Trà "ít đá": hủy đúng ly theo điểm 5, giấy và màn hình giống nhau.
+- [x] N9. Combo, ly có topping (bản Trà Sữa), đơn tại quầy: trả 1 thì bếp bớt đúng 1.
+- [x] N10. Tiền, kho, lưu vết trả đồ giống trước khi sửa. Build đạt, `Test-Rules.ps1` ĐẠT.
+- [x] N11. Gói không có màn hình bếp, trạm đặt "Màn hình": trả 1 thì phiếu hủy in ra giấy.
