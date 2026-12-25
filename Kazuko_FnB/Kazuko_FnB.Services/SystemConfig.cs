@@ -77,10 +77,10 @@ namespace Kazuko_FnB.Services
             return v == null || v.TextValue == null ? defaultValue : v.TextValue;
         }
 
-        /// <summary>Ô tích bật khi giá trị = 30.</summary>
+        /// <summary>Ô tích bật khi giá trị = 30 và gói đang dùng có phần chứa nó (docs/specs/ban-theo-goi).</summary>
         public static bool GetBool(string name)
         {
-            return GetInt(name) == On;
+            return GetInt(name) == On && !FeatureMap.ForcesConfigOff(name);
         }
 
         // ---- Khóa hay dùng (thêm dần theo từng chức năng) ----
@@ -187,7 +187,8 @@ namespace Kazuko_FnB.Services
         public static bool CoThanhToanThe { get { return GetBool("CoThanhToanThe"); } }
         public static bool CoThanhToanChuyenKhoan { get { return GetBool("CoThanhToanChuyenKhoan"); } }
         public static bool CoThanhToanVoucher { get { return GetBool("CoThanhToanVoucher"); } }
-        public static bool LuaChonVoucherTuDanhSach { get { return GetBool("LuaChonVoucherTuDanhSach"); } }
+        /// <summary>Không có phần Khuyến mại thì luôn phải chọn voucher đã phát, không gõ tay số tiền.</summary>
+        public static bool LuaChonVoucherTuDanhSach { get { return GetBool("LuaChonVoucherTuDanhSach") || !FeatureGate.Has(FeaturePart.KhuyenMai); } }
         public static bool SuDungDiemTichLuyDeThanhToan { get { return GetBool("SuDungDiemTichLuyDeThanhToan"); } }
         public static decimal QuyDoi1DiemSangTien { get { return GetDecimal("QuyDoi1DiemSangTien", 0m); } }
         public static bool BatBuocInKhiThanhToan { get { return GetBool("BatBuocInKhiThanhToan"); } }

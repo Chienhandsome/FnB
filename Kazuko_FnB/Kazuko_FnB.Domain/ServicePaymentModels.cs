@@ -115,6 +115,10 @@ namespace Kazuko_FnB.Domain
         /// <summary>DoanhSoTuongUngVoi1Diem để tính DIEM tích lũy trên mỗi bill.</summary>
         public int RevenuePerPoint { get; set; }
         public bool AllowCustomerDebt { get; set; }
+        /// <summary>Số thiếu vẫn được giữ dù không cho nợ: hóa đơn đang nợ được sửa khi gói không có Công nợ.</summary>
+        public decimal DebtKept { get; set; }
+        /// <summary>Câu báo khi không cho nợ; trống = câu mặc định.</summary>
+        public string DebtDeniedMessage { get; set; }
 
         public PaymentAllocationInput()
         {

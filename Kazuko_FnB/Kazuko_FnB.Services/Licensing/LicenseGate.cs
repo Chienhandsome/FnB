@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Kazuko_FnB.Data;
 
 namespace Kazuko_FnB.Services
 {
@@ -34,6 +35,7 @@ namespace Kazuko_FnB.Services
         private static KeyInfo _cachedKey;
         private static int _cachedTrialDays = TrialRules.TrialDays;
         private static HashSet<string> _grantedParts; // null = đủ chức năng; chỉ thay cả tập, không sửa tại chỗ
+        private static bool _packaged; // key có ghi gói; đi cùng _grantedParts
 
         public static void Configure(
             Func<KeyInfo> loadKey,
@@ -51,7 +53,9 @@ namespace Kazuko_FnB.Services
                 _cachedKey = null;
                 _cachedTrialDays = TrialRules.TrialDays;
                 _grantedParts = null;
+                _packaged = false;
             }
+            PrintTemplateRepository.IsConfigOff = FeatureMap.ForcesConfigOff;
         }
 
         /// <summary>Hàm quyết định trạng thái thuần theo đúng thứ tự bảng nghiep-vu.md §2.</summary>
@@ -134,6 +138,18 @@ namespace Kazuko_FnB.Services
                     EnsureLoadedLocked();
                     return _grantedParts;
                 }
+            }
+        }
+
+        /// <summary>Gói đang dùng, đọc một lần để cả thao tác theo cùng một gói. Hỏi qua FeatureSet.Current().</summary>
+        internal static FeatureSet CurrentFeatures()
+        {
+            lock (Sync)
+            {
+                if (!_configured)
+                    return new FeatureSet(null, false);
+                EnsureLoadedLocked();
+                return new FeatureSet(_grantedParts, _packaged);
             }
         }
 
@@ -251,6 +267,7 @@ namespace Kazuko_FnB.Services
             if (Evaluate(_cachedKey, _cachedTrialDays) == AppLicenseState.Blocked)
                 return;
             HashSet<string> next = FeatureGate.Resolve(_cachedKey);
+            _packaged = _cachedKey != null && _cachedKey.IsPackaged;
             if (FeatureGate.Same(_grantedParts, next))
                 return;
             _grantedParts = next;

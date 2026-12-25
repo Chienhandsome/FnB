@@ -65,7 +65,7 @@ namespace Kazuko_FnB.Services
         {
             if (sizeProduct == null || string.IsNullOrEmpty(warehouseId) || addCupQty <= 0m)
                 return null;
-            if (WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
+            if (!FeatureGate.Has(FeaturePart.Kho) || WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
                 return null;
 
             var addedNeeded = new Dictionary<string, decimal>(StringComparer.Ordinal);
@@ -100,7 +100,7 @@ namespace Kazuko_FnB.Services
         {
             if (newSizeProduct == null || string.IsNullOrEmpty(warehouseId) || newCupQty <= 0m)
                 return null;
-            if (WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
+            if (!FeatureGate.Has(FeaturePart.Kho) || WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
                 return null;
 
             var newDemand = new Dictionary<string, decimal>(StringComparer.Ordinal);

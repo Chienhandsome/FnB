@@ -44,7 +44,7 @@ namespace Kazuko_FnB.Services
             }
             Dictionary<string, ConfigValue> values = new ConfigRepository(_session.DatabasePath).LoadValues();
             ConfigValue v;
-            return values.TryGetValue(EmployeeText.ConfigUseTimekeeperKey, out v) && v != null && v.IntValue == SystemConfig.On;
+            return values.TryGetValue(EmployeeText.ConfigUseTimekeeperKey, out v) && v != null && v.IntValue == SystemConfig.On && FeatureGate.Has(FeaturePart.NhanSu);
         }
 
         public List<EmployeeRow> LoadAll()

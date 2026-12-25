@@ -42,12 +42,13 @@ namespace Kazuko_FnB.Data
             bool includeOrderAdvance,
             int pointCalcMode,
             int revenuePerPoint,
-            bool separateByNote = false)
+            bool separateByNote = false,
+            bool includeOldDebt = true)
         {
             if (string.IsNullOrEmpty(billId))
                 return null;
             return DbHelper.Read(_databasePath, conn =>
-                LoadInvoiceForPrintIn(conn, null, billId, includeOrderAdvance, pointCalcMode, revenuePerPoint, separateByNote));
+                LoadInvoiceForPrintIn(conn, null, billId, includeOrderAdvance, pointCalcMode, revenuePerPoint, separateByNote, includeOldDebt));
         }
 
         public static ServiceInvoicePrintDocument LoadInvoiceForPrintIn(
@@ -57,7 +58,8 @@ namespace Kazuko_FnB.Data
             bool includeOrderAdvance,
             int pointCalcMode,
             int revenuePerPoint,
-            bool separateByNote = false)
+            bool separateByNote = false,
+            bool includeOldDebt = true)
         {
             if (string.IsNullOrEmpty(billId))
                 return null;
@@ -113,7 +115,7 @@ namespace Kazuko_FnB.Data
             {
                 if (datTruoc == 0m)
                     datTruoc = ServicePaymentRepository.GetDepositIn(conn, tx, billId, bookingId, includeOrderAdvance);
-                if (noCu == 0m && !string.IsNullOrEmpty(custId))
+                if (includeOldDebt && noCu == 0m && !string.IsNullOrEmpty(custId))
                     noCu = ServicePaymentRepository.GetOldDebtIn(conn, tx, custId, new[] { billId });
             }
 

@@ -27,13 +27,20 @@ namespace Kazuko_FnB.Services
         /// <summary>Dòng features trong key: "GOI,KHO,...". Trống hoặc không có chữ GOI = đủ chức năng.</summary>
         public string Features = "";
 
+        /// <summary>Key có ghi gói (chữ GOI).</summary>
+        public bool IsPackaged { get { return Lists("GOI"); } }
+
         /// <summary>Gói có phần này không. Có chữ GOI thì chỉ dùng các phần được ghi.</summary>
         public bool Allows(string part)
         {
-            string f = "," + (Features ?? "").Replace(" ", "") + ",";
-            return f.IndexOf(",GOI,", StringComparison.OrdinalIgnoreCase) < 0
-                || f.IndexOf("," + part + ",", StringComparison.OrdinalIgnoreCase) >= 0;
+            return !IsPackaged || Lists(part);
         }
+
+        private bool Lists(string code)
+        {
+            return ("," + (Features ?? "").Replace(" ", "") + ",").IndexOf("," + code + ",", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         /// <summary>Số máy con được dùng chung dữ liệu với máy này; key không ghi thì 0.</summary>
         public int Clients;
     }

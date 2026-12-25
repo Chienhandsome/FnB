@@ -35,10 +35,11 @@ namespace Kazuko_FnB.Services
             if (SystemConfig.LuaChonVoucherTuDanhSach && request.Voucher > 0m && string.IsNullOrEmpty(request.VoucherId))
                 return PaymentExecutionResult.Fail(ServicePaymentConstants.VoucherRequiredFromList);
 
+            FeatureSet parts = FeatureSet.Current();
             decimal roundStep = SystemConfig.LamTronTien;
             bool includeAdvance = SystemConfig.SuDungChucNangTamUngTrongDonHang;
-            bool allowDebt = SystemConfig.ChoPhepKhachNo;
-            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
+            bool allowDebt = parts.Debt && SystemConfig.ChoPhepKhachNo;
+            bool allowNegativeStock = !parts.Stock; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
             int businessDateMode = SystemConfig.CachChonNgayGiaoDich;
             int pointCalcMode = SystemConfig.CachTinhDiem;
             int revenuePerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
@@ -137,11 +138,12 @@ namespace Kazuko_FnB.Services
                         });
                     }
 
-                    decimal oldDebt = hasCustomer
+                    decimal oldDebt = hasCustomer && parts.Debt
                         ? ServicePaymentRepository.GetOldDebtIn(conn, tx, request.CustomerId, allBillIds)
                         : 0m;
 
                     // Kiểm tra lại voucher, thẻ trả trước, điểm tích lũy ngay trong transaction.
+                    decimal voucherValue = 0m;
                     if (request.Voucher > 0m && !string.IsNullOrEmpty(request.VoucherId))
                     {
                         VoucherInfo vi = ServicePaymentRepository.ValidateVoucherByIdIn(conn, tx, request.VoucherId, serverDate, allBillIds);
@@ -150,6 +152,14 @@ namespace Kazuko_FnB.Services
                             outcome = PaymentExecutionResult.Fail(vi.Error);
                             return;
                         }
+                        voucherValue = vi.Value;
+                    }
+                    string partErr = FeatureRules.CheckVoucher(parts, request.Voucher, request.VoucherId, voucherValue, 0m)
+                        ?? FeatureRules.CheckPoints(parts, request.PointsMoney, 0m);
+                    if (partErr != null)
+                    {
+                        outcome = PaymentExecutionResult.Fail(partErr);
+                        return;
                     }
 
                     if (request.PrepaidCard > 0m)
@@ -210,7 +220,8 @@ namespace Kazuko_FnB.Services
                         PointsMoney = request.PointsMoney,
                         PointRate = pointRate,
                         RevenuePerPoint = revenuePerPoint,
-                        AllowCustomerDebt = allowDebt
+                        AllowCustomerDebt = allowDebt,
+                        DebtDeniedMessage = parts.Debt ? null : FeatureRules.MustPayInFull
                     });
                     if (!alloc.IsValid)
                     {
@@ -235,7 +246,7 @@ namespace Kazuko_FnB.Services
                     // Tính xuất vật tư (XuatVatTu) và kiểm tra âm kho toàn đợt thanh toán (§3.7, §6.6).
                     var exportsByBill = new Dictionary<string, List<MaterialExportItem>>(StringComparer.Ordinal);
                     foreach (ServiceOrderHeader b in bills)
-                        exportsByBill[b.Id] = ServicePaymentRepository.ComputeMaterialExportsIn(conn, tx, b);
+                        exportsByBill[b.Id] = FeatureRules.ExportsForPaymentIn(conn, tx, parts, b);
 
                     if (!allowNegativeStock)
                     {

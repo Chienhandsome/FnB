@@ -177,7 +177,7 @@ namespace Kazuko_FnB.Services
             string warehouseId,
             Dictionary<string, decimal> committedDemand)
         {
-            if (WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
+            if (!FeatureGate.Has(FeaturePart.Kho) || WarehouseRepository.AllowsNegativeStockIn(conn, tx, warehouseId))
                 return null; // am-kho-theo-kho: kho cho phép âm thì không chặn hàng tặng
             var giftNeed = new Dictionary<string, decimal>(StringComparer.Ordinal);
             var giftNames = new Dictionary<string, string>(StringComparer.Ordinal);

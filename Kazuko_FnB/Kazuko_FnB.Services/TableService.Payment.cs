@@ -322,7 +322,9 @@ namespace Kazuko_FnB.Services
             DateTime serverDate = InvoiceNumberRepository.GetServerTimestamp(conn, tx).Date;
             state.CustomerId = customerId;
             state.CustomerName = name;
-            state.OldDebt = ServicePaymentRepository.GetOldDebtIn(conn, tx, customerId, excludeBillIds);
+            state.OldDebt = FeatureRules.CountsOldDebtIn(conn, tx, FeatureSet.Current(), excludeBillIds)
+                ? ServicePaymentRepository.GetOldDebtIn(conn, tx, customerId, excludeBillIds)
+                : 0m;
             state.AvailablePoints = ServicePaymentRepository.GetCustomerPointsIn(
                 conn, tx, customerId, pointCalcMode, revenuePerPoint, excludeBillIds);
 

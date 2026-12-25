@@ -36,7 +36,7 @@ namespace Kazuko_FnB.Services
                 SystemConfig.SuDungChucNangTamUngTrongDonHang,
                 SystemConfig.CachTinhDiem,
                 SystemConfig.DoanhSoTuongUngVoi1Diem,
-                IsMilkTeaPrint);
+                IsMilkTeaPrint, FeatureGate.Has(FeaturePart.CongNo));
         }
 
         public string FindLatestPaidBillId(string preferredTableId = null)
@@ -75,7 +75,7 @@ namespace Kazuko_FnB.Services
                     return TempPrintPrepareResult.Fail(val.ErrorMessage);
 
                 ServiceInvoicePrintDocument doc = ServicePrintRepository.LoadInvoiceForPrintIn(
-                    conn, null, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint);
+                    conn, null, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint, FeatureGate.Has(FeaturePart.CongNo));
                 if (doc == null)
                     return TempPrintPrepareResult.Fail(ServicePrintConstants.BillNotFoundForPrint);
 
@@ -184,7 +184,7 @@ namespace Kazuko_FnB.Services
                 });
 
                 ServiceInvoicePrintDocument doc = ServicePrintRepository.LoadInvoiceForPrintIn(
-                    conn, tx, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint);
+                    conn, tx, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint, FeatureGate.Has(FeaturePart.CongNo));
 
                 outcome = new TempPrintPrepareResult
                 {

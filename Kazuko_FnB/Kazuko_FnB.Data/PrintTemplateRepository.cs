@@ -360,12 +360,16 @@ namespace Kazuko_FnB.Data
             return LoadConfigVisibilityByIds(ids);
         }
 
+        /// <summary>Công tắc bị gói đang dùng ép tắt (theo SCONFIG.NAME); null = không ép công tắc nào. Lớp dịch vụ đặt lúc khởi động.</summary>
+        public static Func<string, bool> IsConfigOff { get; set; }
+
         private static Dictionary<string, bool> LoadConfigVisibilityByIds(FbConnection conn, List<string> distinctIds)
         {
             var map = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             if (distinctIds == null || distinctIds.Count == 0)
                 return map;
 
+            Func<string, bool> isOff = IsConfigOff;
             const int chunkSize = 200;
             for (int start = 0; start < distinctIds.Count; start += chunkSize)
             {
@@ -380,13 +384,14 @@ namespace Kazuko_FnB.Data
                     args[i * 2 + 1] = distinctIds[start + i];
                 }
 
-                string sql = "SELECT ID, INTVALUE FROM SCONFIG WHERE ID IN (" + string.Join(", ", placeholders) + ")";
+                string sql = "SELECT ID, NAME, INTVALUE FROM SCONFIG WHERE ID IN (" + string.Join(", ", placeholders) + ")";
                 DataTable dt = DbHelper.Table(conn, null, sql, args);
                 foreach (DataRow r in dt.Rows)
                 {
                     string id = DbHelper.Str(r["ID"]);
                     if (!string.IsNullOrEmpty(id))
-                        map[id.Trim()] = DbHelper.Int(r["INTVALUE"]) == PrintConstants.ConfigEnabledValue;
+                        map[id.Trim()] = DbHelper.Int(r["INTVALUE"]) == PrintConstants.ConfigEnabledValue
+                            && (isOff == null || !isOff(DbHelper.Str(r["NAME"])));
                 }
             }
             return map;

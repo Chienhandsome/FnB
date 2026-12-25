@@ -60,8 +60,8 @@ namespace Kazuko_FnB.Services
             decimal shortfall = netDue > 0m ? Math.Max(0m, netDue - totalPaidInput) : 0m;
             if (shortfall > 0m)
             {
-                if (!input.AllowCustomerDebt)
-                    return Fail(ServicePaymentConstants.DebtDisabled);
+                if (!input.AllowCustomerDebt && shortfall > input.DebtKept)
+                    return Fail(string.IsNullOrEmpty(input.DebtDeniedMessage) ? ServicePaymentConstants.DebtDisabled : input.DebtDeniedMessage);
                 if (string.IsNullOrEmpty(input.CustomerId))
                     return Fail(ServicePaymentConstants.CustomerRequiredForDebt);
             }

@@ -156,6 +156,7 @@
     <Compile Include="ServicePaymentRepository.Wifi.cs" />
     <Compile Include="ServicePaymentRepository.Write.cs" />
     <Compile Include="ServicePaymentRepository.Groups.cs" />
+    <Compile Include="ServicePaymentRepository.Features.cs" />
     <Compile Include="ServiceOrderRepository.Holds.cs" />
     <Compile Include="ServicePrintRepository.cs" />
     <Compile Include="KitchenStationStore.cs" />

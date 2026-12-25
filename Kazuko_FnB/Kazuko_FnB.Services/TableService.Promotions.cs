@@ -35,7 +35,7 @@ namespace Kazuko_FnB.Services
 
             string effectiveActor = string.IsNullOrEmpty(actorId) ? (_session.UserId ?? "") : actorId;
             DateTime saleDate = header.Ngay == DateTime.MinValue ? now.Date : header.Ngay.Date;
-            List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
+            List<ActivePromotionBundle> activePromos = FeatureRules.PromotionsForIn(conn, tx, header, saleDate);
 
             bool hasExistingPromoState = header.BillDiscountFromPromo
                 || (header.Lines != null && header.Lines.Exists(l => l != null && (l.KhuyenMai == 30 || l.IsPromoDeduction)));
@@ -109,7 +109,7 @@ namespace Kazuko_FnB.Services
                 return;
 
             DateTime saleDate = header.Ngay == DateTime.MinValue ? ServerClock.Today : header.Ngay.Date;
-            List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
+            List<ActivePromotionBundle> activePromos = FeatureRules.PromotionsForIn(conn, tx, header, saleDate);
             if (activePromos.Count == 0)
                 return;
 
@@ -174,7 +174,7 @@ namespace Kazuko_FnB.Services
 
                 DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
                 DateTime saleDate = fresh.Ngay == DateTime.MinValue ? now.Date : fresh.Ngay.Date;
-                List<ActivePromotionBundle> activePromos = PromotionRepository.LoadActiveBundlesIn(conn, tx, saleDate);
+                List<ActivePromotionBundle> activePromos = FeatureRules.PromotionsForIn(conn, tx, fresh, saleDate);
                 bool hasPromoState = fresh.BillDiscountFromPromo
                     || (fresh.Lines != null && fresh.Lines.Exists(l => l != null && (l.KhuyenMai == 30 || l.IsPromoDeduction)));
 
@@ -223,7 +223,7 @@ namespace Kazuko_FnB.Services
             {
                 SaleDate = saleDate,
                 RoundStep = roundStep,
-                SkipBuyXGetY = SystemConfig.HeThongChayNhieuMayTram && !SystemConfig.KichHoatKhuyenMaiTuDong,
+                SkipBuyXGetY = SystemConfig.HeThongChayNhieuMayTram && SystemConfig.GetInt("KichHoatKhuyenMaiTuDong") != SystemConfig.On,
                 GroupParents = groupParents,
                 Promotions = activePromos ?? new List<ActivePromotionBundle>(),
                 ManualBillDiscountRate = header.BillDiscountFromPromo ? 0m : header.TileGiamGia,

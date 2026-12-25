@@ -25,6 +25,7 @@ namespace Kazuko_FnB.Services
         private static readonly Dictionary<string, string[]> Menus = BuildMenus();
         private static readonly Dictionary<string, string[]> Reports = BuildReports();
         private static readonly Dictionary<string, string[]> Configs = BuildConfigs();
+        private static readonly Dictionary<string, string[]> ForcedOff = BuildForcedOff();
 
         /// <summary>Gói đang dùng có mở được mục menu này không.</summary>
         public static bool AllowsMenu(string menuId)
@@ -163,6 +164,34 @@ namespace Kazuko_FnB.Services
                 "76a32bd1-8c05-4e1d-8a5b-f378b9fe4483"); // Danh sách thẻ trả trước
             Put(m, NhanSu,
                 "aa5ccc8d-3855-4e7b-b11d-60641bbde77a"); // Hoa hồng theo nhân viên kinh doanh
+            return m;
+        }
+
+        /// <summary>
+        /// Công tắc phải coi như tắt khi gói thiếu phần, dù trong CSDL đang bật. CoThanhToanVoucher, SuDungTheTraTruoc không có
+        /// ở đây: voucher và thẻ đã phát vẫn cho dùng nốt.
+        /// </summary>
+        public static bool ForcesConfigOff(string configName)
+        {
+            string[] parts = Find(ForcedOff, configName);
+            return parts != null && !FeatureGate.HasAll(parts);
+        }
+
+        private static Dictionary<string, string[]> BuildForcedOff()
+        {
+            var m = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            Put(m, Kho,
+                "TuDongTinhGiaVon", "TuDongCapNhatGiaNhapCuaMatHangDinhLuong", "TuDongCapNhatGiaVonCuaMatHangDinhLuong");
+            Put(m, CongNo,
+                "ChoPhepKhachNo");
+            Put(m, KhuyenMai,
+                "KichHoatKhuyenMaiTuDong");
+            Put(m, ManPhu,
+                "CoManHinhPhu", "CoCayHienThiGia");
+            Put(m, NhanSu,
+                "TinhLuongSuDungMayChamCong");
+            Put(m, TichDiem,
+                "SuDungDiemTichLuyDeThanhToan", "TuDongNangCapThanhVienKhiDatHanMuc", "HienThiDiemCuaKhachHangTrenHoaDon");
             return m;
         }
 

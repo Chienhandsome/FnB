@@ -32,7 +32,9 @@ namespace Kazuko_FnB.Services
                 if (orderErr != null)
                     return PaymentExecutionResult.Fail(orderErr);
             }
-            if (SystemConfig.LuaChonVoucherTuDanhSach && req.Voucher > 0m && string.IsNullOrEmpty(req.VoucherId))
+            FeatureSet parts = FeatureSet.Current();
+            // Không có phần Khuyến mại: kiểm ở dưới, sau khi biết số voucher hóa đơn đã dùng.
+            if (parts.Promotion && SystemConfig.LuaChonVoucherTuDanhSach && req.Voucher > 0m && string.IsNullOrEmpty(req.VoucherId))
                 return PaymentExecutionResult.Fail(ServicePaymentConstants.VoucherRequiredFromList);
 
             ServiceOrderHeader working = CloneWorkingBill(req.WorkingBill);
@@ -49,8 +51,8 @@ namespace Kazuko_FnB.Services
                 return PaymentExecutionResult.Fail(val.ErrorMessage);
 
             bool includeAdvance = SystemConfig.SuDungChucNangTamUngTrongDonHang;
-            bool allowDebt = SystemConfig.ChoPhepKhachNo;
-            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
+            bool allowDebt = parts.Debt && SystemConfig.ChoPhepKhachNo;
+            bool allowNegativeStock = !parts.Stock; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
             int pointCalcMode = SystemConfig.CachTinhDiem;
             int revenuePerPoint = SystemConfig.DoanhSoTuongUngVoi1Diem;
             decimal pointRate = SystemConfig.QuyDoi1DiemSangTien;
@@ -102,10 +104,11 @@ namespace Kazuko_FnB.Services
                     var excludeIds = new List<string> { working.Id };
                     decimal deposit = ServicePaymentRepository.GetDepositIn(conn, tx, working.Id, dbDetail.Header.BookingId, includeAdvance);
                     decimal alreadyRefunded = SalesManageRepository.GetRefundedDepositIn(conn, tx, working.Id, dbDetail.Header.BookingId);
-                    decimal oldDebt = hasCustomer
+                    decimal oldDebt = hasCustomer && FeatureRules.CountsOldDebtIn(conn, tx, parts, excludeIds)
                         ? ServicePaymentRepository.GetOldDebtIn(conn, tx, custId, excludeIds)
                         : 0m;
 
+                    decimal voucherValue = 0m;
                     if (req.Voucher > 0m && !string.IsNullOrEmpty(req.VoucherId))
                     {
                         VoucherInfo vi = ServicePaymentRepository.ValidateVoucherByIdIn(conn, tx, req.VoucherId, serverDate, excludeIds);
@@ -114,6 +117,15 @@ namespace Kazuko_FnB.Services
                             outcome = PaymentExecutionResult.Fail(vi.Error);
                             return;
                         }
+                        voucherValue = vi.Value;
+                    }
+                    string partErr = FeatureRules.CheckVoucher(
+                            parts, req.Voucher, req.VoucherId, voucherValue, dbDetail.Payment != null ? dbDetail.Payment.Voucher : 0m)
+                        ?? FeatureRules.CheckPoints(parts, req.PointsMoney, dbDetail.Payment != null ? dbDetail.Payment.PointsMoney : 0m);
+                    if (partErr != null)
+                    {
+                        outcome = PaymentExecutionResult.Fail(partErr);
+                        return;
                     }
 
                     if (req.PrepaidCard > 0m)
@@ -187,7 +199,9 @@ namespace Kazuko_FnB.Services
                         PointsMoney = req.PointsMoney,
                         PointRate = pointRate,
                         RevenuePerPoint = revenuePerPoint,
-                        AllowCustomerDebt = allowDebt
+                        AllowCustomerDebt = allowDebt,
+                        DebtKept = FeatureRules.DebtKeptOnEdit(parts, dbDetail.Header, dbDetail.Payment, custId),
+                        DebtDeniedMessage = parts.Debt ? null : FeatureRules.MustPayInFull
                     });
                     if (!alloc.IsValid)
                     {
@@ -209,7 +223,7 @@ namespace Kazuko_FnB.Services
                         return;
                     }
 
-                    List<MaterialExportItem> exports = ServicePaymentRepository.ComputeMaterialExportsIn(conn, tx, working);
+                    List<MaterialExportItem> exports = FeatureRules.ExportsForUpdateIn(conn, tx, parts, dbDetail.Header, working);
                     if (!allowNegativeStock)
                     {
                         string stockErr = SalesManageRepository.CheckPaidBillUpdateStockIn(conn, tx, working, exports);

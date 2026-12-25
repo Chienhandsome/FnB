@@ -67,6 +67,8 @@
     <Compile Include="DebtService.SupplierPay.cs" />
     <Compile Include="Licensing\FeatureGate.cs" />
     <Compile Include="Licensing\FeatureMap.cs" />
+    <Compile Include="Licensing\FeatureRules.cs" />
+    <Compile Include="Licensing\FeatureSet.cs" />
     <Compile Include="Licensing\KivaroKey.cs" />
     <Compile Include="Licensing\RegistrationRules.cs" />
     <Compile Include="Licensing\ShopDataExport.cs" />
@@ -382,6 +384,7 @@
     <Compile Include="TableService.MilkTea.cs" />
     <Compile Include="TableService.MilkTea.Resolve.cs" />
     <Compile Include="TableService.MilkTea.Stock.cs" />
+    <Compile Include="TableService.Features.cs" />
     <Compile Include="TableService.Counter.cs" />
     <Compile Include="MilkTea\ToppingSalesService.cs" />
   </ItemGroup>
