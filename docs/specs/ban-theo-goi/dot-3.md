@@ -1,6 +1,6 @@
 # Đợt 3: chặn tiền, kho, nợ theo gói
 
-Trạng thái: **CHỜ DUYỆT** (viết 25/12/2026). Base: `ac4ee8a`. Loại **nặng**. Luật T1–T6 và chốt 1–14 giữ như đã duyệt ở [phan-a-cach-lam.md](phan-a-cach-lam.md) §4 và [index.md](index.md). Tệp này nói sửa ở đâu, theo thứ tự nào, và bốn điểm mới cần chốt.
+Trạng thái: **ĐÃ DUYỆT** (Chiến duyệt 25/12/2026: "Duyệt theo đề xuất", gồm điểm 15–18). Base: `ac4ee8a`. Loại **nặng**. Luật T1–T6 và chốt 1–14 giữ như đã duyệt ở [phan-a-cach-lam.md](phan-a-cach-lam.md) §4 và [index.md](index.md). Tệp này nói sửa ở đâu, theo thứ tự nào, và bốn điểm mới cần chốt.
 
 ## 1. Bốn điểm mới (đọc mã mới thấy, chưa chạy thử)
 
@@ -51,3 +51,9 @@ Trên bản chép CSDL, key thử tự ký, gọi thẳng lớp dịch vụ rồ
 - Bước 2 và 3 là chỗ dễ sai tiền nhất: commit riêng từng bước để lùi được từng phần.
 - Hạ gói rồi nâng lại: hóa đơn trong thời gian ở Cơ bản không trừ nguyên liệu, nên tồn nguyên liệu cao hơn thực tế. Đã chấp nhận ở chốt 3; bước 10 nhắc kiểm kê.
 - **Có gói thiếu `KHO` mà quán vẫn bán hàng lon, chai:** tồn chạy âm ngầm. Không hiện ra đâu ở gói đó.
+
+## 5. Làm khác kế hoạch (25/12/2026, chờ Chiến xem)
+- **Xuất lại định lượng:** hộp vốn không có bước xem trước, nên số hóa đơn bỏ qua báo **sau khi chạy**, kèm ô tích để chạy lại cho cả các hóa đơn đó.
+- **Phiếu thu, chi thường gắn khách hoặc nhà cung cấp khi không có `CONGNO`:** kế hoạch chưa nói. Đang làm: tiền vào quỹ, công nợ không đổi.
+- **Trạm bếp chưa chọn máy in:** "máy in quầy" là máy in mặc định của Windows trên máy gửi bếp.
+- Gộp 9 bước thành 2 commit (lõi tiền, kho, nợ; phần chặn và ẩn) vì nhiều bước sửa chung một tệp.

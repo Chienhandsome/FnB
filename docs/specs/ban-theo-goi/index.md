@@ -14,7 +14,7 @@
 | [dong-bo-moi.md](dong-bo-moi.md) | App còn thiếu gì so với KV mới; link Internet; mục 12 |
 | [thu-tu-lam.md](thu-tu-lam.md) | Thứ tự làm, tránh đụng phiên máy chủ và máy con |
 | [dot-1.md](dot-1.md) | Kế hoạch đợt 1 |
-| [dot-3.md](dot-3.md) | Kế hoạch đợt 3, chờ duyệt |
+| [dot-3.md](dot-3.md) | Kế hoạch đợt 3 (đã duyệt) |
 
 ## Mục tiêu
 1. Khách mua gói nào chỉ thấy và chỉ chạy được phần của gói đó, như nhau trên PC, cảm ứng và điện thoại.

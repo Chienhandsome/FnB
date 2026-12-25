@@ -9,11 +9,11 @@ Spec [ban-theo-goi](../specs/ban-theo-goi/index.md), **Chiến duyệt 24/12/202
 ## Cần nhớ
 - `KivaroKey.cs`: chỉ thêm `Features` và `Allows`, không chép đè bản của Khôi.
 - Hủy hóa đơn sau khi đổi gói đúng sẵn; **sửa** hóa đơn mới sai. Sáu chỗ T1–T6 ở `phan-a-cach-lam.md` §4.
-- Đợt 3 (tiền, kho, nợ) làm được rồi: máy chủ, máy con đã lên main. Chưa bán gói thấp trước khi xong đợt 3.
+- Chưa bán gói thấp trước khi đợt 3 lên main.
 - Yêu cầu gửi Khôi (`TICHDIEM`, `APPFOOD`, `clients=N`) nằm ở `docs/yeu-cau-trang-cap-key.md`. Bảng báo giá chưa khớp (xem index, Việc ngoài phần mềm).
 
 ## Chưa kiểm
-- N1–N7 và phần tiền, kho, nợ của G1–G17 chưa chạy (thuộc đợt 3 và phần B).
+- N1–N7 (phần B) và G16 chưa chạy.
 - Cột giá vốn, nợ, điểm trong từng mẫu báo cáo và mẫu in.
 - Trả món đã gửi bếp rồi thanh toán ngay: đọc mã thấy bếp có thể không được báo, chưa dựng lại.
 
@@ -22,4 +22,8 @@ Spec [ban-theo-goi](../specs/ban-theo-goi/index.md), **Chiến duyệt 24/12/202
 - Thử bằng chương trình nạp key tự ký, trên bản chép `TEMPLATE.FDB`: Cơ bản, Cơ bản + kho, Chuyên nghiệp, Cao cấp; đổi gói khi app đang mở, khi có hộp thoại, 6 lần liên tục; key bị khóa; web bếp, màn phụ, TV. Đạt hết. Bản Release không nhận khóa thử.
 - Sửa khi thử: máy con không nhận gói mới nếu key chỉ đổi dòng `features` (`SharedLicence.SameAs`); nút "Xuất HĐĐT" ở Quản lý bán hàng còn hiện.
 - Chưa kiểm: người bấm tay, máy con thật, màn phụ và TV thật, dữ liệu quán thật, selftest.
-- Để đợt 3: phần con trong màn Cơ bản (tab Định lượng, nợ/thẻ/điểm ở Khách hàng, ô thanh toán, trạm bếp kiểu "Màn hình"), ép tắt công tắc, tiền, kho, nợ.
+
+## Đợt 3 (25/12/2026): xong ở nhánh `claude/beautiful-joliot-3601bb`, CHƯA lên main
+- Kế hoạch và chỗ làm khác: [dot-3](../specs/ban-theo-goi/dot-3.md). Lõi: `FeatureRules.cs`, `FeatureSet.cs`, `TableService.Features.cs`.
+- Thử trên bản chép `TEMPLATE.FDB`: 77 ý luật (G4, G7–G12, G14, G18–G22), G13 tới bước ghi đã in, lưu Mặt hàng/Khách hàng khi ẩn ô: đạt. G23, G24: key đủ, dữ liệu ghi ra giống hệt bản `ac4ee8a` ở cả FnB và Trà Sữa.
+- Chưa kiểm: người bấm tay, in giấy thật, điện thoại thật, máy con, dữ liệu quán thật, selftest, nhắc kiểm kê khi nâng gói, in tạm tính ở gói Cơ bản.
