@@ -179,6 +179,8 @@ namespace Kazuko_FnB.Services
             string periodName = name.Trim();
             if (LicenseGate.IsBlocked)
                 return PayrollCreateResult.Fail(LicenseGate.BlockedMessage);
+            if (!FeatureGate.Has(FeaturePart.NhanSu))
+                return PayrollCreateResult.Fail(FeatureGate.RequireMessage);
 
             PayrollCreateResult outcome = null;
             _repo.RunInTransaction((conn, tx) =>

@@ -15,6 +15,7 @@ namespace Kazuko_FnB.UI
     {
         private ToolbarLayout _toolbarLayout;
         private volatile bool _featuresChanged;
+        private bool _hadStock = FeatureGate.Has(FeaturePart.Kho);
 
         /// <summary>Đến từ luồng nền: chỉ đánh dấu, đồng hồ 1 giây của khung chính làm phần còn lại.</summary>
         private void OnFeaturesChanged(object sender, EventArgs e)
@@ -34,6 +35,12 @@ namespace Kazuko_FnB.UI
                 ReopenReportBrowser();
             });
             CloseTabsOutOfPlan();
+
+            bool hasStock = FeatureGate.Has(FeaturePart.Kho);
+            bool gainedStock = hasStock && !_hadStock;
+            _hadStock = hasStock;
+            if (gainedStock)
+                Msg.Info(this, "Gói mới đã có phần Kho. Nên kiểm kê trước khi dùng số tồn.");
         }
 
         private void AttachToolbar()

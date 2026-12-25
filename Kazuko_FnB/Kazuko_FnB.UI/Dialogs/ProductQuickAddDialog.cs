@@ -88,7 +88,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
             _databasePath = session.DatabasePath;
             _actorId = session.UserId ?? "";
-            _canViewPrice = AppSession.Can("Xem giá nhập", RoleModes.View);
+            _canViewPrice = FeatureGate.Has(FeaturePart.Kho) && AppSession.Can("Xem giá nhập", RoleModes.View);
             _useProductCode = SystemConfig.SuDungMaHang;
             _useTwoUnits = SystemConfig.SuDung2DonViTinh;
             _catalogVisibleHeaders = catalogVisibleHeaders == null

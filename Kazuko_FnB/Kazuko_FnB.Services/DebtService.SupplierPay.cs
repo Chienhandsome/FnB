@@ -35,6 +35,9 @@ namespace Kazuko_FnB.Services
                 return DebtCollectResult.Fail(DebtConstants.NoPermission);
             if (LicenseGate.IsBlocked)
                 return DebtCollectResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = FeatureRules.DenyCreate(FeaturePart.CongNo, FeaturePart.Kho);
+            if (planErr != null)
+                return DebtCollectResult.Fail(planErr);
             if (request == null)
                 return DebtCollectResult.Fail(SupplierPayText.SupplierNotFound);
 

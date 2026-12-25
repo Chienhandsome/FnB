@@ -100,6 +100,9 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return PurchaseSaveResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.Kho) : null;
+            if (planErr != null)
+                return PurchaseSaveResult.Fail(planErr);
             if (isNew && !CanAdd)
                 return PurchaseSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)
@@ -201,6 +204,12 @@ namespace Kazuko_FnB.Services
                     row.TienGiamGia = totals.TienGiamGia;
                     row.TienThue = totals.TienThue;
                     row.TongCong = totals.TongCong;
+                    string debtErr = FeatureRules.CheckPurchaseDebt(row, existing);
+                    if (debtErr != null)
+                    {
+                        outcome = PurchaseSaveResult.Fail(debtErr);
+                        return;
+                    }
                     row.CashAmount = payFields.Cash;
                     row.TransferAmount = payFields.Transfer;
                     row.BankAccountId = string.IsNullOrEmpty(payFields.AccountId) ? null : payFields.AccountId;

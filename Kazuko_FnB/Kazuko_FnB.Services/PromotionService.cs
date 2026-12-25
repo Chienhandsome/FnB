@@ -96,6 +96,9 @@ namespace Kazuko_FnB.Services
             if (!isNew && !CanEdit)
                 return PromotionSaveResult.Fail(PromotionText.NoPermission);
 
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.KhuyenMai) : null;
+            if (planErr != null)
+                return PromotionSaveResult.Fail(planErr);
             PromotionSaveResult outcome = null;
             bool assignedNewId = false;
             try

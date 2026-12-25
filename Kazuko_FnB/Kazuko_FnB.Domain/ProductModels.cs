@@ -353,6 +353,8 @@ namespace Kazuko_FnB.Domain
         public string UnitId { get; set; }
         public string BigUnitId { get; set; }
         public List<RecipeValidationLine> Lines { get; set; }
+        /// <summary>Gói không có phần Kho nên không có chỗ nhập định lượng: không bắt có, không kiểm từng dòng.</summary>
+        public bool RecipeHidden { get; set; }
     }
 
     /// <summary>Một dòng định lượng để kiểm tra (2.1 #6–#8).</summary>

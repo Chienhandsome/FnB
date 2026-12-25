@@ -87,6 +87,8 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public EInvoiceRecord Issue(string billId, EInvoiceBuyer buyer, string storeName, UserSession actor)
         {
+            if (!FeatureGate.Has(FeaturePart.Hddt))
+                throw new EInvoiceException(FeatureGate.RequireMessage);
             EInvoiceIssuePreparation prep = Prepare(billId, storeName);
             if (prep.Error != null)
                 throw new EInvoiceException(prep.Error);

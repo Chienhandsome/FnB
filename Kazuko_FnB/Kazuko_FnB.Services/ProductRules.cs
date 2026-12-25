@@ -64,6 +64,8 @@ namespace Kazuko_FnB.Services
                 result.Error = ProductText.NoRecipeAllowed;
                 return result;
             }
+            if (input.RecipeHidden)
+                return result;
             // #5: loại {1, 4, 5} mà không có dòng định lượng.
             if ((type == TypeBrew || type == TypeCombo || type == TypeComboOpen) && lines.Count == 0)
             {

@@ -37,6 +37,8 @@ namespace Kazuko_FnB.Services
                 return CostRecalcResult.Fail(serverOnly);
             if (!CanRun)
                 return CostRecalcResult.Fail(CostRecalcConstants.NoPermission);
+            if (!FeatureGate.Has(FeaturePart.Kho))
+                return CostRecalcResult.Fail(FeatureGate.RequireMessage);
             return RunCore(progress, testHookAfterWrite, true);
         }
 

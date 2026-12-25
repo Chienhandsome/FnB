@@ -26,6 +26,7 @@ namespace Kazuko_FnB.Domain
         public const string DateRangeInvalid = "Từ ngày không được sau Đến ngày.";
         public const string WrongPassword = "Mật khẩu không đúng, mời bạn nhập lại";
         public const string DoneMessage = "Đã sinh lại phiếu xuất định lượng";
+        public const string IncludeNeverExportedLabel = "Trừ cả hóa đơn chưa từng trừ nguyên liệu (bán lúc chưa có phần Kho)";
         public const string ErrorPrefix = "Có lỗi xảy ra trong quá trình xuất lại định lượng";
         public const string CostRecalcFailedWarning =
             "Đã xuất lại định lượng nhưng chưa tính lại được giá vốn, hãy chạy Tính lại giá vốn.";
@@ -42,6 +43,8 @@ namespace Kazuko_FnB.Domain
         public string StoreId { get; set; }
         /// <summary>Tên cửa hàng hiển thị (dùng cho lưu vết; cắt tối đa 255 ký tự khi ghi).</summary>
         public string StoreName { get; set; }
+        /// <summary>Trừ cả hóa đơn chưa từng trừ nguyên liệu. Chỉ có nghĩa với key bán theo gói; mặc định bỏ qua các hóa đơn đó.</summary>
+        public bool IncludeNeverExported { get; set; }
     }
 
     /// <summary>Kết quả Xem trước (chỉ đọc, không ghi gì vào CSDL).</summary>
@@ -54,6 +57,8 @@ namespace Kazuko_FnB.Domain
         public int EligibleBillCount { get; set; }
         public int ExistingExportLineCount { get; set; }
         public int NewExportLineCount { get; set; }
+        /// <summary>Hóa đơn có món cần nguyên liệu mà chưa từng trừ (bán lúc gói chưa có Kho).</summary>
+        public int NeverExportedBillCount { get; set; }
 
         public static MaterialRegenPreview Fail(string message)
         {
@@ -78,6 +83,8 @@ namespace Kazuko_FnB.Domain
         public int ProcessedBillCount { get; set; }
         public int DeletedLineCount { get; set; }
         public int InsertedLineCount { get; set; }
+        /// <summary>Số hóa đơn bỏ qua vì chưa từng trừ nguyên liệu.</summary>
+        public int SkippedBillCount { get; set; }
         /// <summary>Số mặt hàng (phân biệt theo DMATHANGID) có tồn kho âm sau khi xuất lại.</summary>
         public int NegativeStockProductCount { get; set; }
         public List<string> NegativeStockSampleNames { get; private set; }

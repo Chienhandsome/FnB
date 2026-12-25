@@ -230,6 +230,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _note = FindOptionalEditor<TextBox>("txtNOTE", "NOTE");
             _noDebtChange = FindOptionalEditor<CheckBox>("chkKHONGTHAYDOICONGNO", "KHONGTHAYDOICONGNO");
 
+            HideDebtOutOfPlan();
             if (_kind == VoucherKind.Expense)
                 AdjustExpenseLabels();
             if (_isSalaryAdvanceMode)

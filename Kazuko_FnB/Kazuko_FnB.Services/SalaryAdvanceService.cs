@@ -86,6 +86,9 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.NhanSu) : null;
+            if (planErr != null)
+                return VoucherSaveResult.Fail(planErr);
             if (isNew && !CanAdd)
                 return VoucherSaveResult.Fail(SalaryAdvanceText.NoPermission);
             if (!isNew && !CanEdit)

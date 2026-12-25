@@ -19,7 +19,8 @@ namespace Kazuko_FnB.UI.Dialogs
     internal sealed partial class PrinterSetupDialog
     {
         private const string StationIntroText =
-            "Món thuộc nhóm hàng gán cho trạm nào thì phiếu làm món in ra máy in của trạm đó. Dùng chung cho mọi máy; các máy order phải có máy in cùng tên. Trạm nhận bằng màn hình: mở trang KDS trên TV/máy tính bảng của bếp.";
+            "Món thuộc nhóm hàng gán cho trạm nào thì phiếu làm món in ra máy in của trạm đó. Dùng chung cho mọi máy; các máy order phải có máy in cùng tên.";
+        private const string StationScreenIntroText = " Trạm nhận bằng màn hình: mở trang KDS trên TV/máy tính bảng của bếp.";
         private const string StationAssignHintText =
             "Gán trạm cho nhóm hàng ở Danh mục nhóm mặt hàng ▸ Sửa nhóm.";
         private const string StationPrinterHintText =
@@ -77,7 +78,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _lblStationIntro.Font = _bodyFont;
             _lblStationIntro.Height = (int)(58 * s);
             _lblStationIntro.Padding = new Padding(0, 0, 0, (int)(4 * s));
-            _lblStationIntro.Text = StationIntroText;
+            _lblStationIntro.Text = StationIntroText + (FeatureGate.Has(FeaturePart.Bep) ? StationScreenIntroText : "");
 
             _lblStationAssignHint.Font = _smallFont;
             _lblStationAssignHint.Height = (int)(20 * s);
@@ -231,12 +232,14 @@ namespace Kazuko_FnB.UI.Dialogs
             for (int i = 0; i < _stationsData.Count; i++)
             {
                 KitchenStation st = _stationsData[i];
-                bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
+                bool hasScreen = FeatureGate.Has(FeaturePart.Bep);
+                KitchenDisplayMode shownMode = hasScreen ? st.DisplayMode : KitchenDisplayMode.Paper;
+                bool usesPaper = KdsRules.UsesPaper(shownMode);
                 StationLabelSetting lblCfg = null;
                 if (labelMap != null && !string.IsNullOrEmpty(st.Id))
                     labelMap.TryGetValue(st.Id, out lblCfg);
 
-                string modeText = KdsRules.StationModeLabel(st.DisplayMode);
+                string modeText = KdsRules.StationModeLabel(shownMode);
                 if (showMilkTeaLabels)
                 {
                     CupLabelOutputMode outMode = lblCfg != null ? lblCfg.OutputMode : CupLabelOutputMode.TicketOnly;
@@ -245,7 +248,8 @@ namespace Kazuko_FnB.UI.Dialogs
 
                 string printerText = !usesPaper
                     ? "—"
-                    : (string.IsNullOrWhiteSpace(st.PrinterName) && KitchenStationConstants.IsDefaultStation(st.Id)
+                    : (string.IsNullOrWhiteSpace(st.PrinterName)
+                        && (KitchenStationConstants.IsDefaultStation(st.Id) || (!hasScreen && KdsRules.UsesScreen(st.DisplayMode)))
                         ? KitchenStationConstants.WindowsDefaultPrinterLabel
                         : st.PrinterName);
                 if (showMilkTeaLabels && lblCfg != null && lblCfg.OutputMode == CupLabelOutputMode.LabelOnly
@@ -297,7 +301,7 @@ namespace Kazuko_FnB.UI.Dialogs
             bool has = idx >= 0 && idx < count;
             KitchenStation current = CurrentStation();
             bool isDefault = current != null && KitchenStationConstants.IsDefaultStation(current.Id);
-            bool canTestPrint = has && (current == null || KdsRules.UsesPaper(current.DisplayMode));
+            bool canTestPrint = has && (current == null || KdsRules.UsesPaper(current.DisplayMode) || !FeatureGate.Has(FeaturePart.Bep));
             if (_btnStationEdit != null) _btnStationEdit.Enabled = has;
             if (_btnStationDelete != null) _btnStationDelete.Enabled = has && !isDefault;
             if (_btnStationUp != null) _btnStationUp.Enabled = has && idx > 0;

@@ -69,6 +69,9 @@ namespace Kazuko_FnB.Services
             if (!isNew && !CanEdit)
                 return GiftVoucherSaveResult.Fail(GiftVoucherText.NoPermission);
 
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.KhuyenMai) : null;
+            if (planErr != null)
+                return GiftVoucherSaveResult.Fail(planErr);
             GiftVoucherSaveResult precheck = GiftVoucherRules.ValidateVoucher(row, false);
             if (!precheck.Ok)
                 return precheck;

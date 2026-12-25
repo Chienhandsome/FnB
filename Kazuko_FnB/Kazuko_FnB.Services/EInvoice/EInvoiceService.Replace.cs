@@ -78,6 +78,8 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public EInvoiceRecord Replace(string recordId, EInvoiceBuyer buyer, string reason, string storeName, UserSession actor)
         {
+            if (!FeatureGate.Has(FeaturePart.Hddt))
+                throw new EInvoiceException(FeatureGate.RequireMessage);
             if (string.IsNullOrWhiteSpace(reason))
                 throw new EInvoiceException("Nhập lý do thay thế.");
             EInvoiceIssuePreparation prep = PrepareReplace(recordId, storeName);

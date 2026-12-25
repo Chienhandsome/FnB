@@ -33,7 +33,8 @@ namespace Kazuko_FnB.Services
         {
             if (session == null)
                 return false;
-            return AppSession.Can(session, ProductQuickUpdateText.ViewBuyPriceFunctionName, RoleModes.View);
+            return FeatureGate.Has(FeaturePart.Kho)
+                && AppSession.Can(session, ProductQuickUpdateText.ViewBuyPriceFunctionName, RoleModes.View);
         }
 
         public ProductQuickUpdateContext LoadContext()
@@ -385,7 +386,8 @@ namespace Kazuko_FnB.Services
                 QuyDoi = effQuyDoi,
                 UnitId = effUnit,
                 BigUnitId = effBigUnit,
-                Lines = lines ?? new List<RecipeValidationLine>()
+                Lines = lines ?? new List<RecipeValidationLine>(),
+                RecipeHidden = !FeatureGate.Has(FeaturePart.Kho)
             });
             return vr.IsValid ? null : vr.Error;
         }

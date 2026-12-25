@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 using Kazuko_FnB.Theme;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -44,10 +45,15 @@ namespace Kazuko_FnB.UI.Dialogs
 
             AddSection("Khác", 394, 88, 372);
             PlaceRow("Ngày thành lập/sinh nhật", _birthday, 394, 108, 180, 186, 26, ref tab);
-            PlaceRow("Điểm tích lũy ban đầu", _points, 394, 140, 160, 206, 24, ref tab);
-            PlaceRow("Giá bán", _priceType, 394, 170, 160, 206, 24, ref tab);
-            PlaceRow("Thẻ trả trước", _prepaidCard, 394, 200, 160, 206, 24, ref tab);
-            PlaceRow("Ghi chú", _note, 394, 230, 160, 206, 52, ref tab);
+            // Phần chưa mua thì bỏ hàng, các hàng dưới dồn lên; giá trị đã lưu của khách giữ nguyên.
+            int y = 140;
+            if (PlaceRow("Điểm tích lũy ban đầu", _points, 394, y, 160, 206, 24, ref tab, FeatureGate.Has(FeaturePart.TichDiem)))
+                y += 30;
+            PlaceRow("Giá bán", _priceType, 394, y, 160, 206, 24, ref tab);
+            y += 30;
+            if (PlaceRow("Thẻ trả trước", _prepaidCard, 394, y, 160, 206, 24, ref tab, FeatureGate.Has(FeaturePart.TheTraTruoc)))
+                y += 30;
+            PlaceRow("Ghi chú", _note, 394, y, 160, 206, 52, ref tab);
 
             _lblError.SetBounds((int)(14 * s), (int)(288 * s), (int)(752 * s), (int)(24 * s));
             _lblError.TextAlign = ContentAlignment.MiddleLeft;
@@ -70,7 +76,7 @@ namespace Kazuko_FnB.UI.Dialogs
             Body.Controls.Add(lbl);
         }
 
-        private void PlaceRow(string caption, Control editor, int x, int y, int labelW, int editW, int h, ref int tabIndex)
+        private bool PlaceRow(string caption, Control editor, int x, int y, int labelW, int editW, int h, ref int tabIndex, bool visible = true)
         {
             float s = Dpi;
             var lbl = new Label
@@ -85,8 +91,11 @@ namespace Kazuko_FnB.UI.Dialogs
             lbl.SetBounds((int)(x * s), (int)(y * s), (int)(labelW * s), (int)(Math.Min(h, 24) * s));
             editor.SetBounds((int)((x + labelW + 4) * s), (int)(y * s), (int)(editW * s), (int)(h * s));
             editor.TabIndex = tabIndex++;
+            lbl.Visible = visible;
+            editor.Visible = visible;
             Body.Controls.Add(lbl);
             Body.Controls.Add(editor);
+            return visible;
         }
 
         protected override void ApplyDialogTheme()

@@ -22,7 +22,7 @@ namespace Kazuko_FnB.Services
         /// </summary>
         public static bool CanOfferAtPayment(string databasePath, string storeId)
         {
-            if (string.IsNullOrWhiteSpace(databasePath))
+            if (string.IsNullOrWhiteSpace(databasePath) || !FeatureGate.Has(FeaturePart.Hddt))
                 return false;
             try
             {

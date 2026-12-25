@@ -114,6 +114,11 @@ namespace Kazuko_FnB.UI.Dialogs
             };
         }
 
+        private readonly ThemedCheckBox _includeNeverExported = new ThemedCheckBox
+        {
+            Text = MaterialRegenConstants.IncludeNeverExportedLabel
+        };
+
         private void BuildBody(float s)
         {
             int outer = (int)(16 * s);
@@ -162,6 +167,12 @@ namespace Kazuko_FnB.UI.Dialogs
             _lblViewOnly.Font = _bodyFont;
             _lblViewOnly.SetBounds(outer, y, innerW, (int)(20 * s));
             Body.Controls.Add(_lblViewOnly);
+
+            // Cùng chỗ với dòng "chỉ xem": người chạy được thì thấy ô này, người chỉ xem thì thấy dòng kia.
+            _includeNeverExported.Font = _bodyFont;
+            _includeNeverExported.SetBounds(outer, y, innerW, (int)(22 * s));
+            _includeNeverExported.Visible = _service.CanRun && FeatureSet.Current().IsPackaged;
+            Body.Controls.Add(_includeNeverExported);
 
             y += (int)(24 * s);
             _progress.SetBounds(outer, y, innerW, (int)(18 * s));
@@ -270,7 +281,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 FromDate = fromDate,
                 ToDate = toDate,
                 StoreId = "",
-                StoreName = ""
+                StoreName = "",
+                IncludeNeverExported = _includeNeverExported.Visible && _includeNeverExported.Checked
             };
 
             _busy = true;

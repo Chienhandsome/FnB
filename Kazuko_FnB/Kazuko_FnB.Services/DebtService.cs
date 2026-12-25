@@ -113,6 +113,9 @@ namespace Kazuko_FnB.Services
                 return DebtCollectResult.Fail(DebtConstants.NoPermission);
             if (LicenseGate.IsBlocked)
                 return DebtCollectResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = FeatureRules.DenyCreate(FeaturePart.CongNo);
+            if (planErr != null)
+                return DebtCollectResult.Fail(planErr);
 
             decimal totalAmount;
             string validationError = DebtRules.ValidateCollectRequest(request, out totalAmount);

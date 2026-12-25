@@ -88,6 +88,8 @@ namespace Kazuko_FnB.Services
                 return VoucherSaveResult.Fail(VoucherConstants.NoPermission);
 
             VoucherRules.NormalizeLinks(row);
+            if (isNew)
+                FeatureRules.KeepDebtUnchanged(row);
             string requiredError = VoucherRules.ValidateRequiredFields(row);
             if (requiredError != null)
                 return VoucherSaveResult.Fail(requiredError);

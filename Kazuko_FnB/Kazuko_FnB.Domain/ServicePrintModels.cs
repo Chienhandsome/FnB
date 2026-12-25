@@ -252,6 +252,8 @@ namespace Kazuko_FnB.Domain
         public int Copies { get; set; }
         public bool PrinterMissing { get; set; }
         public string ErrorMessage { get; set; }
+        /// <summary>Lời nhắc sau khi in xong (trạm màn hình phải in ra máy in mặc định vì gói không có màn hình bếp).</summary>
+        public string Notice { get; set; }
         public List<string> DrinkTypeIds { get; set; }
         public List<KitchenPendingItem> Items { get; set; }
 

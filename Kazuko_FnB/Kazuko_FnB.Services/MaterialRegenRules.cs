@@ -98,6 +98,15 @@ namespace Kazuko_FnB.Services
             var sb = new StringBuilder();
             sb.Append(MaterialRegenConstants.DoneMessage);
 
+            if (result.SkippedBillCount > 0)
+            {
+                sb.Append("\r\nBỏ qua ")
+                  .Append(result.SkippedBillCount)
+                  .Append(" hóa đơn chưa từng trừ nguyên liệu. Muốn trừ cả các hóa đơn này, tích ô \"")
+                  .Append(MaterialRegenConstants.IncludeNeverExportedLabel)
+                  .Append("\" rồi chạy lại.");
+            }
+
             if (result.NegativeStockProductCount > 0)
             {
                 sb.Append("\r\nCó ")

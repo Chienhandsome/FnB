@@ -64,6 +64,10 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
+            // Trả lại tiền thẻ cho khách thì vẫn được làm ở mọi gói; chỉ nạp thêm mới cần phần Thẻ trả trước.
+            string planErr = isNew && row.Kind != VoucherKind.Expense ? FeatureRules.DenyCreate(FeaturePart.TheTraTruoc) : null;
+            if (planErr != null)
+                return VoucherSaveResult.Fail(planErr);
             if (isNew)
             {
                 bool allowed = row.Kind == VoucherKind.Expense ? CanWithdraw : CanTopUp;

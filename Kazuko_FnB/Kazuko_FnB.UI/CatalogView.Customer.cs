@@ -123,7 +123,8 @@ namespace Kazuko_FnB.UI
             AddCustomerColumn("c_email", "Email", 139, typeof(string), null, true);
             AddCustomerColumn("c_tax", "Mã số thuế", 139, typeof(string), null, true);
             AddCustomerColumn("c_emp", "Nhân viên", 78, typeof(string), null, true);
-            AddCustomerColumn("c_points", "Điểm tích lũy ban đầu", 105, typeof(int), "N0", true);
+            if (FeatureGate.Has(FeaturePart.TichDiem))
+                AddCustomerColumn("c_points", "Điểm tích lũy ban đầu", 105, typeof(int), "N0", true);
             AddCustomerColumn("c_birthday", "Ngày thành lập/sinh nhật", 80, typeof(DateTime), "dd/MM/yyyy", true);
             AddCustomerColumn("c_note", "Ghi chú", 150, typeof(string), null, false);
         }

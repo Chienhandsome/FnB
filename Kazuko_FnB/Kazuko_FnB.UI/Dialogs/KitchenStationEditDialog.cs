@@ -173,7 +173,10 @@ namespace Kazuko_FnB.UI.Dialogs
             y += step;
 
             // 4. Nhận món (In giấy / Màn hình / In + Màn hình)
-            AddLabel("Nhận món", leftPad, y, labelW, rowH);
+            // Gói không có màn hình bếp: ẩn hàng này, mọi trạm in giấy; chế độ đã đặt vẫn giữ trong CSDL.
+            bool hasScreen = FeatureGate.Has(FeaturePart.Bep);
+            if (hasScreen)
+                AddLabel("Nhận món", leftPad, y, labelW, rowH);
             _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.Paper));
             _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.Screen));
             _cboDisplayMode.Items.Add(KdsRules.StationModeLabel(KitchenDisplayMode.PaperAndScreen));
@@ -183,8 +186,10 @@ namespace Kazuko_FnB.UI.Dialogs
             modeFrame.SetBounds(editX, y, editW, rowH);
             modeFrame.TabIndex = 3;
             _frames.Add(modeFrame);
+            modeFrame.Visible = hasScreen;
             Body.Controls.Add(modeFrame);
-            y += step;
+            if (hasScreen)
+                y += step;
 
             // 5. Đang dùng
             _chkActive.SetBounds(editX, y, editW, (int)(28 * s));
@@ -242,7 +247,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         private void UpdatePaperFieldsState()
         {
-            bool usesPaper = KdsRules.UsesPaper(SelectedDisplayMode());
+            bool usesPaper = KdsRules.UsesPaper(SelectedDisplayMode()) || !FeatureGate.Has(FeaturePart.Bep);
             _cboPrinter.Enabled = usesPaper;
             _numCopies.Enabled = usesPaper;
             if (_lblCopiesHint != null)

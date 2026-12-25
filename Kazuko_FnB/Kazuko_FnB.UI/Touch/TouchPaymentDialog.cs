@@ -155,13 +155,13 @@ namespace Kazuko_FnB.UI.Touch
             _session = session;
             _ctx = context;
             _dateTransferConfirmed = dateTransferConfirmed;
-            _showPrepaidRow = SystemConfig.SuDungTheTraTruoc;
             _showPointsRow = SystemConfig.SuDungDiemTichLuyDeThanhToan;
             _showTransferRow = SystemConfig.CoThanhToanChuyenKhoan;
-            _showCouponRow = SystemConfig.CoThanhToanVoucher;
             _couponByCode = SystemConfig.LuaChonVoucherTuDanhSach;
             _showBankButtonConfig = SystemConfig.CoThanhToanThe || _showTransferRow;
             InitBillIds();
+            _showPrepaidRow = _service.ShowsPrepaidCard();
+            _showCouponRow = _service.ShowsVoucher(_billIds);
             InitEInvoiceVisibility();
 
             Text = "XÁC NHẬN THANH TOÁN";

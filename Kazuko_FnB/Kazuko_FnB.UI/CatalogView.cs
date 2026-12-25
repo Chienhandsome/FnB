@@ -1040,7 +1040,7 @@ namespace Kazuko_FnB.UI
             _canAdd = AppSession.Can(ProductText.FunctionName, RoleModes.Add);
             _canEdit = AppSession.Can(ProductText.FunctionName, RoleModes.Edit);
             _canRemove = AppSession.Can(ProductText.FunctionName, RoleModes.Remove);
-            _canViewBuyPrice = AppSession.Can("Xem giá nhập", RoleModes.View);
+            _canViewBuyPrice = FeatureGate.Has(FeaturePart.Kho) && AppSession.Can("Xem giá nhập", RoleModes.View);
             // BuildTree trước: BuildProductTable cần _nodes để tính đường đi nhóm.
             BuildTree(data);
             _trashShown = SupportsTreeTrash && IsTrashNodeSelected;

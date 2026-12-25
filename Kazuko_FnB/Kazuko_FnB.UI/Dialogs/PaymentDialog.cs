@@ -123,8 +123,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _showTransferRow = SystemConfig.CoThanhToanChuyenKhoan || (initPay != null && initPay.Transfer != 0m);
             // §3.7 & §7: ô Tài khoản hiện khi có ô thẻ HOẶC ô chuyển khoản (khác gốc chỉ hiện theo cờ chuyển khoản).
             _showBankRow = _showCardRow || _showTransferRow || (initPay != null && !string.IsNullOrEmpty(initPay.AccountId));
-            _showVoucherRow = SystemConfig.CoThanhToanVoucher || (initPay != null && (initPay.Voucher != 0m || !string.IsNullOrEmpty(initPay.VoucherId)));
-            _showPrepaidRow = SystemConfig.SuDungTheTraTruoc || (initPay != null && (initPay.PrepaidCard != 0m || !string.IsNullOrEmpty(initPay.PrepaidCardId)));
+            _showVoucherRow = _service.ShowsVoucher(_billIds) || (initPay != null && (initPay.Voucher != 0m || !string.IsNullOrEmpty(initPay.VoucherId)));
+            _showPrepaidRow = _service.ShowsPrepaidCard() || (initPay != null && (initPay.PrepaidCard != 0m || !string.IsNullOrEmpty(initPay.PrepaidCardId)));
             _showPointsRow = SystemConfig.SuDungDiemTichLuyDeThanhToan || (initPay != null && initPay.PointsMoney != 0m);
             _showDebtCheck = SystemConfig.ChoPhepKhachNo;
             _showOrderRow = SystemConfig.BatChucNangKiemSoatOrder || (initPay != null && !string.IsNullOrEmpty(initPay.OrderNumbers));
@@ -215,7 +215,8 @@ namespace Kazuko_FnB.UI.Dialogs
             AddRow(ref row, "Tiền hóa đơn:", _numTotalBills, null, s);
             if (_ctx.TotalDeposit != 0m)
                 AddRow(ref row, "Đặt trước:", _numDeposit, null, s);
-            AddRow(ref row, "Nợ cũ:", _numOldDebt, null, s);
+            if (FeatureGate.Has(FeaturePart.CongNo) || _customerState.OldDebt != 0m)
+                AddRow(ref row, "Nợ cũ:", _numOldDebt, null, s);
 
             _numNetDue.Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize + 1f, FontStyle.Bold);
             AddRow(ref row, "Phải thanh toán", _numNetDue, null, s).Font = new Font(ThemeManager.HeadingFontName, ThemeManager.BodyFontSize, FontStyle.Bold);

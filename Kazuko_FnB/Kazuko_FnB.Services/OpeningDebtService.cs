@@ -87,6 +87,12 @@ namespace Kazuko_FnB.Services
             if (!CanEdit(kind))
                 return OpeningDebtSaveResult.Fail(OpeningDebtConstants.NoPermission);
 
+            string planErr = kind == DebtPartyKind.Supplier
+                ? FeatureRules.DenyCreate(FeaturePart.CongNo, FeaturePart.Kho)
+                : FeatureRules.DenyCreate(FeaturePart.CongNo);
+            if (planErr != null)
+                return OpeningDebtSaveResult.Fail(planErr);
+
             string validationError = OpeningDebtRules.Validate(request);
             if (validationError != null)
                 return OpeningDebtSaveResult.Fail(validationError);

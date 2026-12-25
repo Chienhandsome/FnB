@@ -222,7 +222,7 @@
 
     var warnEl = el('pay-shortfall');
     if (shortfall > 0) {
-      warnEl.textContent = 'Khách trả thiếu ' + core().formatMoney(shortfall) + '. Ghi nợ chỉ làm tại quầy.';
+      warnEl.textContent = 'Khách trả thiếu ' + core().formatMoney(shortfall) + (pay.data.debtAtCounter ? '. Ghi nợ chỉ làm tại quầy.' : '. Khách phải trả đủ.');
       warnEl.classList.remove('hidden');
     } else if (pay.transfer > 0 && !pay.accountId) {
       warnEl.textContent = 'Mời bạn chọn tài khoản nhận chuyển khoản.';

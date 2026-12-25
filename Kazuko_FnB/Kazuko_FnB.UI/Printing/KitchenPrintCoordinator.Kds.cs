@@ -28,6 +28,23 @@ namespace Kazuko_FnB.UI.Printing
             return false;
         }
 
+        private static bool _planNoticeShown;
+
+        /// <summary>Báo một lần mỗi lần mở app: trạm màn hình đang in ra máy in mặc định. In tự động thì không bật hộp.</summary>
+        private static void ShowPlanNotice(
+            IWin32Window owner, KitchenPrintBatch batch, bool autoPrint, IPrintOutputHandler output, Action<string> recordMessage)
+        {
+            if (_planNoticeShown || string.IsNullOrEmpty(batch.Notice))
+                return;
+            if (!autoPrint)
+                output.ShowInfo(owner, batch.Notice);
+            else if (recordMessage != null)
+                recordMessage(batch.Notice);
+            else
+                return;
+            _planNoticeShown = true;
+        }
+
         private static string ResolveKdsDevice(TableService service)
         {
             if (service != null && !string.IsNullOrWhiteSpace(service.ActivityDevice))
@@ -159,6 +176,7 @@ namespace Kazuko_FnB.UI.Printing
                 else
                 {
                     LastPrintedBatchCount++;
+                    ShowPlanNotice(owner, batch, autoPrint, output, recordMessage);
                     if (usesScreen)
                         TrySendBatchToKds(databasePath, plan, batch, printedBy, device, ref firstKdsError);
                 }

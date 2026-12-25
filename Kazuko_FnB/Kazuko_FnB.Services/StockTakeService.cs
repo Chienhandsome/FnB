@@ -134,6 +134,8 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return StockTakeSaveResult.Fail(LicenseGate.BlockedMessage);
+            if (isNew && !FeatureGate.Has(FeaturePart.Kho))
+                return StockTakeSaveResult.Fail(FeatureGate.RequireMessage);
             if (isNew && !CanAdd)
                 return StockTakeSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)

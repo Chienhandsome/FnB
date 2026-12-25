@@ -254,6 +254,17 @@ namespace Kazuko_FnB.UI.Touch
                 null, null, null, _btnBackspace, _showTransferRow ? null : (Control)_btnBankAccount
             };
 
+            // Gói không có Công nợ: nợ cũ luôn là 0, bỏ cả hàng.
+            bool showOldDebt = FeatureGate.Has(FeaturePart.CongNo);
+            _rowCaptions[0].Visible = showOldDebt;
+            _lblOldDebtVal.Visible = showOldDebt;
+            if (!showOldDebt)
+            {
+                captions.RemoveAt(0);
+                vals.RemoveAt(0);
+                sides.RemoveAt(0);
+            }
+
             if (_showTransferRow)
             {
                 captions.Add(_lblTransferCaption);

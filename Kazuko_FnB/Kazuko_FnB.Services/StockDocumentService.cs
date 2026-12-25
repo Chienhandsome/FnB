@@ -108,6 +108,9 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return StockDocumentSaveResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.Kho) : null;
+            if (planErr != null)
+                return StockDocumentSaveResult.Fail(planErr);
             if (isNew && !CanAdd)
                 return StockDocumentSaveResult.Fail(PurchaseConstants.NoPermission);
             if (!isNew && !CanEdit)

@@ -71,6 +71,9 @@ namespace Kazuko_FnB.Services
                 return MaterialRegenPreview.Fail(serverOnly);
             if (!CanView)
                 return MaterialRegenPreview.Fail(MaterialRegenConstants.NoViewPermission);
+            FeatureSet parts = FeatureSet.Current();
+            if (!parts.Stock)
+                return MaterialRegenPreview.Fail(FeatureGate.RequireMessage);
             if (request == null)
                 return MaterialRegenPreview.Fail(MaterialRegenConstants.DateRequired);
 
@@ -91,14 +94,21 @@ namespace Kazuko_FnB.Services
 
                 int existingLines = 0;
                 int newLines = 0;
+                int neverExported = 0;
                 foreach (string billId in billIds)
                 {
-                    existingLines += MaterialRegenRepository.LoadExistingExportKeysIn(conn, null, billId).Count;
+                    int oldCount = MaterialRegenRepository.LoadExistingExportKeysIn(conn, null, billId).Count;
+                    existingLines += oldCount;
                     ServiceOrderHeader bill = ServiceOrderRepository.LoadBillIn(conn, null, billId);
                     if (bill == null)
                         continue;
                     NormalizeLineWarehouses(bill);
                     List<MaterialExportItem> exports = ServicePaymentRepository.ComputeMaterialExportsIn(conn, null, bill);
+                    if (SkipsBill(parts, request, oldCount, exports.Count))
+                    {
+                        neverExported++;
+                        continue;
+                    }
                     newLines += exports.Count;
                 }
 
@@ -109,7 +119,8 @@ namespace Kazuko_FnB.Services
                     ToDate = to,
                     EligibleBillCount = billIds.Count,
                     ExistingExportLineCount = existingLines,
-                    NewExportLineCount = newLines
+                    NewExportLineCount = newLines,
+                    NeverExportedBillCount = neverExported
                 };
             });
         }
@@ -129,6 +140,9 @@ namespace Kazuko_FnB.Services
                 return MaterialRegenResult.Fail(serverOnly);
             if (!CanRun)
                 return MaterialRegenResult.Fail(MaterialRegenConstants.NoPermission);
+            FeatureSet parts = FeatureSet.Current();
+            if (!parts.Stock)
+                return MaterialRegenResult.Fail(FeatureGate.RequireMessage);
             if (request == null)
                 return MaterialRegenResult.Fail(MaterialRegenConstants.DateRequired);
 
@@ -143,6 +157,7 @@ namespace Kazuko_FnB.Services
             int processedBills = 0;
             int deletedLines = 0;
             int insertedLines = 0;
+            int skippedBills = 0;
             int negStockCount = 0;
             List<string> negSampleNames = new List<string>();
 
@@ -170,6 +185,11 @@ namespace Kazuko_FnB.Services
                     {
                         NormalizeLineWarehouses(bill);
                         List<MaterialExportItem> exports = ServicePaymentRepository.ComputeMaterialExportsIn(conn, tx, bill);
+                        if (SkipsBill(parts, request, oldKeys.Count, exports.Count))
+                        {
+                            skippedBills++;
+                            exports.Clear();
+                        }
                         ServicePaymentRepository.DeleteOldMaterialExportsIn(conn, tx, bill.Id);
                         foreach (MaterialExportItem exp in exports)
                         {
@@ -230,6 +250,7 @@ namespace Kazuko_FnB.Services
                 ProcessedBillCount = processedBills,
                 DeletedLineCount = deletedLines,
                 InsertedLineCount = insertedLines,
+                SkippedBillCount = skippedBills,
                 NegativeStockProductCount = negStockCount,
                 CostWarning = costWarning
             };
@@ -237,6 +258,12 @@ namespace Kazuko_FnB.Services
                 result.NegativeStockSampleNames.AddRange(negSampleNames);
             result.Message = MaterialRegenRules.BuildResultMessage(result);
             return result;
+        }
+
+        /// <summary>Hóa đơn chưa từng trừ nguyên liệu: với key bán theo gói, chỉ trừ khi người dùng chọn rõ.</summary>
+        private static bool SkipsBill(FeatureSet parts, MaterialRegenRequest request, int oldLines, int newLines)
+        {
+            return parts.IsPackaged && !request.IncludeNeverExported && oldLines == 0 && newLines > 0;
         }
 
         /// <summary>Đảm bảo dòng bán có DKHOHANGID rỗng ("") quy về null để ComputeMaterialExportsIn dùng kho của khu vực bàn (bill.WarehouseId).</summary>

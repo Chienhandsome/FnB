@@ -84,6 +84,9 @@ namespace Kazuko_FnB.Services
             if (!isNew && !CanEdit)
                 return PrepaidCardSaveResult.Fail(PrepaidCardText.NoPermission);
 
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.TheTraTruoc) : null;
+            if (planErr != null)
+                return PrepaidCardSaveResult.Fail(planErr);
             PrepaidCardSaveResult precheck = PrepaidCardRules.ValidateCard(row, false);
             if (!precheck.Ok)
                 return precheck;

@@ -82,6 +82,9 @@ namespace Kazuko_FnB.Services
             if (!CanEdit)
                 return OpeningStockSaveResult.Fail(OpeningStockConstants.NoPermission);
 
+            string planErr = FeatureRules.DenyCreate(FeaturePart.Kho);
+            if (planErr != null)
+                return OpeningStockSaveResult.Fail(planErr);
             string validationError = OpeningStockRules.Validate(request);
             if (validationError != null)
                 return OpeningStockSaveResult.Fail(validationError);

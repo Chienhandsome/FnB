@@ -51,6 +51,7 @@ namespace Kazuko_FnB.UI.Dialogs
         private string _original = "";
 
         private readonly bool _canViewPrice;
+        private readonly bool _hasStock;
         private readonly bool _canViewSellHistory;
         private readonly bool _canRemove;
 
@@ -162,7 +163,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _rowIndex = rowIds == null ? -1 : rowIds.IndexOf(productId ?? "");
             _isNew = string.IsNullOrEmpty(productId);
 
-            _canViewPrice = AppSession.Can("Xem giá nhập", RoleModes.View);
+            _hasStock = FeatureGate.Has(FeaturePart.Kho);
+            _canViewPrice = _hasStock && AppSession.Can("Xem giá nhập", RoleModes.View);
             _canViewSellHistory = AppSession.Can("Hóa đơn bán hàng", RoleModes.View);
             _canRemove = AppSession.Can(ProductText.FunctionName, RoleModes.Remove);
             // Chỉ có Xem (không Sửa, không Thêm) → mở dialog ở chế độ chỉ đọc (mục 4, mặc định tạm Q13).
@@ -182,7 +184,8 @@ namespace Kazuko_FnB.UI.Dialogs
             BuildOtherTab();
             _tabs.Font = AppFonts.Body(10f);
             _tabs.TabPages.Add(_tabInfo);
-            _tabs.TabPages.Add(_tabRecipe);
+            if (_hasStock)
+                _tabs.TabPages.Add(_tabRecipe);
             _tabs.TabPages.Add(_tabOther);
             _tabs.Dock = DockStyle.Fill;
             Body.Controls.Add(_tabs);
@@ -201,6 +204,8 @@ namespace Kazuko_FnB.UI.Dialogs
             UpdateSaveButtons();
             UpdateNavButtons();
             _original = Snapshot();
+            if (!_hasStock)
+                UpdateSaveButtons(); // không có lưới định lượng làm mới nút Lưu sau khi nạp
 
             KeyDown += OnKeyDown;
             Load += delegate { FitTabContent(); };
@@ -584,6 +589,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _btnBuyHistory.Visible = showPrice && !_isNew;
 
             _btnSellHistory.Visible = _canViewSellHistory && !_isNew;
+            _lblMinStock.Visible = _hasStock;
+            _numMinStock.Visible = _hasStock;
 
             if (ro)
             {
@@ -1183,7 +1190,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 QuyDoi = _row.QuyDoi ?? 0m,
                 UnitId = _row.UnitId,
                 BigUnitId = _row.BigUnitId,
-                Lines = ToValidationLines(lines)
+                Lines = ToValidationLines(lines),
+                RecipeHidden = !_hasStock
             };
             ProductValidationResult vr = ProductRules.ValidateBeforeSave(input);
             if (!vr.IsValid)

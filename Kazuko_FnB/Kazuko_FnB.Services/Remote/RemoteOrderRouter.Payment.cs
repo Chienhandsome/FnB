@@ -32,7 +32,7 @@ namespace Kazuko_FnB.Services.Remote
 
         private static string FormatShortfallMessage(decimal shortfall)
         {
-            return "Khách trả thiếu " + NumberInput.FormatForDisplay(shortfall, 2, true) + ". Ghi nợ chỉ làm tại quầy.";
+            return "Khách trả thiếu " + NumberInput.FormatForDisplay(shortfall, 2, true) + (FeatureGate.Has(FeaturePart.CongNo) ? ". Ghi nợ chỉ làm tại quầy." : ". Khách phải trả đủ.");
         }
 
         private DateTime GetPaymentServerDate()
@@ -169,6 +169,7 @@ namespace Kazuko_FnB.Services.Remote
                 totalBills = ctx.TotalBills,
                 totalDeposit = ctx.TotalDeposit,
                 amountDue = amountDue,
+                debtAtCounter = FeatureGate.Has(FeaturePart.CongNo),
                 allowTransfer = SystemConfig.CoThanhToanChuyenKhoan,
                 bankAccounts = bankDtos,
                 requirePrint = SystemConfig.BatBuocInKhiThanhToan,

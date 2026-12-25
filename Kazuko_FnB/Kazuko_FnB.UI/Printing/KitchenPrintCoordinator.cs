@@ -366,7 +366,8 @@ namespace Kazuko_FnB.UI.Printing
             {
                 IList<string> installed = installedPrintersOverride ?? LoadInstalledPrinters();
                 bool missing;
-                printer = KitchenPrintRules.ResolveStationPrinter(station, installed, defaultWin, out missing, out errorMessage);
+                printer = KitchenPrintRules.ResolveStationPrinter(
+                    FeatureRules.StationForPlan(station, installed, defaultWin, out errorMessage), installed, defaultWin, out missing, out errorMessage);
                 if (missing || string.IsNullOrEmpty(printer))
                     return false;
             }

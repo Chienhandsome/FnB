@@ -1565,6 +1565,9 @@
     <Compile Include="Dialogs\PhieuThuDialog.ObjectTypeRow.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\PhieuThuDialog.Features.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\PhieuThuDialog.CatalogLink.cs">
       <SubType>Form</SubType>
     </Compile>

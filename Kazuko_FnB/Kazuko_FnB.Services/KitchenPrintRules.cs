@@ -383,7 +383,8 @@ namespace Kazuko_FnB.Services
 
             for (int i = 0; i < activeStations.Count; i++)
             {
-                KitchenStation st = activeStations[i];
+                string notice;
+                KitchenStation st = FeatureRules.StationForPlan(activeStations[i], installedMap.Keys, defaultWindowsPrinter, out notice);
                 List<KitchenPendingItem> items;
                 if (!buckets.TryGetValue(st.Id, out items) || items.Count == 0)
                     continue;
@@ -404,6 +405,7 @@ namespace Kazuko_FnB.Services
                     Copies = Math.Max(1, Math.Min(5, st.Copies)),
                     PrinterMissing = printerMissing,
                     ErrorMessage = err,
+                    Notice = printerMissing ? null : notice,
                     Items = items
                 });
             }

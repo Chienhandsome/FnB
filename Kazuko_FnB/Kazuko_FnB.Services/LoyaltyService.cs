@@ -106,6 +106,9 @@ namespace Kazuko_FnB.Services
             if (isNew ? !CanAdd : !CanEdit)
                 return LoyaltySaveResult.Fail(LoyaltyConstants.NoPermission);
 
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.TichDiem) : null;
+            if (planErr != null)
+                return LoyaltySaveResult.Fail(planErr);
             LoyaltySaveResult valid = LoyaltyRules.ValidateVoucher(row);
             if (!valid.Ok)
                 return valid;

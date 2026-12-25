@@ -72,6 +72,9 @@ namespace Kazuko_FnB.Services
             bool isNew = string.IsNullOrEmpty(row.Id);
             if (isNew && LicenseGate.IsBlocked)
                 return VoucherSaveResult.Fail(LicenseGate.BlockedMessage);
+            string planErr = isNew ? FeatureRules.DenyCreate(FeaturePart.NhanSu) : null;
+            if (planErr != null)
+                return VoucherSaveResult.Fail(planErr);
             row.Kind = VoucherKind.Expense;
             row.IsAdvance = false; // Ghi LATAMUNG = 0 (không phải tạm ứng).
             row.ObjectType = PhieuThuRules.Employee;
