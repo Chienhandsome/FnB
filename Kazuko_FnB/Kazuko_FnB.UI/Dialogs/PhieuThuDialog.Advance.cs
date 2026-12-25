@@ -100,8 +100,8 @@ namespace Kazuko_FnB.UI.Dialogs
                 DateTime defaultDate = (_advanceMonthLimit != null
                     && _advanceMonthLimit.Month >= 1 && _advanceMonthLimit.Month <= 12
                     && _advanceMonthLimit.Year > 0)
-                    ? PayrollPayoutRules.DefaultPayoutDate(_advanceMonthLimit.Year, _advanceMonthLimit.Month, DateTime.Today)
-                    : DateTime.Today;
+                    ? PayrollPayoutRules.DefaultPayoutDate(_advanceMonthLimit.Year, _advanceMonthLimit.Month, ServerClock.Today)
+                    : ServerClock.Today;
                 _date.Value = defaultDate;
                 ApplyAutoNumber(defaultDate);
                 _number.ReadOnly = _readOnly;

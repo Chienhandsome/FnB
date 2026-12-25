@@ -224,7 +224,7 @@ namespace Kazuko_FnB.UI
             _dtDate.Width = (int)(138 * s);
             _dtDate.Height = (int)(34 * s);
             _dtDate.Margin = new Padding(0, 0, (int)(14 * s), 0);
-            _dtDate.Value = OpeningStockRules.DefaultOpeningDate(DateTime.Today);
+            _dtDate.Value = OpeningStockRules.DefaultOpeningDate(ServerClock.Today);
             flow.Controls.Add(_dtDate);
 
             AddInlineLabel(flow, "Tìm kiếm", s);

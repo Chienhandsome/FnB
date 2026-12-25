@@ -3,6 +3,8 @@ using System.IO;
 using System.Threading;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -141,6 +143,8 @@ namespace Kazuko_FnB.Services
         /// <summary>Tạo mới CSDL từ TEMPLATE.FDB (không ghi đè tệp đã có, không đổi kết nối hiện tại).</summary>
         public DatabaseOperationResult CreateNewDatabase(string rawTargetPath)
         {
+            if (SharedShop.IsClient)
+                return DatabaseOperationResult.Fail(SharedShop.ServerOnlyMessage);
             string target = EnsureExtension(rawTargetPath, ".fdb");
             if (string.IsNullOrWhiteSpace(target))
                 return DatabaseOperationResult.Fail("Chưa chọn tên tệp cơ sở dữ liệu.");
@@ -158,15 +162,17 @@ namespace Kazuko_FnB.Services
             string err = _databaseService.CreateFromTemplate(fullTarget);
             if (err != null)
                 return DatabaseOperationResult.Fail(err);
-            string warning = _databaseService.LastWarning;
-            return DatabaseOperationResult.Ok(
-                string.IsNullOrEmpty(warning) ? CreateSuccessMessage : CreateSuccessMessage + Environment.NewLine + warning,
-                fullTarget);
+            string warning = AppFoodBackupCompanion.Join(
+                _databaseService.LastWarning,
+                MilkTeaSampleCatalog.TrySeedForNewDatabase(fullTarget));
+            return DatabaseOperationResult.Ok(WithNote(CreateSuccessMessage, warning), fullTarget);
         }
 
         /// <summary>Sao lưu CSDL đang mở ra tệp .gbk (hoặc đường dẫn tệp tạm chính xác khi ensureGbkExtension = false).</summary>
         public DatabaseOperationResult Backup(string sourceDatabasePath, string rawBackupPath, bool ensureGbkExtension = true)
         {
+            if (DataLocation.IsRemotePath(sourceDatabasePath))
+                return DatabaseOperationResult.Fail(SharedShop.ServerOnlyMessage);
             if (string.IsNullOrWhiteSpace(sourceDatabasePath) || !File.Exists(sourceDatabasePath))
                 return DatabaseOperationResult.Fail("Không tìm thấy cơ sở dữ liệu đang sử dụng để sao lưu.");
 
@@ -217,6 +223,9 @@ namespace Kazuko_FnB.Services
         {
             normalizedTargetPath = "";
             targetAlreadyExists = false;
+            string serverOnly = SharedShop.ServerOnly(activeDatabasePath);
+            if (serverOnly != null)
+                return serverOnly;
 
             string target = EnsureExtension(rawTargetPath, ".fdb");
             if (string.IsNullOrWhiteSpace(target))
@@ -245,12 +254,14 @@ namespace Kazuko_FnB.Services
         /// <summary>
         /// Khôi phục tệp .gbk ra tệp .fdb.
         /// Chặn đích trùng CSDL đang mở; nếu tạo mới mà lỗi thì xóa tệp đích dở dang.
+        /// <paramref name="moveClients"/>: ngắt máy con trong lúc phục hồi, xong thì cho máy con vào dữ liệu vừa phục hồi.
         /// </summary>
         public DatabaseOperationResult Restore(
             string rawBackupPath,
             string rawTargetPath,
             string activeDatabasePath,
-            bool allowOverwrite)
+            bool allowOverwrite,
+            bool moveClients = false)
         {
             if (string.IsNullOrWhiteSpace(rawBackupPath))
                 return DatabaseOperationResult.Fail("Chưa chọn tệp sao lưu.");
@@ -276,15 +287,27 @@ namespace Kazuko_FnB.Services
 
             if (targetExistedBefore && !allowOverwrite)
                 return DatabaseOperationResult.Fail(RestoreOverwriteConfirmMessage);
+            if (moveClients && !ClientRegistry.CanMoveTo(fullTarget))
+                return DatabaseOperationResult.Fail("Muốn máy con dùng dữ liệu vừa khôi phục thì tệp khôi phục phải nằm trong thư mục "
+                    + KazukoConnection.Served.Folder + ".");
 
+            ClientPause pause = null;
             try
             {
+                if (moveClients)
+                    pause = ClientPause.Begin(activeDatabasePath);
                 _backupRepo.Restore(fullBackup, fullTarget, targetExistedBefore);
                 string note = AppFoodBackupCompanion.Join(
                     AppFoodBackupCompanion.Join(
-                        EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
-                        AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)),
-                    KitchenStationBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
+                        AppFoodBackupCompanion.Join(
+                            EInvoiceBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                            AppFoodBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget)),
+                        AppFoodBackupCompanion.Join(
+                            KitchenStationBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget),
+                            ClientBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget))),
+                    MilkTeaBackupCompanion.Restore(_backupRepo, fullBackup, fullTarget));
+                if (moveClients)
+                    ClientRegistry.MoveTo(fullTarget);
                 return DatabaseOperationResult.Ok(WithNote(RestoreSuccessMessage, note), fullTarget);
             }
             catch (Exception ex)
@@ -294,16 +317,25 @@ namespace Kazuko_FnB.Services
                     TryDeletePartialFile(fullTarget);
                 return DatabaseOperationResult.Fail(ShortErrorMessage("Khôi phục cơ sở dữ liệu không thành công", ex));
             }
+            finally
+            {
+                if (pause != null)
+                    pause.Dispose();
+            }
         }
 
-        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood, Trạm chế biến) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
+        /// <summary>Sao lưu các file kèm (HĐĐT, AppFood, Trạm chế biến, danh sách máy con, Trà sữa) theo bản sao lưu chính đã có tên cuối (dùng cho sao lưu tự động).</summary>
         public string BackupEInvoiceCompanion(string sourceDatabasePath, string mainBackupPath)
         {
             return AppFoodBackupCompanion.Join(
                 AppFoodBackupCompanion.Join(
-                    EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
-                    AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)),
-                KitchenStationBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
+                    AppFoodBackupCompanion.Join(
+                        EInvoiceBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                        AppFoodBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath)),
+                    AppFoodBackupCompanion.Join(
+                        KitchenStationBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath),
+                        ClientBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath))),
+                MilkTeaBackupCompanion.Backup(_backupRepo, sourceDatabasePath, mainBackupPath));
         }
 
         private static string WithNote(string message, string note)

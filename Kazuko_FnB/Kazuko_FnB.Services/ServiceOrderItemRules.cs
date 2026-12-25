@@ -146,13 +146,33 @@ namespace Kazuko_FnB.Services
                 if (q.Length > 0)
                 {
                     bool hit = CatalogRepository.Fold(item.Name ?? "").IndexOf(q, StringComparison.Ordinal) >= 0
-                        || CatalogRepository.Fold(item.Code ?? "").IndexOf(q, StringComparison.Ordinal) >= 0;
+                        || CatalogRepository.Fold(item.Code ?? "").IndexOf(q, StringComparison.Ordinal) >= 0
+                        || MatchesMilkTeaSizeSearch(item, q);
                     if (!hit)
                         continue;
                 }
                 result.Add(item);
             }
             return result;
+        }
+
+        private static bool MatchesMilkTeaSizeSearch(ServiceMenuItem item, string foldedQuery)
+        {
+            if (item == null || item.MilkTeaSizes == null || item.MilkTeaSizes.Count == 0)
+                return false;
+            for (int i = 0; i < item.MilkTeaSizes.Count; i++)
+            {
+                MilkTeaSizeMenuEntry sz = item.MilkTeaSizes[i];
+                if (sz == null)
+                    continue;
+                if (CatalogRepository.Fold(sz.Name ?? "").IndexOf(foldedQuery, StringComparison.Ordinal) >= 0
+                    || CatalogRepository.Fold(sz.Code ?? "").IndexOf(foldedQuery, StringComparison.Ordinal) >= 0
+                    || CatalogRepository.Fold(sz.SizeName ?? "").IndexOf(foldedQuery, StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>

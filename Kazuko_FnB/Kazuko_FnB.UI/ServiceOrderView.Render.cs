@@ -37,6 +37,8 @@ namespace Kazuko_FnB.UI
 
         private void RenderCurrentBill(string selectLineId = null)
         {
+            SyncCounterContext();
+            EnsureMilkTeaGridHook();
             _updatingUi = true;
             try
             {
@@ -69,6 +71,8 @@ namespace Kazuko_FnB.UI
                     int selectIdx = -1;
                     foreach (ServiceOrderLine l in _currentBill.Lines)
                     {
+                        if (IsHiddenMilkTeaToppingRow(l))
+                            continue;
                         _displayedLines.Add(l);
                         string nameCell = ServiceOrderItemRules.FormatLineDisplayName(l);
                         string qtyCell = NumberInput.FormatForDisplay(l.Quantity, 2, true);
@@ -80,6 +84,7 @@ namespace Kazuko_FnB.UI
                         int idx = _detailGrid.Rows.Add(nameCell, l.UnitName ?? "", qtyCell, priceCell, discCell, amtCell, noteCell);
                         _detailGrid.Rows[idx].Tag = l;
                         ApplyLineRowStyle(_detailGrid.Rows[idx], l);
+                        ApplyMilkTeaCupRowLayout(_detailGrid.Rows[idx], l);
                         if (!string.IsNullOrEmpty(selectLineId) && string.Equals(l.Id, selectLineId, StringComparison.Ordinal))
                             selectIdx = idx;
                     }
@@ -110,6 +115,7 @@ namespace Kazuko_FnB.UI
                         _tableMap.UpdateTableBillTotal(targetTableId, _currentBill.TongCong);
                     }
                 }
+                UpdateCounterHeaderDisplay();
             }
             finally { _updatingUi = false; }
 
@@ -174,6 +180,7 @@ namespace Kazuko_FnB.UI
             _numPhiDichVu.Enabled = canFee;
 
             _numTileThue.Enabled = hasBill && _canViewPrice && SystemConfig.CoThueSuat;
+            UpdateCounterControlStates();
         }
 
         private ServiceOrderLine SelectedParentLine()

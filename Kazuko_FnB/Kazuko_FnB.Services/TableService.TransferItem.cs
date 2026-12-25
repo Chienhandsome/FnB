@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -38,6 +39,7 @@ namespace Kazuko_FnB.Services
             bool inDrink = SystemConfig.InDoUong;
             bool inService = SystemConfig.InDichVu;
             bool inOther = SystemConfig.InDoKhac;
+            HashSet<string> milkTeaSizeIds = LoadDeclaredMilkTeaSizeIds();
 
             TableTransferResult outcome = null;
             string kdsDstBillName = null;
@@ -136,10 +138,12 @@ namespace Kazuko_FnB.Services
                 List<ServiceOrderLine> comboChildren = string.IsNullOrEmpty(rawLine.ComboId)
                     ? new List<ServiceOrderLine>()
                     : srcBill.Lines.FindAll(l => string.Equals(l.ComboParentId, rawLine.ComboId, StringComparison.Ordinal));
+                bool isCupWithToppings = MilkTeaLineRules.IsCupWithToppings(rawLine, srcBill.Lines);
 
                 AdjustKitchenTransferForLineIn(
                     conn, tx, srcBill.Id, dstBill.Id, rawLine, comboChildren,
-                    remainingQty, moveQty, kitchenEnabled, inFood, inDrink, inService, inOther, actor.UserId, now);
+                    remainingQty, moveQty, kitchenEnabled, inFood, inDrink, inService, inOther, actor.UserId, now,
+                    isCupWithToppings, milkTeaSizeIds);
 
                 if (moveAll)
                 {
@@ -201,7 +205,7 @@ namespace Kazuko_FnB.Services
                 kdsDstBillName = dstBill.Name;
                 kdsDstTableName = dstTable.Name;
                 kdsDstAreaName = dstTable.AreaName;
-                if (comboChildren.Count > 0)
+                if (!isCupWithToppings && comboChildren.Count > 0)
                 {
                     for (int i = 0; i < comboChildren.Count; i++)
                     {
@@ -343,12 +347,14 @@ namespace Kazuko_FnB.Services
             bool inService,
             bool inOther,
             string actorId,
-            DateTime now)
+            DateTime now,
+            bool isCupWithToppings = false,
+            HashSet<string> milkTeaSizeIds = null)
         {
             if (!kitchenEnabled)
                 return;
 
-            if (comboChildren != null && comboChildren.Count > 0)
+            if (!isCupWithToppings && comboChildren != null && comboChildren.Count > 0)
             {
                 foreach (ServiceOrderLine child in comboChildren)
                 {
@@ -368,7 +374,11 @@ namespace Kazuko_FnB.Services
             }
 
             bool drinkOn = TableTransferRules.IsDrinkTypeKitchenEnabled(parentLine.DrinkTypeId, inFood, inDrink, inService, inOther);
-            decimal parentPrinted = ServiceOrderRepository.GetPrintedKitchenQtyIn(conn, tx, srcBillId, parentLine.ItemName);
+            bool matchByNote = isCupWithToppings
+                || (milkTeaSizeIds != null && !string.IsNullOrEmpty(parentLine.ProductId) && milkTeaSizeIds.Contains(parentLine.ProductId));
+            decimal parentPrinted = matchByNote
+                ? ServiceOrderRepository.GetPrintedKitchenQtyByNoteIn(conn, tx, srcBillId, parentLine.ItemName, parentLine.Note)
+                : ServiceOrderRepository.GetPrintedKitchenQtyIn(conn, tx, srcBillId, parentLine.ItemName);
             decimal parentDiff = TableTransferRules.CalcKitchenTransferDiff(
                 parentPrinted, remainingParentQty, movedParentQty, true, drinkOn);
             if (parentDiff > 0m)

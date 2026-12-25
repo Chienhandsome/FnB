@@ -247,8 +247,8 @@ namespace Kazuko_FnB.Data
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
                 SoHd = DbHelper.Int(r["SOHD"]),
-                Ngay = ReadDateTime(r["NGAY"]) ?? DateTime.Today,
-                BatDau = ReadDateTime(r["BATDAU"]) ?? DateTime.Now,
+                Ngay = ReadDateTime(r["NGAY"]) ?? ServerClock.Today,
+                BatDau = ReadDateTime(r["BATDAU"]) ?? ServerClock.Now,
                 TableId = DbHelper.Str(r["DBANID"]) ?? "",
                 TableName = DbHelper.Str(r["TABLENAME"]) ?? "",
                 AreaId = DbHelper.Str(r["AREAID"]) ?? "",
@@ -300,7 +300,9 @@ namespace Kazuko_FnB.Data
                 "LEFT JOIN DNHOMMATHANG G ON G.ID = M.DNHOMMATHANGID " +
                 "LEFT JOIN DDONVITINH U ON U.ID = D.DDONVITINHID " +
                 "WHERE D.TDONHANGID = @B AND COALESCE(D.XUATVATTU, 0) = 0 " +
-                "ORDER BY D.TIMECREATED, D.ID",
+                // Dòng cha và món con ghi cùng giờ: gom theo combo, cha đứng trước, rồi mới tới ID (ngẫu nhiên).
+                "ORDER BY D.TIMECREATED, COALESCE(NULLIF(D.COMBOPARENTID, ''), NULLIF(D.COMBOID, ''), D.ID), " +
+                "CASE WHEN COALESCE(D.COMBOPARENTID, '') = '' THEN 0 ELSE 1 END, D.ID",
                 "@B", billId);
 
             var list = new List<ServiceOrderLine>(dt.Rows.Count);

@@ -9,11 +9,11 @@ using Kazuko_FnB.Data;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Kivaro FnB")]
+[assembly: AssemblyTitle(AppBrand.Name)]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Kivaro")]
-[assembly: AssemblyProduct("Kivaro FnB")]
+[assembly: AssemblyProduct(AppBrand.Name)]
 [assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

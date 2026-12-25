@@ -148,7 +148,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _row = RewardPenaltyRow.NewDefault();
             try
             {
-                _row.Name = _service.GenerateNumber(DateTime.Today);
+                _row.Name = _service.GenerateNumber(ServerClock.Today);
             }
             catch (DataAccessException)
             {
@@ -185,8 +185,8 @@ namespace Kazuko_FnB.UI.Dialogs
             try
             {
                 _number.Text = _row.Name ?? "";
-                DateTime d = _row.Date == DateTime.MinValue ? DateTime.Today : _row.Date.Date;
-                if (d.Year < 1753 || d.Year > 9998) d = DateTime.Today;
+                DateTime d = _row.Date == DateTime.MinValue ? ServerClock.Today : _row.Date.Date;
+                if (d.Year < 1753 || d.Year > 9998) d = ServerClock.Today;
                 _date.Value = d;
                 _employee.SelectId(string.IsNullOrEmpty(_row.EmployeeId) ? null : _row.EmployeeId);
                 _bonus.Value = ClampAmount(_row.Bonus);

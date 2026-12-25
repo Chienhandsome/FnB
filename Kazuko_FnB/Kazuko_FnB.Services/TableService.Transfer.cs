@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -353,6 +355,16 @@ namespace Kazuko_FnB.Services
 
                 bool isOpen = product.ProductTypeId == ProductRules.TypeOpen;
                 decimal areaPrice = OrderCalculator.ResolveAreaPrice(product, targetAreaPriceLevelId);
+                List<ServiceOrderLine> toppings = MilkTeaLineRules.ToppingsOf(line, bill.Lines);
+                for (int ti = 0; ti < toppings.Count; ti++)
+                {
+                    ServiceOrderLine topLine = toppings[ti];
+                    if (string.IsNullOrEmpty(topLine.ProductId) || topLine.ComboQty <= 0m)
+                        continue;
+                    ServiceMenuItem topProduct = ServiceOrderRepository.LoadProductIn(conn, tx, topLine.ProductId);
+                    if (topProduct != null)
+                        areaPrice += OrderCalculator.ResolveAreaPrice(topProduct, targetAreaPriceLevelId) * topLine.ComboQty;
+                }
                 decimal newPrice = TableTransferRules.ResolveTransferredUnitPrice(
                     line.UnitPrice, areaPrice, priceMode, isOpen, product.PriceByTime);
 

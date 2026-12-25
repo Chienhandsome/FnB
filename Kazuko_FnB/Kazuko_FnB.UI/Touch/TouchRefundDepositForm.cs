@@ -45,7 +45,7 @@ namespace Kazuko_FnB.UI.Touch
             _banks = bankAccounts ?? new List<LookupItem>();
             try { _reasons = service.LoadExpenseReasons().ToList(); }
             catch { _reasons = new List<LookupItem>(); }
-            _refundDate = payment.PaymentDate == DateTime.MinValue ? DateTime.Today : payment.PaymentDate.Date;
+            _refundDate = payment.PaymentDate == DateTime.MinValue ? ServerClock.Today : payment.PaymentDate.Date;
 
             AddMessage("Khách đã đặt trước dư cho hóa đơn " + payment.PaidBillNames + ". Lưu để trừ đúng quỹ tiền.");
             if (!string.IsNullOrWhiteSpace(payment.RefundDepositWarning))
@@ -113,7 +113,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void PickDate()
         {
-            DateTime? picked = TouchDatePickerDialog.Ask(this, _refundDate, DateTime.Today);
+            DateTime? picked = TouchDatePickerDialog.Ask(this, _refundDate, ServerClock.Today);
             if (!picked.HasValue)
                 return;
             _refundDate = picked.Value.Date;

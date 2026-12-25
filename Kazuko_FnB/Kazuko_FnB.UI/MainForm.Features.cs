@@ -71,6 +71,11 @@ namespace Kazuko_FnB.UI
             QuickAccessView oldHome = _home;
             CreateHome();
             _home.Visible = _tabs.SelectedKey == HomeKey;
+            if (_home.Visible)
+                _home.BringToFront();
+            if (_activeView == oldHome)
+                _activeView = _home;
+            _shownViews.Remove(oldHome);
             _content.Controls.Remove(oldHome);
             oldHome.Dispose();
             ApplyFormTheme();

@@ -45,6 +45,7 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Security" />
+    <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
@@ -145,6 +146,23 @@
     <Compile Include="DeveloperGate.cs" />
     <Compile Include="CustomerRules.cs" />
     <Compile Include="DatabaseService.cs" />
+    <Compile Include="ServerMode\ClientBackupCompanion.cs" />
+    <Compile Include="ServerMode\ClientGate.cs" />
+    <Compile Include="ServerMode\ClientModeStore.cs" />
+    <Compile Include="ServerMode\ClientPause.cs" />
+    <Compile Include="ServerMode\ClientRegistry.cs" />
+    <Compile Include="ServerMode\PairingClient.cs" />
+    <Compile Include="ServerMode\PairingHost.cs" />
+    <Compile Include="ServerMode\PairingWire.cs" />
+    <Compile Include="ServerMode\ServerMonitor.cs" />
+    <Compile Include="ServerMode\SharedLicence.cs" />
+    <Compile Include="ServerMode\SharedShop.cs" />
+    <Compile Include="ServerMode\SharedShopWatch.cs" />
+    <Compile Include="ServerMode\ServerInstaller.cs" />
+    <Compile Include="ServerMode\ServerModeService.cs" />
+    <Compile Include="ServerMode\ServerModeStore.cs" />
+    <Compile Include="ServerMode\ServerSetupStep.cs" />
+    <Compile Include="ServerMode\WindowsCommands.cs" />
     <Compile Include="FundRules.cs" />
     <Compile Include="FundLedgerRules.cs" />
     <Compile Include="BookingItemRules.cs" />
@@ -350,6 +368,22 @@
     <Compile Include="Tv\TvService.cs" />
     <Compile Include="TouchStatsService.cs" />
     <Compile Include="CustomerService.cs" />
+    <Compile Include="MilkTea\AuditText.MilkTea.cs" />
+    <Compile Include="MilkTea\MilkTeaBackupCompanion.cs" />
+    <Compile Include="MilkTea\MilkTeaCupCalculator.cs" />
+    <Compile Include="MilkTea\MilkTeaCupEditor.cs" />
+    <Compile Include="MilkTea\MilkTeaCupEditor.Helpers.cs" />
+    <Compile Include="MilkTea\MilkTeaLineRules.cs" />
+    <Compile Include="MilkTea\MilkTeaMenuBuilder.cs" />
+    <Compile Include="MilkTea\MilkTeaService.cs" />
+    <Compile Include="MilkTea\MilkTeaSampleCatalog.cs" />
+    <Compile Include="MilkTea\MilkTeaLabelSettingService.cs" />
+    <Compile Include="MilkTea\CupLabelBuilder.cs" />
+    <Compile Include="TableService.MilkTea.cs" />
+    <Compile Include="TableService.MilkTea.Resolve.cs" />
+    <Compile Include="TableService.MilkTea.Stock.cs" />
+    <Compile Include="TableService.Counter.cs" />
+    <Compile Include="MilkTea\ToppingSalesService.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Remote\WebApp\index.html">

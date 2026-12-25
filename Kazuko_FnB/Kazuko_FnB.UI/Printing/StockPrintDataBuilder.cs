@@ -22,7 +22,7 @@ namespace Kazuko_FnB.UI.Printing
             if (doc == null)
                 throw new ArgumentNullException("doc");
 
-            DateTime ngay = doc.Date == DateTime.MinValue ? DateTime.Today : doc.Date;
+            DateTime ngay = doc.Date == DateTime.MinValue ? ServerClock.Today : doc.Date;
             CompanyPrintInfo company = companyInfo ?? new CompanyPrintInfo();
             bool isStockTake = doc.Loai == StockTakeConstants.OrderType;
             bool includeMoney = canViewBuyPrice;

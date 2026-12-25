@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.UI
 {
@@ -11,6 +12,8 @@ namespace Kazuko_FnB.UI
     /// </summary>
     internal static class ReportMenuTreeBuilder
     {
+        internal static bool? MilkTeaEnabledOverrideForTest { get; set; }
+
         public static MenuNode Build(UserSession session, FunctionPermissions perms)
         {
             if (session == null || string.IsNullOrEmpty(session.DatabasePath))
@@ -52,6 +55,20 @@ namespace Kazuko_FnB.UI
                 if (built != null)
                     root.Children.Add(built);
             }
+
+            bool isMilkTea = MilkTeaEnabledOverrideForTest ?? MilkTeaService.IsMilkTeaEdition;
+            if (isMilkTea && ToppingSalesService.CanView(session, perms))
+            {
+                root.Children.Add(new MenuNode
+                {
+                    Id = ToppingSalesConstants.MenuId,
+                    ReportId = ToppingSalesConstants.ReportId,
+                    Title = ToppingSalesConstants.Title,
+                    RawName = ToppingSalesConstants.Title,
+                    Action = MenuAction.OpenTab
+                });
+            }
+
             return root.Children.Count > 0 ? root : null;
         }
 

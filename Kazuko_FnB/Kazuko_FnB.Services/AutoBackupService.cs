@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using Kazuko_FnB.Services.MilkTea;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -103,7 +105,7 @@ namespace Kazuko_FnB.Services
         /// <summary>Kiểm tra CSDL hiện tại có chạy cục bộ trên máy này (embedded hoặc localhost) hay không.</summary>
         public static bool IsLocalDatabase(bool useServer, string serverHost, string databasePath)
         {
-            if (string.IsNullOrWhiteSpace(databasePath))
+            if (string.IsNullOrWhiteSpace(databasePath) || Data.DataLocation.IsRemotePath(databasePath))
                 return false;
             if (!useServer)
                 return true;
@@ -294,6 +296,8 @@ namespace Kazuko_FnB.Services
             DateTime today,
             Action<string> onProgress = null)
         {
+            if (SharedShop.ServerOnly(sourceDatabasePath) != null)
+                return Skipped(SharedShop.ServerOnlyMessage);
             if (config == null || !config.Enabled || !config.IsLocalDatabase || ClampIntervalDays(config.IntervalDays) <= 0)
                 return Skipped(Plan(config, null, today, _appBaseDirectory).SkipReason);
 
@@ -401,6 +405,8 @@ namespace Kazuko_FnB.Services
                         EInvoiceBackupCompanion.DeleteFor(obsolete[i]);
                         AppFoodBackupCompanion.DeleteFor(obsolete[i]);
                         KitchenStationBackupCompanion.DeleteFor(obsolete[i]);
+                        ClientBackupCompanion.DeleteFor(obsolete[i]);
+                        MilkTeaBackupCompanion.DeleteFor(obsolete[i]);
                     }
                 }
             }

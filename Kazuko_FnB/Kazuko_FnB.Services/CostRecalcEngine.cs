@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -42,6 +43,10 @@ namespace Kazuko_FnB.Services
                 }
             }
 
+            // Gom dòng con topping theo (OrderId, ComboParentId) để Bước C cộng giá vốn topping vào dòng ly.
+            Dictionary<string, List<CostLine>> cupChildrenByKey = IndexCupChildren(lines);
+            Dictionary<int, List<CostLine>> cupParentsByMonth = IndexCupParentsByMonth(lines, productById, cupChildrenByKey);
+
             // Gom dòng theo tháng rồi theo mặt hàng; bỏ dòng của mặt hàng không tham gia (loại khác 0, 1, 2, 4).
             var months = new SortedDictionary<int, Dictionary<string, List<CostLine>>>();
             foreach (CostLine l in lines)
@@ -75,6 +80,7 @@ namespace Kazuko_FnB.Services
             var recipeProductsWithLines = new HashSet<string>(StringComparer.Ordinal);
             var ingredientProductsWithLines = new HashSet<string>(StringComparer.Ordinal);
             var lineUpdates = new Dictionary<string, decimal>(StringComparer.Ordinal);
+            var computedLineCost = new Dictionary<string, decimal>(StringComparer.Ordinal);
 
             int done = 0;
             foreach (KeyValuePair<int, Dictionary<string, List<CostLine>>> month in months)
@@ -105,6 +111,7 @@ namespace Kazuko_FnB.Services
 
                     foreach (CostLine l in kv.Value)
                     {
+                        computedLineCost[l.Id] = giaVon;
                         AddIfChanged(lineUpdates, l, giaVon);
                         if (!l.IsPurchaseLike)
                         {
@@ -135,9 +142,23 @@ namespace Kazuko_FnB.Services
                     foreach (CostLine l in kv.Value)
                     {
                         if (!l.IsPurchaseLike)
+                        {
+                            computedLineCost[l.Id] = cost;
                             AddIfChanged(lineUpdates, l, cost);
+                        }
                     }
                 }
+
+                // Bước C: dòng ly có topping cộng thêm tổng (giá vốn topping × COMBOSL); combo thường & món thường không đổi.
+                ApplyCupToppingCostsForMonth(
+                    month.Key,
+                    cupParentsByMonth,
+                    cupChildrenByKey,
+                    productById,
+                    recipeByProduct,
+                    costNow,
+                    computedLineCost,
+                    lineUpdates);
 
                 done++;
                 if (progress != null)
@@ -208,6 +229,130 @@ namespace Kazuko_FnB.Services
                 updates[line.Id] = newCost;
             else
                 updates.Remove(line.Id);
+        }
+
+        private static string CupParentKey(string orderId, string comboId)
+        {
+            return (orderId ?? "") + "\u001F" + (comboId ?? "");
+        }
+
+        private static Dictionary<string, List<CostLine>> IndexCupChildren(IList<CostLine> lines)
+        {
+            var map = new Dictionary<string, List<CostLine>>(StringComparer.Ordinal);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                CostLine ch = lines[i];
+                if (ch == null || ch.OrderType != 0 || ch.XuatVatTu == 30 || ch.ComboQty <= 0m)
+                    continue;
+                if (string.IsNullOrEmpty(ch.OrderId) || string.IsNullOrEmpty(ch.ComboParentId))
+                    continue;
+                string key = CupParentKey(ch.OrderId, ch.ComboParentId);
+                List<CostLine> list;
+                if (!map.TryGetValue(key, out list))
+                {
+                    list = new List<CostLine>();
+                    map[key] = list;
+                }
+                list.Add(ch);
+            }
+            return map;
+        }
+
+        private static Dictionary<int, List<CostLine>> IndexCupParentsByMonth(
+            IList<CostLine> lines,
+            Dictionary<string, CostProduct> productById,
+            Dictionary<string, List<CostLine>> cupChildrenByKey)
+        {
+            var byMonth = new Dictionary<int, List<CostLine>>();
+            if (cupChildrenByKey.Count == 0)
+                return byMonth;
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                CostLine p = lines[i];
+                if (p == null || p.OrderType != 0 || p.XuatVatTu == 30)
+                    continue;
+                if (!string.IsNullOrEmpty(p.ComboParentId) || string.IsNullOrEmpty(p.OrderId) || string.IsNullOrEmpty(p.ComboId))
+                    continue;
+                if (string.Equals(p.ProductId, ServiceOrderLine.DeductionProductId, StringComparison.Ordinal))
+                    continue;
+                if (p.KhuyenMai == 30 && p.UnitPrice == 0m)
+                    continue;
+                CostProduct prod;
+                if (!productById.TryGetValue(p.ProductId, out prod) || !MilkTeaLineRules.IsCupProductType(prod.TypeId))
+                    continue;
+                if (!cupChildrenByKey.ContainsKey(CupParentKey(p.OrderId, p.ComboId)))
+                    continue;
+
+                List<CostLine> list;
+                if (!byMonth.TryGetValue(p.MonthKey, out list))
+                {
+                    list = new List<CostLine>();
+                    byMonth[p.MonthKey] = list;
+                }
+                list.Add(p);
+            }
+            return byMonth;
+        }
+
+        private static void ApplyCupToppingCostsForMonth(
+            int monthKey,
+            Dictionary<int, List<CostLine>> cupParentsByMonth,
+            Dictionary<string, List<CostLine>> cupChildrenByKey,
+            Dictionary<string, CostProduct> productById,
+            Dictionary<string, List<CostRecipeLine>> recipeByProduct,
+            Dictionary<string, decimal> costNow,
+            Dictionary<string, decimal> computedLineCost,
+            Dictionary<string, decimal> lineUpdates)
+        {
+            List<CostLine> cupParents;
+            if (!cupParentsByMonth.TryGetValue(monthKey, out cupParents) || cupParents.Count == 0)
+                return;
+
+            for (int i = 0; i < cupParents.Count; i++)
+            {
+                CostLine parent = cupParents[i];
+                List<CostLine> children;
+                if (!cupChildrenByKey.TryGetValue(CupParentKey(parent.OrderId, parent.ComboId), out children) || children.Count == 0)
+                    continue;
+
+                decimal baseCost;
+                if (!computedLineCost.TryGetValue(parent.Id, out baseCost))
+                {
+                    CostProduct parentProd;
+                    baseCost = productById.TryGetValue(parent.ProductId, out parentProd)
+                        ? Math.Round(parentProd.CurrentCost, 2, MidpointRounding.AwayFromZero)
+                        : 0m;
+                }
+
+                decimal toppingSum = 0m;
+                for (int j = 0; j < children.Count; j++)
+                {
+                    CostLine ch = children[j];
+                    decimal topUnitCost;
+                    if (!computedLineCost.TryGetValue(ch.Id, out topUnitCost))
+                    {
+                        CostProduct topProd;
+                        if (productById.TryGetValue(ch.ProductId, out topProd))
+                        {
+                            if (topProd.IsIngredientType)
+                                topUnitCost = CostOf(ch.ProductId, costNow);
+                            else if (topProd.IsRecipeType && recipeByProduct.ContainsKey(ch.ProductId))
+                                topUnitCost = RecipeCost(ch.ProductId, recipeByProduct, productById, costNow);
+                            else
+                                topUnitCost = Math.Round(topProd.CurrentCost, 2, MidpointRounding.AwayFromZero);
+                        }
+                        else
+                        {
+                            topUnitCost = 0m;
+                        }
+                    }
+                    toppingSum += topUnitCost * ch.ComboQty;
+                }
+
+                decimal cupCost = Math.Round(baseCost + toppingSum, 2, MidpointRounding.AwayFromZero);
+                AddIfChanged(lineUpdates, parent, cupCost);
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ namespace Kazuko_FnB.Domain
     public static class UserError
     {
         private const string VietnameseLetters = "ăâđêôơưáàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ";
+        public const string ServerUnreachable = "Không kết nối được tới máy chủ dữ liệu. Hãy kiểm tra máy chủ đang bật và mạng, rồi thử lại.";
         private const int MaxLogBytes = 2 * 1024 * 1024;
         private static readonly object LogSync = new object();
 
@@ -43,7 +44,7 @@ namespace Kazuko_FnB.Domain
 
         private static string DatabaseText(string detail)
         {
-            if (Has(detail, "lock conflict") || Has(detail, "deadlock") || Has(detail, "update conflicts"))
+            if (Has(detail, "lock conflict") || Has(detail, "lock time-out") || Has(detail, "deadlock") || Has(detail, "update conflicts"))
                 return "Dữ liệu đang được máy khác sửa. Hãy chờ vài giây rồi thử lại.";
             if (Has(detail, "FOREIGN KEY"))
                 return "Dữ liệu này đang được dùng ở nơi khác nên không thay đổi được.";
@@ -53,6 +54,9 @@ namespace Kazuko_FnB.Domain
                 return "Có ô nhập quá dài. Hãy rút ngắn lại.";
             if (Has(detail, "user name and password"))
                 return "Tài khoản kết nối dữ liệu chưa đúng.";
+            if (Has(detail, "network request") || Has(detail, "335544721") || Has(detail, "connection shutdown")
+                || Has(detail, "data from the connection") || Has(detail, "data to the connection"))
+                return ServerUnreachable;
             return "Không làm việc được với tệp dữ liệu. Hãy kiểm tra tệp còn ở chỗ cũ và không bị phần mềm khác mở, rồi thử lại.";
         }
 

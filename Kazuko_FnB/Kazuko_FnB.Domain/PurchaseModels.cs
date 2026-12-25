@@ -197,7 +197,7 @@ namespace Kazuko_FnB.Domain
             return new PurchaseRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 Loai = PurchaseConstants.OrderType,
                 Status = PurchaseConstants.ActiveStatus,
                 PaidFlag = PurchaseConstants.PaidFlag,

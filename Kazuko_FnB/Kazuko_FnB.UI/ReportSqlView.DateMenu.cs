@@ -83,7 +83,7 @@ namespace Kazuko_FnB.UI
             }
             catch
             {
-                return DateTime.Today;
+                return ServerClock.Today;
             }
         }
 

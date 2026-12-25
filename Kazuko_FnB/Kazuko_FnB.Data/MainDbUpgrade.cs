@@ -63,6 +63,11 @@ namespace Kazuko_FnB.Data
         public static MainDbUpgradeResult EnsureColumns(string databasePath)
         {
             var result = new MainDbUpgradeResult();
+            if (DataLocation.IsRemotePath(databasePath))
+            {
+                result.ErrorMessage = "Chỉ làm được ở máy chủ.";
+                return result;
+            }
             HashSet<string> present;
             try
             {
@@ -86,7 +91,7 @@ namespace Kazuko_FnB.Data
                         using (FbTransaction tx = conn.BeginTransaction())
                         {
                             DbHelper.Exec(conn, tx, "ALTER TABLE " + c.Table + " ADD " + c.Column + " " + type);
-                            tx.Commit();
+                            DbHelper.Commit(conn, tx);
                         }
                     }
                     present.Add(Key(c.Table, c.Column));

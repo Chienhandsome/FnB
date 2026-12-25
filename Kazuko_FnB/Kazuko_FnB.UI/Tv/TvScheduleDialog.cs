@@ -7,6 +7,7 @@ using Kazuko_FnB.Services.Tv;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
+using Kazuko_FnB.Domain;
 
 namespace Kazuko_FnB.UI.Tv
 {
@@ -148,7 +149,7 @@ namespace Kazuko_FnB.UI.Tv
                 && TvScheduleRules.TryParseTime(toTime, out toTs)
                 && toTs > fromTs;
 
-            DateTime today = DateTime.Today;
+            DateTime today = ServerClock.Today;
             if (hasRange)
             {
                 _chkAllDay.Checked = false;

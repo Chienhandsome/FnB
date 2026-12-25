@@ -296,7 +296,7 @@ namespace Kazuko_FnB.Data
             if (v is DateTime)
                 return (DateTime)v;
             if (v is TimeSpan)
-                return DateTime.Today.Add((TimeSpan)v);
+                return ServerClock.Today.Add((TimeSpan)v);
             return Convert.ToDateTime(v);
         }
     }

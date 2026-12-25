@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -22,24 +23,26 @@ namespace Kazuko_FnB.Services
         public static void Reload(string databasePath = null)
         {
             string path = databasePath ?? AppSession.DatabasePath;
-            lock (Lock)
+            Dictionary<string, ConfigValue> values = null;
+            if (!string.IsNullOrEmpty(path))
             {
-                if (string.IsNullOrEmpty(path))
-                {
-                    _values = new Dictionary<string, ConfigValue>(StringComparer.Ordinal);
-                    _loadedFrom = null;
-                    return;
-                }
                 try
                 {
-                    _values = new ConfigRepository(path).LoadValues();
-                    _loadedFrom = path;
+                    // Đọc ngoài khóa: nạp lại ở luồng nền không làm màn hình đang hỏi cấu hình phải chờ mạng.
+                    values = new ConfigRepository(path).LoadValues();
                 }
                 catch (DataAccessException)
                 {
-                    _values = new Dictionary<string, ConfigValue>(StringComparer.Ordinal);
-                    _loadedFrom = null;
                 }
+            }
+            lock (Lock)
+            {
+                // Đọc lỗi thì giữ giá trị cũ của chính CSDL này: coi mọi ô là tắt hoặc 0 sẽ tính sai thuế và phí.
+                if (values == null && _values != null && !string.IsNullOrEmpty(path)
+                    && string.Equals(_loadedFrom, path, StringComparison.OrdinalIgnoreCase))
+                    return;
+                _loadedFrom = values == null ? null : path;
+                _values = values ?? new Dictionary<string, ConfigValue>(StringComparer.Ordinal);
             }
         }
 
@@ -153,7 +156,7 @@ namespace Kazuko_FnB.Services
 
         // ---- Khóa của chức năng Sử dụng dịch vụ (docs/specs/su-dung-dich-vu.md §3.10, §6.5, §6.6) ----
 
-        public static bool HeThongChayNhieuMayTram { get { return GetBool("HeThongChayNhieuMayTram"); } }
+        public static bool HeThongChayNhieuMayTram { get { return SharedShop.IsShared || GetBool("HeThongChayNhieuMayTram"); } }
         public static bool ChoPhepThayDoiHoaDonSauKhiInTamTinh { get { return GetBool("ChoPhepThayDoiHoaDonSauKhiInTamTinh"); } }
         public static bool KhongDuocGiamDoSauKhiInPhaChe { get { return GetBool("KhongDuocGiamDoSauKhiInPhaChe"); } }
         public static bool NhapMatKhauGiamDo { get { return GetBool("NhapMatKhauGiamDo"); } }

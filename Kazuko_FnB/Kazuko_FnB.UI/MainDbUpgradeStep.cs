@@ -2,6 +2,7 @@ using System;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI
 {
@@ -17,7 +18,7 @@ namespace Kazuko_FnB.UI
 
         internal static void Run(UserSession session)
         {
-            if (session == null || string.IsNullOrWhiteSpace(session.DatabasePath))
+            if (session == null || string.IsNullOrWhiteSpace(session.DatabasePath) || SharedShop.ServerOnly(session) != null)
                 return;
 
             bool needs;
@@ -40,7 +41,17 @@ namespace Kazuko_FnB.UI
                 return;
             }
 
-            MainDbUpgradeResult r = MainDbUpgrade.EnsureColumns(session.DatabasePath);
+            MainDbUpgradeResult r;
+            try
+            {
+                using (ClientPause.Begin(session.DatabasePath))
+                    r = MainDbUpgrade.EnsureColumns(session.DatabasePath);
+            }
+            catch (DataAccessException ex)
+            {
+                Msg.Warning(null, "Chưa nâng cấp được dữ liệu. " + UserError.Text(ex));
+                return;
+            }
             if (!string.IsNullOrEmpty(r.ErrorMessage))
                 Msg.Warning(null, r.ErrorMessage);
         }

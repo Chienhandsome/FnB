@@ -3,6 +3,7 @@ using System.IO;
 using System.Security;
 using System.Text;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
 using Microsoft.Win32;
 
 namespace Kazuko_FnB.Services
@@ -28,7 +29,7 @@ namespace Kazuko_FnB.Services
     public static class TrialStore
     {
         public const string DefaultFileName = "kivaro-trial.dat";
-        public const string DefaultRegistryPath = @"Software\Kivaro FnB";
+        public const string DefaultRegistryPath = "Software\\" + AppBrand.FolderName;
         public const string RegistryValueName = "Trial";
 
         public static TrialStoreSlot FileSlot(string directory)

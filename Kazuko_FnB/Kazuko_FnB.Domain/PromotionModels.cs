@@ -177,7 +177,7 @@ namespace Kazuko_FnB.Domain
                 Note = "",
                 TypeId = null,
                 TypeName = "",
-                FromDate = DateTime.Today,
+                FromDate = ServerClock.Today,
                 ToDate = null,
                 StoppedFlag = PromotionText.FlagOff,
                 DiscountPercent = 0m,

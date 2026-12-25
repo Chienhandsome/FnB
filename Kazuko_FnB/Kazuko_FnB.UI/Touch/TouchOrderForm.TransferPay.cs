@@ -248,6 +248,8 @@ namespace Kazuko_FnB.UI.Touch
             ServiceTableInfo nextTable = tables != null
                 ? tables.Find(t => string.Equals(t.Id, targetTableId, StringComparison.Ordinal))
                 : null;
+            if (nextTable == null && IsMilkTeaEnabled && targetBill != null && TableService.IsCounterArea(targetBill.AreaId))
+                nextTable = _service.LoadCounterTable(targetTableId);
             if (nextTable != null)
                 _table = nextTable;
 
@@ -302,7 +304,15 @@ namespace Kazuko_FnB.UI.Touch
                 dateTransferConfirmed = true;
             }
 
-            TryAutoKitchenPrint();
+            if (IsCurrentOrderCounter())
+            {
+                if (!EnsureCounterKitchenSentBeforePay())
+                    return;
+            }
+            else
+            {
+                TryAutoKitchenPrint();
+            }
 
             PaymentExecutionResult payRes = null;
             bool tempPrinted = false;
@@ -388,6 +398,9 @@ namespace Kazuko_FnB.UI.Touch
                     "Khách hàng '{0}' đã được tự động nâng hạng lên nhóm '{1}'.",
                     result.CustomerName ?? "", result.UpgradedGroupName));
             }
+
+            if (TryResetToNewCounterOrderAfterPayment())
+                return;
 
             BillPaid = true;
             _bill = null;

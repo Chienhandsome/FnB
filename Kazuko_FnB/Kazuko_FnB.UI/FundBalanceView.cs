@@ -134,7 +134,7 @@ namespace Kazuko_FnB.UI
         {
             _filters.Padding = new Padding((int)(8 * s), (int)(6 * s), (int)(8 * s), (int)(4 * s));
             // Mặc định: từ ngày 01 tháng này đến hôm nay.
-            DateTime today = DateTime.Today;
+            DateTime today = ServerClock.Today;
             _from.Value = new DateTime(today.Year, today.Month, 1);
             _to.Value = today;
             _from.Inner.Font = font;

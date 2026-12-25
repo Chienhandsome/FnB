@@ -52,7 +52,7 @@ namespace Kazuko_FnB.UI
                 {
                     if (IsDisposed || Disposing || _session == null || string.IsNullOrEmpty(_session.DatabasePath))
                         return;
-                    if (File.Exists(AppFoodStore.PathFor(_session.DatabasePath)))
+                    if (DataLocation.Exists(AppFoodStore.PathFor(_session.DatabasePath)))
                         EnsureAppFoodPollerStarted();
                     RefreshAppFoodDisconnectState();
                     _appFoodTicks = AppFoodScanSeconds;

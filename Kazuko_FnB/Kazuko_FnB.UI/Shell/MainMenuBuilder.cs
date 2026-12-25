@@ -239,6 +239,8 @@ namespace Kazuko_FnB.UI
             AddIfAllowed(ordered, perms, Item("admin.areaprinters", "Cấu hình máy in", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
             // TV quảng cáo (thư viện media, danh sách phát, TV), cùng quyền với Cấu hình toàn hệ thống.
             AddIfAllowed(ordered, perms, Item("admin.tv", "TV quảng cáo", "Cấu hình toàn hệ thống", MenuAction.OpenTab));
+            if (perms.IsAdmin && Dialogs.ServerModeDialog.IsAvailable)
+                ordered.Add(Item(Dialogs.ServerModeDialog.MenuId, "Máy chủ và máy con", null, MenuAction.OpenTab));
             // Đổi bảng màu chỉ lưu cục bộ theo người dùng Windows (không đụng DB) nên không gắn quyền chức năng.
             ordered.Add(Item("admin.themes", "Giao diện chương trình", null, MenuAction.OpenTab));
             AddIfAllowed(ordered, perms, Item("admin.config", "Cấu hình toàn hệ thống", "Cấu hình toàn hệ thống", MenuAction.OpenTab));

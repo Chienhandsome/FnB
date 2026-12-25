@@ -31,7 +31,7 @@ namespace Kazuko_FnB.UI
         private GiftVoucherService _giftVoucherService;
         private GiftVoucherGroupService _giftVoucherGroupService;
         private List<GiftVoucherRow> _giftVoucherRows = new List<GiftVoucherRow>();
-        private DateTime _giftVoucherServerDate = DateTime.Today;
+        private DateTime _giftVoucherServerDate = ServerClock.Today;
         private readonly ThemedContextMenu _giftVoucherGridMenu = new ThemedContextMenu();
         private readonly ThemedContextMenu _giftVoucherTreeMenu = new ThemedContextMenu();
         private ToolStripMenuItem _giftVoucherColSubmenu;

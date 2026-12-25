@@ -1,35 +1,28 @@
 # Brief: 1 máy chủ, nhiều máy con
 
-Spec `docs/specs/may-chu-may-con/` (ĐÃ DUYỆT 24/12). Đợt 0: `008f911`, đã lên main. Đợt 1: base `008f911`, commit cùng ngày trên main.
+Spec `docs/specs/may-chu-may-con/` (duyệt 24/12). Đã lên main: đợt 0 `008f911`, đợt 1 `b5de078`, đợt 2 `5026aa2`. **Đợt 3–5 xong code** (base `5026aa2`), thử trên một PC. Ẩn với khách tới khi thử xong trên PC thật. Hướng dẫn cài: [`docs/huong-dan-cai-may-chu-may-con.md`](../huong-dan-cai-may-chu-may-con.md).
 
 ## Đã làm
-- **Đợt 0:** công cụ `--multi-test` (chỉ bản Debug). Nhiều tiến trình cùng ghi vào một bản chép CSDL rồi đếm lại.
-- **Đợt 1, phiếu và tiền:** `WriteLocks` khóa bàn rồi khóa chứng từ, khóa xong mới đọc số phiếu, tồn, số dư. Chờ khóa tối đa 10 giây. Số phiếu gợi ý bị máy khác lấy mất thì cấp số mới và báo; số tự gõ vẫn báo trùng. Phiếu đã bị máy khác sửa thì không cho lưu đè (`StaleEdit`).
-- **Đợt 1, giữ bàn:** chỉ khi bật "Hệ thống chạy nhiều máy trạm". Người giữ là `tài khoản @ máy`; điện thoại order cũng giữ bàn. Mọi lệnh ghi bill kiểm lại quyền giữ. Mất bàn thì màn gọi món rời bill và báo.
-- Sửa kèm: nháy đúp bàn đang bị giữ không còn mở nhầm bàn cũ.
+- **Đợt 0–1:** công cụ `--multi-test` (chỉ bản Debug); `WriteLocks` khóa bàn rồi khóa chứng từ trước khi đọc số phiếu, tồn, số dư; giữ bàn theo `tài khoản @ máy`; `StaleEdit` chặn lưu đè. Bán 1 máy chậm hơn 1.1.2 nhiều nhất 7,7% (thanh toán).
+- **Đợt 2:** `Services/ServerMode/ServerInstaller` tạo dịch vụ `KivaroFnBServer` (cổng 3055–3064), tường lửa chỉ mạng nội bộ. Dữ liệu trong thư mục máy chủ mở qua dịch vụ, chỗ khác vẫn mở nhúng.
+- **Đợt 3:** `_MAYCON.FDB` giữ danh sách máy và thiết lập chung; ghép bằng mã 6 số (cổng 3065, chỉ nghe khi hộp Thêm máy con đang mở); `ClientGate` xét quyền vào; giờ ghi phiếu theo máy chủ; việc riêng máy chủ bị chặn ở lớp Services.
+- **Đợt 4:** `ServerTunnel` cho mọi kết nối đi qua cầu nối trong app để cắt được ngay; `ServerMonitor` báo mất kết nối và tự nối lại; `UnknownSaves` tra lại lần lưu dở; `DbHelper.Commit` hỏi lại máy chủ vì thư viện 2.5.2 không báo lỗi khi đứt đúng lúc Commit.
+- **Đợt 5:** `SharedLicence`: key có dòng `clients=N`, máy chủ chép key vào `_MAYCON`, máy con tự kiểm chữ ký, hạn, thứ tự ghép. Dùng thử 2 máy con. Máy hết dùng thử ghép được ngay từ màn khóa.
+- Chỗ khác bản duyệt và chỗ Claude tự chốt: `ket-noi.md` §7.
 
-## Đo (10 tiến trình, bản nhúng, cùng một PC)
-| Ca | Trước đợt 1 | Sau đợt 1 |
-|---|---|---|
-| C1 mở 500 bill | 257 bill lưu được, có số trùng | đạt |
-| C2 cùng mở một bàn, 100 vòng | 72 bàn bị hai bill trở lên | đạt |
-| C3 cùng thanh toán một bill | đạt | đạt |
-| C4 kho chặn âm | đạt | đạt |
-| C5 thẻ 100.000, voucher, điểm | thẻ âm 200.000, voucher dùng 10 lần, điểm âm 170 | đạt |
-| C6 lập 200 phiếu | 138 phiếu lưu được, 118 trùng số | đạt |
-| C7 giữ bàn, C8 gửi bếp | chưa có ca thử | đạt |
-
-- 1 tiến trình: C1–C6 đạt. 10 tiến trình: không ca nào treo.
-- A2 so với 1.1.2, thời gian giữa: mở tab +3,5%, gọi món +1%, chọn bàn 0%, thanh toán +7,7% (13,0 → 14,0 ms). Đạt mức 10%. Bật nhiều máy trạm: chọn bàn thêm khoảng 6 ms.
-- Dữ liệu 175 MB: thời gian ngang 1.1.2, nhưng mở tab 390 ms, thanh toán 265 ms (rủi ro R1). 10 máy **cùng lúc** thanh toán trên dữ liệu này: giữa 197 ms, 95% là **2,7 giây** (trước đợt 1: 0,6 giây), vì thanh toán phải xếp hàng. Có nguy cơ không đạt C9 (95% dưới 1 giây); muốn nhanh hơn thì cần thêm chỉ mục, tức là đổi cấu trúc CSDL, phải hỏi Chiến.
-- Build Debug, Release 0 lỗi; Release không có lệnh `--multi-test`. `Test-Rules.ps1` ĐẠT. Issue đợt 0: Chienhandsome/FnB#148.
-
-- **Selftest** (Chiến đồng ý 24/12), so với bản trước đợt 1: trước 2521 đạt, 42 lỗi; sau 2522 đạt, 41 lỗi có sẵn, **không có ca hỏng mới**. Chạy theo 4 nhóm song song; ca hiệu năng khách hàng hỏng vì máy bận (1171 ms), chạy riêng đạt (700 ms). Lượt đầu hỏng mới 9 ca: ca thử thiếu bước nhả bàn hoặc gợi ý số mới, đã thêm, không nới điều kiện. 41 lỗi có sẵn phần lớn do đổi kiểu số sang 12,000.
+## Đã thử (một PC, 10 tiến trình đóng vai máy con, bản chép dữ liệu)
+- **C9, 30 phút, 10 máy: đạt.** 5.982 bill, 38.444 thao tác, 0 lỗi; tiền, tồn, công nợ khớp; 95% thao tác 597 ms, lâu nhất 2,5 giây. C1–C8 đạt.
+- D1 đạt: báo đứt 7–9 giây, nối lại khoảng 1 giây, màn hình đứng lâu nhất 2 giây. D2 đạt: 25 lần cắt ngẫu nhiên và 16 lần cắt đúng lúc Commit, không bill nào nửa chừng, câu báo đúng. D4 đạt bằng cách dừng rồi chạy lại dịch vụ.
+- B3, B4, E1, E2, E3, E5 đạt; **E4 đạt bằng key giả** (13 ca: đủ số máy, gỡ, hạ N, khóa, hết hạn, sửa bản sao, dùng thử).
+- 30–50 máy ảo trên một PC từng có 2 lần không nối được, có vẻ do cạn cổng mạng tạm của PC thử; `ServerTunnel` nay gọi lại một lần bằng cổng khác, không gặp lại (chưa dựng lại được đúng lỗi).
+- Selftest sau đợt 3–5: 2526 đạt, 41 lỗi, trùng đợt 2, không lỗi mới.
+- Build Debug, Release 0 lỗi; `Test-Rules` ĐẠT; đóng thử bộ cài được, bản làm rối mã mở được các màn mới. Dịch vụ và tường lửa thử đã gỡ khỏi máy Chiến.
 
 ## Chưa kiểm
-- Chưa bấm tay giao diện, chưa thử điện thoại order thật, chưa in bếp thật.
-- **Chưa thử qua mạng hay PC thứ hai.** Máy con chưa nối được vào máy chủ: đó là đợt 2–4.
-- Bản nhúng: nhiều tiến trình mở và đóng cùng một tệp có thể mở hỏng (isc 335544373), có sẵn từ 1.1.2; máy chủ thật không dùng kiểu này.
+- **PC thứ hai thật (F1, D3 rút nguồn, rút dây mạng)**, Wi-Fi, in bếp từ máy con, điện thoại order thật, bấm tay giao diện.
+- Mở cổng 3065 thật trên tường lửa; hộp Thêm máy con (chưa chụp ảnh vì mở ra là nghe mạng); hộp hỏi quyền quản trị thật.
+- Cài đè 1.1.2 (A1), PC sạch (B1), gỡ app khi đang là máy chủ (nửa sau B5).
 
-## Còn
-- Đợt 2 cần Chiến cho phép: tải Firebird 2.5.9 32-bit, tạo dịch vụ thử cổng 3055, mở tường lửa. Đợt 5 cần chốt ai thêm `clients=N` vào key.
+## Còn, cần Chiến
+- Ô "Số máy con" (`clients=N`) ở trang cấp key: mã nguồn do Khôi giữ, không có ở máy Chiến. Đã soạn [`docs/yeu-cau-trang-cap-key.md`](../yeu-cau-trang-cap-key.md), gộp mã `TICHDIEM`, `APPFOOD`; **chưa gửi**. Chưa có thì chưa bán theo số máy được.
+- Dữ liệu 175 MB, 10 máy cùng thanh toán: 95% là 2,7 giây (đo ở đợt 1). Muốn nhanh hơn phải thêm chỉ mục, tức đổi cấu trúc CSDL.

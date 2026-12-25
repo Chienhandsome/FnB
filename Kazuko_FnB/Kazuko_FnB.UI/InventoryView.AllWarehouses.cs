@@ -280,7 +280,7 @@ namespace Kazuko_FnB.UI
                 ? (item.Name ?? "")
                 : (item.Code + " - " + (item.Name ?? ""));
             _detailTitle.Text = IsViewingHistoricalDate()
-                ? "Tồn chi tiết theo kho (" + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), DateTime.Today) + ") — " + caption
+                ? "Tồn chi tiết theo kho (" + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), ServerClock.Today) + ") — " + caption
                 : "Tồn chi tiết theo kho — " + caption;
 
             List<InventoryWarehouseDetailRow> details = _service.BuildProductWarehouseDetails(

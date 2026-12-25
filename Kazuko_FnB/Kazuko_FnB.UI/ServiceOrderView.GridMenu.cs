@@ -19,6 +19,8 @@ namespace Kazuko_FnB.UI
         private void AttachDetailGridMenu()
         {
             var menu = new ThemedContextMenu();
+            ToolStripMenuItem editCup = menu.AddItem("Sửa ly trà sữa", delegate { EditSelectedCup(); });
+            ToolStripMenuItem reprintLabel = menu.AddItem("In lại tem", delegate { ReprintSelectedCupLabel(); });
             ToolStripMenuItem partial = menu.AddItem("Chuyển một phần sang hóa đơn khác", delegate { if (_btnTransferItem.Enabled) DoTransferItem(false); });
             ToolStripMenuItem all = menu.AddItem("Chuyển tất cả sang hóa đơn khác", delegate { if (_btnTransferItem.Enabled) DoTransferItem(true); });
             menu.AddSeparator();
@@ -33,6 +35,11 @@ namespace Kazuko_FnB.UI
 
             menu.Opening += delegate
             {
+                bool showEditCup = IsMilkTeaEnabled;
+                editCup.Visible = showEditCup;
+                editCup.Enabled = showEditCup && CanEditSelectedMilkTeaCup();
+                reprintLabel.Visible = showEditCup;
+                reprintLabel.Enabled = showEditCup && CanReprintSelectedMilkTeaLabel();
                 partial.Enabled = _btnTransferItem.Enabled;
                 all.Enabled = _btnTransferItem.Enabled;
                 copyCell.Enabled = DetailGridMenu.BuildCellCopyText(_detailGrid) != null;

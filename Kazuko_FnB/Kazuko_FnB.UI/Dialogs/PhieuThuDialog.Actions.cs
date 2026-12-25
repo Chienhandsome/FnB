@@ -25,7 +25,7 @@ namespace Kazuko_FnB.UI.Dialogs
                 _linkedWarning = null;
                 SetTitle(BuildTitle(_kind, true, _readOnly));
 
-                DateTime defaultDate = DateTime.Today;
+                DateTime defaultDate = ServerClock.Today;
                 _date.Value = defaultDate;
 
                 if (!_isDepositMode)

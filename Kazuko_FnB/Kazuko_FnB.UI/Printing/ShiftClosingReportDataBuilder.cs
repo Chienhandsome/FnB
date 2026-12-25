@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI.Printing
             ds.Tables.Add(BuildCashFlowsTable2(src.CashFlows));
 
             DateTime selectedDate = src.SelectedDate == DateTime.MinValue ? printDateTime.Date : src.SelectedDate.Date;
-            DateTime effectiveNow = printDateTime == DateTime.MinValue ? DateTime.Now : printDateTime;
+            DateTime effectiveNow = printDateTime == DateTime.MinValue ? ServerClock.Now : printDateTime;
 
             var job = new PrintJobData
             {

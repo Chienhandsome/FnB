@@ -47,5 +47,11 @@
     <Compile Include="TouchGridSettingsStore.cs" />
     <Compile Include="ProductInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kazuko_FnB.Domain\Kazuko_FnB.Domain.csproj">
+      <Project>{6B1F0D42-9C1B-4F55-8B7A-5E2D4C0A1001}</Project>
+      <Name>Kazuko_FnB.Domain</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

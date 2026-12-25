@@ -144,6 +144,7 @@ namespace Kazuko_FnB.UI
             _lockRenewTimer.Interval = ServiceOrderConstants.TableLockRenewSeconds * 1000;
             _lockRenewTimer.Tick += OnRenewHoldTick;
             _service.TableHoldLost += OnTableHoldLost;
+            SharedShopUi.Reconnected += OnReconnected;
 
             ThemeManager.ThemeChanged += OnThemeChanged;
             ApplyTheme(ThemeManager.Current);
@@ -333,6 +334,7 @@ namespace Kazuko_FnB.UI
                 _lockRenewTimer.Stop();
                 _lockRenewTimer.Dispose();
                 _service.TableHoldLost -= OnTableHoldLost;
+                SharedShopUi.Reconnected -= OnReconnected;
                 if (_currentTable != null)
                 {
                     try { _service.UnlockTable(_currentTable.Id); } catch { }

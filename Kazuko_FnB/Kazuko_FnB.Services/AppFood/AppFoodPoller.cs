@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -77,7 +78,7 @@ namespace Kazuko_FnB.Services
 
         public void Start(string databasePath, UserSession session)
         {
-            if (string.IsNullOrWhiteSpace(databasePath) || session == null)
+            if (string.IsNullOrWhiteSpace(databasePath) || session == null || SharedShop.ServerOnly(databasePath) != null)
                 return;
             lock (_sync)
             {

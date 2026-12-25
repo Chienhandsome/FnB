@@ -35,7 +35,7 @@ namespace Kazuko_FnB.Services
             if (input == null)
                 return result;
 
-            DateTime saleDate = input.SaleDate == DateTime.MinValue ? DateTime.Today : input.SaleDate.Date;
+            DateTime saleDate = input.SaleDate == DateTime.MinValue ? ServerClock.Today : input.SaleDate.Date;
             List<ActivePromotionBundle> active = FilterActive(input.Promotions, saleDate);
 
             decimal sumAmount = 0m;

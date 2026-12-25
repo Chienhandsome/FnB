@@ -88,7 +88,7 @@ namespace Kazuko_FnB.UI
                     // Ngày 1 kèm số tháng để cửa sổ nhiều tháng vẫn đọc được.
                     string number = day.Day == 1 && i > 0 ? "1/" + day.Month.ToString(CultureInfo.InvariantCulture) : parts[0];
                     Color fore = sunday ? SundayFore : t.Text;
-                    if (day.Date == DateTime.Today)
+                    if (day.Date == ServerClock.Today)
                     {
                         int w = Math.Min(DayW - 4, (int)(36 * S));
                         var pill = new Rectangle(bottom.X + (DayW - w) / 2, bottom.Y, w, bottom.Height);
@@ -109,7 +109,7 @@ namespace Kazuko_FnB.UI
                 int visibleTop = -AutoScrollPosition.Y;
                 int visibleBottom = visibleTop + ClientSize.Height;
                 int width = _days * DayW + TotalW;
-                int todayDay = (int)(DateTime.Today - _from).TotalDays;
+                int todayDay = (int)(ServerClock.Today - _from).TotalDays;
                 using (var borderPen = new Pen(t.Border))
                 using (var strongPen = new Pen(Draw.StrongBorder(t), 2))
                 using (var surface = new SolidBrush(t.Surface))

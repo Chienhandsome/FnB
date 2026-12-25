@@ -99,7 +99,7 @@ namespace Kazuko_FnB.UI.Controls
         {
             if (_referenceDateProvider != null)
                 return _referenceDateProvider().Date;
-            return DateTime.Today;
+            return ServerClock.Today;
         }
 
         private ThemedContextMenu RebuildMenu()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
 
@@ -26,83 +27,66 @@ namespace Kazuko_FnB.Services
                 return ServiceOpResult.Fail(ServiceOrderConstants.EnterQuantity);
 
             ServiceOpResult outcome = null;
-            decimal roundStep = SystemConfig.LamTronTien;
-            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
-
             _repo.RunInTransaction((conn, tx) =>
             {
-                if (IsBillBlockedIn(conn, tx, billId, tableId, out outcome))
-                    return;
-                int tempPrint;
-                if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
+                outcome = AddItemIn(conn, tx, billId, tableId, productId, quantity, overridePrice, overrideName, overrideUnitId, note, openComboComponents);
+            });
+            return outcome ?? ServiceOpResult.Fail("Không thể thêm mặt hàng.");
+        }
+
+        private ServiceOpResult AddItemIn(
+            FbConnection conn, FbTransaction tx, string billId, string tableId, string productId, decimal quantity,
+            decimal? overridePrice, string overrideName, string overrideUnitId, string note, List<ServiceRecipeComponent> openComboComponents)
+        {
+            decimal roundStep = SystemConfig.LamTronTien;
+            bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
+            ServiceOpResult blocked;
+            if (IsBillBlockedIn(conn, tx, billId, tableId, out blocked)) return blocked;
+            int tempPrint;
+            if (!ServiceOrderRepository.IsBillEditableIn(conn, tx, billId, tableId, out tempPrint))
+                return ServiceOpResult.Fail(ServiceOrderConstants.BillAlreadyPaid);
+
+            ServiceMenuItem product = ServiceOrderRepository.LoadProductIn(conn, tx, productId);
+            if (product == null || product.Status != 30) return ServiceOpResult.Fail(ServiceOrderConstants.ProductDeleted);
+            if (product.TempLocked) return ServiceOpResult.Fail(ServiceOrderConstants.ProductTempLocked);
+            if (product.ProductTypeId == ProductRules.TypeHourlyService) return ServiceOpResult.Fail(ServiceOrderConstants.HourlyServiceNotSupported);
+
+            ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
+            string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, header.WarehouseId);
+            if (!allowNegativeStock)
+            {
+                string stockErr = CheckStockForAdditionIn(conn, tx, header, product, quantity, warehouseId, openComboComponents);
+                if (stockErr != null) return ServiceOpResult.Fail(stockErr);
+            }
+
+            DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
+            decimal price = overridePrice.HasValue ? overridePrice.Value : OrderCalculator.ResolveAreaPrice(product, header.PriceLevelId);
+            string itemName = string.IsNullOrWhiteSpace(overrideName) ? product.Name : overrideName.Trim();
+            string unitId = string.IsNullOrEmpty(overrideUnitId) ? product.UnitId : overrideUnitId;
+
+            AddLineCoreIn(conn, tx, header, product, quantity, price, itemName, unitId, note ?? "", openComboComponents, now);
+            string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, allowNegativeStock);
+
+            _activityLogger.WriteBatch(conn, tx, new[]
+            {
+                new ActivityLogRequest
                 {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.BillAlreadyPaid);
-                    return;
+                    FunctionName = ActivityConstants.FuncSuDungDichVu,
+                    Kind = ActivityKind.ThemMon,
+                    BillId = header.Id,
+                    TableName = header.TableName,
+                    Note = "Thêm " + itemName,
+                    ItemName = itemName,
+                    Quantity = quantity,
+                    UnitPrice = price,
+                    Amount = quantity * price,
+                    Time = now
                 }
-
-                ServiceMenuItem product = ServiceOrderRepository.LoadProductIn(conn, tx, productId);
-                if (product == null || product.Status != 30)
-                {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.ProductDeleted);
-                    return;
-                }
-                if (product.TempLocked)
-                {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.ProductTempLocked);
-                    return;
-                }
-                if (product.ProductTypeId == ProductRules.TypeHourlyService)
-                {
-                    outcome = ServiceOpResult.Fail(ServiceOrderConstants.HourlyServiceNotSupported);
-                    return;
-                }
-
-                ServiceOrderHeader header = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, header.WarehouseId);
-
-                if (!allowNegativeStock)
-                {
-                    string stockErr = CheckStockForAdditionIn(conn, tx, header, product, quantity, warehouseId, openComboComponents);
-                    if (stockErr != null)
-                    {
-                        outcome = ServiceOpResult.Fail(stockErr);
-                        return;
-                    }
-                }
-
-                DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
-                decimal price = overridePrice.HasValue
-                    ? overridePrice.Value
-                    : OrderCalculator.ResolveAreaPrice(product, header.PriceLevelId);
-                string itemName = string.IsNullOrWhiteSpace(overrideName) ? product.Name : overrideName.Trim();
-                string unitId = string.IsNullOrEmpty(overrideUnitId) ? product.UnitId : overrideUnitId;
-
-                AddLineCoreIn(conn, tx, header, product, quantity, price, itemName, unitId, note ?? "", openComboComponents, now);
-                string promoWarning = ApplyPromotionsAndRecalcIn(conn, tx, header, roundStep, now, allowNegativeStock);
-
-                _activityLogger.WriteBatch(conn, tx, new[]
-                {
-                    new ActivityLogRequest
-                    {
-                        FunctionName = ActivityConstants.FuncSuDungDichVu,
-                        Kind = ActivityKind.ThemMon,
-                        BillId = header.Id,
-                        TableName = header.TableName,
-                        Note = "Thêm " + itemName,
-                        ItemName = itemName,
-                        Quantity = quantity,
-                        UnitPrice = price,
-                        Amount = quantity * price,
-                        Time = now
-                    }
-                });
-
-                ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
-                PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
-                outcome = ServiceOpResult.Success(loaded, promoWarning);
             });
 
-            return outcome ?? ServiceOpResult.Fail("Không thể thêm mặt hàng.");
+            ServiceOrderHeader loaded = ServiceOrderRepository.LoadBillIn(conn, tx, billId);
+            PopulatePromotionLabelsIn(conn, tx, loaded, roundStep);
+            return ServiceOpResult.Success(loaded, promoWarning);
         }
 
         // ------------------------------------------------------------------ Tăng / Giảm / Đặt SL / Xóa dòng (§3.5, §6.4, §6.6)
@@ -139,14 +123,9 @@ namespace Kazuko_FnB.Services
 
                 if (!allowNegativeStock && !string.IsNullOrEmpty(line.ProductId))
                 {
-                    ServiceMenuItem prod = ServiceOrderRepository.LoadProductIn(conn, tx, line.ProductId);
                     string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, line.WarehouseId ?? header.WarehouseId);
-                    string stockErr = CheckStockForAdditionIn(conn, tx, header, prod, delta, warehouseId, null);
-                    if (stockErr != null)
-                    {
-                        outcome = ServiceOpResult.Fail(stockErr);
-                        return;
-                    }
+                    string stockErr = CheckStockForLineIncreaseIn(conn, tx, header, line, delta, warehouseId);
+                    if (stockErr != null) { outcome = ServiceOpResult.Fail(stockErr); return; }
                 }
 
                 DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
@@ -203,6 +182,7 @@ namespace Kazuko_FnB.Services
 
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
+            HashSet<string> milkTeaSizeIds = LoadDeclaredMilkTeaSizeIds();
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -249,7 +229,7 @@ namespace Kazuko_FnB.Services
                     targetQty = line.Quantity - reduceBy;
                 }
 
-                string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, targetQty, actor, false);
+                string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, targetQty, actor, false, milkTeaSizeIds);
                 if (kitchenErr != null)
                 {
                     outcome = ServiceOpResult.Fail(kitchenErr);
@@ -308,6 +288,7 @@ namespace Kazuko_FnB.Services
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
             bool allowNegativeStock = false; // am-kho-theo-kho: xét cờ từng kho trong hàm kiểm tồn
+            HashSet<string> milkTeaSizeIds = LoadDeclaredMilkTeaSizeIds();
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -351,7 +332,7 @@ namespace Kazuko_FnB.Services
                         outcome = ServiceOpResult.Fail(ServiceOrderConstants.CannotSetQtyTempPrinted);
                         return;
                     }
-                    string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, newQty, actor, false);
+                    string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, newQty, actor, false, milkTeaSizeIds);
                     if (kitchenErr != null)
                     {
                         outcome = ServiceOpResult.Fail(kitchenErr);
@@ -360,14 +341,9 @@ namespace Kazuko_FnB.Services
                 }
                 else if (!allowNegativeStock && !string.IsNullOrEmpty(line.ProductId))
                 {
-                    ServiceMenuItem prod = ServiceOrderRepository.LoadProductIn(conn, tx, line.ProductId);
                     string warehouseId = ServiceOrderRepository.ResolveWarehouseIdIn(conn, tx, line.WarehouseId ?? header.WarehouseId);
-                    string stockErr = CheckStockForAdditionIn(conn, tx, header, prod, newQty - line.Quantity, warehouseId, null);
-                    if (stockErr != null)
-                    {
-                        outcome = ServiceOpResult.Fail(stockErr);
-                        return;
-                    }
+                    string stockErr = CheckStockForLineIncreaseIn(conn, tx, header, line, newQty - line.Quantity, warehouseId);
+                    if (stockErr != null) { outcome = ServiceOpResult.Fail(stockErr); return; }
                 }
 
                 DateTime now = InvoiceNumberRepository.GetServerTimestamp(conn, tx);
@@ -426,6 +402,7 @@ namespace Kazuko_FnB.Services
 
             ServiceOpResult outcome = null;
             decimal roundStep = SystemConfig.LamTronTien;
+            HashSet<string> milkTeaSizeIds = LoadDeclaredMilkTeaSizeIds();
 
             _repo.RunInTransaction((conn, tx) =>
             {
@@ -453,7 +430,7 @@ namespace Kazuko_FnB.Services
                     return;
                 }
 
-                string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, 0m, actor, true);
+                string kitchenErr = CheckKitchenPrintBeforeReduceIn(conn, tx, header, line, 0m, actor, true, milkTeaSizeIds);
                 if (kitchenErr != null)
                 {
                     outcome = ServiceOpResult.Fail(kitchenErr);

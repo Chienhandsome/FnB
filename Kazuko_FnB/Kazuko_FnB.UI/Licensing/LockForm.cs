@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Dialogs;
@@ -48,13 +51,17 @@ namespace Kazuko_FnB.UI
             _message.ForeColor = KivaroPalette.LockText;
             Controls.Add(_reason);
             Controls.Add(_message);
-            _buttons = new[]
-            {
-                Button("Đăng ký", "key", true, OpenRegister),
-                Button("Chọn dữ liệu", "database", false, ChooseData),
-                Button("Xuất dữ liệu", "export", false, ExportData),
-                Button("Thoát", "cancel", false, Close)
-            };
+            // Máy con dùng key của máy chủ: đăng ký và xuất dữ liệu làm ở máy chủ.
+            var buttons = new List<KivaroButton>();
+            if (!LicenseUi.IsClient)
+                buttons.Add(Button("Đăng ký", "key", true, OpenRegister));
+            buttons.Add(Button("Chọn dữ liệu", "database", LicenseUi.IsClient, ChooseData));
+            if (!LicenseUi.IsClient)
+                buttons.Add(Button("Xuất dữ liệu", "export", false, ExportData));
+            if (!LicenseUi.IsClient && !ServerModeStore.IsOn && (KazukoConnection.Link != null || Dialogs.ServerModeDialog.IsAvailable))
+                buttons.Add(Button("Nối tới máy chủ", "link", false, JoinServer));
+            buttons.Add(Button("Thoát", "cancel", false, Close));
+            _buttons = buttons.ToArray();
             ShowTexts();
             LicenseMonitor.StateChanged += OnStateChanged;
         }
@@ -112,10 +119,16 @@ namespace Kazuko_FnB.UI
             _reason.SetBounds(x, y, width, (int)(56 * s));
             _message.SetBounds(x, y + (int)(64 * s), width, (int)(100 * s));
             int gap = (int)(18 * s), h = (int)(46 * s);
-            int bw = Math.Min((int)(190 * s), (width - gap * (_buttons.Length - 1)) / _buttons.Length);
-            int bx = _home.X + (_home.Width - bw * _buttons.Length - gap * (_buttons.Length - 1)) / 2;
+            int fit = Math.Max(1, (width + gap) / ((int)(165 * s) + gap));
+            int rows = (_buttons.Length + fit - 1) / fit;
+            int perRow = (_buttons.Length + rows - 1) / rows;
+            int bw = Math.Min((int)(190 * s), (width - gap * (perRow - 1)) / perRow);
             for (int i = 0; i < _buttons.Length; i++)
-                _buttons[i].SetBounds(bx + i * (bw + gap), y + (int)(200 * s), bw, h);
+            {
+                int row = i / perRow, inRow = Math.Min(perRow, _buttons.Length - row * perRow);
+                int bx = _home.X + (_home.Width - bw * inRow - gap * (inRow - 1)) / 2;
+                _buttons[i].SetBounds(bx + i % perRow * (bw + gap), y + (int)(200 * s) + row * (h + gap), bw, h);
+            }
         }
 
         protected override void OnShown(EventArgs e)
@@ -187,7 +200,7 @@ namespace Kazuko_FnB.UI
             RunChild(delegate
             {
                 string db = LicenseMonitor.Settings == null ? "" : LicenseMonitor.Settings.DatabasePath;
-                if (!File.Exists(db ?? ""))
+                if (!Data.DataLocation.CanTryOpen(db))
                 {
                     Msg.Warning(this, "Chưa có dữ liệu để xuất. Hãy bấm Chọn dữ liệu trước.");
                     return;
@@ -219,6 +232,40 @@ namespace Kazuko_FnB.UI
                         return;
                     if (!SaveDatabasePath(settings, dlg.FileName))
                         return;
+                }
+                Choice = LockChoice.OtherData;
+                Close();
+            });
+        }
+
+        /// <summary>Máy hết dùng thử vẫn làm máy con được: lúc đó dùng key của máy chủ.</summary>
+        private void JoinServer()
+        {
+            RunChild(delegate
+            {
+                AppSettings settings = LicenseMonitor.Settings;
+                if (settings == null)
+                    return;
+                if (KazukoConnection.Link != null)
+                {
+                    if (!Msg.Confirm(this, "Máy này đã ghép với máy chủ " + KazukoConnection.Link.MachineName
+                        + ". Phần mềm sẽ mở lại và dùng dữ liệu của máy chủ. Tiếp tục?"))
+                        return;
+                }
+                else
+                    using (var dlg = new Dialogs.JoinServerDialog())
+                        if (dlg.ShowDialog(this) != DialogResult.OK)
+                            return;
+                settings.UseServer = true;
+                try
+                {
+                    settings.Save();
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    settings.UseServer = false;
+                    Msg.Error(this, "Chưa lưu được lựa chọn dữ liệu trên máy này. Hãy thử lại.");
+                    return;
                 }
                 Choice = LockChoice.OtherData;
                 Close();

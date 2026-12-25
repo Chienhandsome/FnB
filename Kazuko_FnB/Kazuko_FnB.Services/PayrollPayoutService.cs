@@ -128,7 +128,7 @@ namespace Kazuko_FnB.Services
                     if (isNew)
                     {
                         if (row.Date == DateTime.MinValue || !CanChangeDate)
-                            row.Date = PayrollPayoutRules.DefaultPayoutDate(period.Year, period.Month, DateTime.Today);
+                            row.Date = PayrollPayoutRules.DefaultPayoutDate(period.Year, period.Month, ServerClock.Today);
                         else
                             row.Date = row.Date.Date;
                     }

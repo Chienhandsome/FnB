@@ -119,7 +119,7 @@ namespace Kazuko_FnB.Data
                         AreaName = DbHelper.Str(r["AREANAME"]) ?? "",
                         BillId = DbHelper.Str(r["BILLID"]) ?? "",
                         BillName = DbHelper.Str(r["BILLNAME"]) ?? "",
-                        BatDau = ReadDateTime(r["BATDAU"]) ?? DateTime.Now,
+                        BatDau = ReadDateTime(r["BATDAU"]) ?? ServerClock.Now,
                         TongCong = DbHelper.Dec(r["TONGCONG"]),
                         CustomerName = DbHelper.Str(r["CUSTNAME"]) ?? "",
                         ExistingGroupGuid = DbHelper.Str(r["NHOMGUID"]) ?? ""

@@ -76,7 +76,7 @@ namespace Kazuko_FnB.Services
             }
 
             bool sortByCode = SystemConfig.SapXepThuTuTheo == 1;
-            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, DateTime.Today);
+            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, ServerClock.Today);
             List<InventoryItemRow> rows = _repo.LoadStockItems(warehouseId, sortByCode, upperExcl);
             InventoryRules.ApplyMetrics(rows);
 
@@ -145,7 +145,7 @@ namespace Kazuko_FnB.Services
             }
 
             bool sortByCode = SystemConfig.SapXepThuTuTheo == 1;
-            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, DateTime.Today);
+            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, ServerClock.Today);
             List<InventoryItemRow> rows = _repo.LoadStockItemsForWarehouses(
                 allowedIds, sortByCode, out stockByWarehouse, selectedWhId, upperExcl);
             InventoryRules.ApplyMetrics(rows);
@@ -209,7 +209,7 @@ namespace Kazuko_FnB.Services
                 return new List<InventoryWarehouseDetailRow>();
 
             List<string> allowedIds = allowed.Select(w => w.Id).Where(id => !string.IsNullOrEmpty(id)).ToList();
-            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, DateTime.Today);
+            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, ServerClock.Today);
             Dictionary<string, decimal> perWh = _repo.LoadProductStockByWarehouses(productId, allowedIds, upperExcl);
             return InventoryRules.BuildWarehouseDetails(item, allowed, perWh, hideZeroStock, CanViewBuyPrice);
         }
@@ -225,7 +225,7 @@ namespace Kazuko_FnB.Services
                 if (!allowed.Exists(w => string.Equals(w.Id, warehouseId, StringComparison.Ordinal)))
                     return 0m;
             }
-            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, DateTime.Today);
+            DateTime? upperExcl = InventoryRules.ResolveAsOfUpperBoundExclusive(asOfDate, ServerClock.Today);
             return _repo.GetStockBalance(productId, warehouseId, upperExcl);
         }
 

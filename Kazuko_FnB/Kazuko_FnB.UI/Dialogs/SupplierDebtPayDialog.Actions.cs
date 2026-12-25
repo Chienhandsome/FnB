@@ -50,8 +50,8 @@ namespace Kazuko_FnB.UI.Dialogs
             _syncing = true;
             try
             {
-                _dtDate.Value = DateTime.Today;
-                try { _txtNumber.Text = _service.GenerateSupplierPayNumber(DateTime.Today); }
+                _dtDate.Value = ServerClock.Today;
+                try { _txtNumber.Text = _service.GenerateSupplierPayNumber(ServerClock.Today); }
                 catch (DataAccessException) { _txtNumber.Text = ""; }
                 _lastAutoNumber = _txtNumber.Text;
 

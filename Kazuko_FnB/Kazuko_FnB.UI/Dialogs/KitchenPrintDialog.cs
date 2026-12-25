@@ -242,6 +242,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _tabs.Visible = true;
             _tabs.BringToFront();
 
+            LoadLabelPlanForCurrentPlan();
             RenderBatches(_currentPlan.Batches);
 
             if (_currentPlan.SkippedItemCount > 0)
@@ -376,7 +377,7 @@ namespace Kazuko_FnB.UI.Dialogs
             return grid;
         }
 
-        private static void StyleStationRow(DataGridViewRow row, KitchenPrintBatch batch, ThemeTokens t)
+        private void StyleStationRow(DataGridViewRow row, KitchenPrintBatch batch, ThemeTokens t)
         {
             if (ShouldWarnStationRow(batch))
             {

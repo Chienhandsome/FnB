@@ -103,6 +103,15 @@
     <Compile Include="DocumentPrintRepository.cs" />
     <Compile Include="DocumentPrintRepository.VoucherStock.cs" />
     <Compile Include="KazukoConnection.cs" />
+    <Compile Include="ConnectionKeeper.cs" />
+    <Compile Include="AttachmentRepository.cs" />
+    <Compile Include="ClientRepository.cs" />
+    <Compile Include="ClientStore.cs" />
+    <Compile Include="ServerTunnel.cs" />
+    <Compile Include="UnknownSaves.cs" />
+    <Compile Include="ServerLink.cs" />
+    <Compile Include="DataLocation.cs" />
+    <Compile Include="ServedData.cs" />
     <Compile Include="MenuRepository.cs" />
     <Compile Include="ProductGroupRepository.cs" />
     <Compile Include="ProductGroupRepository.Recycle.cs" />
@@ -240,6 +249,14 @@
     <Compile Include="QuickNoteRepository.cs" />
     <Compile Include="DataWipeRepository.cs" />
     <Compile Include="TouchStatsRepository.cs" />
+    <Compile Include="MilkTeaStore.cs" />
+    <Compile Include="MilkTeaRepository.cs" />
+    <Compile Include="MilkTeaRepository.Helpers.cs" />
+    <Compile Include="MilkTeaRepository.Write.cs" />
+    <Compile Include="MilkTeaRepository.Options.cs" />
+    <Compile Include="MilkTeaLabelSettingRepository.cs" />
+    <Compile Include="ServiceOrderRepository.Counter.cs" />
+    <Compile Include="ToppingSalesRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

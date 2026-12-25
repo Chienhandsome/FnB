@@ -82,7 +82,7 @@ namespace Kazuko_FnB.Data
             FbConnection conn = _conn;
             _conn = null;
             if (conn != null)
-                conn.Dispose();
+                DbHelper.Quietly(conn.Dispose);
         }
 
         public void Dispose()

@@ -16,7 +16,10 @@ namespace Kazuko_FnB.Data
 
         public static DataAccessException From(Exception ex)
         {
-            return new DataAccessException(UserError.Text(ex), ex);
+            if (!DbHelper.IsConnectionLost(ex))
+                return new DataAccessException(UserError.Text(ex), ex);
+            UserError.WriteLog(ex);
+            return new DataAccessException(UserError.ServerUnreachable, ex);
         }
     }
 }

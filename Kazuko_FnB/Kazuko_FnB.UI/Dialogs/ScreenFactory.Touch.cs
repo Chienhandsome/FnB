@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.UI.MilkTea;
 using Kazuko_FnB.UI.Touch;
 
 namespace Kazuko_FnB.UI.Dialogs
@@ -58,6 +59,12 @@ namespace Kazuko_FnB.UI.Dialogs
                 return TouchCustomerEditDialog.CreateForPreview(session);
             if (string.Equals(id, "cam-ung-tru-diem", StringComparison.Ordinal))
                 return TouchRedeemPointsDialog.CreateForPreview();
+            if (string.Equals(id, "tra-sua-chon-ly", StringComparison.Ordinal))
+                return MilkTeaCupDialog.CreateForPreview(session);
+            if (string.Equals(id, "cam-ung-chon-ly", StringComparison.Ordinal))
+                return TouchMilkTeaCupDialog.CreateForPreview(session);
+            if (string.Equals(id, "tra-sua-khai-bao", StringComparison.Ordinal))
+                return MilkTeaConfigDialog.CreateForPreview(session);
             return null;
         }
     }

@@ -198,7 +198,7 @@ namespace Kazuko_FnB.Services
         {
             get
             {
-                if (!Enforced)
+                if (!IsEnforced)
                     return false;
                 lock (Sync)
                 {
@@ -210,7 +210,8 @@ namespace Kazuko_FnB.Services
             }
         }
 
-        private static bool Enforced
+        /// <summary>Bản Debug mặc định không chặn, để máy lập trình không cần key.</summary>
+        public static bool IsEnforced
         {
             get
             {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI.Printing
 {
@@ -23,6 +24,7 @@ namespace Kazuko_FnB.UI.Printing
 
             InvoicePrintBuildOptions opt = options ?? new InvoicePrintBuildOptions();
             CompanyPrintInfo company = companyInfo ?? new CompanyPrintInfo();
+            bool isMilkTea = opt.IsMilkTea ?? AppBrand.IsMilkTea;
 
             var ds = new DataSet("Data");
             DataTable table0 = CreateLineTableSchema("Table0", false);
@@ -31,6 +33,7 @@ namespace Kazuko_FnB.UI.Printing
             DataTable inCongGop = CreateInCongGopSchema();
 
             var usedComboIds = new HashSet<string>(StringComparer.Ordinal);
+            var toppingParentComboIds = new HashSet<string>(StringComparer.Ordinal);
             if (doc.ParentLines != null)
             {
                 for (int i = 0; i < doc.ParentLines.Count; i++)
@@ -39,14 +42,20 @@ namespace Kazuko_FnB.UI.Printing
                     if (line == null)
                         continue;
 
-                    string effectiveComboId = (line.ComboId ?? "").Trim();
+                    bool isRegularCombo = string.Equals(line.ProductTypeId, "4", StringComparison.Ordinal)
+                        || string.Equals(line.ProductTypeId, "5", StringComparison.Ordinal);
+                    string rawComboId = (line.ComboId ?? "").Trim();
+                    if (isMilkTea && !isRegularCombo && rawComboId.Length > 0)
+                        toppingParentComboIds.Add(rawComboId);
+
+                    string effectiveComboId = rawComboId;
                     if (effectiveComboId.Length == 0 || !usedComboIds.Add(effectiveComboId))
                     {
                         effectiveComboId = !string.IsNullOrEmpty(line.Id) ? line.Id : Guid.NewGuid().ToString();
                         while (!usedComboIds.Add(effectiveComboId))
                             effectiveComboId = Guid.NewGuid().ToString();
                     }
-                    AddLineRow(table0, line, effectiveComboId, false);
+                    AddLineRow(table0, line, effectiveComboId, false, isMilkTea && !isRegularCombo);
                 }
             }
 
@@ -57,7 +66,10 @@ namespace Kazuko_FnB.UI.Printing
                     ServiceInvoicePrintLine child = doc.ComboChildLines[i];
                     if (child == null)
                         continue;
-                    AddLineRow(comboChild, child, child.ComboId ?? "", true);
+                    if (isMilkTea && !string.IsNullOrEmpty(child.ComboParentId)
+                        && toppingParentComboIds.Contains(child.ComboParentId.Trim()))
+                        continue;
+                    AddLineRow(comboChild, child, child.ComboId ?? "", true, false);
                 }
             }
 
@@ -69,7 +81,14 @@ namespace Kazuko_FnB.UI.Printing
                     if (g == null)
                         continue;
                     DataRow dr = inCongGop.NewRow();
-                    dr["TENHANG"] = g.ItemName ?? "";
+                    string gName = g.ItemName ?? "";
+                    if (isMilkTea)
+                    {
+                        string gNote = (g.Note ?? "").Trim();
+                        if (gNote.Length > 0)
+                            gName += Environment.NewLine + gNote;
+                    }
+                    dr["TENHANG"] = gName;
                     dr["DVT"] = g.UnitName ?? "";
                     dr["SOLUONG"] = g.Quantity;
                     dr["DONGIA"] = g.UnitPrice;
@@ -90,9 +109,9 @@ namespace Kazuko_FnB.UI.Printing
                 comboChild.Columns["COMBOPARENTID"],
                 false));
 
-            DateTime ngay = doc.Ngay == DateTime.MinValue ? DateTime.Today : doc.Ngay;
-            DateTime batDau = doc.BatDau == DateTime.MinValue ? DateTime.Now : doc.BatDau;
-            DateTime ketThuc = doc.KetThuc ?? doc.GioThanhToan ?? DateTime.Now;
+            DateTime ngay = doc.Ngay == DateTime.MinValue ? ServerClock.Today : doc.Ngay;
+            DateTime batDau = doc.BatDau == DateTime.MinValue ? ServerClock.Now : doc.BatDau;
+            DateTime ketThuc = doc.KetThuc ?? doc.GioThanhToan ?? ServerClock.Now;
             if (ketThuc < batDau)
                 ketThuc = batDau;
             TimeSpan duration = ketThuc - batDau;
@@ -125,7 +144,9 @@ namespace Kazuko_FnB.UI.Printing
             job.Parameters["BATDAU"] = batDau;
             job.Parameters["KETTHUC"] = ketThuc;
             job.Parameters["GIOTHANHTOAN"] = doc.GioThanhToan ?? ketThuc;
-            job.Parameters["DBAN_NAME"] = doc.TableName ?? "";
+            job.Parameters["DBAN_NAME"] = isMilkTea && TableService.IsCounterArea(doc.AreaId)
+                ? TableService.FormatCounterOrderTitle(doc.BillName)
+                : (doc.TableName ?? "");
             job.Parameters["DKHUVUC_NAME"] = doc.AreaName ?? "";
             job.Parameters["DKHACHHANG_NAME"] = doc.CustomerName ?? "";
             job.Parameters["DNHANVIEN_NAME"] = doc.EmployeeName ?? "";
@@ -223,7 +244,7 @@ namespace Kazuko_FnB.UI.Printing
             return dvt.Length > 0 ? (num + " " + dvt) : num;
         }
 
-        private static void AddLineRow(DataTable table, ServiceInvoicePrintLine line, string comboId, bool includeChildExtras)
+        private static void AddLineRow(DataTable table, ServiceInvoicePrintLine line, string comboId, bool includeChildExtras, bool appendNoteToName)
         {
             DataRow dr = table.NewRow();
             dr["ID"] = line.Id ?? "";
@@ -246,7 +267,14 @@ namespace Kazuko_FnB.UI.Printing
             dr["SLXUATCHUAQUYDOI"] = line.SlXuatChuaQuyDoi;
             dr["COMBOID"] = comboId ?? "";
             dr["COMBOPARENTID"] = line.ComboParentId ?? "";
-            dr["TENHANG"] = line.ItemName ?? "";
+            string displayName = line.ItemName ?? "";
+            if (appendNoteToName)
+            {
+                string trimmedNote = (line.Note ?? "").Trim();
+                if (trimmedNote.Length > 0)
+                    displayName += Environment.NewLine + trimmedNote;
+            }
+            dr["TENHANG"] = displayName;
             dr["DMATHANG_TENTIENGANH"] = line.EnglishName ?? "";
             dr["DMATHANG_DLOAIMATHANGID"] = line.ProductTypeId ?? "0";
             dr["TUGIO"] = line.TuGio.HasValue ? (object)line.TuGio.Value : DBNull.Value;

@@ -71,3 +71,14 @@ Quản trị ▸ **Máy chủ và máy con** ▸ "Dùng máy này làm máy ch�
 - Giới hạn: người rành kỹ thuật có toàn quyền trên máy chủ vẫn có thể lách. Đủ cho bán hàng, không phải chống phá khóa.
 
 Máy chủ cấp key và trang quản trị phải thêm ô "Số máy con" thì mới bán được theo số lượng. Việc này ngoài repo, xem câu hỏi 1.
+
+## 7. Chỗ làm khác bản duyệt, và chỗ Claude tự chốt (đêm 24/12, Chiến cho tự làm)
+- Đọc lại cấu hình mỗi 30 giây thay cho bộ đếm thay đổi: đơn giản hơn, vẫn trong hạn 1 phút của E5.
+- Máy con phải rời dữ liệu (bị gỡ, máy chủ bảo trì hay chuyển dữ liệu, key hết chỗ) thì báo rồi **mở lại app**, không cố đóng từng màn.
+- Key máy chủ bị khóa hoặc hết hạn: máy con hiện **màn khóa** tại chỗ, mở key thì tự mở lại trong khoảng 10 giây, chữ đang gõ còn nguyên.
+- Dùng thử không có key để ký, nên máy con chỉ kiểm được ngày kết thúc mà máy chủ ghi, tối đa 7 ngày.
+- Ghép lại một máy đang có trong danh sách thì được, kể cả khi đã đủ số máy, và giữ thứ tự cũ.
+- Máy đã hết dùng thử vẫn làm máy con được: màn khóa có nút **Nối tới máy chủ**.
+- Thư viện Firebird 2.5.2 **không báo lỗi khi đứt mạng đúng lúc Commit**. App hỏi lại máy chủ một câu ngay sau mỗi Commit để chắc đã ghi.
+- Một máy đứt mạng khi đang ghi thì máy khác có thể phải chờ tới khi máy chủ nhả khóa của nó.
+- Ghép máy: người nghe lén không lấy được mật khẩu; người giả làm máy chủ ngay lúc ghép thì có thể dò mã 6 số. Chấp nhận trong mạng nội bộ.

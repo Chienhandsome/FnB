@@ -54,7 +54,7 @@ namespace Kazuko_FnB.UI.Touch
                     PrimaryTableId = "",
                     TotalBills = 250000m,
                     TotalDeposit = 0m,
-                    ServerDate = DateTime.Today,
+                    ServerDate = ServerClock.Today,
                     InitialCustomerState = new CustomerPaymentState { OldDebt = 0m }
                 };
             }

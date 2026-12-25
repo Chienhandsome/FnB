@@ -22,10 +22,12 @@ namespace Kazuko_FnB.UI
             _settings = settings;
             string autoError = null;
             // Tự động đăng nhập chỉ áp dụng lần mở app đầu tiên, không áp dụng sau khi bấm Đăng xuất.
-            if (settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName)
-                && File.Exists(settings.DatabasePath ?? ""))
+            string db = null;
+            if (settings.AutoLogin && settings.RememberLogin && !string.IsNullOrEmpty(settings.UserName))
+                autoError = SharedShopUi.FindDatabase(settings, out db);
+            if (autoError == null && Data.DataLocation.CanTryOpen(db))
             {
-                LoginResult r = new LoginService().Login(settings.DatabasePath, settings.UserName, settings.GetPassword() ?? "");
+                LoginResult r = new LoginService().Login(db, settings.UserName, settings.GetPassword() ?? "");
                 if (r.Success)
                 {
                     OpenMain(r.Session, null);
@@ -79,9 +81,11 @@ namespace Kazuko_FnB.UI
             {
                 // nang-cap-csdl-va-du-lieu-pos-tap §2: hộp hỏi (nếu có) hiện trên màn đăng nhập.
                 MainDbUpgradeStep.Run(session);
+                SharedShopUi.Start(session);
                 LicenseUi.OnLoggedIn(session);
                 if (!LicenseMonitor.EnsureUnlocked())
                 {
+                    SharedShopUi.Stop();
                     ExitThread(); // chọn Thoát hoặc Chọn dữ liệu ở màn khóa
                     return;
                 }
@@ -115,6 +119,7 @@ namespace Kazuko_FnB.UI
             };
             main.FormClosed += (s, e) =>
             {
+                SharedShopUi.Stop();
                 main.Dispose();
                 if (_login == null)
                     ExitThread();

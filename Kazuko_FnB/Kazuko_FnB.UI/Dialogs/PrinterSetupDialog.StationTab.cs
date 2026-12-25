@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Printing;
@@ -63,6 +64,11 @@ namespace Kazuko_FnB.UI.Dialogs
         private FlatButton _btnStationDown;
         private FlatButton _btnStationTest;
         private FlatButton _btnStationKds;
+
+        private static bool IsMilkTeaLabelsUiEnabled
+        {
+            get { return KitchenStationEditDialog.MilkTeaUiOverrideForTest ?? MilkTeaService.IsMilkTeaEdition; }
+        }
 
         private void BuildStationTab(float s)
         {
@@ -131,7 +137,7 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Name = "colStationMode",
                 HeaderText = "Nhận món",
-                Width = (int)(112 * s),
+                Width = (int)((IsMilkTeaLabelsUiEnabled ? 168 : 112) * s),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
             _stationsGrid.Columns.Add(new DataGridViewTextBoxColumn
@@ -206,20 +212,51 @@ namespace Kazuko_FnB.UI.Dialogs
                 }
             }
 
+            Dictionary<string, StationLabelSetting> labelMap = null;
+            bool showMilkTeaLabels = IsMilkTeaLabelsUiEnabled;
+            if (showMilkTeaLabels && !string.IsNullOrWhiteSpace(_session.DatabasePath))
+            {
+                try
+                {
+                    labelMap = new MilkTeaLabelSettingService(_session.DatabasePath, true).LoadAll();
+                }
+                catch
+                {
+                    labelMap = null;
+                }
+            }
+
             _stationsGrid.Rows.Clear();
             int targetRow = -1;
             for (int i = 0; i < _stationsData.Count; i++)
             {
                 KitchenStation st = _stationsData[i];
                 bool usesPaper = KdsRules.UsesPaper(st.DisplayMode);
+                StationLabelSetting lblCfg = null;
+                if (labelMap != null && !string.IsNullOrEmpty(st.Id))
+                    labelMap.TryGetValue(st.Id, out lblCfg);
+
+                string modeText = KdsRules.StationModeLabel(st.DisplayMode);
+                if (showMilkTeaLabels)
+                {
+                    CupLabelOutputMode outMode = lblCfg != null ? lblCfg.OutputMode : CupLabelOutputMode.TicketOnly;
+                    modeText = modeText + " · " + StationLabelSetting.OutputModeLabel(outMode);
+                }
+
                 string printerText = !usesPaper
                     ? "—"
                     : (string.IsNullOrWhiteSpace(st.PrinterName) && KitchenStationConstants.IsDefaultStation(st.Id)
                         ? KitchenStationConstants.WindowsDefaultPrinterLabel
                         : st.PrinterName);
+                if (showMilkTeaLabels && lblCfg != null && lblCfg.OutputMode == CupLabelOutputMode.LabelOnly
+                    && !string.IsNullOrWhiteSpace(lblCfg.LabelPrinterName) && string.IsNullOrWhiteSpace(st.PrinterName))
+                {
+                    printerText = "Tem: " + lblCfg.LabelPrinterName;
+                }
+
                 int idx = _stationsGrid.Rows.Add(
                     st.Name,
-                    KdsRules.StationModeLabel(st.DisplayMode),
+                    modeText,
                     printerText,
                     usesPaper ? st.Copies.ToString() : "—",
                     st.Active ? "Có" : "Ngừng");
@@ -273,6 +310,7 @@ namespace Kazuko_FnB.UI.Dialogs
             using (var dlg = new KitchenStationEditDialog(_session, null))
             {
                 ScaleChild(dlg);
+                dlg.Saved += delegate { ReloadStationsGrid(dlg.SavedId); };
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     ReloadStationsGrid(dlg.SavedId);
             }
@@ -286,6 +324,7 @@ namespace Kazuko_FnB.UI.Dialogs
             using (var dlg = new KitchenStationEditDialog(_session, st))
             {
                 ScaleChild(dlg);
+                dlg.Saved += delegate { ReloadStationsGrid(dlg.SavedId); };
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     ReloadStationsGrid(dlg.SavedId);
             }
@@ -312,6 +351,11 @@ namespace Kazuko_FnB.UI.Dialogs
             {
                 Msg.Warning(this, err);
                 return;
+            }
+            if (IsMilkTeaLabelsUiEnabled)
+            {
+                try { new MilkTeaLabelSettingService(_session.DatabasePath, true).DeleteForStation(st.Id, _session); }
+                catch { }
             }
             ReloadStationsGrid(null);
         }

@@ -7,6 +7,9 @@ namespace Kazuko_FnB.Services
 {
     public sealed partial class TableService
     {
+        public bool? MilkTeaPrintOverrideForTest { get; set; }
+        private bool IsMilkTeaPrint { get { return MilkTeaPrintOverrideForTest ?? AppBrand.IsMilkTea; } }
+
         private ServicePrintRepository PrintRepo()
         {
             return new ServicePrintRepository(_databasePath);
@@ -32,7 +35,8 @@ namespace Kazuko_FnB.Services
                 billId,
                 SystemConfig.SuDungChucNangTamUngTrongDonHang,
                 SystemConfig.CachTinhDiem,
-                SystemConfig.DoanhSoTuongUngVoi1Diem);
+                SystemConfig.DoanhSoTuongUngVoi1Diem,
+                IsMilkTeaPrint);
         }
 
         public string FindLatestPaidBillId(string preferredTableId = null)
@@ -71,7 +75,7 @@ namespace Kazuko_FnB.Services
                     return TempPrintPrepareResult.Fail(val.ErrorMessage);
 
                 ServiceInvoicePrintDocument doc = ServicePrintRepository.LoadInvoiceForPrintIn(
-                    conn, null, billId, includeAdvance, pointMode, revPerPoint);
+                    conn, null, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint);
                 if (doc == null)
                     return TempPrintPrepareResult.Fail(ServicePrintConstants.BillNotFoundForPrint);
 
@@ -180,7 +184,7 @@ namespace Kazuko_FnB.Services
                 });
 
                 ServiceInvoicePrintDocument doc = ServicePrintRepository.LoadInvoiceForPrintIn(
-                    conn, tx, billId, includeAdvance, pointMode, revPerPoint);
+                    conn, tx, billId, includeAdvance, pointMode, revPerPoint, IsMilkTeaPrint);
 
                 outcome = new TempPrintPrepareResult
                 {
@@ -344,7 +348,7 @@ namespace Kazuko_FnB.Services
                 plan.AreaId = bill.AreaId ?? "";
                 plan.AreaName = bill.AreaName ?? "";
 
-                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId);
+                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId, IsMilkTeaPrint);
                 List<KitchenRawLine> printedLines = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, null, billId);
                 List<KitchenPendingItem> pending = KitchenPrintRules.ComputePendingItems(
                     billLines, printedLines, settings.IncludeUnitPrice);
@@ -400,7 +404,7 @@ namespace Kazuko_FnB.Services
                 return new List<KitchenPendingItem>();
             return PrintRepo().Read(conn =>
             {
-                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId);
+                List<KitchenRawLine> billLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, null, billId, IsMilkTeaPrint);
                 List<KitchenRawLine> printedLines = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, null, billId);
                 return KitchenPrintRules.ComputePendingItems(billLines, printedLines, settings.IncludeUnitPrice);
             });

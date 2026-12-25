@@ -100,7 +100,7 @@ namespace Kazuko_FnB.Data
                     {
                         Id = DbHelper.Str(r["ID"]),
                         Guid = DbHelper.Str(r["GUID"]),
-                        Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                        Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                         Name = DbHelper.Str(r["NAME"]),
                         TenKhach = DbHelper.Str(r["TENKHACH"]),
                         DiaChi = DbHelper.Str(r["DIACHI"]),
@@ -113,7 +113,7 @@ namespace Kazuko_FnB.Data
                         Note = DbHelper.Str(r["NOTE"]),
                         TuGio = r["TUGIO"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TUGIO"]),
                         DenGio = r["DENGIO"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["DENGIO"]),
-                        GioDat = r["GIODAT"] is DBNull ? DateTime.Now : Convert.ToDateTime(r["GIODAT"]),
+                        GioDat = r["GIODAT"] is DBNull ? ServerClock.Now : Convert.ToDateTime(r["GIODAT"]),
                         MethodName = DbHelper.Str(r["METHODNAME"]),
                         PurposeName = DbHelper.Str(r["PURPOSENAME"]),
                         RoomName = DbHelper.Str(r["ROOMNAME"]),
@@ -254,7 +254,7 @@ namespace Kazuko_FnB.Data
         /// <summary>Số phiếu tiếp theo theo STABLEDESC.NOTEMPLATE ("DH(yy)/(*****)"), đọc tại thời điểm gọi.</summary>
         public string GenerateNumber(DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateNumberCore(conn, null, date, null));
         }
 
@@ -497,12 +497,12 @@ namespace Kazuko_FnB.Data
                 Id = DbHelper.Str(r["ID"]),
                 Guid = DbHelper.Str(r["GUID"]),
                 Name = DbHelper.Str(r["NAME"]),
-                Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
-                GioDat = r["GIODAT"] is DBNull ? DateTime.Now : Convert.ToDateTime(r["GIODAT"]),
+                Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
+                GioDat = r["GIODAT"] is DBNull ? ServerClock.Now : Convert.ToDateTime(r["GIODAT"]),
                 TuGio = r["TUGIO"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["TUGIO"]),
                 DenGio = r["DENGIO"] is DBNull ? (DateTime?)null : Convert.ToDateTime(r["DENGIO"]),
-                TuNgay = r["TUNGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["TUNGAY"]),
-                DenNgay = r["DENNGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["DENNGAY"]),
+                TuNgay = r["TUNGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["TUNGAY"]),
+                DenNgay = r["DENNGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["DENNGAY"]),
                 CustomerId = DbHelper.Str(r["DKHACHHANGID"]),
                 TenKhach = DbHelper.Str(r["TENKHACH"]),
                 DiaChi = DbHelper.Str(r["DIACHI"]),

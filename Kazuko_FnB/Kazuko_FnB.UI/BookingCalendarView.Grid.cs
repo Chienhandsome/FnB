@@ -41,7 +41,7 @@ namespace Kazuko_FnB.UI
             private readonly BookingCalendarView _owner;
             private CalendarData _data = new CalendarData();
             private BookingCalendarRules.CalendarTotals _totals;
-            private DateTime _from = DateTime.Today;
+            private DateTime _from = ServerClock.Today;
             private int _days = 7;
             private List<GridRow> _rows = new List<GridRow>();
             private List<GridRow> _roomRows = new List<GridRow>();

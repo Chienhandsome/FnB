@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Dialogs;
 
@@ -42,6 +43,7 @@ namespace Kazuko_FnB.UI.Touch
             AttachOutsideTapHide(_itemCol);
             AttachOutsideTapHide(_billHeader);
             WireCustomerEvents();
+            WireCounterEvents();
         }
 
         private void AttachOutsideTapHide(Control container)
@@ -133,7 +135,7 @@ namespace Kazuko_FnB.UI.Touch
                 _groups.AddRange(loadedGroups);
 
             _allItems.Clear();
-            List<ServiceMenuItem> loadedItems = _service.LoadMenuItems();
+            List<ServiceMenuItem> loadedItems = LoadMenuItemsWithMilkTea();
             if (loadedItems != null)
                 _allItems.AddRange(loadedItems);
 
@@ -175,7 +177,7 @@ namespace Kazuko_FnB.UI.Touch
             List<ServiceMenuItem> filtered = ServiceOrderItemRules.FilterItemsByGroup(_allItems, _groups, _selectedGroupId);
             _filteredItems.AddRange(filtered);
 
-            string priceLevelId = _table != null ? _table.AreaPriceLevelId : "1";
+            string priceLevelId = ResolveActivePriceLevelId();
             var tiles = new List<TouchGridTile>(_filteredItems.Count);
             for (int i = 0; i < _filteredItems.Count; i++)
             {
@@ -186,7 +188,11 @@ namespace Kazuko_FnB.UI.Touch
                 decimal price = OrderCalculator.ResolveAreaPrice(item, priceLevelId);
                 string priceText = item.TempLocked
                     ? "Tạm khóa"
-                    : (_canViewPrice ? NumberInput.FormatForDisplay(price, 0, true) : "");
+                    : (_canViewPrice
+                        ? (item.IsMilkTeaProduct
+                            ? MilkTeaMenuBuilder.FormatPriceText(item, priceLevelId, 0)
+                            : NumberInput.FormatForDisplay(price, 0, true))
+                        : "");
 
                 // Ô món một hàng ngang: tên căn trái (đậm), giá căn phải (đậm) như ảnh gốc.
                 tiles.Add(new TouchGridTile
@@ -207,6 +213,7 @@ namespace Kazuko_FnB.UI.Touch
 
         private void RenderBill()
         {
+            SyncCounterContext();
             _btnCheckItems.Visible = ShowCheckItemsButton;
             if (_bill == null)
             {
@@ -222,7 +229,9 @@ namespace Kazuko_FnB.UI.Touch
                 _lineGrid.SetItems(new List<TouchGridTile>(), true);
                 _selectedLineId = null;
                 SyncLineActionOverlay();
+                UpdateCounterHeaderDisplay();
                 PerformLayout();
+                AdjustCounterLayoutIfCounterMode();
                 return;
             }
 
@@ -238,6 +247,8 @@ namespace Kazuko_FnB.UI.Touch
             for (int i = 0; i < _bill.Lines.Count; i++)
             {
                 ServiceOrderLine l = _bill.Lines[i];
+                if (IsHiddenMilkTeaToppingRow(l))
+                    continue;
                 bool selected = !string.IsNullOrEmpty(_selectedLineId)
                     && string.Equals(l.Id, _selectedLineId, StringComparison.Ordinal);
                 if (selected)
@@ -291,7 +302,9 @@ namespace Kazuko_FnB.UI.Touch
                 }
                 _lblTongCongVal.Text = NumberInput.FormatForDisplay(_bill.TongCong, 0, true);
             }
+            UpdateCounterHeaderDisplay();
             PerformLayout();
+            AdjustCounterLayoutIfCounterMode();
         }
 
         private static string BuildLineSubtitle(string unitPriceStr, string note)
@@ -364,10 +377,12 @@ namespace Kazuko_FnB.UI.Touch
 
         private void HandleItemTapped(ServiceMenuItem item)
         {
+            if (TryAddMilkTeaItem(item))
+                return;
             ServiceAddItemPlan plan = ServiceOrderItemRules.PlanAddItem(
-                _bill != null && _table != null,
+                IsReadyToAddItem(),
                 item,
-                _table != null ? _table.AreaPriceLevelId : "1",
+                ResolveActivePriceLevelId(),
                 true);
             if (!plan.CanProceed)
             {
@@ -439,15 +454,8 @@ namespace Kazuko_FnB.UI.Touch
                 customPrice = picked.Value;
             }
 
-            ServiceOpResult res = _service.AddItem(
-                _bill.Id,
-                _table.Id,
-                item.Id,
-                qty,
-                customPrice,
-                customName,
-                customUnitId,
-                itemNote);
+            ServiceOpResult res = ExecuteAddOrOpenCounterNormalItem(
+                item.Id, qty, customPrice, customName, customUnitId, itemNote);
             if (!res.Ok)
             {
                 ShowWarning(res.ErrorMessage);

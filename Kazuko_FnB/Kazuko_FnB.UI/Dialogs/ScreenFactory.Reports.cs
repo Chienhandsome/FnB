@@ -1,6 +1,8 @@
+using System;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.UI.Dialogs
 {
@@ -14,6 +16,11 @@ namespace Kazuko_FnB.UI.Dialogs
         {
             if (!InPlan(node))
                 return NotInPlanView(node);
+            if (MilkTeaService.IsMilkTeaEdition
+                && string.Equals(node.ReportId, ToppingSalesConstants.ReportId, StringComparison.Ordinal))
+            {
+                return new MilkTea.ToppingSalesReportView(session, autoLoad);
+            }
             if (ReportMenuConstants.IsBusinessResultReport(node.ReportId))
                 return new BusinessResultView(session, autoLoad);
             if (ReportMenuConstants.IsDailyActivityReport(node.ReportId))

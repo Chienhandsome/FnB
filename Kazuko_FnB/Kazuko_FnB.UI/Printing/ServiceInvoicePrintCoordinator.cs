@@ -356,7 +356,8 @@ namespace Kazuko_FnB.UI.Printing
                     GopChungChietKhau = SystemConfig.GopChungGiamGiaTienGioVaTienHang,
                     ShowCustomerPoints = SystemConfig.HienThiDiemCuaKhachHangTrenHoaDon,
                     LoiCamOn = SystemConfig.LoiCamOn,
-                    PrintedBy = DocumentPrintCoordinator.ResolvePrintedBy(session)
+                    PrintedBy = DocumentPrintCoordinator.ResolvePrintedBy(session),
+                    IsMilkTea = AppBrand.IsMilkTea
                 };
 
                 using (PrintJobData job = SalesInvoicePrintDataBuilder.Build(doc, company, buildOpt))

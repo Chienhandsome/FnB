@@ -79,7 +79,7 @@ namespace Kazuko_FnB.UI.Dialogs
 
         public static bool Has(string id)
         {
-            return id != null && Map.ContainsKey(id);
+            return id != null && (Map.ContainsKey(id) || id == ServerModeDialog.MenuId);
         }
 
         /// <summary>
@@ -178,7 +178,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     return new CatalogView(session.DatabasePath, stableId,
                         string.IsNullOrWhiteSpace(node.Title) ? PromotionText.FunctionName : node.Title);
             }
-            Control extraView = TryCreateSimpleCatalogView(node, session) ?? TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session);
+            Control extraView = TryCreateSimpleCatalogView(node, session) ?? TryCreateRoomTypeView(node, session) ?? TryCreateHrCatalogView(node, session) ?? TryCreateSmallAdminCatalogView(node, session) ?? TryCreateEInvoiceView(node, session) ?? TryCreateAppFoodView(node, session) ?? TryCreateRemoteView(node, session) ?? TryCreateTvView(node, session) ?? TryCreateMilkTeaView(node, session);
             if (extraView != null) return extraView;
             if (string.IsNullOrEmpty(node.StableDescId) || node.Operation != 0)
                 return null;
@@ -218,7 +218,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (id != null && id.StartsWith("catalog:", StringComparison.Ordinal))
                 return new CatalogPreviewForm(session, id.Substring(8));
             Func<UserSession, Form> f;
-            return id != null && Map.TryGetValue(id, out f) ? f(session) : (TryCreateHrPreview(id, session) ?? TryCreateSmallAdminPreview(id, session) ?? TryCreateEInvoicePreview(id, session) ?? TryCreateAppFoodPreview(id, session) ?? TryCreateRemotePreview(id, session) ?? TryCreateTvPreview(id, session) ?? TryCreateTouchPreview(id, session));
+            return id != null && Map.TryGetValue(id, out f) ? f(session) : (TryCreateHrPreview(id, session) ?? TryCreateSmallAdminPreview(id, session) ?? TryCreateEInvoicePreview(id, session) ?? TryCreateAppFoodPreview(id, session) ?? TryCreateServerScreen(id, session) ?? TryCreateRemotePreview(id, session) ?? TryCreateTvPreview(id, session) ?? TryCreateTouchPreview(id, session));
         }
 
         /// <summary>Mục "KHO HÀNG > Nhập hàng vào kho": mở lưới Quản lý nhập kho (TDONHANG LOAI = 1).</summary>
@@ -466,7 +466,7 @@ namespace Kazuko_FnB.UI.Dialogs
         /// <summary>Mở hộp thoại (modal) nếu mục này đã có màn thật; trả về true nếu đã xử lý.</summary>
         public static bool TryOpen(IWin32Window owner, MenuNode node, UserSession session)
         {
-            if (node == null || RefusedByPlan(owner, node)) return node != null;
+            if (node == null || RefusedByPlan(owner, node) || StopServerOnly(owner, node, session)) return node != null;
             if (string.Equals(node.Id, "sys.db.new", StringComparison.Ordinal)) { NewDatabaseAction.Execute(owner); return true; }
             if (IsNewIncomeVoucher(node, session))
             {

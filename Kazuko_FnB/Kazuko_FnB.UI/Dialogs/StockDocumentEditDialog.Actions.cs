@@ -135,7 +135,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = true;
             try
             {
-                _dtNgay.Value = _row.Date == DateTime.MinValue ? DateTime.Today : _row.Date;
+                _dtNgay.Value = _row.Date == DateTime.MinValue ? ServerClock.Today : _row.Date;
                 _txtNumber.Text = _row.Name ?? "";
                 _sourceWarehouse.SelectId(_row.SourceWarehouseId);
                 if (_kind == StockDocumentKind.Transfer)

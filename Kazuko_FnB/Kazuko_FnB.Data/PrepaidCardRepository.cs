@@ -155,7 +155,7 @@ namespace Kazuko_FnB.Data
                     {
                         Id = DbHelper.Str(r["ID"]) ?? "",
                         Number = DbHelper.Str(r["NAME"]) ?? "",
-                        Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                        Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                         Kind = loai == 1 ? VoucherKind.Expense : VoucherKind.Income,
                         IncomeAmount = DbHelper.Dec(r["THU"]),
                         ExpenseAmount = DbHelper.Dec(r["CHI"]),
@@ -187,7 +187,7 @@ namespace Kazuko_FnB.Data
                     {
                         Id = DbHelper.Str(r["ID"]) ?? "",
                         Number = DbHelper.Str(r["NAME"]) ?? "",
-                        Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                        Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                         UsedAmount = DbHelper.Dec(r["THETRATRUOC"])
                     });
                 }

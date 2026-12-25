@@ -97,7 +97,7 @@ namespace Kazuko_FnB.Services.Remote
             else
                 WriteText(res, 503, "text/html; charset=utf-8",
                     "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
-                    "<meta http-equiv=\"refresh\" content=\"15\"><title>Kivaro FnB</title><p>" + LicenseBlockedText + "</p>");
+                    "<meta http-equiv=\"refresh\" content=\"15\"><title>" + WebUtility.HtmlEncode(AppBrand.Name) + "</title><p>" + LicenseBlockedText + "</p>");
         }
 
         private static bool IsPathInPlan(string path)
@@ -117,7 +117,7 @@ namespace Kazuko_FnB.Services.Remote
             else
                 WriteText(res, 403, "text/html; charset=utf-8",
                     "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
-                    "<meta http-equiv=\"refresh\" content=\"15\"><title>Kivaro FnB</title><p>" + FeatureGate.RequireMessage + "</p>");
+                    "<meta http-equiv=\"refresh\" content=\"15\"><title>" + AppBrand.Name + "</title><p>" + FeatureGate.RequireMessage + "</p>");
         }
 
         private static string SerializeApi(bool ok, object data, string message)

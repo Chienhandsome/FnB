@@ -181,7 +181,7 @@ namespace Kazuko_FnB.Services
             order.CreatedBy = UserName;
             order.StoreId = ResolveStoreIdForNewOrder(order, source);
             if (order.ReceivedAt == DateTime.MinValue)
-                order.ReceivedAt = DateTime.Now;
+                order.ReceivedAt = ServerClock.Now;
             if (string.IsNullOrEmpty(order.ShortCode))
                 order.ShortCode = AppFoodRules.ShortCodeFor(order.PlatformOrderId);
             order.ItemsTotal = AppFoodRules.ItemsTotal(order.Lines);

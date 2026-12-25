@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -277,7 +278,8 @@ namespace Kazuko_FnB.Services
         /// <summary>Chạy dọn dẹp nếu file phụ đã tồn tại (không tạo file mới, lỗi chỉ ghi Trace).</summary>
         public static KdsCleanupResult RunCleanupIfExists(string databasePath, DateTime? now = null)
         {
-            if (string.IsNullOrWhiteSpace(databasePath) || !KitchenStationStore.Exists(databasePath))
+            if (string.IsNullOrWhiteSpace(databasePath) || SharedShop.ServerOnly(databasePath) != null
+                || !KitchenStationStore.Exists(databasePath))
                 return new KdsCleanupResult();
             try
             {

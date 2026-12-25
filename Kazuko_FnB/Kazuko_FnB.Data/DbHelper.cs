@@ -1,5 +1,7 @@
 using System;
 using System.Data;
+using System.IO;
+using System.Net.Sockets;
 using FirebirdSql.Data.FirebirdClient;
 using Kazuko_FnB.Domain;
 
@@ -49,16 +51,61 @@ namespace Kazuko_FnB.Data
             return false;
         }
 
+        /// <summary>Đứt đường tới máy chủ: mạng, dịch vụ dừng, hoặc app tự cắt.</summary>
+        public static bool IsConnectionLost(Exception ex)
+        {
+            for (Exception e = ex; e != null; e = e.InnerException)
+            {
+                if (e is IOException || e is SocketException || e is ObjectDisposedException)
+                    return true;
+                var fb = e as FbException;
+                if (fb == null)
+                {
+                    if (!(e is DataAccessException) && BrokeProtocol(e))
+                        return true;
+                    continue;
+                }
+                switch (fb.ErrorCode)
+                {
+                    case 335544648: // isc_conn_lost
+                    case 335544721: // isc_network_error
+                    case 335544726: // isc_net_read_err
+                    case 335544727: // isc_net_write_err
+                    case 335544741: // isc_lost_db_connection
+                    case 335544856: // isc_att_shutdown
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Máy chủ đóng kết nối giữa chừng thì thư viện 2.5.2 nhận trả lời rỗng rồi ném lỗi bất kỳ (thường là tham chiếu rỗng)
+        /// từ phần nói chuyện với máy chủ.
+        /// </summary>
+        private static bool BrokeProtocol(Exception ex)
+        {
+            string trace = ex.StackTrace;
+            return trace != null && trace.IndexOf("FirebirdSql.Data.Client.Managed.", StringComparison.Ordinal) >= 0
+                && ex.GetType().Name != "IscException";
+        }
+
+        /// <summary>Lỗi của thư viện Firebird, kể cả khi nó để lọt lỗi mạng chưa bọc.</summary>
+        internal static bool IsDataError(Exception ex)
+        {
+            return !(ex is DataAccessException) && (ex is FbException || IsConnectionLost(ex));
+        }
+
         /// <summary>ID mới (GUID chuỗi chữ thường, đúng dạng ID trong DATA.FDB).</summary>
         public static string NewId()
         {
             return Guid.NewGuid().ToString();
         }
 
-        /// <summary>Giờ ghi vào cột TIMECREATED/TIMEMODIFIED (giờ máy, bỏ phần nghìn giây).</summary>
+        /// <summary>Giờ ghi vào cột TIMECREATED/TIMEMODIFIED (giờ máy chủ, bỏ phần nghìn giây).</summary>
         public static DateTime Now()
         {
-            DateTime n = DateTime.Now;
+            DateTime n = ServerClock.Now;
             return new DateTime(n.Year, n.Month, n.Day, n.Hour, n.Minute, n.Second);
         }
 
@@ -84,7 +131,7 @@ namespace Kazuko_FnB.Data
                 using (FbCommand cmd = Command(conn, tx, sql, args))
                     return cmd.ExecuteNonQuery();
             }
-            catch (FbException ex)
+            catch (Exception ex) when (IsDataError(ex))
             {
                 throw DataAccessException.From(ex);
             }
@@ -100,7 +147,7 @@ namespace Kazuko_FnB.Data
                     return v is DBNull ? null : v;
                 }
             }
-            catch (FbException ex)
+            catch (Exception ex) when (IsDataError(ex))
             {
                 throw DataAccessException.From(ex);
             }
@@ -116,35 +163,69 @@ namespace Kazuko_FnB.Data
                     da.Fill(dt);
                 return dt;
             }
-            catch (FbException ex)
+            catch (Exception ex) when (IsDataError(ex))
             {
                 throw DataAccessException.From(ex);
             }
         }
 
+        /// <summary>
+        /// Lưu giao dịch. Commit của thư viện 2.5.2 KHÔNG báo lỗi khi đứt mạng đúng lúc đó, nên qua mạng phải hỏi lại máy chủ một
+        /// câu trên cùng kết nối: trả lời được thì chắc chắn đã lưu. Mọi chỗ ghi phải dùng hàm này thay cho tx.Commit().
+        /// </summary>
+        internal static void Commit(FbConnection conn, FbTransaction tx)
+        {
+            tx.Commit();
+            if (new FbConnectionStringBuilder(conn.ConnectionString).ServerType == FbServerType.Embedded)
+                return;
+            if (Int(Scalar(conn, null, "SELECT 1 FROM RDB$DATABASE")) != 1)
+                throw new IOException("Mất kết nối tới máy chủ dữ liệu lúc lưu.");
+        }
+
         /// <summary>Mở kết nối, chạy <paramref name="work"/> trong một transaction; lỗi thì hoàn tác.</summary>
         public static void InTransaction(string databasePath, Action<FbConnection, FbTransaction> work)
         {
+            FbConnection conn = KazukoConnection.Open(databasePath);
+            FbTransaction tx = null;
+            bool committing = false;
             try
             {
-                using (FbConnection conn = KazukoConnection.Open(databasePath))
-                using (FbTransaction tx = BeginWrite(conn))
-                {
-                    try
-                    {
-                        work(conn, tx);
-                        tx.Commit();
-                    }
-                    catch
-                    {
-                        tx.Rollback();
-                        throw;
-                    }
-                }
+                tx = BeginWrite(conn);
+                work(conn, tx);
+                committing = true;
+                Commit(conn, tx);
             }
-            catch (FbException ex)
+            catch (Exception ex)
             {
-                throw DataAccessException.From(ex);
+                if (tx != null && IsConnectionLost(ex))
+                {
+                    SaveUnknownException unknown = UnknownSaves.Lost(databasePath, tx, committing, ex);
+                    if (unknown != null)
+                        throw unknown;
+                }
+                else if (tx != null)
+                    Quietly(tx.Rollback);
+                if (IsDataError(ex))
+                    throw DataAccessException.From(ex);
+                throw;
+            }
+            finally
+            {
+                if (tx != null)
+                    Quietly(tx.Dispose);
+                Quietly(conn.Dispose);
+            }
+        }
+
+        /// <summary>Dọn dẹp trên kết nối có thể đã đứt: lỗi ở đây không được che lỗi thật.</summary>
+        internal static void Quietly(Action work)
+        {
+            try
+            {
+                work();
+            }
+            catch (Exception ex) when (ex is FbException || ex is InvalidOperationException || IsConnectionLost(ex))
+            {
             }
         }
 
@@ -159,7 +240,7 @@ namespace Kazuko_FnB.Data
                 using (FbConnection conn = KazukoConnection.Open(databasePath))
                     return work(conn);
             }
-            catch (FbException ex)
+            catch (Exception ex) when (IsDataError(ex))
             {
                 throw DataAccessException.From(ex);
             }
@@ -172,7 +253,7 @@ namespace Kazuko_FnB.Data
             {
                 return work();
             }
-            catch (FbException ex)
+            catch (Exception ex) when (IsDataError(ex))
             {
                 throw DataAccessException.From(ex);
             }

@@ -157,7 +157,7 @@ namespace Kazuko_FnB.Data
             ValidateIdentifier(numberColumn, "numberColumn");
             ValidateIdentifier(dateColumn, "dateColumn");
 
-            DateTime date = voucherDate == DateTime.MinValue ? DateTime.Today : voucherDate.Date;
+            DateTime date = voucherDate == DateTime.MinValue ? ServerClock.Today : voucherDate.Date;
             DocumentNumberPattern pattern = DocumentNumber.Parse(template, date);
 
             var args = new List<object> { "@Len", pattern.ExpectedLength };

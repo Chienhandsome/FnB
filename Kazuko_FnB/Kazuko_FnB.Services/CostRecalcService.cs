@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.Services
 {
@@ -31,6 +32,9 @@ namespace Kazuko_FnB.Services
         /// <summary>Chạy tính lại theo yêu cầu của người dùng (cần quyền Sửa).</summary>
         public CostRecalcResult Run(Action<int, int> progress, Action testHookAfterWrite = null)
         {
+            string serverOnly = SharedShop.ServerOnly(_session);
+            if (serverOnly != null)
+                return CostRecalcResult.Fail(serverOnly);
             if (!CanRun)
                 return CostRecalcResult.Fail(CostRecalcConstants.NoPermission);
             return RunCore(progress, testHookAfterWrite, true);

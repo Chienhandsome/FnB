@@ -21,7 +21,7 @@ namespace Kazuko_FnB.Data
             _databasePath = databasePath;
         }
 
-        /// <summary>Ngày hiện tại theo máy chủ CSDL Firebird (CURRENT_TIMESTAMP), không dùng DateTime.Today.</summary>
+        /// <summary>Ngày hiện tại theo máy chủ CSDL Firebird (CURRENT_TIMESTAMP), không dùng ServerClock.Today.</summary>
         public DateTime GetServerDate()
         {
             return DbHelper.Read(_databasePath, conn =>
@@ -394,7 +394,7 @@ namespace Kazuko_FnB.Data
             if (v is DateTime)
                 return (DateTime)v;
             if (v is TimeSpan)
-                return DateTime.Today.Add((TimeSpan)v);
+                return ServerClock.Today.Add((TimeSpan)v);
             return Convert.ToDateTime(v);
         }
 

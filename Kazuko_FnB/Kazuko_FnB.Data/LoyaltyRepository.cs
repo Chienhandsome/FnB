@@ -362,7 +362,7 @@ namespace Kazuko_FnB.Data
 
         private static DateTime ReadDate(object v)
         {
-            return v == null || v is DBNull ? DateTime.Today : Convert.ToDateTime(v).Date;
+            return v == null || v is DBNull ? ServerClock.Today : Convert.ToDateTime(v).Date;
         }
 
         private static DateTime? ReadNullableDateTime(object v)

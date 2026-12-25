@@ -55,8 +55,8 @@ namespace Kazuko_FnB.Domain
         {
             return new BookingRow
             {
-                Ngay = DateTime.Today,
-                GioDat = DateTime.Now,
+                Ngay = ServerClock.Today,
+                GioDat = ServerClock.Now,
                 // Cam mặc định của app gốc (Color.Orange.ToArgb() = -23296); Domain không tham chiếu System.Drawing.
                 ColorArgb = -23296,
                 // STATUS = 30 (đang dùng); Domain không tham chiếu Data nên dùng số trực tiếp.

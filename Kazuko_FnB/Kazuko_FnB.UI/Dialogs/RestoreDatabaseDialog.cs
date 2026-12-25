@@ -262,10 +262,14 @@ namespace Kazuko_FnB.UI.Dialogs
                     return;
             }
 
+            bool? move = SuppressPopup ? false : SharedShopUi.AskMoveAfterRestore(this, _session);
+            if (move == null)
+                return;
+
             _busy = true;
             SetBusyUi(true, "Đang khôi phục cơ sở dữ liệu...");
 
-            Task.Run(delegate { return _service.Restore(sourceFile, normalizedTarget, activeDb, targetExists); })
+            Task.Run(delegate { return _service.Restore(sourceFile, normalizedTarget, activeDb, targetExists, move.Value); })
                 .ContinueWith(delegate (Task<DatabaseOperationResult> t)
                 {
                     DatabaseOperationResult res = t.IsFaulted
@@ -289,6 +293,8 @@ namespace Kazuko_FnB.UI.Dialogs
                             UpdateExecuteState();
                             if (!SuppressPopup)
                                 Msg.Info(this, res.Message);
+                            if (move.Value)
+                                SharedShopUi.SwitchTo(res.OutputPath);
                         }
                         else
                         {

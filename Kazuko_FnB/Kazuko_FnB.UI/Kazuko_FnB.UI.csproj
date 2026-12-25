@@ -206,6 +206,64 @@
     <Compile Include="CatalogView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CatalogView.MilkTea.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Actions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Sizes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaConfigDialog.Preview.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaPreviewSample.cs" />
+    <Compile Include="MilkTea\MilkTeaCupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaCupDialog.Toppings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaOptionsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaToppingsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaItemPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\MilkTeaCopyConfigDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\CounterWaitingOrdersDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MilkTea\ToppingSalesReportView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Diagnostics\SelfTest.MilkTea.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Repo.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Orders.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Dialogs.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.DialogFixes.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Labels.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Labels.Ui.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Counter.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.CounterUi.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.CounterPay.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Merge.cs" />
+    <Compile Include="Diagnostics\SelfTest.MilkTea.Merge2.cs" />
+    <Compile Include="Printing\CupLabelRenderer.cs" />
+    <Compile Include="Printing\CupLabelPrinter.cs" />
+    <Compile Include="Printing\KitchenPrintCoordinator.Labels.cs" />
+    <Compile Include="Dialogs\KitchenStationEditDialog.Labels.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="CatalogView.TreeImages.cs" />
     <Compile Include="CatalogView.StyleV8.cs">
       <SubType>Component</SubType>
@@ -579,6 +637,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.Reports.cs" />
+    <Compile Include="Dialogs\ScreenFactory.MilkTea.cs" />
     <Compile Include="ReportBrowser\ReportParameterSnapshot.cs" />
     <Compile Include="ReportBrowser\ReportBrowserIndex.cs" />
     <Compile Include="ReportBrowser\ReportDisplayName.cs" />
@@ -666,6 +725,12 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ServiceOrderView.CustomerDisplay.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ServiceOrderView.MilkTea.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ServiceOrderView.Counter.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="SalesManageView.cs">
@@ -1005,6 +1070,7 @@
     <Compile Include="Diagnostics\MultiClient\CaseC5CardVoucherPoints.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC6Documents.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC7HoldTable.cs" />
+    <Compile Include="Diagnostics\MultiClient\CaseC9MixedSales.cs" />
     <Compile Include="Diagnostics\MultiClient\CaseC8KitchenSend.cs" />
     <Compile Include="Diagnostics\SelfTest.DetailTabs.cs" />
     <Compile Include="Diagnostics\SelfTest.Display0312.cs" />
@@ -1829,6 +1895,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dialogs\ScreenFactory.cs" />
+    <Compile Include="Dialogs\AddClientDialog.cs" />
+    <Compile Include="Dialogs\JoinServerDialog.cs" />
+    <Compile Include="Dialogs\ServerModeDialog.Clients.cs" />
+    <Compile Include="Dialogs\ServerModeDialog.cs" />
     <Compile Include="Dialogs\ScreenFactory.Hr.cs" />
     <Compile Include="Dialogs\ScreenFactory.SmallAdmin.cs" />
     <Compile Include="AppFood\AppFoodUi.cs" />
@@ -1922,6 +1992,9 @@
     </Compile>
     <Compile Include="ImageUtil.cs" />
     <Compile Include="Controls\FrostedCard.cs" />
+    <Compile Include="LoginForm.Server.cs" />
+    <Compile Include="ServerLostNotice.cs" />
+    <Compile Include="SharedShopUi.cs" />
     <Compile Include="LoginForm.Layout.cs" />
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
@@ -1944,6 +2017,7 @@
     <Compile Include="Dialogs\ConfigDialog.CustomerDisplay.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\ScreenFactory.Server.cs" />
     <Compile Include="Dialogs\ScreenFactory.Remote.cs" />
     <Compile Include="Remote\QrBitmapRenderer.cs" />
     <Compile Include="Remote\RemoteQrPrinter.cs" />
@@ -2113,6 +2187,7 @@
     <Compile Include="Controls\KivaroButton.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Theme\PrintPalette.cs" />
     <Compile Include="Theme\KivaroPalette.cs" />
     <Compile Include="Msg.cs" />
     <Compile Include="HoldLostGuard.cs" />
@@ -2302,6 +2377,13 @@
     <Compile Include="Touch\TouchOrderForm.Holds.cs" />
     <Compile Include="Touch\TouchOrderForm.Customer.cs" />
     <Compile Include="Touch\TouchOrderForm.CustomerDisplay.cs" />
+    <Compile Include="Touch\TouchOrderForm.MilkTea.cs" />
+    <Compile Include="Touch\TouchOrderForm.Counter.cs" />
+    <Compile Include="Touch\TouchOrderForm.CounterLayout.cs" />
+    <Compile Include="Touch\TouchCounterWaitingOrdersDialog.cs" />
+    <Compile Include="Touch\TouchCounterRunner.cs" />
+    <Compile Include="Touch\TouchMilkTeaCupDialog.cs" />
+    <Compile Include="Touch\TouchMilkTeaCupDialog.Layout.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -2327,6 +2409,12 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="app.manifest" />
+  </ItemGroup>
+  <!-- Firebird 2.5.9 Server 32-bit (bản chính thức): chỉ dùng khi bật máy chủ (may-chu-may-con/ket-noi.md §2). -->
+  <ItemGroup>
+    <None Include="may-chu\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <!-- Native Firebird 2.5 embedded: chép ra cạnh exe lúc build. -->
   <ItemGroup>

@@ -204,7 +204,7 @@ namespace Kazuko_FnB.UI.Dialogs
             }
             catch (Exception)
             {
-                today = DateTime.Today;
+                today = ServerClock.Today;
                 number = DocumentNumber.Format(LoyaltyConstants.DefaultNumberTemplate, today, 1);
             }
             _row = LoyaltyPointVoucherRow.NewDefault(today, customerId);
@@ -220,7 +220,7 @@ namespace Kazuko_FnB.UI.Dialogs
             if (_row == null)
             {
                 _loadFailed = true;
-                _row = LoyaltyPointVoucherRow.NewDefault(DateTime.Today, _presetCustomerId);
+                _row = LoyaltyPointVoucherRow.NewDefault(ServerClock.Today, _presetCustomerId);
                 return;
             }
             SetTitle(_readOnly ? "TẶNG / GIẢM ĐIỂM - XEM CHI TIẾT" : "TẶNG / GIẢM ĐIỂM - SỬA");
@@ -232,7 +232,7 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = true;
             try
             {
-                _date.Value = _row.Date == DateTime.MinValue ? DateTime.Today : _row.Date.Date;
+                _date.Value = _row.Date == DateTime.MinValue ? ServerClock.Today : _row.Date.Date;
                 _number.Text = _row.Number ?? "";
                 _customer.SelectId(_row.CustomerId);
                 _giftPoints.Value = ClampPoint(_row.GiftPoints);

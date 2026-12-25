@@ -7,6 +7,7 @@ using Kazuko_FnB.Domain;
 using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
 using Kazuko_FnB.UI.CustomerDisplay;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI.Touch
 {
@@ -20,7 +21,6 @@ namespace Kazuko_FnB.UI.Touch
     {
         public const string TouchArg = "--cam-ung";
         public const string FeatureInProgressMessage = "Chức năng đang làm";
-        public const string ServerModeNotSupportedMessage = "Chế độ máy chủ Firebird chưa được hỗ trợ trong phiên bản này.";
         public const string MissingDatabaseMessage = "Chưa có cơ sở dữ liệu cấu hình hợp lệ. Vui lòng thiết lập CSDL trước khi đăng nhập.";
 
         public static bool IsTouchArgs(string[] args)
@@ -62,7 +62,7 @@ namespace Kazuko_FnB.UI.Touch
             if (settings == null)
                 return MissingDatabaseMessage;
             if (settings.UseServer)
-                return ServerModeNotSupportedMessage;
+                return Data.KazukoConnection.Link == null ? ClientGate.NotPaired : null;
             string path = (settings.DatabasePath ?? "").Trim();
             if (path.Length == 0 || !File.Exists(path))
                 return MissingDatabaseMessage;
@@ -92,12 +92,15 @@ namespace Kazuko_FnB.UI.Touch
                 UserSession session = null;
                 string initialError = null;
                 string dbError = ValidateDatabaseSettings(settings);
+                string dbPath = null;
+                if (firstRun && dbError == null && settings.AutoLogin && settings.RememberLogin)
+                    dbError = SharedShopUi.FindDatabase(settings, out dbPath);
 
                 if (firstRun && dbError == null && settings.AutoLogin && settings.RememberLogin
                     && !string.IsNullOrEmpty(settings.UserName))
                 {
                     LoginResult r = new LoginService().Login(
-                        settings.DatabasePath,
+                        dbPath,
                         settings.UserName,
                         settings.GetPassword() ?? "");
                     if (r.Success)
@@ -123,6 +126,7 @@ namespace Kazuko_FnB.UI.Touch
 
                 AppSession.Current = session;
                 SystemConfig.Reload(session.DatabasePath);
+                SharedShopUi.Start(session);
                 LicenseUi.OnLoggedIn(session);
                 if (!LicenseMonitor.EnsureUnlocked())
                     return 0;
@@ -141,16 +145,26 @@ namespace Kazuko_FnB.UI.Touch
                         bool exitApp = false;
                         while (!logout && !exitApp)
                         {
-                            using (var mapForm = new TouchTableMapForm(session))
+                            if (TouchCounterRunner.RunCounterFirstStep(session, out logout))
                             {
-                                LicenseMonitor.EnsureTimer();
-                                Application.Run(mapForm);
                                 if (LicenseMonitor.ExitRequested)
                                     return 0;
-                                if (mapForm.LogoutRequested)
-                                {
-                                    logout = true;
+                                if (logout)
                                     break;
+                            }
+                            else
+                            {
+                                using (var mapForm = new TouchTableMapForm(session))
+                                {
+                                    LicenseMonitor.EnsureTimer();
+                                    Application.Run(mapForm);
+                                    if (LicenseMonitor.ExitRequested)
+                                        return 0;
+                                    if (mapForm.LogoutRequested)
+                                    {
+                                        logout = true;
+                                        break;
+                                    }
                                 }
                             }
 
@@ -181,6 +195,7 @@ namespace Kazuko_FnB.UI.Touch
                     }
                     finally
                     {
+                        SharedShopUi.Stop();
                         LicenseMonitor.EnablePrompts(false);
                         LicenseMonitor.LockShown -= onLocked;
                         LicenseMonitor.LockHidden -= onUnlocked;

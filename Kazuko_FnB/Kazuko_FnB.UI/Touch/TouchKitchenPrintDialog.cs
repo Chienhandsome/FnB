@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Printing;
 
@@ -39,7 +40,14 @@ namespace Kazuko_FnB.UI.Touch
         private readonly Font _btnFont;
 
         private KitchenPrintPlan _currentPlan;
+        private CupLabelPlan _currentLabelPlan;
         private int _selectedBatchIndex;
+
+        internal static bool? MilkTeaLabelsUiOverrideForTest { get; set; }
+        private static bool IsMilkTeaLabelsUiEnabled
+        {
+            get { return MilkTeaLabelsUiOverrideForTest ?? MilkTeaService.IsMilkTeaEdition; }
+        }
 
         public bool PrintedSuccessfully { get; private set; }
         internal bool SuppressPopup { get; set; }
@@ -50,6 +58,7 @@ namespace Kazuko_FnB.UI.Touch
         internal TouchButton CloseButtonForTest { get { return _btnClose; } }
         internal TouchPagedGrid StationGridForTest { get { return _stationGrid; } }
         internal TouchPagedGrid ItemGridForTest { get { return _itemGrid; } }
+        internal Label StationInfoLabelForTest { get { return _lblStationInfo; } }
         internal KitchenPrintPlan CurrentPlanForTest { get { return _currentPlan; } }
 
         public TouchKitchenPrintDialog(
@@ -190,11 +199,16 @@ namespace Kazuko_FnB.UI.Touch
                 ? _currentPlan.SkippedItemCount + " món không thuộc trạm nào, không in"
                 : "";
 
+            _currentLabelPlan = BuildLabelPlanOnce();
             bool anySendable = false;
             for (int i = 0; i < _currentPlan.Batches.Count; i++)
             {
                 KitchenPrintBatch b = _currentPlan.Batches[i];
-                if (b != null && (!b.PrinterMissing || KdsRules.UsesScreen(b.DisplayMode)))
+                if (b == null)
+                    continue;
+                CupLabelBatchPlan bp = FindLabelBatch(b);
+                bool hasLabels = bp != null && bp.Setting != null && bp.Setting.UsesLabel && bp.Labels.Count > 0;
+                if (!b.PrinterMissing || KdsRules.UsesScreen(b.DisplayMode) || hasLabels)
                 {
                     anySendable = true;
                     break;
@@ -206,6 +220,51 @@ namespace Kazuko_FnB.UI.Touch
             RenderSelectedBatchItems();
         }
 
+        private CupLabelPlan BuildLabelPlanOnce()
+        {
+            if (!IsMilkTeaLabelsUiEnabled || _currentPlan == null || !_currentPlan.Ok
+                || _session == null || string.IsNullOrWhiteSpace(_session.DatabasePath))
+                return null;
+
+            Dictionary<string, StationLabelSetting> settings = new MilkTeaLabelSettingService(_session.DatabasePath, true).LoadAll();
+            bool anyUsesLabel = false;
+            foreach (StationLabelSetting st in settings.Values)
+            {
+                if (st != null && st.UsesLabel)
+                {
+                    anyUsesLabel = true;
+                    break;
+                }
+            }
+            if (!anyUsesLabel)
+                return null;
+
+            MilkTeaCatalogSnapshot catalog = new MilkTeaService(_session.DatabasePath, true).LoadCatalog(forSale: false);
+            return CupLabelBuilder.Build(_currentPlan, catalog, settings, ServerClock.Now);
+        }
+
+        private CupLabelBatchPlan FindLabelBatch(KitchenPrintBatch batch)
+        {
+            if (_currentLabelPlan == null || batch == null || string.IsNullOrWhiteSpace(batch.StationId))
+                return null;
+            CupLabelBatchPlan found;
+            return _currentLabelPlan.ByStationId.TryGetValue(batch.StationId.Trim(), out found) ? found : null;
+        }
+
+        private bool IsAllItemsLabelOnly(KitchenPrintBatch batch, out string labelPrinterName)
+        {
+            labelPrinterName = "";
+            CupLabelBatchPlan bp = FindLabelBatch(batch);
+            if (bp == null || bp.Setting == null || !bp.Setting.UsesLabel)
+                return false;
+            if (bp.Labels.Count == 0 || bp.PaperItems.Count > 0)
+                return false;
+            labelPrinterName = string.IsNullOrWhiteSpace(bp.Setting.LabelPrinterName)
+                ? "(chưa chọn)"
+                : bp.Setting.LabelPrinterName.Trim();
+            return true;
+        }
+
         private void RenderStations()
         {
             var tiles = new List<TouchGridTile>();
@@ -214,9 +273,13 @@ namespace Kazuko_FnB.UI.Touch
                 for (int i = 0; i < _currentPlan.Batches.Count; i++)
                 {
                     KitchenPrintBatch b = _currentPlan.Batches[i];
-                    bool warn = b.PrinterMissing && KdsRules.UsesPaper(b.DisplayMode);
+                    string labelPrinter;
+                    bool allLabelOnly = IsAllItemsLabelOnly(b, out labelPrinter);
+                    bool warn = !allLabelOnly && b.PrinterMissing && KdsRules.UsesPaper(b.DisplayMode);
                     string target = KdsRules.SendTargetLabel(b.DisplayMode);
-                    string status = warn ? "Thiếu máy in" : (target + " • " + b.Items.Count + " món");
+                    string status = allLabelOnly
+                        ? ("Sẵn sàng • Ra tem: " + labelPrinter)
+                        : (warn ? "Thiếu máy in" : (target + " • " + b.Items.Count + " món"));
                     tiles.Add(new TouchGridTile
                     {
                         Tag = b,
@@ -245,8 +308,14 @@ namespace Kazuko_FnB.UI.Touch
             bool usesPaper = KdsRules.UsesPaper(batch.DisplayMode);
             bool usesScreen = KdsRules.UsesScreen(batch.DisplayMode);
             string printerName = string.IsNullOrWhiteSpace(batch.PrinterName) ? "(chưa chọn)" : batch.PrinterName;
+            string labelPrinter;
 
-            if (!usesPaper && usesScreen)
+            if (IsAllItemsLabelOnly(batch, out labelPrinter))
+            {
+                _lblStationInfo.Text = "Ra tem: " + labelPrinter + (usesScreen ? "  •  + Màn hình bếp" : "");
+                _lblStationInfo.ForeColor = TouchPalette.PrimaryButtonBack;
+            }
+            else if (!usesPaper && usesScreen)
             {
                 _lblStationInfo.Text = "Gửi tới: Màn hình bếp (KDS)";
                 _lblStationInfo.ForeColor = TouchPalette.PrimaryButtonBack;

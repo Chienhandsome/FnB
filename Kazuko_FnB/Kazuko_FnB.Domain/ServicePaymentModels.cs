@@ -84,6 +84,7 @@ namespace Kazuko_FnB.Domain
         public string BillName { get; set; }
         public string TableId { get; set; }
         public string TableName { get; set; }
+        public string AreaId { get; set; }
         public DateTime BatDau { get; set; }
         public DateTime OpenDate { get; set; }
         public string OriginalCustomerId { get; set; }

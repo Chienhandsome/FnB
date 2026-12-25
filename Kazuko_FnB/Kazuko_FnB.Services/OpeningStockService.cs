@@ -55,7 +55,7 @@ namespace Kazuko_FnB.Services
         /// <summary>Nạp dữ liệu Tồn kho ban đầu cho một kho (kiểm quyền Xem và phạm vi kho của non-admin).</summary>
         public OpeningStockDocument LoadDocument(string warehouseId)
         {
-            DateTime defaultDate = OpeningStockRules.DefaultOpeningDate(DateTime.Today);
+            DateTime defaultDate = OpeningStockRules.DefaultOpeningDate(ServerClock.Today);
             if (!CanView || string.IsNullOrWhiteSpace(warehouseId))
                 return new OpeningStockDocument { Date = defaultDate };
 

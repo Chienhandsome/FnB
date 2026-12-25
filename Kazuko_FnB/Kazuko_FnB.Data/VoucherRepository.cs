@@ -179,7 +179,7 @@ namespace Kazuko_FnB.Data
 
         public string GenerateNumber(VoucherKind kind, DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, kind, date));
         }
 
@@ -188,14 +188,14 @@ namespace Kazuko_FnB.Data
             DocumentNumberKind docKind = kind == VoucherKind.Income
                 ? DocumentNumberKind.IncomeVoucher
                 : DocumentNumberKind.ExpenseVoucher;
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DocumentNumberRepository.GenerateNextIn(
                 conn, tx, docKind, "TTHUCHI", "NAME", "NGAY", date);
         }
 
         public string GenerateDebtReceiptNumber(DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateDebtReceiptNumberIn(conn, null, date));
         }
 
@@ -331,7 +331,7 @@ namespace Kazuko_FnB.Data
             {
                 Id = DbHelper.Str(r["ID"]) ?? "",
                 Name = DbHelper.Str(r["NAME"]) ?? "",
-                Date = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                Date = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                 Kind = kind,
                 RawLoai = rawLoai,
                 ObjectType = DbHelper.Int(r["LOAIDOITUONG"]),

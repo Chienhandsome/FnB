@@ -223,7 +223,7 @@ namespace Kazuko_FnB.UI
             }
             if (parts[0] == "days")
             {
-                _from.Value = DateTime.Today.AddDays(-n);
+                _from.Value = ServerClock.Today.AddDays(-n);
                 Reload();
             }
         }

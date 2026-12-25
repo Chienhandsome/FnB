@@ -1,5 +1,6 @@
 using System;
 using Kazuko_FnB.Data;
+using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
 
 namespace Kazuko_FnB.UI
@@ -8,6 +9,14 @@ namespace Kazuko_FnB.UI
     internal sealed partial class ServiceOrderView
     {
         private bool _renewingHold;
+        private bool _reloadAfterLost;
+
+        /// <summary>Vừa có mạng lại: bill có thể đã đổi ở máy khác. Đang mở hộp thì chờ đóng hộp rồi mới nạp lại.</summary>
+        private void OnReconnected()
+        {
+            _reloadAfterLost = true;
+            OnRenewHoldTick(this, EventArgs.Empty);
+        }
 
         private void OnRenewHoldTick(object sender, EventArgs e)
         {
@@ -16,7 +25,11 @@ namespace Kazuko_FnB.UI
             _renewingHold = true;
             try
             {
-                _service.RenewLock(_currentTable.Id);
+                if (_service.RenewLock(_currentTable.Id) && _reloadAfterLost && HoldLostGuard.IsFrontmost(FindForm()))
+                {
+                    _reloadAfterLost = false;
+                    ReloadAfterLost();
+                }
             }
             catch (DataAccessException)
             {
@@ -26,6 +39,15 @@ namespace Kazuko_FnB.UI
             {
                 _renewingHold = false;
             }
+        }
+
+        private void ReloadAfterLost()
+        {
+            ServiceOrderHeader bill = _service.LoadBill(_currentBill.Id);
+            if (bill == null || bill.PaidFlag != 0)
+                LeaveLostTable(_currentTable.Id, null);
+            else
+                ReloadCurrentBillAndTable();
         }
 
         private void OnTableHoldLost(object sender, TableHoldLostEventArgs e)

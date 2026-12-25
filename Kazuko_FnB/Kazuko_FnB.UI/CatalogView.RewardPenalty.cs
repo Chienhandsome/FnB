@@ -94,7 +94,7 @@ namespace Kazuko_FnB.UI
                 _updatingRpFilters = true;
                 try
                 {
-                    DateTime today = DateTime.Today;
+                    DateTime today = ServerClock.Today;
                     _dtRpFrom.Value = new DateTime(today.Year, today.Month, 1);
                     _dtRpTo.Value = new DateTime(today.Year, today.Month, DateTime.DaysInMonth(today.Year, today.Month));
                     _rpDatesInitialized = true;

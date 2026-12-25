@@ -2,15 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows.Forms;
+using Kazuko_FnB.Data;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Infrastructure;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 
 namespace Kazuko_FnB.UI
 {
     /// <summary>Phần giao diện chung của bản quyền: nối KivaroKey &amp; mốc dùng thử cho LicenseGate, câu báo dùng chung.</summary>
     internal static class LicenseUi
     {
-        private const string ProductCode = "KIVARO-FNB";
+        private const string ProductCode = AppBrand.ProductCode;
         public const string ProductDisplayName = AppBrand.Name;
 
         private static readonly object StateLock = new object();
@@ -33,12 +36,29 @@ namespace Kazuko_FnB.UI
             }
         }
 
+        /// <summary>
+        /// Máy này đang dùng key của máy chủ (máy con). Chưa đăng nhập thì theo lựa chọn dữ liệu đã lưu; chưa hỏi được máy chủ
+        /// thì chưa khóa, bước đăng nhập sẽ hỏi.
+        /// </summary>
+        public static bool IsClient
+        {
+            get
+            {
+                lock (StateLock)
+                    if (_loggedIn)
+                        return DataLocation.IsRemotePath(_databasePath);
+                AppSettings settings = LicenseMonitor.Settings;
+                return settings != null && settings.UseServer && KazukoConnection.Link != null;
+            }
+        }
+
         public static void Configure()
         {
             KivaroKey key = Key;
+            SharedLicence.Configure(key);
             LicenseGate.Configure(
-                delegate { return key.Current(); },
-                ReadTrialDaysLeft);
+                delegate { return IsClient ? (SharedLicence.Seen == null ? null : SharedLicence.Seen.Key) : key.Current(); },
+                delegate { return IsClient ? (SharedLicence.Seen == null ? TrialRules.TrialDays : SharedLicence.Seen.TrialDaysLeft) : ReadTrialDaysLeft(); });
         }
 
         /// <summary>Gọi ngay sau khi đăng nhập thành công (desktop và cảm ứng, cả đăng nhập tay và tự động).</summary>
@@ -71,7 +91,7 @@ namespace Kazuko_FnB.UI
             lock (StateLock)
                 session = _session;
             KivaroKey key = Key;
-            if (session == null || !key.Registered)
+            if (session == null || IsClient || !key.Registered)
                 return;
             try
             {

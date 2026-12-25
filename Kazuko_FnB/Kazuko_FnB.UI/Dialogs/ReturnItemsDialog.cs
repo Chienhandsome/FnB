@@ -126,7 +126,7 @@ namespace Kazuko_FnB.UI.Dialogs
                     string priceCell = _canViewPrice ? NumberInput.FormatForDisplay(row.UnitPrice, 2, true) : "";
                     string discCell = _canViewPrice ? NumberInput.FormatForDisplay(row.DiscountRate, 2, true) : "";
                     int idx = _grid.Rows.Add(
-                        row.ItemName ?? "",
+                        row.DisplayName ?? "",
                         row.UnitName ?? "",
                         priceCell,
                         discCell,

@@ -45,7 +45,7 @@ namespace Kazuko_FnB.Services.Tv
             {
                 try
                 {
-                    string dir = Path.GetDirectoryName(databasePath.Trim());
+                    string dir = AppPaths.SideFileDirectory(databasePath);
                     if (!string.IsNullOrEmpty(dir))
                         return Path.Combine(dir, DefaultFileName);
                 }

@@ -428,6 +428,9 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
             if (!add.Ok || add.Bill == null)
                 throw new InvalidOperationException("Thêm món mẫu thất bại: " + (add.ErrorMessage ?? ""));
 
+            // Quán nhiều máy thì bàn vừa mở đang do tiến trình điều phối giữ: nhả để các máy thử tranh nhau.
+            svc.UnlockTable(tableId);
+
             return new SeededBillInfo
             {
                 BillId = add.Bill.Id,

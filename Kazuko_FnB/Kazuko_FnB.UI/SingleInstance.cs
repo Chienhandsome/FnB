@@ -14,7 +14,7 @@ namespace Kazuko_FnB.UI
     internal static class SingleInstance
     {
         /// <summary>Có khi app đang chạy ở bất kỳ chế độ nào; bộ cài đọc tên này (AppMutex trong KivaroFnB.iss).</summary>
-        private const string RunningName = "KivaroFnB-dang-chay";
+        private const string RunningName = AppBrand.ObjectPrefix + "-dang-chay";
         private const int AnswerTimeoutMs = 5000;
         private const int SwRestore = 9;
         private const int AnyProcess = -1;
@@ -29,7 +29,7 @@ namespace Kazuko_FnB.UI
         /// <summary>true = bản đầu tiên, chạy tiếp; false = đã có bản đang chạy, thoát ngay.</summary>
         internal static bool Acquire(bool touch)
         {
-            string name = @"Global\KivaroFnB-" + (touch ? "cam-ung" : "desktop") + "-" + UserSid();
+            string name = ModeName(touch);
             try
             {
                 bool created;
@@ -57,6 +57,33 @@ namespace Kazuko_FnB.UI
             IntPtr handle = _uiHost.Handle; // tạo HWND trên luồng giao diện để BeginInvoke dùng được
             _wait = ThreadPool.RegisterWaitForSingleObject(_show, OnShowRequested, handle, Timeout.Infinite, false);
             return true;
+        }
+
+        /// <summary>Tài khoản Windows này có đang mở cả bản desktop lẫn bản cảm ứng không.</summary>
+        internal static bool IsOtherModeRunning()
+        {
+            return IsModeRunning(true) && IsModeRunning(false);
+        }
+
+        private static bool IsModeRunning(bool touch)
+        {
+            try
+            {
+                Mutex found;
+                if (!Mutex.TryOpenExisting(ModeName(touch), out found))
+                    return false;
+                found.Dispose();
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return true; // đang chạy bằng quyền quản trị
+            }
+        }
+
+        private static string ModeName(bool touch)
+        {
+            return @"Global\" + AppBrand.ObjectPrefix + "-" + (touch ? "cam-ung" : "desktop") + "-" + UserSid();
         }
 
         /// <summary>Nhả khóa: gọi trước khi app tự mở lại chính nó.</summary>

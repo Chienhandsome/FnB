@@ -18,7 +18,8 @@ namespace Kazuko_FnB.UI.Touch
                     AddInfo(row[0], row[1]);
             }
             AddButton("ĐÓNG", TouchPalette.NumpadCancelBack, Close);
-            AddButton("ĐĂNG KÝ", TouchPalette.NumpadOkBack, delegate
+            if (!LicenseUi.IsClient)
+                AddButton("ĐĂNG KÝ", TouchPalette.NumpadOkBack, delegate
             {
                 LicenseMonitor.ShowRegister(this);
             });

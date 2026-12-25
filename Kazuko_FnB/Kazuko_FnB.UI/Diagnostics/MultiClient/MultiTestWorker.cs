@@ -49,7 +49,7 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
                     return 2;
                 }
 
-                return RunWorkerLoop(fullDb, job, resultFile);
+                return RunWorkerLoop(MultiTestSafety.JoinIfAsked(fullDb), job, resultFile);
             }
             catch (Exception ex)
             {
@@ -262,6 +262,11 @@ namespace Kazuko_FnB.UI.Diagnostics.MultiClient
 
                     case MultiTestOpKinds.KitchenSend:
                         CaseC8KitchenSend.SendFromWorker(tableService, session, task, result, sw);
+                        break;
+
+                    case MultiTestOpKinds.MixedLoop:
+                        CaseC9MixedSales.SellUntilDone(workerIndex, task, tableService, voucherService, purchaseService, stockExportService, session, result);
+                        sw.Stop();
                         break;
 
                     case MultiTestOpKinds.VoucherIncome:

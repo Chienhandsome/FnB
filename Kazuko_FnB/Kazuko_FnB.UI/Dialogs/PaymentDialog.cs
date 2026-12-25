@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Kazuko_FnB.Domain;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.MilkTea;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI.Controls;
 using Kazuko_FnB.UI.Printing;
@@ -163,15 +164,35 @@ namespace Kazuko_FnB.UI.Dialogs
             Shown += delegate { if (_numCash.Enabled) _numCash.Focus(); };
         }
 
+        internal static bool? MilkTeaEnabledOverrideForTest { get; set; }
+
+        private static bool IsMilkTeaEnabled()
+        {
+            return MilkTeaEnabledOverrideForTest ?? MilkTeaService.IsMilkTeaEdition;
+        }
+
+        private static string BillDisplayCaption(PaymentBillSlice bill)
+        {
+            if (bill == null)
+                return "";
+            if (IsMilkTeaEnabled() && TableService.IsCounterArea(bill.AreaId))
+                return TableService.FormatCounterOrderTitle(bill.BillName);
+            return TableCaption(bill.TableName);
+        }
+
         private static string BuildSubtitle(PaymentDialogContext ctx)
         {
             if (ctx == null || ctx.Bills == null || ctx.Bills.Count == 0)
                 return "";
             if (ctx.Bills.Count == 1)
-                return string.Format("{0} — Hóa đơn {1}", TableCaption(ctx.Bills[0].TableName), ctx.Bills[0].BillName);
+                return string.Format("{0} — Hóa đơn {1}", BillDisplayCaption(ctx.Bills[0]), ctx.Bills[0].BillName);
             var parts = new List<string>(ctx.Bills.Count);
             foreach (PaymentBillSlice b in ctx.Bills)
-                parts.Add(b.TableName);
+            {
+                parts.Add(IsMilkTeaEnabled() && TableService.IsCounterArea(b.AreaId)
+                    ? TableService.FormatCounterOrderTitle(b.BillName)
+                    : b.TableName);
+            }
             return string.Format("Thanh toán chung {0} bàn: {1}", ctx.Bills.Count, string.Join(", ", parts.ToArray()));
         }
 

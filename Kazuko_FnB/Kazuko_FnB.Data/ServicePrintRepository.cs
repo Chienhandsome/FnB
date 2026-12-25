@@ -41,12 +41,13 @@ namespace Kazuko_FnB.Data
             string billId,
             bool includeOrderAdvance,
             int pointCalcMode,
-            int revenuePerPoint)
+            int revenuePerPoint,
+            bool separateByNote = false)
         {
             if (string.IsNullOrEmpty(billId))
                 return null;
             return DbHelper.Read(_databasePath, conn =>
-                LoadInvoiceForPrintIn(conn, null, billId, includeOrderAdvance, pointCalcMode, revenuePerPoint));
+                LoadInvoiceForPrintIn(conn, null, billId, includeOrderAdvance, pointCalcMode, revenuePerPoint, separateByNote));
         }
 
         public static ServiceInvoicePrintDocument LoadInvoiceForPrintIn(
@@ -55,7 +56,8 @@ namespace Kazuko_FnB.Data
             string billId,
             bool includeOrderAdvance,
             int pointCalcMode,
-            int revenuePerPoint)
+            int revenuePerPoint,
+            bool separateByNote = false)
         {
             if (string.IsNullOrEmpty(billId))
                 return null;
@@ -124,8 +126,8 @@ namespace Kazuko_FnB.Data
                 BillId = DbHelper.Str(r["ID"]) ?? "",
                 BillName = DbHelper.Str(r["NAME"]) ?? "",
                 Note = DbHelper.Str(r["NOTE"]) ?? "",
-                Ngay = ReadDateTime(r["NGAY"]) ?? DateTime.Today,
-                BatDau = ReadDateTime(r["BATDAU"]) ?? DateTime.Now,
+                Ngay = ReadDateTime(r["NGAY"]) ?? ServerClock.Today,
+                BatDau = ReadDateTime(r["BATDAU"]) ?? ServerClock.Now,
                 KetThuc = ReadDateTime(r["KETTHUC"]),
                 GioThanhToan = ReadDateTime(r["GIOTHANHTOAN"]),
                 GuestCount = Math.Max(1, DbHelper.Int(r["SOKHACH"])),
@@ -177,7 +179,7 @@ namespace Kazuko_FnB.Data
                 CustomerTotalPoints = totalPoints
             };
 
-            LoadInvoiceLinesIn(conn, tx, billId, doc);
+            LoadInvoiceLinesIn(conn, tx, billId, doc, separateByNote);
             return doc;
         }
 
@@ -185,7 +187,8 @@ namespace Kazuko_FnB.Data
             FbConnection conn,
             FbTransaction tx,
             string billId,
-            ServiceInvoicePrintDocument doc)
+            ServiceInvoicePrintDocument doc,
+            bool separateByNote)
         {
             DataTable dt = DbHelper.Table(conn, tx,
                 "SELECT D.ID, D.NOTE, D.DMATHANGID, " +
@@ -253,13 +256,16 @@ namespace Kazuko_FnB.Data
                 else
                 {
                     doc.ParentLines.Add(line);
-                    string gKey = line.ItemName + "\u001F" + line.UnitId + "\u001F" + line.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    string note = (line.Note ?? "").Trim();
+                    string gKey = line.ItemName + "\u001F" + line.UnitId + "\u001F" + line.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        + (separateByNote ? ("\u001F" + note) : "");
                     ServiceInvoiceConsolidatedLine agg;
                     if (!grouped.TryGetValue(gKey, out agg))
                     {
                         agg = new ServiceInvoiceConsolidatedLine
                         {
                             ItemName = line.ItemName,
+                            Note = separateByNote ? note : "",
                             UnitName = line.UnitName,
                             UnitPrice = line.UnitPrice
                         };
@@ -352,9 +358,20 @@ namespace Kazuko_FnB.Data
 
         // ------------------------------------------------------------------ In bếp / chế biến (TINCHEBIEN)
 
-        /// <summary>Đọc các dòng món cần chế biến trên bill (loại bỏ XUATVATTU = 30 và các loại 4, 5, 7 như gốc).</summary>
-        public static List<KitchenRawLine> LoadKitchenBillLinesIn(FbConnection conn, FbTransaction tx, string billId)
+        /// <summary>Đọc các dòng món cần chế biến trên bill (loại bỏ XUATVATTU = 30 và các loại 4, 5, 7 như gốc; tùy chọn bỏ dòng con topping).</summary>
+        public static List<KitchenRawLine> LoadKitchenBillLinesIn(
+            FbConnection conn,
+            FbTransaction tx,
+            string billId,
+            bool excludeToppingChildren = false)
         {
+            string toppingFilter = excludeToppingChildren
+                ? "AND NOT (COALESCE(D.COMBOPARENTID, '') <> '' AND EXISTS (" +
+                  "SELECT 1 FROM TDONHANGCHITIET P LEFT JOIN DMATHANG MP ON MP.ID = P.DMATHANGID " +
+                  "WHERE P.TDONHANGID = D.TDONHANGID AND P.COMBOID = D.COMBOPARENTID " +
+                  "AND COALESCE(P.COMBOPARENTID, '') = '' AND COALESCE(P.XUATVATTU, 0) = 0 " +
+                  "AND COALESCE(MP.DLOAIMATHANGID, '0') NOT IN ('4', '5'))) "
+                : "";
             DataTable dt = DbHelper.Table(conn, tx,
                 "SELECT COALESCE(D.DMATHANGID, '') AS DMATHANGID, " +
                 "COALESCE(D.TENHANG, M.NAME, '') AS TENHANG, " +
@@ -373,6 +390,7 @@ namespace Kazuko_FnB.Data
                 "AND COALESCE(D.XUATVATTU, 0) = 0 " +
                 "AND COALESCE(M.DLOAIMATHANGID, '0') NOT IN ('4', '5', '7') " +
                 "AND COALESCE(D.DMATHANGID, '') <> 'KM' " +
+                toppingFilter +
                 "ORDER BY D.TIMECREATED, D.ID",
                 "@B", billId);
 

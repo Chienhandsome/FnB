@@ -311,14 +311,14 @@ namespace Kazuko_FnB.UI
 
         private bool IsViewingHistoricalDate()
         {
-            return InventoryRules.IsHistoricalAsOfDate(SelectedAsOfDate(), DateTime.Today);
+            return InventoryRules.IsHistoricalAsOfDate(SelectedAsOfDate(), ServerClock.Today);
         }
 
         private void UpdateAsOfIndicators()
         {
             DateTime asOf = SelectedAsOfDate();
-            bool historical = InventoryRules.IsHistoricalAsOfDate(asOf, DateTime.Today);
-            _lblCutoff.Text = InventoryRules.FormatAsOfCaption(asOf, DateTime.Today);
+            bool historical = InventoryRules.IsHistoricalAsOfDate(asOf, ServerClock.Today);
+            _lblCutoff.Text = InventoryRules.FormatAsOfCaption(asOf, ServerClock.Today);
             _lblCutoff.ForeColor = historical ? _theme.Primary : _theme.TextMuted;
             _lblPriceNote.Text = InventoryConstants.HistoricalPriceNote;
             _lblPriceNote.Visible = historical;
@@ -358,7 +358,7 @@ namespace Kazuko_FnB.UI
                 ? InventoryConstants.AllWarehousesMenuTitle
                 : InventoryConstants.FunctionName;
             if (IsViewingHistoricalDate())
-                baseTitle = baseTitle + " - " + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), DateTime.Today);
+                baseTitle = baseTitle + " - " + InventoryRules.FormatAsOfCaption(SelectedAsOfDate(), ServerClock.Today);
 
             ICollection<string> excluded = _canViewBuyPrice ? null : PriceProtectedColumns;
             return _listPrint.Print(

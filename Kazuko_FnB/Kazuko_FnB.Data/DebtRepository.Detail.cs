@@ -204,7 +204,7 @@ namespace Kazuko_FnB.Data
 
         private static DateTime ReadDate(object v)
         {
-            return v == null || v is DBNull ? DateTime.Today : Convert.ToDateTime(v);
+            return v == null || v is DBNull ? ServerClock.Today : Convert.ToDateTime(v);
         }
 
         private static DateTime? ReadNullableDate(object v)

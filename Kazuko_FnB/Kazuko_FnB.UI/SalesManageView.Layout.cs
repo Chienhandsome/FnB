@@ -47,7 +47,7 @@ namespace Kazuko_FnB.UI
             _btnEInvoice.Font = _bodyFont;
             _btnEInvoice.Size = new Size((int)(104 * s), btnH);
             _btnEInvoice.Margin = new Padding((int)(6 * s), (int)(2 * s), 0, (int)(2 * s));
-            _btnEInvoice.Visible = _mode == Domain.BillManageMode.Manage;
+            _btnEInvoice.Visible = _mode == Domain.BillManageMode.Manage && Services.FeatureGate.Has(Services.FeaturePart.Hddt);
             _leftTopBar.Controls.Add(_btnEInvoice);
 
             BuildBillListGrid(s);

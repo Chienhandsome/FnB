@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI.Touch
             }
         }
 
-        protected void Run(Func<DatabaseOperationResult> work, string failureText)
+        protected void Run(Func<DatabaseOperationResult> work, string failureText, Action<DatabaseOperationResult> succeeded = null)
         {
             if (_busy)
                 return;
@@ -68,10 +68,14 @@ namespace Kazuko_FnB.UI.Touch
                     ? DatabaseOperationResult.Fail(DatabaseMaintenanceService.ShortErrorMessage(failureText, task.Exception))
                     : task.Result;
                 SetBusy(false);
-                if (result.Success)
-                    Msg.Info(this, result.Message);
-                else
+                if (!result.Success)
+                {
                     Msg.Error(this, result.Message);
+                    return;
+                }
+                Msg.Info(this, result.Message);
+                if (succeeded != null)
+                    succeeded(result);
             }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
@@ -246,7 +250,15 @@ namespace Kazuko_FnB.UI.Touch
             // Msg.Confirm mặc định "Không".
             if (exists && !Msg.Confirm(this, DatabaseMaintenanceService.RestoreOverwriteConfirmMessage))
                 return;
-            Run(delegate { return Service.Restore(source, target, active, exists); }, "Khôi phục cơ sở dữ liệu không thành công");
+            bool? move = SharedShopUi.AskMoveAfterRestore(this, _session);
+            if (move == null)
+                return;
+            Run(delegate { return Service.Restore(source, target, active, exists, move.Value); }, "Khôi phục cơ sở dữ liệu không thành công",
+                delegate(DatabaseOperationResult r)
+                {
+                    if (move.Value)
+                        SharedShopUi.SwitchTo(r.OutputPath);
+                });
         }
 
         protected override void SetPickersEnabled(bool enabled)

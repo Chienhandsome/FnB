@@ -5,13 +5,14 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 ## Đã làm
 - Trang HTML một file, không cần mạng: bảng tổng 8 phần mềm, trang từng phần mềm, phiếu tạm tính, in một trang A4. Sửa giá ở khối `PHAN_MEM`.
 - 3 gói, Chiến bảo lấy giá thấp hơn các bên khoảng 15% (24/12): Cơ bản 2.300.000 (Chiến hạ để rẻ hơn CukCuk 2.388.000), Chuyên nghiệp 3.500.000, Cao cấp 5.000.000 một năm. Trung bình giá mua 1 năm: gói thấp 2.904.000 (KiotViet, CukCuk, Sapo, iPOS), gói giữa 4.112.000 (KiotViet, CukCuk, Sapo), gói cao 5.934.000 (KiotViet, CukCuk). Không tính POS365 (đang mua 1 tặng 1) và DanTriSoft (mua một lần). Không tính tiền theo điện thoại. Vẫn mua lẻ được module.
-- 7 phần mềm ngoài FnB ghi "Đang chốt giá".
+- Bán hàng (Khôi gọi là Shop), Salon, Nail, Spa, Beauty: chức năng 3 gói theo danh sách Khôi đưa 25/12 (bảng `NAM_BAN`). Khôi để Chiến quyết giá, Chiến bảo Claude dựa vào FnB: Bán hàng, Spa, Beauty bằng FnB; Salon, Nail 2.000.000 / 3.200.000 / 4.600.000. Giá mua lẻ ở `MUA_LE`. Mọi phần mềm đều có máy con, cùng bậc giá. Karaoke, Bida chưa làm, ghi "Sắp có".
+- Đối chiếu 25/12, giá mua 1 năm: KiotViet cùng một mức cho nhà hàng, bán lẻ, làm đẹp (3.240.000 / 3.960.000 / 5.880.000); MySpa 1.188.000 (chỉ tóc, nail) / 2.388.000 / 4.788.000; SalonHero từ 3.468.000.
 - Bản Excel còn theo cách tính cũ (gói cơ bản + module + thiết bị), không cập nhật.
 - Style: Chiến chọn mẫu Ảnh quán (24/12). Ba mẫu ban đầu ở `bao-gia/mau-bao-gia-A4.pdf`.
 - Hai bản in, mỗi bản một trang A4 (Chiến chốt tách 24/12), dựng ở hàm `a4()`:
   - **Bảng giá chung:** đủ 3 gói, bảng so sánh, giá mua lẻ, giá 2 năm.
   - **Báo giá riêng:** chỉ gói đã chọn, tên quán, chức năng được dùng, chi tiết giá, chỗ ký. Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
-- Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Đang để `banMayCon:false`: ghi "Sắp có", không cộng vào tổng. App chạy được máy con thì đổi thành `true`.
+- Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Từ 25/12 để `banMayCon:true` (Chiến bảo cập nhật): cộng vào tổng. Muốn quay lại "Sắp có" thì đổi thành `false`.
 - Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 chừa dòng kẻ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
 
 ## Chưa chốt
@@ -20,10 +21,10 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 
 ## Lưu ý khi bán
 - App chưa khóa được theo gói hay module: key hợp lệ là mở hết. Cần làm trước khi bán theo gói.
-- Hai PC chưa dùng chung dữ liệu, chưa bán máy con. Phiên riêng "Kivaro FnB: chạy máy chủ + máy con" làm từ 24/12 (`docs/specs/may-chu-may-con/`).
+- Máy con: code đã lên `main` (`570eec9`) nhưng mới thử trên một PC. Chưa giao cho khách được tới khi thử trên PC thứ hai và trang cấp key có ô "Số máy con" (`docs/yeu-cau-trang-cap-key.md`, chưa gửi Khôi). Xem `docs/briefs/may-chu-may-con.md`.
 - Hóa đơn điện tử chưa thử với máy chủ thật; màn hình bếp, màn hình phụ, TV còn phải thử trên thiết bị thật.
 
 ## Đã kiểm
 - Dò 192 cách chọn (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm, tên quán dài), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chỗ ký.
-- Xuất PDF bằng Edge 10 trường hợp của hai bản: đều 1 trang.
+- Xuất PDF bằng Edge 10 trường hợp FnB và 6 trường hợp của Bán hàng, Salon, Spa: đều 1 trang. 5 bản mới khớp từng ô với danh sách của Khôi; dò 75 cách chọn mỗi bản, tiền đúng.
 - Chưa bấm tay hai nút in, chưa in ra giấy, chưa mở trên điện thoại thật.

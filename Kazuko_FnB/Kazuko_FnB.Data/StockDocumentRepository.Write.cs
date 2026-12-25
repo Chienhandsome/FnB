@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Data
     {
         public string GenerateNumber(StockDocumentKind kind, DateTime? forDate = null)
         {
-            DateTime date = (forDate ?? DateTime.Today).Date;
+            DateTime date = (forDate ?? ServerClock.Today).Date;
             return DbHelper.Read(_databasePath, conn => GenerateNumberIn(conn, null, kind, date));
         }
 

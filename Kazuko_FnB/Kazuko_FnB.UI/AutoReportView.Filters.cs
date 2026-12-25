@@ -127,7 +127,7 @@ namespace Kazuko_FnB.UI
 
         private void InitializeFilterDefaults()
         {
-            DateTime serverDate = _context != null ? _context.ServerDate : DateTime.Today;
+            DateTime serverDate = _context != null ? _context.ServerDate : ServerClock.Today;
             for (int i = 0; i < _filterEntries.Count; i++)
             {
                 FilterUiEntry entry = _filterEntries[i];

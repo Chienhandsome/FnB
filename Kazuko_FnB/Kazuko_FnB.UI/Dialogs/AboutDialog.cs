@@ -23,7 +23,8 @@ namespace Kazuko_FnB.UI.Dialogs
             FitBody(ContentWidth, ContentHeight);
 
             CancelButton = AddButton("Đóng", null, delegate { Close(); });
-            AcceptButton = AddButton("Đăng ký", "primary", delegate
+            if (!LicenseUi.IsClient)
+                AcceptButton = AddButton("Đăng ký", "primary", delegate
             {
                 LicenseMonitor.ShowRegister(this);
                 Fill();

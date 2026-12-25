@@ -154,7 +154,7 @@ namespace Kazuko_FnB.Data
                 {
                     Id = DbHelper.Str(r["ID"]),
                     BillNumber = DbHelper.Str(r["SOHD"]) ?? "",
-                    Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                    Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                     StoreId = DbHelper.Str(r["DCUAHANGID"]) ?? "",
                     TableName = DbHelper.Str(r["TABLENAME"]) ?? "",
                     Loai = DbHelper.Int(r["LOAI"]),
@@ -214,7 +214,7 @@ namespace Kazuko_FnB.Data
             {
                 Id = DbHelper.Str(r["ID"]),
                 BillNumber = DbHelper.Str(r["SOHD"]) ?? "",
-                Ngay = r["NGAY"] is DBNull ? DateTime.Today : Convert.ToDateTime(r["NGAY"]),
+                Ngay = r["NGAY"] is DBNull ? ServerClock.Today : Convert.ToDateTime(r["NGAY"]),
                 StoreId = DbHelper.Str(r["DCUAHANGID"]) ?? "",
                 TableName = DbHelper.Str(r["TABLENAME"]) ?? "",
                 TongCong = DbHelper.Dec(r["TONGCONG"])

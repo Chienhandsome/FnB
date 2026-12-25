@@ -28,8 +28,8 @@ namespace Kazuko_FnB.UI
         private void BuildFilterPanel(float s)
         {
             bool transfer = _kind == StockDocumentKind.Transfer;
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
-            _dtTo.Value = DateTime.Today;
+            _dtFrom.Value = ServerClock.Today.AddDays(-30);
+            _dtTo.Value = ServerClock.Today;
             _txtSearch.Placeholder = transfer
                 ? "Số phiếu, kho xuất/nhập, diễn giải..."
                 : "Số phiếu, kho xuất, ghi chú...";

@@ -667,14 +667,14 @@ namespace Kazuko_FnB.UI.Dialogs
             _loading = true;
             try
             {
-                _dtNgay.Value = _row.Ngay == DateTime.MinValue ? DateTime.Today : _row.Ngay;
+                _dtNgay.Value = _row.Ngay == DateTime.MinValue ? ServerClock.Today : _row.Ngay;
                 _txtNumber.Text = _row.Name ?? "";
-                _dtGioDat.Value = _row.GioDat == DateTime.MinValue ? DateTime.Now : _row.GioDat;
-                _dtTuGio.Value = _row.TuGio ?? DateTime.Now;
+                _dtGioDat.Value = _row.GioDat == DateTime.MinValue ? ServerClock.Now : _row.GioDat;
+                _dtTuGio.Value = _row.TuGio ?? ServerClock.Now;
                 // K1: phiếu mới có sẵn giờ (đã tick) — ô DateTimePicker chưa tick thì bị khóa nhập,
                 // người dùng gõ giờ không được còn Lưu thì báo "Giờ vào không được trống".
                 _dtTuGio.Checked = _row.TuGio != null || _isNew;
-                _dtDenGio.Value = _row.DenGio ?? DateTime.Now;
+                _dtDenGio.Value = _row.DenGio ?? ServerClock.Now;
                 _dtDenGio.Checked = _row.DenGio != null || _isNew;
                 _txtRooms.Text = string.Join(", ", _roomNames.ToArray());
                 _customer.SelectId(_row.CustomerId);

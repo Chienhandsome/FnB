@@ -57,6 +57,7 @@ namespace Kazuko_FnB.Domain
     public sealed class CostLine
     {
         public string Id { get; set; }
+        public string OrderId { get; set; }
         public string ProductId { get; set; }
         public int OrderType { get; set; }
         public DateTime Date { get; set; }
@@ -64,6 +65,12 @@ namespace Kazuko_FnB.Domain
         public decimal QtyOut { get; set; }
         public decimal Amount { get; set; }
         public decimal CurrentCost { get; set; }
+        public string ComboId { get; set; }
+        public string ComboParentId { get; set; }
+        public decimal ComboQty { get; set; }
+        public int XuatVatTu { get; set; }
+        public int KhuyenMai { get; set; }
+        public decimal UnitPrice { get; set; }
 
         /// <summary>Khóa tháng yyyymm.</summary>
         public int MonthKey { get { return Date.Year * 100 + Date.Month; } }

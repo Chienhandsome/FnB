@@ -283,6 +283,7 @@ namespace Kazuko_FnB.UI
             _bar.Resize += delegate { LayoutBar(); };
 
             BuildProductUi();
+            BuildMilkTeaUi();
             BuildRoomUi();
             BuildCustomerUi();
             BuildSupplierUi();
@@ -462,6 +463,7 @@ namespace Kazuko_FnB.UI
                     _btnQuickAdd.Visible = _roomMode;
                     _btnTotal.Visible = _productMode || _roomMode;
                 }
+                UpdateMilkTeaButtonVisibility();
                 SetupCatalogFilters();
             }
             catch (Exception ex)
@@ -819,6 +821,7 @@ namespace Kazuko_FnB.UI
             foreach (FlatButton b in buttons)
                 if (!((_customerMode || _supplierMode || _giftVoucherMode || _promotionMode || _rewardPenaltyMode || _repairNoticeMode || _wifiPasswordMode || _prepaidCardMode) && !b.Visible))
                     shown.Add(b);
+            AppendMilkTeaButton(shown);
             int x = PlaceSearchAndButtons(shown, pad, h, s);
             if (_giftVoucherMode && _chkVoucherUsableOnly.Visible)
             {

@@ -681,6 +681,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             DefaultStationTests(db);
             KivaroKeyTests(db);
             RegistrationTests(); ShopInfoTests();
+            MilkTeaTests(db);
         }
 
         // ------------------------------------------------------------------ Tab liên quan dưới lưới (pane dưới)

@@ -57,7 +57,7 @@ namespace Kazuko_FnB.UI
 
         private DateTime GetServerDateForDateMenu()
         {
-            return _context != null ? _context.ServerDate.Date : DateTime.Today;
+            return _context != null ? _context.ServerDate.Date : ServerClock.Today;
         }
 
         // ------------------------------------------------------------------ Hỗ trợ selftest menu mốc ngày

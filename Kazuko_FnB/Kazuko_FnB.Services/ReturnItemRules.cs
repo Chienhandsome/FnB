@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Kazuko_FnB.Domain;
+using Kazuko_FnB.Services.MilkTea;
 
 namespace Kazuko_FnB.Services
 {
@@ -21,11 +22,13 @@ namespace Kazuko_FnB.Services
             if (lines == null)
                 return result;
 
+            IList<ServiceOrderLine> allLines = lines as IList<ServiceOrderLine> ?? new List<ServiceOrderLine>(lines);
             var byKey = new Dictionary<string, ReturnableItemRow>(StringComparer.Ordinal);
             var order = new List<string>();
 
-            foreach (ServiceOrderLine line in lines)
+            for (int i = 0; i < allLines.Count; i++)
             {
+                ServiceOrderLine line = allLines[i];
                 if (line == null)
                     continue;
                 if (line.IsMaterialExport || line.IsComboChild)
@@ -35,17 +38,22 @@ namespace Kazuko_FnB.Services
                 if (string.Equals(line.ProductTypeId, ProductRules.TypeHourlyService, StringComparison.Ordinal))
                     continue;
 
+                List<ServiceOrderLine> toppings = MilkTeaLineRules.ToppingsOf(line, allLines);
+                string topSig = MilkTeaLineRules.ToppingSignature(toppings);
                 string key = BuildGroupKey(
                     line.ProductId,
                     line.ProductTypeId,
                     line.ItemName,
                     line.UnitPrice,
                     line.DiscountRate,
-                    line.UnitId);
+                    line.UnitId,
+                    topSig);
 
                 ReturnableItemRow group;
                 if (!byKey.TryGetValue(key, out group))
                 {
+                    string baseName = line.ItemName ?? "";
+                    string suffix = topSig.Length > 0 ? MilkTeaLineRules.FormatToppingsSuffix(toppings) : "";
                     group = new ReturnableItemRow
                     {
                         GroupKey = key,
@@ -53,7 +61,9 @@ namespace Kazuko_FnB.Services
                         ProductGroupId = line.ProductGroupId ?? "",
                         ProductTypeId = line.ProductTypeId ?? "0",
                         DrinkTypeId = line.DrinkTypeId ?? "1",
-                        ItemName = line.ItemName ?? "",
+                        ItemName = baseName,
+                        DisplayName = suffix.Length > 0 ? baseName + " " + suffix : baseName,
+                        ToppingSignature = topSig,
                         UnitId = line.UnitId ?? "",
                         UnitName = line.UnitName ?? "",
                         WarehouseId = line.WarehouseId ?? "",
@@ -62,8 +72,13 @@ namespace Kazuko_FnB.Services
                         DiscountRate = line.DiscountRate,
                         OrderQty = 0m
                     };
+                    PopulateToppingSpecs(group.Toppings, toppings);
                     byKey[key] = group;
                     order.Add(key);
+                }
+                else if (group.Toppings.Count == 0 && toppings.Count > 0)
+                {
+                    PopulateToppingSpecs(group.Toppings, toppings);
                 }
                 group.OrderQty += line.Quantity;
             }
@@ -79,6 +94,29 @@ namespace Kazuko_FnB.Services
                 }
             }
             return result;
+        }
+
+        private static void PopulateToppingSpecs(List<ReturnableToppingSpec> target, List<ServiceOrderLine> toppings)
+        {
+            if (target == null || toppings == null || toppings.Count == 0)
+                return;
+            for (int i = 0; i < toppings.Count; i++)
+            {
+                ServiceOrderLine ch = toppings[i];
+                if (ch == null || string.IsNullOrEmpty(ch.ProductId) || ch.ComboQty <= 0m)
+                    continue;
+                target.Add(new ReturnableToppingSpec
+                {
+                    ProductId = ch.ProductId,
+                    ProductTypeId = ch.ProductTypeId ?? "0",
+                    DrinkTypeId = ch.DrinkTypeId ?? "1",
+                    ItemName = ch.ItemName ?? "",
+                    UnitId = ch.UnitId,
+                    UnitName = ch.UnitName ?? "",
+                    WarehouseId = ch.WarehouseId,
+                    ComboQty = ch.ComboQty
+                });
+            }
         }
 
         /// <summary>
@@ -163,9 +201,24 @@ namespace Kazuko_FnB.Services
             decimal discountRate,
             string unitId)
         {
+            return BuildGroupKey(productId, productTypeId, itemName, unitPrice, discountRate, unitId, null);
+        }
+
+        /// <summary>
+        /// Tạo khóa gộp nhóm trả đồ; thêm <paramref name="toppingSignature"/> khi khác rỗng (món thường giữ y hệt khóa cũ).
+        /// </summary>
+        public static string BuildGroupKey(
+            string productId,
+            string productTypeId,
+            string itemName,
+            decimal unitPrice,
+            decimal discountRate,
+            string unitId,
+            string toppingSignature)
+        {
             bool isOpen = string.IsNullOrEmpty(productId)
                 || string.Equals(productTypeId, ProductRules.TypeOpen, StringComparison.Ordinal);
-            return string.Format(
+            string baseKey = string.Format(
                 CultureInfo.InvariantCulture,
                 "{0}\u001F{1}\u001F{2}\u001F{3}\u001F{4}",
                 productId ?? "",
@@ -173,6 +226,9 @@ namespace Kazuko_FnB.Services
                 unitPrice,
                 discountRate,
                 unitId ?? "");
+            if (!string.IsNullOrEmpty(toppingSignature))
+                return baseKey + "\u001F" + toppingSignature;
+            return baseKey;
         }
 
         /// <summary>Thông báo khi số lượng trả lại vượt quá số lượng đã gọi còn lại.</summary>

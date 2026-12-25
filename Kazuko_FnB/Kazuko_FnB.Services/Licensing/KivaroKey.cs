@@ -34,6 +34,8 @@ namespace Kazuko_FnB.Services
             return f.IndexOf(",GOI,", StringComparison.OrdinalIgnoreCase) < 0
                 || f.IndexOf("," + part + ",", StringComparison.OrdinalIgnoreCase) >= 0;
         }
+        /// <summary>Số máy con được dùng chung dữ liệu với máy này; key không ghi thì 0.</summary>
+        public int Clients;
     }
 
     public sealed class ServerReply
@@ -120,6 +122,17 @@ namespace Kazuko_FnB.Services
 
         public KeyInfo Verify(string text, DateTime now, bool installed) { return Verify(text, now, installed, MachineCode(), Dev("KIVARO_KEY_XML", PublicKey)); }
 
+        /// <summary>Kiểm bản sao key của máy khác (máy con kiểm key của máy chủ); không ghi gì trên máy này.</summary>
+        public KeyInfo VerifyFor(string text, DateTime now, string machine) { return Verify(text, now, false, machine ?? "", Dev("KIVARO_KEY_XML", PublicKey)); }
+
+        /// <summary>Nguyên văn key trên máy này, để chép cho máy con; không có thì rỗng.</summary>
+        public string KeyText()
+        {
+            try { return File.Exists(KeyFile) ? File.ReadAllText(KeyFile, Encoding.UTF8) : ""; }
+            catch (IOException) { return ""; }
+            catch (UnauthorizedAccessException) { return ""; }
+        }
+
         public KeyInfo Verify(string text, DateTime now, bool installed, string machine, string publicKeyXml)
         {
             var l = new List<string>();
@@ -156,7 +169,8 @@ namespace Kazuko_FnB.Services
                 int days; if (!int.TryParse(Val(f, "offline"), out days)) days = 30;
                 if (now > issued.Value.AddDays(days)) return new KeyInfo { Locked = true, Reason = "Máy đã mất mạng quá " + days + " ngày. Nối mạng rồi chờ phần mềm tự mở lại." };
             }
-            return new KeyInfo { Valid = true, Customer = Val(f, "customer"), ExpiresUtc = expires, Features = Val(f, "features") };
+            int clients; if (!int.TryParse(Val(f, "clients"), NumberStyles.None, CultureInfo.InvariantCulture, out clients)) clients = 0;
+            return new KeyInfo { Valid = true, Customer = Val(f, "customer"), ExpiresUtc = expires, Clients = clients, Features = Val(f, "features") };
         }
 
         /// <summary>Giờ trễ nhất từng thấy kể từ khi nhận key này, để chỉnh lùi ngày máy không kéo dài được key. Key mới thì tính lại.</summary>

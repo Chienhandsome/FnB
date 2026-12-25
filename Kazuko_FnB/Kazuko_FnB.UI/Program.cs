@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 using Kazuko_FnB.Services;
+using Kazuko_FnB.Services.ServerMode;
 using Kazuko_FnB.Theme;
 using Kazuko_FnB.UI;
 using Kazuko_FnB.Domain;
@@ -36,6 +37,22 @@ namespace Kazuko_FnB
                 EInvoiceProviderRegistry.TestServer = true;
             EInvoiceProviderCommon.AmountWords = No1Lib.Sys.DocSo.ToVndWords;
 
+            int? serverCommand = ServerModeService.RunCommand(args); // tiến trình quyền quản trị: bật, tắt máy chủ
+            if (serverCommand.HasValue)
+                return serverCommand.Value;
+            try
+            {
+                SharedShop.AppVersion = AppVersion.Number;
+                ServerModeStore.Apply();
+                ClientModeStore.Apply();
+            }
+            catch (InvalidDataException ex)
+            {
+                // Mở nhúng trong khi dịch vụ đang giữ dữ liệu là sai: dừng và nói rõ.
+                MessageBox.Show(ex.Message, AppBrand.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return 1;
+            }
+
             if (args.Length >= 2 && args[0] == "--db-smoke")
                 return RunDbSmoke(args);
 
@@ -61,6 +78,7 @@ namespace Kazuko_FnB
             AppCulture.ApplyToProcess();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.ThreadException += OnThreadException;
             if (args.Length >= 1 && args[0] == UI.Dialogs.UninstallBackupDialog.CommandFlag)
                 return RunBeforeUninstall();
             LicenseUi.Configure();
@@ -96,6 +114,20 @@ namespace Kazuko_FnB
             }
             LicenseMonitor.FinishExit();
             return 0;
+        }
+
+        /// <summary>Lỗi lọt khỏi màn hình: đứt mạng thì chỉ báo rồi cho làm tiếp, lỗi khác giữ hộp lỗi sẵn có của Windows.</summary>
+        private static void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
+        {
+            if (Data.DbHelper.IsConnectionLost(e.Exception))
+            {
+                UI.Msg.Warning(Form.ActiveForm, UserError.Text(e.Exception));
+                return;
+            }
+            UserError.WriteLog(e.Exception);
+            using (var dialog = new ThreadExceptionDialog(e.Exception))
+                if (dialog.ShowDialog() == DialogResult.Abort)
+                    Environment.Exit(1);
         }
 
         /// <summary>Trình gỡ gọi (bo-cai.md §4). Không nạp bản quyền: máy đang khóa vẫn sao lưu và gỡ được.</summary>

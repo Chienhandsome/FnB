@@ -23,8 +23,8 @@ namespace Kazuko_FnB.UI
 
         private void BuildFilterPanel(float s)
         {
-            _dtFrom.Value = DateTime.Today.AddDays(-30);
-            _dtTo.Value = DateTime.Today;
+            _dtFrom.Value = ServerClock.Today.AddDays(-30);
+            _dtTo.Value = ServerClock.Today;
             _txtSearch.Placeholder = "Số phiếu, kho kiểm kê, diễn giải...";
             _dtFrom.Inner.KeyDown += OnKeyDown;
             _dtTo.Inner.KeyDown += OnKeyDown;

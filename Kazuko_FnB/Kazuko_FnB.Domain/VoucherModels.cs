@@ -189,7 +189,7 @@ namespace Kazuko_FnB.Domain
             return new VoucherRow
             {
                 Name = "",
-                Date = DateTime.Today,
+                Date = ServerClock.Today,
                 Kind = kind,
                 RawLoai = (int)kind,
                 ObjectType = 0,

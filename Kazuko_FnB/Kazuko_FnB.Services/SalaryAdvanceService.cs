@@ -100,10 +100,10 @@ namespace Kazuko_FnB.Services
             row.NoDebtChange = false;
             if (!row.Transfer)
                 row.BankAccountId = null;
-            row.Date = row.Date == DateTime.MinValue ? DateTime.Today : row.Date.Date;
+            row.Date = row.Date == DateTime.MinValue ? ServerClock.Today : row.Date.Date;
 
             if (isNew && !CanChangeDate && monthLimit == null)
-                row.Date = DateTime.Today;
+                row.Date = ServerClock.Today;
 
             VoucherRules.NormalizeLinks(row);
             string validationErr = SalaryAdvanceRules.Validate(row, monthLimit);

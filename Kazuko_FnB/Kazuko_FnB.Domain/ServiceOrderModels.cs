@@ -389,6 +389,11 @@ namespace Kazuko_FnB.Domain
         public int Status { get; set; }
         /// <summary>Màu mặt hàng (DMATHANG.MAUSAC, ARGB; null/0 = dùng màu mặc định).</summary>
         public int? ColorArgb { get; set; }
+        /// <summary>Khác rỗng khi đây là dòng món gốc trà sữa gom nhiều size (docs/specs/kivaro-tra-sua/giao-dien.md §2).</summary>
+        public string MilkTeaProductId { get; set; }
+        public bool IsMilkTeaProduct { get { return !string.IsNullOrEmpty(MilkTeaProductId); } }
+        /// <summary>Danh sách mã, tên và giá các size của món gốc để tìm và hiển thị khoảng giá.</summary>
+        public List<MilkTeaSizeMenuEntry> MilkTeaSizes { get; set; }
     }
 
     /// <summary>Thành phần của combo hoặc công thức định lượng (DDINHLUONG).</summary>
