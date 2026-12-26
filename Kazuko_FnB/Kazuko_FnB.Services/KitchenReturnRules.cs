@@ -11,7 +11,7 @@ namespace Kazuko_FnB.Services
     /// (docs/specs/tra-mon-bao-bep.md):
     /// - Dòng "Trả đồ" âm trừ vào dòng thô dương chưa gửi cùng khóa món K trước (ghi chú rỗng trước, rồi dòng sau cùng).
     /// - Phần trả còn lại hủy món đã gửi theo ghi chú bếp còn giữ (ghi chú rỗng trước, rồi ghi chú gửi sau cùng),
-    ///   ưu tiên tập ghi chú ứng viên cùng khóa gộp (ly có topping) trước khi sang ghi chú khác cùng K.
+    ///   ưu tiên ghi chú cùng bộ topping với dòng trả trước khi sang ghi chú khác cùng K.
     /// - Dòng âm thường của ghi chú X: nếu bếp giữ ít hơn ở X (món đó đã trả rồi) thì phần dư bù vào dòng dương
     ///   chưa gửi cùng K, còn dư nữa mới chuyển sang ghi chú khác bếp đang giữ.
     /// - Gắn <see cref="KitchenPendingItem.RecordRows"/> để TINCHEBIEN vẫn ghi theo dòng thô, không lệch lần gửi sau.
@@ -204,14 +204,14 @@ namespace Kazuko_FnB.Services
                 for (int s = 0; s < slices.Count; s++)
                 {
                     decimal rem = slices[s].Qty;
-                    HashSet<string> candidates = slices[s].CandidateNotes;
+                    string toppingKey = slices[s].ToppingKey;
 
                     if (positives.Count > 0 && rem > QtyEpsilon)
-                        OffsetPendingPositives(positives, candidates, retItem, ref rem);
+                        OffsetPendingPositives(positives, toppingKey, retItem, ref rem);
 
                     if (heldLots.Count > 0 && rem > QtyEpsilon)
                     {
-                        DeductFromLots(heldLots, candidates, ref rem, delegate (string targetNote, decimal taken)
+                        DeductFromLots(heldLots, toppingKey, ref rem, delegate (string targetNote, decimal taken)
                         {
                             AddCancelOutput(cancelsOut, retItem, targetNote, taken, retItem);
                         });
@@ -327,13 +327,15 @@ namespace Kazuko_FnB.Services
         private sealed class ReturnSlice
         {
             public decimal RemainingQty;
-            public HashSet<string> CandidateNotes;
+            /// <summary>Bộ topping của dòng trả; null khi không biết dòng trả nào.</summary>
+            public string ToppingKey;
         }
 
         private sealed class ConsumedReturnSlice
         {
             public decimal Qty;
-            public HashSet<string> CandidateNotes;
+            /// <summary>Bộ topping của dòng trả; null khi không biết dòng trả nào.</summary>
+            public string ToppingKey;
         }
 
         private sealed class IndexedRawLine

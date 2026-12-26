@@ -47,7 +47,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool resendEmpty = svc.BuildKitchenPrintPlan(openG.Bill.Id, store).NoItemsToPrint;
                     n4Ok = callsRightAfterReturn == 0
                         && recG.PrintCalls.Count == 1
-                        && PageTextsContain(recG.PrintCalls[0].PageTexts, "+1")
+                        && PageTextsContainNumber(recG.PrintCalls[0].PageTexts, 1m)
+                        && !PageTextsContainNumber(recG.PrintCalls[0].PageTexts, 2m)
                         && !PageTextsContain(recG.PrintCalls[0].PageTexts, "-1")
                         && !PageTextsContain(recG.PrintCalls[0].PageTexts, ReturnItemRules.ReturnNote)
                         && kdsG.Count == 1 && kdsG[0].Quantity == 1m

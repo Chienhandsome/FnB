@@ -17,25 +17,6 @@ namespace Kazuko_FnB.Services
             if (billOrderLines == null || billOrderLines.Count == 0)
                 return queues;
 
-            var candidateNotesByGroup = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            for (int i = 0; i < billOrderLines.Count; i++)
-            {
-                ServiceOrderLine line = billOrderLines[i];
-                if (!IsEligibleOrderLine(line) || line.Quantity <= 0m)
-                    continue;
-                string topSig = MilkTeaLineRules.ToppingSignature(line, billOrderLines);
-                string gKey = ReturnItemRules.BuildGroupKey(
-                    line.ProductId, line.ProductTypeId, line.ItemName,
-                    line.UnitPrice, line.DiscountRate, line.UnitId, topSig);
-                HashSet<string> notes;
-                if (!candidateNotesByGroup.TryGetValue(gKey, out notes))
-                {
-                    notes = new HashSet<string>(StringComparer.Ordinal);
-                    candidateNotesByGroup[gKey] = notes;
-                }
-                notes.Add((line.Note ?? "").Trim());
-            }
-
             for (int i = 0; i < billOrderLines.Count; i++)
             {
                 ServiceOrderLine line = billOrderLines[i];
@@ -45,14 +26,6 @@ namespace Kazuko_FnB.Services
                     continue;
 
                 string itemKey = BuildItemKey(line.ItemName, line.DrinkTypeId, line.UnitId, line.UnitPrice, includeUnitPrice);
-                string topSig = MilkTeaLineRules.ToppingSignature(line, billOrderLines);
-                string gKey = ReturnItemRules.BuildGroupKey(
-                    line.ProductId, line.ProductTypeId, line.ItemName,
-                    line.UnitPrice, line.DiscountRate, line.UnitId, topSig);
-
-                HashSet<string> candidates;
-                candidateNotesByGroup.TryGetValue(gKey, out candidates);
-
                 Queue<ReturnSlice> q;
                 if (!queues.TryGetValue(itemKey, out q))
                 {
@@ -62,11 +35,30 @@ namespace Kazuko_FnB.Services
                 q.Enqueue(new ReturnSlice
                 {
                     RemainingQty = -line.Quantity,
-                    CandidateNotes = candidates
+                    ToppingKey = NoteToppingKey(MilkTeaLineRules.FormatToppingsSuffix(
+                        MilkTeaLineRules.ToppingsOf(line, billOrderLines)))
                 });
             }
 
             return queues;
+        }
+
+        /// <summary>
+        /// Phần topping trong ghi chú ly ("50% đường, + Trân châu x2" cho "+ Trân châu x2"); rỗng khi không có topping.
+        /// Dòng trả chỉ được nhận ra ly của mình qua khóa này, không dò theo các dòng khác của hóa đơn:
+        /// dòng gốc có thể đã bị xóa hoặc đổi ghi chú sau khi trả, dò theo đó thì dựng lại lịch sử sai ly.
+        /// </summary>
+        private static string NoteToppingKey(string note)
+        {
+            var parts = new List<string>();
+            foreach (string raw in (note ?? "").Split(','))
+            {
+                string part = raw.Trim();
+                if (part.StartsWith("+ ", StringComparison.Ordinal))
+                    parts.Add(part);
+            }
+            parts.Sort(StringComparer.Ordinal);
+            return string.Join(", ", parts.ToArray());
         }
 
         private static bool IsEligibleOrderLine(ServiceOrderLine line)
@@ -104,11 +96,11 @@ namespace Kazuko_FnB.Services
                     if (head.RemainingQty <= QtyEpsilon)
                         q.Dequeue();
                     if (take > QtyEpsilon)
-                        result.Add(new ConsumedReturnSlice { Qty = take, CandidateNotes = head.CandidateNotes });
+                        result.Add(new ConsumedReturnSlice { Qty = take, ToppingKey = head.ToppingKey });
                 }
             }
             if (rem > QtyEpsilon)
-                result.Add(new ConsumedReturnSlice { Qty = rem, CandidateNotes = null });
+                result.Add(new ConsumedReturnSlice { Qty = rem, ToppingKey = null });
             return result;
         }
 
@@ -188,9 +180,9 @@ namespace Kazuko_FnB.Services
                     {
                         decimal rem = slices[s].Qty;
                         if (sameGroupLots != null && rem > QtyEpsilon)
-                            DeductFromLots(sameGroupLots, slices[s].CandidateNotes, ref rem, null);
+                            DeductFromLots(sameGroupLots, slices[s].ToppingKey, ref rem, null);
                         if (allHeld != null && rem > QtyEpsilon)
-                            DeductFromLots(allHeld, slices[s].CandidateNotes, ref rem, null);
+                            DeductFromLots(allHeld, slices[s].ToppingKey, ref rem, null);
                     }
                 }
 
@@ -239,15 +231,15 @@ namespace Kazuko_FnB.Services
 
         private static void OffsetPendingPositives(
             List<PendingPositive> positives,
-            HashSet<string> candidates,
+            string toppingKey,
             KitchenPendingItem retTemplate,
             ref decimal rem)
         {
-            if (candidates != null && candidates.Count > 0)
+            if (toppingKey != null)
             {
-                OffsetPositivesPass(positives, candidates, true, retTemplate, ref rem);
+                OffsetPositivesPass(positives, toppingKey, true, retTemplate, ref rem);
                 if (rem > QtyEpsilon)
-                    OffsetPositivesPass(positives, candidates, false, retTemplate, ref rem);
+                    OffsetPositivesPass(positives, toppingKey, false, retTemplate, ref rem);
             }
             if (rem > QtyEpsilon)
                 OffsetPositivesPass(positives, null, true, retTemplate, ref rem);
@@ -257,7 +249,7 @@ namespace Kazuko_FnB.Services
 
         private static void OffsetPositivesPass(
             List<PendingPositive> positives,
-            HashSet<string> candidates,
+            string toppingKey,
             bool emptyOnly,
             KitchenPendingItem retTemplate,
             ref decimal rem)
@@ -270,7 +262,7 @@ namespace Kazuko_FnB.Services
                 bool isEmpty = pos.Note.Length == 0;
                 if (emptyOnly != isEmpty)
                     continue;
-                if (candidates != null && !candidates.Contains(pos.Note))
+                if (toppingKey != null && NoteToppingKey(pos.Note) != toppingKey)
                     continue;
                 decimal take = Math.Min(pos.RemainingQty, rem);
                 pos.RemainingQty -= take;
@@ -297,15 +289,15 @@ namespace Kazuko_FnB.Services
 
         private static void DeductFromLots(
             List<HeldLot> lots,
-            HashSet<string> candidates,
+            string toppingKey,
             ref decimal rem,
             Action<string, decimal> onTaken)
         {
-            if (candidates != null && candidates.Count > 0)
+            if (toppingKey != null)
             {
-                DeductLotsPass(lots, candidates, true, ref rem, onTaken);
+                DeductLotsPass(lots, toppingKey, true, ref rem, onTaken);
                 if (rem > QtyEpsilon)
-                    DeductLotsPass(lots, candidates, false, ref rem, onTaken);
+                    DeductLotsPass(lots, toppingKey, false, ref rem, onTaken);
             }
             if (rem > QtyEpsilon)
                 DeductLotsPass(lots, null, true, ref rem, onTaken);
@@ -315,7 +307,7 @@ namespace Kazuko_FnB.Services
 
         private static void DeductLotsPass(
             List<HeldLot> lots,
-            HashSet<string> candidates,
+            string toppingKey,
             bool emptyOnly,
             ref decimal rem,
             Action<string, decimal> onTaken)
@@ -328,7 +320,7 @@ namespace Kazuko_FnB.Services
                 bool isEmpty = lot.Note.Length == 0;
                 if (emptyOnly != isEmpty)
                     continue;
-                if (candidates != null && !candidates.Contains(lot.Note))
+                if (toppingKey != null && NoteToppingKey(lot.Note) != toppingKey)
                     continue;
                 decimal take = Math.Min(lot.Qty, rem);
                 lot.Qty -= take;
