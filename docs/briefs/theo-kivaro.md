@@ -17,7 +17,7 @@ Spec [theo-kivaro](../specs/theo-kivaro/index.md), Chiến duyệt 24/12/2026. C
 
 ## Chưa kiểm
 - Máy chủ thật (KV §10 dòng 8, 9, 10, 13): cần hẹn. Chưa gọi lần nào.
-- Selftest: đã sửa kỳ vọng theo dạng tiền mới, chưa chạy.
+- Selftest: 26/12 đạt hết (2664 đạt, 0 lỗi), xem [sua-41-loi-selftest](sua-41-loi-selftest.md).
 - Cổng 8240 bận nhảy 8241 khi chạy thật (AC24, cần quyền quản trị); cài chung máy với Kivaro Bán hàng (AC15); mở lần hai khi app đang ở khay.
 - Bấm tay toàn app; màn 150%; khôi phục từ bản đã xuất; dữ liệu rất lớn; KV §9 "chức năng đã tắt ẩn hẳn" chưa soát hết.
 
