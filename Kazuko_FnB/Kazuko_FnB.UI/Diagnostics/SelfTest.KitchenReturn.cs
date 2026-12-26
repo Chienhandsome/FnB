@@ -95,6 +95,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 KitchenReturn_TestN6(db, cfgRepo, admin, fx);
                 KitchenReturn_TestN8AndMultiNote(db, cfgRepo, admin, fx, stBoth);
                 KitchenReturn_TestN11(db, cfgRepo, admin, fx, stScreen);
+                KitchenReturn_TestCancelWholeBill(db, cfgRepo, admin, fx);
                 KitchenReturnPayAndSpecialTests(db, cfgRepo, admin, fx, stBoth);
             }
             finally

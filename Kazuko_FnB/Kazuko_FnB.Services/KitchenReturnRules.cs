@@ -173,6 +173,39 @@ namespace Kazuko_FnB.Services
             return result;
         }
 
+        /// <summary>
+        /// Phần hủy khi hủy cả hóa đơn: coi hóa đơn không còn món nào rồi bù trừ như bình thường.
+        /// Dòng hóa đơn chỉ còn dùng để biết nhóm hàng (chọn trạm), nên lấy với số lượng 0.
+        /// </summary>
+        public static List<KitchenPendingItem> CancelAllSent(
+            IList<KitchenRawLine> billLines,
+            IList<KitchenRawLine> printedLines,
+            bool includeUnitPrice,
+            IList<ServiceOrderLine> billOrderLines)
+        {
+            var emptied = new List<KitchenRawLine>();
+            for (int i = 0; billLines != null && i < billLines.Count; i++)
+            {
+                KitchenRawLine r = billLines[i];
+                if (r == null)
+                    continue;
+                emptied.Add(new KitchenRawLine
+                {
+                    ProductId = r.ProductId,
+                    ItemName = r.ItemName,
+                    Note = r.Note,
+                    UnitId = r.UnitId,
+                    UnitName = r.UnitName,
+                    DrinkTypeId = r.DrinkTypeId,
+                    GroupId = r.GroupId,
+                    UnitPrice = r.UnitPrice,
+                    Quantity = 0m
+                });
+            }
+            List<KitchenPendingItem> raw = KitchenPrintRules.ComputePendingItems(emptied, printedLines, includeUnitPrice);
+            return CancelOnly(Reconcile(raw, printedLines, includeUnitPrice, billOrderLines));
+        }
+
         private static void ReconcileBucket(
             string itemKey,
             List<KitchenPendingItem> bucket,

@@ -366,6 +366,12 @@ namespace Kazuko_FnB.UI.Touch
                 return;
             }
 
+            string kitchenError = _kitchenPrintCoordinator.PrintCancelledBill(
+                this, _service, _session, res.KitchenSnapshot, KitchenPrinterStoreForTest,
+                DefaultWindowsPrinterForTest, PrintOutputHandlerForTest, KitchenTemplateOverrideForTest);
+            if (kitchenError != null)
+                ShowWarning(kitchenError);
+
             if (TryReturnToCounterAfterCancel())
                 return;
 

@@ -252,6 +252,7 @@
     <Compile Include="Diagnostics\SelfTest.KitchenReturn.Cases.cs" />
     <Compile Include="Diagnostics\SelfTest.KitchenReturn.Pay.cs" />
     <Compile Include="Diagnostics\SelfTest.KitchenReturn.Special.cs" />
+    <Compile Include="Diagnostics\SelfTest.KitchenReturn.CancelBill.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Repo.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Orders.cs" />
     <Compile Include="Diagnostics\SelfTest.MilkTea.Dialogs.cs" />

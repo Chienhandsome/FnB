@@ -18,6 +18,7 @@ namespace Kazuko_FnB.Services
         /// - Ghi TDONHANGHUY + TDONHANGHUYCHITIET (bỏ dòng XUATVATTU=30 và combo con, BAN = tên bàn lúc hủy),
         ///   xóa cứng TINCHEBIEN + TDONHANGCHITIET + TDONHANG (trigger P3 tự trả DBAN.TDONHANGID về NULL),
         ///   nhả khóa bàn và ghi TLUUVET (HuyBill) trong cùng transaction. Lỗi ở bất kỳ bước nào đều rollback sạch.
+        /// - Trả kèm món đã gửi bếp (KitchenSnapshot) để màn hình in phiếu hủy cho trạm giấy sau khi hủy xong.
         /// - Không xóa phiếu thu đặt cọc (TDATHANGID) theo quy-tien.md §4.2.
         /// </summary>
         public TableTransferResult CancelBill(CancelBillRequest req, UserSession overrideSession = null)
@@ -118,6 +119,7 @@ namespace Kazuko_FnB.Services
                 if (req.TestHookAfterSnapshot != null)
                     req.TestHookAfterSnapshot();
 
+                CancelledBillKitchenSnapshot kitchen = CaptureKitchenSnapshotIn(conn, tx, bill, tableName);
                 ServiceTransferRepository.HardDeleteBillIn(conn, tx, bill.Id);
                 ServiceTransferRepository.TransferTableLockIn(conn, tx, tableId, null, HolderId, false);
 
@@ -142,7 +144,8 @@ namespace Kazuko_FnB.Services
                     Ok = true,
                     SourceBillId = bill.Id,
                     TargetTableId = tableId,
-                    CancelledBillHuyId = huyId
+                    CancelledBillHuyId = huyId,
+                    KitchenSnapshot = kitchen
                 };
             });
 

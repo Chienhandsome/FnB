@@ -150,6 +150,70 @@ namespace Kazuko_FnB.Services
             return false;
         }
 
+        /// <summary>Chụp dữ liệu gửi bếp trước khi xóa hóa đơn. Chưa gửi bếp lần nào hoặc tắt in bếp thì trả null.</summary>
+        private CancelledBillKitchenSnapshot CaptureKitchenSnapshotIn(
+            FbConnection conn, FbTransaction tx, ServiceOrderHeader bill, string tableName)
+        {
+            if (!ReadKitchenSettings().Enabled)
+                return null;
+            List<KitchenRawLine> printed = ServicePrintRepository.LoadKitchenPrintedLinesIn(conn, tx, bill.Id);
+            if (printed.Count == 0)
+                return null;
+            return new CancelledBillKitchenSnapshot
+            {
+                BillName = bill.Name ?? "",
+                TableName = tableName ?? "",
+                AreaName = bill.AreaName ?? "",
+                PrintSeq = ServicePrintRepository.GetNextKitchenPrintSeqIn(conn, tx, bill.Id),
+                BillLines = ServicePrintRepository.LoadKitchenBillLinesIn(conn, tx, bill.Id, IsMilkTeaPrint),
+                PrintedLines = printed,
+                OrderLines = bill.Lines
+            };
+        }
+
+        /// <summary>
+        /// Lập phiếu hủy cho hóa đơn đã hủy: mọi món bếp còn giữ (đã trừ phần trả và giảm báo trước đó), món chưa gửi thì bỏ qua.
+        /// Chỉ lấy trạm có in giấy; màn hình bếp đã được xóa món qua <see cref="KdsService.TryCancelTableBill"/>.
+        /// </summary>
+        public KitchenPrintPlan BuildCancelledBillKitchenPlan(
+            CancelledBillKitchenSnapshot snapshot,
+            IList<string> installedPrinters,
+            string defaultWindowsPrinter)
+        {
+            var plan = new KitchenPrintPlan { NoItemsToPrint = true };
+            KitchenPrintSettings settings = ReadKitchenSettings();
+            if (snapshot == null || !settings.Enabled)
+                return plan;
+
+            plan.BillName = snapshot.BillName;
+            plan.TableName = snapshot.TableName;
+            plan.AreaName = snapshot.AreaName;
+            plan.NextPrintSeq = snapshot.PrintSeq;
+
+            List<KitchenPendingItem> cancels = KitchenReturnRules.CancelAllSent(
+                snapshot.BillLines, snapshot.PrintedLines, settings.IncludeUnitPrice, snapshot.OrderLines);
+            if (cancels.Count == 0)
+                return plan;
+
+            KitchenStationSnapshot stations = KitchenStationCache.GetSnapshot(_databasePath);
+            if (stations.HasError)
+            {
+                plan.NoItemsToPrint = false;
+                plan.ErrorMessage = stations.LoadError;
+                return plan;
+            }
+
+            int skipped;
+            plan.Batches = KitchenPrintRules.BuildBatches(
+                settings, cancels, stations.Stations, stations.ResolveStationId,
+                installedPrinters, out skipped, defaultWindowsPrinter)
+                .FindAll(b => KdsRules.UsesPaper(b.DisplayMode));
+            plan.SkippedItemCount = skipped;
+            plan.NoItemsToPrint = plan.Batches.Count == 0;
+            plan.Ok = plan.Batches.Count > 0;
+            return plan;
+        }
+
         private List<KitchenPendingItem> ComputeReconciledKitchenPendingIn(
             FbConnection conn,
             string billId,

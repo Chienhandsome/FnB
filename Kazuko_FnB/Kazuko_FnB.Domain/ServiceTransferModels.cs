@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Kazuko_FnB.Domain
 {
@@ -128,6 +129,18 @@ namespace Kazuko_FnB.Domain
     }
 
     /// <summary>Kết quả chuẩn cho các thao tác Chuyển bàn, Gộp bàn, Chuyển mặt hàng và Hủy bill.</summary>
+    /// <summary>Dữ liệu gửi bếp chụp trong transaction hủy hóa đơn, trước khi TINCHEBIEN bị xóa.</summary>
+    public sealed class CancelledBillKitchenSnapshot
+    {
+        public string BillName { get; set; }
+        public string TableName { get; set; }
+        public string AreaName { get; set; }
+        public int PrintSeq { get; set; }
+        public List<KitchenRawLine> BillLines { get; set; }
+        public List<KitchenRawLine> PrintedLines { get; set; }
+        public List<ServiceOrderLine> OrderLines { get; set; }
+    }
+
     public sealed class TableTransferResult
     {
         public bool Ok { get; set; }
@@ -138,6 +151,8 @@ namespace Kazuko_FnB.Domain
         public string TargetBillId { get; set; }
         public string TargetTableId { get; set; }
         public string CancelledBillHuyId { get; set; }
+        /// <summary>Món bếp đang giữ của hóa đơn vừa hủy, để in phiếu hủy; null khi tắt in bếp hoặc chưa gửi bếp lần nào.</summary>
+        public CancelledBillKitchenSnapshot KitchenSnapshot { get; set; }
         public ServiceOrderHeader SourceBill { get; set; }
         public ServiceOrderHeader TargetBill { get; set; }
 

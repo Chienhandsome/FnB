@@ -234,6 +234,12 @@ namespace Kazuko_FnB.UI
                     _tableMap.SelectTableVisual(_currentTable.Id);
             }
             RenderCurrentBill();
+
+            string kitchenError = _kitchenPrintCoordinator.PrintCancelledBill(
+                this, _service, _session, res.KitchenSnapshot, KitchenPrinterStoreForTest,
+                DefaultWindowsPrinterForTest, PrintOutputHandlerForTest, KitchenTemplateOverrideForTest);
+            if (kitchenError != null)
+                ShowWarning(kitchenError);
         }
 
         private UserSession ResolvePermissionSession(string functionId, string actionTitle)
