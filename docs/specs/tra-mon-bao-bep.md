@@ -1,6 +1,6 @@
 # Trả món đã gửi bếp thì báo hủy cho bếp
 
-- Trạng thái: **ĐÃ DUYỆT** 25/12/2026 (Chiến: "Duyệt cả 5"). Đã lên `main` (`52d7153`), chưa chạy selftest, chưa thử máy in thật. Loại: vừa (bếp; không đổi tiền, kho, cấu trúc CSDL).
+- Trạng thái: **ĐÃ DUYỆT** 25/12/2026 (Chiến: "Duyệt cả 5"). Đã lên `main` (`52d7153`, sửa `c54b61c`), selftest đạt, chưa thử máy in thật. Loại: vừa (bếp; không đổi tiền, kho, cấu trúc CSDL).
 - Nguồn: [`ban-theo-goi/phan-b-dung-nganh.md`](ban-theo-goi/phan-b-dung-nganh.md) B4, N5. Luật hủy trên màn hình bếp: [`kds/nghiep-vu.md`](kds/nghiep-vu.md) §5.
 - Base: `main` `f69a7af`, đã có bán theo gói đợt 3 (rà 25/12/2026: đợt 3 không đổi luồng Kiểm đồ, gửi bếp lúc thanh toán, hay cách màn hình bếp khớp ghi chú).
 
