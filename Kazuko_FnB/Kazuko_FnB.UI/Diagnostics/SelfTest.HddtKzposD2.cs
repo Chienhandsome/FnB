@@ -142,7 +142,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool tilesAllOk = report.TotalOrdersValueLabelForTest.Text == "5"
                         && report.TotalCollectedValueLabelForTest.Text == "350,000"
                         && report.TotalItemsValueLabelForTest.Text == "12.5"
-                        && report.CancelledValueLabelForTest.Text == "2 đơn / 3,5 món";
+                        && report.CancelledValueLabelForTest.Text == "2 đơn / 3.5 món";
 
                     bool gridAllOk = report.GridForTest.Rows.Count == 2
                         && Convert.ToString(report.GridForTest.Rows[0].Cells[0].Value) == "GrabFood"

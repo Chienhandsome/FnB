@@ -159,7 +159,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && DailyActivitySummary.FormatOverallValue(5, 0m) == ""
                 && DailyActivitySummary.FormatOverallValue(6, 0m) == ""
                 && DailyActivitySummary.FormatOverallValue(7, 0m) == ""
-                && DailyActivitySummary.FormatOverallValue(2, 113000m) == 113000m.ToString("n0", CultureInfo.GetCultureInfo("vi-VN"));
+                && DailyActivitySummary.FormatOverallValue(2, 113000m) == "113,000";
             Check("Chi tiết HĐ ngày (§7/§2.7 định dạng 8 dòng tổng hợp): 2 dòng đầu hiện 0, 6 dòng sau trống khi bằng 0", fmtZeroOk);
         }
 

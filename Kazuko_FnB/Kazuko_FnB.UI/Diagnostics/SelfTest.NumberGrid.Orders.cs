@@ -137,7 +137,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         LeaveGridCellReal(g, 0, "d_name");
                         decimal valPasted = Convert.ToDecimal(g.Rows[0].Cells[col].Value);
 
-                        // Gõ từng phím 1.500.000 -> giữ đủ 2 dấu phẩy -> rời ô giữ số cũ 3.45m.
+                        // Gõ từng phím 1.500.000 -> giữ đủ 2 dấu chấm -> rời ô giữ số cũ 3.45m.
                         ed = BeginGridEditReal(g, 0, col);
                         TypeCharsIntoGridEditor(ed, "1.500.000", true);
                         string typedTwoDot = ed.Text;
@@ -145,7 +145,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         decimal afterTypedBad = Convert.ToDecimal(g.Rows[0].Cells[col].Value);
                         string warnAfterBad = dlg.LastWarningForTest;
 
-                        // Dán 1.500.000 -> giữ "1,500,000" -> rời ô giữ số cũ 3.45m.
+                        // Dán 1.500.000 -> giữ "1.500.000" -> rời ô giữ số cũ 3.45m.
                         ed = BeginGridEditReal(g, 0, col);
                         PasteTextIntoGridEditor(ed, "1.500.000", true);
                         string pastedTwoDot = ed.Text;
@@ -156,8 +156,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         bool warnOk = expectWarn ? warnAfterBad == BookingText.EnterQuantity : warnAfterBad == null;
                         bool oneOk = typed2128 == "2.12" && valTyped == 2.12m
                             && pasted3456 == "3.45" && valPasted == 3.45m
-                            && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m && warnOk
-                            && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m;
+                            && CountChar(typedTwoDot, '.') >= 2 && afterTypedBad == 3.45m && warnOk
+                            && pastedTwoDot == "1.500.000" && afterPastedBad == 3.45m;
                         if (!oneOk)
                         {
                             colsOk = false;
@@ -240,7 +240,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TextBox ed = BeginGridEditReal(g, 0, col);
                         string initTxt = ed != null ? ed.Text : "";
                         LeaveGridCellReal(g, 0, "d_name");
-                        a4NoChangeOk = a4NoChangeOk && ed != null && initTxt.IndexOf('.') < 0
+                        a4NoChangeOk = a4NoChangeOk && ed != null && initTxt.IndexOf(',') < 0
                             && !dlg.DirtyForTest && !dlg.SaveButtonForTest.Enabled && !dlg.TotalsDirtyForTest
                             && dlg.LastWarningMessageForTest == null;
                     }
@@ -280,8 +280,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         bool warnOk = expectWarn ? warnBad == QuoteText.EnterQuantity : warnBad == null;
                         bool oneOk = typed2128 == "2.12" && valTyped == 2.12m
                             && pasted3456 == "3.45" && valPasted == 3.45m
-                            && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m && warnOk
-                            && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m;
+                            && CountChar(typedTwoDot, '.') >= 2 && afterTypedBad == 3.45m && warnOk
+                            && pastedTwoDot == "1.500.000" && afterPastedBad == 3.45m;
                         if (!oneOk)
                         {
                             colsOk = false;

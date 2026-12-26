@@ -261,7 +261,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool noDonePopup = !dlg.SuccessPopupShownForTest
                         && dlg.LastPopupSucceededForTest == false
                         && dlg.PopupCountForTest == 1
-                        && popMsg.IndexOf("gia lap loi tinh gia von", StringComparison.Ordinal) >= 0
+                        && popMsg.StartsWith("Không tính lại được giá vốn: ", StringComparison.Ordinal)
+                        && popMsg.IndexOf("gia lap loi", StringComparison.Ordinal) < 0 // chi tiết kỹ thuật chỉ ghi nhật ký
                         && popMsg.IndexOf("tính toán xong", StringComparison.OrdinalIgnoreCase) < 0;
                     bool staysOpenAndReenabled = !dlg.IsDisposed && dlg.Visible
                         && dlg.RunButtonForTest.Enabled && dlg.ExitButtonForTest.Enabled;

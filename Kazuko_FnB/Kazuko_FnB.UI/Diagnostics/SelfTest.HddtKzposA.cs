@@ -33,6 +33,10 @@ namespace Kazuko_FnB.UI.Diagnostics
                 string tempDb = Path.Combine(tempDir, "TEST.FDB");
                 EInvoiceProviderRegistry.SimulatorEnabled = true;
 
+                // Màn cấu hình đọc sẵn mã số thuế từ CSDL chính (theo-kivaro §7) nên phải có tệp thật.
+                HddtKzposACreateMainDb(tempDb);
+                HddtKzposACreateMainDb(Path.Combine(tempDir, "APPFOOD.FDB"));
+
                 HddtKzposASchemaUpgradeTest(Path.Combine(tempDir, "UPGRADE.FDB"));
                 HddtKzposAConfigUiTests(tempDb);
                 HddtKzposAAppFoodSecretTest(Path.Combine(tempDir, "APPFOOD.FDB"));
@@ -56,6 +60,12 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                 }
             }
+        }
+
+        private static void HddtKzposACreateMainDb(string path)
+        {
+            File.Copy(new DatabaseService().TemplatePath, path, true);
+            File.SetAttributes(path, FileAttributes.Normal);
         }
 
         private static void HddtKzposASchemaUpgradeTest(string fakeMainDbPath)

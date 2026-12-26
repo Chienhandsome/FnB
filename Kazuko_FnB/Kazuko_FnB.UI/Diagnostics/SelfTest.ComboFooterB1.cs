@@ -352,7 +352,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        // Nhóm f: 4 combo nhóm (NCC, Voucher, Thẻ trả trước, Wifi) & không gắn GiftVoucherEditDialog._partner (mục ?).
+        // Nhóm f: 4 combo nhóm (NCC, Voucher, Thẻ trả trước, Wifi) & Đối tác phân phối của voucher (gắn từ 20/12).
         private static void ComboFooterB1_Test3_GroupCombosAndSkippedQuestionMarks(UserSession admin, UserSession viewOnly)
         {
             var failures = new List<string>();
@@ -361,7 +361,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             CheckGroupCombosForSession(admin, true, true, true, failures, ref checkedCount);
             CheckGroupCombosForSession(viewOnly, false, true, false, failures, ref checkedCount);
 
-            Check("ComboFooterB1 (f) Tiêu chí 5,9&10: 4 combo Nhóm (NCC/Voucher/Thẻ/Wifi) đủ CatalogLink & quyền; không gắn GiftVoucher._partner",
+            Check("ComboFooterB1 (f) Tiêu chí 5,9&10: 4 combo Nhóm (NCC/Voucher/Thẻ/Wifi) và Đối tác của Voucher đủ CatalogLink & quyền",
                 failures.Count == 0,
                 FormatB1Detail(failures, checkedCount));
         }
@@ -394,9 +394,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                 try
                 {
                     VerifyComboLink(dlg.GroupComboForTest, CatalogKeys.GiftVoucherGroup, expectAdd, expectView, checkIds, failures, "Voucher.Group." + tag);
-                    if (dlg.PartnerComboForTest.CatalogLink != null)
-                        failures.Add("Voucher.PartnerMustBeNull." + tag);
-                    checkedCount++;
+                    VerifyComboLink(dlg.PartnerComboForTest, CatalogKeys.Customer, expectAdd, expectView, checkIds, failures, "Voucher.Partner." + tag);
+                    checkedCount += 2;
                 }
                 finally { dlg.Close(); }
             }

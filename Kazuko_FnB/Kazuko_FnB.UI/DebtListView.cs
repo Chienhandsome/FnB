@@ -187,6 +187,8 @@ namespace Kazuko_FnB.UI
             _chkOnlyDebt.Text = IsCustomer ? "Chỉ hiện khách còn nợ" : "Chỉ hiện NCC còn nợ";
             _txtSearch.Placeholder = IsCustomer ? "Mã, tên, SĐT, địa chỉ khách..." : "Mã, tên, SĐT, địa chỉ NCC...";
             _txtSearch.Inner.KeyDown += OnKeyDown;
+            _txtSearch.TextChanged += delegate { if (!_loading) ApplyLocalFilter(); };
+            _chkOnlyDebt.CheckedChanged += delegate { if (!_loading) ApplyLocalFilter(); };
 
             _treeTitle.Text = IsCustomer ? "Nhóm khách hàng" : "Nhóm nhà cung cấp";
             _treeTitle.Font = _headingFont;

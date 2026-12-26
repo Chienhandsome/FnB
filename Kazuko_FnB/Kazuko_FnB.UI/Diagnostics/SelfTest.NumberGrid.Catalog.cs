@@ -202,8 +202,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         dotSaveOk && commaSaveOk
                         && typed4 == "0.1234" && val4 == 0.1234m && fmt4 == "0.1234"
                         && pasted4 == "0.5678" && valPasted4 == 0.5678m
-                        && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 0.5678m
-                        && pastedTwoDot == "1,500,000" && afterPastedBad == 0.5678m
+                        && CountChar(typedTwoDot, '.') >= 2 && afterTypedBad == 0.5678m
+                        && pastedTwoDot == "1.500.000" && afterPastedBad == 0.5678m
                         && fmt1600 == "1,600" && reEdit1600 == "1600" && val1600 == 1600m
                         && saveImmediateOk && addLineImmediateOk
                         && dlg.RecipeDataErrorCountForTest == 0,
@@ -316,8 +316,8 @@ namespace Kazuko_FnB.UI.Diagnostics
                         commaSaveOk && dotSaveOk
                         && typed2128 == "2.12" && val212 == 2.12m
                         && pasted3456 == "3.45" && val345 == 3.45m
-                        && CountChar(typedTwoDot, ',') >= 2 && afterTypedBad == 3.45m
-                        && pastedTwoDot == "1,500,000" && afterPastedBad == 3.45m
+                        && CountChar(typedTwoDot, '.') >= 2 && afterTypedBad == 3.45m
+                        && pastedTwoDot == "1.500.000" && afterPastedBad == 3.45m
                         && fmt1600 == "1,600" && reEdit1600 == "1600"
                         && saveImmediateOk && addLineImmediateOk
                         && dlg.DefaultsDataErrorCountForTest == 0,

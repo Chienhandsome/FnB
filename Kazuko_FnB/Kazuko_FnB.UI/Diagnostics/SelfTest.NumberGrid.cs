@@ -160,9 +160,9 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && NumberInput.NormalizeGridEditText("1,2345", 2) == "1.23"
                 && NumberInput.NormalizeGridEditText("0.12345", 4) == "0.1234"
                 && NumberInput.NormalizeGridEditText("0.125", 4) == "0.125"
-                && NumberInput.NormalizeGridEditText("1.500.000", 2) == "1,500,000"
-                && NumberInput.NormalizeGridEditText("1,500.5", 2) == "1,500,5"
-                && NumberInput.NormalizeGridEditText("2.128abc", 2) == "2,128abc";
+                && NumberInput.NormalizeGridEditText("1.500.000", 2) == "1.500.000"
+                && NumberInput.NormalizeGridEditText("1,500.5", 2) == "1.500.5"
+                && NumberInput.NormalizeGridEditText("2.128abc", 2) == "2.128abc";
 
             var cell4 = new NumericEditGridCell(4);
             var clone4 = cell4.Clone() as NumericEditGridCell;

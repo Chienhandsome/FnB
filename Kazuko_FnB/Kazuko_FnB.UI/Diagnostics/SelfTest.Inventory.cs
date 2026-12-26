@@ -43,7 +43,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             string fOne = InventoryRules.FormatTwoUnits(50m, false, 24m, "thùng", "chai");
 
             Check("Tồn kho §4 #2 (luật 2 ĐVT): tồn 50 quy đổi 24 ra \"2 thùng 2 chai\" và các ca biên đúng",
-                f50 == "2 thùng 2 chai" && f48 == "2 thùng 0 chai" && f505 == "2 thùng 2,5 chai"
+                f50 == "2 thùng 2 chai" && f48 == "2 thùng 0 chai" && f505 == "2 thùng 2.5 chai"
                 && f10 == "0 thùng 10 chai" && fOne == "",
                 SingleLine("f50=" + f50 + ", f48=" + f48 + ", f505=" + f505 + ", f10=" + f10));
 

@@ -171,7 +171,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     // Chọn ô thẻ trả trước để sửa; bấm mệnh giá 100.000 (> 80.000) -> chặn đúng câu thông báo gốc và giữ nguyên 80.000
                     dlg.PrepaidFieldForTest.PerformClick();
                     dlg.DenomButtonForTest(100000m).PerformClick();
-                    string expectedOverMsg = "THẺ TRẢ TRƯỚC CHỈ CÒN 80.000, KHÔNG THỂ TRẢ QUÁ SỐ TIỀN CÒN LẠI";
+                    string expectedOverMsg = "THẺ TRẢ TRƯỚC CHỈ CÒN 80,000, KHÔNG THỂ TRẢ QUÁ SỐ TIỀN CÒN LẠI";
                     overBalanceBlockedOk = dlg.LastWarningForTest == expectedOverMsg
                         && dlg.PrepaidAmountForTest == 80000m;
 

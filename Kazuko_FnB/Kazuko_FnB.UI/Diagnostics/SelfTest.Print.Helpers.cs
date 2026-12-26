@@ -299,16 +299,16 @@ namespace Kazuko_FnB.UI.Diagnostics
         }
 
         private static readonly System.Text.RegularExpressions.Regex ReportGroupedNumberRx =
-            new System.Text.RegularExpressions.Regex(@"^-?\d{1,3}((\.\d{3})+(,\d+)?|(\.\d{3})*,\d{1,2})$");
+            new System.Text.RegularExpressions.Regex(@"^-?\d{1,3}((,\d{3})+(\.\d+)?|(,\d{3})*\.\d{1,2})$");
 
         private static readonly NumberFormatInfo ReportNumberFormat = new NumberFormatInfo
         {
-            NumberGroupSeparator = ".",
-            NumberDecimalSeparator = ",",
+            NumberGroupSeparator = ",",
+            NumberDecimalSeparator = ".",
             NegativeSign = "-"
         };
 
-        /// <summary>Số theo định dạng in của app (dấu chấm ngăn nghìn), dùng để dựng chuỗi mong đợi trong ca test in.</summary>
+        /// <summary>Số theo định dạng in của app (dấu phẩy ngăn nghìn), dùng để dựng chuỗi mong đợi trong ca test in.</summary>
         private static string ReportMoney(decimal value)
         {
             return value.ToString("#,##0", ReportNumberFormat);
@@ -322,9 +322,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             string s = raw.Trim();
             if (s.EndsWith("%", StringComparison.Ordinal))
                 s = s.Substring(0, s.Length - 1).TrimEnd();
-            // Mẫu in dùng dấu chấm ngăn nghìn, dấu phẩy thập phân (ReportNumberCulture, Chiến chốt 12/12):
-            // "90.000", "-39.000", "1.000.000,5", "58,3" (phẩy + 1-2 chữ số) đọc theo định dạng đó, không phụ thuộc vùng của máy;
-            // "90,000" (phẩy + 3 chữ số) vẫn đọc theo vùng máy như trước.
+            // Mẫu in dùng dấu phẩy ngăn nghìn, dấu chấm thập phân (ReportNumberCulture, khuôn Kivaro 24/12):
+            // "90,000", "-39,000", "1,000,000.5", "58.3" đọc theo định dạng đó, không phụ thuộc vùng của máy.
             if (ReportGroupedNumberRx.IsMatch(s))
                 return decimal.TryParse(s, NumberStyles.Number, ReportNumberFormat, out value);
             if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.CurrentCulture, out value))

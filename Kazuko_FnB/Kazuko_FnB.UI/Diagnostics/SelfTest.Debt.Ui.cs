@@ -117,15 +117,22 @@ namespace Kazuko_FnB.UI.Diagnostics
                 {
                     DataGridView grid = view.GridForTest;
                     bool colsOk = CheckHeadersNoClip(grid, new[] { "Mã khách", "Tên khách hàng", "Địa chỉ", "Điện thoại", "Còn nợ" });
-                    bool defaultOnlyDebtOn = view.OnlyDebtCheckForTest.Checked;
+                    bool defaultShowAll = !view.OnlyDebtCheckForTest.Checked;
 
-                    // Cô lập theo tag: mặc định bật "Chỉ hiện khách còn nợ" -> chỉ thấy custA (350k), ẩn custZero (0).
+                    // Cô lập theo tag: chưa thiết lập bộ lọc thì hiện cả khách hết nợ (Chiến chốt 20/12).
                     view.SearchBoxForTest.Text = tag;
                     Application.DoEvents();
-                    bool onlyDebtDefaultOk = view.FindRowByPartnerIdForTest(custA) != null
+                    bool defaultListOk = view.FindRowByPartnerIdForTest(custA) != null
+                        && view.FindRowByPartnerIdForTest(custZero) != null
+                        && grid.Rows.Count == 3; // gõ tìm lọc ngay: 2 khách + 1 hàng Tổng cộng.
+
+                    // Tích "Chỉ hiện khách còn nợ" -> lọc ngay, chỉ còn custA (350k).
+                    view.OnlyDebtCheckForTest.Checked = true;
+                    Application.DoEvents();
+                    bool onlyDebtOk = view.FindRowByPartnerIdForTest(custA) != null
                         && view.FindRowByPartnerIdForTest(custZero) == null;
 
-                    // Bỏ tích -> hiện cả custZero; lọc nhóm cha -> thấy cả 2; lọc nhóm con -> chỉ thấy custA.
+                    // Bỏ tích -> hiện lại custZero; lọc nhóm cha -> thấy cả 2; lọc nhóm con -> chỉ thấy custA.
                     view.OnlyDebtCheckForTest.Checked = false;
                     Application.DoEvents();
                     bool showAllOk = view.FindRowByPartnerIdForTest(custA) != null
@@ -216,11 +223,11 @@ namespace Kazuko_FnB.UI.Diagnostics
                     bool voucherDetailOk = view.VoucherDetailGridForTest.Rows.Count == 1;
 
                     Check("Công nợ §6 #5/#6 (UI Công nợ KH: 5 cột không cắt chữ, lọc nhóm/tìm không dấu/chỉ còn nợ, màu hàng tổng & đổi theme, chi tiết, xuất Excel, hộp Thu nợ theo đơn ghi thật & tải lại)",
-                        colsOk && defaultOnlyDebtOn && onlyDebtDefaultOk && showAllOk && parentOk && childOk
+                        colsOk && defaultShowAll && defaultListOk && onlyDebtOk && showAllOk && parentOk && childOk
                         && searchAccentOk && sumDebt == 350000m && sumColorT0 && sumColorT1
                         && detailBillsOk && xlsOk && allocUiOk && overWarnOk && noDataErr
                         && !string.IsNullOrEmpty(savedReceiptId) && debtAfterUi == 100000m && voucherDetailOk,
-                        SingleLine("cols=" + colsOk + ", filt=" + onlyDebtDefaultOk + "/" + parentOk + "/" + childOk
+                        SingleLine("cols=" + colsOk + ", filt=" + defaultListOk + "/" + onlyDebtOk + "/" + showAllOk + "/" + parentOk + "/" + childOk + "/" + searchAccentOk
                             + ", sum=" + sumDebt + ", theme=" + sumColorT0 + "/" + sumColorT1 + ", xls=" + xlsOk
                             + ", alloc=" + allocUiOk + ", over=" + overWarnOk + ", after=" + debtAfterUi + ", vDet=" + voucherDetailOk));
                 }

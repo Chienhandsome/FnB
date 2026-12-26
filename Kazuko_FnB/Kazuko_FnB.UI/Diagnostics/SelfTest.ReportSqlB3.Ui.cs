@@ -465,24 +465,8 @@ namespace Kazuko_FnB.UI.Diagnostics
             value = 0m;
             if (string.IsNullOrWhiteSpace(raw))
                 return false;
-            string s = raw.Trim();
-            int lastDot = s.LastIndexOf('.');
-            int lastComma = s.LastIndexOf(',');
-            if (lastDot >= 0 && lastComma < 0)
-            {
-                int afterDot = s.Length - lastDot - 1;
-                if (afterDot != 3)
-                    return decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
-            }
-            if (lastComma >= 0 && lastDot < 0)
-            {
-                int afterComma = s.Length - lastComma - 1;
-                if (afterComma != 3)
-                    return decimal.TryParse(s, NumberStyles.Number, CultureInfo.GetCultureInfo("vi-VN"), out value);
-            }
-            if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.GetCultureInfo("vi-VN"), out value))
-                return true;
-            return decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+            // Bản in luôn theo khuôn 12,000.5 (ReportNumberCulture), không phụ thuộc vùng của máy.
+            return decimal.TryParse(raw.Trim(), NumberStyles.Number, AppCulture.Vi, out value);
         }
     }
 }

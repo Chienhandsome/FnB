@@ -33,7 +33,7 @@ namespace Kazuko_FnB.UI.Diagnostics
             }
         }
 
-        // ST1-1: vẽ được mọi trạng thái; nút nổi sáng trên tối dưới, nút chọn (lún) ngược lại.
+        // ST1-1: vẽ được mọi trạng thái; nút phẳng một màu (theo-kivaro), nút đang chọn khác màu nút thường.
         private static void StyleSt1_ButtonPaint()
         {
             string detail = "";
@@ -50,7 +50,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     b.Selected = false;
                     b.Enabled = false;
                     RenderButton(b).Dispose();
-                    ok = upTop > upBottom && selTop < selBottom;
+                    ok = upTop == upBottom && selTop == selBottom && upTop != selTop;
                     detail = "up=" + upTop + "/" + upBottom + ", sel=" + selTop + "/" + selBottom;
                 }
             }
@@ -59,7 +59,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 ok = false;
                 detail = SingleLine(ex.GetType().Name + ": " + ex.Message);
             }
-            Check("ST1-1: FlatButton vẽ 3D (nổi: trên sáng hơn dưới; chọn: lún ngược lại; disabled vẽ được)", ok, detail);
+            Check("ST1-1: FlatButton vẽ phẳng (trên dưới cùng màu; đang chọn khác màu; disabled vẽ được)", ok, detail);
         }
 
         // ST1-2: mọi tag ngoài danger ra cam; danger đỏ, chữ trắng đậm; đổi theme đổi màu.

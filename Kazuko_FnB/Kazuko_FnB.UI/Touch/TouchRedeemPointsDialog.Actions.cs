@@ -97,11 +97,11 @@ namespace Kazuko_FnB.UI.Touch
                 if (_replaceOnNext || cur.Length == 0)
                 {
                     _replaceOnNext = false;
-                    target.Text = "0,";
+                    target.Text = "0.";
                     return;
                 }
                 if (cur.IndexOf(',') < 0 && cur.IndexOf('.') < 0)
-                    target.Text = cur + ",";
+                    target.Text = cur + ".";
                 return;
             }
 

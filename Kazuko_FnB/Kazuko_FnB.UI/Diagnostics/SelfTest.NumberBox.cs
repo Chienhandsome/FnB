@@ -96,7 +96,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                 && NumberInput.FormatForEdit(1600m, 2) == "1600"
                 && NumberInput.FormatForEdit(2.50m, 2) == "2.5"
                 && NumberInput.NormalizeEditInput("2.5") == "2.5"
-                && NumberInput.NormalizeEditInput("1.500.000") == "1,500,000";
+                && NumberInput.NormalizeEditInput("1.500.000") == "1.500.000";
 
             decimal r1128, r1125, rNegMid, rIntOk, rIntBad;
             bool n4n5Ok = NumberInput.TryParseForBox("1.128", 2, false, out r1128) && r1128 == 1.13m
@@ -216,7 +216,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     TypeCharsIntoNumberBox(form, decBox, "1.500.000", true);
                     string typingTwoDot = decBox.Text;
                     FocusControlReal(form, other);
-                    bool twoDotOk = typingTwoDot == "1,500,000" && decBox.Value == 15m && decBox.Text == "15";
+                    bool twoDotOk = typingTwoDot == "1.500.000" && decBox.Value == 15m && decBox.Text == "15";
 
                     AssignEditTextIntoNumberBox(form, decBox, "2.5");
                     string pasteDot = decBox.Text;
@@ -226,7 +226,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                     AssignEditTextIntoNumberBox(form, decBox, "1.500.000");
                     string pasteTwoDot = decBox.Text;
                     FocusControlReal(form, other);
-                    bool pasteTwoDotOk = pasteTwoDot == "1,500,000" && decBox.Value == 2.5m;
+                    bool pasteTwoDotOk = pasteTwoDot == "1.500.000" && decBox.Value == 2.5m;
 
                     AssignEditTextIntoNumberBox(form, decBox, "abc");
                     FocusControlReal(form, other);

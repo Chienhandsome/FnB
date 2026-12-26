@@ -3073,7 +3073,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void CancelledBillTests(string db)
         {
-            var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
 
             // 1. DateBox: chế độ mặc định (AllowEmpty = false) giữ nguyên hành vi cũ; chế độ AllowEmpty = true cho phép trống và không âm thầm đổi chữ sai thành ngày lạ.
             using (var boxDefault = new Controls.DateBox())
@@ -3707,7 +3707,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void ItemSalesTests(string db)
         {
-            var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
 
             // 1. ItemSalesCalculator thuần decimal (§2.2, §2.3, §7 — ≥ 8 ca tính tay).
             Check("Thống kê MH bán (Calculator LAI dương)", ItemSalesCalculator.ComputeProfit(120000m, 40000m) == 80000m);
@@ -4585,7 +4585,7 @@ namespace Kazuko_FnB.UI.Diagnostics
 
         private static void RevenueReportTests(string db)
         {
-            var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            var vi = AppCulture.Vi;
 
             // 1. RevenueSummaryCalculator thuần decimal (§2.3, §6, §7 — ≥ 8 ca tính tay).
             // Ca đối chiếu nguyên văn: tiền mặt 100.000, thẻ 50.000, voucher 20.000, công nợ 30.000, thu 40.000, chi 15.000 → TỔNG THỰC THU = 175.000.
