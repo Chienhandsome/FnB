@@ -43,7 +43,7 @@ Trạm "giấy + màn hình": phần giấy như cột giấy, phần màn hình
 - Thanh toán nhiều bàn: xét mọi hóa đơn trong nhóm. Tắt chức năng in bếp, hoặc nhóm món tắt "Trạm in": không gửi, không hỏi.
 - Gói không có màn hình bếp: phiếu hủy đi qua `FeatureRules.StationForPlan` như phiếu gọi món, nên trạm màn hình in ra giấy.
 
-Không làm: "Trả đồ" ở hóa đơn đã thanh toán; tính nguyên liệu khi trả món đã pha; hủy cả bàn (thử ở lớp dịch vụ: màn hình bếp xóa món, trạm giấy **không** có phiếu hủy; muốn sửa thì làm riêng).
+Không làm: "Trả đồ" ở hóa đơn đã thanh toán; tính nguyên liệu khi trả món đã pha; hủy cả bàn (làm sau, xem §6).
 
 ## 5. Nghiệm thu
 
@@ -60,3 +60,12 @@ Trên bản chép, máy in giả, đủ ba loại trạm:
 - [x] N9. Combo, ly có topping (bản Trà Sữa), đơn tại quầy: trả 1 thì bếp bớt đúng 1.
 - [x] N10. Tiền, kho, lưu vết trả đồ giống trước khi sửa. Build đạt, `Test-Rules.ps1` ĐẠT.
 - [x] N11. Gói không có màn hình bếp, trạm đặt "Màn hình": trả 1 thì phiếu hủy in ra giấy.
+
+## 6. Hủy cả bàn (bổ sung 26/12/2026, Chiến: "Sửa luôn vụ hủy cả bàn không có phiếu hủy")
+
+- Trước đó: hủy hóa đơn thì màn hình bếp xóa món, trạm giấy không có phiếu hủy.
+- Nay: hủy xong thì in phiếu hủy cho trạm "Giấy" và "Giấy + màn hình", kể cả tắt tự in. Số hủy là số bếp còn giữ: đã trừ phần trả báo trước đó; món chưa gửi thì không in.
+- In **sau** khi hủy thành công, để hóa đơn bị chặn hủy thì bếp không nhận phiếu sai.
+- [Claude chọn, Chiến chưa chốt] Máy in lỗi: hóa đơn vẫn hủy, hiện cảnh báo nêu tên món và số lượng để nhân viên báo bếp. Hóa đơn đã xóa nên không gửi lại được.
+- Phiếu giấy ghi cả món bếp đã làm xong, vì trạm giấy không biết món nào đã xong.
+- Không đổi: tiền, kho, hủy hóa đơn đã thanh toán ở Quản lý bán hàng, màn hình bếp.
