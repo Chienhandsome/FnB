@@ -70,10 +70,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             tree.SelectedNode = sysNode;
                         Application.DoEvents();
                         bool sysBtnDisabled = !view.GroupTreeForTest.DeleteButtonForTest.Enabled;
-                        host.ActiveControl = tree;
-                        tree.Focus();
-                        Application.DoEvents();
-                        view.ProcessTreeKeyForTest(Keys.Delete);
+                        PressKeyOnFocusedTree(host, tree, view.ProcessTreeKeyForTest, Keys.Delete);
                         Application.DoEvents();
                         int? stSys = ReadRowStatus(db, "DLYDOTHUCHI", rSysId);
                         Check("Thùng rác Nhóm 5 (c) VoucherListView (lý do hệ thống): giữ luật chặn, STATUS giữ 30",
@@ -84,10 +81,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TreeNode permNode = FindTreeNodeByTag(tree.Nodes, rPermId);
                         if (permNode != null)
                             tree.SelectedNode = permNode;
-                        host.ActiveControl = tree;
-                        tree.Focus();
-                        Application.DoEvents();
-                        bool handled = view.ProcessTreeKeyForTest(Keys.Shift | Keys.Delete);
+                        bool handled = PressKeyOnFocusedTree(host, tree, view.ProcessTreeKeyForTest, Keys.Shift | Keys.Delete);
                         Application.DoEvents();
                         int? stAfterPerm = ReadRowStatus(db, "DLYDOTHUCHI", rPermId);
                         Check("Thùng rác Nhóm 5 (c) VoucherListView (Shift+Delete Admin): xóa vĩnh viễn lý do khỏi DLYDOTHUCHI",
@@ -130,10 +124,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                             TreeNode node = FindTreeNodeByTag(tree.Nodes, rStaffId);
                             if (node != null)
                                 tree.SelectedNode = node;
-                            host.ActiveControl = tree;
-                            tree.Focus();
-                            Application.DoEvents();
-                            view.ProcessTreeKeyForTest(Keys.Shift | Keys.Delete);
+                            PressKeyOnFocusedTree(host, tree, view.ProcessTreeKeyForTest, Keys.Shift | Keys.Delete);
                             Application.DoEvents();
                             int? stStaff = ReadRowStatus(db, "DLYDOTHUCHI", rStaffId);
                             Check("Thùng rác Nhóm 5 (c) VoucherListView (Shift+Delete không phải quản trị): bị chặn, STATUS giữ 30",
@@ -150,6 +141,17 @@ namespace Kazuko_FnB.UI.Diagnostics
             {
                 CleanupRecycleRows(db, "DLYDOTHUCHI", rMoveId, rPermId, rStaffId, rSysId);
             }
+        }
+
+        /// <summary>
+        /// Đặt con trỏ vào cây rồi bấm phím ngay. Không gọi DoEvents ở giữa: lúc đó cửa sổ khác có thể giành con trỏ,
+        /// phím không tới cây và ca kiểm báo lỗi oan.
+        /// </summary>
+        private static bool PressKeyOnFocusedTree(Form form, TreeView tree, Func<Keys, bool> pressKey, Keys keyData)
+        {
+            form.ActiveControl = tree;
+            tree.Focus();
+            return pressKey(keyData);
         }
 
         // ------------------------------------------------------------------ (d) ProductQuickAddRepository.LoadSnapshot

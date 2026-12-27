@@ -162,9 +162,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TreeNode permNode = FindTreeNodeByTag(tree.Nodes, permId);
                         if (permNode != null)
                             tree.SelectedNode = permNode;
-                        FocusControlReal(host, tree);
-                        Application.DoEvents();
-                        bool shiftHandled = view.ProcessTreeKeyForTest(Keys.Shift | Keys.Delete);
+                        bool shiftHandled = PressKeyOnFocusedTree(host, tree, view.ProcessTreeKeyForTest, Keys.Shift | Keys.Delete);
                         Application.DoEvents();
                         int? stAfterAdminShift = ReadRowStatus(db, groupTable, permId);
                         if (stAfterAdminShift == null)
@@ -206,9 +204,7 @@ namespace Kazuko_FnB.UI.Diagnostics
                         TreeNode node = FindTreeNodeByTag(tree.Nodes, moveId);
                         if (node != null)
                             tree.SelectedNode = node;
-                        FocusControlReal(host, tree);
-                        Application.DoEvents();
-                        view.ProcessTreeKeyForTest(Keys.Shift | Keys.Delete);
+                        PressKeyOnFocusedTree(host, tree, view.ProcessTreeKeyForTest, Keys.Shift | Keys.Delete);
                         Application.DoEvents();
                         int? stStaff = ReadRowStatus(db, groupTable, moveId);
                         bool staffBlocked = stStaff == RecycleBin.ActiveStatus
