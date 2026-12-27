@@ -1,6 +1,6 @@
 # Kivaro Trà Sữa: cần test
 
-Bộ cài: `installer/Output/KivaroTraSua-Setup-1.1.2.exe`. Cài bằng tệp này, đừng F5: F5 ra bản Kivaro FnB. Bản cài mới chưa có mã key trên máy chủ (Q4) nên dùng thời gian dùng thử.
+Bộ cài: `installer/Output/KivaroTraSua-Setup-1.1.3.exe`. Cài bằng tệp này, đừng F5: F5 ra bản Kivaro FnB. Bản cài mới chưa có mã key trên máy chủ (Q4) nên dùng thời gian dùng thử.
 
 ## Test tay, theo thứ tự
 1. **Cài chung máy:** cài Trà Sữa cạnh FnB, mở cùng lúc; mỗi bản một dữ liệu. Gỡ một bản, bản kia vẫn chạy (A1, A2).
@@ -27,4 +27,4 @@ Bộ cài: `installer/Output/KivaroTraSua-Setup-1.1.2.exe`. Cài bằng tệp n�
 - Hai máy cùng bấm Đơn mới (D6). Ca tự động mới giả lập hai phiên trên một máy.
 
 ## Selftest
-Đã chạy 25/12, kết quả ở [kivaro-tra-sua.md](kivaro-tra-sua.md).
+Đã chạy lại 27/12 trên mã của bản 1.1.3 (trước khi đổi số phiên bản), kết quả ở [kivaro-tra-sua.md](kivaro-tra-sua.md).
