@@ -1,4 +1,4 @@
-# Brief: Báo giá phần mềm Kivaro (bản nháp)
+# Brief: Báo giá phần mềm Kivaro
 
 Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-gia/bao-gia-kivaro.html` (Chiến đổi từ Excel sang HTML). Bản Excel cũ: `bao-gia/Bao-gia-Kivaro-nhap.xlsx`.
 
@@ -12,13 +12,13 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 - Style: Chiến chọn mẫu Ảnh quán (24/12). Ba mẫu ban đầu ở `bao-gia/mau-bao-gia-A4.pdf`.
 - Hai bản in, mỗi bản một trang A4 (Chiến chốt tách 24/12), dựng ở hàm `a4()`:
   - **Bảng giá chung:** đủ 3 gói, bảng so sánh, giá mua lẻ, giá 2 năm.
-  - **Báo giá riêng:** chỉ gói đã chọn, tên quán, chức năng được dùng, chi tiết giá, chỗ ký. Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
+  - **Báo giá riêng:** chỉ gói đã chọn, chức năng được dùng, chi tiết giá. Đã bỏ tên quán, người báo giá, chỗ ký (Chiến chốt 27/12: chỉ để khách biết giá). Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
   - Mỗi bản có nút **Xuất PDF** (27/12) tải thẳng tệp PDF, không cần mạng: vẽ tờ A4 thành ảnh 300 điểm/inch, chữ trong tệp không bôi chọn được. Đã thử 12 tệp trên Edge, chưa thử trình duyệt khác.
 - Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Từ 25/12 để `banMayCon:true` (Chiến bảo cập nhật): cộng vào tổng. Muốn quay lại "Sắp có" thì đổi thành `false`.
-- Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 chừa dòng kẻ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
+- Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 không hiện dòng liên hệ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
 
 ## Chưa chốt
-- Mọi mức giá là số tạm. Module và bậc giá máy con chưa có giá bên khác để so, giữ số cũ. Giảm 10% khi mua từ 2 năm do Claude tự đặt.
+- Mọi mức giá là số tạm; nhãn "Bản nháp, giá tạm" trên trang và PDF đã bỏ (Chiến bảo 27/12), chân trang vẫn ghi chưa chốt VAT và phí. Module và bậc giá máy con chưa có giá bên khác để so, giữ số cũ. Giảm 10% khi mua từ 2 năm do Claude tự đặt.
 - Khôi: đồng ý bỏ tiền theo điện thoại không, danh sách phần mềm và module, VAT, cài đặt, đào tạo, thông tin công ty.
 
 ## Lưu ý khi bán
@@ -27,6 +27,6 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 - Hóa đơn điện tử chưa thử với máy chủ thật; màn hình bếp, màn hình phụ, TV còn phải thử trên thiết bị thật.
 
 ## Đã kiểm
-- FnB và Trà Sữa: dò 192 cách chọn mỗi bản (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm, tên quán dài), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chỗ ký.
+- FnB và Trà Sữa: dò 192 cách chọn mỗi bản (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chân trang.
 - Xuất PDF bằng Edge 10 trường hợp mỗi bản FnB, Trà Sữa và 6 trường hợp của Bán hàng, Salon, Spa: đều 1 trang. 5 bản mới khớp từng ô với danh sách của Khôi; dò 75 cách chọn mỗi bản, tiền đúng.
 - Chưa bấm tay hai nút in, chưa in ra giấy, chưa mở trên điện thoại thật.

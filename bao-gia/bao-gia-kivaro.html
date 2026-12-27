@@ -23,7 +23,6 @@ button{cursor:pointer}
 .top .wrap{position:relative;z-index:1}
 .bar{display:flex;align-items:center;gap:12px;padding-top:20px}
 .bar img{height:52px}
-.draft{margin-left:auto;background:var(--paper);color:var(--deep);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:600}
 .hero{padding-top:44px;padding-bottom:118px}
 h1{font-size:clamp(34px,4.5vw,54px);line-height:1.1;font-weight:800;letter-spacing:-.025em;text-wrap:balance;max-width:15ch}
 .hero p{margin-top:16px;font-size:17px;max-width:40ch}.hero .slo{color:var(--brand);font-weight:600;font-size:19px}
@@ -98,8 +97,6 @@ label.row:hover{background:var(--wash)}
 .bill{position:sticky;top:20px;background:var(--paper);padding:26px 24px 34px;filter:drop-shadow(0 10px 16px #12363a26);
  --z:10px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
 .bill h3{margin:0 0 12px;font-size:20px}
-.bill .shop{width:100%;border:0;border-bottom:1.5px solid var(--line);padding:7px 0;background:none;border-radius:0}
-.bill .shop::placeholder{color:var(--soft);opacity:1}
 .lines{list-style:none;margin:16px 0 0;padding:0 0 14px;border-bottom:2px dashed var(--brand);font-size:15px}
 .lines li{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
 .lines li.in{color:var(--soft)}
@@ -155,7 +152,6 @@ footer li{margin:3px 0}
 #a4 .ph{position:absolute;right:0;top:0;width:113mm;height:80mm;background:var(--photo) 50% 45%/cover;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
 #a4 .tt{position:absolute;left:12mm;top:10mm;width:88mm}#a4 .tt img{height:15mm;display:block}
 #a4 h1{font-size:25pt;line-height:1.14;margin-top:4.5mm;max-width:none}#a4 .tt p{color:#85CED1;font-size:11.5pt;margin-top:2mm;font-weight:600}
-#a4 .dr{position:absolute;right:10mm;top:8mm;background:#fff;color:#003A5D;border-radius:9mm;padding:1mm 4mm;font-size:9pt;font-weight:600}
 #a4 .pl{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:-17mm 12mm 0;position:relative;align-items:end;flex:none}
 #a4 .pl>div{background:#fff;border-radius:5mm;padding:4.5mm;border:.4mm solid #CFE3E6;height:72mm}
 #a4 .pl>.m{background:#2E9EA4;border-color:#2E9EA4;color:#fff;height:78mm;padding-top:7mm}
@@ -183,18 +179,17 @@ footer li{margin:3px 0}
 #a4 .inc{margin-top:4mm;background:#E9F6F7;border-radius:4mm;padding:3mm 4mm;font-size:9.6pt}#a4 .inc b{display:block;color:#003A5D;font-size:10.5pt}#a4 .inc p{margin-top:1mm}
 #a4 .rieng .hero4{height:66mm}#a4 .rieng .ph{height:66mm;background-position:50% 32%}#a4 .rieng .tt{top:8mm}#a4 .rieng .tt img{height:13mm}#a4 .rieng h1{font-size:23pt;margin-top:3.5mm}
 #a4 .top4{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 74mm;margin:-13mm 12mm 0;border-radius:5mm;overflow:hidden;background:#fff;border:.4mm solid #CFE3E6;flex:none;min-height:36mm}
-#a4 .who{padding:4.5mm 6mm;font-size:10pt;align-self:center}#a4 .who b{display:block;font-size:17pt;line-height:1.2;color:#003A5D;margin:.6mm 0 1mm;overflow-wrap:anywhere;text-wrap:balance}#a4 .who b.dai{font-size:12.5pt}#a4 .who u{display:block;height:9mm;border-bottom:.3mm solid #48677A;margin-bottom:1.8mm}
+#a4 .who{padding:4.5mm 6mm;font-size:10pt;align-self:center}#a4 .who b{display:block;font-size:22pt;line-height:1.2;color:#003A5D;margin:.6mm 0 1mm;overflow-wrap:anywhere;text-wrap:balance}
 #a4 .sum4{background:#2E9EA4;color:#fff;padding:4.5mm 5mm;display:flex;flex-direction:column;justify-content:center;font-weight:600}#a4 .sum4 b{font-size:25pt;line-height:1.15;font-weight:800;letter-spacing:-.025em}
-#a4 .bd{flex:1;min-height:0;display:flex;flex-direction:column;padding:5mm 12mm 0}
+#a4 .bd{flex:1;min-height:0;display:flex;flex-direction:column;padding:6mm 12mm 7mm}
 #a4 h2{font-size:13pt;line-height:1.3;letter-spacing:0;color:#003A5D;display:flex;align-items:center;gap:2.5mm;margin:0 0 1.5mm}#a4 h2 .ic{width:9mm;height:9mm;border-width:.4mm}
-#a4 .fe{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm;grid-auto-rows:minmax(0,1fr);flex:0 1 auto}
-#a4 .fe li{display:flex;gap:2.5mm;padding:1.15mm 0;border-top:.25mm solid #DCEAEC;font-size:10pt;line-height:1.3}#a4 .fe svg{color:#2E9EA4;flex:none;margin-top:.4mm}#a4 .fe b{font-weight:700}#a4 .fe small{display:block;font-size:8.8pt;color:#48677A}#a4 .fe em{font-style:normal;font-size:8pt;font-weight:600;background:#85CED1;border-radius:9mm;padding:.1mm 2mm;margin-left:1.5mm;white-space:nowrap}
+#a4 .fe{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm;grid-auto-rows:1fr;flex:1 0 auto}
+#a4 .fe li{display:flex;align-items:center;gap:2.5mm;padding:1.15mm 0;border-top:.25mm solid #DCEAEC;font-size:10pt;line-height:1.3}#a4 .fe svg{color:#2E9EA4;flex:none;margin-top:.4mm}#a4 .fe b{font-weight:700}#a4 .fe small{display:block;font-size:8.8pt;color:#48677A}#a4 .fe em{font-style:normal;font-size:8pt;font-weight:600;background:#85CED1;border-radius:9mm;padding:.1mm 2mm;margin-left:1.5mm;white-space:nowrap}
 #a4 .rong .fe li{padding:2.2mm 0;font-size:10.8pt}#a4 .rong .fe small{font-size:9.5pt}#a4 .rong .co li{padding:1.8mm 4mm;font-size:10.8pt}#a4 .rong h2{margin-bottom:2.5mm}
 #a4 .ct{margin-top:4mm}#a4 .rong .ct{margin-top:7mm}
 #a4 .co{border:.4mm solid #CFE3E6!important;border-radius:3mm;overflow:hidden}#a4 .co li{display:flex;justify-content:space-between;padding:.85mm 4mm;font-size:10pt;line-height:1.35;border-top:.25mm solid #DCEAEC}#a4 .co li:first-child{border-top:0}
 #a4 .co li.d{color:#1C7278;font-weight:700}#a4 .co li.t{background:#003A5D;color:#fff;font-weight:700;font-size:11.5pt;padding:1.6mm 4mm}
 #a4 .up{font-size:9.4pt;color:#48677A;margin-top:2mm}#a4 .up b{color:#003A5D}
-#a4 .sg{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:12mm;padding:2.5mm 0 3mm;font-size:10pt}#a4 .sg b{display:block;color:#003A5D}#a4 .sg .l{height:15mm;border-bottom:.3mm solid #48677A;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1mm}
 #a4 .cao .hero4,#a4 .cao .ph{height:72mm}#a4 .cao .ph{background-position:50% 45%}#a4 .cao .tt{top:9mm}#a4 .cao .tt img{height:15mm}#a4 .cao h1{font-size:25pt}
 #a4 .kv{display:flex;align-items:center;gap:4mm;background:#E9F6F7;border-radius:4mm;padding:2.5mm 4mm;margin-top:5mm;font-size:10.5pt}#a4 .kv i{width:14mm;height:14mm;border-radius:50%;background:var(--kivi) center/cover;flex:none}#a4 .kv b{display:block;color:#003A5D;font-size:12pt}
 #a4 .rieng .ft{padding:2.6mm 12mm 3.6mm}
@@ -204,12 +199,11 @@ footer li{margin:3px 0}
 #a4 .hai{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin:4mm 12mm 0}#a4 .hai table{font-size:8.8pt;line-height:1.25}#a4 .hai td{padding:.62mm .6mm}#a4 .hai th{padding:.5mm .6mm;font-size:8.2pt;line-height:1.15}#a4 .hai svg{width:3.4mm;height:3.4mm}#a4 .hai .mt{color:#48677A}
 #a4 .ba3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin:auto 12mm}#a4 .ba3>div{border:.4mm solid #CFE3E6;border-radius:4mm;padding:2.2mm 4mm;font-size:9.4pt}#a4 .ba3 b{color:#003A5D;font-size:10.2pt}#a4 .ba3 li{display:flex;justify-content:space-between;padding:.5mm 0;border-top:.25mm solid #DCEAEC}#a4 .ba3 li:first-child{border:0}#a4 .ba3 p{margin-top:.8mm;line-height:1.3}
 #a4 .gon .fe{grid-template-columns:repeat(3,1fr);column-gap:5mm;grid-auto-rows:auto}#a4 .gon .fe li{padding:1.1mm 0;font-size:9.4pt;gap:1.8mm}#a4 .gon .fe b{font-weight:600}#a4 .gon .fe em{font-size:7.4pt;margin-left:1mm;padding:.1mm 1.5mm}#a4 .gon.chat .fe li{padding:.7mm 0}
-#a4 .ft u{display:inline-block;width:42mm;border-bottom:.3mm solid #48677A;height:4mm;text-decoration:none}
 </style>
 </head>
 <body data-in="rieng">
 <header class="top">
- <div class="wrap bar"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE5NyA1OSAxMTUyIDM2MCIgd2lkdGg9IjExNTIiIGhlaWdodD0iMzYwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IktpdmFybyI+Cjx0aXRsZT5LaXZhcm88L3RpdGxlPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InN3b29wIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjM2MSIgeTE9IjI0NSIgeDI9IjM4MCIgeTI9IjMwMiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNjVhYWNjIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjZTBmM2ZhIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0id2luZyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIyMzAiIHkxPSIzMzciIHgyPSI0NjIiIHkyPSIxMjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC4yMyIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMDdmNmUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDBmZkRDIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImdsaW50IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjM1MSIgY3k9IjI0OSIgcj0iODAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYXF1YSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI1MjAiIHkxPSIxNjYiIHgyPSI1ODIiIHkyPSIxMzciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwZjllZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwZmZjZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBmaWxsPSIjZmZmZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzY0VjExOUMyMjkgMTAxIDI0NCA5MSAyNjEgOTdMMjgzIDEwNlEzMDEgMTEzIDMwMSAxMzNWMjQ5TDIyOSAzNjRaIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTEwIDM0MVE1MTcuNSAzMzggNTE3LjUgMzMzVjIyNEM1MTcuNSAyMTAgNTI2IDIwMS41IDUzOSAyMDEuNUg1NjFDNTc0IDIwMS41IDU4Mi41IDIxMCA1ODIuNSAyMjRWMzQ0TDU0OSAzNjdaIi8+PHBhdGggZmlsbD0idXJsKCNzd29vcCkiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIyOSAzNDFDMjM5IDI3OCAzMTggMjIyIDM3NSAyMzZDNDUxIDI1MSA0NjkgMzQ0LjUgNTQ2IDM0NC41QzU2NSAzNDQuNSA1ODIuNSAzMzcgNTgyLjUgMzIwVjM0MkM1ODIuNSAzNzkgNTU0IDM5Ni41IDUwNiAzOTYuNUM0MDcgMzk2LjUgMzk3IDI5NS41IDMyNCAyOTUuNUMzMTAgMjk1LjUgMzA1LjMgMjk5IDMwNS4zIDMwNlYzNzBDMzA1LjMgMzg1LjUgMjk2IDM5NCAyODEgMzk0SDI1NEMyMzkgMzk0IDIyOSAzODQgMjI5IDM2N1oiLz48cGF0aCBmaWxsPSJ1cmwoI3dpbmcpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzI0NyAyODUgMzA0IDI1OC41IDM2OCAyNDEuNVEzOTEgMjM1LjUgNDA3IDIyNEMzOTAgMjMyIDM3NiAyMzQgMzYwIDIzOEMyOTYgMjU1IDI0MiAyOTAgMjI5IDM0NloiLz48Y2lyY2xlIGN4PSI1NTIuMiIgY3k9IjE1NS4zIiByPSIzMC41IiBmaWxsPSJ1cmwoI2FxdWEpIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjAwIDIwMS44SDY0M1E2NTAgMjAxLjggNjUyLjUgMjA5TDY5MSAzMTguMkw3MzAuNSAyMDhRNzMzIDIwMS44IDczOSAyMDEuOEg3ODJRNzg5LjUgMjAxLjggNzg2LjggMjA5TDcxOSAzODNRNzE1IDM5Mi44IDcwNS4yIDM5Mi44SDY3NFE2NjMgMzkyLjggNjU5LjQgMzgyLjhMNTk1LjMgMjA5UTU5MyAyMDEuOCA2MDAgMjAxLjhaIE04MDAgMjE5UTgwMCAyMTIgODA2IDIwOS41QzgyMyAyMDIgODQzIDE5Ni41IDg2OSAxOTYuNUM5MjcgMTk2LjUgOTYxLjQgMjIzIDk2MS40IDI3N1YzODJROTYxLjQgMzkyLjggOTUwLjggMzkyLjhIOTE4UTkwNy41IDM5Mi44IDkwNi43IDM4Mkw5MDUuNSAzNjcuM0M4OTIgMzg2IDg2OCAzOTYuNSA4NDMgMzk2LjVDODAwIDM5Ni41IDc3NCAzNzIgNzc0IDMzNEM3NzQgMjgzIDgxOCAyNTggOTAzLjcgMjY5LjhDOTAzLjcgMjMyLjUgODUzIDIzMyA4MTEuMyAyNDkuNlE4MDAgMjUzLjggODAwIDI0M1ogTTkwMy43IDMwNS40Qzg1OCAyOTkuNiA4MzEuMyAzMDYuNiA4MzEuMyAzMzAuOEM4MzEuMyAzNjIuOCA5MDMuNyAzNjUgOTAzLjcgMzEyLjVaIE05NzkuNSAyMDlROTc4IDIwMS44IDk4NiAyMDEuOEgxMDI0UTEwMzIgMjAxLjggMTAzMy4zIDIxMC41TDEwMzYuNSAyMzAuNUMxMDUxIDIwNSAxMDc3IDE5MS40IDExMDcgMTk4UTExMTggMjAwIDExMTYgMjEwLjdMMTExMCAyNDQuOFExMTA4LjQgMjUzLjggMTEwMC44IDI1MUMxMDc2IDI0Mi43IDEwNDEuOCAyNTQuNyAxMDQxLjggMjk2VjM4MlExMDQxLjggMzkyLjggMTAzMSAzOTIuOEg5OTdROTg0LjQgMzkyLjggOTg0LjQgMzgwVjI2M1E5ODQuNCAyMzEgOTc5LjUgMjA5WiBNMTIxMy44IDE5NkMxMjc0IDE5NiAxMzE2LjYgMjM3LjUgMTMxNi42IDI5Ni41QzEzMTYuNiAzNTUuMiAxMjc0IDM5OCAxMjEzLjggMzk4QzExNTMuNyAzOTggMTExMC43IDM1NS4yIDExMTAuNyAyOTYuNUMxMTEwLjcgMjM3LjUgMTE1My43IDE5NiAxMjEzLjggMTk2WiBNMTIxMy44IDI0My42QzExODcgMjQzLjYgMTE2OC4zIDI2NSAxMTY4LjMgMjk1LjFDMTE2OC4zIDMyNSAxMTg3IDM0Ni4xIDEyMTMuOCAzNDYuMUMxMjQwLjYgMzQ2LjEgMTI1OS4yIDMyNSAxMjU5LjIgMjk1LjFDMTI1OS4yIDI2NSAxMjQwLjYgMjQzLjYgMTIxMy44IDI0My42WiIvPgo8L3N2Zz4K" alt="Kivaro"><span class="draft">Bản nháp, giá tạm</span></div>
+ <div class="wrap bar"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE5NyA1OSAxMTUyIDM2MCIgd2lkdGg9IjExNTIiIGhlaWdodD0iMzYwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IktpdmFybyI+Cjx0aXRsZT5LaXZhcm88L3RpdGxlPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InN3b29wIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjM2MSIgeTE9IjI0NSIgeDI9IjM4MCIgeTI9IjMwMiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNjVhYWNjIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjZTBmM2ZhIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0id2luZyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIyMzAiIHkxPSIzMzciIHgyPSI0NjIiIHkyPSIxMjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC4yMyIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMDdmNmUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDBmZkRDIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImdsaW50IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjM1MSIgY3k9IjI0OSIgcj0iODAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYXF1YSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI1MjAiIHkxPSIxNjYiIHgyPSI1ODIiIHkyPSIxMzciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwZjllZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwZmZjZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBmaWxsPSIjZmZmZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzY0VjExOUMyMjkgMTAxIDI0NCA5MSAyNjEgOTdMMjgzIDEwNlEzMDEgMTEzIDMwMSAxMzNWMjQ5TDIyOSAzNjRaIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTEwIDM0MVE1MTcuNSAzMzggNTE3LjUgMzMzVjIyNEM1MTcuNSAyMTAgNTI2IDIwMS41IDUzOSAyMDEuNUg1NjFDNTc0IDIwMS41IDU4Mi41IDIxMCA1ODIuNSAyMjRWMzQ0TDU0OSAzNjdaIi8+PHBhdGggZmlsbD0idXJsKCNzd29vcCkiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIyOSAzNDFDMjM5IDI3OCAzMTggMjIyIDM3NSAyMzZDNDUxIDI1MSA0NjkgMzQ0LjUgNTQ2IDM0NC41QzU2NSAzNDQuNSA1ODIuNSAzMzcgNTgyLjUgMzIwVjM0MkM1ODIuNSAzNzkgNTU0IDM5Ni41IDUwNiAzOTYuNUM0MDcgMzk2LjUgMzk3IDI5NS41IDMyNCAyOTUuNUMzMTAgMjk1LjUgMzA1LjMgMjk5IDMwNS4zIDMwNlYzNzBDMzA1LjMgMzg1LjUgMjk2IDM5NCAyODEgMzk0SDI1NEMyMzkgMzk0IDIyOSAzODQgMjI5IDM2N1oiLz48cGF0aCBmaWxsPSJ1cmwoI3dpbmcpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzI0NyAyODUgMzA0IDI1OC41IDM2OCAyNDEuNVEzOTEgMjM1LjUgNDA3IDIyNEMzOTAgMjMyIDM3NiAyMzQgMzYwIDIzOEMyOTYgMjU1IDI0MiAyOTAgMjI5IDM0NloiLz48Y2lyY2xlIGN4PSI1NTIuMiIgY3k9IjE1NS4zIiByPSIzMC41IiBmaWxsPSJ1cmwoI2FxdWEpIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjAwIDIwMS44SDY0M1E2NTAgMjAxLjggNjUyLjUgMjA5TDY5MSAzMTguMkw3MzAuNSAyMDhRNzMzIDIwMS44IDczOSAyMDEuOEg3ODJRNzg5LjUgMjAxLjggNzg2LjggMjA5TDcxOSAzODNRNzE1IDM5Mi44IDcwNS4yIDM5Mi44SDY3NFE2NjMgMzkyLjggNjU5LjQgMzgyLjhMNTk1LjMgMjA5UTU5MyAyMDEuOCA2MDAgMjAxLjhaIE04MDAgMjE5UTgwMCAyMTIgODA2IDIwOS41QzgyMyAyMDIgODQzIDE5Ni41IDg2OSAxOTYuNUM5MjcgMTk2LjUgOTYxLjQgMjIzIDk2MS40IDI3N1YzODJROTYxLjQgMzkyLjggOTUwLjggMzkyLjhIOTE4UTkwNy41IDM5Mi44IDkwNi43IDM4Mkw5MDUuNSAzNjcuM0M4OTIgMzg2IDg2OCAzOTYuNSA4NDMgMzk2LjVDODAwIDM5Ni41IDc3NCAzNzIgNzc0IDMzNEM3NzQgMjgzIDgxOCAyNTggOTAzLjcgMjY5LjhDOTAzLjcgMjMyLjUgODUzIDIzMyA4MTEuMyAyNDkuNlE4MDAgMjUzLjggODAwIDI0M1ogTTkwMy43IDMwNS40Qzg1OCAyOTkuNiA4MzEuMyAzMDYuNiA4MzEuMyAzMzAuOEM4MzEuMyAzNjIuOCA5MDMuNyAzNjUgOTAzLjcgMzEyLjVaIE05NzkuNSAyMDlROTc4IDIwMS44IDk4NiAyMDEuOEgxMDI0UTEwMzIgMjAxLjggMTAzMy4zIDIxMC41TDEwMzYuNSAyMzAuNUMxMDUxIDIwNSAxMDc3IDE5MS40IDExMDcgMTk4UTExMTggMjAwIDExMTYgMjEwLjdMMTExMCAyNDQuOFExMTA4LjQgMjUzLjggMTEwMC44IDI1MUMxMDc2IDI0Mi43IDEwNDEuOCAyNTQuNyAxMDQxLjggMjk2VjM4MlExMDQxLjggMzkyLjggMTAzMSAzOTIuOEg5OTdROTg0LjQgMzkyLjggOTg0LjQgMzgwVjI2M1E5ODQuNCAyMzEgOTc5LjUgMjA5WiBNMTIxMy44IDE5NkMxMjc0IDE5NiAxMzE2LjYgMjM3LjUgMTMxNi42IDI5Ni41QzEzMTYuNiAzNTUuMiAxMjc0IDM5OCAxMjEzLjggMzk4QzExNTMuNyAzOTggMTExMC43IDM1NS4yIDExMTAuNyAyOTYuNUMxMTEwLjcgMjM3LjUgMTE1My43IDE5NiAxMjEzLjggMTk2WiBNMTIxMy44IDI0My42QzExODcgMjQzLjYgMTE2OC4zIDI2NSAxMTY4LjMgMjk1LjFDMTE2OC4zIDMyNSAxMTg3IDM0Ni4xIDEyMTMuOCAzNDYuMUMxMjQwLjYgMzQ2LjEgMTI1OS4yIDMyNSAxMjU5LjIgMjk1LjFDMTI1OS4yIDI2NSAxMjQwLjYgMjQzLjYgMTIxMy44IDI0My42WiIvPgo8L3N2Zz4K" alt="Kivaro"></div>
  <div class="wrap hero"><h1>Bảng giá phần mềm Kivaro</h1>
  <p class="slo">Chìa khóa vận hành, bứt phá doanh số</p>
  <p>Ba gói theo quy mô cửa hàng, giá tính theo năm. Dùng thêm điện thoại không tính thêm tiền.</p></div>
@@ -231,7 +225,6 @@ footer li{margin:3px 0}
    </div>
    <aside class="bill" aria-label="Phiếu tính tiền">
     <h3>Tạm tính</h3>
-    <input class="shop" id="shop" placeholder="Tên cửa hàng" aria-label="Tên cửa hàng" maxlength="80" autocomplete="off">
     <ul class="lines" id="lines"></ul>
     <div class="year"><span>Số năm</span><div class="step" id="years"></div></div>
     <div class="off" id="off" hidden><span id="offText"></span><span class="num" id="offNum"></span></div>
@@ -250,14 +243,14 @@ footer li{margin:3px 0}
  </section>
 </main>
 <footer><div class="wrap"><ul>
- <li>Đơn vị tính: đồng. Giá nháp, chưa chốt thuế VAT, phí cài đặt và phí đào tạo.</li>
+ <li>Đơn vị tính: đồng. Chưa chốt thuế VAT, phí cài đặt và phí đào tạo.</li>
  <li>Mỗi cửa hàng có 1 máy chủ giữ dữ liệu, các máy con dùng chung dữ liệu với máy chủ.</li>
  <li class="web">Hóa đơn điện tử: cửa hàng tự mua gói số hóa đơn của nhà cung cấp.</li>
 </ul></div></footer>
 <div id="a4" aria-hidden="true"></div>
 <script>
 /* ====== THÔNG TIN LIÊN HỆ ======
-   Để trống thì tờ A4 chừa dòng kẻ để ghi tay. */
+   Để trống thì tờ A4 không hiện dòng liên hệ. */
 const LIEN_HE = { nguoiBaoGia:"", dienThoai:"", zalo:"" };
 /* ====== SỬA GIÁ Ở ĐÂY ======
    Giá là đồng/năm, viết liền không dấu chấm.
@@ -445,36 +438,35 @@ const TICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8" fill="none"
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* dựng 2 tờ A4: "chung" đủ 3 gói, "rieng" chỉ có gói khách đã chọn */
 function a4(L,y,pct,off){
-  const d=new Date(), ngay=[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,"0")).join("/")+"/"+d.getFullYear(), shop=$("shop").value.trim();
-  const mod=t=>p.module.find(m=>m[0]===t), lh=(n,v)=>`<span>${n}: ${v?esc(v):"<u></u>"}</span>`, tong=y*s.years-off, g=p.goi[s.plan];
-  const hero=t=>`<div class="hero4"><div class="ph"></div><div class="tt"><img src="${document.querySelector(".bar img").src}" alt=""><h1>${t} ${p.tieuDe||"Kivaro "+p.ten}</h1><p>Chìa khóa vận hành, bứt phá doanh số</p></div><span class="dr">Bản nháp, giá tạm</span></div>`;
-  const note="Đơn vị: đồng. Giá nháp, chưa chốt VAT, phí cài đặt và đào tạo. "+"Máy con dùng chung dữ liệu với máy chủ.";
+  const d=new Date(), ngay=[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,"0")).join("/")+"/"+d.getFullYear();
+  const mod=t=>p.module.find(m=>m[0]===t), lh=(n,v)=>v?`<span>${n}: ${esc(v)}</span>`:"", tong=y*s.years-off, g=p.goi[s.plan];
+  const hero=t=>`<div class="hero4"><div class="ph"></div><div class="tt"><img src="${document.querySelector(".bar img").src}" alt=""><h1>${t} ${p.tieuDe||"Kivaro "+p.ten}</h1><p>Chìa khóa vận hành, bứt phá doanh số</p></div></div>`;
+  const note="Đơn vị: đồng. Chưa chốt VAT, phí cài đặt và đào tạo. "+"Máy con dùng chung dữ liệu với máy chủ.";
+  const chan=`<div class="ft"><div><span>Ngày ${ngay}</span>${lh("Liên hệ",LIEN_HE.nguoiBaoGia)}${lh("Điện thoại",LIEN_HE.dienThoai)}${lh("Zalo",LIEN_HE.zalo)}</div>${note}</div>`;
   const pc2=p.giamTu2Nam||0, gia2=n=>vnd(Math.round(n*2*(100-pc2)/100));
   const hang=R=>`<table><tr><th>Chức năng</th><th>Cơ<br>bản</th><th class="on">Chuyên<br>nghiệp</th><th>Cao<br>cấp</th><th>Mua lẻ<br>một năm</th></tr>${R.map(c=>`<tr><td>${c[0]}</td>${c[1]===3?'<td colspan="3" class="mt">Mua thêm</td>':[0,1,2].map(k=>`<td class="${k===1?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(mod(c[2])[2]):""}</td></tr>`).join("")}</table>`, nua=Math.ceil(p.soSanh.length/2);
   const chung=p.nganh?`${hero("Bảng giá")}
   <div class="pl nho">${p.goi.map(x=>`<div class="${x.goiY?"m":""}"><div class="hd"><b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(x.gia)}<small> đ/năm</small></div><div class="mo">Khoảng ${thang(x.gia)} đ mỗi tháng</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
   <div class="hai">${hang(p.soSanh.slice(0,nua))}${hang(p.soSanh.slice(nua))}</div>
   <div class="ba3">${pc2?`<div><b>Mua 2 năm giảm ${pc2}%</b><ul>${p.goi.map(x=>`<li><span>${x.ten}</span><span class="num">${gia2(x.gia)}</span></li>`).join("")}</ul></div>`:""}<div><b>Máy con, giá mỗi năm</b><ul>${bacCon()}</ul></div><div><b>Gói nào cũng kèm</b><p>${p.kemTheo}.</p>${p.soSanh.some(c=>c[1]===3)?"<p>“Mua thêm” là phần không nằm trong gói nào.</p>":""}</div></div>
-  <div class="ft"><div>${lh("Liên hệ",LIEN_HE.nguoiBaoGia)}${lh("Điện thoại",LIEN_HE.dienThoai)}${LIEN_HE.zalo?lh("Zalo",LIEN_HE.zalo):""}<span>Ngày ${ngay}</span></div>${note}</div>`:`${hero("Bảng giá")}
+  ${chan}`:`${hero("Bảng giá")}
   <div class="pl">${p.goi.map((x,k)=>`<div class="${x.goiY?"m":""}"><div class="hd">${hinh(k)}<b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(x.gia)}<small> đ/năm</small></div><div class="mo">Khoảng ${thang(x.gia)} đ mỗi tháng</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
   <div class="lo"><table><tr><th>Chức năng</th>${p.goi.map(x=>`<th class="${x.goiY?"on":""}">${x.ten}</th>`).join("")}<th>Mua lẻ/năm</th></tr>${p.soSanh.map(c=>`<tr><td>${c[0]}</td>${p.goi.map((x,k)=>`<td class="${x.goiY?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(mod(c[2])[2]):""}</td></tr>`).join("")}</table>
   <div>${pc2?`<div class="two"><div class="tot"><i></i><div><b>Giảm ${pc2}%</b><span>khi mua từ 2 năm</span></div></div><ul>${p.goi.map(x=>`<li><span>${x.ten}, 2 năm</span><b class="num">${gia2(x.gia)}</b></li>`).join("")}</ul></div>`:""}
   <div class="inc"><b>Gói nào cũng kèm</b>${p.kemTheo}.</div>${p.mayCon?`<div class="mc"><b>Máy con</b>${p.banMayCon?"":"<em>Sắp có</em>"}<p>Dùng chung dữ liệu với máy chủ, càng nhiều máy càng rẻ. ${p.banMayCon?"Giá":"Giá dự kiến"} mỗi năm:</p><ul>${bacCon()}</ul></div>`:""}</div></div>
-  <div class="ft"><div>${lh("Liên hệ",LIEN_HE.nguoiBaoGia)}${lh("Điện thoại",LIEN_HE.dienThoai)}${LIEN_HE.zalo?lh("Zalo",LIEN_HE.zalo):""}<span>Ngày ${ngay}</span></div>${note}</div>`;
+  ${chan}`;
   const co=p.soSanh.filter(c=>c[1]<=s.plan).map(c=>[c,0]), them=p.soSanh.filter(c=>c[1]>s.plan&&c[2]&&s.mods.has(p.module.indexOf(mod(c[2])))).map(c=>[c,1]), fe=[...co,...them];
   const next=p.goi[s.plan+1], diff=next?cost(s.plan+1)-cost(s.plan):0, moi=next?p.soSanh.filter(c=>c[1]===s.plan+1&&!them.some(t=>t[0]===c)).map(c=>c[0]):[];
   const up=$("up").checked&&next&&diff>0&&moi.length?`<p class="up">Thêm <b class="num">${vnd(diff)} đ/năm</b> để lên gói ${next.ten}, có thêm: ${moi.join("; ")}.</p>`:"";
   const dong=L.length+(s.years>1?1:0)+(off?1:0), muc=p.nganh?Math.ceil(fe.length/3)+dong:Math.ceil(fe.length/2)*2+dong, rong=!p.nganh&&muc<=12&&fe.length<=10;
   const rieng=`${hero("Báo giá")}
-  <div class="top4"><div class="who">Báo giá cho${shop?`<b class="${shop.length>36?"dai":""}">${esc(shop)}</b>`:"<u></u>"}Ngày ${ngay}</div><div class="sum4"><span>Gói ${g.ten}, ${s.years} năm</span><b class="num">${vnd(tong)} đ</b><span>${off?`Đã giảm ${pct}%`:`Khoảng ${thang(tong/s.years)} đ mỗi tháng`}</span></div></div>
-  <div class="bd${rong?" rong":p.nganh?(muc>16?" chat gon":" gon"):muc>20?" chat":""}"><h2>${hinh(s.plan)}${p.nganh?"Cửa hàng":"Quán"} được dùng</h2><ul class="fe">${fe.map(([c,x])=>`<li>${TICK}<span><b>${c[0]}</b>${x?"<em>Mua thêm</em>":""}${p.nganh?"":`<small>${c[2]?mod(c[2])[1]:c[3]||""}</small>`}</span></li>`).join("")}</ul>
-  <div class="ct"><h2>Chi tiết giá</h2><ul class="co">${L.map((l,k)=>`<li><span>${l[0]}${k?"":`, kèm ${p.kemTheo}`}</span><span class="num">${vnd(l[1])}</span></li>`).join("")}${s.years>1?`<li><span>${vnd(y)} × ${s.years} năm</span><span class="num">${vnd(y*s.years)}</span></li>`:""}${off?`<li class="d"><span>Giảm ${pct}% khi mua từ 2 năm</span><span class="num">-${vnd(off)}</span></li>`:""}<li class="t"><span>Tổng cộng ${s.years} năm</span><span class="num tc">${vnd(tong)} đ</span></li></ul>${up}</div>${muc<=11&&s.years===1&&pc2?`<div class="kv"><i></i><span><b>Mua 2 năm giảm ${pc2}%</b>Còn ${gia2(y)} đ cho 2 năm, bớt ${vnd(y*2-Math.round(y*2*(100-pc2)/100))} đ.</span></div>`:""}
-  <div class="sg"><div><b>Người báo giá</b><div class="l">${[LIEN_HE.nguoiBaoGia,LIEN_HE.dienThoai&&"Điện thoại: "+LIEN_HE.dienThoai,LIEN_HE.zalo&&"Zalo: "+LIEN_HE.zalo].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join("")}</div></div><div><b>Khách hàng xác nhận</b><div class="l"></div></div></div></div>
-  <div class="ft">${note}</div>`;
+  <div class="top4"><div class="who">Gói<b>${g.ten}</b>${g.hop}</div><div class="sum4"><span>Tổng cộng ${s.years} năm</span><b class="num">${vnd(tong)} đ</b><span>${off?`Đã giảm ${pct}%`:`Khoảng ${thang(tong/s.years)} đ mỗi tháng`}</span></div></div>
+  <div class="bd${rong?" rong":p.nganh?(muc>16?" chat gon":" gon"):muc>20?" chat":""}"><h2>${hinh(s.plan)}${p.nganh?"Cửa hàng":"Quán"} được dùng</h2><ul class="fe" style="max-height:${p.nganh?Math.ceil(fe.length/3)*10:Math.ceil(fe.length/2)*16}mm">${fe.map(([c,x])=>`<li>${TICK}<span><b>${c[0]}</b>${x?"<em>Mua thêm</em>":""}${p.nganh?"":`<small>${c[2]?mod(c[2])[1]:c[3]||""}</small>`}</span></li>`).join("")}</ul>
+  <div class="ct"><h2>Chi tiết giá</h2><ul class="co">${L.map((l,k)=>`<li><span>${l[0]}${k?"":`, kèm ${p.kemTheo}`}</span><span class="num">${vnd(l[1])}</span></li>`).join("")}${s.years>1?`<li><span>${vnd(y)} × ${s.years} năm</span><span class="num">${vnd(y*s.years)}</span></li>`:""}${off?`<li class="d"><span>Giảm ${pct}% khi mua từ 2 năm</span><span class="num">-${vnd(off)}</span></li>`:""}<li class="t"><span>Tổng cộng ${s.years} năm</span><span class="num tc">${vnd(tong)} đ</span></li></ul>${up}</div>${muc<=11&&s.years===1&&pc2?`<div class="kv"><i></i><span><b>Mua 2 năm giảm ${pc2}%</b>Còn ${gia2(y)} đ cho 2 năm, bớt ${vnd(y*2-Math.round(y*2*(100-pc2)/100))} đ.</span></div>`:""}</div>
+  ${chan}`;
   $("a4").innerHTML=`<section class="chung">${chung}</section><section class="rieng${rong?" cao":""}">${rieng}</section>`;
   $("upBox").hidden=!next;
 }
-const tenTep=loai=>{const shop=$("shop").value.trim().replace(/[\\/:*?"<>|]/g," ").replace(/ +/g," ").trim();return loai==="chung"?`Bảng giá Kivaro ${p.ten}`:`Báo giá Kivaro ${p.ten}${shop?" - "+shop:""}`};
 /* Xuất PDF ngay trong trang, không cần mạng: vẽ tờ A4 thành ảnh 300 điểm/inch rồi bọc vào một tệp PDF một trang. */
 async function anhA4(loai){
   const W=2480,H=3508,w=210/25.4*96,h=297/25.4*96, X="http://www.w3.org/1999/xhtml";
@@ -504,6 +496,7 @@ function tepPdf({W,H,jpg},ten){
   const x=dai; ghi("xref\n0 7\n0000000000 65535 f \n"+[1,2,3,4,5,6].map(n=>String(moc[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(phan,{type:"application/pdf"});
 }
+const tenTep=loai=>loai==="chung"?`Bảng giá Kivaro ${p.ten}`:`Báo giá Kivaro ${p.ten} - Gói ${p.goi[s.plan].ten}`;
 async function xuatPdf(loai,nut){
   const ten=tenTep(loai), bao=$("pdfNote"); nut.disabled=true; nut.textContent="Đang tạo...";
   try{
@@ -522,7 +515,6 @@ function inRa(loai){
   print();
 }
 $("up").onchange=()=>draw();
-$("shop").oninput=()=>draw();
 $("tip").onclick=()=>{s.plan=+$("tip").dataset.k;$("plans").querySelectorAll("input")[s.plan].checked=true;draw()};
 $("tabs").innerHTML=PHAN_MEM.map(x=>`<button type="button">${x.ten}</button>`).join("");
 [...$("tabs").children].forEach((b,i)=>b.onclick=()=>choose(i));
