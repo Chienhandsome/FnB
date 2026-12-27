@@ -15,11 +15,11 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
   - **Báo giá riêng:** chỉ gói đã chọn, chức năng được dùng, chi tiết giá. Đã bỏ tên quán, người báo giá, chỗ ký (Chiến chốt 27/12: chỉ để khách biết giá). Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
   - Mỗi bản có nút **Xuất PDF** (27/12) tải thẳng tệp PDF, không cần mạng: vẽ tờ A4 thành ảnh 300 điểm/inch, chữ trong tệp không bôi chọn được. Đã thử 12 tệp trên Edge, chưa thử trình duyệt khác.
 - Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Từ 25/12 để `banMayCon:true` (Chiến bảo cập nhật): cộng vào tổng. Muốn quay lại "Sắp có" thì đổi thành `false`.
-- Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 không hiện dòng liên hệ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
+- Liên hệ (Chiến bảo 27/12): link Messenger `m.me/kivarosoft`, giống nút chat trên kivarosoft.tech; bấm được trong PDF. Sửa ở `LIEN_HE`; tên, điện thoại, Zalo để trống thì không hiện. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
 
 ## Chưa chốt
-- Mọi mức giá là số tạm; nhãn "Bản nháp, giá tạm" trên trang và PDF đã bỏ (Chiến bảo 27/12), chân trang vẫn ghi chưa chốt VAT và phí. Module và bậc giá máy con chưa có giá bên khác để so, giữ số cũ. Giảm 10% khi mua từ 2 năm do Claude tự đặt.
-- Khôi: đồng ý bỏ tiền theo điện thoại không, danh sách phần mềm và module, VAT, cài đặt, đào tạo, thông tin công ty.
+- Mọi mức giá là số tạm; nhãn "Bản nháp, giá tạm" trên trang và PDF đã bỏ (Chiến bảo 27/12). Chân trang (Claude đề xuất, Chiến đồng ý 27/12): phần mềm không chịu thuế GTGT (Luật 48/2024/QH15, cần kế toán xác nhận), miễn phí cài đặt và hướng dẫn, tận nơi trong nội thành TP.HCM, nơi khác từ xa (theo lời hứa trên kivarosoft.tech). Module và bậc giá máy con chưa có giá bên khác để so, giữ số cũ. Giảm 10% khi mua từ 2 năm do Claude tự đặt.
+- Khôi: đồng ý bỏ tiền theo điện thoại không, danh sách phần mềm và module, thông tin công ty.
 
 ## Lưu ý khi bán
 - App chưa khóa được theo gói hay module: key hợp lệ là mở hết. Cần làm trước khi bán theo gói.
