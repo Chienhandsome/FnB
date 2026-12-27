@@ -3,8 +3,9 @@
 Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-gia/bao-gia-kivaro.html` (Chiến đổi từ Excel sang HTML). Bản Excel cũ: `bao-gia/Bao-gia-Kivaro-nhap.xlsx`.
 
 ## Đã làm
-- Trang HTML một file, không cần mạng: bảng tổng 8 phần mềm, trang từng phần mềm, phiếu tạm tính, in một trang A4. Sửa giá ở khối `PHAN_MEM`.
+- Trang HTML một file, không cần mạng: bảng tổng 9 phần mềm, trang từng phần mềm, phiếu tạm tính, in một trang A4. Sửa giá ở khối `PHAN_MEM`.
 - 3 gói, Chiến bảo lấy giá thấp hơn các bên khoảng 15% (24/12): Cơ bản 2.300.000 (Chiến hạ để rẻ hơn CukCuk 2.388.000), Chuyên nghiệp 3.500.000, Cao cấp 5.000.000 một năm. Trung bình giá mua 1 năm: gói thấp 2.904.000 (KiotViet, CukCuk, Sapo, iPOS), gói giữa 4.112.000 (KiotViet, CukCuk, Sapo), gói cao 5.934.000 (KiotViet, CukCuk). Không tính POS365 (đang mua 1 tặng 1) và DanTriSoft (mua một lần). Không tính tiền theo điện thoại. Vẫn mua lẻ được module.
+- Trà Sữa: bán riêng (Chiến chốt 27/12), tách khỏi FnB. Gói, module và giá bằng FnB vì Khôi xếp hai bản chung một bảng gói. Không ghi gọi món bằng điện thoại: điện thoại chưa chọn được ly có size (đợt 5 của spec Trà Sữa). Máy chủ key còn phải thêm mã `KIVARO-TRASUA`.
 - Bán hàng (Khôi gọi là Shop), Salon, Nail, Spa, Beauty: chức năng 3 gói theo danh sách Khôi đưa 25/12 (bảng `NAM_BAN`). Khôi để Chiến quyết giá, Chiến bảo Claude dựa vào FnB: Bán hàng, Spa, Beauty bằng FnB; Salon, Nail 2.000.000 / 3.200.000 / 4.600.000. Giá mua lẻ ở `MUA_LE`. Mọi phần mềm đều có máy con, cùng bậc giá. Karaoke, Bida chưa làm, ghi "Sắp có".
 - Đối chiếu 25/12, giá mua 1 năm: KiotViet cùng một mức cho nhà hàng, bán lẻ, làm đẹp (3.240.000 / 3.960.000 / 5.880.000); MySpa 1.188.000 (chỉ tóc, nail) / 2.388.000 / 4.788.000; SalonHero từ 3.468.000.
 - Bản Excel còn theo cách tính cũ (gói cơ bản + module + thiết bị), không cập nhật.
@@ -26,6 +27,6 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 - Hóa đơn điện tử chưa thử với máy chủ thật; màn hình bếp, màn hình phụ, TV còn phải thử trên thiết bị thật.
 
 ## Đã kiểm
-- Dò 192 cách chọn (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm, tên quán dài), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chỗ ký.
-- Xuất PDF bằng Edge 10 trường hợp FnB và 6 trường hợp của Bán hàng, Salon, Spa: đều 1 trang. 5 bản mới khớp từng ô với danh sách của Khôi; dò 75 cách chọn mỗi bản, tiền đúng.
+- FnB và Trà Sữa: dò 192 cách chọn mỗi bản (3 gói × 64 tổ hợp module, 0-12 máy con, 1-4 năm, tên quán dài), cả khi `banMayCon` tắt và bật: tiền đúng, còn ít nhất 7 mm trước chỗ ký.
+- Xuất PDF bằng Edge 10 trường hợp mỗi bản FnB, Trà Sữa và 6 trường hợp của Bán hàng, Salon, Spa: đều 1 trang. 5 bản mới khớp từng ô với danh sách của Khôi; dò 75 cách chọn mỗi bản, tiền đúng.
 - Chưa bấm tay hai nút in, chưa in ra giấy, chưa mở trên điện thoại thật.
