@@ -38,6 +38,12 @@ td:first-child small{color:var(--soft);font-size:14px}
 td.wait{color:var(--amber);font-size:15px}
 .see{background:none;border:1.5px solid var(--teal);color:var(--deep);border-radius:99px;padding:6px 16px;font-weight:600;font-size:15px;white-space:nowrap}
 .see:hover{background:var(--wash)}
+/* chọn trả theo tháng hay theo năm */
+.kyc{display:inline-flex;border:1.5px solid var(--teal);border-radius:99px;padding:3px;background:var(--paper)}
+.kyc button{border:0;background:none;border-radius:99px;padding:8px 18px;font-weight:600;font-size:15px;color:var(--deep);white-space:nowrap}
+.kyc button:hover{background:var(--wash)}.kyc button[aria-pressed=true]{background:var(--deep);color:#fff}
+.kyc small{font-size:13.5px;font-weight:500;margin-left:6px}
+.sheet .kyc{margin:12px 0 2px}#priced>.kyc{margin-bottom:22px}
 /* chi tiết */
 .detail{padding-top:72px;padding-bottom:72px;scroll-margin-top:-20px}
 h2{font-size:clamp(26px,3.4vw,36px);line-height:1.2;font-weight:800;letter-spacing:-.02em}
@@ -209,16 +215,17 @@ footer li{margin:3px 0}
  <div class="wrap bar"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE5NyA1OSAxMTUyIDM2MCIgd2lkdGg9IjExNTIiIGhlaWdodD0iMzYwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IktpdmFybyI+Cjx0aXRsZT5LaXZhcm88L3RpdGxlPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InN3b29wIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjM2MSIgeTE9IjI0NSIgeDI9IjM4MCIgeTI9IjMwMiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNjVhYWNjIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjZTBmM2ZhIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0id2luZyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIyMzAiIHkxPSIzMzciIHgyPSI0NjIiIHkyPSIxMjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC4yMyIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMDdmNmUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDBmZkRDIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImdsaW50IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjM1MSIgY3k9IjI0OSIgcj0iODAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYXF1YSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI1MjAiIHkxPSIxNjYiIHgyPSI1ODIiIHkyPSIxMzciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwZjllZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwZmZjZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBmaWxsPSIjZmZmZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzY0VjExOUMyMjkgMTAxIDI0NCA5MSAyNjEgOTdMMjgzIDEwNlEzMDEgMTEzIDMwMSAxMzNWMjQ5TDIyOSAzNjRaIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTEwIDM0MVE1MTcuNSAzMzggNTE3LjUgMzMzVjIyNEM1MTcuNSAyMTAgNTI2IDIwMS41IDUzOSAyMDEuNUg1NjFDNTc0IDIwMS41IDU4Mi41IDIxMCA1ODIuNSAyMjRWMzQ0TDU0OSAzNjdaIi8+PHBhdGggZmlsbD0idXJsKCNzd29vcCkiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIyOSAzNDFDMjM5IDI3OCAzMTggMjIyIDM3NSAyMzZDNDUxIDI1MSA0NjkgMzQ0LjUgNTQ2IDM0NC41QzU2NSAzNDQuNSA1ODIuNSAzMzcgNTgyLjUgMzIwVjM0MkM1ODIuNSAzNzkgNTU0IDM5Ni41IDUwNiAzOTYuNUM0MDcgMzk2LjUgMzk3IDI5NS41IDMyNCAyOTUuNUMzMTAgMjk1LjUgMzA1LjMgMjk5IDMwNS4zIDMwNlYzNzBDMzA1LjMgMzg1LjUgMjk2IDM5NCAyODEgMzk0SDI1NEMyMzkgMzk0IDIyOSAzODQgMjI5IDM2N1oiLz48cGF0aCBmaWxsPSJ1cmwoI3dpbmcpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzIyOSAyOTMgMjUzIDI2NSAzMDEgMjM0QzQwNyAxNjMgMzk3IDc0IDUwOCA3OS41UTUxMSA3OS42IDUwOS41IDgyLjZDNDc3IDE0OSA0NDEgMjIyIDM2OCAyNDEuNUMzMDQgMjU4LjUgMjQ3IDI4NSAyMjkgMzQ2WiIvPjxwYXRoIGZpbGw9InVybCgjZ2xpbnQpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMjkgMzQ2QzI0NyAyODUgMzA0IDI1OC41IDM2OCAyNDEuNVEzOTEgMjM1LjUgNDA3IDIyNEMzOTAgMjMyIDM3NiAyMzQgMzYwIDIzOEMyOTYgMjU1IDI0MiAyOTAgMjI5IDM0NloiLz48Y2lyY2xlIGN4PSI1NTIuMiIgY3k9IjE1NS4zIiByPSIzMC41IiBmaWxsPSJ1cmwoI2FxdWEpIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjAwIDIwMS44SDY0M1E2NTAgMjAxLjggNjUyLjUgMjA5TDY5MSAzMTguMkw3MzAuNSAyMDhRNzMzIDIwMS44IDczOSAyMDEuOEg3ODJRNzg5LjUgMjAxLjggNzg2LjggMjA5TDcxOSAzODNRNzE1IDM5Mi44IDcwNS4yIDM5Mi44SDY3NFE2NjMgMzkyLjggNjU5LjQgMzgyLjhMNTk1LjMgMjA5UTU5MyAyMDEuOCA2MDAgMjAxLjhaIE04MDAgMjE5UTgwMCAyMTIgODA2IDIwOS41QzgyMyAyMDIgODQzIDE5Ni41IDg2OSAxOTYuNUM5MjcgMTk2LjUgOTYxLjQgMjIzIDk2MS40IDI3N1YzODJROTYxLjQgMzkyLjggOTUwLjggMzkyLjhIOTE4UTkwNy41IDM5Mi44IDkwNi43IDM4Mkw5MDUuNSAzNjcuM0M4OTIgMzg2IDg2OCAzOTYuNSA4NDMgMzk2LjVDODAwIDM5Ni41IDc3NCAzNzIgNzc0IDMzNEM3NzQgMjgzIDgxOCAyNTggOTAzLjcgMjY5LjhDOTAzLjcgMjMyLjUgODUzIDIzMyA4MTEuMyAyNDkuNlE4MDAgMjUzLjggODAwIDI0M1ogTTkwMy43IDMwNS40Qzg1OCAyOTkuNiA4MzEuMyAzMDYuNiA4MzEuMyAzMzAuOEM4MzEuMyAzNjIuOCA5MDMuNyAzNjUgOTAzLjcgMzEyLjVaIE05NzkuNSAyMDlROTc4IDIwMS44IDk4NiAyMDEuOEgxMDI0UTEwMzIgMjAxLjggMTAzMy4zIDIxMC41TDEwMzYuNSAyMzAuNUMxMDUxIDIwNSAxMDc3IDE5MS40IDExMDcgMTk4UTExMTggMjAwIDExMTYgMjEwLjdMMTExMCAyNDQuOFExMTA4LjQgMjUzLjggMTEwMC44IDI1MUMxMDc2IDI0Mi43IDEwNDEuOCAyNTQuNyAxMDQxLjggMjk2VjM4MlExMDQxLjggMzkyLjggMTAzMSAzOTIuOEg5OTdROTg0LjQgMzkyLjggOTg0LjQgMzgwVjI2M1E5ODQuNCAyMzEgOTc5LjUgMjA5WiBNMTIxMy44IDE5NkMxMjc0IDE5NiAxMzE2LjYgMjM3LjUgMTMxNi42IDI5Ni41QzEzMTYuNiAzNTUuMiAxMjc0IDM5OCAxMjEzLjggMzk4QzExNTMuNyAzOTggMTExMC43IDM1NS4yIDExMTAuNyAyOTYuNUMxMTEwLjcgMjM3LjUgMTE1My43IDE5NiAxMjEzLjggMTk2WiBNMTIxMy44IDI0My42QzExODcgMjQzLjYgMTE2OC4zIDI2NSAxMTY4LjMgMjk1LjFDMTE2OC4zIDMyNSAxMTg3IDM0Ni4xIDEyMTMuOCAzNDYuMUMxMjQwLjYgMzQ2LjEgMTI1OS4yIDMyNSAxMjU5LjIgMjk1LjFDMTI1OS4yIDI2NSAxMjQwLjYgMjQzLjYgMTIxMy44IDI0My42WiIvPgo8L3N2Zz4K" alt="Kivaro"><a class="chat" id="chat" target="_blank" rel="noopener">Nhắn Kivaro</a></div>
  <div class="wrap hero"><h1>Bảng giá phần mềm Kivaro</h1>
  <p class="slo">Chìa khóa vận hành, bứt phá doanh số</p>
- <p>Ba gói theo quy mô cửa hàng, giá tính theo năm. Dùng thêm điện thoại không tính thêm tiền.</p></div>
+ <p>Ba gói theo quy mô cửa hàng, trả theo tháng hoặc theo năm. Dùng thêm điện thoại không tính thêm tiền.</p></div>
 </header>
 <main>
- <section class="wrap" style="padding:0" aria-label="Bảng giá tổng hợp"><div class="sheet"><table>
+ <section class="wrap" style="padding:0" aria-label="Bảng giá tổng hợp"><div class="sheet"><div class="kyc" role="group" aria-label="Cách trả tiền"></div><table>
   <thead><tr><th>Phần mềm</th><th>Cơ bản</th><th>Chuyên nghiệp</th><th>Cao cấp</th><th>Thêm 1 máy con</th><th><span hidden>Chi tiết</span></th></tr></thead>
   <tbody id="all"></tbody></table></div></section>
  <section class="wrap detail" id="chi-tiet">
   <h2 id="name"></h2><div class="tabs" id="tabs" role="group" aria-label="Chọn phần mềm"></div>
   <div class="empty" id="empty" hidden><b>Sắp có</b><span id="emptyText"></span></div>
   <div id="priced">
+  <div class="kyc" role="group" aria-label="Cách trả tiền"></div>
   <div class="plans" id="plans"></div><div class="with" id="with"></div>
   <div class="cols">
    <div>
@@ -229,7 +236,7 @@ footer li{margin:3px 0}
    <aside class="bill" aria-label="Phiếu tính tiền">
     <h3>Tạm tính</h3>
     <ul class="lines" id="lines"></ul>
-    <div class="year"><span>Số năm</span><div class="step" id="years"></div></div>
+    <div class="year"><span id="soText"></span><div class="step" id="months"></div><div class="step" id="years"></div></div>
     <div class="off" id="off" hidden><span id="offText"></span><span class="num" id="offNum"></span></div>
     <div class="sum" aria-live="polite"><span>Tổng cộng</span><strong class="num" id="total"></strong></div>
     <div class="per" id="per"></div>
@@ -262,6 +269,10 @@ const LIEN_HE = { chat:"https://m.me/kivarosoft", nguoiBaoGia:"", dienThoai:"", 
    Trong soSanh: chữ thứ ba là tên module (tự lấy giá mua lẻ và mô tả), chữ thứ tư là mô tả cho chức năng không phải module.
    Phần mềm chưa có bảng giá: chỉ cần ten và danhCho.
    Bán hàng, Salon, Nail, Spa, Beauty: sửa giá gói ở dòng nganh(...) trong PHAN_MEM, giá mua lẻ ở MUA_LE. */
+
+/* Trả theo tháng: giá mỗi tháng = giá năm chia cho số này, áp cho gói, module và máy con.
+   Để 10 nghĩa là trả cả năm bằng tiền 10 tháng, lợi 2 tháng. */
+const CHIA_THANG=10;
 
 /* Giá máy con dùng chung cho mọi phần mềm. Mỗi dòng: [từ máy thứ mấy, giá mỗi máy]. Máy nào tính theo bậc của máy đó. */
 const MAY_CON=[[1,500000],[3,400000],[6,300000]];
@@ -389,7 +400,10 @@ const PHAN_MEM = [
 /* ====== HẾT PHẦN SỬA GIÁ ====== */
 const $=id=>document.getElementById(id), vnd=n=>String(n).replace(/\B(?=(\d{3})+$)/g,",");
 const thang=n=>vnd(Math.round(n/12000)*1000);
-let p, s;
+let p, s, ky="thang";
+const LOI=12-CHIA_THANG, theoThang=()=>ky==="thang", dv=()=>theoThang()?"tháng":"năm", giaThang=n=>Math.round(n/CHIA_THANG/1000)*1000;
+/* đổi giá năm sang giá của kỳ đang chọn */
+const don=n=>theoThang()?giaThang(n):n, kyKia=n=>theoThang()?`hoặc trả năm ${vnd(n)} đ`:`hoặc ${vnd(giaThang(n))} đ/tháng`;
 const hinh=k=>p.nganh?"":`<i class="ic" style="background-image:var(--i${k})"></i>`, MUA_THEM="“Mua thêm” là phần không nằm trong gói nào, cửa hàng cần thì mua riêng.";
 function choose(i,g){
   p=PHAN_MEM[i];
@@ -398,75 +412,88 @@ function choose(i,g){
   $("empty").hidden=!!p.goi; $("priced").hidden=!p.goi;
   if(!p.goi){ $("emptyText").textContent="Kivaro "+p.ten+" chưa có bảng giá."; $("a4").innerHTML=["chung","rieng"].map(c=>`<section class="${c}"><div class="lo"><p>Kivaro ${p.ten} chưa có bảng giá để in.</p></div></section>`).join(""); return; }
   const pop=p.goi.findIndex(x=>x.goiY);
-  s={plan:g??Math.max(0,pop),mods:new Set(),con:0,years:1};
-  $("plans").innerHTML=p.goi.map((x,k)=>`<label class="plan"><input type="radio" name="plan" value="${k}"${k===s.plan?" checked":""}><span class="n">${hinh(k)}<b>${x.ten}</b>${x.goiY?'<em>Gợi ý</em>':""}</span><span class="p num">${vnd(x.gia)}<small> /năm</small></span><span class="t">Khoảng ${thang(x.gia)} đ mỗi tháng</span><span class="h">${x.hop}</span><ul>${x.gom.map(t=>`<li>${t}</li>`).join("")}</ul></label>`).join("");
-  $("with").innerHTML=`<span>${p.giamTu2Nam?`<b>Mua từ 2 năm giảm ${p.giamTu2Nam}%</b>`:""}Gói nào cũng kèm ${p.kemTheo}.</span>`;
+  s={plan:g??Math.max(0,pop),mods:new Set(),con:0,years:1,months:1};
+  $("with").innerHTML=`<span><b>Trả cả năm lợi ${LOI} tháng${p.giamTu2Nam?`, từ 2 năm giảm thêm ${p.giamTu2Nam}%`:""}</b>Gói nào cũng kèm ${p.kemTheo}.</span>`;
   $("mods").innerHTML=p.module.map((m,k)=>`<label class="row"><input type="checkbox" value="${k}"><span><b>${m[0]}</b><small>${m[1]}</small></span><span class="c num"></span></label>`).join("");
-  $("devs").innerHTML=(p.mayCon?`<div class="row dev"><span><b>Máy con</b>${p.banMayCon?"":'<em class="soon">Sắp có</em>'}<small>Dùng chung dữ liệu với máy chủ</small></span><div class="step" id="con"></div><span class="c num" id="conTien"></span></div><div class="tier"><ul>${bacCon()}</ul>${p.banMayCon?"":"<p>Giá dự kiến để xem trước, chưa cộng vào tổng tiền.</p>"}</div>`:"");
   $("cmp").innerHTML=`<thead><tr><th>Chức năng</th>${p.goi.map((x,k)=>`<th data-k="${k}">${x.ten}</th>`).join("")}</tr></thead><tbody>`+p.soSanh.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1]===3?'<td colspan="3" class="mt">Mua thêm</td>':p.goi.map((x,k)=>`<td data-k="${k}">${k>=r[1]?'<i class="yes" role="img" aria-label="Có"></i>':'<i class="no" role="img" aria-label="Không có"></i>'}</td>`).join("")}</tr>`).join("")+"</tbody>";
   $("cmpNote").textContent=p.soSanh.some(r=>r[1]===3)?MUA_THEM:"";
   $("plans").onchange=e=>{s.plan=+e.target.value;draw()};
   $("mods").onchange=e=>{const k=+e.target.value;e.target.checked?s.mods.add(k):s.mods.delete(k);if(!e.target.checked)p.module.forEach((m,j)=>{if(m[4]===p.module[k][0])s.mods.delete(j)});draw()};
-  if(p.mayCon)stepper("con","máy con",0,99); stepper("years","số năm",1,10); draw();
+  veGia();
+}
+/* vẽ lại các chỗ có giá khi đổi phần mềm hoặc đổi cách trả, giữ nguyên lựa chọn của khách */
+function veGia(){
+  $("plans").innerHTML=p.goi.map((x,k)=>`<label class="plan"><input type="radio" name="plan" value="${k}"${k===s.plan?" checked":""}><span class="n">${hinh(k)}<b>${x.ten}</b>${x.goiY?'<em>Gợi ý</em>':""}</span><span class="p num">${vnd(don(x.gia))}<small> /${dv()}</small></span><span class="t">${kyKia(x.gia)}</span><span class="h">${x.hop}</span><ul>${x.gom.map(t=>`<li>${t}</li>`).join("")}</ul></label>`).join("");
+  $("devs").innerHTML=(p.mayCon?`<div class="row dev"><span><b>Máy con</b>${p.banMayCon?"":'<em class="soon">Sắp có</em>'}<small>Dùng chung dữ liệu với máy chủ</small></span><div class="step" id="con"></div><span class="c num" id="conTien"></span></div><div class="tier"><ul>${bacCon()}</ul>${p.banMayCon?"":"<p>Giá dự kiến để xem trước, chưa cộng vào tổng tiền.</p>"}</div>`:"");
+  if(p.mayCon)stepper("con","máy con",0,99);
+  /* từ 10 tháng trở lên thì trả năm rẻ hơn hoặc bằng, nên trả tháng chỉ chọn tới trước mốc đó */
+  stepper("months","số tháng",1,CHIA_THANG-1); stepper("years","số năm",1,10);
+  $("months").hidden=!theoThang(); $("years").hidden=theoThang(); $("soText").textContent="Số "+dv();
+  draw();
+}
+function doiKy(k){
+  ky=k; veBang();
+  document.querySelectorAll(".kyc button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ky===ky));
+  if(p&&p.goi)veGia();
 }
 function stepper(k,label,min,max){
   $(k).innerHTML=`<button type="button" aria-label="Bớt ${label}">−</button><output>${s[k]}</output><button type="button" aria-label="Thêm ${label}">+</button>`;
   const [a,o,b]=$(k).children, set=d=>{s[k]=Math.min(max,Math.max(min,s[k]+d));o.textContent=s[k];a.disabled=s[k]<=min;b.disabled=s[k]>=max;draw()};
-  a.onclick=()=>set(-1); b.onclick=()=>set(1); a.disabled=s[k]<=min;
+  a.onclick=()=>set(-1); b.onclick=()=>set(1); a.disabled=s[k]<=min; b.disabled=s[k]>=max;
 }
 /* tiền n máy con: máy nào tính theo bậc của máy đó, nên thêm máy thì tổng luôn tăng */
-const tienCon=n=>{let t=0;for(let i=1;i<=n;i++)t+=p.mayCon.filter(b=>b[0]<=i).pop()[1];return t};
-const bacCon=()=>p.mayCon.map((b,k)=>{const c=p.mayCon[k+1];return `<li><span>${c?`Máy ${b[0]} đến ${c[0]-1}`:`Từ máy ${b[0]}`}</span><span class="num">${vnd(b[1])}/máy</span></li>`}).join("");
+const tienCon=n=>{let t=0;for(let i=1;i<=n;i++)t+=don(p.mayCon.filter(b=>b[0]<=i).pop()[1]);return t};
+const bacCon=()=>p.mayCon.map((b,k)=>{const c=p.mayCon[k+1];return `<li><span>${c?`Máy ${b[0]} đến ${c[0]-1}`:`Từ máy ${b[0]}`}</span><span class="num">${vnd(don(b[1]))}/máy</span></li>`}).join("");
 /* tiền gói k cộng các module đã chọn mà gói đó chưa có */
 const cost=k=>p.goi[k].gia+[...s.mods].reduce((a,m)=>a+(p.module[m][3]>k?p.module[m][2]:0),0);
 function draw(){
   [...s.mods].forEach(k=>{const d=p.module.findIndex(m=>m[0]===p.module[k][4]);if(d>=0&&p.module[k][3]>s.plan&&p.module[d][3]>s.plan)s.mods.add(d)});
-  const L=[["Gói "+p.goi[s.plan].ten,p.goi[s.plan].gia]];
+  const so=theoThang()?s.months:s.years, L=[["Gói "+p.goi[s.plan].ten,don(p.goi[s.plan].gia)]];
   $("mods").querySelectorAll(".row").forEach((r,k)=>{const m=p.module[k],co=m[3]<=s.plan,x=r.querySelector("input");
-    x.disabled=co;x.checked=co||s.mods.has(k);r.classList.toggle("in",co);r.querySelector(".c").textContent=co?"Đã gồm":"+"+vnd(m[2]);
-    if(!co&&s.mods.has(k))L.push([m[0],m[2]])});
-  $("modNote").textContent=p.module.every(m=>m[3]<=s.plan)?"Gói này đã có đủ module.":"Module chưa có trong gói thì mua thêm được, tính theo năm.";
+    x.disabled=co;x.checked=co||s.mods.has(k);r.classList.toggle("in",co);r.querySelector(".c").textContent=co?"Đã gồm":"+"+vnd(don(m[2]));
+    if(!co&&s.mods.has(k))L.push([m[0],don(m[2])])});
+  $("modNote").textContent=p.module.every(m=>m[3]<=s.plan)?"Gói này đã có đủ module.":"Module chưa có trong gói thì mua thêm được, tính theo "+dv()+".";
   if(p.mayCon){ $("conTien").textContent=s.con?(p.banMayCon?"+":"")+vnd(tienCon(s.con)):"0"; if(p.banMayCon&&s.con) L.push([`${s.con} máy con`,tienCon(s.con)]); }
   $("lines").innerHTML=L.map(l=>`<li><span>${l[0]}</span><span class="num">${vnd(l[1])}</span></li>`).join("");
-  const y=L.reduce((a,l)=>a+l[1],0), pct=s.years>1?p.giamTu2Nam||0:0, off=Math.round(y*s.years*pct/100);
+  const y=L.reduce((a,l)=>a+l[1],0), pct=!theoThang()&&s.years>1?p.giamTu2Nam||0:0, off=Math.round(y*so*pct/100);
   $("off").hidden=!off; $("offText").textContent=`Giảm ${pct}% khi mua từ 2 năm`; $("offNum").textContent="-"+vnd(off);
-  $("total").textContent=vnd(y*s.years-off)+" đ"; $("per").textContent=s.years>1?`${vnd(y)} đ mỗi năm, trước khi giảm`:"cho 1 năm";
-  if(s.years>1&&!off)$("per").textContent=vnd(y)+" đ mỗi năm";
-  a4(L,y,pct,off);
+  $("total").textContent=vnd(y*so-off)+" đ"; $("per").textContent=so>1?`${vnd(y)} đ mỗi ${dv()}${off?", trước khi giảm":""}`:"cho 1 "+dv();
+  a4(L,y,pct,off,so);
   document.querySelectorAll("#cmp [data-k]").forEach(c=>c.classList.toggle("on",+c.dataset.k===s.plan));
   let best=s.plan; for(let k=s.plan+1;k<p.goi.length;k++) if(cost(k)<cost(best)) best=k;
   $("tip").hidden=best===s.plan; $("tip").dataset.k=best;
-  $("tip").textContent=`Đổi sang gói ${p.goi[best].ten}, bớt ${vnd(cost(s.plan)-cost(best))} đ mỗi năm`;
+  $("tip").textContent=`Đổi sang gói ${p.goi[best].ten}, bớt ${vnd(don(cost(s.plan)-cost(best)))} đ mỗi ${dv()}`;
 }
 const TICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* dựng 2 tờ A4: "chung" đủ 3 gói, "rieng" chỉ có gói khách đã chọn */
-function a4(L,y,pct,off){
+function a4(L,y,pct,off,so){
+  const T=theoThang(), k1=dv();
   const d=new Date(), ngay=[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,"0")).join("/")+"/"+d.getFullYear();
-  const mod=t=>p.module.find(m=>m[0]===t), lh=(n,v)=>v?`<span>${n}: ${esc(v)}</span>`:"", tong=y*s.years-off, g=p.goi[s.plan];
+  const mod=t=>p.module.find(m=>m[0]===t), lh=(n,v)=>v?`<span>${n}: ${esc(v)}</span>`:"", tong=y*so-off, g=p.goi[s.plan];
   const hero=t=>`<div class="hero4"><div class="ph"></div><div class="tt"><img src="${document.querySelector(".bar img").src}" alt=""><h1>${t} ${p.tieuDe||"Kivaro "+p.ten}</h1><p>Chìa khóa vận hành, bứt phá doanh số</p></div></div>`;
   const note="Đơn vị: đồng. Phần mềm không chịu thuế GTGT. Miễn phí cài đặt, hướng dẫn (tận nơi trong nội thành TP.HCM, nơi khác từ xa).";
   const chan=`<div class="ft"><div><span>Ngày ${ngay}</span>${lh("Liên hệ",LIEN_HE.nguoiBaoGia)}${lh("Điện thoại",LIEN_HE.dienThoai)}${lh("Zalo",LIEN_HE.zalo)}${LIEN_HE.chat?`<a href="${esc(LIEN_HE.chat)}">Nhắn Kivaro: ${esc(LIEN_HE.chat.replace(/^https?:\/\//,""))}</a>`:""}</div>${note}</div>`;
   const pc2=p.giamTu2Nam||0, gia2=n=>vnd(Math.round(n*2*(100-pc2)/100));
-  const hang=R=>`<table><tr><th>Chức năng</th><th>Cơ<br>bản</th><th class="on">Chuyên<br>nghiệp</th><th>Cao<br>cấp</th><th>Mua lẻ<br>một năm</th></tr>${R.map(c=>`<tr><td>${c[0]}</td>${c[1]===3?'<td colspan="3" class="mt">Mua thêm</td>':[0,1,2].map(k=>`<td class="${k===1?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(mod(c[2])[2]):""}</td></tr>`).join("")}</table>`, nua=Math.ceil(p.soSanh.length/2);
+  const hang=R=>`<table><tr><th>Chức năng</th><th>Cơ<br>bản</th><th class="on">Chuyên<br>nghiệp</th><th>Cao<br>cấp</th><th>Mua lẻ<br>một ${k1}</th></tr>${R.map(c=>`<tr><td>${c[0]}</td>${c[1]===3?'<td colspan="3" class="mt">Mua thêm</td>':[0,1,2].map(k=>`<td class="${k===1?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(don(mod(c[2])[2])):""}</td></tr>`).join("")}</table>`, nua=Math.ceil(p.soSanh.length/2);
   const chung=p.nganh?`${hero("Bảng giá")}
-  <div class="pl nho">${p.goi.map(x=>`<div class="${x.goiY?"m":""}"><div class="hd"><b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(x.gia)}<small> đ/năm</small></div><div class="mo">Khoảng ${thang(x.gia)} đ mỗi tháng</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
+  <div class="pl nho">${p.goi.map(x=>`<div class="${x.goiY?"m":""}"><div class="hd"><b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(don(x.gia))}<small> đ/${k1}</small></div><div class="mo">${kyKia(x.gia)}</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
   <div class="hai">${hang(p.soSanh.slice(0,nua))}${hang(p.soSanh.slice(nua))}</div>
-  <div class="ba3">${pc2?`<div><b>Mua 2 năm giảm ${pc2}%</b><ul>${p.goi.map(x=>`<li><span>${x.ten}</span><span class="num">${gia2(x.gia)}</span></li>`).join("")}</ul></div>`:""}<div><b>Máy con, giá mỗi năm</b><ul>${bacCon()}</ul></div><div><b>Gói nào cũng kèm</b><p>${p.kemTheo}.</p>${p.soSanh.some(c=>c[1]===3)?"<p>“Mua thêm” là phần không nằm trong gói nào.</p>":""}</div></div>
+  <div class="ba3">${T||pc2?`<div><b>${T?`Trả cả năm lợi ${LOI} tháng`:`Mua 2 năm giảm ${pc2}%`}</b><ul>${p.goi.map(x=>`<li><span>${x.ten}</span><span class="num">${T?vnd(x.gia):gia2(x.gia)}</span></li>`).join("")}</ul></div>`:""}<div><b>Máy con, giá mỗi ${k1}</b><ul>${bacCon()}</ul></div><div><b>Gói nào cũng kèm</b><p>${p.kemTheo}.</p>${p.soSanh.some(c=>c[1]===3)?"<p>“Mua thêm” là phần không nằm trong gói nào.</p>":""}</div></div>
   ${chan}`:`${hero("Bảng giá")}
-  <div class="pl">${p.goi.map((x,k)=>`<div class="${x.goiY?"m":""}"><div class="hd">${hinh(k)}<b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(x.gia)}<small> đ/năm</small></div><div class="mo">Khoảng ${thang(x.gia)} đ mỗi tháng</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
-  <div class="lo"><table><tr><th>Chức năng</th>${p.goi.map(x=>`<th class="${x.goiY?"on":""}">${x.ten}</th>`).join("")}<th>Mua lẻ/năm</th></tr>${p.soSanh.map(c=>`<tr><td>${c[0]}</td>${p.goi.map((x,k)=>`<td class="${x.goiY?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(mod(c[2])[2]):""}</td></tr>`).join("")}</table>
-  <div>${pc2?`<div class="two"><div class="tot"><i></i><div><b>Giảm ${pc2}%</b><span>khi mua từ 2 năm</span></div></div><ul>${p.goi.map(x=>`<li><span>${x.ten}, 2 năm</span><b class="num">${gia2(x.gia)}</b></li>`).join("")}</ul></div>`:""}
-  <div class="inc"><b>Gói nào cũng kèm</b>${p.kemTheo}.</div>${p.mayCon?`<div class="mc"><b>Máy con</b>${p.banMayCon?"":"<em>Sắp có</em>"}<p>Dùng chung dữ liệu với máy chủ, càng nhiều máy càng rẻ. ${p.banMayCon?"Giá":"Giá dự kiến"} mỗi năm:</p><ul>${bacCon()}</ul></div>`:""}</div></div>
+  <div class="pl">${p.goi.map((x,k)=>`<div class="${x.goiY?"m":""}"><div class="hd">${hinh(k)}<b>${x.ten}${x.goiY?"<small>Gói gợi ý</small>":""}</b></div><div class="pr num">${vnd(don(x.gia))}<small> đ/${k1}</small></div><div class="mo">${kyKia(x.gia)}</div><p class="hp">${x.hop}</p><ul>${x.gom.map(t=>`<li>${TICK}${t}</li>`).join("")}</ul></div>`).join("")}</div>
+  <div class="lo"><table><tr><th>Chức năng</th>${p.goi.map(x=>`<th class="${x.goiY?"on":""}">${x.ten}</th>`).join("")}<th>Mua lẻ/${k1}</th></tr>${p.soSanh.map(c=>`<tr><td>${c[0]}</td>${p.goi.map((x,k)=>`<td class="${x.goiY?"on":""}">${k>=c[1]?TICK:"<i></i>"}</td>`).join("")}<td class="num">${c[2]?vnd(don(mod(c[2])[2])):""}</td></tr>`).join("")}</table>
+  <div>${T||pc2?`<div class="two"><div class="tot"><i></i><div><b>${T?`Lợi ${LOI} tháng`:`Giảm ${pc2}%`}</b><span>${T?"khi trả cả năm":"khi mua từ 2 năm"}</span></div></div><ul>${p.goi.map(x=>`<li><span>${x.ten}, ${T?1:2} năm</span><b class="num">${T?vnd(x.gia):gia2(x.gia)}</b></li>`).join("")}</ul></div>`:""}
+  <div class="inc"><b>Gói nào cũng kèm</b>${p.kemTheo}.</div>${p.mayCon?`<div class="mc"><b>Máy con</b>${p.banMayCon?"":"<em>Sắp có</em>"}<p>Dùng chung dữ liệu với máy chủ, càng nhiều máy càng rẻ. ${p.banMayCon?"Giá":"Giá dự kiến"} mỗi ${k1}:</p><ul>${bacCon()}</ul></div>`:""}</div></div>
   ${chan}`;
   const co=p.soSanh.filter(c=>c[1]<=s.plan).map(c=>[c,0]), them=p.soSanh.filter(c=>c[1]>s.plan&&c[2]&&s.mods.has(p.module.indexOf(mod(c[2])))).map(c=>[c,1]), fe=[...co,...them];
-  const next=p.goi[s.plan+1], diff=next?cost(s.plan+1)-cost(s.plan):0, moi=next?p.soSanh.filter(c=>c[1]===s.plan+1&&!them.some(t=>t[0]===c)).map(c=>c[0]):[];
-  const up=$("up").checked&&next&&diff>0&&moi.length?`<p class="up">Thêm <b class="num">${vnd(diff)} đ/năm</b> để lên gói ${next.ten}, có thêm: ${moi.join("; ")}.</p>`:"";
-  const dong=L.length+(s.years>1?1:0)+(off?1:0), muc=p.nganh?Math.ceil(fe.length/3)+dong:Math.ceil(fe.length/2)*2+dong, rong=!p.nganh&&muc<=12&&fe.length<=10;
+  const next=p.goi[s.plan+1], diff=next?don(cost(s.plan+1)-cost(s.plan)):0, moi=next?p.soSanh.filter(c=>c[1]===s.plan+1&&!them.some(t=>t[0]===c)).map(c=>c[0]):[];
+  const up=$("up").checked&&next&&diff>0&&moi.length?`<p class="up">Thêm <b class="num">${vnd(diff)} đ/${k1}</b> để lên gói ${next.ten}, có thêm: ${moi.join("; ")}.</p>`:"";
+  const dong=L.length+(so>1?1:0)+(off?1:0), muc=p.nganh?Math.ceil(fe.length/3)+dong:Math.ceil(fe.length/2)*2+dong, rong=!p.nganh&&muc<=12&&fe.length<=10;
   const rieng=`${hero("Báo giá")}
-  <div class="top4"><div class="who">Gói<b>${g.ten}</b>${g.hop}</div><div class="sum4"><span>Tổng cộng ${s.years} năm</span><b class="num">${vnd(tong)} đ</b><span>${off?`Đã giảm ${pct}%`:`Khoảng ${thang(tong/s.years)} đ mỗi tháng`}</span></div></div>
+  <div class="top4"><div class="who">Gói<b>${g.ten}</b>${g.hop}</div><div class="sum4"><span>Tổng cộng ${so} ${k1}</span><b class="num">${vnd(tong)} đ</b><span>${T?(so>1?`${vnd(y)} đ mỗi tháng`:"Trả theo tháng"):off?`Đã giảm ${pct}%`:`Khoảng ${thang(tong/so)} đ mỗi tháng`}</span></div></div>
   <div class="bd${rong?" rong":p.nganh?(muc>16?" chat gon":" gon"):muc>20?" chat":""}"><h2>${hinh(s.plan)}${p.nganh?"Cửa hàng":"Quán"} được dùng</h2><ul class="fe" style="max-height:${p.nganh?Math.ceil(fe.length/3)*10:Math.ceil(fe.length/2)*16}mm">${fe.map(([c,x])=>`<li>${TICK}<span><b>${c[0]}</b>${x?"<em>Mua thêm</em>":""}${p.nganh?"":`<small>${c[2]?mod(c[2])[1]:c[3]||""}</small>`}</span></li>`).join("")}</ul>
-  <div class="ct"><h2>Chi tiết giá</h2><ul class="co">${L.map((l,k)=>`<li><span>${l[0]}${k?"":`, kèm ${p.kemTheo}`}</span><span class="num">${vnd(l[1])}</span></li>`).join("")}${s.years>1?`<li><span>${vnd(y)} × ${s.years} năm</span><span class="num">${vnd(y*s.years)}</span></li>`:""}${off?`<li class="d"><span>Giảm ${pct}% khi mua từ 2 năm</span><span class="num">-${vnd(off)}</span></li>`:""}<li class="t"><span>Tổng cộng ${s.years} năm</span><span class="num tc">${vnd(tong)} đ</span></li></ul>${up}</div>${muc<=11&&s.years===1&&pc2?`<div class="kv"><i></i><span><b>Mua 2 năm giảm ${pc2}%</b>Còn ${gia2(y)} đ cho 2 năm, bớt ${vnd(y*2-Math.round(y*2*(100-pc2)/100))} đ.</span></div>`:""}</div>
+  <div class="ct"><h2>Chi tiết giá</h2><ul class="co">${L.map((l,k)=>`<li><span>${l[0]}${k?"":`, kèm ${p.kemTheo}`}</span><span class="num">${vnd(l[1])}</span></li>`).join("")}${so>1?`<li><span>${vnd(y)} × ${so} ${k1}</span><span class="num">${vnd(y*so)}</span></li>`:""}${off?`<li class="d"><span>Giảm ${pct}% khi mua từ 2 năm</span><span class="num">-${vnd(off)}</span></li>`:""}<li class="t"><span>Tổng cộng ${so} ${k1}</span><span class="num tc">${vnd(tong)} đ</span></li></ul>${up}</div>${T&&muc<=11?`<div class="kv"><i></i><span><b>Trả cả năm lợi ${LOI} tháng</b>${vnd(y*CHIA_THANG)} đ cho 12 tháng, bớt ${vnd(y*LOI)} đ so với trả từng tháng.</span></div>`:!T&&muc<=11&&so===1&&pc2?`<div class="kv"><i></i><span><b>Mua 2 năm giảm ${pc2}%</b>Còn ${gia2(y)} đ cho 2 năm, bớt ${vnd(y*2-Math.round(y*2*(100-pc2)/100))} đ.</span></div>`:""}</div>
   ${chan}`;
   $("a4").innerHTML=`<section class="chung">${chung}</section><section class="rieng${rong?" cao":""}">${rieng}</section>`;
   $("upBox").hidden=!next;
@@ -500,7 +527,7 @@ function tepPdf({W,H,jpg},ten){
   const x=dai; ghi("xref\n0 7\n0000000000 65535 f \n"+[1,2,3,4,5,6].map(n=>String(moc[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(phan,{type:"application/pdf"});
 }
-const tenTep=loai=>loai==="chung"?`Bảng giá Kivaro ${p.ten}`:`Báo giá Kivaro ${p.ten} - Gói ${p.goi[s.plan].ten}`;
+const tenTep=loai=>loai==="chung"?`Bảng giá Kivaro ${p.ten} theo ${dv()}`:`Báo giá Kivaro ${p.ten} - Gói ${p.goi[s.plan].ten} theo ${dv()}`;
 async function xuatPdf(loai,nut){
   const ten=tenTep(loai), bao=$("pdfNote"); nut.disabled=true; nut.textContent="Đang tạo...";
   try{
@@ -522,11 +549,13 @@ $("up").onchange=()=>draw();
 $("tip").onclick=()=>{s.plan=+$("tip").dataset.k;$("plans").querySelectorAll("input")[s.plan].checked=true;draw()};
 $("tabs").innerHTML=PHAN_MEM.map(x=>`<button type="button">${x.ten}</button>`).join("");
 [...$("tabs").children].forEach((b,i)=>b.onclick=()=>choose(i));
-$("all").innerHTML=PHAN_MEM.map((x,i)=>`<tr><td><b>Kivaro ${x.ten}</b><small>${x.danhCho}</small></td>`+(x.goi
-  ?x.goi.map(g=>[g.ten,g.gia]).concat(x.mayCon?[["Thêm 1 máy con",x.mayCon[0][1],!x.banMayCon]]:[]).map(c=>`<td class="num" data-l="${c[0]}">${vnd(c[1])}${c[2]?" (sắp có)":""}</td>`).join("")+`<td><button class="see" type="button" data-i="${i}">Chọn gói</button></td>`
-  :`<td class="wait" colspan="5">Sắp có</td>`)+"</tr>").join("");
+function veBang(){ $("all").innerHTML=PHAN_MEM.map((x,i)=>`<tr><td><b>Kivaro ${x.ten}</b><small>${x.danhCho}</small></td>`+(x.goi
+  ?x.goi.map(g=>[g.ten,g.gia]).concat(x.mayCon?[["Thêm 1 máy con",x.mayCon[0][1],!x.banMayCon]]:[]).map(c=>`<td class="num" data-l="${c[0]}">${vnd(don(c[1]))}${c[2]?" (sắp có)":""}</td>`).join("")+`<td><button class="see" type="button" data-i="${i}">Chọn gói</button></td>`
+  :`<td class="wait" colspan="5">Sắp có</td>`)+"</tr>").join(""); }
 $("all").onclick=e=>{const b=e.target.closest(".see");if(b){choose(+b.dataset.i);$("chi-tiet").scrollIntoView()}};
 $("chat").href=LIEN_HE.chat; $("chat").hidden=!LIEN_HE.chat;
+document.querySelectorAll(".kyc").forEach(d=>{d.innerHTML=`<button type="button" data-ky="thang">Theo tháng</button><button type="button" data-ky="nam">Theo năm<small>lợi ${LOI} tháng</small></button>`;d.onclick=e=>{const x=e.target.closest("button");if(x)doiKy(x.dataset.ky)}});
+doiKy(ky);
 choose(0);
 </script>
 </body>
