@@ -12,6 +12,7 @@ Ngày 24/12/2026, base `c1a1408`. Khôi nhờ Chiến làm. Bản chính: `bao-g
 - Hai bản in, mỗi bản một trang A4 (Chiến chốt tách 24/12), dựng ở hàm `a4()`:
   - **Bảng giá chung:** đủ 3 gói, bảng so sánh, giá mua lẻ, giá 2 năm.
   - **Báo giá riêng:** chỉ gói đã chọn, tên quán, chức năng được dùng, chi tiết giá, chỗ ký. Dòng gợi ý gói cao hơn tắt sẵn, có ô bật.
+  - Mỗi bản có nút **Xuất PDF** (27/12) tải thẳng tệp PDF, không cần mạng: vẽ tờ A4 thành ảnh 300 điểm/inch, chữ trong tệp không bôi chọn được. Đã thử 12 tệp trên Edge, chưa thử trình duyệt khác.
 - Chỉ một mô hình: 1 máy chủ và từ 0 đến nhiều máy con; đã bỏ mục Thêm PC dữ liệu riêng (Chiến chốt 24/12). Máy con (Khôi gợi ý): tính riêng, giá theo bậc mỗi năm: máy 1-2 500.000, máy 3-5 400.000, từ máy 6 300.000. Khối `mayCon`. Từ 25/12 để `banMayCon:true` (Chiến bảo cập nhật): cộng vào tổng. Muốn quay lại "Sắp có" thì đổi thành `false`.
 - Liên hệ điền ở `LIEN_HE` trong file; để trống thì tờ A4 chừa dòng kẻ. Phần mềm khác muốn ảnh và biểu tượng riêng thì phải thêm.
 

@@ -112,6 +112,7 @@ label.row:hover{background:var(--wash)}
 .print{width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;background:var(--deep);color:#fff;font-weight:700}
 .print:hover{background:var(--ink)}
 .print.alt{background:none;border:1.5px solid var(--teal);color:var(--deep);margin-top:10px}.print.alt:hover{background:var(--wash)}
+.xuat{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:18px;align-items:baseline}.xuat small{color:var(--soft);font-size:14px;text-align:right;white-space:nowrap;justify-self:end}.xuat .print{margin-top:0}.print:disabled{opacity:.6;cursor:default}
 .pnote{color:var(--soft);font-size:14px;text-align:center;margin-top:10px}
 .ups{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px;cursor:pointer}.ups input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal);flex:none}
 .empty{background:var(--paper);border:1.5px dashed var(--teal);border-radius:16px;padding:40px 28px;max-width:640px}
@@ -238,9 +239,11 @@ footer li{margin:3px 0}
     <div class="per" id="per"></div>
     <button class="tip" id="tip" hidden></button>
     <label class="ups" id="upBox"><input type="checkbox" id="up"><span>Thêm một dòng gợi ý gói cao hơn vào báo giá riêng</span></label>
-    <button class="print" type="button" onclick="inRa('rieng')">In báo giá riêng</button>
-    <button class="print alt" type="button" onclick="inRa('chung')">In bảng giá chung</button>
-    <p class="pnote">Báo giá riêng chỉ có gói đã chọn. Bảng giá chung có đủ 3 gói. Mỗi bản một trang A4, lưu PDF được.</p>
+    <div class="xuat"><b>Báo giá riêng</b><small>Chỉ có gói đã chọn</small>
+     <button class="print" type="button" onclick="xuatPdf('rieng',this)">Xuất PDF</button><button class="print alt" type="button" onclick="inRa('rieng')">In</button></div>
+    <div class="xuat"><b>Bảng giá chung</b><small>Có đủ 3 gói</small>
+     <button class="print" type="button" onclick="xuatPdf('chung',this)">Xuất PDF</button><button class="print alt" type="button" onclick="inRa('chung')">In</button></div>
+    <p class="pnote" id="pdfNote" role="status">Mỗi bản một trang A4. File PDF nằm trong thư mục tải về.</p>
    </aside>
   </div>
   </div>
@@ -450,11 +453,50 @@ function a4(L,y,pct,off){
   $("a4").innerHTML=`<section class="chung">${chung}</section><section class="rieng${rong?" cao":""}">${rieng}</section>`;
   $("upBox").hidden=!next;
 }
+const tenTep=loai=>{const shop=$("shop").value.trim().replace(/[\\/:*?"<>|]/g," ").replace(/ +/g," ").trim();return loai==="chung"?`Bảng giá Kivaro ${p.ten}`:`Báo giá Kivaro ${p.ten}${shop?" - "+shop:""}`};
+/* Xuất PDF ngay trong trang, không cần mạng: vẽ tờ A4 thành ảnh 300 điểm/inch rồi bọc vào một tệp PDF một trang. */
+async function anhA4(loai){
+  const W=2480,H=3508,w=210/25.4*96,h=297/25.4*96, X="http://www.w3.org/1999/xhtml";
+  const khung=document.createElementNS(X,"div"), css=document.createElementNS(X,"style"), to=document.createElementNS(X,"div");
+  css.textContent=[...document.querySelectorAll("style")].map(e=>e.textContent).join("\n")+"\n#a4{display:block!important}#a4>section{display:flex!important;height:297mm!important}";
+  to.id="a4"; to.append(document.querySelector("#a4>."+loai).cloneNode(true));
+  khung.setAttribute("style",`width:${w}px;height:${h}px;overflow:hidden;background:#fff;color:#0B3047;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")}`);
+  khung.append(css,to);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${new XMLSerializer().serializeToString(khung)}</foreignObject></svg>`;
+  const img=new Image(); img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); await img.decode();
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  /* vẽ hai lần: lần đầu có trình duyệt chưa kịp mở ảnh nền */
+  for(let i=0;i<2;i++){ g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.drawImage(img,0,0,W,H); if(!i)await new Promise(r=>setTimeout(r,150)); }
+  const jpg=await new Promise(r=>c.toBlob(r,"image/jpeg",.92)); if(!jpg)throw Error("không tạo được ảnh");
+  return {W,H,jpg:new Uint8Array(await jpg.arrayBuffer())};
+}
+function tepPdf({W,H,jpg},ten){
+  const E=new TextEncoder(), phan=[], moc=[]; let dai=0;
+  const ghi=x=>{const u=typeof x==="string"?E.encode(x):x;phan.push(u);dai+=u.length};
+  const muc=(n,...x)=>{moc[n]=dai;ghi(n+" 0 obj\n");x.forEach(ghi);ghi("\nendobj\n")};
+  const hex="FEFF"+[...Array(ten.length).keys()].map(i=>ten.charCodeAt(i).toString(16).padStart(4,"0")).join("").toUpperCase(), ve="q 595.28 0 0 841.89 0 0 cm /A Do Q";
+  ghi("%PDF-1.4\n"); ghi(new Uint8Array([37,226,227,207,211,10]));
+  muc(1,"<</Type/Catalog/Pages 2 0 R>>"); muc(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");
+  muc(3,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</A 4 0 R>>>>/Contents 5 0 R>>");
+  muc(4,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,"\nendstream");
+  muc(5,`<</Length ${ve.length}>>\nstream\n${ve}\nendstream`); muc(6,`<</Title<${hex}>/Producer(Kivaro)>>`);
+  const x=dai; ghi("xref\n0 7\n0000000000 65535 f \n"+[1,2,3,4,5,6].map(n=>String(moc[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(phan,{type:"application/pdf"});
+}
+async function xuatPdf(loai,nut){
+  const ten=tenTep(loai), bao=$("pdfNote"); nut.disabled=true; nut.textContent="Đang tạo...";
+  try{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(tepPdf(await anhA4(loai),ten)); a.download=ten+".pdf";
+    document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    bao.textContent=`Đã xuất “${ten}.pdf” vào thư mục tải về.`;
+  }catch(e){ console.error(e); bao.textContent="Trình duyệt này không xuất thẳng được. Bấm In rồi chọn Lưu thành PDF."; }
+  nut.disabled=false; nut.textContent="Xuất PDF";
+}
 /* đổi tên trang trước khi in để tệp PDF có sẵn tên dễ tìm */
 function inRa(loai){
-  const cu=document.title, shop=$("shop").value.trim().replace(/[\\/:*?"<>|]/g," ");
+  const cu=document.title;
   document.body.dataset.in=loai;
-  document.title=loai==="chung"?`Bảng giá Kivaro ${p.ten}`:`Báo giá Kivaro ${p.ten}${shop?" - "+shop:""}`;
+  document.title=tenTep(loai);
   addEventListener("afterprint",()=>{document.title=cu;document.body.dataset.in="rieng"},{once:true});
   print();
 }
