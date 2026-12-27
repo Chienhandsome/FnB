@@ -275,7 +275,7 @@ const LIEN_HE = { chat:"https://m.me/kivarosoft", nguoiBaoGia:"", dienThoai:"", 
 const CHIA_THANG=10;
 
 /* Giá máy con dùng chung cho mọi phần mềm. Mỗi dòng: [từ máy thứ mấy, giá mỗi máy]. Máy nào tính theo bậc của máy đó. */
-const MAY_CON=[[1,500000],[3,400000],[6,300000]];
+const MAY_CON=[[1,450000],[3,350000],[6,250000]];
 
 /* Danh sách theo gói của 5 bản, Khôi đưa ngày 25/12/2026. Cột: Bán hàng (Shop), Salon, Nail, Spa, Beauty.
    0 = có từ Cơ bản, 1 = từ Chuyên nghiệp, 2 = từ Cao cấp, 3 = mua thêm (không nằm trong gói nào), _ = bản đó không bán. */
@@ -317,16 +317,16 @@ const _=null, NAM_BAN = [
 ];
 /* giá mua lẻ mỗi năm của 5 bản trên: tên trong NAM_BAN: [mô tả, giá, phần phải có kèm] */
 const MUA_LE = {
-  "Kho và nguyên liệu":["Quản lý kho và nguyên liệu",500000],
-  "Nhân sự và lương":["Quản lý nhân viên và tính lương",300000],
-  "Hóa đơn điện tử":["Xuất hóa đơn điện tử ngay từ phần mềm",500000],
-  "Màn hình phụ":["Màn hình quay về phía khách",300000],
-  "Tivi quảng cáo":["Chiếu quảng cáo lên tivi trong cửa hàng",300000],
-  "Nhiều kho":["Quản lý từ 2 kho trở lên, cần có phần Kho",300000,"Kho và nguyên liệu"],
-  "Đặt hàng và báo giá":["Lập phiếu đặt hàng và báo giá",300000],
-  "Bán online và giao hàng":["Bán hàng online, theo dõi giao hàng",500000],
-  "Bán sỉ":["Bán hàng cho khách sỉ",300000],
-  "Ký gửi":["Quản lý hàng ký gửi",300000]
+  "Kho và nguyên liệu":["Quản lý kho và nguyên liệu",450000],
+  "Nhân sự và lương":["Quản lý nhân viên và tính lương",250000],
+  "Hóa đơn điện tử":["Xuất hóa đơn điện tử ngay từ phần mềm",450000],
+  "Màn hình phụ":["Màn hình quay về phía khách",250000],
+  "Tivi quảng cáo":["Chiếu quảng cáo lên tivi trong cửa hàng",250000],
+  "Nhiều kho":["Quản lý từ 2 kho trở lên, cần có phần Kho",250000,"Kho và nguyên liệu"],
+  "Đặt hàng và báo giá":["Lập phiếu đặt hàng và báo giá",250000],
+  "Bán online và giao hàng":["Bán hàng online, theo dõi giao hàng",450000],
+  "Bán sỉ":["Bán hàng cho khách sỉ",250000],
+  "Ký gửi":["Quản lý hàng ký gửi",250000]
 };
 /* chữ trên 3 thẻ gói: [hợp với ai, các dòng tóm tắt] */
 const THE_SHOP=[["Cửa hàng nhỏ, cần bán nhanh và nắm hàng tồn",["Bán hàng, khách hàng, thu chi","Kho, báo cáo bán hàng, báo cáo thuế","Cổng thanh toán, đối soát chuyển khoản"]],
@@ -351,17 +351,17 @@ const PHAN_MEM = [
     giamTu2Nam:10,   /* phần trăm giảm khi mua từ 2 năm, 0 là không giảm */
     kemTheo:"1 máy chủ, không giới hạn điện thoại",
     goi:[
-      { ten:"Cơ bản", gia:2300000, hop:"Quán nhỏ, cần bán hàng nhanh và biết doanh thu", gom:["Bán hàng, sơ đồ bàn","Khách hàng, thu chi","Báo cáo bán hàng"] },
-      { ten:"Chuyên nghiệp", gia:3500000, goiY:true, hop:"Quán có kho, có bếp, có nhân viên", gom:["Mọi thứ ở gói Cơ bản","Kho, công nợ, nhân sự","Hóa đơn điện tử, màn hình bếp"] },
-      { ten:"Cao cấp", gia:5000000, hop:"Quán muốn giữ khách và quảng bá tại chỗ", gom:["Mọi thứ ở gói Chuyên nghiệp","Khuyến mại, voucher, thẻ trả trước","Màn hình phụ, TV quảng cáo"] }
+      { ten:"Cơ bản", gia:2000000, hop:"Quán nhỏ, cần bán hàng nhanh và biết doanh thu", gom:["Bán hàng, sơ đồ bàn","Khách hàng, thu chi","Báo cáo bán hàng"] },
+      { ten:"Chuyên nghiệp", gia:3200000, goiY:true, hop:"Quán có kho, có bếp, có nhân viên", gom:["Mọi thứ ở gói Cơ bản","Kho, công nợ, nhân sự","Hóa đơn điện tử, màn hình bếp"] },
+      { ten:"Cao cấp", gia:4500000, hop:"Quán muốn giữ khách và quảng bá tại chỗ", gom:["Mọi thứ ở gói Chuyên nghiệp","Khuyến mại, voucher, thẻ trả trước","Màn hình phụ, TV quảng cáo"] }
     ],
     module:[
-      ["Kho","Nhập, xuất, chuyển kho, kiểm kê, định lượng, giá vốn",500000,1],
-      ["Nhân sự","Hồ sơ nhân viên, thưởng phạt, tạm ứng, tính lương",300000,1],
-      ["Hóa đơn điện tử","Xuất hóa đơn điện tử ngay từ phần mềm",500000,1],
-      ["Màn hình bếp","Bếp xem món cần làm theo từng trạm",300000,1],
-      ["Màn hình phụ cho khách","Khách xem món, tổng tiền và mã QR chuyển khoản",300000,2],
-      ["TV quảng cáo","Chiếu ảnh, clip và danh sách phát lên TV trong quán",300000,2]
+      ["Kho","Nhập, xuất, chuyển kho, kiểm kê, định lượng, giá vốn",450000,1],
+      ["Nhân sự","Hồ sơ nhân viên, thưởng phạt, tạm ứng, tính lương",250000,1],
+      ["Hóa đơn điện tử","Xuất hóa đơn điện tử ngay từ phần mềm",450000,1],
+      ["Màn hình bếp","Bếp xem món cần làm theo từng trạm",250000,1],
+      ["Màn hình phụ cho khách","Khách xem món, tổng tiền và mã QR chuyển khoản",250000,2],
+      ["TV quảng cáo","Chiếu ảnh, clip và danh sách phát lên TV trong quán",250000,2]
     ],
     soSanh:[
       ["Bán hàng, sơ đồ bàn",0,"","Mở bàn, gọi món, chuyển bàn, gộp bàn, thanh toán"],["Gọi món bằng điện thoại",0,"","Nhân viên gọi món tại bàn, gửi thẳng xuống bếp"],["Khách hàng",0,"","Danh sách và thông tin khách hàng"],["Thu chi",0,"","Phiếu thu, phiếu chi, tồn quỹ"],["Báo cáo bán hàng",0,"","Doanh thu và mặt hàng đã bán"],
@@ -372,30 +372,30 @@ const PHAN_MEM = [
   { ten:"Trà Sữa", danhCho:"Quán trà sữa, đồ uống pha chế", tieuDe:"phần\u00a0mềm quán trà sữa",
     mayCon:MAY_CON, banMayCon:true, giamTu2Nam:10, kemTheo:"1 máy chủ",
     goi:[
-      { ten:"Cơ bản", gia:2300000, hop:"Quán nhỏ, cần bán nhanh tại quầy", gom:["Bán tại quầy, theo bàn","Size, đường, đá, topping","Tem dán ly, báo cáo"] },
-      { ten:"Chuyên nghiệp", gia:3500000, goiY:true, hop:"Quán có kho nguyên liệu, có nhân viên", gom:["Mọi thứ ở gói Cơ bản","Kho, công nợ, nhân sự","Hóa đơn điện tử, màn hình pha chế"] },
-      { ten:"Cao cấp", gia:5000000, hop:"Quán muốn giữ khách và quảng bá tại chỗ", gom:["Mọi thứ ở gói Chuyên nghiệp","Khuyến mại, voucher, thẻ trả trước","Màn hình phụ, TV quảng cáo"] }
+      { ten:"Cơ bản", gia:2000000, hop:"Quán nhỏ, cần bán nhanh tại quầy", gom:["Bán tại quầy, theo bàn","Size, đường, đá, topping","Tem dán ly, báo cáo"] },
+      { ten:"Chuyên nghiệp", gia:3200000, goiY:true, hop:"Quán có kho nguyên liệu, có nhân viên", gom:["Mọi thứ ở gói Cơ bản","Kho, công nợ, nhân sự","Hóa đơn điện tử, màn hình pha chế"] },
+      { ten:"Cao cấp", gia:4500000, hop:"Quán muốn giữ khách và quảng bá tại chỗ", gom:["Mọi thứ ở gói Chuyên nghiệp","Khuyến mại, voucher, thẻ trả trước","Màn hình phụ, TV quảng cáo"] }
     ],
     module:[
-      ["Kho","Nhập, xuất, kiểm kê, định lượng từng size, trừ kho topping",500000,1],
-      ["Nhân sự","Hồ sơ nhân viên, thưởng phạt, tạm ứng, tính lương",300000,1],
-      ["Hóa đơn điện tử","Xuất hóa đơn điện tử ngay từ phần mềm",500000,1],
-      ["Màn hình pha chế","Quầy pha chế xem ly cần làm theo từng trạm",300000,1],
-      ["Màn hình phụ cho khách","Khách xem món, tổng tiền và mã QR chuyển khoản",300000,2],
-      ["TV quảng cáo","Chiếu ảnh, clip và danh sách phát lên TV trong quán",300000,2]
+      ["Kho","Nhập, xuất, kiểm kê, định lượng từng size, trừ kho topping",450000,1],
+      ["Nhân sự","Hồ sơ nhân viên, thưởng phạt, tạm ứng, tính lương",250000,1],
+      ["Hóa đơn điện tử","Xuất hóa đơn điện tử ngay từ phần mềm",450000,1],
+      ["Màn hình pha chế","Quầy pha chế xem ly cần làm theo từng trạm",250000,1],
+      ["Màn hình phụ cho khách","Khách xem món, tổng tiền và mã QR chuyển khoản",250000,2],
+      ["TV quảng cáo","Chiếu ảnh, clip và danh sách phát lên TV trong quán",250000,2]
     ],
     soSanh:[
       ["Bán tại quầy, theo bàn",0,"","Mở phần mềm là chọn món được ngay"],["Size, đường, đá, topping",0,"","Chọn cả ly trên một hộp, giá topping tính vào ly"],["In tem dán ly",0,"","Mỗi ly một tem, ghi đủ lựa chọn"],["Khách hàng",0,"","Danh sách và thông tin khách hàng"],["Thu chi",0,"","Phiếu thu, phiếu chi, tồn quỹ"],["Báo cáo bán hàng",0,"","Doanh thu, mặt hàng và topping đã bán"],
       ["Kho, định lượng, giá vốn",1,"Kho"],["Công nợ",1,"","Khách còn nợ và nợ nhà cung cấp"],["Nhân sự, tính lương",1,"Nhân sự"],["Hóa đơn điện tử",1,"Hóa đơn điện tử"],["Màn hình pha chế",1,"Màn hình pha chế"],
       ["Khuyến mại, voucher",2,"","Giảm giá, mua hàng tặng hàng, phiếu voucher"],["Thẻ trả trước",2,"","Khách nạp tiền trước, trừ dần khi thanh toán"],["Màn hình phụ cho khách",2,"Màn hình phụ cho khách"],["TV quảng cáo",2,"TV quảng cáo"]
     ]},
-  nganh("Bán hàng","Cửa hàng bán lẻ","phần mềm bán hàng",1,[2300000,3500000,5000000],THE_SHOP),
+  nganh("Bán hàng","Cửa hàng bán lẻ","phần mềm bán hàng",1,[2000000,3200000,4500000],THE_SHOP),
   { ten:"Karaoke", danhCho:"Quán karaoke" },
   { ten:"Bida", danhCho:"Câu lạc bộ bida" },
-  nganh("Salon","Salon tóc","phần mềm salon tóc",2,[2000000,3200000,4600000],THE_DV(2)),
-  nganh("Nail","Tiệm nail","phần mềm tiệm nail",3,[2000000,3200000,4600000],THE_DV(2)),
-  nganh("Spa","Spa","phần mềm spa",4,[2300000,3500000,5000000],THE_DV(1)),
-  nganh("Beauty","Cơ sở làm đẹp","phần mềm cơ sở làm đẹp",5,[2300000,3500000,5000000],THE_DV(1))
+  nganh("Salon","Salon tóc","phần mềm salon tóc",2,[1800000,2900000,4100000],THE_DV(2)),
+  nganh("Nail","Tiệm nail","phần mềm tiệm nail",3,[1800000,2900000,4100000],THE_DV(2)),
+  nganh("Spa","Spa","phần mềm spa",4,[2000000,3200000,4500000],THE_DV(1)),
+  nganh("Beauty","Cơ sở làm đẹp","phần mềm cơ sở làm đẹp",5,[2000000,3200000,4500000],THE_DV(1))
 ];
 /* ====== HẾT PHẦN SỬA GIÁ ====== */
 const $=id=>document.getElementById(id), vnd=n=>String(n).replace(/\B(?=(\d{3})+$)/g,",");
