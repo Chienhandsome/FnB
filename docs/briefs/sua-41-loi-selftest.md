@@ -19,3 +19,7 @@ Chiến bảo "Xem 41 lỗi selftest có sẵn" rồi "Sửa cả hai". Base `54
 
 ## Chưa kiểm
 - Chưa bấm tay trên app; ô lọc Công nợ NCC chưa thử với dữ liệu có NCC.
+
+## Bổ sung 27/12: ca thùng rác lỗi oan vì con trỏ bàn phím (base `e35d587`, commit `8151c8e`, đã lên main)
+- Ca "Shift+Delete" trên cây (Nhóm 5 phiếu thu chi, Nhóm 6 các danh mục) lỗi khi cửa sổ khác giành con trỏ giữa lúc đặt con trỏ và lúc bấm phím. Nay dùng `PressKeyOnFocusedTree`, làm hai việc liền nhau. Chỉ sửa ca kiểm.
+- Chạy lặp trên bản chép `TEMPLATE.FDB`, có cửa sổ giành con trỏ: Nhóm 5 từ 30 lỗi còn 0 (15 lượt); Nhóm 6 từ 20 lỗi (2 lượt) còn 0 (3 lượt). Build 0 lỗi, `Test-Rules.ps1` ĐẠT. Chưa chạy lại cả bộ selftest.
